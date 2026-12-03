@@ -1,6 +1,6 @@
-import {recordFootballRetirement} from './player-event-facts';
+import {recordFootballRetirement,formerPlayerJob} from './player-event-facts';
 import type {NativeClub} from './empire-game';
-import {FOOTBALL_RULES,clamp,seededRandom,type FootballLeague,type FootballPlayer,type FootballTeam,type FootballSeason,type FootballPolicy,type DraftPick} from './football-rules';
+import {FOOTBALL_RULES,RETIREMENT_AGE,FREE_AGENT_WEEKS,clamp,r4,seededRandom,type FreeAgent,type FootballLeague,type FootballPlayer,type FootballTeam,type FootballSeason,type FootballPolicy,type DraftPick} from './football-rules';
 
 const FIRST=['Liam','Noah','Oliver','William','James','Lucas','Jack','Ethan','Thomas','Samuel','Alex','Ben','Henry','Leo','Daniel','Mason','Oscar','Nathan','Max','Isaac'];
 const LAST=['Wilson','Thompson','Brown','Martin','Anderson','Taylor','Clark','Walker','Harris','White','Campbell','Young','Mitchell','Scott','King','Wright','Hill','Green','Baker','Adams'];
@@ -8,8 +8,8 @@ function player(league:FootballLeague,club:NativeClub,index:number,season:number
  const random=seededRandom(`${club.id}:${season}:${index}:player`),isCGL=league==='CGL';
  const eligibility=isCGL?(index<22||index>=45&&index<50?'National':index===43||index===44||index===51?'Global':'American'):'Open';
  const role=isCGL?(index>=22&&index<25?'QB':index===43?'K':index===44?'P':(eligibility==='National'?['OL','WR','DB','DL','LB']:['WR','RB','DL','DB','LB'])[index%5]):['FW','MID','DEF','MID','RUCK','DEF','FW','MID'][index%8];
- const rating=clamp(club.strength+(random()-.5)*(rookie?40:24)-(rookie?10:0),35,94);
- return {id:`${club.id}:p:${season}:${index}`,name:`${FIRST[Math.floor(random()*FIRST.length)]} ${LAST[Math.floor(random()*LAST.length)]}`,age:rookie?18+Math.floor(random()*5):20+Math.floor(random()*13),nationality:eligibility==='National'?'CAN':eligibility==='American'?'USA':eligibility==='Global'?['JPN','MEX','GER'][index%3]:index>=42?'IRL':'AUS',role,rating,potential:clamp(rating+random()*15,40,99),eligibility,nationalizedAmerican:eligibility==='American'&&index%5===0,list:isCGL?(index>=45?'practice':'active'):(index<38?'primary':index<42?'rookieA':'rookieB'),route:isCGL?(eligibility==='National'?'Canadian Draft':eligibility==='Global'?'Global Draft':'미국 FA·협상권'):(index<38?'National Draft':index<42?'Rookie Draft':'국제·타 종목'),salary:0,capCharge:0,asa:0,contractEnd:season+(rookie?1:Math.floor(random()*3)),injuryWeeks:0,fatigue:0,generated:true};
+ const rating=r4(clamp(club.strength+(random()-.5)*(rookie?40:24)-(rookie?10:0),35,94));
+ return {id:`${club.id}:p:${season}:${index}`,name:`${FIRST[Math.floor(random()*FIRST.length)]} ${LAST[Math.floor(random()*LAST.length)]}`,age:rookie?18+Math.floor(random()*5):20+Math.floor(random()*13),nationality:eligibility==='National'?'CAN':eligibility==='American'?'USA':eligibility==='Global'?['JPN','MEX','GER'][index%3]:index>=42?'IRL':'AUS',role,rating,potential:r4(clamp(rating+random()*15,40,99)),eligibility,nationalizedAmerican:eligibility==='American'&&index%5===0,list:isCGL?(index>=45?'practice':'active'):(index<38?'primary':index<42?'rookieA':'rookieB'),route:isCGL?(eligibility==='National'?'Canadian Draft':eligibility==='Global'?'Global Draft':'미국 FA·협상권'):(index<38?'National Draft':index<42?'Rookie Draft':'국제·타 종목'),salary:0,capCharge:0,asa:0,contractEnd:season+(rookie?1:Math.floor(random()*3)),injuryWeeks:0,fatigue:0,generated:true};
 }
 export function createFootballTeam(league:FootballLeague,club:NativeClub,season:number):FootballTeam{
  const rules=FOOTBALL_RULES[league],players=Array.from({length:league==='CGL'?52:44},(_,i)=>player(league,club,i,season));
@@ -41,34 +41,48 @@ export function footballPicks(league:FootballLeague,season:number,ids:string[]):
 }
 export function rosterWeek(t:FootballTeam,club?:NativeClub){
  for(const p of t.players){p.injuryWeeks=Math.max(0,p.injuryWeeks-1);p.fatigue=Math.max(0,p.fatigue-14-(club?.facilities??1));
-  if(p.age<28)p.rating=Math.min(p.potential,p.rating+.006*(club?.academy??1)*(t.policy.recruitment==='youth'?1.4:1));
-  else if(p.age>31)p.rating=Math.max(30,p.rating-.025);
+  if(p.age<28)p.rating=r4(Math.min(p.potential,p.rating+.006*(club?.academy??1)*(t.policy.recruitment==='youth'?1.4:1)));
+  else if(p.age>31)p.rating=r4(Math.max(30,p.rating-.025));
  }
  t.fatigue=Math.max(0,t.fatigue-12);
- t.policy.headCoach+=(Math.min(90,59+(club?.staff??1)*4+Math.log2(Math.max(1,t.policy.departmentBudget/1200000))*3)-t.policy.headCoach)*.035;
- t.policy.generalManager+=(Math.min(90,59+(club?.staff??1)*4+Math.log2(Math.max(1,t.policy.departmentBudget/1200000))*3)-t.policy.generalManager)*.035;
+ t.policy.headCoach=r4(t.policy.headCoach+(Math.min(90,59+(club?.staff??1)*4+Math.log2(Math.max(1,t.policy.departmentBudget/1200000))*3)-t.policy.headCoach)*.035);
+ t.policy.generalManager=r4(t.policy.generalManager+(Math.min(90,59+(club?.staff??1)*4+Math.log2(Math.max(1,t.policy.departmentBudget/1200000))*3)-t.policy.generalManager)*.035);
 }
 export function matchWear(t:FootballTeam,league:FootballLeague,key:string,club?:NativeClub){
  const random=seededRandom(key+':injury'),injuries:{playerId:string;teamId:string;weeks:number}[]=[];
  const participants=t.players.filter(p=>!p.injuryWeeks&&p.list!=='rookieB').sort((a,b)=>b.rating-a.rating).slice(0,FOOTBALL_RULES[league].matchRoster);
- for(const p of participants){p.fatigue=clamp(p.fatigue+20+random()*12,0,100);if(random()<.008*(1+p.fatigue/100)/(1+(club?.facilities??1)*.08)){p.injuryWeeks=1+Math.floor(random()*5);injuries.push({playerId:p.id,teamId:t.id,weeks:p.injuryWeeks});}}
+ for(const p of participants){p.fatigue=r4(clamp(p.fatigue+20+random()*12,0,100));if(random()<.008*(1+p.fatigue/100)/(1+(club?.facilities??1)*.08)){p.injuryWeeks=1+Math.floor(random()*5);injuries.push({playerId:p.id,teamId:t.id,weeks:p.injuryWeeks});}}
  t.fatigue=clamp(t.fatigue+24,0,100);return injuries;
 }
 function log(t:FootballTeam,week:number,text:string){t.transactions.unshift({week,text});t.transactions=t.transactions.slice(0,40);}
+/** Take players out of the league together with every reference to them: rosters, draft rights and the free-agent list. */
+export function removeFootballPlayers(season:FootballSeason,ids:Set<string>){
+ if(!ids.size)return;
+ for(const t of Object.values(season.teams)){t.players=t.players.filter(p=>!ids.has(p.id));t.draftRights=t.draftRights.filter(r=>!ids.has(r.playerId));}
+ if(season.freeAgents)season.freeAgents=season.freeAgents.filter(f=>!ids.has(f.id));
+}
+/** Released players who found no club within FREE_AGENT_WEEKS leave the game: about 10% join their former club's staff, the rest retire.
+ *  Only id, name, week and job stay, on the former club's retirement records. Old saves have no list, so nobody leaves at once on upgrade. */
+export function reviewFreeAgents(season:FootballSeason,week:number,game:string){
+ const due=(season.freeAgents||[]).filter(f=>f.since<=week-FREE_AGENT_WEEKS);if(!due.length)return;
+ for(const f of due){const t=season.teams[f.team];if(!t)continue;const job=formerPlayerJob(game,f.id);recordFootballRetirement(t,week,f,job);log(t,week,`${f.name} · ${job?job+' 전환':'은퇴'} (FA ${FREE_AGENT_WEEKS}주 미계약)`);}
+ removeFootballPlayers(season,new Set(due.map(f=>f.id)));
+}
 
 // Draft/FA is delegated to the GM. Rights survive even when the player cannot be signed under the cap.
-export function runFootballOffseason(season:FootballSeason,catalog:NativeClub[],week:number,order:string[]){
+export function runFootballOffseason(season:FootballSeason,catalog:NativeClub[],week:number,order:string[],game=''){
  const league=season.league,rules=FOOTBALL_RULES[league],entrySeason=season.season+(league==='ARF'?1:0),random=seededRandom(`${league}:${season.season}:offseason`);
- const reverse=[...order].reverse(),expiring=new Map<string,FootballPlayer[]>();
+ const reverse=[...order].reverse(),expiring=new Map<string,FootballPlayer[]>(),released:FreeAgent[]=[],gone=new Set<string>();
  for(const [rank,id] of order.entries()){
   const t=season.teams[id];t.priorRank=rank+1;const leaving:FootballPlayer[]=[];
   for(const p of t.players){if(league==='ARF'||season.season>2026)p.age++;if(p.contractEnd<entrySeason){
-    if(p.age>=35||random()<.15){if(p.age>=35)recordFootballRetirement(t,week,p);leaving.push(p);log(t,week,`${p.name} · ${p.age>=35?'은퇴':'계약 만료·FA 전환'}`);}
+    // Aged players retire (about 10% join the staff); the others are released and wait FREE_AGENT_WEEKS for the free-agent review.
+    if(p.age>=RETIREMENT_AGE||random()<.15){if(p.age>=RETIREMENT_AGE){const job=formerPlayerJob(game,p.id);recordFootballRetirement(t,week,p,job);log(t,week,`${p.name} · 은퇴`+(job?` · ${job} 전환`:''));}else{released.push({id:p.id,name:p.name,team:t.id,since:week});log(t,week,`${p.name} · 계약 만료·FA 전환`);}leaving.push(p);gone.add(p.id);}
     else p.contractEnd=entrySeason+Math.floor(random()*2);
   }}
   // Vacancies are filled by like-for-like qualification/list, not by buying roster exceptions.
   expiring.set(id,leaving);const priceRatio=t.policy.membershipPrice/(league==='CGL'?480:420);t.memberLost=Math.round(t.members*clamp(.08+(rank/order.length)*.045+Math.max(0,priceRatio-1)*.13,.04,.38));
-  t.memberNew=Math.round(t.members*(.04+(1-rank/order.length)*.09)*clamp(1/priceRatio,.4,1.5));t.memberRetention=1-t.memberLost/Math.max(1,t.members);t.members=Math.max(500,t.members-t.memberLost+t.memberNew);
+  t.memberNew=Math.round(t.members*(.04+(1-rank/order.length)*.09)*clamp(1/priceRatio,.4,1.5));t.memberRetention=r4(1-t.memberLost/Math.max(1,t.members));t.members=Math.max(500,t.members-t.memberLost+t.memberNew);
   t.seasonTicketHolders=Math.min(t.members,Math.round(t.members*(league==='CGL'?.7:.4)));
  }
  let pickNumber=0;
@@ -118,6 +132,7 @@ export function runFootballOffseason(season:FootballSeason,catalog:NativeClub[],
   const terms=league==='CGL'?'Canadian·Global 별도 드래프트 / 미국 FA':'National·Rookie 드래프트 / FA·Academy';
   log(t,week,`${season.season} 선수단 결산 · ${terms} · 캡 잔여 ${Math.floor(capSummary(t,league).room).toLocaleString()}`);
  }
+ removeFootballPlayers(season,gone);season.freeAgents=[...season.freeAgents||[],...released];
  season.offseasonDone=true;
 }
 export function setFootballPolicy(t:FootballTeam,league:FootballLeague,input:unknown){

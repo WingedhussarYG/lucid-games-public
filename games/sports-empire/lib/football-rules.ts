@@ -42,9 +42,15 @@ export function footballDistributionRate(c:NativeClub):number|undefined{
 }
 export function footballAssetShare(c:NativeClub){return footballLeague(c)&&footballGovernance(c)!=='private'&&!footballFictional(c)?0:(c.acquisition?.share??100)/100;}
 export const clamp=(x:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,x));
+// Ratings, fatigue and staff levels are stored to 4 decimals; float noise beyond that only made saves larger.
+export const r4=(x:number)=>Math.round(x*1e4)/1e4;
+// Players retire at the end of their contract from this age. Released players who find no club within a game year (52 weeks) leave too.
+export const RETIREMENT_AGE=35,FREE_AGENT_WEEKS=52;
 export function seededRandom(key:string){let seed=2166136261;for(const c of key)seed=Math.imul(seed^c.charCodeAt(0),16777619)>>>0;return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
 
 export type FootballPlayer={id:string;name:string;age:number;nationality:string;role:string;rating:number;potential:number;eligibility:'National'|'American'|'Global'|'Open';nationalizedAmerican:boolean;list:'active'|'practice'|'primary'|'rookieA'|'rookieB';route:string;salary:number;capCharge:number;asa:number;contractEnd:number;injuryWeeks:number;fatigue:number;academyRight?:string;generated:true};
+// A released player keeps only a name until the free-agent review; since is the absolute game week of the release.
+export type FreeAgent={id:string;name:string;team:string;since:number};
 export type DraftPick={id:string;league:FootballLeague;season:number;round:number;originalClub:string;owner:string;kind:'Canadian'|'Global'|'National'|'Rookie';used?:boolean;playerId?:string};
 export type FootballPolicy={playerBudget:number;departmentBudget:number;asaBudget:number;recruitment:'balanced'|'youth'|'contend';membershipPrice:number;headCoach:number;generalManager:number};
 export type FootballTeam={id:string;players:FootballPlayer[];policy:FootballPolicy;members:number;seasonTicketHolders:number;memberRetention:number;memberNew:number;memberLost:number;lastMembershipSeason?:number;fatigue:number;cashFloorWeeks:number;footballDebt:number;footballDebtInterest:number;priorRank:number;draftRights:{playerId:string;kind:string;season:number}[];transactions:{week:number;text:string}[];titles:number;authority:'empire'|'linked-manager'};
@@ -53,5 +59,5 @@ export type ScoreEvent=[number,0|1,ScoreKind];
 export type FootballScore={points:number;goals:number;behinds:number;quarters:number[]};
 export type FootballMatch={id:string;week:number;round:string;home:string;away:string;phase:'regular'|'playoff';neutral?:boolean;result?:{home:FootballScore;away:FootballScore;events:ScoreEvent[];overtime:number;winner:string|null;attendance:number;injuries:{playerId:string;teamId:string;weeks:number}[];authority:'empire'|'linked-manager'}};
 export type FootballStanding={id:string;played:number;wins:number;draws:number;losses:number;for:number;against:number;points:number;percentage:number};
-export type FootballSeason={league:FootballLeague;season:number;rulesVersion:string;lastWeek:number;teams:Record<string,FootballTeam>;fixtures:FootballMatch[];picks:DraftPick[];playoffSeeds?:string[];champion?:string;offseasonDone?:boolean;history:{season:number;champion:string;table:FootballStanding[];draftOrder?:string[]}[]};
+export type FootballSeason={league:FootballLeague;season:number;rulesVersion:string;lastWeek:number;teams:Record<string,FootballTeam>;fixtures:FootballMatch[];picks:DraftPick[];playoffSeeds?:string[];champion?:string;offseasonDone?:boolean;freeAgents?:FreeAgent[];history:{season:number;champion:string;table?:FootballStanding[];draftOrder?:string[]}[]};
 export type FootballState={version:1;leagues:Partial<Record<FootballLeague,FootballSeason>>};

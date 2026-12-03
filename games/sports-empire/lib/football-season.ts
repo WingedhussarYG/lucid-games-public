@@ -1,7 +1,7 @@
 import type {NativeClub,State} from './empire-game';
 import {linkedOwnership} from './enterprise';
-import {FOOTBALL_RULES,footballLeague,footballCalendar,footballDivision,seededRandom,clamp,type FootballLeague,type FootballSeason,type FootballMatch,type FootballScore,type FootballStanding,type ScoreEvent,type ScoreKind} from './football-rules';
-import {createFootballTeam,teamPower,rosterWeek,matchWear,footballPicks,runFootballOffseason} from './football-roster';
+import {FOOTBALL_RULES,footballLeague,footballCalendar,footballDivision,seededRandom,clamp,r4,type FootballState,type FootballLeague,type FootballSeason,type FootballMatch,type FootballScore,type FootballStanding,type ScoreEvent,type ScoreKind} from './football-rules';
+import {createFootballTeam,teamPower,rosterWeek,matchWear,footballPicks,runFootballOffseason,reviewFreeAgents} from './football-roster';
 
 function roundRobin(ids:string[]){
  const rotation=[...ids];if(rotation.length%2)rotation.push('');const rounds:{home:string;away:string}[][]=[];
@@ -147,16 +147,25 @@ function advanceSeasonWeek(season:FootballSeason,week:number,s:State,catalog:Nat
  for(const team of Object.values(season.teams)){
   const club=clubs.find(c=>c.id===team.id)!;team.authority=linkedOwnership(s,club)?'linked-manager':'empire';if(team.authority==='empire')rosterWeek(team,club);
  }
+ reviewFreeAgents(season,(season.season-2026)*52+week,s.runId||'');
  scheduleFootballPlayoffs(season,week);
  for(const match of season.fixtures.filter(m=>m.week===week))playFootballMatch(season,match,clubs);
  scheduleFootballPlayoffs(season,week);
  const draftWeek=season.league==='CGL'?18:45;
- if(week===draftWeek&&!season.offseasonDone&&!Object.values(season.teams).some(t=>t.authority==='linked-manager'))runFootballOffseason(season,clubs,(season.season-2026)*52+week,season.league==='CGL'?(season.history.at(-1)?.draftOrder??Object.keys(season.teams).sort((a,b)=>(clubs.find(c=>c.id===b)?.strength??0)-(clubs.find(c=>c.id===a)?.strength??0))):footballDraftOrder(season));
+ if(week===draftWeek&&!season.offseasonDone&&!Object.values(season.teams).some(t=>t.authority==='linked-manager'))runFootballOffseason(season,clubs,(season.season-2026)*52+week,season.league==='CGL'?(season.history.at(-1)?.draftOrder??Object.keys(season.teams).sort((a,b)=>(clubs.find(c=>c.id===b)?.strength??0)-(clubs.find(c=>c.id===a)?.strength??0))):footballDraftOrder(season),s.runId||'');
  season.lastWeek=week;
+}
+// Old saves: history kept a full final table per season that nothing reads (only the latest draftOrder is used), and floats had ~16 digits.
+function compactFootball(f:FootballState){
+ for(const season of Object.values(f.leagues)){
+  if(!season)continue;
+  season.history=season.history.map((h,i,all)=>i===all.length-1&&h.draftOrder?{season:h.season,champion:h.champion,draftOrder:h.draftOrder}:{season:h.season,champion:h.champion});
+  for(const t of Object.values(season.teams)){t.memberRetention=r4(t.memberRetention);t.policy.headCoach=r4(t.policy.headCoach);t.policy.generalManager=r4(t.policy.generalManager);for(const p of t.players){p.rating=r4(p.rating);p.potential=r4(p.potential);p.fatigue=r4(p.fatigue);}}
+ }
 }
 export function ensureFootball(s:State,catalog:NativeClub[]){
  const needed=new Set(s.clubs.map(footballLeague).filter((x):x is FootballLeague=>!!x));if(!needed.size&&!s.football)return;
- s.football??={version:1,leagues:{}};const calendar=footballCalendar(s.week);
+ s.football??={version:1,leagues:{}};compactFootball(s.football);const calendar=footballCalendar(s.week);
  for(const league of needed){
   let season=s.football.leagues[league];
   if(!season){season=createFootballSeason(league,calendar.season,catalog);s.football.leagues[league]=season;for(let w=1;w<=calendar.week;w++)advanceSeasonWeek(season,w,s,catalog);}
@@ -168,7 +177,7 @@ export function advanceFootball(s:State,catalog:NativeClub[]){
   let season=s.football.leagues[league];if(!season)continue;
   if(season.season<calendar.season){
    const old=season,next=createFootballSeason(league,calendar.season,catalog);
-   next.teams=old.teams;next.history=[...old.history,...(old.champion?[{season:old.season,champion:old.champion,table:footballStandings(old),draftOrder:footballDraftOrder(old)}]:[])].slice(-20);
+   next.teams=old.teams;next.freeAgents=old.freeAgents;next.history=old.champion?[...old.history.map(({season,champion})=>({season,champion})),{season:old.season,champion:old.champion,draftOrder:footballDraftOrder(old)}].slice(-20):old.history;
    next.picks=[...old.picks.filter(p=>p.season>=calendar.season),...footballPicks(league,calendar.season+1,Object.keys(next.teams))];
    // Contract and draft identities survive the season rollover; match IDs never repeat.
    s.football.leagues[league]=season=next;

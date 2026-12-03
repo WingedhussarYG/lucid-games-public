@@ -1,12 +1,19 @@
 import type {State} from './empire-game';
-import {footballDate, type FootballPlayer, type FootballTeam} from './football-rules';
+import {footballDate, seededRandom, type FootballPlayer, type FootballTeam} from './football-rules';
 import {retirementFact, type PlayerEventFact} from './player-event';
 
-type ClubTeam = FootballTeam & {retirementRecords?: {week: number; id: string; name: string}[]};
+// A retired player keeps only id, name and week; job is set when the player joined the former club's staff instead.
+type ClubTeam = FootballTeam & {retirementRecords?: {week: number; id: string; name: string; job?: string}[]};
 
-export function recordFootballRetirement(team: ClubTeam, week: number, player: FootballPlayer) {
+const JOBS = ['코치', '스카우트', '프런트', '운영 스태프'];
+/** About 10% of leaving players become staff. Drawn from the save's run id and the player id, so a reload gives the same result. */
+export function formerPlayerJob(game: string, id: string) {
+  const draw = seededRandom(game + ':' + id + ':staff');
+  return draw() < .1 ? JOBS[Math.floor(draw() * JOBS.length)] : undefined;
+}
+export function recordFootballRetirement(team: ClubTeam, week: number, player: Pick<FootballPlayer, 'id' | 'name'>, job?: string) {
   const notes = team.retirementRecords ||= [];
-  if (!notes.some(n => n.id === player.id)) notes.push({week, id: player.id, name: player.name});
+  if (!notes.some(n => n.id === player.id)) notes.push({week, id: player.id, name: player.name, ...(job ? {job} : {})});
   if (notes.length > 80) notes.splice(0, notes.length - 80);
 }
 export function playerEventFacts(g: State, before?: State): PlayerEventFact[] {
