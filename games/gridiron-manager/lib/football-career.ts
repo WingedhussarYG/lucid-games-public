@@ -6,6 +6,7 @@ import {coachProfile,coachFit} from './coaching-profiles';
 import {ownerInvestmentAmount} from './owner-profile';
 import {officeAction} from './office-adapter';import {staffCatalog} from './club-office';
 import {normalizeGenerated} from './people-policy';
+import {reviewFreeAgents} from './football-retirement';
 import {capLimit,capYear,capBreakdown,departureCharge,applyDeparture,startContract,rolloverCap} from './football-cap';
 import {executeTrade,tradingOpen,valuePlayer,valuePick} from './football-transactions';
 import {ensureManagement} from './football-management';
@@ -65,4 +66,5 @@ export function offseason(g:Game){
  if(g.day>=`${next}-01-02`&&g.processed.recruitYear<next){for(const p of g.players){const t=g.teams.find(t=>t.id===p.team&&t.league==='CFB'&&t.playable);if(t&&!g.fixtures.some(f=>!f.done&&f.date>=g.day&&(f.home===t.id||f.away===t.id))&&p.year<4&&rand(g)<.10){p.sourceTeam=p.team;p.team='PORTAL';}}g.processed.recruitYear=next;news(g,'대학 전학 포털 모집 기간 시작 · 1월 2~16일');}
  if(g.day>=`${next}-02-15`&&g.draft.year<next)prepareDraft(g);
  if(g.day>=`${next}-03-11`&&g.processed.aglContracts<next){rolloverCap(g,next);g.processed.aglContracts=next;news(g,'AGL 새 리그연도 · 계약 만료 선수가 FA가 됩니다.');}
+ reviewFreeAgents(g);
 }

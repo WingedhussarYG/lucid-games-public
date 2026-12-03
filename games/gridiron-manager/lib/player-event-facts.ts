@@ -10,7 +10,8 @@ export function noteActiveAGLRoster(g: ClubGame, team: Team, p: Player) {
 export function playerEventFacts(g: ClubGame, before?: ClubGame): PlayerEventFact[] {
   const previous = before && new Set((before.management?.retired || []).map(p => p.id));
   const retirees = (g.management?.retired || [])
-    .filter(p => p.year === g.year && !previous?.has(p.id))
-    .map(p => retirementFact(p.year + '-08-01', p.team, p.id, p.name));
+    // Free agents who never found a club (hundreds a season) retire without a news item.
+    .filter(p => p.year === g.year && p.team && p.team !== 'FA' && !previous?.has(p.id))
+    .map(p => retirementFact(p.day ?? p.year + '-08-01', p.team ?? '', p.id, p.name));
   return [...retirees, ...promotionFacts(g, g.year + '-01-01', g.day, before)];
 }
