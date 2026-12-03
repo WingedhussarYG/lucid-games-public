@@ -1,5 +1,5 @@
 import {clubPayout} from './club-payout';
-import {recordEsportsCallups,rememberDepartingClub,settleEsportsRetirements,validEsportsPlayerEvents} from './player-event-facts';
+import {recordEsportsCallups,rememberDepartingClub,settleEsportsRetirements,settleFreeAgents,validEsportsPlayerEvents} from './player-event-facts';
 import {arenaMap,pickArena,BASES,RESPAWN} from './maps';
 import {selectionHealthy} from './injury-status';
 import {seasonDay,mscRegions,pairSwiss,drawRegionalGroups} from './competition-rules';
@@ -172,6 +172,7 @@ function dayEconomy(s:GameState){healthDay(s);for(const p of s.players){p.fitnes
 dailyFinance(s);boardDay(s);
 if(s.day%7===0){const train=s.tactics.training;for(const p of ownPlayers(s)){if(train==='rest'){p.fitness=clamp(p.fitness+10);p.morale=clamp(p.morale+2);}else{p.growth=Math.min(7,p.growth+.018*(s.facilities.training+s.facilities.academy*.2+(s.staff.some(x=>x.team===s.club&&x.job==='아카데미 코치')?.4:0))*(s.staff.some(x=>x.team===s.club&&['코치','수석코치'].includes(x.job))?1.2:1));p.form=clamp(p.form+1);const skill=train==='laning'?'laning':train==='vision'?'vision':train==='teamfight'?'teamfight':null;if(skill)p.skills[skill]=Math.min(95,p.skills[skill]+.03*s.facilities.training);}}}
 const date=dateLabel(s);for(const p of s.players){if(p.contractEnd&&p.contractEnd<date&&p.team&&!p.loan){if(p.team!==s.club){p.contractEnd=(s.year+1)+'-11-16';continue;}log(s,p.handle+' 계약 만료 · 자유계약 전환');rememberDepartingClub(p);p.team='';p.contractEnd=null;}}
+settleFreeAgents(s);
 s.lineup=s.mode==='owner'?autoLineup(s):s.lineup;if(s.mode==='owner'){s.tactics=coachTactics(s);if(s.day%14===0){for(const role of ROLES){const own=ownPlayers(s).filter(p=>p.role===role),best=s.players.filter(p=>p.team!==s.club&&p.role===role&&selectionHealthy(s,p)).sort((a,b)=>b.rating-a.rating).find(p=>p.buyout<s.cash*.15&&(!own.length||p.rating>Math.max(...own.map(p=>p.rating))+3));if(best)try{transfer(s,best.id,'transfer',best.salary,2,true);break;}catch{}}}}
 }
 export function advanceDays(original:GameState,days:number){const s=clone(original);delete s.matchUndo;const target=Math.min(365,s.day+days);let count=0;for(;s.day<=target;s.day++){ensureSeason(s);resolveFixtures(s);let todo=s.fixtures.filter(f=>!f.result&&f.day<=s.day&&f.home&&f.away);for(let safety=0;todo.length&&safety<50;safety++){for(const f of todo){recordResult(s,f,simulateSeries(s,f));count++;}resolveFixtures(s);todo=s.fixtures.filter(f=>!f.result&&f.day<=s.day&&f.home&&f.away);}if(s.day===target)break;dayEconomy(s);}return {state:s,count};}

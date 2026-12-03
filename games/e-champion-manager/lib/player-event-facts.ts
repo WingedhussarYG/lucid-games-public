@@ -1,7 +1,9 @@
 import {club} from './catalog';
+import {STAFF_JOBS} from './rules';
+import {medicalRole,staffCapacity} from './staff';
 import {ageAt} from './people';
 import {selectionHealthy} from './injury-status';
-import type {GameState, Player} from './types';
+import type {GameState, Player, Role, Staff} from './types';
 import {callupFact, retirementFact, type PlayerEventFact} from './player-event';
 
 export type EsportsPlayerEvents = {lastRollover: number; events: PlayerEventFact[]};
@@ -15,7 +17,9 @@ export function validEsportsPlayerEvents(value: unknown) {
   return Number.isInteger(item.lastRollover) && item.lastRollover >= 0 &&
     Array.isArray(item.events) && item.events.length <= 500 && item.events.every(e =>
       e && (e.kind === 'retirement' || e.kind === 'callup') && typeof e.id === 'string' && e.id.length <= 500 &&
-      typeof e.participantId === 'string' && typeof e.teamId === 'string' && typeof e.date === 'string' &&
+      typeof e.participantId === 'string' && typeof e.teamId === 'string' &&
+      (e.kind !== 'retirement' || (e.job === undefined || typeof e.job === 'string' && e.job.length <= 80) &&
+        (e.employer === undefined || typeof e.employer === 'string' && e.employer.length <= 200)) && typeof e.date === 'string' &&
       /^\d{4}-\d{2}-\d{2}$/.test(e.date) && Array.isArray(e.fields) && e.fields.length === (e.kind === 'retirement' ? 1 : 2) &&
       e.fields.every(s => typeof s === 'string' && s.length <= 200) &&
       (e.kind !== 'callup' || typeof e.nationalTeamId === 'string'));
@@ -100,6 +104,89 @@ function updateLists(g: Career, old: Player, successor: Player | undefined, coun
   if (features.health) { delete features.health.records[old.id]; delete features.health.loads[old.id]; }
 }
 
+/** Take players out of the save with every reference to them: lineups, national lists, captains, form, health. */
+export function removePlayers(g: Career, ids: Set<string>) {
+  if (!ids.size) return;
+  const gone = g.players.filter(p => ids.has(p.id));
+  g.players = g.players.filter(p => !ids.has(p.id));
+  for (const p of gone) updateLists(g, p, undefined, undefined);
+  for (const r of Object.keys(g.nationalLineup) as Role[]) if (ids.has(g.nationalLineup[r])) delete g.nationalLineup[r];
+}
+/** About one leaving player in ten joins a staff; the rest retire with only their name kept. */
+export const STAFF_SHARE = .1;
+const ALUMNI_JOBS = ['코치', '아카데미 코치', '전력분석관', '팀 매니저'];
+/** Builds a staff entry from a leaving player: the former club if it is an AI club with a free post, otherwise the staff market. */
+function joinStaff(g: Career, p: RosterPlayer): Staff | undefined {
+  const token = g.id + ':staff:' + p.id;
+  if (draw(token) >= STAFF_SHARE || g.staff.some(x => x.id === 'alumni:' + p.id)) return;
+  const job = ALUMNI_JOBS[Math.floor(draw(token + ':job') * ALUMNI_JOBS.length)];
+  const former = p.team || p.lastClubId || '';
+  const team = former && former !== g.club && club(former) && g.staff.filter(x => x.team === former && x.job === job).length < staffCapacity(job) ? former : '';
+  const rating = Math.max(35, Math.min(85, Math.round(p.rating * .8 + draw(token + ':rating') * 10)));
+  const cost = STAFF_JOBS.find(x => x.name === job)?.cost || 60000;
+  const end = team ? (g.year + 1) + '-11-16' : null;
+  const staff: Staff = {id: 'alumni:' + p.id, handle: p.handle, name: p.name, team, job, role: medicalRole(job), source: '선수 은퇴 후 전향',
+    verified: false, rating, salary: Math.round(cost * (.6 + rating / 200) / 1000) * 1000, contractEnd: end, contractLabel: end || '자유계약',
+    ...(p.countryCode ? {countryCode: p.countryCode} : {})};
+  g.staff.push(staff);
+  g.news.unshift({day: g.day, text: (p.handle || p.name) + ' 은퇴 · ' + job + ' 전향'}); g.news = g.news.slice(0, 100);
+  return staff;
+}
+/** Records the departure (name only, plus the staff job for those who joined one). The caller removes the player. */
+function leave(g: Career, p: RosterPlayer) {
+  const staff = joinStaff(g, p);
+  addFact(g, retirementFact(date(g), p.id, p.handle || p.name, staff));
+}
+const absolute = (g: GameState) => Math.floor(Date.UTC(g.year, 0, 1 + g.day) / 86400000);
+export const FREE_AGENT_DAYS = 365;
+/** Players the user holds through the national team they manage: today's lineup and the pinned, draft or confirmed lists. */
+function heldByUser(g: Career) {
+  const list = g.national ? g.managerFeatures?.national['national:' + g.national] : undefined;
+  return new Set([...(g.national ? Object.values(g.nationalLineup || {}) : []), ...(list ? [...list.pinned, ...list.draft, ...list.confirmed] : [])]);
+}
+// Daily: a free agent is dated from the first day without a club (old saves: from the first review, so an upgrade
+// never retires everyone at once). After FREE_AGENT_DAYS unsigned he leaves the player pool. The save keeps at least
+// 300 players, as validateSave requires.
+export function settleFreeAgents(g: Career) {
+  const today = absolute(g), leaving: RosterPlayer[] = [];
+  let held: Set<string> | undefined;
+  for (const p of g.players as RosterPlayer[]) {
+    if (p.team) { if (p.freeSince !== undefined) delete p.freeSince; continue; }
+    if (p.freeSince === undefined) { p.freeSince = today; continue; }
+    if (today - p.freeSince < FREE_AGENT_DAYS || p.loan || (held ??= heldByUser(g)).has(p.id)) continue;
+    leaving.push(p);
+  }
+  const room = g.players.length - 300;
+  if (!leaving.length || room <= 0) return;
+  const out = leaving.sort((a, b) => a.freeSince! - b.freeSince! || (a.id < b.id ? -1 : 1)).slice(0, room);
+  for (const p of out) leave(g, p);
+  removePlayers(g, new Set(out.map(p => p.id)));
+}
+const RESERVE = 'medicalreserve:';
+/** Medical reserves for AI clubs and national teams were never released, so every injury left one more player in the
+ *  save. At the season rollover a reserve leaves once a real player covers the role (one reserve is kept otherwise).
+ *  The user's club and national team keep theirs; they are recreated on demand by ensureNationalMatchDepth. */
+function releaseReserves(g: Career) {
+  const own = new Set([g.club, 'national:' + g.national]), held = heldByUser(g), covered = new Set<string>(), kept = new Set<string>(), ids = new Set<string>();
+  for (const p of g.players) if (!p.id.startsWith(RESERVE)) {
+    if (p.team && p.native) covered.add(p.team + '|' + p.role);
+    if (p.nationality) covered.add('national:' + p.nationality + '|' + p.role);
+  }
+  for (const p of g.players.filter(p => p.id.startsWith(RESERVE)).sort((a, b) => b.rating - a.rating || (a.id < b.id ? -1 : 1))) {
+    if (own.has(p.team) || held.has(p.id) || p.loan) continue;
+    const key = p.team + '|' + p.role;
+    if (covered.has(key) || kept.has(key)) ids.add(p.id); else kept.add(key);
+  }
+  removePlayers(g, ids);
+}
+/** Load-time and rollover compaction: retirement records keep no club, and title history keeps last season,
+ *  this season and the user's own titles (the only entries anything reads). */
+export function compactCareer(g: Career) {
+  for (const e of g.playerCareerEvents?.events || []) if (e.kind === 'retirement') e.teamId = '';
+  if (g.history?.length) g.history = g.history.filter(h => h.year >= g.year - 1 || h.winner === g.club);
+  return g;
+}
+
 // A simulated decision on January 1 only; lack of a public birth date is never
 // interpreted as evidence of age or retirement. Real-world biographies stay intact.
 export function settleEsportsRetirements(g: Career) {
@@ -131,7 +218,9 @@ export function settleEsportsRetirements(g: Career) {
     }
     const alternate = other && (!successor || other.rating >= successor.rating) ? other : successor;
     updateLists(g, p, successor, alternate);
+    leave(g, p);
     g.players.splice(g.players.indexOf(p), 1);
-    addFact(g, retirementFact(date(g), p.team || p.lastClubId || '', p.id, p.handle || p.name));
   }
+  releaseReserves(g);
+  compactCareer(g);
 }

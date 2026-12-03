@@ -1,3 +1,5 @@
+// A retired player keeps only a name: the record id (with the player id, so it is never reused), date and, for the
+// one in ten who join a staff, the job and employer. teamId (the last club) is left empty; older saves are cleared on load.
 export type RetirementFact = {
   id: string;
   kind: 'retirement';
@@ -5,6 +7,8 @@ export type RetirementFact = {
   teamId: string;
   participantId: string;
   fields: [string];
+  job?: string;
+  employer?: string;
 };
 export type CallupFact = {
   id: string;
@@ -17,8 +21,10 @@ export type CallupFact = {
 };
 export type PlayerEventFact = RetirementFact | CallupFact | PromotionFact;
 
-export function retirementFact(date: string, teamId: string, id: string, name: string): RetirementFact {
-  return {id: 'retirement:' + id + ':' + date, kind: 'retirement', date, teamId, participantId: id, fields: [name]};
+export function retirementFact(date: string, id: string, name: string, staff?: {job: string; team: string}): RetirementFact {
+  const fact: RetirementFact = {id: 'retirement:' + id + ':' + date, kind: 'retirement', date, teamId: '', participantId: id, fields: [name]};
+  if (staff) { fact.job = staff.job; if (staff.team) fact.employer = staff.team; }
+  return fact;
 }
 export function callupFact(date: string, club: string, team: string, window: string,
                            id: string, name: string, country: string): CallupFact {
