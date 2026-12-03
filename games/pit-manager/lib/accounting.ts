@@ -48,9 +48,9 @@ export function classifyAccount(category:string,label='',amount=0):Account{
 export function cashContext(g:any){const team=g.club||g.career?.clubJob||g.teamId,day=typeof g.day==='string'?g.day:new Date(Date.UTC(g.year,0,g.day+1)).toISOString().slice(0,10);return {team,day,balance:SPORT==='football'?g.balance:SPORT==='esports'?g.cash:g.teams.find((t:any)=>t.id===team)?.budget||0,currency:SPORT==='football'?'EUR':'USD',sandbox:!!(g.sandbox||g.career?.sandbox)};}
 function append(b:CashBook,date:string,category:Account,label:string,amount:number){
  if(!Number.isFinite(amount)||!amount)return;
- b.entries.unshift({id:++b.sequence,date,category,label:label.slice(0,500),amount});b.entries=b.entries.slice(0,1600);
+ b.entries.unshift({id:++b.sequence,date,category,label:label.slice(0,500),amount:Math.round(amount*100)/100});b.entries=b.entries.slice(0,1600);
  let m=b.months.find(m=>m.month===date.slice(0,7));if(!m){m={month:date.slice(0,7),income:{},expenses:{}};b.months.push(m);b.months.sort((a,b)=>b.month.localeCompare(a.month));b.months=b.months.slice(0,60);}
- const sums=amount>0?m.income:m.expenses;sums[category]=(sums[category]||0)+Math.abs(amount);b.current+=amount;
+ const sums=amount>0?m.income:m.expenses;sums[category]=Math.round(((sums[category]||0)+Math.abs(amount))*100)/100;b.current+=amount;
 }
 export function openAccounts(g:any,balance=cashContext(g).balance):CashBook{
  const c=cashContext(g),f=g.managerFeatures??={version:1,captains:{},leadership:{},national:{},form:{},affiliations:[]};

@@ -12,6 +12,7 @@ import {officeEntry} from './club-office';
 import {officePort,migratePeople,officeDay,officeAction,changeNumber} from './office-adapter';import type {OfficeAction} from './club-office';
 import {ownerEffects,investmentLimits} from './owner-styles';
 import {foundClub,redesignClub,releaseDriver} from './club-founding';
+import {reviewDriverPool} from './retired-drivers';
 export * from './types';
 export * from './common';
 export * from './race';
@@ -58,7 +59,7 @@ export function advanceDays(g:Game,days:number,calendarOnly=false){if(!calendarO
    if(new Date(g.day+'T12:00:00Z').getUTCDay()===1){const drivers=g.drivers.filter(d=>d.team===t.id).reduce((n,d)=>n+d.salary,0)/52,staff=g.staff.filter(s=>s.team===t.id&&t.id!==g.teamId).reduce((n,s)=>n+s.salary,0)/52;const operations=(t.hiredResearch*135000+12e6)/52;if(t.id!==g.teamId)receive(g,t,(100+t.reputation)*1e6/52,'주간 스폰서·운영 수익');const pay=Math.min(t.budget,drivers+staff),driverPay=Math.min(pay,drivers);spend(g,t,driverPay,'드라이버 주간 급여',false,'players');spend(g,t,pay-driverPay,'책임자 주간 급여',false,'staff');const op=Math.min(t.budget,operations,Math.max(0,CAP-t.capSpent));const researchers=Math.min(op,t.hiredResearch*135000/52);spend(g,t,researchers,'연구진 급여',true,'research');spend(g,t,op-researchers,'공장 운영비',true,'maintenance');}
    if(g.day.endsWith('-01')&&t.id!==g.teamId)receive(g,t,periodShare(clubPayout(g,undefined,t.id).annualMedia,Number(g.day.slice(5,7))-1,12),'리그 중앙 배분금');
    if(g.day.endsWith('-01')&&(t.id!==g.teamId||g.career.mode==='manager')&&occupiedSlots(t.projects,'upgrade')<2&&t.capSpent+8e6<CAP&&t.budget>15e6){const area=t.id===g.teamId?t.development:(['aero','chassis','power','reliability'] as Component[])[Math.floor(random(g)*4)];if(t.projects.some(p=>p.type==='upgrade'&&p.area===area))continue;spend(g,t,7e6,`이사회 승인 ${COMPONENTS[area]} 개발`);t.projects.push({id:`ai-${g.day}-${t.id}`,type:'upgrade',area,name:`${COMPONENTS[area]} 개발`,cost:7e6,days:25,remaining:25,gain:2.4,units:2});if(t.id===g.teamId)news(g,`이사회가 ${COMPONENTS[area]} 개발 요청을 승인했습니다.`);}
-  }healthDay(g);settleBusiness(g);officeDay(g);}g.training.lastDay=g.day;
+  }healthDay(g);settleBusiness(g);officeDay(g);reviewDriverPool(g);}g.training.lastDay=g.day;
 }
 export function nextWeekend(g:Game){idleOnly(g);if(g.round>=g.calendar.length)throw Error('다음 시즌을 준비하세요.');const start=addDays(g.calendar[g.round].date,-2);const days=Math.ceil((Date.parse(start)-Date.parse(g.day))/86400000);if(days>0)advanceDays(g,days);automatedTeamOperations(g);prepareWeekend(g);}
 export function maintenanceRate(g:Game){return 1-businessEffects(g).maintenanceDiscount;}
@@ -137,7 +138,7 @@ export function newSeason(g:Game){if(g.round<g.calendar.length||g.weekend?.stage
  g.day=g.day>`${g.year}-12-31`?g.day:`${g.year}-12-31`;settleBusiness(g);const promised=new Set(g.drivers.filter(d=>d.nextContract).map(d=>d.id));g.career.invested=0;g.year++;g.day=`${g.year}-02-16`;g.round=0;g.weekend=null;g.calendar=TRACKS.map((t,i)=>({id:`${g.year}-${i+1}`,track:t.id,date:`${g.year}${t.date.slice(4)}`,sprint:t.sprint,done:false,results:{}}));
  healthDay(g);ageDrivers(g);g.business.seasonIncome=0;g.business.seasonCosts=0;g.business.commercialIncome=0;g.business.commercialSpent=0;agePartnerDrivers(g);partnerYouthIntake(g);
  for(const t of g.teams){const contracted=g.drivers.filter(d=>d.team===t.id&&d.role==='race');if(contracted.length>2){const keep=contracted.sort((a,b)=>Number(promised.has(b.id))-Number(promised.has(a.id))||b.contractEnd-a.contractEnd||b.salary-a.salary).slice(0,2);for(const d of contracted)if(!keep.includes(d)){d.team=null;d.role='free';}}const reserves=g.drivers.filter(d=>d.team===t.id&&d.role==='reserve').sort((a,b)=>Number(promised.has(b.id))-Number(promised.has(a.id))||b.contractEnd-a.contractEnd);for(const d of reserves.slice(t.foundation?2:1)){d.team=null;d.role='free';}t.reserve=reserves[0]?.id??'';t.drivers=g.drivers.filter(d=>d.team===t.id&&d.role==='race').map(d=>d.id) as [string,string];t.stats=emptyStats();t.capSpent=60e6;t.projects=[];for(const area of Object.keys(COMPONENTS) as Component[]){t.car[area]=clamp(t.car[area]*.96+t.research[area],40,99);t.research[area]=0;}t.car.name=`${t.short}-${String(g.year).slice(2)}`;t.car.condition=[100,100];t.car.engines=[1,1];t.car.engineUses=[0,0];t.car.gridPenalty=[0,0];t.car.spares=4;}
- replenishDrivers(g,true);ensureRosters(g);settleBusiness(g);officeDay(g);news(g,`${g.year} 시즌 개막 준비. 이후 시즌은 2026 개최지를 유지한 커리어용 달력을 사용합니다.`);
+ reviewDriverPool(g);replenishDrivers(g,true);ensureRosters(g);settleBusiness(g);officeDay(g);news(g,`${g.year} 시즌 개막 준비. 이후 시즌은 2026 개최지를 유지한 커리어용 달력을 사용합니다.`);
 }
 function text(v:unknown){if(typeof v!=='string'||v.length>100)throw Error('입력값을 확인하세요.');return v;}
 function number(v:unknown){if(typeof v!=='number'||!Number.isFinite(v))throw Error('숫자를 입력하세요.');return v;}
