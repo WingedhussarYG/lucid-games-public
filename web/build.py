@@ -111,6 +111,11 @@ def add_game(slug, game, path, version, assets, robots):
             cfg = json.loads((src / 'config.json').read_text())
             if cfg.get('slug') != slug: raise SystemExit(f'{path.name}: config.json slug is {cfg.get("slug")!r}')
             shutil.copytree(src / 'www', app); shutil.copy(src / 'routes.mjs', home / 'routes.mjs')
+            # root addresses in the game's style sheets (its fonts) point straight into its folder: otherwise every one is a
+            # request to the Worker for a redirect (worker.mjs) before the file itself starts to load
+            for sheet in app.rglob('*.css'):
+                text = sheet.read_text('utf-8'); fixed = re.sub(r'url\((\s*["\']?)/(?!/|_site/|play/)', lambda m: 'url(' + m.group(1) + base + '/', text)
+                if fixed != text: sheet.write_text(fixed, 'utf-8')
             # converter for saves from the previous edition (optional): served next to routes.mjs, with its data folder
             if (src / 'migrate-private.mjs').is_file(): shutil.copy(src / 'migrate-private.mjs', home / 'migrate-private.mjs')
             if (src / 'migrate').is_dir(): shutil.copytree(src / 'migrate', home / 'migrate')
@@ -122,9 +127,17 @@ def add_game(slug, game, path, version, assets, robots):
             page = re.sub(r'<div id="portable-bar">.*?</div>', '', page, flags=re.S)
             page = re.sub(r"<script>document\.getElementById\('portable-mode-label'\).*?</script>", '', page, flags=re.S)
             page = page.replace('src="/_portable/game.js"', 'src="/_site/bridge.mjs"').replace('href="/', f'href="{base}/')
-            page = page.replace('<script>/*PORTABLE_BOOT*/</script>', '<script src="/_site/i18n.js"></script><script>/*PORTABLE_BOOT*/</script>')
+            page = page.replace('<script>/*PORTABLE_BOOT*/</script>', '<script src="/_site/i18n.js"></script><script src="/_site/swipe-guard.js"></script><script>/*PORTABLE_BOOT*/</script>')
             page = page.replace('/*PORTABLE_BOOT*/', boot_script(slug, game, base, sorted(p.stem for p in (src / 'www/locales').glob('*.json'))))
+            # the runtime asks for these one after another (bridge.mjs, then sql.js, then the game's routes, then the game);
+            # announced here, they all download and compile in parallel while the page starts
+            locales = any((src / 'www/locales').glob('*.json'))
+            preload = ('<link rel="modulepreload" href="/_site/bridge.mjs"><link rel="preload" href="/_site/sql-wasm.js" as="script">'
+                       '<link rel="preload" href="/_site/sql-wasm.wasm" as="fetch" crossorigin>'
+                       f'<link rel="modulepreload" href="/play/{slug}/routes.mjs"><link rel="modulepreload" href="{base}/_portable/game.js">'
+                       + ('<link rel="preload" href="/_site/translate.js" as="script">' if locales else ''))
             page = page.replace('<head>', '<head>' + robots, 1)
+            page = page.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + preload, 1) if '<meta charset="utf-8">' in page else page.replace('<head>', '<head>' + preload, 1)
             # an icon the module does not ship (the page or the game would ask for it and get 404): use the site's art for the game
             if not (app / 'favicon.svg').is_file(): shutil.copy(HERE / 'art' / f'{slug}.svg', app / 'favicon.svg')
             for href in re.findall(r'<link[^>]*rel="(?:shortcut )?icon"[^>]*href="([^"]+)"', page):
@@ -136,6 +149,10 @@ def add_game(slug, game, path, version, assets, robots):
         else:
             if not (src / 'index.html').is_file(): raise SystemExit(f'{path.name}: index.html is missing')
             shutil.copytree(src, app)
+            # the game runs in a frame: keep sideways swipes in it as on the site's own pages (runtime/swipe-guard.js)
+            entry = app / 'index.html'; html = entry.read_text('utf-8')
+            if html.count('</head>') != 1: raise SystemExit(f'{path.name}: index.html needs one </head>')
+            entry.write_text(html.replace('</head>', '<script src="/_site/swipe-guard.js"></script></head>'), 'utf-8')
             manifest = {'kind': 'static', 'slug': slug, 'version': version}
     (home / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False))
     info = {'slug': slug, 'kind': game['kind'], 'titles': {'ko': game['ko'], 'en': game['en']}}
@@ -161,7 +178,7 @@ def main():
     out = a.out.resolve(); assets = out / 'assets'; site = assets / '_site'
     if out.exists(): shutil.rmtree(out)
     site.mkdir(parents=True)
-    for f in ('i18n.js', 'bridge.mjs', 'saves.mjs', 'transfer-worker.mjs', 'translate.js', 'rts-storage.js', 'bar.css'): shutil.copy(HERE / 'runtime' / f, site / f)
+    for f in ('i18n.js', 'swipe-guard.js', 'bridge.mjs', 'saves.mjs', 'transfer-worker.mjs', 'translate.js', 'rts-storage.js', 'bar.css'): shutil.copy(HERE / 'runtime' / f, site / f)
     for f in ('home.css', 'home.mjs', 'home-saves.mjs', 'home-strings.js', 'play.mjs'): shutil.copy(HERE / 'pages' / f, site / f)
     shutil.copytree(HERE / 'art', site / 'art')
     notices = HERE.parent / 'THIRD-PARTY-NOTICES.txt'

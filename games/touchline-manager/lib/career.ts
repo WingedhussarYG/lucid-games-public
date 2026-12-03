@@ -51,8 +51,10 @@ const COUNTRIES=MORE_NATIONS;
 export const nationName = (code:string) => COUNTRIES[code]?.[0] || code;
 export const nationFlag = (code:string) => COUNTRIES[code]?.[1] || '🌐';
 export function availableNations(players: {id:string;nation:string;pos:string}[]) {
- const unique=[...new Map(players.map(p=>[p.id,p])).values()];
- return Object.keys(COUNTRIES).map(code=>{const ps=unique.filter(p=>canonicalNation(p.nation)===code);return {code,name:nationName(code),flag:nationFlag(code),count:ps.length,gk:ps.filter(p=>role(p.pos)==='GK').length};}).filter(n=>n.count>=16&&n.gk>=1).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+ // One pass over the players (a world holds about 25,000), not one pass per country.
+ const tally=new Map<string,{count:number;gk:number}>();
+ for(const p of new Map(players.map(p=>[p.id,p])).values()){const code=canonicalNation(p.nation);let t=tally.get(code);if(!t)tally.set(code,t={count:0,gk:0});t.count++;if(role(p.pos)==='GK')t.gk++;}
+ return Object.keys(COUNTRIES).map(code=>{const t=tally.get(code);return {code,name:nationName(code),flag:nationFlag(code),count:t?.count??0,gk:t?.gk??0};}).filter(n=>n.count>=16&&n.gk>=1).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
 }
 export function careerOf(g: Game): Career {
  return g.career || { version:2,mode:'manager',sandbox:false,clubJob:g.teamId,nationalJob:null,national:null,clubArchive:{},offers:[],jobHistory:[],owner:null };
@@ -223,7 +225,8 @@ export function sandboxRecruit(g:Game,pid:string):Game {
 }
 export function generateOffers(g:Game):Game {
  if(isOwner(g)||g.round===0||g.round%6)return g;const c=careerOf(g);let out={...g,career:{...c,offers:c.offers.filter(o=>o.expires>=g.day)}};
- const clubs=g.teams.filter(t=>!t.inactive&&!['international','external'].includes(t.league)&&t.id!==c.clubJob&&g.players.filter(p=>p.teamId===t.id).length>=11),nations=availableNations(g.players).filter(n=>n.code!==c.nationalJob);
+ const squad=new Map<string,number>();for(const p of g.players)squad.set(p.teamId,(squad.get(p.teamId)||0)+1);
+ const clubs=g.teams.filter(t=>!t.inactive&&!['international','external'].includes(t.league)&&t.id!==c.clubJob&&(squad.get(t.id)||0)>=11),nations=availableNations(g.players).filter(n=>n.code!==c.nationalJob);
  if(clubs.length)out=requestOffer(out,'club',clubs[hash(g.id+g.round+'club')%clubs.length].id) as typeof out;
  if(nations.length)out=requestOffer(out,'national',nations[hash(g.id+g.round+'nation')%nations.length].code) as typeof out;
  return out;
