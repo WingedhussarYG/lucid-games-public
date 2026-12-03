@@ -1,10 +1,12 @@
 import {OFFICERS,type Era,type FleetProgress,type Ship} from './naval';
+import {applyPublicRenames} from './public-renames';
 import {migrateCatalog} from './catalog-migration';
 import type {GameState} from './state';
 const eras:Era[]=['historical','modern'];
 // JSON save migration: preserve paid officers and old IDs, share recruitment
 // across eras, and keep normal/sandbox ownership completely separate.
 export function normalizeProgress(state:GameState,catalog:Ship[]){
+ applyPublicRenames(state);
  migrateCatalog(state,catalog);
  for(const mode of ['normal','sandbox'] as const){
   const fleet=mode==='sandbox'?state.devProgress:state.progress;

@@ -43,11 +43,11 @@ export const namedShipAppearance:Record<string,Design>={
  'boss-hornigold':{masts:2,beam:.84,rig:'gaff',rows:1,guns:5,castle:.09,wood:'#443b2e',stripe:'#878662'},
  'boss-bellamy':{masts:3,beam:1.15,rows:2,guns:8,castle:.15,wood:'#754728',stripe:'#dbb776',sails:'#d4c59b'},
  'boss-vane':{masts:2,beam:.78,rig:'gaff',rows:1,guns:6,castle:.08,wood:'#43332e',sails:'#b6b29c',stripe:'#a34636'},
- 'boss-flint':{masts:3,beam:1.18,rows:2,guns:10,castle:.22,wood:'#302c2a',stripe:'#9d8351',sails:'#afa483',ornament:true},
- 'boss-jones':{masts:3,beam:1.12,rows:2,guns:8,castle:.22,wood:'#3e5b4f',sails:'#a1afa0',stripe:'#576f5c',torn:true},
+ 'boss-cask':{masts:3,beam:1.18,rows:2,guns:10,castle:.22,wood:'#302c2a',stripe:'#9d8351',sails:'#afa483',ornament:true},
+ 'boss-hale':{masts:3,beam:1.12,rows:2,guns:8,castle:.22,wood:'#3e5b4f',sails:'#a1afa0',stripe:'#576f5c',torn:true},
  'boss-hayreddin':{masts:3,beam:.71,depth:.15,rig:'lateen',rows:1,guns:5,castle:.16,oars:true,wood:'#613d28',sails:'#cda45c',trim:'#cbaa58'},
  'boss-wangzhi':{masts:4,beam:1.32,depth:.25,rig:'junk',rows:2,guns:9,castle:.24,wood:'#684328',sails:'#ab8651',stripe:'#994437'},
- 'boss-gildong':{masts:2,beam:1.35,depth:.24,rig:'junk',rows:2,guns:9,castle:.24,oars:true,wood:'#6b4929',sails:'#d3b26d',trim:'#c7a44c',stripe:'#547365',ornament:true},
+ 'boss-baekrin':{masts:2,beam:1.35,depth:.24,rig:'junk',rows:2,guns:9,castle:.24,oars:true,wood:'#6b4929',sails:'#d3b26d',trim:'#c7a44c',stripe:'#547365',ornament:true},
 };
 export function shipAppearance(hull:Hull):ShipAppearance{
  const id=hullDesignId(hull.id),art=hullArt(hull),east=art.category==='east'||hull.buildRegion==='동아시아',galley=/galley|galleass|xebec/.test(id),turtle=id.includes('turtle');

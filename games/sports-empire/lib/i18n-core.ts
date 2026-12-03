@@ -9,7 +9,7 @@ function prepare(catalog:Catalog):Prepared{
  for(const [source,target] of Object.entries(catalog.messages))if(/\{\d+\}/.test(source)){
   const parts=source.split(/(\{\d+\})/),ids:number[]=[];
   const pattern=parts.map(part=>/^\{\d+\}$/.test(part)?(ids.push(Number(part.slice(1,-1))),'(.*?)'):escape(part)).join('');
-  if(ids.every((id,i)=>id===i))templates.push({pattern:new RegExp('^'+pattern+'$'),target,head:parts[0],score:source.replace(/\{\d+\}/g,'').length,numeric:ids.map((_,i)=>/^\s*(?:명|장|건|위|회|점|세|일|주|년|개월|승|무|패|차|주차|단계|개|분|초|원|배|경기|라운드)(?:$|[\s·.,/])/.test(parts[i*2+2]||'')),anchor:parts.filter((_,i)=>i%2===0).sort((a,b)=>b.length-a.length)[0]||''});
+  if(ids.every((id,i)=>id===i))templates.push({pattern:new RegExp('^'+pattern+'$'),target,head:parts[0],score:source.replace(/\{\d+\}/g,'').length,numeric:ids.map((_,i)=>/^\s*(?:명|장|건|위|회|점|세|일|주|년|개월|승|무|패|차|주차|단계|개|분|초|원|배|경기|라운드|시즌)(?:$|[\s·.,/])/.test(parts[i*2+2]||'')),anchor:parts.filter((_,i)=>i%2===0).sort((a,b)=>b.length-a.length)[0]||''});
  }
  templates.sort((a,b)=>b.score-a.score||b.head.length-a.head.length);
  const terms=Object.keys(catalog.messages).filter(s=>!s.includes('{')&&s.length>1&&s.length<=180&&/[가-힣]/.test(s)).sort((a,b)=>b.length-a.length);
@@ -38,11 +38,15 @@ function translated(text:string,catalog:Catalog,state:Prepared,depth:number):str
  if(date)return new Intl.DateTimeFormat(catalog.locale,{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(+date[1],+date[2]-1,+date[3])));
  const clock=/^(오전|오후)\s*(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(text);
  if(clock)return new Intl.DateTimeFormat(catalog.locale,{hour:'2-digit',minute:'2-digit',...(clock[4]?{second:'2-digit'}:{}),timeZone:'UTC'}).format(new Date(Date.UTC(2000,0,1,+clock[2]%12+(clock[1]==='오후'?12:0),+clock[3],+(clock[4]||0))));
+ // Lines around inline markup ('…{0}…' for a <br/>) that are each complete catalogue phrases translate as phrases.
+ if(/\{\d+\}/.test(text)){const tokens=text.split(/(\{\d+\})/);if(tokens.every((part,i)=>i%2===1||!part.trim()||own(catalog.messages,normal(part))!==undefined||own(catalog.identities,normal(part))!==undefined)){const result=tokens.map((part,i)=>i%2===1||!part.trim()?part:translated(part,catalog,state,depth+1)).join('');if(result!==text)return result;}}
  for(const entry of state.templates){
   if(entry.head&&!text.startsWith(entry.head)||entry.anchor&&!text.includes(entry.anchor))continue;
   const match=entry.pattern.exec(text);if(!match)continue;
+  // A short phrase such as "{0} 인수" applies to one segment; "야구 · 직접 인수" is split at the dot first.
+  if(!entry.anchor.includes('·')&&!entry.head.includes('·')&&match.slice(1).some(value=>value.includes(' · ')))continue;
   // "{0}장" counts items; it must never match "입장", "시장" or "저장".
-  if(entry.numeric.some((required,i)=>required&&!/^(?:[+−–\-]?\d[\d,.\s]*|∞|\{\d+\})$/.test(match[i+1])))continue;
+  if(entry.numeric.some((required,i)=>required&&!/^(?:[+−–\-]?\d[\d,.\s/]*|∞|\{\d+\})$/.test(match[i+1])))continue;
   const result=entry.target.replace(/\{(\d+)\}/g,(_,id)=>{const value=match[Number(id)+1]??'',key=normal(value);return key===text?value:translated(key,catalog,state,depth+1);});
   if(result!==text)return result;
  }

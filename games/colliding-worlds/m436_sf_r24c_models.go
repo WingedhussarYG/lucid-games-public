@@ -34,8 +34,8 @@ func r24cWideMesh(civ *CivData, pc RGB, env string, kind int) *Mesh {
 		r24cPalace(m, p, pc)
 	case cbMonLibrary:
 		r24cLibrary(m, p, pc)
-	case cbMonLabudur:
-		r24cLabudur(m, p, pc)
+	case cbMonColossus:
+		r24cColossus(m, p, pc)
 	case cbMonLighthouse:
 		r24cLighthouse(m, p, pc)
 	default:
@@ -115,37 +115,46 @@ func r24cHyperGate(m *Mesh, p SFPal, pc RGB) {
 	con := hexc(0x5d646c)
 	m.SetMat(MatFerro)
 	r24cSlab(m, 1.42, con.Scale(.7), con)
-	ax := v3(1, 1, 0).Norm()
 	side := v3(1, -1, 0).Norm()
-	c := v3(-.1, -.1, 1.4)
+	c := v3(-.1, -.1, 0)
+	zc, R := 1.35, 1.1
+	at := func(a float64) V3 { return c.Add(side.Mul(math.Cos(a) * R)).Add(v3(0, 0, zc+math.Sin(a)*R)) }
+	// hexagonal leap frame with corner nodes
 	m.SetMat(MatMetal)
-	m.Torus(c, ax, 1.12, .12, 28, 6, p.Main)
-	m.Torus(c, ax, .98, .035, 28, 4, p.Glow)
-
-	for i := 0; i < 12; i++ {
-		a := float64(i) * math.Pi / 6
-		q := c.Add(side.Mul(math.Cos(a) * 1.12)).Add(v3(0, 0, math.Sin(a)*1.12))
-		m.OBox(q, ax, .17, .1, .1, p.Sec, pc)
+	for i := 0; i < 6; i++ {
+		a0, a1 := float64(i)*math.Pi/3, float64(i+1)*math.Pi/3
+		m.Rod(at(a0), at(a1), .085, .085, 6, p.Main)
+		m.Rod(at(a0).Add(v3(0, 0, -.03)), at(a1).Add(v3(0, 0, -.03)), .03, .03, 4, p.Sec)
+		n := at(a0)
+		m.Sphere(n.X, n.Y, n.Z, .14, 8, p.Sec)
+		m.GlowDot(p.Glow, n, .06)
 	}
-	for _, s := range []float64{-1, 1} {
-		b := c.Add(side.Mul(s * .78))
-		m.OBox(v3(b.X, b.Y, .3), ax, .3, .2, .26, p.Sec, p.Main)
-		m.OBox(v3(b.X, b.Y, .72), ax, .2, .13, .2, p.Main, p.Main.Scale(1.1))
+	// support pylons under the lower edge
+	for _, a := range []float64{4 * math.Pi / 3, 5 * math.Pi / 3} {
+		b := at(a)
+		m.Lathe(b.X, b.Y, .06, b.Z-.06, [][2]float64{{0, .2}, {.2, .14}, {1, .1}}, 6, p.Sec, true)
 	}
-
-	var disc []V3
-	for i := 0; i < 16; i++ {
-		a := float64(i) * math.Pi / 8
-		disc = append(disc, c.Add(side.Mul(math.Cos(a)*.95)).Add(v3(0, 0, math.Sin(a)*.95)))
-	}
+	// energy lattice: horizontal bands clipped to the hexagon
 	m.SetMat(MatFlat)
-	m.Glow(p.Glow.Mix(hexc(0x1b2a55), .45), disc...)
-	for i := 0; i < 5; i++ {
-		a := float64(i) * 1.26
-		m.GlowDot(hexc(0xffffff).Mix(p.Glow, .4), c.Add(side.Mul(math.Cos(a)*.5)).Add(v3(0, 0, math.Sin(a)*.5)).Add(ax.Mul(.02)), .05)
+	for z := zc - R*.82; z < zc+R*.82; z += .13 {
+		hw := (R - math.Abs(z-zc)/math.Sqrt(3)) * .9
+		a := c.Add(side.Mul(-hw))
+		b := c.Add(side.Mul(hw))
+		m.Glow(p.Glow.Mix(hexc(0x1b2a55), .3), v3(a.X, a.Y, z), v3(b.X, b.Y, z), v3(b.X, b.Y, z+.035), v3(a.X, a.Y, z+.035))
 	}
-
+	for i := -2; i <= 2; i++ {
+		q := c.Add(side.Mul(float64(i) * .3))
+		hz := (R - math.Abs(float64(i)*.3)) * math.Sqrt(3) / 2 * .95
+		m.Glow(hexc(0xffffff).Mix(p.Glow, .5), v3(q.X, q.Y, zc-hz), v3(q.X+.012, q.Y+.012, zc-hz), v3(q.X+.012, q.Y+.012, zc+hz), v3(q.X, q.Y, zc+hz))
+	}
+	// approach rails toward the frame
 	m.SetMat(MatMetal)
+	ax := v3(1, 1, 0).Norm()
+	for _, s := range []float64{-.25, .25} {
+		a := c.Add(side.Mul(s)).Add(ax.Mul(-1.2))
+		b := c.Add(side.Mul(s)).Add(ax.Mul(-.15))
+		m.Rod(v3(a.X, a.Y, .1), v3(b.X, b.Y, .4), .03, .03, 5, p.Metal)
+	}
 	for _, q := range [][2]float64{{1.05, -.3}, {-.3, 1.05}, {1.1, 1.1}, {.55, .55}} {
 		h := 1.0
 		if q[0] == .55 {
@@ -158,7 +167,6 @@ func r24cHyperGate(m *Mesh, p SFPal, pc RGB) {
 		m.Cone(q[0], q[1], .06+h, .16, .09, 6, p.Main)
 		m.TubePath([]V3{v3(q[0], q[1], .1), v3((q[0]+c.X)/2, (q[1]+c.Y)/2, .1), v3(c.X+.2, c.Y+.2, .12)}, .03, .03, 5, p.Dark)
 	}
-
 	m.SetMat(MatPaint)
 	m.BevelBox(WorldFrame().At(-1.0, -1.0, .22), .3, .3, .16, .02, p.Main, p.Main.Scale(1.1))
 	m.Box(-1.25, -.72, .2, -.75, -.7, .28, pc, pc)
@@ -444,7 +452,7 @@ func r24cLibrary(m *Mesh, p SFPal, pc RGB) {
 	}
 }
 
-func r24cLabudur(m *Mesh, p SFPal, pc RGB) {
+func r24cColossus(m *Mesh, p SFPal, pc RGB) {
 	side, top := r24cStone(p)
 	br := p.Metal.Mix(hexc(0xb07a3c), .6)
 	hi := br.Scale(1.18)

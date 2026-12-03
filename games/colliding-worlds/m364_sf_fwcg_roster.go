@@ -32,7 +32,7 @@ func init() {
 		sfDefine(f)
 
 	}
-	v21FactionBonuses["fwc_talons"] = vs(vb("food", "gather", .10), vb("medic", "work", .10), vb("melee", "hp", .10), vb("hero", "train", .10))
+	v21FactionBonuses["fwc_talons"] = vs(vb("food", "gather", .10), vb("medic", "work", .10), vb("melee", "hp", .10), vb("vehicle", "train", .10))
 	v21FactionBonuses["fwc_aurelian"] = vs(vb("wood", "gather", .10), vb("zavizus", "los", 1), vb("zavizus", "atk", .10), vb("army", "spd", .05))
 	v21FactionBonuses["fwc_veinguard"] = vs(vb("stone", "gather", .15), vb("building", "hp", .05), vb("foot", "armor", 1), vb("siege", "atk", .10))
 	v21FactionBonuses["fwc_transylvania"] = vs(vb("building", "cost", -.10), vb("worker", "los", 1), vb("zavizus", "rng", 1), vb("defense", "hp", .15))

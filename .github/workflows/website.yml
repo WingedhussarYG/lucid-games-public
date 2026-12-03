@@ -45,7 +45,17 @@ jobs:
           mkdir -p "$RUNNER_TEMP/modules"
           if [ "$(gh release view "${{ inputs.tag }}" --json isDraft -q .isDraft 2>/dev/null)" = false ]; then
             gh release download "${{ inputs.tag }}" --pattern '*.lgm' --dir "$RUNNER_TEMP/modules"
+            # download links follow exactly what this release holds: its catalog.json rows and its file names
+            gh release download "${{ inputs.tag }}" --pattern catalog.json --dir "$RUNNER_TEMP"
+            gh release view "${{ inputs.tag }}" --json assets -q '.assets[].name' > "$RUNNER_TEMP/assets.txt"
+            python3 - "$RUNNER_TEMP" "${{ inputs.tag }}" <<'EOF'
+          import json, sys
+          t = sys.argv[1]; m = json.load(open('release-manifest.json'))
+          m.update(tag=sys.argv[2], modules=json.load(open(t + '/catalog.json'))['modules'], files=sorted(open(t + '/assets.txt').read().split()))
+          open('release-manifest.json', 'w').write(json.dumps(m, ensure_ascii=False, indent=1) + '\n')
+          EOF
             echo 'LUCID_PUBLIC_RELEASES_PUBLISHED=true' >> "$GITHUB_ENV"
+            echo "LUCID_PUBLIC_RELEASE_TAG=${{ inputs.tag }}" >> "$GITHUB_ENV"
           else
             echo 'LUCID_PUBLIC_RELEASES_PUBLISHED=false' >> "$GITHUB_ENV"
             echo 'No published release: building the home page with every game and download shown as being prepared.' >> "$GITHUB_STEP_SUMMARY"

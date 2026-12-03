@@ -34,7 +34,17 @@ func modeName(k string) string {
 	if k == "campaign" {
 		return "캠페인"
 	}
-	return k
+	// unknown keys (old saves) play as the basic random map
+	return gameModes[0].Name
+}
+
+func modeKnown(k string) bool {
+	for _, m := range gameModes {
+		if m.Key == k {
+			return true
+		}
+	}
+	return false
 }
 
 var mapSizes = []struct {

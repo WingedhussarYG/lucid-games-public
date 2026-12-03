@@ -170,7 +170,7 @@ func sfBuildingMesh(k BKind, civ *CivData, pc RGB, age, v int) *Mesh {
 	m.Edges = true
 	m.SetMat(MatMetal)
 	c := sfBCtx(f, k, pc, age, v)
-	if !publicHDBuilding(m, k, c) && !publicCouncilBuilding(m, k, c) && !publicCityCenter(m, k, c) {
+	if !publicGrammarBuilding(m, k, c) && !portedBuilding(m, k, c) && !publicHDBuilding(m, k, c) && !publicCouncilBuilding(m, k, c) && !publicCityCenter(m, k, c) {
 		publicSettlement(m, k, c)
 	}
 	return publicFitStructure(m, civ, int(k), 'b', age == 3 && v == 0)
@@ -236,9 +236,21 @@ func ternBK(c bool, a, b []BKind) []BKind {
 }
 
 func sfWallMesh(f *SFFaction, pc RGB, mask int, fort bool) *Mesh {
+	if w := publicGrammarWall(f, pc, mask, fort); w != nil {
+		return w
+	}
+	if w := portedWall(f, pc, mask, fort); w != nil {
+		return w
+	}
 	return publicWall(f, pc, mask, fort)
 }
 
 func sfGateMesh(f *SFFaction, pc RGB, axis int, open bool, fort bool) *Mesh {
+	if w := publicGrammarGate(f, pc, axis, open, fort); w != nil {
+		return w
+	}
+	if w := portedGate(f, pc, axis, open, fort); w != nil {
+		return w
+	}
 	return publicGate(f, pc, axis, open, fort)
 }

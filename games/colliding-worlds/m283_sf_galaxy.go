@@ -651,6 +651,10 @@ func readGalaxy(path string) *Galaxy {
 	if err != nil {
 		return nil
 	}
+	if nb, _, ok := migGalaxy(b); ok {
+		b = nb
+		_ = storageWrite(path, b)
+	}
 	gx := &Galaxy{}
 	if len(b) > 20*1024*1024 || json.Unmarshal(b, gx) != nil || len(gx.Planets) == 0 || len(gx.Fac) == 0 || len(gx.Fac) > 8 {
 		return nil

@@ -27,14 +27,14 @@ var r24cWideDefs = map[int]r24cWideDef{
 	cbMonFaction:    {4, 16, 60, "진"},
 	cbMonTomb:       {3, 12, 42, "신"},
 	cbMonTree:       {3, 12, 48, "수"},
-	cbMonPalace:     {3, 12, 42, "궁"},
+	cbMonPalace:     {3, 12, 42, "궐"},
 	cbMonLibrary:    {3, 12, 42, "서"},
-	cbMonLabudur:    {3, 12, 42, "상"},
+	cbMonColossus:   {3, 12, 42, "상"},
 	cbMonLighthouse: {3, 12, 55, "등"},
 }
 
 var r24cMegaKinds = []int{cbSpaceCenter, cbHyperGate, cbRingPort}
-var r24cMonumentKinds = []int{cbMonFaction, cbMonTomb, cbMonTree, cbMonPalace, cbMonLibrary, cbMonLabudur, cbMonLighthouse}
+var r24cMonumentKinds = []int{cbMonFaction, cbMonTomb, cbMonTree, cbMonPalace, cbMonLibrary, cbMonColossus, cbMonLighthouse}
 
 func r24cWide(kind int) bool     { _, ok := r24cWideDefs[kind]; return ok }
 func r24cMonument(kind int) bool { return kind >= cbMonFaction && kind <= cbMonLighthouse }
@@ -186,7 +186,7 @@ func (m *r24cMod) addType(kind int) string {
 	case cbMonLibrary:
 		m.Science += .40
 		return "연구 +40%"
-	case cbMonLabudur:
+	case cbMonColossus:
 		m.Attack += .20
 		m.Recruit += .30
 		return "원정 공격력 +20% · 병력 모집 +30%"
@@ -439,7 +439,7 @@ func (gx *Galaxy) r24cWideUnlock(f, p, r int, c *ColonyCity, kind int) error {
 		err = need(a.Tech[1] >= 3 && a.Tech[0] >= 2 && c.Population >= 650, "성간 물류 3·산업 공학 2와 인구 650이 필요합니다.")
 	case cbMonFaction:
 		err = need(a.Tech[2] >= 3 && a.Tech[0] >= 2, "도시계획 3·산업 공학 2 연구가 필요합니다.")
-	case cbMonLabudur:
+	case cbMonColossus:
 		err = need(a.Tech[0] >= 2, "산업 공학 2 연구가 필요합니다.")
 	case cbMonLighthouse:
 		err = need(a.Tech[1] >= 2 && gx.r24cCoastal(p, r), "성간 물류 2 연구와 해안 영지가 필요합니다.")

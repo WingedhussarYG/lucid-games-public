@@ -1,0 +1,150 @@
+{
+ "format": 1,
+ "edition": "public",
+ "tag": "public-latest",
+ "notes": "What the GitHub release (releaseTag in site.config.json) holds. web/build.py takes the module download links and the launchers' module catalog from here, so they always point at files that exist in the release; /play uses the approved modules from catalog.json. tools/release.py --manifest writes this file when the release is assembled; replace it whenever the release assets are replaced.",
+ "modules": [
+  {
+   "edition": "public",
+   "id": "azure-voyage",
+   "title": "Azure Voyage",
+   "version": "v83-public.6",
+   "kind": "portable",
+   "entry": "www/index.html",
+   "bytes": 100334237,
+   "sha256": "dde34e9b4e9f6e68fd0434d2f6faa2481fa594776d9625ee02662f50482e705c",
+   "file": "azure-voyage-v83-public.6.lgm"
+  },
+  {
+   "edition": "public",
+   "id": "bluewater-command",
+   "title": "Bluewater Command",
+   "version": "v32-public.5",
+   "kind": "portable",
+   "entry": "www/index.html",
+   "bytes": 40416939,
+   "sha256": "607fcd1d57118bcb072e6ded359a0ae6700494bbb2c8d1a9f4d6812f7fa6a989",
+   "file": "bluewater-command-v32-public.5.lgm"
+  },
+  {
+   "edition": "public",
+   "id": "chronica-divina",
+   "title": "Chronica Divina",
+   "version": "v53-public.7",
+   "kind": "portable",
+   "entry": "www/index.html",
+   "bytes": 250160134,
+   "sha256": "f6b5534ed956e4fed09d6618bf47479e38b1e5cea98031d71847c6672b58c327",
+   "file": "chronica-divina-v53-public.7.lgm"
+  },
+  {
+   "edition": "public",
+   "id": "colliding-worlds",
+   "title": "The Colliding Worlds",
+   "version": "2.5.2-public.3",
+   "kind": "static",
+   "entry": "index.html",
+   "bytes": 13696934,
+   "sha256": "53756040547a30fb0b12cb29e7a715ca8d0e80cc0eebf98a6208e2487698b645",
+   "file": "colliding-worlds-2.5.2-public.3.lgm"
+  },
+  {
+   "edition": "public",
+   "id": "dugout-manager",
+   "title": "Dugout Manager",
+   "version": "v42-public.6",
+   "kind": "portable",
+   "entry": "www/index.html",
+   "bytes": 3550161,
+   "sha256": "dd628069871d698468903a5cc1b4a868bab7b974ab4b4057d325eff2c3001833",
+   "file": "dugout-manager-v42-public.6.lgm"
+  },
+  {
+   "edition": "public",
+   "id": "e-champion-manager",
+   "title": "e-Champion Manager",
+   "version": "v27-public.6",
+   "kind": "portable",
+   "entry": "www/index.html",
+   "bytes": 2316801,
+   "sha256": "4bce47e46523a2af07bd40f46fd4894f6359d2a74f4ac7e59f46c502deada421",
+   "file": "e-champion-manager-v27-public.6.lgm"
+  },
+  {
+   "edition": "public",
+   "id": "gridiron-manager",
+   "title": "Gridiron Manager",
+   "version": "v36-public.5",
+   "kind": "portable",
+   "entry": "www/index.html",
+   "bytes": 4292578,
+   "sha256": "a127a7cd15b6313d20d66c289ed09dc7cba7e13c7e7da93801da38b100c91713",
+   "file": "gridiron-manager-v36-public.5.lgm"
+  },
+  {
+   "edition": "public",
+   "id": "pit-manager",
+   "title": "Pit Manager",
+   "version": "v34-public.7",
+   "kind": "portable",
+   "entry": "www/index.html",
+   "bytes": 2298706,
+   "sha256": "5369466c6f4d2038caee833b344a1455f76891aedee36a5c064a9df41e4e85f3",
+   "file": "pit-manager-v34-public.7.lgm"
+  },
+  {
+   "edition": "public",
+   "id": "sports-empire",
+   "title": "Sports Empire",
+   "version": "v28-public.5",
+   "kind": "portable",
+   "entry": "www/index.html",
+   "bytes": 2217855,
+   "sha256": "aff3418b150c3a88414fc48c1bdc1434f68e8571b9938e3cfb6ed2b43bf9c4fc",
+   "file": "sports-empire-v28-public.5.lgm"
+  },
+  {
+   "edition": "public",
+   "id": "touchline-manager",
+   "title": "Touchline Manager",
+   "version": "v55-public.9",
+   "kind": "portable",
+   "entry": "www/index.html",
+   "bytes": 4830437,
+   "sha256": "2d54c5514f802507f895ca039a391f27dfa0e2d0668e1b1d90bae5360abfd5c9",
+   "file": "touchline-manager-v55-public.9.lgm"
+  },
+  {
+   "edition": "public",
+   "id": "world-of-realms",
+   "title": "World of Realms",
+   "version": "6.0.2-public.4",
+   "kind": "static",
+   "entry": "index.html",
+   "bytes": 16757428,
+   "sha256": "3c2a92fc3b24588230f2b44fe6ba591b6590d8d28403db4016f742fe4c600f56",
+   "file": "world-of-realms-6.0.2-public.4.lgm"
+  }
+ ],
+ "files": [
+  "Lucid-Games-Public-Source.zip",
+  "SHA256SUMS.txt",
+  "azure-voyage-v83-public.6.lgm",
+  "bluewater-command-v32-public.5.lgm",
+  "catalog.json",
+  "chronica-divina-v53-public.7.lgm",
+  "colliding-worlds-2.5.2-public.3.lgm",
+  "dugout-manager-v42-public.6.lgm",
+  "e-champion-manager-v27-public.6.lgm",
+  "gridiron-manager-v36-public.5.lgm",
+  "lucid-games-public-1.3.0-android-test.apk",
+  "lucid-games-public-1.4.0-linux-x64.zip",
+  "lucid-games-public-1.4.0-macos-arm64.zip",
+  "lucid-games-public-1.4.0-macos-x64.zip",
+  "lucid-games-public-1.4.0-windows-x64.zip",
+  "pit-manager-v34-public.7.lgm",
+  "sports-empire-v28-public.5.lgm",
+  "touchline-manager-v55-public.9.lgm",
+  "world-of-realms-6.0.2-public.4.lgm"
+ ]
+}

@@ -13,6 +13,9 @@ export const galaxyKinds:GalaxyKind[]=['spiral','barred','elliptical','lenticula
 export const galaxyKindNames:Record<GalaxyKind,string>={spiral:'나선 은하',barred:'막대나선 은하',elliptical:'타원 은하',lenticular:'렌즈 은하',irregular:'불규칙 은하',ring:'고리 은하',legacy:'기존 은하'};
 const roots=[['아스테르','Aster'],['벨로라','Velora'],['케르나','Cerna'],['델피스','Delphis'],['에리스','Eris'],['파로스','Pharos'],['갈레온','Galeon'],['헬리아','Helia'],['이리스','Iris'],['야누스','Janus'],['칼렌','Kalen'],['리리아','Lyria'],['메리온','Merion'],['네리스','Neris'],['오리엘','Oriel'],['페르사','Persa'],['퀘리온','Querion'],['리벤','Riven'],['셀레나','Selena'],['탈라스','Thalas'],['우렌','Uren'],['베스페르','Vesper'],['위리온','Wirion'],['제리아','Xeria'],['이레온','Yreon'],['제니스','Zenith'],['아르카','Arca'],['보레아','Borea'],['카이론','Cairon'],['드라비스','Dravis'],['에올라','Eola'],['프레나','Frena']];
 
+const endings=[['',''],['라','ra'],['온','on'],['리스','ris'],['아르','ar'],['에아','ea'],['오르','or'],['움','um']];
+// Korean and Latin spellings of every generated star name; maps stored in Korean show the Latin spelling in other languages.
+export const starNamePairs:[string,string][]=roots.flatMap(([ko,en])=>endings.map(([suffix,latin])=>[ko+suffix,en+latin] as [string,string]));
 // Shapes follow the morphological families described by NASA:
 // https://science.nasa.gov/universe/galaxies/types/ . Coordinates are gameplay
 // abstractions, not a simulation of real stellar density or astronomical scale.
@@ -50,7 +53,6 @@ export function generateGalaxy(seed:number,locale:Locale='ko',forcedKind?:Exclud
  }
  // Permute coordinates as well as names; low IDs never imply the core.
  shuffle(positions);
- const endings=[['',''],['라','ra'],['온','on'],['리스','ris'],['아르','ar'],['에아','ea'],['오르','or'],['움','um']];
  const names=shuffle(roots.flatMap(([ko,en])=>endings.map(([suffix,latin])=>[ko+suffix,en+latin]))).slice(0,64);
  const generatedSystems=positions.map((p,id)=>({id,...p,name:names[id][locale==='ko'?0:1],sector:(p.y>=365?2:0)+(p.x>=500?1:0),spectral:['G2 V','F5 IV','K3 V','A0 V','M2 III'][Math.floor(random()*5)]}));
  const biomes=shuffle(Array.from({length:192},(_,i)=>i%15));

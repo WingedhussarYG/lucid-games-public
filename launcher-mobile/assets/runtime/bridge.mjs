@@ -37,6 +37,22 @@ const bucket={get:getObject,head:key=>getObject(key,true),
 const context={headers:new Headers(),mode:boot.mode,env:{DB:d1,BUCKET:bucket,DEVELOPER_BOOTSTRAP_EMAIL:'sandbox@portable.local',AZURE_DEVELOPER_EMAIL:'sandbox@portable.local',CHRONICA_DEVELOPER_EMAIL:'sandbox@portable.local',DEVELOPER_EMAILS:'sandbox@portable.local'}};
 globalThis.__portableContext={getStore:()=>context};
 const api=await import('/__mobile/routes.mjs');
+// A save imported before the import kept the stored revision at or above the state's action guard
+// (saveControl.lastActionRevision) refuses every action as stale. Raise such a revision to the guard on load; a row at
+// or above it is left alone, so this runs once per stuck row and changes nothing afterwards.
+try{
+  let lifted=0;
+  for(const {name} of (await d1.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").all()).results){
+    const q='"'+String(name).replace(/"/g,'""')+'"',cols=(await d1.prepare('PRAGMA table_info('+q+')').all()).results.map(r=>r.name);
+    if(!cols.includes('state')||!cols.includes('revision'))continue;
+    const rows=(await d1.prepare('SELECT rowid AS id, revision, state FROM '+q+" WHERE typeof(revision)='integer' AND typeof(state)='text' AND instr(state, '\"lastActionRevision\"') > 0").all()).results;
+    for(const {id,revision,state} of rows){
+      let guard;try{guard=JSON.parse(state)?.saveControl?.lastActionRevision;}catch{continue;}
+      if(Number.isSafeInteger(guard)&&guard>revision){await d1.prepare('UPDATE '+q+' SET revision=? WHERE rowid=? AND revision=?').bind(guard,id,revision).run();lifted++;}
+    }
+  }
+  if(lifted)console.info('lgp: raised '+lifted+' saved revision(s) to the game\'s action guard');
+}catch(e){console.warn('lgp: revision repair skipped: '+e.message);}
 let queue=Promise.resolve(), flush=async()=>{};
 globalThis.lucidDesktop={onBeforeClose:fn=>{flush=fn;}};
 globalThis.lucidDrain=async()=>{await flush();await queue;};
@@ -82,7 +98,7 @@ globalThis.fetch=(input,init)=>{
 if(boot.transfer){
  try{
   const {transfer}=await import('/__mobile/saves.mjs');
-  const job=await (await host('transfer')).json(),result=await transfer(job,{boot,api,d1,bucket});
+  const job=await (await host('transfer')).json(),result=await transfer(job,{boot,api,d1,bucket,hook:new URL('/__mobile/migrate-private.mjs',location.href).href});
   await host('result',{method:'POST',body:JSON.stringify(result)});
  }catch(e){await host('result',{method:'POST',body:JSON.stringify({error:String(e)})});}
 }else{await import('/_portable/game.js');}

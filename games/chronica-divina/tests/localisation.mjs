@@ -14,7 +14,8 @@ function compile(file){
  });mkdirSync(dirname(output),{recursive:true});writeFileSync(output,code);return output;
 }
 const mod=async file=>import(pathToFileURL(compile(join(root,file))).href);
-const T=await mod('lib/i18n/translate.ts'),L=await mod('components/localisation.tsx'),M=await mod('lib/i18n/messages.ts'),I=await mod('lib/i18n/locales.ts'),E=await mod('lib/engine.ts'),C=await mod('lib/cosmos.ts'),X=await mod('lib/expansion.ts');
+const galaxyPairs=(await mod('lib/galaxy-data.ts')).starNamePairs,T=await mod('lib/i18n/translate.ts'),L=await mod('components/localisation.tsx'),M=await mod('lib/i18n/messages.ts'),I=await mod('lib/i18n/locales.ts'),E=await mod('lib/engine.ts'),C=await mod('lib/cosmos.ts'),X=await mod('lib/expansion.ts');
+const N=await mod('lib/i18n/nation-names.ts');
 let passed=0;const test=(name,fn)=>{fn();passed++;console.log('PASS',name);};
 try{
  test('seven supported locales, explicit UK and Spain variants, invalid preferences rejected',()=>{assert.deepEqual(I.locales,['ko','en-GB','es-ES','ja','zh-CN','de','fr']);assert.equal(I.isLocale('en-US'),false);assert.equal(I.isLocale(null),false);for(const l of I.locales)assert.equal(I.isLocale(l),true);assert.equal(I.languageOptions.length,7);});
@@ -22,6 +23,7 @@ try{
  test('all messages contain six translations and preserve every interpolation argument',()=>{for(const row of M.messages){assert.equal(row.length,7,row[0]);const keys=s=>[...new Set([...s.matchAll(/\{(\d+)\}/g)].map(m=>m[1]))].sort();for(let c=1;c<7;c++){assert.ok(row[c].trim(),row[0]);assert.deepEqual(keys(row[c]),keys(row[0]),row[0]);assert.doesNotMatch(row[c],/[가-힣]/,row[0]);}}console.log('Validated',M.messages.length,'catalogue messages');});
  test('counter suffixes never corrupt Korean words and ship classes remain intact',()=>{for(const locale of I.locales.slice(1)){for(const source of ['보급','미사일','무기','독립 행성','1급 전열함급 전함','1등급 · 탐사정','테라 · 독립 행성','관세 6.0% · 재고 갱신 30분 후'])assert.doesNotMatch(T.translate(source,locale),/[가-힣]/,source+' '+locale);}assert.equal(T.translate('미사일','en-GB'),'Missiles');assert.match(T.translate('1급 전열함급 전함','en-GB'),/First-rate/);assert.equal(T.translate('8일','en-GB'),'8 days');assert.equal(T.translate('8일','ko'),'8일');});
  test('translated search supports case folding and accents without changing original labels',()=>{assert.ok(T.matchesLocalised('시리우스 프라임','SIRIUS','en-GB'));assert.ok(T.matchesLocalised('항성 집광각','cosechadora','es-ES'));assert.ok(T.matchesLocalised('영향력','influencia','es-ES'));assert.ok(T.matchesLocalised('테라','테라','en-GB'));assert.equal(T.matchesLocalised('테라','zzzz','fr'),false);});
+ test('a star name starting with 제 is never read as the ordinal 제 + number',()=>{for(const [ko,en] of galaxyPairs)for(const locale of I.locales.slice(1)){const out=T.translate(ko+' 성계',locale);assert.ok(out.includes(en)&&!/[가-힣]/.test(out),`${locale}: ${ko} -> ${out}`);}assert.equal(T.translate('제니스리스 성계','en-GB'),'Zenithris System');assert.equal(T.translate('제3 원정함대','en-GB'),'Expedition fleet 3');});
  test('user names are preserved in labels and interpolated sentences',()=>{const names=new Set(['미사일','나의 국가','독립 행성']);for(const locale of I.locales){assert.equal(T.translate('미사일',locale,0,names),'미사일');assert.equal(T.translate('나의 국가',locale,0,names),'나의 국가');assert.ok(T.translate('나의 국가 점령 영역',locale,0,names).includes('나의 국가'));assert.ok(T.translate('독립 행성에 선전포고',locale,0,names).includes('독립 행성'));}});
  test('React element keys, values, handlers and component types stay stable across languages',()=>{const handler=()=>{},source=React.createElement('div',{},['화물 ',42,React.createElement('input',{value:'내 이름',onChange:handler,placeholder:'함명·함종 검색'}),React.createElement('button',{onClick:handler},'교역')]);const ko=L.localiseNodes(source,'ko'),fr=L.localiseNodes(source,'fr');assert.equal(ko.type,fr.type);assert.equal(ko.props.children.length,fr.props.children.length);const a=ko.props.children[2],b=fr.props.children[2];assert.equal(a.key,b.key);assert.equal(a.type,b.type);assert.equal(b.props.value,'내 이름');assert.equal(b.props.onChange,handler);assert.equal(fr.props.children[3].props.onClick,handler);assert.notEqual(a.props.placeholder,b.props.placeholder);assert.equal(source.props.children[2].props.placeholder,'함명·함종 검색');});
  test('language selector exposes all autonyms and a labelled control in every locale',()=>{for(const locale of I.locales){const html=renderToStaticMarkup(React.createElement(L.LanguageProvider,{initialLocale:locale},React.createElement(L.LanguagePicker)));assert.ok(html.includes('<select'));assert.ok(html.includes('aria-label='));assert.ok(html.includes(I.languageOptions.find(x=>x.value===locale).label));}});
@@ -51,6 +53,26 @@ try{
  const P=await mod('components/pvp-setup.tsx');
  test('multiplayer team, duel and free-for-all setup renders in all six new languages',()=>{for(const locale of I.locales.slice(1))for(const layout of [{mode:'teams',capacities:[5,5]},{mode:'teams',capacities:[1,1]},{mode:'teams',capacities:[3,3,4]},{mode:'ffa',capacities:[1,1,1,1]}]){const html=renderToStaticMarkup(React.createElement(L.LanguageProvider,{initialLocale:locale},React.createElement(P.PvpLayoutFields,{layout,onChange:()=>{}})));const missing=[...html.matchAll(/>([^<>]*[가-힣][^<>]*)</g)].map(m=>m[1]);assert.deepEqual(missing,[],locale+' '+JSON.stringify(layout));}});
  const Notice=await mod('components/permission-notice.tsx'),Frontier=await mod('lib/frontier.ts');
+ test('galaxy and faction names stored in Korean read localised in every other language; typed names stay',()=>{
+  const now=1800000000000;
+  const s=E.act({...E.initial(now,719)},{type:'start',race:0,government:C.species[0].governments[0],opponents:6,locale:'ko'},now);
+  const typed='카빌라 군체 동호회',preserved=new Set([s.name,typed,...s.factions.map(f=>f.name)].filter(n=>!N.isGeneratedNationName(n)));
+  for(const locale of I.locales.slice(1))for(const x of [...s.galaxy.systems,...s.galaxy.planets,...s.factions]){const out=T.translate(x.name,locale,0,preserved);assert.ok(!/[가-힣]/.test(out),`${locale}: ${x.name} -> ${out}`);}
+  for(const locale of I.locales.slice(1))assert.equal(T.translate(typed,locale,0,preserved),typed);
+  for(const name of ['제1 원정함대','예비 함대 2']){assert.ok(N.isGeneratedFleetName(name));for(const locale of I.locales.slice(1))assert.ok(!/[가-힣]/.test(T.translate(name,locale)),`${locale}: ${name}`);}
+  assert.equal(N.isGeneratedFleetName('제1 원정함대 동호회'),false);
+ });
+ test('faction event lines name the whole faction; stored seven-character short names are repaired once',()=>{
+  const now=1800000000000,s=E.act({...E.initial(now,719)},{type:'start',race:0,government:C.species[0].governments[0],opponents:8,locale:'ko'},now);
+  for(const f of s.factions)assert.equal(f.short,f.name);
+  const long=s.factions.find(f=>f.name.length>7)??Object.assign(s.factions[0],{name:'자유 항성 약탈단'});
+  long.short=long.name.slice(0,7);s.log.unshift({text:`${long.short} 세력이 행성의 지배권을 확보했습니다.`,kind:'rival',day:s.day},{text:`${long.name}과 교역`,kind:'rival',day:s.day});
+  const once=E.advance(s,now),twice=E.advance(once,now);
+  assert.equal(once.factions.find(f=>f.id===long.id).short,long.name);
+  assert.ok(once.log.some(l=>l.text===`${long.name} 세력이 행성의 지배권을 확보했습니다.`));assert.ok(once.log.some(l=>l.text===`${long.name}과 교역`));
+  const mine=x=>x.log.map(l=>l.text).filter(text=>text.includes(long.name));assert.deepEqual(mine(twice),mine(once));assert.ok(!mine(twice).some(text=>text.includes(long.name+long.name.slice(7))));
+  for(const locale of I.locales.slice(1))assert.ok(!/[가-힣]/.test(T.translate(`${long.short} 세력이 행성의 지배권을 확보했습니다.`.split(' 세력')[0],locale)));
+ });
  test('approval action labels translate without exposing internal command identifiers',()=>{
   const source=readFileSync(join(root,'lib/frontier.ts'),'utf8').split('const permissionLabels:')[1].split('export const permissionLabel')[0],labels=[...source.matchAll(/:'([^']+)'/g)].map(m=>m[1]);
   const missing=labels.filter(label=>I.locales.slice(1).some(locale=>/[가-힣]/.test(T.translate(label,locale))));assert.deepEqual([...new Set(missing)],[]);

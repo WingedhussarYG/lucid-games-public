@@ -19,7 +19,7 @@ export function isLocale(value:unknown):value is Locale{return LANGUAGES.some(([
 // Preserve English preferences and incoming links from the other manager games.
 export function normaliseLocale(value:unknown):Locale|undefined{return value==='en-GB'?'en-US':isLocale(value)?value:undefined;}
 export function displayNumberLocale(){return selected==='en-US'?'en-US':undefined;}
-export function displaySavedAt(value:string){return new Date(value).toLocaleString(selected==='en-US'?'en-US':'ko-KR');}
+export function displaySavedAt(value:string){return new Date(value).toLocaleString(selected);}
 export async function setLanguage(value:Locale|'en-GB',persist=true){
  const locale=normaliseLocale(value);if(!locale)throw new Error('Unsupported language');
  const ticket=++pending;

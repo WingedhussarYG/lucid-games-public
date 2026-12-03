@@ -7,7 +7,8 @@ import {useLanguage,localiseText,ProtectedText} from './language-provider';
 type Props={user:{name:string}|null;slots:CareerSlot[];loading:boolean;busy:boolean;error:string;requestedSlot:string|null;onLoad:(slot:number)=>void;onRetry:()=>void;onNew:()=>void};
 export function careerLabel(name:string){
  // Only generated career names have this suffix; custom names remain literal.
- return name.endsWith(' 커리어')?name.slice(0,-4)+' '+localiseText('커리어'):name;
+ // The club part is a catalogue identity, so the whole label goes through the '{0} 커리어' phrase.
+ return name.endsWith(' 커리어')?localiseText(name):name;
 }
 export default function CareerWelcome({user,slots,loading,busy,error,requestedSlot,onLoad,onRetry,onNew}:Props){
  const locale=useLanguage(),ordered=recentSlots(slots),latest=ordered[0];

@@ -2,6 +2,8 @@ import {CORPORATION_BY_ID,CORPORATE_NATIONS,type Corporation} from './corporatio
 import {footballLeague,footballGovernance} from './football-rules';
 import type {State,NativeClub} from './empire-game';
 import type {Enterprise} from './enterprise';
+// Korean subject particle after a company name: 가 after a vowel-final syllable, 이 otherwise (Latin names take 이).
+const subjectParticle=(name:string)=>{const ch=name.charCodeAt(name.length-1);return ch>=0xAC00&&ch<=0xD7A3&&(ch-0xAC00)%28===0?'가':'이';};
 
 export type CorporateRival={id:string;budget:number;pressure:number;relation:number;clubs:string[];lastResponse:number;technology?:number;businessAssets?:number;brand?:number;lastDecision?:number;lastAction?:string;lastProfit?:number};
 export type CorporateBid={club:string;rival:string;premium:number;expires:number;cost?:number};
@@ -55,7 +57,7 @@ export function settleCorporateBids(s:State,e:Enterprise,catalog:NativeClub[],li
  const owned=new Set([...s.clubs.map(c=>c.id),...e.rivals.flatMap(r=>r.clubs)]);
  for(const b of e.bids.filter(b=>b.expires<=s.week)){
   const r=e.rivals.find(r=>r.id===b.rival),club=catalog.find(c=>c.id===b.club),company=CORPORATION_BY_ID.get(b.rival),cost=b.cost??(club?.price??0)*(1+b.premium);
-  if(r&&club&&company&&!owned.has(club.id)&&!linked(club)&&canCorporateOwn(club)&&r.budget>=cost){r.budget=Math.round(r.budget-cost);r.clubs.push(club.id);owned.add(club.id);r.lastAction=club.name+' 인수 완료';r.lastDecision=s.week;s.reports.unshift({week:s.week,text:company.name+'이 '+club.name+' 인수전에서 승리했습니다.'});}
+  if(r&&club&&company&&!owned.has(club.id)&&!linked(club)&&canCorporateOwn(club)&&r.budget>=cost){r.budget=Math.round(r.budget-cost);r.clubs.push(club.id);owned.add(club.id);r.lastAction=club.name+' 인수 완료';r.lastDecision=s.week;s.reports.unshift({week:s.week,text:company.name+subjectParticle(company.name)+' '+club.name+' 인수전에서 승리했습니다.'});}
  }
  e.bids=e.bids.filter(b=>b.expires>s.week);
  if(s.week%4!==0)return;
@@ -69,6 +71,6 @@ export function settleCorporateBids(s:State,e:Enterprise,catalog:NativeClub[],li
   const choices=pool.filter(club=>club.price*(1+premium)<=available&&!e.bids.some(b=>b.club===club.id));
   const target=weighted(choices,club=>corporateClubFit(c,club,s),random(s,c.id+':target'));used.add(r.id);if(!target)continue;
   e.bids.push({club:target.id,rival:r.id,premium,expires:s.week+3,cost:Math.round(target.price*(1+premium))});r.lastAction=target.name+' 인수 입찰';r.lastDecision=s.week;
-  s.reports.unshift({week:s.week,text:c.name+'이 '+target.name+' 인수전에 참여했습니다. '+Math.round(premium*100)+'% 경쟁 프리미엄 · 3주 안에 대응하세요.'});
+  s.reports.unshift({week:s.week,text:c.name+subjectParticle(c.name)+' '+target.name+' 인수전에 참여했습니다. '+Math.round(premium*100)+'% 경쟁 프리미엄 · 3주 안에 대응하세요.'});
  }
 }

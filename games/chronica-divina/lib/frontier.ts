@@ -89,8 +89,17 @@ export function consumeLots(s:State,item:number,n:number){const list=s.cargoLots
 export function equipmentStats(unit:ShipUnit){const h=hulls[unit.hull],m=unit.modules||{},weapon=m.weapon||0,shield=m.shield||0,armor=m.armor||0,engine=m.engine||0;return {...h,power:h.power*(1+weapon*.08),hp:Math.round(h.hp*(1+shield*.06+armor*.04)),armor:h.armor+armor,range:h.range*(1+engine*.05),speed:h.speed*(1+engine*.05)};}
 export function gateLocations(s:State){const map=galaxyOf(s);return [...new Set([s.capital,...s.factions.map(f=>f.home*3),...map.centralGates,...map.extraGates])];}
 export function gateBlock(s:State,p:number){if(!gateLocations(s).includes(p))return '관문이 없는 행성입니다.';const owner=s.worlds[p].owner;if(owner>0&&(s.diplomacy[owner-1].treaty==='war'||s.race===4||worldRace(s,p)===4))return '전시 폐쇄: 상대국 점령지 워프게이트는 이용할 수 없습니다.';if(!usableWorld(s,p))return '관문이 반란·점령으로 봉쇄되었습니다.';return null;}
+// Faction short names used to be the first seven characters of the full name ('자유 항성 약'), which no
+// language table knows. Event lines now carry the full name; stored lines and shorts are repaired once.
+const escapeRe=(v:string)=>v.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function repairTruncatedShorts(profile:State){
+ const fixes:[RegExp,string][]=[];
+ for(const f of profile.factions??[]){if(typeof f.short==='string'&&typeof f.name==='string'&&f.name.length>7&&f.short!==f.name&&f.short===f.name.slice(0,7)){fixes.push([new RegExp(escapeRe(f.short)+'(?!'+escapeRe(f.name.slice(7))+')','gu'),f.name]);f.short=f.name;}}
+ if(fixes.length&&Array.isArray(profile.log))profile.log=profile.log.map(l=>{if(typeof l?.text!=='string')return l;let text=l.text;for(const [re,name] of fixes)text=text.replace(re,name);return text===l.text?l:{...l,text};});
+}
 export function ensureFrontier(s:State,now:number){
  for(const faction of s.factions){const name=canonicalNationName(faction.name);if(name!==faction.name){faction.name=name;faction.short=name;}}
+ for(const profile of [s,...Object.values(s.realmStates||{})])repairTruncatedShorts(profile as State);
 
  s.sovereignty??={};s.nationalInvestments??={};s.pressure??={};s.diplomaticCooldowns??={};s.permissions??=[];s.nextPermission??=1;s.lastPresence??=now;s.lastRevoltCheck??=now;s.bountyEpoch??=Math.floor(now/600_000);s.invasions??=[];
  for(const profile of [s,...Object.values(s.realmStates||{})]){
@@ -110,7 +119,7 @@ export function ensureFrontier(s:State,now:number){
 export function prepareNewGalaxy(s:State,locale:Locale='ko'){
  // The new-game roster already respects the requested count and unique species.
  s.realmColors??={};
- for(const f of s.factions){const name=generatedNationName(f.race,rng(s))||f.name;f.name=localiseNationName(name,locale);f.short=locale==='ko'?f.name.slice(0,7):f.name;const candidates=admiralCandidates(f.race);f.leader=candidates[Math.floor(rng(s)*candidates.length)]?.id;s.realmColors[f.id]=f.color;}
+ for(const f of s.factions){const name=generatedNationName(f.race,rng(s))||f.name;f.name=localiseNationName(name,locale);f.short=f.name;const candidates=admiralCandidates(f.race);f.leader=candidates[Math.floor(rng(s)*candidates.length)]?.id;s.realmColors[f.id]=f.color;}
  for(const [p,w] of s.worlds.entries()){w.originRealm=realmId(s,w.owner);w.native=w.owner<0&&Math.floor(p/3)!==Math.floor(s.capital/3)?(p+s.rng)%3===0?'monsters':(p+s.rng)%3===1?'tribes':null:null;}
 }
 const permissionGroups={

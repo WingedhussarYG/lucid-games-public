@@ -135,7 +135,13 @@ class HomeState extends State<Home>{
   final picked=await FilePicker.platform.pickFiles(type:FileType.any);if(picked==null)return;
   final path=picked.files.single.path;if(path==null)throw StateError(tr('선택한 파일을 열 수 없습니다.'));
   final f=File(path);if(f.lengthSync()>512*1024*1024)throw FormatException(tr('512 MB 제한'));
-  final env=readJson(f);if(env['edition']!='public'||env['format']!='lucid-public-save'||env['version']!=1||env['games'] is! Map)throw FormatException(tr('지원하지 않는 통합 세이브입니다.'));
+  var env=readJson(f);Map<String,dynamic>? previous;
+  if(env['edition']!='public'&&migrationKey('format',env['format'])==previousFormat&&env['version']==1&&env['games'] is Map){
+   previous=await convertPrevious((env['games'] as Map).cast<String,dynamic>());
+   if((previous['games'] as Map).isEmpty)throw FormatException('${tr('변환하지 못함')}: ${(previous['failed'] as List).join(' / ')}');
+   env={'format':'lucid-public-save','edition':'public','version':1,'games':previous['games']};
+  }
+  if(env['edition']!='public'||env['format']!='lucid-public-save'||env['version']!=1||env['games'] is! Map)throw FormatException(tr('지원하지 않는 통합 세이브입니다.'));
   final alternatives=parseAlternatives(env['recovered']);
   var games=(env['games'] as Map).cast<String,dynamic>();
   if(alternatives.isNotEmpty){
@@ -154,7 +160,35 @@ class HomeState extends State<Home>{
    }
   }
   if(!await ask(tr('통합 세이브 불러오기'),tr('파일에 포함된 슬롯을 복원합니다. 기존 슬롯과 겹치면 불러온 진행 기록을 사용합니다.')))return;
-  await merge(games,alternatives:alternatives);info(tr('불러왔습니다.'));
+  await merge(games,alternatives:alternatives);
+  if(previous==null){info(tr('불러왔습니다.'));return;}
+  final failed=previous['failed'] as List;
+  info(tr('이전 버전 세이브를 공개판으로 변환했습니다: 게임 {n}개, 버린 항목 {m}개.').replaceAll('{n}','${games.length}').replaceAll('{m}','${previous['dropped']}')+(failed.isEmpty?'':' · ${tr('변환하지 못함')}: ${failed.join(' / ')}'));
+ }
+ // A unified file from the previous (private) edition: each installed game converts its own slots in its transfer
+ // frame (job action 'convert', see assets/runtime/saves.mjs); the result is an ordinary public file.
+ Future<Map<String,dynamic>> convertPrevious(Map<String,dynamic> games)async{
+  final out=<String,dynamic>{},failed=<String>[];var dropped=0;
+  for(final e in games.entries){
+   final id=previousGames[migrationKey('game',e.key)]??e.key,entry=e.value;
+   if(!mobileGames.containsKey(id)&&!desktopGames.containsKey(id))continue;
+   if(desktopGames.containsKey(id)){failed.add('${gameName(id)}: ${tr('PC 또는 웹사이트에서 변환하세요')}');continue;}
+   try{
+    final records=entry is Map?entry['saves']:null;if(records is! List||records.isEmpty||records.length>10)throw FormatException('Invalid game archive');
+    final saves=[];
+    for(final mode in ['player','sandbox']){
+     final part=records.where((x)=>x is Map&&x['payload'] is Map&&x['payload']['mode']==mode).toList();
+     if(part.isEmpty)continue;
+     final r=await runHost(id,mode,current(),job:{'action':'convert','origin':'private-v1','saves':part});
+     saves.addAll(r['saves'] as List);final d=r['dropped'];if(d is int&&d>0)dropped+=d;
+    }
+    out[id]={'saves':saves};
+   }catch(err){
+    final text=err is StateError?err.message:err.toString();
+    failed.add('${gameName(id)}: ${text.endsWith('NO_MIGRATION')?tr('이 게임의 현재 판은 이전 버전 세이브 변환을 아직 지원하지 않습니다'):text}');
+   }
+  }
+  return {'games':out,'failed':failed,'dropped':dropped};
  }
  Future<void> backup()async{
   final dir=current(),entries=pending(dir);

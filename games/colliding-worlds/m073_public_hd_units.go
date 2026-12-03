@@ -101,6 +101,9 @@ func publicHDHumanoid(m *Mesh, c *SFCtx, u publicUniform, r Role, st phStyle, se
 	p := publicHDPal(c, u, skin)
 	g := phPose(c, r, bulk, seated)
 	defer phMaterials(m, p)
+	if r == RCaster || r == RHero {
+		defer phRoleRegalia(m, c, &g, p, r)
+	}
 	caster := r == RCaster || r == RMedic || r == RDuelist && st == phRobe
 	switch {
 	case caster:
@@ -603,7 +606,7 @@ func publicHDModel(m *Mesh, c *SFCtx, p publicArtProfile, u publicUniform, r Rol
 		phRiderOn(m, c, u, st, RMounted, seat, .62)
 	case r == RBeast && st == phBarb:
 		phQuad(m, c, phBeastSpec{L: 1, legH: .34, girth: .3, head: phHeadBear, tail: 1,
-			skin: hexc(0xe8e4dc), hair: hexc(0xd0ccc0), horn: hexc(0x3a3430), barding: hexc(0x6a4a32)})
+			skin: hexc(0xe8e4dc), hair: hexc(0xd0ccc0), horn: hexc(0x3a3430), barding: hexc(0x6a4a32), extra: true})
 	case r == RTank && (st == phTrooper || st == phSF):
 		k.sf = st == phSF
 		phTank(m, c, k, .5, false, c.F.Key == "irkein")
@@ -621,6 +624,9 @@ func publicHDModel(m *Mesh, c *SFCtx, p publicArtProfile, u publicUniform, r Rol
 			big = 1.3
 		}
 		phCrawler(m, c, hexc(0xa83a3a).Mix(c.Main, .2), hexc(0x4a2228).Mix(c.Sec, .2), hexc(0xffb040), 3, big)
+		if r == RArtillery {
+			phBioMortar(m, c, hexc(0xa83a3a).Mix(c.Main, .2), hexc(0x4a2228).Mix(c.Sec, .2), hexc(0xffb040), big)
+		}
 	case r == RWorker || r == RTrooper || r == RHeavyInf || r == RAntiArmor || r == RAntiAir || r == RSniper || r == RMelee || r == RElite || r == RDuelist || r == RCaster || r == RMedic || r == RHero || r == RLeader || r == RSuicide:
 		publicHDHumanoid(m, c, u, r, st, false)
 	default:
@@ -685,6 +691,9 @@ func phGeneric(m *Mesh, c *SFCtx, u publicUniform, k phMachine, r Role, st phSty
 	case kabila && !naval:
 		big := 1.0 + .25*math.Min(2, math.Max(0, c.U.H-1))
 		phCrawler(m, c, hexc(0xa83a3a).Mix(c.Main, .2), hexc(0x4a2228).Mix(c.Sec, .2), hexc(0xffb040), 3, big)
+		if r == RArtillery {
+			phBioMortar(m, c, hexc(0xa83a3a).Mix(c.Main, .2), hexc(0x4a2228).Mix(c.Sec, .2), hexc(0xffb040), big)
+		}
 		if air {
 			for _, s := range []float64{-1, 1} {
 				phWing(m, v3(.05, .2*s*big, .7), s, .9*big, true, hexc(0x7a2a30), hexc(0x4a2228), c.Walk)
@@ -756,6 +765,7 @@ func phGeneric(m *Mesh, c *SFCtx, u publicUniform, k phMachine, r Role, st phSty
 		if r == RHerd {
 			spec.head, spec.hooves = phHeadHorse, true
 		}
+		spec.extra = r == RBeast
 		phQuad(m, c, spec)
 	case (r == RMounted || r == RScout) && fan:
 		seat := phQuad(m, c, phBeastSpec{L: 1, legH: .46, girth: .2, head: phHeadHorse, mane: true, hooves: true, tail: 0,
@@ -766,13 +776,20 @@ func phGeneric(m *Mesh, c *SFCtx, u publicUniform, k phMachine, r Role, st phSty
 		phCrew(m, c, u, st, RWorker, v3(-.62, .22, 0), .5, 0)
 	case r == RArtillery:
 		phHowitzer(m, c, k)
+	case r == RTrader && fan && !steam:
+		phWagon(m, c, u, st)
 	case r == RMobileAA:
 		phTruck(m, c, k, 3)
 	case r == RTrader:
 		phTruck(m, c, k, 1)
 	case r == RHarvester:
 		phTruck(m, c, k, 2)
-	case r == RLightVeh || r == RScout || r == RMounted:
+	case r == RMounted:
+		phBike(m, c, u, k, st)
+	case r == RScout:
+		phTruck(m, c, k, 0)
+		phCrew(m, c, u, st, RTrooper, v3(-.15, 0, .21), .36, 0)
+	case r == RLightVeh:
 		phTruck(m, c, k, 0)
 	case r == RWalker || r == RSuper && st == phSF:
 		k.sf = st == phSF

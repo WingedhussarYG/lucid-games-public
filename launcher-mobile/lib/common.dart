@@ -17,6 +17,10 @@ const mobileGames = <String,String>{
 String nonce()=>List<int>.generate(20,(_)=>Random.secure().nextInt(256)).map((x)=>x.toRadixString(16).padLeft(2,'0')).join();
 Future<Directory> appRoot() async=>Directory('${(await getApplicationSupportDirectory()).path}/lucid-public')..createSync(recursive:true);
 File childFile(Directory root,String name)=>File('${root.path}/$name');
+// Unified files from the previous (private) edition are recognised by hash only (see assets/runtime/saves.mjs).
+const previousFormat='c53e308807e50981eb80';
+const previousGames=<String,String>{'0bca84716bffb1253078':'colliding-worlds'};
+String migrationKey(String kind,dynamic value)=>value is String?sha256.convert(utf8.encode('lucid-migrate/v1/platform/$kind/$value')).toString().substring(0,20):'';
 String objectName(String key)=>sha256.convert(utf8.encode(key)).toString();
 void writeAtomic(File target,List<int> bytes){
  target.parent.createSync(recursive:true);

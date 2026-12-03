@@ -64,6 +64,17 @@ func sfV17RawFootprint(su *SFUnit) sfV17Footprint {
 	if cached, ok := sfV17FootCache.Load(su.Key); ok {
 		return cached.(sfV17Footprint)
 	}
+	if foot, ok := unitFootLookup(su.Key); ok {
+		sfV17FootCache.Store(su.Key, foot)
+		return foot
+	}
+	foot := sfV17MeasureFootprint(su)
+	sfV17FootCache.Store(su.Key, foot)
+	return foot
+}
+
+// sfV17MeasureFootprint builds the unit's model in every pose and measures it.
+func sfV17MeasureFootprint(su *SFUnit) sfV17Footprint {
 	var foot sfV17Footprint
 	for anim := 0; anim < 3; anim++ {
 		n := 1
@@ -93,7 +104,6 @@ func sfV17RawFootprint(su *SFUnit) sfV17Footprint {
 			foot.Y = math.Max(foot.Y, (hi.Y-lo.Y)*sfH)
 		}
 	}
-	sfV17FootCache.Store(su.Key, foot)
 	return foot
 }
 

@@ -11,6 +11,7 @@ func (f Frame) P(x, y, z float64) V3 {
 	return f.O.Add(f.X.Mul(x)).Add(f.Y.Mul(y)).Add(f.Z.Mul(z))
 }
 
+//go:noinline
 func (f Frame) At(x, y, z float64) Frame { g := f; g.O = f.P(x, y, z); return g }
 
 func (f Frame) Yaw(a float64) Frame {
@@ -37,6 +38,7 @@ func (f Frame) Roll(a float64) Frame {
 	return g
 }
 
+//go:noinline
 func WorldFrame() Frame { return Frame{V3{}, V3{1, 0, 0}, V3{0, 1, 0}, V3{0, 0, 1}} }
 
 func FrameAlong(a, b, up V3) Frame {

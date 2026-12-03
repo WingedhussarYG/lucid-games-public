@@ -1,4 +1,5 @@
 import {galaxyOf} from './galaxy-data';
+import {applyPublicRenames} from './public-renames';
 import {ensureMarket,marketAt,localGoods,consumeLots,equipmentStats,worldModifiers} from './frontier';
 import {fleetAllowed,resourceCost} from './polity';
 import {recruitAllowed,peacefulFaction} from './contact';
@@ -12,6 +13,7 @@ export const RESOURCE_MAX=100_000_000;
 export const MAX_LEVEL=50;
 export const accountLevel=(s:State)=>Math.min(MAX_LEVEL,1+Math.floor(Math.sqrt((s.xp||0)/250)));
 export function ensureCommand(s:State){
+ applyPublicRenames(s);
  s.sandbox??=false;s.xp??=Math.max(0,s.stats.surveyed*50+s.stats.defeated*150+s.stats.resolved*100);s.cargoCost??=goods.map(()=>0);s.megastructures??=[];s.nextMega??=1;s.stats.realizedProfit??=0;
  for(const f of s.fleets||[]){f.costs??=f.id===s.activeFleet?[...s.cargoCost]:goods.map(()=>0);if(!f.lastDispatch&&f.dispatch&&['credits','alloy','science'].includes(f.dispatch.mode))f.lastDispatch={to:f.dispatch.to,mode:f.dispatch.mode};}
  ensureMegastructures(s);

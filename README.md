@@ -25,7 +25,7 @@ Eleven browser and desktop games with their launchers, the public website and ev
 | `repositoryPublished` | 바닥글의 "소스 저장소" 링크를 숨김 | 저장소 링크 표시 |
 | `releasesPublished` | 런처·패키지·소스·게임 모듈 다운로드를 "준비 중"으로 표시, 런처 카탈로그 비움 | GitHub 릴리스 주소로 연결, 런처가 모듈을 내려받음 |
 
-저장소를 공개하고 릴리스 자산을 올린 뒤 두 값을 true 로 바꾸고 웹사이트를 다시 빌드합니다. `releasesPublished` 는 `repositoryPublished` 가 true 일 때만 효과가 있습니다. 하나만 닫아 두려면 `web/catalog.json` 의 해당 다운로드에 `"status": "hold"` 를 적습니다. Actions 의 `website.yml` 은 저장소에서 돌기 때문에 저장소 링크를 켜고(저장소 변수 `LUCID_PUBLIC_REPOSITORY_PUBLISHED=false` 로 끌 수 있음), 초안이 아닌 릴리스가 있을 때만 다운로드를 엽니다.
+저장소를 공개하고 릴리스 자산을 올린 뒤 두 값을 true 로 바꾸고 웹사이트를 다시 빌드합니다. `releasesPublished` 는 `repositoryPublished` 가 true 일 때만 효과가 있습니다. 하나만 닫아 두려면 `web/catalog.json` 의 해당 다운로드에 `"status": "hold"` 를 적습니다(지금은 iOS IPA 와 통합 패키지 ZIP 이 hold). Android APK 는 정식 서명 키 없이 디버그 키로 서명한 시험판이라 파일 이름이 `lucid-games-public-<버전>-android-test.apk` 입니다. 정식 서명판을 올릴 때는 catalog 의 파일 이름을 `-android.apk` 로 되돌립니다. Actions 의 `website.yml` 은 저장소에서 돌기 때문에 저장소 링크를 켜고(저장소 변수 `LUCID_PUBLIC_REPOSITORY_PUBLISHED=false` 로 끌 수 있음), 초안이 아닌 릴리스가 있을 때만 다운로드를 엽니다.
 
 ## 필요한 도구
 
@@ -56,6 +56,7 @@ node tests/home.mjs http://127.0.0.1:8788 /tmp/shots              # 홈 검사(P
 node tests/voyage.mjs http://127.0.0.1:8788 /tmp/work             # 항해 3종: 플레이 → 세이브 내보내기 → 새 브라우저에서 가져오기
 node tests/play.mjs http://127.0.0.1:8788 /tmp/work pit-manager -  # 휴대용 게임 1종(pit-manager, e-champion-manager) 커리어·세이브 왕복
 node tests/rts.mjs http://127.0.0.1:8788 /tmp/work world-of-realms # 실시간 전략: 스커미시·저장·불러오기·세이브 왕복
+node tests/migrate-hook.mjs                                         # 세이브 변환기(migrate-private.mjs·migrate/): 묶기·설치·제공·ctx.data (브라우저 불필요)
 cd dist && npx wrangler deploy        # 배포(Cloudflare 계정 필요)
 ```
 
@@ -92,7 +93,7 @@ cd dist && npx wrangler deploy        # 배포(Cloudflare 계정 필요)
 
 ## English summary
 
-`site.config.json` is the only place that names the site address and the GitHub repository. Build the eleven game modules with `tools/pack-game.py`, the desktop launchers with `launcher-desktop/package.py`, the mobile launcher with Flutter, assemble release assets with `tools/release.py`, then build the site with `web/build.py` and deploy `web/dist` with `npx wrangler deploy`. `web/catalog.json` opens a game on the site; `repositoryPublished` and `releasesPublished` in `site.config.json` open the repository link and the release downloads once they exist.
+`site.config.json` is the only place that names the site address and the GitHub repository. Build the eleven game modules with `tools/pack-game.py`, the desktop launchers with `launcher-desktop/package.py`, the mobile launcher with Flutter, assemble release assets with `tools/release.py`, then build the site with `web/build.py` and deploy `web/dist` with `npx wrangler deploy`. `web/catalog.json` opens a game on the site; `repositoryPublished` and `releasesPublished` in `site.config.json` open the repository link and the release downloads once they exist. Download links and the launchers' module catalog come from `web/release-manifest.json`, which lists what the GitHub release holds (`tools/release.py --manifest web/release-manifest.json` writes it); `/play` uses the approved modules, which can be newer than the release. `build.py` stops if a download link names a file the manifest does not list.
 
 Licences: the MIT License in `LICENSE` (the unmodified MIT text) applies to the program code only; the game content (art, music, worlds, stories, characters, names and other creative text, also where it sits inside source or data files) is all rights reserved (`CONTENT-LICENSE`); third-party components keep their own licences (`THIRD-PARTY-NOTICES.txt`). SPDX headers are optional: `MIT` for code, `LicenseRef-Lucid-Games-Content` for content files, and third-party headers are never changed.
 

@@ -96,6 +96,7 @@ func (m *Mesh) SetMat(t Mat) Mat { o := m.M; m.M = t; return o }
 
 func NewMesh() *Mesh { m := &Mesh{Seg: 12}; m.Begin(1); return m }
 
+//go:noinline
 func (m *Mesh) Begin(layer int) *Part {
 	p := &Part{Layer: layer}
 	m.Parts = append(m.Parts, p)
@@ -103,12 +104,14 @@ func (m *Mesh) Begin(layer int) *Part {
 	return p
 }
 
+//go:noinline
 func (m *Mesh) Face(c RGB, pts ...V3) {
 	cp := make([]V3, len(pts))
 	copy(cp, pts)
 	m.cur.F = append(m.cur.F, Face{P: cp, C: c, Alpha: 1, M: m.M})
 }
 
+//go:noinline
 func (m *Mesh) Glow(c RGB, pts ...V3) {
 	m.Face(c, pts...)
 	m.cur.F[len(m.cur.F)-1].Glow = true
@@ -250,6 +253,7 @@ func (m *Mesh) Lathe(cx, cy, z0, h float64, prof [][2]float64, n int, c RGB, cap
 	m.LatheAxis(v3(cx, cy, z0), v3(0, 0, 1), h, prof, n, c, cap)
 }
 
+//go:noinline
 func (m *Mesh) Cylinder(cx, cy, z0, h, r float64, n int, c RGB) {
 	m.Lathe(cx, cy, z0, h, [][2]float64{{0, r}, {1, r}}, n, c, true)
 }

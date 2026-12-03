@@ -3271,14 +3271,6 @@
     "19 Jahrhundert Schriftsteller von einem Bericht von Reisen zum Berg Kumgang.",
     "Un écrivain du 19 décrit des voyages au mont Kumgang."
   ],
-  "19세기 남태평양의 하얀 괴수에 관한 기록으로 알려져 있으며 모비 딕의 모티브 중 하나로 꼽힙니다. 등장 해역과 교전은 시대를 혼합한 게임 설정입니다.": [
-    "Known from 19th-century accounts of a white monster in the South Pacific and considered one of the inspirations for Moby-Dick. Its location and battles are game settings that combine different historical periods.",
-    "Conocido desde los relatos del siglo 19 de un monstruo blanco en el Pacífico Sur y considerado una de las inspiraciones para Moby-Dick. Su ubicación y batallas son escenarios de juego que combinan diferentes períodos históricos.",
-    "19世紀の記録から知られています 南太平洋の白い怪物で モビー・ディックのインスピレーションの一つと考えられています 場所と戦いは 異なる歴史的時代を組み合わせるゲーム設定です",
-    "据 19世纪的记载, 太平洋南部的一个白色怪物, 游戏的位置和战斗是结合不同的历史时期的游戏设置.",
-    "Bekannt aus den Berichten des 19 Jahrhunderts über ein weißes Monster im Südpazifik und als eine der Inspirationen für Moby-Dick. Die Lage und die Schlachten sind Spielen, die verschiedene historische Perioden kombinieren.",
-    "Connu depuis les récits du 19 du siècle d'un monstre blanc dans le Pacifique Sud et considéré comme l'une des inspirations pour Moby-Dick. Son emplacement et ses batailles sont des réglages de jeu qui combinent différentes périodes historiques."
-  ],
   "19세기 초 남중국해 해적 연맹 지도자.": [
     "Leader of a South China Sea pirate confederation in the early 19th century.",
     "Líder de una confederación de piratas del Mar del Sur de China a principios del siglo 19.",
@@ -7031,29 +7023,29 @@
     "Denali",
     "Denali"
   ],
-  "데비 존스": [
-    "Davy Jones",
-    "Davy Jones",
-    "デイヴィ・ジョーンズ",
-    "戴维·琼斯",
-    "Davy Jones",
-    "Davy Jones"
+  "코윈 헤일": [
+    "Corwin Hale",
+    "Corwin Hale",
+    "コーウィン・ヘイル",
+    "科温·黑尔",
+    "Corwin Hale",
+    "Corwin Hale"
   ],
-  "데비 존스 로커": [
-    "Davy Jones’s Locker",
-    "Cofre de Davy Jones",
-    "デイヴィ・ジョーンズのロッカー",
-    "戴维·琼斯的箱柜",
-    "Davy Jones’ Kiste",
-    "Coffre de Davy Jones"
+  "헤일의 해저 금고": [
+    "Hale’s Sunken Vault",
+    "Cámara sumergida de Hale",
+    "ヘイルの海底金庫",
+    "黑尔的海底宝库",
+    "Hales versunkener Tresor",
+    "Coffre englouti de Hale"
   ],
-  "데비 존스의 유령선": [
-    "Davy Jones’s ghost ship",
-    "Barco fantasma de Davy Jones",
-    "デイヴィ・ジョーンズの幽霊船",
-    "戴维·琼斯的幽灵船",
-    "Davy Jones’ Geisterschiff",
-    "Vaisseau fantôme de Davy Jones"
+  "코윈 헤일의 유령선": [
+    "Corwin Hale’s ghost ship",
+    "Barco fantasma de Corwin Hale",
+    "コーウィン・ヘイルの幽霊船",
+    "科温·黑尔的幽灵船",
+    "Corwin Hales Geisterschiff",
+    "Vaisseau fantôme de Corwin Hale"
   ],
   "덴마크": [
     "Denmark",
@@ -8199,13 +8191,13 @@
     "Ranger",
     "Ranger"
   ],
-  "로버트 루이스 스티븐슨의 소설 보물섬에 전해지는 악명 높은 해적. 월러스 호의 선장이 숨긴 보물의 흔적을 쫓습니다.": [
-    "A notorious pirate from Robert Louis Stevenson’s Treasure Island. Follow the trail of treasure hidden by the captain of the Walrus.",
-    "Un famoso pirata de la Isla del Tesoro de Robert Louis Stevenson. Sigue el rastro del tesoro escondido por el capitán del Marruecos.",
-    "ロバート・ルイス・スティーブンソンの宝島からの悪名高い海賊 ウォルラス船長が隠した宝の跡を追いかけて",
-    "罗伯特·路易斯·史蒂文森的宝藏岛上的臭名昭著海盗. 追踪海马船长隐藏的宝藏.",
-    "Ein berüchtigter Pirat von Robert Louis Stevensons Schatzinsel. Folgen Sie dem Schatz, den der Walrus-Kapitän versteckt hat.",
-    "Un pirate de l'île du trésor de Robert Louis Stevenson. Suivez la trace du trésor caché par le capitaine de la Walrus."
+  "베라크루스 앞바다의 모래톱마다 보물을 나눠 묻었다는 해적 카스크 선장. 가시고래 호의 선장이 남긴 표식을 따라 보물의 흔적을 쫓습니다.": [
+    "Captain Cask is said to have split his treasure among the sandbars off Veracruz. Follow the marks left by the captain of the Thornwhale to trace the hoard.",
+    "Se dice que el capitán Cask repartió su tesoro entre los bancos de arena frente a Veracruz. Sigue las marcas que dejó el capitán del Ballena Espinosa para rastrear el botín.",
+    "カスク船長はベラクルス沖の砂州ごとに宝を分けて埋めたと伝えられる。ソーンホエール号の船長が残した目印をたどり、宝の跡を追う。",
+    "传说卡斯克船长把财宝分别埋在韦拉克鲁斯外海的各处沙洲。沿着棘鲸号船长留下的标记，追寻宝藏的踪迹。",
+    "Kapitän Cask soll seinen Schatz auf die Sandbänke vor Veracruz verteilt haben. Folgen Sie den Zeichen, die der Kapitän der Dornwal hinterlassen hat, um die Beute aufzuspüren.",
+    "On raconte que le capitaine Cask partagea son trésor entre les bancs de sable au large de Veracruz. Suivez les marques laissées par le capitaine de la Baleine-Épine pour retrouver le butin."
   ],
   "로주": [
     "Rōjū",
@@ -10495,13 +10487,13 @@
     "Gerste",
     "L'orge"
   ],
-  "보물섬에서 가져온 비밀들": [
-    "Secrets from Treasure Island",
-    "Los secretos de la isla del tesoro",
-    "宝石島 の 秘密",
-    "宝藏岛的秘密",
-    "Geheimnisse von Schatzinsel",
-    "Les secrets de l'île du trésor"
+  "카스크의 모래톱 비밀들": [
+    "Cask’s Sandbar Secrets",
+    "Los secretos del banco de arena de Cask",
+    "カスクの砂州の秘密",
+    "卡斯克的沙洲秘密",
+    "Casks Sandbank-Geheimnisse",
+    "Les secrets du banc de sable de Cask"
   ],
   "보상": [
     "Reward",
@@ -12766,14 +12758,6 @@
     "索马里海岸",
     "Küste von Somalia",
     "Côte de Somalie"
-  ],
-  "소설": [
-    "Fiction",
-    "Ficción",
-    "架空",
-    "虚构",
-    "Erzählungen",
-    "La fiction"
   ],
   "소속": [
     "Assignment",
@@ -16055,13 +16039,13 @@
     "Urwald von Lorentz",
     "Forêt de laurier primitive"
   ],
-  "월러스 호": [
-    "Walrus",
-    "Alcachofra",
-    "ワルルス",
-    "黄树",
-    "Walrus",
-    "La moule"
+  "가시고래 호": [
+    "Thornwhale",
+    "Ballena Espinosa",
+    "ソーンホエール号",
+    "棘鲸号",
+    "Dornwal",
+    "La Baleine-Épine"
   ],
   "웨이허·황허": [
     "Wei River–Yellow River",
@@ -16175,29 +16159,29 @@
     "Muscheln",
     "Muscade de noix"
   ],
-  "율도국 교역물자": [
-    "Yuldo trade supplies",
-    "Suministros comerciales de Yuldo",
-    "ユルド貿易用品",
-    "尤尔多贸易供应",
-    "Handelslieferungen von Yuldo",
-    "Livres du commerce de Yuldo"
+  "청람도 교역물자": [
+    "Cheongram trade supplies",
+    "Suministros comerciales de Cheongram",
+    "青嵐島の交易物資",
+    "青岚岛贸易物资",
+    "Handelsgüter von Cheongram",
+    "Marchandises de Cheongram"
   ],
-  "율도국 왕궁": [
-    "Royal Palace of Yuldo",
-    "Palacio Real de Yuldo",
-    "ユルド王宮",
-    "尤尔多皇宫",
-    "Königlicher Palast von Yuldo",
-    "Palais royal de Yuldo"
+  "청람도 왕궁": [
+    "Royal Palace of Cheongram",
+    "Palacio Real de Cheongram",
+    "青嵐島王宮",
+    "青岚岛王宫",
+    "Königspalast von Cheongram",
+    "Palais royal de Cheongram"
   ],
-  "율도국 용선": [
-    "Yuldo dragon ship",
-    "Nave de dragones de Yuldo",
-    "ユルドドラゴン船",
-    "尤尔多龙船",
-    "Yuldo Drachenboot",
-    "Un navire de dragons"
+  "청람도 용선": [
+    "Cheongram Dragon Ship",
+    "Barco dragón de Cheongram",
+    "青嵐島の竜船",
+    "青岚岛龙船",
+    "Cheongram-Drachenschiff",
+    "Navire-dragon de Cheongram"
   ],
   "은빛 나침반": [
     "Silver compass",
@@ -22959,13 +22943,13 @@
     "Die Bewertung der Beiträge der Spieler berechnet nur die tatsächlichen Beiträge und schließt selbstinvestitionen aus. Die Beiträge werden in der Staatsangehörigkeit zum Zeitpunkt der Investition aufgezeichnet. Wenn Sie Ihre Staatsangehörigkeit ändern, werden Ihre früheren Beiträge nicht neu klassifiziert. Die Währungen sind Flotte-für-Flotte-Welt und kommen nicht zu Investitionen in andere Flotten.",
     "Le classement des contributions des joueurs ne calcule que les contributions réelles et exclut les fonds auto-investis. Les cotisations sont enregistrées dans la nationalité au moment de l'investissement. Si vous changez de nationalité, vos contributions antérieures ne seront pas reclassées. Les courants sont des mondes flotte par flotte et ne s'ajoutent pas à des investissements dans d'autres flottes."
   ],
-  "플린트 선장": [
-    "Captain Flint",
-    "El capitán Flint",
-    "フリント船長",
-    "弗林特船长",
-    "Captain Flint",
-    "Le capitaine Flint"
+  "카스크 선장": [
+    "Captain Cask",
+    "El capitán Cask",
+    "カスク船長",
+    "卡斯克船长",
+    "Kapitän Cask",
+    "Le capitaine Cask"
   ],
   "피나투보 화산": [
     "Pinatubo Volcano",
@@ -25207,29 +25191,29 @@
     "Roten Fluss",
     "Région rouge"
   ],
-  "홍길동": [
-    "Hong Gil-dong",
-    "Hong Gil-dong",
-    "香港・ギル・ドン",
-    "香港吉尔东",
-    "Hong Gil-dong",
-    "Hong Gil-dong"
+  "하백린": [
+    "Ha Baek-rin",
+    "Ha Baek-rin",
+    "ハ・ベクリン",
+    "河白麟",
+    "Ha Baek-rin",
+    "Ha Baek-rin"
   ],
-  "홍길동전에서 모티브를 얻은 중립 자유항": [
-    "Neutral Freeport with a motif from Hong Gil Dong",
-    "Puerto libre neutral con un motivo de Hong Gil Dong",
-    "ニュートラルフリーポートとホンギルドンのモチーフ",
-    "无线自由港,以香港吉尔东的动作",
-    "Neutraler Freihäfen mit einem Motiv von Hong Gil Dong",
-    "Un port libre neutre avec un motif de Hong Gil Dong"
+  "안개 속 항로를 지키는 중립 자유항": [
+    "A neutral free port guarding the misty sea lanes",
+    "Puerto franco neutral que guarda las rutas entre la niebla",
+    "霧の航路を守る中立の自由港",
+    "守护雾中航路的中立自由港",
+    "Neutraler Freihafen, der die nebligen Seewege hütet",
+    "Port franc neutre qui veille sur les routes brumeuses"
   ],
-  "홍길동전에서 적서 차별에 맞서 조선을 떠나 율도국을 다스린 인물. 바다를 지키는 왕의 용선을 게임의 독자 설정으로 구현했습니다.": [
-    "The hero of The Tale of Hong Gildong left Joseon after resisting discrimination against children born outside marriage and ruled Yuldo. His sea-guarding royal dragon ship is an original game interpretation.",
-    "El héroe de El cuento de Hong Gildong dejó Joseon después de resistir la discriminación contra los niños nacidos fuera del matrimonio y gobernó a Yuldo. Su barco de dragones real de guardia marítima es una interpretación original del juego.",
-    "物語の英雄は結婚外で生まれた子供に対する差別に抵抗してヨルドを統治した後,ヨセンを去った. 彼の海を護衛する王国のドラゴン船は 原作的なゲーム解釈です",
-    "香港吉尔东的英雄在抵制对未婚儿童的歧视后离开了约瑟逊,统治了尤尔多. 他的护卫舰是原创的游戏解释.",
-    "Der Held von The Tale of Hong Gildong verließ Joseon, nachdem er sich der Diskriminierung von außerhalb der Ehe geborenen Kindern widersetzte und Yuldo regierte. Sein Seeschutzschip ist eine originelle Interpretation.",
-    "Le héros de Le conte de Hong Gildong a quitté Joseon après avoir résisté à la discrimination contre les enfants nés hors mariage et a régné sur Yuldo. Son navire de dragon royal de garde de la mer est une interprétation originale du jeu."
+  "안개 낀 동중국해의 섬 청람도를 다스리는 선장 하백린. 섬의 항로를 지키는 용선을 게임의 독자 설정으로 구현했습니다.": [
+    "Ha Baek-rin rules Cheongram, an island in the misty East China Sea. The dragon ship that guards the island’s sea lanes is original to this game.",
+    "Ha Baek-rin gobierna Cheongram, una isla del brumoso mar de China Oriental. El barco dragón que guarda sus rutas es una creación original del juego.",
+    "霧深い東シナ海の島、青嵐島を治める船長ハ・ベクリン。島の航路を守る竜船は本作独自の設定です。",
+    "河白麟是统治雾气弥漫的东海岛屿青岚岛的船长。守护岛上航路的龙船为本游戏原创设定。",
+    "Ha Baek-rin herrscht über Cheongram, eine Insel im nebligen Ostchinesischen Meer. Das Drachenschiff, das die Seewege der Insel schützt, ist eine eigene Schöpfung dieses Spiels.",
+    "Ha Baek-rin règne sur Cheongram, une île de la brumeuse mer de Chine orientale. Le navire-dragon qui garde ses routes maritimes est une création originale du jeu."
   ],
   "홍해 연안에서 요르단 내륙으로 장거리 원정을 보내 암벽 도시를 조사합니다.": [
     "From the Red Sea coast, send a long-distance expedition into the interior of Jordan to explore the rocky city.",
@@ -25975,13 +25959,13 @@
     "Zedernbecken",
     "Bassin de Cèdre"
   ],
-  "말레의 도선사 존스는 등불을 암초에 묶어 배들이 마지막으로 목격된 자리를 표시했다. 바다에서 숨진 뒤에도 그는 해마다 장부에서 사라진 배 한 척을 찾으러 돌아온다. 선원 전승에서 이름을 빌린 이 선장과 유령선은 영화판과 무관한 이 게임의 독자 설정이다.": [
-    "Jones, a pilot at Malé, tied lamps to reefs to mark the last known positions of wrecks. Since his drowning, he returns each year in search of one vessel missing from his ledger. His name comes from sailors’ folklore. This captain and ghost ship were created for this game independently of the film incarnation.",
-    "Jones, práctico de Malé, ataba faroles a los arrecifes para señalar la última posición conocida de cada naufragio. Desde que se ahogó, regresa cada año en busca de un barco que falta en su registro. Su nombre procede del folclore marinero. El capitán y su barco fantasma se crearon para este juego al margen de la versión cinematográfica.",
-    "マレの水先案内人ジョーンズは、難破船が最後に目撃された場所を示すため、岩礁に灯火を結んだ。溺死した後も毎年、台帳から消えた一隻を捜しに戻ってくる。船乗りの伝承から名を借りたこの船長と幽霊船は、映画版とは関係のない本作独自の設定である。",
-    "马累的领港员琼斯曾把灯系在礁石上，标记失事船只最后出现的位置。自从溺亡后，他每年都会回来寻找一艘从名册中消失的船。这位船长的名字取自水手传说，他和幽灵船均为本游戏独立创作，与电影版本无关。",
-    "Jones, ein Lotse aus Malé, band Lampen an Riffe, um die letzten bekannten Positionen von Wracks zu markieren. Seit seinem Tod auf See kehrt er jährlich zurück und sucht ein Schiff, das in seinem Verzeichnis fehlt. Sein Name stammt aus der Seemannssage. Kapitän und Geisterschiff entstanden für dieses Spiel unabhängig von der Filmfassung.",
-    "Jones, pilote à Malé, attachait des lanternes aux récifs pour marquer la dernière position connue des navires naufragés. Depuis sa noyade, il revient chaque année chercher un navire disparu de son registre. Son nom vient du folklore maritime. Ce capitaine et son vaisseau fantôme ont été créés pour ce jeu indépendamment de la version cinématographique."
+  "말레의 도선사 헤일은 등불을 암초에 묶어 배들이 마지막으로 목격된 자리를 표시했다. 바다에서 숨진 뒤에도 그는 해마다 장부에서 사라진 배 한 척을 찾으러 돌아온다. 이 선장과 유령선은 이 게임의 독자 설정이다.": [
+    "Hale, a pilot at Malé, tied lamps to reefs to mark the last known positions of wrecks. Since his drowning, he returns each year in search of one vessel missing from his ledger. This captain and his ghost ship are original to this game.",
+    "Hale, práctico de Malé, ataba faroles a los arrecifes para señalar la última posición conocida de cada naufragio. Desde que se ahogó, regresa cada año en busca de un barco que falta en su registro. El capitán y su barco fantasma son creaciones originales de este juego.",
+    "マレの水先案内人ヘイルは、難破船が最後に目撃された場所を示すため、岩礁に灯火を結んだ。溺死した後も毎年、台帳から消えた一隻を捜しに戻ってくる。この船長と幽霊船は本作独自の設定である。",
+    "马累的领港员黑尔曾把灯系在礁石上，标记失事船只最后出现的位置。自从溺亡后，他每年都会回来寻找一艘从名册中消失的船。这位船长和幽灵船均为本游戏的原创设定。",
+    "Hale, ein Lotse aus Malé, band Lampen an Riffe, um die letzten bekannten Positionen von Wracks zu markieren. Seit seinem Tod auf See kehrt er jährlich zurück und sucht ein Schiff, das in seinem Verzeichnis fehlt. Kapitän und Geisterschiff sind eigene Schöpfungen dieses Spiels.",
+    "Hale, pilote à Malé, attachait des lanternes aux récifs pour marquer la dernière position connue des navires naufragés. Depuis sa noyade, il revient chaque année chercher un navire disparu de son registre. Ce capitaine et son vaisseau fantôme sont des créations originales de ce jeu."
   ],
   "항구 신호기": [
     "Harbour signal flag",
@@ -26031,13 +26015,13 @@
     "Spielstände auf der Startseite herunterladen",
     "Télécharger les sauvegardes sur la page d’accueil"
   ],
-  "1820년 남태평양에서 포경선 에식스 호를 들이받아 침몰시킨 사건으로 유명한 수컷 알비노 향유고래. 소설 모비 딕의 모티브로 알려져 있습니다. 등장 해역은 게임 설정입니다.": [
-    "A male albino sperm whale famous for ramming and sinking the whaling ship Essex in the South Pacific in 1820. Known as an inspiration for the novel Moby-Dick. Its encounter area is a game setting.",
-    "Cachalote albino macho célebre por embestir y hundir el ballenero Essex en el Pacífico Sur en 1820. Conocido como inspiración para la novela Moby-Dick. La zona donde aparece es una creación del juego.",
-    "1820年に南太平洋で捕鯨船エセックス号に体当たりし、沈没させた事件で有名な雄のアルビノのマッコウクジラ。小説『白鯨』のモチーフとして知られています。出現海域はゲーム上の設定です。",
-    "一头雄性白化抹香鲸，因1820年在南太平洋撞沉捕鲸船埃塞克斯号而闻名。被认为是小说《白鲸》的灵感来源。出没海域为游戏设定。",
-    "Ein männlicher Albino-Pottwal, berühmt dafür, 1820 im Südpazifik das Walfangschiff Essex gerammt und versenkt zu haben. Er gilt als Inspiration für den Roman Moby-Dick. Sein Begegnungsgebiet ist eine Spieleinstellung.",
-    "Cachalot albinos mâle célèbre pour avoir éperonné et coulé le baleinier Essex dans le Pacifique Sud en 1820. Connu comme source d'inspiration du roman Moby-Dick. Sa zone d'apparition relève du cadre du jeu."
+  "태평양 포경 항로에 전해지는 거대한 수컷 알비노 향유고래. 포경선을 들이받아 침몰시킨다는 소문이 돕니다. 등장 해역은 게임 설정입니다.": [
+    "A huge male albino sperm whale told of along the Pacific whaling routes, said to ram and sink whaleships. Its location is part of the game setting.",
+    "Un enorme cachalote macho albino del que se habla en las rutas balleneras del Pacífico; dicen que embiste y hunde balleneros. Su zona de aparición forma parte de la ambientación del juego.",
+    "太平洋の捕鯨航路で語り継がれる巨大な雄のアルビノのマッコウクジラ。捕鯨船に体当たりして沈めるという噂がある。出現海域はゲーム上の設定です。",
+    "一头在太平洋捕鲸航线上口耳相传的巨大雄性白化抹香鲸，传说会撞沉捕鲸船。出现海域为游戏设定。",
+    "Ein gewaltiger männlicher Albino-Pottwal, von dem man sich auf den Walfangrouten des Pazifiks erzählt; er soll Walfänger rammen und versenken. Sein Aufenthaltsgebiet gehört zur Spielwelt.",
+    "Un immense cachalot mâle albinos dont on parle sur les routes baleinières du Pacifique ; on dit qu’il éperonne et coule les baleiniers. Sa zone d’apparition relève de l’univers du jeu."
   ],
   "휘렘 술탄": [
     "Hürrem Sultan",
@@ -32807,21 +32791,21 @@
     "Das weiße Ungeheuer des Pazifiks",
     "Le monstre blanc du Pacifique"
   ],
-  "모카 딕": [
-    "Mocha Dick",
-    "Mocha Dick",
-    "モカ・ディック",
-    "摩卡·迪克",
-    "Mocha Dick",
-    "Mocha Dick"
+  "흰물마루": [
+    "Whitecrest",
+    "Cresta Blanca",
+    "ホワイトクレスト",
+    "白浪峰",
+    "Weißkamm",
+    "Crête-Blanche"
   ],
-  "모카 딕의 정제 고래기름": [
-    "Mocha Dick's refined whale oil",
-    "Aceite de ballena refinado de Mocha Dick",
-    "モカ・ディックの精製鯨油",
-    "摩卡·迪克的精炼鲸油",
-    "Raffiniertes Walöl von Mocha Dick",
-    "Huile de baleine raffinée de Mocha Dick"
+  "흰물마루의 정제 고래기름": [
+    "Whitecrest’s refined whale oil",
+    "Aceite de ballena refinado de Cresta Blanca",
+    "ホワイトクレストの精製鯨油",
+    "白浪峰的精炼鲸油",
+    "Raffiniertes Walöl von Weißkamm",
+    "Huile de baleine raffinée de Crête-Blanche"
   ],
   "카라벨": [
     "Caravel",
@@ -40015,13 +39999,13 @@
     "Haerang Island",
     "Haerang Island"
   ],
-  "율도국": [
-    "Yuldo Kingdom",
-    "Reino de Yuldo",
-    "栗島国",
-    "栗岛国",
-    "Königreich Yuldo",
-    "Royaume de Yuldo"
+  "청람도": [
+    "Cheongram Isle",
+    "Isla Cheongram",
+    "青嵐島",
+    "青岚岛",
+    "Insel Cheongram",
+    "Île de Cheongram"
   ],
   "집행 전단 임시 주둔 기지": [
     "Temporary base of the Legion of Enforcement",

@@ -146,6 +146,7 @@ func phHowitzer(m *Mesh, c *SFCtx, k phMachine) {
 	for i := 0; i < 3; i++ {
 		m.BevelBox(Frame{v3(-.3+float64(i)*.1, -.25, .26), V3{1, 0, 0}, V3{0, 1, 0}, V3{0, 0, 1}}, .04, .02, .03, .006, k.trim.Mix(k.body, .4), k.body)
 	}
+	phHowitzerDetail(m, c, k)
 }
 
 // phWalker: two-legged SF walker with smooth armoured limbs.
@@ -516,6 +517,7 @@ func phCannonCart(m *Mesh, c *SFCtx, wood, bronze, iron RGB) {
 	m.LatheAxis(base.Sub(d.Mul(.06)), d, .06, [][2]float64{{0, 0}, {.4, .04}, {1, .06}}, 12, bronze.Scale(.85), false)
 	m.LatheAxis(base.Add(d.Mul(.8499)), d, .002, [][2]float64{{0, .035}, {1, .035}}, 14, hexc(0x141210), true)
 	m.Tube(v3(-.03, -.1, .33), v3(-.03, .1, .33), .02, 10, iron)
+	phCannonCartDetail(m, c, wood, bronze, iron)
 }
 
 // phSpire: slender tower with a tall conical roof and finial.
@@ -619,6 +621,7 @@ func phTruck(m *Mesh, c *SFCtx, k phMachine, kind int) {
 		m.Tube(v3(-.1, 0, .34), v3(.3-.04*c.Atk, 0, .36), .012, 10, k.metal.Scale(.6))
 		m.Rod(v3(-.4, .15, .26), v3(-.45, .17, .6), .005, .002, 5, k.dark)
 	}
+	phTruckDetail(m, c, k, kind)
 }
 
 // phGunship: lofted aircraft hull for bombers, gunships, transports and capitals.
@@ -653,6 +656,7 @@ func phGunship(m *Mesh, c *SFCtx, k phMachine, wide float64, guns int) {
 		}
 	}
 	m.Rod(hull.P(.5, DtFront, 0), hull.P(.5, DtFront, 0).Add(v3(-.05, 0, .2)), .006, .002, 5, k.dark)
+	phGunshipDetail(m, c, k, wide, guns)
 }
 
 // phWarship: steel hull with superstructure, turrets and mast.

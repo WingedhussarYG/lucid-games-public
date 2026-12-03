@@ -1,0 +1,421 @@
+f	cfw_fadebe	5.2	2.9343289131414476
+f	cfw_fekazaf	5.872048733517471	6.4
+f	cfw_frigate	4.404036550138104	4.800000000000001
+f	cfw_retriever	5.760000000000002	3.2503335653259118
+f	enf_bovotig	2.0800000000000005	1.0170983237791598
+f	enf_griffon	1.7600000000000002	0.8606216585823661
+f	enf_mafedo	1.7600000000000002	1.1863390554308155
+f	enf_milebot	2.0800000000000005	1.0170983237791598
+f	enf_nake	2.0800000000000005	1.1737315652565792
+f	enf_pizamif	1.8399999999999999	1.0193947051647105
+f	enf_posagiz	1.7600000000000002	0.8606216585823661
+f	enf_sentinel	1.52	0.8421086694838913
+f	enf_zidugo	1.7600000000000002	0.975073196244506
+f	has_bogale	3.810422206228814	4.2951173798076585
+f	has_lize	4.771039595982945	5.200000000000001
+f	has_zogu	5.872048733517471	6.4
+f	het_vampire	3.670030458448419	4
+f	hxf_bogale	3.810422206228814	4.2951173798076585
+f	hxf_conviction	5.872048733517471	6.4
+f	hxf_cruiser	4.404036550138104	4.800000000000001
+f	hxf_lich	4.0370335042932615	4.3999999999999995
+f	hxf_tizorak	3.810422206228814	4.2951173798076585
+f	ibrebel_harvester	2.4000000000000004	1.0603499182042078
+f	ibrebel_scorpion	2.0800000000000005	1.1737315652565792
+f	iloin_finetad	2.4000000000000004	1.0603499182042078
+f	iloin_harvester	2.4000000000000004	1.0603499182042078
+f	iloin_punigal	2.4000000000000004	1.3543056522191297
+f	iloin_timeza	2.5600000000000005	1.1310399127511548
+f	iloin_valo	5.6000000000000005	3.160046521844636
+f	irc_lion	1.2800000000000002	0.7222963478502025
+f	irc_tizebas	1.2800000000000002	0.7222963478502025
+f	irk_gibu	3.810422206228814	4.2951173798076585
+f	irk_hybrid_behemoth	2.857816654671611	3.221338034855744
+f	irk_nigufut_tempest	2.202018275069052	2.4000000000000004
+f	irk_tempest	2.202018275069052	2.4000000000000004
+f	kabu_bezaba	1.6	1.4775114785299817
+f	kabu_chopper	1.7600000000000002	1.6252626263829797
+f	kabu_dugiru	1.6	0.38999179896587305
+f	kabu_giga	6	1.4532068731054482
+f	kabu_giga_air	5.505045687672629	6
+f	kabu_keteki	1.0002358291350637	1.1274683121995104
+f	kabu_pesinu	1.4392827746416055	1.6
+f	kabu_striker	1.6	1.0784900503916504
+f	kabu_sudden	1.7600000000000002	0.4289909788624604
+f	kabu_vapove	1.7600000000000002	0.4289909788624604
+f	khv_gosakav	2.196663413186459	4
+f	khv_harvester	2.0232102287174367	2.4000000000000004
+f	khv_pac	2.8556624371423966	5.2
+f	khv_seduvag	2.2399999999999998	1.2630382443217298
+f	kvg_firozan	4	3.576929235392816
+f	kvg_mecha_lamabi	2.880000000000001	2.575389049482828
+f	kvg_nabofez	2.0800000000000005	1.8600032024042645
+f	kvg_ruputi	5.2	4.650008006010661
+f	kvg_tomogeg	1.6	1.4307716941571265
+f	mut_abomination	3.7092187526486335	4.4
+f	mut_zogu	3.5146614610983336	6.4
+f	pactguard_gv_bovotig	2.0800000000000005	1.0170983237791598
+f	pactguard_gv_griffon	1.7600000000000002	0.8606216585823661
+f	pactguard_gv_mafedo	1.7600000000000002	1.1863390554308155
+f	pactguard_gv_milebot	2.0800000000000005	1.0170983237791598
+f	pactguard_gv_nake	2.08	1.172821226870178
+f	pactguard_gv_pizamif	1.8399999999999999	1.0193947051647105
+f	pactguard_gv_posagiz	1.7600000000000002	0.8606216585823661
+f	pactguard_gv_sentinel	1.52	0.8421086694838913
+f	pactguard_gv_zidugo	1.7600000000000002	0.975073196244506
+f	pactguard_manta	5.872048733517471	6.4
+f	sac_eon_orb	4.404036550138104	4.800000000000001
+f	sac_vefebur	3.2	1.8057408696255064
+f	sn_fed_zobe_custom	1.673891028188943	0.9243749736928302
+f	sofi_sovizog	3.2	1.8057408696255064
+z	abyssdev	0
+z	astroforgeship	0
+z	azuredragon	0
+z	barbarian_damike	0
+z	barbarian_panopif	0
+z	bronzex_air_cruiser	0
+z	bronzex_air_transport	0
+z	bronzex_bomber	0
+z	bronzex_bomber_adv	0
+z	bronzex_bomber_enh	0
+z	bronzex_fighter	0
+z	bronzex_fighter_adv	0
+z	bronzex_fighter_fast	0
+z	cap_drone	0
+z	cap_netikel	0
+z	cap_netikel2	0
+z	cap_nipemu	0
+z	cap_stp_hawk	0
+z	cap_stp_nipemu	0
+z	celestialsea	0
+z	cfw_condor	0
+z	cfw_hawk	0
+z	cfw_hornet	0
+z	cfw_tenisun	0
+z	cfw_tipilo	0
+z	cfw_volopip	0
+z	cfw_zivezi	0
+z	cwv_disc	0
+z	daybreak	0
+z	dfs_air_cruiser	0
+z	dfs_air_transport	0
+z	dfs_bomber	0
+z	dfs_bomber_adv	0
+z	dfs_bomber_enh	0
+z	dfs_fighter	0
+z	dfs_fighter_adv	0
+z	dfs_fighter_fast	0
+z	dmc_air_cruiser	0
+z	dmc_air_transport	0
+z	dmc_bomber	0
+z	dmc_bomber_adv	0
+z	dmc_bomber_enh	0
+z	dmc_duelist_lukemeb	0
+z	dmc_duelist_lukemeb_adv	0
+z	dmc_fighter	0
+z	dmc_fighter_adv	0
+z	dmc_fighter_fast	0
+z	drc_air_cruiser	0
+z	drc_air_transport	0
+z	drc_bomber	0
+z	drc_bomber_adv	0
+z	drc_bomber_enh	0
+z	drc_fighter	0
+z	drc_fighter_adv	0
+z	drc_fighter_fast	0
+z	drc_v_wing_mosarim	0
+z	drc_v_wing_mosarim_elite	0
+z	ecs_air_cruiser	0
+z	ecs_air_transport	0
+z	ecs_bomber	0
+z	ecs_bomber_adv	0
+z	ecs_bomber_enh	0
+z	ecs_fighter	0
+z	ecs_fighter_adv	0
+z	ecs_fighter_fast	0
+z	elb_a_wing	0
+z	elb_air_cruiser	0
+z	elb_air_transport	0
+z	elb_b_wing	0
+z	elb_bomber	0
+z	elb_bomber_adv	0
+z	elb_bomber_enh	0
+z	elb_fighter	0
+z	elb_fighter_adv	0
+z	elb_fighter_fast	0
+z	elb_mosarim	0
+z	elb_mosarim_armored	0
+z	elt_arch_angel	0
+z	elt_lightning	0
+z	elt_lightning_strike	0
+z	emg_air_cruiser	0
+z	emg_air_transport	0
+z	emg_bomber	0
+z	emg_bomber_adv	0
+z	emg_bomber_enh	0
+z	emg_fighter	0
+z	emg_fighter_adv	0
+z	emg_fighter_fast	0
+z	enf_modozof	0
+z	enf_tipilo	0
+z	enf_vadoraf	0
+z	eternityhall	0
+z	etr_air_cruiser	0
+z	etr_air_transport	0
+z	etr_bomber	0
+z	etr_bomber_adv	0
+z	etr_bomber_enh	0
+z	etr_fighter	0
+z	etr_fighter_adv	0
+z	etr_fighter_fast	0
+z	evx_hammer	0
+z	evx_netikel	0
+z	evx_nipemu	0
+z	fhb_cults_doom_knight	0
+z	fhb_cults_posagiz	0
+z	fhb_cults_viligip	0
+z	fhb_deep_balloon	0
+z	fhb_giants_tipilo	0
+z	fhb_halfmen_daditi	0
+z	fhb_halfmen_kebobil	0
+z	fhb_halfmen_larupeb	0
+z	fhb_halfmen_poduduk	0
+z	fhb_halfmen_sutepog	0
+z	fhb_horned_cockatrice	0
+z	fhb_horned_harpy	0
+z	fhb_orius_ripper	0
+z	fhb_orius_vukudiv	0
+z	fhb_romulia_prosecutor	0
+z	fhb_sect_crypt_flayer	0
+z	fhb_sect_potimiz	0
+z	fhb_seonhwan_goge_bo_dragon	0
+z	fhb_seonhwan_nuni_podu_dragon	0
+z	fhb_seonhwan_onyx_dezupu	0
+z	fhb_seonhwan_sky_lantern	0
+z	fhb_seonhwan_suva_panu_dragon	0
+z	fhb_silien_phoenix	0
+z	fhb_silien_tebafep	0
+z	fhb_wasteland_wyvern	0
+z	fhr_fitonuv	0
+z	fhr_gilobes	0
+z	fhr_kapide	0
+z	firstlight	0
+z	fva_infernal_fufage	0
+z	fva_infernal_observer	0
+z	fva_infernal_tavern_hawk	0
+z	fva_nightwood_kudepik	0
+z	fva_nightwood_owl	0
+z	fva_nightwood_sovenu_crow	0
+z	fva_nightwood_sprite_drake	0
+z	fva_nightwood_tavern_hawk	0
+z	fva_nightwood_zasalez	0
+z	fva_nightwood_zasalez_rider	0
+z	fva_tribes_luguvit	0
+z	fva_tribes_tavern_hawk	0
+z	fva_tribes_wind_rider	0
+z	fva_valentine_flying_machine	0
+z	fva_valentine_gryphon	0
+z	fva_valentine_molozus	0
+z	fva_valentine_phoenix	0
+z	fva_valentine_tavern_hawk	0
+z	fva_warlords_destroyer	0
+z	fva_warlords_frost_loni	0
+z	fva_warlords_gargoyle	0
+z	fva_warlords_tavern_hawk	0
+z	fwc_aurelian_eagle	0
+z	fwc_iron_pezigu	0
+z	fwc_north_frost_bat	0
+z	fwc_talons_eagle	0
+z	fwc_transylvania_eagle	0
+z	fwc_veinguard_eagle	0
+z	gvn_bomber	0
+z	gvn_bomber2	0
+z	gvn_bomber3	0
+z	gvn_lifter	0
+z	gvn_n1	0
+z	gvn_n1a	0
+z	gvn_n1l	0
+z	has_dufope	0
+z	has_spirit	0
+z	has_vampire	0
+z	het_phoenix	0
+z	het_zodusog	0
+z	hxf_dufope	0
+z	hxf_gofegak	0
+z	hxf_phantom	0
+z	hxf_spirit	0
+z	hxf_vampire	0
+z	ibrebel_gereka	0
+z	ibrebel_netikel_transport	0
+z	ibrebel_venom	0
+z	iloin_hammerhead	0
+z	iloin_lumosu	0
+z	iloin_momo	0
+z	iloin_nazegap	0
+z	iloin_ox_transport	0
+z	irc_lamemog	0
+z	irc_sesugiv	0
+z	irc_tempest	0
+z	irk_bideki	0
+z	irk_carrier	0
+z	irk_corsair	0
+z	irk_destroyer	0
+z	irk_interceptor	0
+z	irk_lance_of_dawn	0
+z	irk_masede_scout	0
+z	irk_masede_tarulu	0
+z	irk_mirage	0
+z	irk_mojo	0
+z	irk_nigufut_tempest	0
+z	irk_null_lance	0
+z	irk_oracle	0
+z	irk_phase_relay	0
+z	irk_phase_relay_phase	0
+z	irk_phoenix	0
+z	irk_sanemev	0
+z	irk_scout	0
+z	irk_semavir	0
+z	irk_tafidar_semavir	0
+z	irk_tarulu	0
+z	irk_tempest	0
+z	irk_xn_abductor	0
+z	irk_xn_void_array	0
+z	kabu_bezaba	0
+z	kabu_burst	0
+z	kabu_chopper	0
+z	kabu_pesinu	0
+z	kax_niti_talon	0
+z	kax_norezuf	0
+z	kax_ponupeb	0
+z	kdc_air_cruiser	0
+z	kdc_air_transport	0
+z	kdc_bomber	0
+z	kdc_bomber_adv	0
+z	kdc_bomber_enh	0
+z	kdc_fighter	0
+z	kdc_fighter_adv	0
+z	kdc_fighter_fast	0
+z	khv_gosakav	0
+z	khv_semavir	0
+z	khv_sovokur	0
+z	kkr_bomber	0
+z	kkr_bomber2	0
+z	kkr_bomber3	0
+z	kkr_fasipat	0
+z	kkr_fighter	0
+z	kkr_fighter2	0
+z	kkr_fighter3	0
+z	kkr_flop	0
+z	kmf_fury	0
+z	kmn_harpy	0
+z	krs_lamemog	0
+z	krs_tempest	0
+z	krs_tipilo	0
+z	krs_vadoraf	0
+z	kvg_brood_mother	0
+z	kvg_dekudom	0
+z	kvg_guardian	0
+z	kvg_inf_dufope	0
+z	kvg_inf_semomot	0
+z	kvg_leviathan	0
+z	kvg_mecha_fapitil_v20	0
+z	kvg_mecha_lamabi	0
+z	kvg_mecha_meranez	0
+z	kvg_mecha_tomogeg	0
+z	kvg_meranez	0
+z	kvg_nabofez	0
+z	kvg_primal_buta	0
+z	kvg_seduvag	0
+z	kvg_shalewing	0
+z	kvg_tomogeg	0
+z	kvg_v20_vovised	0
+z	kvg_viper	0
+z	marchleague_air_cruiser	0
+z	marchleague_air_transport	0
+z	marchleague_bomber	0
+z	marchleague_bomber_adv	0
+z	marchleague_bomber_enh	0
+z	marchleague_fighter	0
+z	marchleague_fighter_adv	0
+z	marchleague_fighter_fast	0
+z	marchleague_tipilo	0
+z	mut_bomber	0
+z	mut_phantom	0
+z	obg_air_cruiser	0
+z	obg_air_transport	0
+z	obg_bomber	0
+z	obg_bomber_adv	0
+z	obg_bomber_enh	0
+z	obg_fighter	0
+z	obg_fighter_adv	0
+z	obg_fighter_fast	0
+z	pa_biik_foldwing_air	0
+z	pactguard_barracuda	0
+z	pactguard_mazikad	0
+z	pactguard_momo	0
+z	pactguard_satellite	0
+z	poza_folule	0
+z	poza_mig	0
+z	poza_rerobid	0
+z	poza_siege	0
+z	sac_dusk_dumono	0
+z	sac_star_wyrm	0
+z	silverwing	0
+z	sofi_apollo	0
+z	sofi_bekisaz	0
+z	sofi_budusas	0
+z	sofi_century	0
+z	sofi_fefevos	0
+z	sofi_harrier	0
+z	sofi_koragon	0
+z	sofi_rizapof	0
+z	spc_bomber	0
+z	spc_bomber2	0
+z	spc_bomber3	0
+z	spc_fasipat	0
+z	spc_lander	0
+z	spc_tipilo	0
+z	spc_tipilo2	0
+z	spc_tipilo3	0
+z	starking	0
+z	starkingcit	0
+z	starvein	0
+z	subu_bc	0
+z	subu_bekagem	0
+z	subu_bofaran	0
+z	subu_divile	0
+z	subu_dufope	0
+z	subu_fituzam	0
+z	subu_galleon	0
+z	subu_gobugo	0
+z	subu_griffin	0
+z	subu_gugubik	0
+z	subu_kapide	0
+z	subu_litigab	0
+z	subu_nivotav	0
+z	subu_nukani	0
+z	subu_pride	0
+z	subu_reromi	0
+z	subu_semomot	0
+z	subu_semomot_defender	0
+z	subu_sivovok	0
+z	subu_sovereign	0
+z	subu_vafurip	0
+z	subu_vessel	0
+z	subu_vibo	0
+z	subu_vonoma	0
+z	subu_zetebiz	0
+z	vel_gunship	0
+z	vel_netikel	0
+z	vel_netikel2	0
+z	vel_stp_harpy	0
+z	vel_stp_nipemu	0
+z	vel_zini	0
+z	yam_blade	0
+z	yam_blade2	0
+z	yam_blade3	0
+z	yam_bomber	0
+z	yam_bomber2	0
+z	yam_bomber3	0
+z	yam_fasipat	0
+z	yam_mover	0

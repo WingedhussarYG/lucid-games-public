@@ -20,6 +20,8 @@ for(const file of walk(src)){
  const dest=path.join(www,rel);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.copyFileSync(file,dest);
 }
 for(const name of ['server.mjs','storage.mjs','save-import.mjs','config.json'])fs.copyFileSync(path.join(here,name),path.join(out,name));
+// Converter for saves from the earlier release line: the hook sits next to routes.mjs and reads its hashed table through ctx.data().
+if(fs.existsSync(path.join(here,'migrate-private.mjs'))){fs.copyFileSync(path.join(here,'migrate-private.mjs'),path.join(out,'migrate-private.mjs'));fs.rmSync(path.join(out,'migrate'),{recursive:true,force:true});fs.mkdirSync(path.join(out,'migrate'),{recursive:true});for(const f of fs.readdirSync(path.join(here,'migrate')).filter(f=>/^[a-z0-9][a-z0-9._-]{0,80}\.json$/i.test(f)))fs.copyFileSync(path.join(here,'migrate',f),path.join(out,'migrate',f));}
 fs.mkdirSync(path.join(out,'migrations'),{recursive:true});for(const f of walk(path.join(root,'drizzle')).filter(f=>f.endsWith('.sql')))fs.copyFileSync(f,path.join(out,'migrations',path.basename(f)));
 const imports=[],routes=[];
 for(const [i,f]of walk(path.join(root,'app')).filter(f=>f.endsWith('/route.ts')&&(f.includes('/app/api/')||f.includes('/app/data/'))&&!f.includes('/portable')).entries()){

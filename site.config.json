@@ -3,9 +3,9 @@
   "workerName": "lucid-games-public",
   "siteOrigin": "https://lucid-games-public.patriot1225.workers.dev",
   "repository": "WingedhussarYG/lucid-games-public",
-  "repositoryPublished": false,
-  "releasesPublished": false,
+  "repositoryPublished": true,
+  "releasesPublished": true,
   "releaseTag": "public-latest",
   "copyrightHolder": "Lucid Games",
-  "notes": "siteOrigin is the deployed public website. repository names the public GitHub repository and releaseTag the release that holds the game modules, launchers and source archives. The two switches keep the website from linking to pages that do not exist yet: repositoryPublished shows the source repository link, releasesPublished opens the download links and the launchers' module catalog (it has no effect while repositoryPublished is false). Set them to true once the repository is public and the release is uploaded, then rebuild the website. Environment variables override the file: LUCID_PUBLIC_ORIGIN, LUCID_PUBLIC_REPOSITORY, LUCID_PUBLIC_RELEASE_TAG, LUCID_PUBLIC_REPOSITORY_PUBLISHED and LUCID_PUBLIC_RELEASES_PUBLISHED (true/false). Nothing else in the tree hard-codes an address or a repository name; tools/site-settings.py --lint checks that. copyrightHolder is the name printed in the licence and notice files."
+  "notes": "siteOrigin is the deployed public website. repository names the public GitHub repository and releaseTag the release that holds the game modules, launchers and source archives. The two switches keep the website from linking to pages that do not exist yet: repositoryPublished shows the source repository link, releasesPublished opens the download links and the launchers' module catalog (it has no effect while repositoryPublished is false). Both are true since the repository and the public-latest release went public. Module download links and the launchers' catalog come from web/release-manifest.json (what the release actually holds), not from the newest approved module. Environment variables override the file: LUCID_PUBLIC_ORIGIN, LUCID_PUBLIC_REPOSITORY, LUCID_PUBLIC_RELEASE_TAG, LUCID_PUBLIC_REPOSITORY_PUBLISHED and LUCID_PUBLIC_RELEASES_PUBLISHED (true/false). Nothing else in the tree hard-codes an address or a repository name; tools/site-settings.py --lint checks that. copyrightHolder is the name printed in the licence and notice files."
 }

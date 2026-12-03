@@ -43,6 +43,22 @@ const persist = () => saving = saving.then(async () => {
   failed = false; notify('stSaved');
 }).catch(e => { dirty = true; failed = true; notify('stFailed'); console.error(e); });
 const touch = () => { dirty = true; clearTimeout(timer); timer = setTimeout(persist, 300); };
+// A save imported before the import kept the stored revision at or above the state's action guard
+// (saveControl.lastActionRevision) refuses every action as stale. Raise such a revision to the guard on load; a row at
+// or above it is left alone, so this runs once per stuck row and changes nothing afterwards.
+{
+  let lifted = 0;
+  for (const [table] of db.exec("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")[0]?.values || []) {
+    const q = '"' + String(table).replace(/"/g, '""') + '"', cols = (db.exec('PRAGMA table_info(' + q + ')')[0]?.values || []).map(r => r[1]);
+    if (!cols.includes('state') || !cols.includes('revision')) continue;
+    const rows = db.exec('SELECT rowid, revision, state FROM ' + q + " WHERE typeof(revision)='integer' AND typeof(state)='text' AND instr(state, '\"lastActionRevision\"') > 0")[0]?.values || [];
+    for (const [rowid, revision, state] of rows) {
+      let guard; try { guard = JSON.parse(state)?.saveControl?.lastActionRevision; } catch { continue; }
+      if (Number.isSafeInteger(guard) && guard > revision) { db.run('UPDATE ' + q + ' SET revision=? WHERE rowid=? AND revision=?', [guard, rowid, revision]); lifted++; }
+    }
+  }
+  if (lifted) { console.info('lgp: raised ' + lifted + ' saved revision(s) to the game\'s action guard'); touch(); }
+}
 const bind = v => v === undefined ? null : typeof v === 'boolean' ? (v ? 1 : 0) : v instanceof ArrayBuffer ? new Uint8Array(v) : ArrayBuffer.isView(v) && !(v instanceof Uint8Array) ? new Uint8Array(v.buffer, v.byteOffset, v.byteLength) : typeof v === 'bigint' ? Number(v) : v;
 function runOne(sql, args) {
   const st = db.prepare(sql);
@@ -145,7 +161,8 @@ if (boot.transfer) {
   const { transfer } = await import(SITE + 'saves.mjs');
   const job = await new Promise(res => { addEventListener('message', e => { if (e.origin === location.origin && e.source === parent && e.data?.lgpJob) res(e.data.lgpJob); }); parent.postMessage({ lgpTransfer: 'ready' }, location.origin); });
   let out;
-  try { out = { result: await transfer(job, { boot, api, d1, bucket }) }; if (job.action === 'import') await globalThis.lgpDrain(); } catch (e) { out = { error: String(e?.message || e) }; }
+  const near = name => new URL(BASE + '/../' + name, location.href).href, progress = p => parent.postMessage({ lgpTransfer: 'progress', ...p }, location.origin);
+  try { out = { result: await transfer(job, { boot, api, d1, bucket, hook: near('migrate-private.mjs'), routes: near('routes.mjs'), progress }) }; if (job.action === 'import' || job.apply) await globalThis.lgpDrain(); } catch (e) { out = { error: String(e?.message || e) }; }
   reply(out);
 } else { notify('stSaved'); if (boot.locales?.length) await script(SITE + 'translate.js'); await import(BASE + '/_portable/game.js'); }
 } catch (e) { console.error(e); if (boot?.transfer) reply({ error: String(e?.userMessage || e?.message || e) }); else fail(e); }

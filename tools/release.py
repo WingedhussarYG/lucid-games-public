@@ -85,6 +85,7 @@ def main():
     p.add_argument('--no-source', action='store_true')
     p.add_argument('--no-collection', action='store_true', help='skip the collection ZIP (modules + launchers in one file, about as large as both together)')
     p.add_argument('--link', action='store_true', help='hard-link modules and launchers into the output instead of copying them (same file system; saves disk space)')
+    p.add_argument('--manifest', type=Path, help='also write the release manifest here (normally web/release-manifest.json): web/build.py links downloads and the launchers\' catalog to these files only')
     p.add_argument('--ready-only', action='store_true', help='leave out modules of games that web/catalog.json does not mark "ready", and require approvedSha256 to match where it is set')
     a = p.parse_args()
     games = json.loads((ROOT / 'web/catalog.json').read_text())['games']
@@ -120,5 +121,11 @@ def main():
     sums = [f'{sha256(f)}  {f.name}' for f in sorted(out.iterdir()) if f.is_file()]
     (out / 'SHA256SUMS.txt').write_text('\n'.join(sums) + '\n')
     for f in sorted(out.iterdir()): print(f'{f.stat().st_size:>12}  {f.name}')
+    if a.manifest:
+        tag = json.loads((ROOT / 'site.config.json').read_text())['releaseTag']
+        note = json.loads(a.manifest.read_text()).get('notes', '') if a.manifest.is_file() else ''
+        a.manifest.write_text(json.dumps({'format': 1, 'edition': 'public', 'tag': os.environ.get('LUCID_PUBLIC_RELEASE_TAG') or tag, **({'notes': note} if note else {}),
+            'modules': rows, 'files': sorted(f.name for f in out.iterdir() if f.is_file())}, ensure_ascii=False, indent=1) + '\n')
+        print(f'release manifest: {a.manifest}')
 
 if __name__ == '__main__': main()

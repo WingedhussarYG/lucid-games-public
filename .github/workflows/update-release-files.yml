@@ -1,0 +1,95 @@
+# Replaces the files of an existing release with new ones that were built and reviewed elsewhere.
+# The files arrive on temporary branches named release-staging-* (split into parts under 100 MB), together with
+# EXPECTED-SHA256.txt (the reviewed checksums), OBSOLETE.txt (old asset names to delete) and RELEASE-NOTES.md.
+# This workflow joins the parts and checks every file against the checksum committed below for that list,
+# builds the source ZIP from the target commit, uploads the new files, deletes the obsolete ones,
+# moves the tag to the target commit, updates the notes and then deletes the temporary branches.
+# Run it by hand: Actions > Update release files > Run workflow. Nothing here runs on push.
+name: Update release files
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to update
+        default: public-latest
+      target:
+        description: Commit the tag moves to (the source ZIP is built from it)
+        required: true
+      expected_sha256:
+        description: SHA-256 of EXPECTED-SHA256.txt on the staging branch (from the review)
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: publish-${{ inputs.tag }}
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+      TARGET: ${{ inputs.target }}
+      LIST_SHA: ${{ inputs.expected_sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Join the parts from the staging branches
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin '+refs/heads/release-staging-*:refs/remotes/origin/release-staging-*'
+          mkdir -p "$RUNNER_TEMP/parts" "$RUNNER_TEMP/release"
+          for ref in $(git for-each-ref --format='%(refname)' 'refs/remotes/origin/release-staging-*'); do
+            git archive "$ref" | tar -x -C "$RUNNER_TEMP/parts"
+          done
+          cd "$RUNNER_TEMP/parts"
+          ls
+          for name in $(ls | grep -E '\.part[0-9]+$' | sed -E 's/\.part[0-9]+$//' | sort -u); do
+            cat $(ls "$name".part* | sort) > "$RUNNER_TEMP/release/$name"
+          done
+          for f in $(ls | grep -vE '\.part[0-9]+$|^(RELEASE-NOTES\.md|EXPECTED-SHA256\.txt|OBSOLETE\.txt)$'); do cp "$f" "$RUNNER_TEMP/release/$f"; done
+          ls -l "$RUNNER_TEMP/release"
+      - name: Check every file against the reviewed SHA-256
+        working-directory: ${{ runner.temp }}/release
+        run: |
+          set -euo pipefail
+          echo "$LIST_SHA  $RUNNER_TEMP/parts/EXPECTED-SHA256.txt" | sha256sum -c
+          sha256sum -c "$RUNNER_TEMP/parts/EXPECTED-SHA256.txt"
+          test "$(ls | wc -l)" -eq "$(grep -c . "$RUNNER_TEMP/parts/EXPECTED-SHA256.txt")"
+          grep -vE '^[A-Za-z0-9._-]+$' "$RUNNER_TEMP/parts/OBSOLETE.txt" && { echo "bad name in OBSOLETE.txt"; exit 1; } || true
+      - name: Build the source ZIP from the target commit
+        run: |
+          set -euo pipefail
+          git worktree add --detach "$RUNNER_TEMP/src" "$TARGET"
+          python3 - "$RUNNER_TEMP/src" "$RUNNER_TEMP/release/Lucid-Games-Public-Source.zip" <<'PY'
+          import importlib.util, subprocess, sys
+          from pathlib import Path
+          root, out = Path(sys.argv[1]), Path(sys.argv[2])
+          spec = importlib.util.spec_from_file_location('release', root / 'tools/release.py')
+          rel = importlib.util.module_from_spec(spec); spec.loader.exec_module(rel)
+          files = [f for f in subprocess.run(['git', '-C', str(root), 'ls-files', '-z'], capture_output=True, check=True).stdout.decode().split('\0') if f]
+          rel.write_zip(out, [('lucid-games-public/' + n, root / n) for n in files])
+          print(len(files), 'files,', out.stat().st_size, 'bytes')
+          PY
+          cd "$RUNNER_TEMP/release" && sha256sum * > "$RUNNER_TEMP/SHA256SUMS.txt" && mv "$RUNNER_TEMP/SHA256SUMS.txt" . && cat SHA256SUMS.txt
+      - name: Upload the new files, delete the obsolete ones, move the tag
+        run: |
+          set -euo pipefail
+          sha=$(git rev-parse "$TARGET^{commit}")
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber "$RUNNER_TEMP"/release/*
+          while read -r name; do
+            [ -n "$name" ] || continue
+            if [ -e "$RUNNER_TEMP/release/$name" ]; then echo "refusing to delete $name: it is also a new file"; exit 1; fi
+            gh release delete-asset "$TAG" "$name" --repo "$GITHUB_REPOSITORY" --yes || echo "not present: $name"
+          done < "$RUNNER_TEMP/parts/OBSOLETE.txt"
+          git tag -f "$TAG" "$sha" && git push -f origin "refs/tags/$TAG"
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --target "$sha" --notes-file "$RUNNER_TEMP/parts/RELEASE-NOTES.md" --latest
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | "\(.name) \(.size)"'
+      - name: Delete the staging branches
+        run: |
+          set -euo pipefail
+          for ref in $(git for-each-ref --format='%(refname:lstrip=3)' 'refs/remotes/origin/release-staging-*'); do
+            git push origin --delete "$ref"
+          done

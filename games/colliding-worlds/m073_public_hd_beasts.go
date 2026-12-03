@@ -24,6 +24,7 @@ type phBeastSpec struct {
 	wings                            int // 0 none, 1 feather, 2 bat
 	skin, belly, hair, horn, barding RGB
 	plate                            bool
+	extra                            bool // fighting beast: spikes, harness, plates
 }
 
 // phQuad builds a quadruped facing +X with feet on z=0 and returns the saddle point.
@@ -179,6 +180,9 @@ func phQuad(m *Mesh, c *SFCtx, b phBeastSpec) V3 {
 	phTack(m, body, b, saddle)
 	if !b.hooves {
 		phFurCoat(m, c, body, b)
+	}
+	if b.extra {
+		phBeastExtra(m, c, b, body, back)
 	}
 	return saddle
 }

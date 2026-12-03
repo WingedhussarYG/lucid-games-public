@@ -76,6 +76,11 @@ class GameHost{
    if(p=='/__mobile/bridge.mjs'){res.headers.set('Content-Type',mimes['mjs']!);res.write(await rootBundle.loadString('assets/runtime/bridge.mjs'));return;}
    if(p=='/__mobile/saves.mjs'){res.headers.set('Content-Type',mimes['mjs']!);res.write(await rootBundle.loadString('assets/runtime/saves.mjs'));return;}
    if(p=='/__mobile/routes.mjs'){res.headers.set('Content-Type',mimes['mjs']!);await res.addStream(childFile(module,'routes.mjs').openRead());return;}
+   // the module's converter for previous-edition saves and its data files (module root: migrate-private.mjs, migrate/*)
+   if(p=='/__mobile/migrate-private.mjs'||p.startsWith('/__mobile/migrate/')){
+    final name=p.substring('/__mobile/'.length);final f=childFile(module,name);
+    if(!safeEntry(name)||!f.existsSync()){res.statusCode=404;return;}
+    res.headers.set('Content-Type',name.endsWith('.json')?'application/json':mimes['mjs']!);await res.addStream(f.openRead());return;}
    if(p=='/__portable/preferences'&&req.method=='POST'){
     final v=jsonDecode(utf8.decode(await bytes(req,limit:2*1024*1024)));if(v is! Map<String,dynamic>)throw FormatException('Preferences');
     writeJson(childFile(data,'preferences.json'),v);res.write('{"ok":true}');return;

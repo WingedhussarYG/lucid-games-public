@@ -63,7 +63,7 @@ var v21FactionBonuses = map[string]v21FactionBonus{
 	"krasia":         vs(vb("all", "research", .15), vb("hero", "los", 1), vb("hero", "atk", .10), vb("caster", "hp", .10)),
 	"cw_vampires":    vs(vb("building", "build", .15), vb("caster", "los", 1), vb("foot", "hp", .10)),
 	"automata":       vs(vb("worker", "repair", .20), vb("army", "pa", 1), vb("foot", "hp", .10), vb("foot", "spd", -.10)),
-	"kakaruku":       vs(vb("food", "gather", .10), vb("ship", "spd", .05), vb("ship", "train", .20), vb("ship", "cost", -.20)),
+	"kakaruku":       vs(vb("food", "gather", .10), vb("melee", "spd", .05), vb("vehicle", "train", .20), vb("melee", "hp", .10)),
 	"ibrebel":        vs(vb("gold", "gather", .10), vb("army", "spd", .05), vb("vehicle", "spd", .10), vb("foot", "cost", -.10), vb("siege", "rng", 1)),
 	"sn_league":      vs(vb("building", "cost", -.10), vb("vehicle", "train", .05), vb("vehicle", "hp", .10), vb("votomat", "atk", .05)),
 	"sn_rebels":      vs(vb("gold", "gather", .10), vb("hero", "hp", .05), vb("vehicle", "atk", .10), vb("hero", "train", .10)),

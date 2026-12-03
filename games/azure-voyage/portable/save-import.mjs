@@ -1,6 +1,19 @@
 import {createHash,randomUUID} from 'node:crypto';
 const CAREERS=new Set(['touchline-manager','dugout-manager','gridiron-manager','pit-manager']);
 const hash=text=>createHash('sha256').update(text).digest('hex');
+// A save exported from another browser carries that browser's action counter (saveControl.lastActionRevision).
+// The game refuses actions while the stored revision is below it, so the stored revision never starts lower.
+const actionRevision=state=>{const n=state?.saveControl?.lastActionRevision;return Number.isSafeInteger(n)&&n>0?n:0;};
+// Rows imported before this guard: raise a stored revision that is below its state's action counter. Idempotent.
+export function repairRevisions(store,slug){
+ if(slug!=='azure-voyage'||!store.db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='saves'").get())return 0;
+ let repaired=0;
+ for(const row of store.db.prepare('SELECT user_id,revision,state FROM saves').all()){
+  let state;try{state=JSON.parse(row.state);}catch{continue;}
+  const floor=actionRevision(state);if(floor>Number(row.revision))repaired+=Number(store.db.prepare('UPDATE saves SET revision=? WHERE user_id=? AND revision<?').run(floor,row.user_id,floor).changes);
+ }
+ return repaired;
+}
 export async function inspectSave(bytes,config,validateState){
  if(bytes.length>32*1024*1024)throw Error('세이브파일은 최대 32MB입니다.');
  let file;try{file=JSON.parse(bytes.toString('utf8'));}catch{throw Error('세이브파일의 JSON이 손상되었습니다.');}
@@ -42,7 +55,8 @@ export async function importSave(p,store){
     'sports-empire':['empire_profiles','owner',mode==='sandbox'?'sandbox:'+user:user,now]
    }[p.game];
    if(!spec)throw Error('지원하지 않는 게임입니다.');const [table,column,key,time]=spec;
-   store.db.prepare(`INSERT INTO ${table}(${column},state,revision,updated_at) VALUES(?,?,1,?) ON CONFLICT(${column}) DO UPDATE SET state=excluded.state,revision=${table}.revision+1,updated_at=excluded.updated_at`).run(key,JSON.stringify(p.state),time);
+   const floor=actionRevision(p.state);
+   store.db.prepare(`INSERT INTO ${table}(${column},state,revision,updated_at) VALUES(?,?,max(1,?),?) ON CONFLICT(${column}) DO UPDATE SET state=excluded.state,revision=max(${table}.revision+1,?),updated_at=excluded.updated_at`).run(key,JSON.stringify(p.state),floor,time,floor);
   }
   store.db.exec('COMMIT');
  }catch(e){try{store.db.exec('ROLLBACK');}catch{}if(objectKey)await store.bucket.delete(objectKey);throw e;}

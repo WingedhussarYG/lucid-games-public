@@ -27,7 +27,7 @@ while(nearest.size){
 }
 const freeLibraries=libraries.filter(id=>overseasCapital(id)===null),reached=new Set([freeLibraries[0]]);
 while(reached.size<freeLibraries.length){let best={from:0,to:0,km:Infinity};for(const from of reached)for(const to of freeLibraries)if(!reached.has(to)){const km=distance(from,to);if(km<best.km)best={from,to,km};}links.get(best.from)!.add(best.to);links.get(best.to)!.add(best.from);reached.add(best.to);}
-for(const [from,to]of [['레이캬비크','누크'],['나하','율도국'],['율도국','하갓냐']]){const a=ports.find(p=>p.name===from)!.id,b=ports.find(p=>p.name===to)!.id;links.get(a)?.add(b);}
+for(const [from,to]of [['레이캬비크','누크'],['나하','청람도'],['청람도','하갓냐']]){const a=ports.find(p=>p.name===from)!.id,b=ports.find(p=>p.name===to)!.id;links.get(a)?.add(b);}
 for(const p of regularPorts){const nearestLibrary=libraries.reduce((a,b)=>distance(p.id,a)<=distance(p.id,b)?a:b);links.get(nearestLibrary)!.add(p.id);}
  return libraryLinks=links;
 }

@@ -15,7 +15,7 @@ type ChartInput={center:GeoPoint;width:number;height:number;from:number;to:numbe
 export function createSailingChart(invalidate:()=>void){
  const sheet=document.createElement('canvas'),ctx=sheet.getContext('2d')!;
  const coast=new Path2D(land.join(''));
- // This atlas already includes Haerang, Yuldo and all three ancient islands.
+ // This atlas already includes Haerang, Cheongram and all three ancient islands.
  const mask=document.createElement('canvas');mask.width=1000;mask.height=500;const probe=mask.getContext('2d')!;probe.fill(coast,'evenodd');
  const pixels=probe.getImageData(0,0,1000,500).data;mask.width=mask.height=1;
  const onLand=(lon:number,lat:number)=>{lon=wrapLongitude(lon);return onFictionalLand(lon,lat)||pixels[(Math.max(0,Math.min(499,Math.floor((90-lat)/.36)))*1000+Math.floor((lon+180)/.36))*4+3]>200;};

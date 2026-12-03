@@ -185,6 +185,7 @@ func ListSaves() []SaveInfo {
 		if err == nil {
 			var m SaveMeta
 			if gob.NewDecoder(zr).Decode(&m) == nil {
+				migMeta(name, &m)
 				out = append(out, SaveInfo{File: name, Meta: m})
 			}
 			zr.Close()
@@ -209,22 +210,16 @@ func LoadGameFrom(file string) (*Game, error) {
 	if err != nil {
 		return nil, err
 	}
-	zr, err := gzip.NewReader(bytes.NewReader(data))
+	meta, sg, private, dropped, err := migDecodeSave(file, data)
 	if err != nil {
-		return nil, err
-	}
-	defer zr.Close()
-	dec := gob.NewDecoder(zr)
-	var meta SaveMeta
-	if err := dec.Decode(&meta); err != nil {
 		return nil, err
 	}
 	if meta.Ver != saveVersion {
 		return nil, fmt.Errorf("다른 버전의 저장 파일입니다(%d)", meta.Ver)
 	}
-	var sg SaveGame
-	if err := dec.Decode(&sg); err != nil {
-		return nil, err
+	migLastDropped = -1
+	if private {
+		migLastDropped = dropped
 	}
 	var savedPlayers []PlayerSetup
 	for _, sp := range sg.Players {

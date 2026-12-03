@@ -476,8 +476,8 @@ func sfFitAltitudes() {
 		if su.f != nil && su.f.civ != nil {
 			civ = su.f.civ
 		}
-		if lo, _ := meshBounds(sfUnitMesh(ud, civ, RGB{}, 0, 0, 0)); lo.Z < 0 {
-			ud.Alt -= lo.Z * (1 - 1/sz)
+		if loZ := sfUnitLoZ(su, civ); loZ < 0 {
+			ud.Alt -= loZ * (1 - 1/sz)
 		}
 	}
 	hwacFitAltitudes()

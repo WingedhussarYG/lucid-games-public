@@ -189,6 +189,7 @@ func ListSaves() []SaveInfo {
 		}
 		var m SaveMeta
 		if gob.NewDecoder(zr).Decode(&m) == nil {
+			migrateSaveMeta(&m)
 			out = append(out, SaveInfo{File: name, Meta: m})
 		}
 		zr.Close()
@@ -230,6 +231,7 @@ func LoadGameFrom(file string) (*Game, error) {
 	if err := dec.Decode(&sg); err != nil {
 		return nil, err
 	}
+	migrated, fromPrivate := migratePrivateSave(&meta, &sg)
 	migrateSave57(&sg)
 	restrictSettings55(&sg.S)
 	if sg.HasCamp {
@@ -417,5 +419,14 @@ func LoadGameFrom(file string) (*Game, error) {
 	g.updatePop()
 	g.updateVisibility()
 	g.msg("저장한 게임을 불러왔습니다.", hexc(0xc0e0a0))
+	// 이전 규칙(이전 버전 세이브 포함)의 체력이 지금 최대 체력보다 크면 최대 체력으로 맞춘다
+	for _, e := range g.Ents {
+		if e.St != nil && e.St.HP > 0 && e.HP > e.St.HP {
+			e.HP = e.St.HP
+		}
+	}
+	if fromPrivate {
+		g.msg(Tf("이전 버전 세이브를 공개판으로 변환해 불러왔습니다(%d개 항목).", migrated.Converted), hexc(0xf0d070))
+	}
 	return g, nil
 }

@@ -8,9 +8,10 @@ import fs from 'node:fs';
 const { chromium } = createRequire(process.env.PLAYWRIGHT_REQUIRE || import.meta.url)('playwright');
 const origin = process.argv[2] || 'http://127.0.0.1:8788', work = process.argv[3] || '.', G = process.argv[4] || 'world-of-realms';
 const GAMES = {
-  'world-of-realms': { height: 800, skirmish: [640, 362], load: [640, 415], start: [1133, 687], first: [400, 127], go: [1021, 672],
+  'world-of-realms': { height: 800, plain: [560, 6, 180, 16], skirmish: [640, 362], load: [640, 415], start: [1133, 687], first: [400, 127], go: [1021, 672],
     civInfo: { button: [1132, 13], area: [300, 60, 680, 520] } },
   'colliding-worlds': { height: 760, skirmish: [640, 347], load: [640, 400], start: [1130, 665], first: [400, 108], go: [1020, 650],
+    convertsOnLoad: true,   // a previous-edition save is converted when first loaded, kept as a new save and the old file removed
     fortress: { cheats: ['instant ops', 'grant all', 'age up', 'age up', 'age up'], workers: [[722, 375], [668, 440]], keys: ['w', 'w', 'a'], place: [470, 330], select: [470, 320], population: [355, 5, 55, 18] } },
 };
 const C = GAMES[G]; if (!C) throw Error('tests/rts.mjs has no screen positions for ' + G);
@@ -33,9 +34,45 @@ async function grey(page, [x, y, width, height]) {
 const HUD = [745, 6, 105, 16], HUD_LEVEL = 12;   // grey level of the bar is above that of a black loading screen
 const spread = async (page, rect) => { const v = await grey(page, rect), m = v.reduce((a, b) => a + b, 0) / v.length; return Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / v.length); };
 const texture = page => spread(page, HUD);
+// a stretch of the bar that is plain in campaigns too (realms: their extra "objectives" button covers part of HUD)
+const running = page => spread(page, C.plain || HUD);
 const changed = (a, b) => a.reduce((s, v, i) => s + Math.abs(v - b[i]), 0) / a.length;
 async function cheat(page, text) { await page.keyboard.press('Enter'); await page.waitForTimeout(200); await page.keyboard.type(text, { delay: 40 }); await page.keyboard.press('Enter'); await page.waitForTimeout(400); }
 async function loadFirst(page) { await click(page, C.load); await page.waitForTimeout(3000); await click(page, C.first); await page.waitForTimeout(500); await click(page, C.go); await page.waitForTimeout(15000); }
+// A unified save file from the previous edition (LGP_PREVIOUS_SAVE; such files stay outside the public tree): imported
+// on the home page, converted there by the game's migrate-private.mjs, then loaded and played on in the game.
+// LGP_PREVIOUS_CONVERTED: optional folder with the converted files the game's converter is expected to produce.
+const stored = page => page.evaluate(() => Object.fromEntries((window.lucidRTSStorage.listAll?.() || window.lucidRTSStorage.list()).map(n => { const b = window.lucidRTSStorage.read(n); let s = ''; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); return [n, btoa(s)]; })));
+async function previousEdition(file, expected) {
+  const prev = JSON.parse(fs.readFileSync(file, 'utf8'));
+  // the stored names: those the converter produces when its output is given, otherwise the names in the file
+  const names = (expected ? fs.readdirSync(expected) : Object.keys(Object.values(prev.games || {}).find(e => e?.files)?.files || {})).sort();
+  const c = await browser.newContext({ locale: 'ko-KR', viewport: { width: 1280, height: C.height } }), p3 = await c.newPage(); watch(p3);
+  await p3.goto(origin + '/'); await p3.waitForSelector('#saves[data-ready="1"]'); p3.on('dialog', d => d.accept());
+  await p3.setInputFiles('#save-upload', file);
+  await p3.waitForFunction(() => /적용했습니다|실패|아닙니다/.test(document.getElementById('save-status').textContent), null, { timeout: 180000 });
+  const said = await p3.locator('#save-status').textContent();
+  check(/변환했습니다: 게임 \d+개, 버린 항목 \d+개/.test(said) && !said.includes('실패'), 'previous-edition file converted and applied: ' + said);
+  await p3.goto(origin + '/play/' + G + '/'); await engine(p3);
+  const before = await stored(p3);
+  check(names.length > 0 && names.every(n => n in before), 'converted saves are in the game: ' + names.join(', '));
+  if (expected) check(names.every(n => before[n] === fs.readFileSync(expected + '/' + n).toString('base64')), 'stored files are the converted ones (public names), byte for byte');
+  await click(p3, C.load); await p3.waitForTimeout(3000); await p3.screenshot({ path: work + '/rts-9-previous-list.png' });
+  await click(p3, C.first); await p3.waitForTimeout(500); await click(p3, C.go); await p3.waitForTimeout(15000);
+  const loadedPrev = await running(p3); await p3.screenshot({ path: work + '/rts-10-previous-loaded.png' });
+  check(loadedPrev < 3, 'converted save loads (resource bar spread ' + loadedPrev.toFixed(0) + ')');
+  if (C.convertsOnLoad) {   // the game converts the marked file once (with its notice), saves it anew and removes the old file
+    const now = await stored(p3), sav = n => n.endsWith('.rsav'), gone = Object.keys(before).filter(n => sav(n) && !(n in now)), added = Object.keys(now).filter(n => sav(n) && !(n in before));
+    check(gone.length === 1 && added.length === 1, 'converted once on loading: ' + gone.join(',') + ' -> ' + added.join(','));
+    Object.assign(before, now); for (const n of gone) delete before[n];
+  }
+  await p3.waitForTimeout(10000); await p3.screenshot({ path: work + '/rts-11-previous-playing.png' });
+  check(await running(p3) < 3, 'play goes on in the converted game');
+  await p3.keyboard.press('F5'); await p3.waitForTimeout(3000);
+  const after = await stored(p3), changedFiles = Object.keys(after).filter(n => n.endsWith('.rsav') && after[n] !== before[n]);
+  check(changedFiles.length > 0, 'the continued game saves again: ' + changedFiles.join(', '));
+  await c.close();
+}
 try {
   const a = await browser.newContext({ locale: 'ko-KR', viewport: { width: 1280, height: C.height }, acceptDownloads: true }), page = await a.newPage(); watch(page);
   const t0 = Date.now(); await page.goto(origin + '/play/' + G + '/'); await engine(page);
@@ -115,5 +152,6 @@ try {
   await loadFirst(p2);
   const imported = await texture(p2); await p2.screenshot({ path: work + '/rts-8-imported-loaded.png' });
   check(imported < 3, 'imported save loads in the new browser (resource bar spread ' + imported.toFixed(0) + ')');
+  if (process.env.LGP_PREVIOUS_SAVE) await previousEdition(process.env.LGP_PREVIOUS_SAVE, process.env.LGP_PREVIOUS_CONVERTED);
   check(errors.length === 0, 'no page errors or failed requests ' + JSON.stringify(errors.slice(0, 5)));
 } finally { await browser.close(); }

@@ -21,7 +21,7 @@ func init() {
 		{"fhb_wasteland", "부대", "Unit", "", SFPal{hexc(0x536a30), hexc(0x684a32), hexc(0xd5ad42), hexc(0x727367), hexc(0x9fdf48), hexc(0x252d20)}, vupoWasteclan, vs(vb("house", "cost", -.20), vb("melee", "train", .05), vb("melee", "atk", .10), vb("foot", "train", .10))},
 		{"fhb_deep", "부대", "Unit", "", SFPal{hexc(0x756747), hexc(0x493d35), hexc(0xa58e43), hexc(0x777267), hexc(0x9dff4c), hexc(0x24281d)}, vupoDeepcult, vs(vb("worker", "cost", -.10), vb("siege", "train", .05), vb("foot", "cost", -.10), vb("siege", "atk", .10))},
 		{"fhb_orius", "부대", "Unit", "", SFPal{hexc(0x318d94), hexc(0x376455), hexc(0xd0ad52), hexc(0xa09e78), hexc(0x6adbf5), hexc(0x1e3f3e)}, vupoOrius, vs(vb("wood", "gather", .10), vb("caster", "hp", .05), vb("melee", "hp", .15), vb("caster", "train", .10))},
-		{"fhb_giants", "부대", "Unit", "", SFPal{hexc(0x6e7e8e), hexc(0x5b4f45), hexc(0xd8dce0), hexc(0x77746e), hexc(0x6ad8ff), hexc(0x2b2f35)}, vupoFrostkin, vs(vb("food", "gather", .15), vb("army", "hp", .05), vb("melee", "hp", .10), vb("trader", "spd", .15))},
+		{"fhb_giants", "부대", "Unit", "", SFPal{hexc(0x6e7e8e), hexc(0x5b4f45), hexc(0xd8dce0), hexc(0x77746e), hexc(0x6ad8ff), hexc(0x2b2f35)}, vupoFrostkin, vs(vb("food", "gather", .15), vb("army", "hp", .05), vb("melee", "hp", .10), vb("foot", "hp", .10))},
 	} {
 		f := &SFFaction{Key: d.key, Name: d.name, NameEn: d.en, Franchise: "fhb", Origin: "세계관", Type: "진영", Desc: d.desc, Pal: d.pal, Style: d.key, Build: d.build, ProjCol: d.pal.Glow,
 			Voice: SFVoice{Lang: ternS(d.key == "fhb_wasteland", "barbarian", "en_noble"), FX: ternI(d.key == "fhb_deep", 3, 0)}, AgeNames: []string{"항목", "항목", "항목", "항목"},

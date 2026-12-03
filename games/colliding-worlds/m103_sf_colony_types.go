@@ -40,7 +40,7 @@ const (
 	cbMonTree
 	cbMonPalace
 	cbMonLibrary
-	cbMonLabudur
+	cbMonColossus
 	cbMonLighthouse
 	cbHarbor
 	cbCount

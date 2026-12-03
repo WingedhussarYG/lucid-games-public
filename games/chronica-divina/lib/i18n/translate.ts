@@ -27,6 +27,8 @@ export function translate(source:string,locale:Locale,depth=0,preserved:Readonly
  for(const unit of p.row[0].matchAll(/\{(\d+)\}(?:일|분|초|척|기|개|장|억|곳|형|단계|등급|성계|행성|명|인|자리)/g)){
   const value=match[p.keys.indexOf(+unit[1])+1];if(!/^[+−-]?\d[\d,.]*$/.test(value))invalid=true;
  }
+ // The ordinal prefix 제 takes a number only; a name such as 제니스리스 is not 제 + {0}.
+ for(const ordinal of p.row[0].matchAll(/(?:^|[^가-힣])제\{(\d+)\}/g)){const value=match[p.keys.indexOf(+ordinal[1])+1];if(!/^\d+$/.test(value))invalid=true;}
  if(invalid)continue;
  if(p.row[0].startsWith('{0}급')&&(!dictionaries[column].has(match[1])||(match[2]&&!dictionaries[column].has(match[2]))))continue;
  const args=new Map(p.keys.map((key,i)=>[key,match[i+1]]));result=p.row[column].replace(/\{(\d+)\}/g,(_,key)=>translate(args.get(+key)??'',locale,depth+1,preserved));break;}}

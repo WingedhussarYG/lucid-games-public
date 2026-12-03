@@ -5,6 +5,7 @@ import {surfaceExpansion} from './surface-expansion';
 import {aiInvasions} from './ai-invasions';
 import {surface} from './surface';
 import {nationNames} from './nation-names';
+import {starNamePairs} from '../galaxy-data';
 import {hulls,vesselName} from '../ships';
 import {help} from './ui-help';
 import {notices} from './ui-notices';
@@ -35,6 +36,10 @@ const parse=(text:string)=>text.trim().split('\n').filter(Boolean).map(line=>{co
 const catalogue:MessageRow[]=[...parse(randomGalaxy),...parse(rebellionV2),...parse(bulkActions),...parse(surfaceExpansion),...parse(aiInvasions),...parse(surface),...parse(core),...parse(worldDetails),...parse(sovereigntyLog),...parse(journalMore),...parse(journal),...parse(connections),...parse(errors),...parse(arsenal),...parse(events),...parse(defence),...parse(engineering),...parse(rules),...parse(goodsNames),...parse(speciesLore),...parse(fragments),...parse(notices),...parse(help),...parse(panels),...parse(actions),...parse(dynamic),...parse(dataLabels),...properNames.trim().split('\n').map(line=>{const [ko,name]=line.split('|');return [ko,name,name,name,name,name,name] as MessageRow;})];
 
 const lookup=new Map([...catalogue,...nationNames,...parse(speciesRevision),...parse(megaConquest)].map(row=>[row[0],row]));
+// Faction short names once stored as the first seven characters of the full name read as the full name.
+for(const row of nationNames)if(row[0].length>7&&!lookup.has(row[0].slice(0,7))){const cut:MessageRow=[row[0].slice(0,7),row[1],row[2],row[3],row[4],row[5],row[6]];lookup.set(cut[0],cut);}
+// Generated star and planet names stored in Korean (campaigns created in Korean) read in the Latin spelling elsewhere.
+for(const [ko,latin] of starNamePairs)for(const n of ['',' I',' II',' III'])if(!lookup.has(ko+n)){const l=latin+n,row:MessageRow=[ko+n,l,l,l,l,l,l];lookup.set(ko+n,row);}
 const classNames=['급',' class',' clase','級','级','-Klasse',' classe'];
 for(const hull of hulls)for(let race=0;race<15;race++){
  const source=vesselName(hull,race);if(lookup.has(source))continue;

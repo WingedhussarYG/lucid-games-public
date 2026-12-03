@@ -15,7 +15,7 @@ export async function GET(req:Request){try{
 }catch(e){return error(e);}}
 export async function POST(req:Request){try{
  if(Number(req.headers.get('content-length'))>32*1024*1024)return answer({},413);
- const body=await req.json(),{type,envelope}=body,p=envelope?.payload;
+ const body=await req.json() as Record<string,any>,{type,envelope}=body,p=envelope?.payload;
  if(!['inspect','import'].includes(type)||envelope?.format!=='lucid-public-slot'||envelope.version!==1||p?.game!==game||!['player','sandbox'].includes(p?.mode)||await hash(p)!==envelope.checksum)return answer({},422);
  await validatePortableState(p.state);const id=String(p.slot??p.mode);
  const revision=await importRevision(id);

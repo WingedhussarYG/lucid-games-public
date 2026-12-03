@@ -9,7 +9,7 @@ import {Readable} from 'node:stream';
 import {gunzipSync,createBrotliDecompress} from 'node:zlib';
 import {pipeline} from 'node:stream/promises';
 import {openStorage,atomicWrite} from './storage.mjs';
-import {inspectSave,describeSave,importSave,importSection} from './save-import.mjs';
+import {inspectSave,describeSave,importSave,importSection,repairRevisions} from './save-import.mjs';
 const root=path.dirname(fileURLToPath(import.meta.url));
 const config=JSON.parse(fs.readFileSync(path.join(root,'config.json'),'utf8'));
 const saveRoot=process.env.LUCID_GAMES_SAVE_ROOT||path.join(os.homedir(),'Lucid Games Public',config.slug);
@@ -19,7 +19,7 @@ const sessionCookie='lucid_'+config.slug.replaceAll('-','_');
 globalThis.__portableContext=new AsyncLocalStorage();
 const api=await import('./routes.mjs');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.woff2':'font/woff2','.woff':'font/woff','.wasm':'application/wasm','.mp3':'audio/mpeg','.ogg':'audio/ogg','.mp4':'video/mp4'};
-function storage(mode){if(!stores.has(mode))stores.set(mode,openStorage(path.join(saveRoot,mode),path.join(root,'migrations')));return stores.get(mode);}
+function storage(mode){if(!stores.has(mode)){const store=openStorage(path.join(saveRoot,mode),path.join(root,'migrations'));repairRevisions(store,config.slug);stores.set(mode,store);}return stores.get(mode);}
 function equal(a,b){return typeof a==='string'&&a.length===b.length&&timingSafeEqual(Buffer.from(a),Buffer.from(b));}
 function authorised(req){return (req.headers.cookie||'').split(';').some(x=>{const [key,...v]=x.trim().split('=');return key===sessionCookie&&equal(v.join('='),launchToken);});}
 function json(res,value,status=200){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(value));}

@@ -1096,7 +1096,15 @@ func (a *App) loadGame(file string) error {
 	a.ui.hud.init(a, g, a.r)
 	a.scene = sGame
 	a.demo = nil
-	g.msg("저장한 게임을 불러왔습니다.", hexc(0xa0e0ff))
+	// LoadGameFrom already posts the "loaded" message
+	if migLastDropped >= 0 {
+		// converted once: keep it as a public save and drop the old file
+		g.msg(migNotice(migLastDropped), hexc(0xf0d890))
+		if _, err := SaveGameTo(g); err == nil {
+			_ = DeleteSave(file)
+		}
+		migLastDropped = -1
+	}
 	return nil
 }
 

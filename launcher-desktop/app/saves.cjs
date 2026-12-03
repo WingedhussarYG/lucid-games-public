@@ -13,6 +13,12 @@ const RTS=new Set(['world-of-realms','colliding-worlds']);
 const FILE_FORMAT='lucid-public-save',SLOT_FORMAT='lucid-public-slot';
 const CAREER=new Set(['touchline-manager','dugout-manager','gridiron-manager','pit-manager']);
 const LIMIT=512*1024*1024;
+// Unified files from the previous (private) edition are recognised by hash only; each game's migrate-private.mjs
+// converts its own slots to public payloads (portable) or public files (RTS).
+const PREVIOUS={format:'c53e308807e50981eb80',games:{'0bca84716bffb1253078':'colliding-worlds'}};
+const DATA_NAME=/^[a-z0-9][a-z0-9._-]{0,80}\.json$/i;
+const sha256hex=text=>createHash('sha256').update(text).digest('hex');
+const migrationKey=(kind,value)=>typeof value==='string'?sha256hex('lucid-migrate/v1/platform/'+kind+'/'+value).slice(0,20):'';
 const checksum=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const keyOf=env=>env.payload.mode+'/'+(env.payload.slot??'');
 function reader(dir,key) {
@@ -24,6 +30,15 @@ function decode(text,dir) {
   const prefix='career-object-v1:';
   if(text.startsWith(prefix))return JSON.parse(gunzipSync(reader(dir,text.slice(prefix.length)),{maxOutputLength:48*1024*1024}));
   return JSON.parse(text);
+}
+// The installed module's converter and the context it runs with (ctx.data reads the module's migrate/<name>.json).
+async function migrationHook(root,id) {
+  const hook=root&&path.join(root,'migrate-private.mjs');
+  if(!hook||!fs.existsSync(hook))throw Error(root?'NO_MIGRATION':'NOT_INSTALLED');
+  const {migratePrivate}=await import(pathToFileURL(hook).href);
+  if(typeof migratePrivate!=='function')throw Error('NO_MIGRATION');
+  const data=async name=>{if(typeof name!=='string'||!DATA_NAME.test(name))throw Error('Invalid migration data');return JSON.parse(fs.readFileSync(path.join(root,'migrate',name),'utf8'));};
+  return {migratePrivate,ctx:{origin:'private-v1',game:id,hash:async text=>sha256hex(text),data}};
 }
 function rtsName(name) {return safeName(name)&&!name.includes('/')&&name.length<=220;}
 function readGame(slug,root) {
@@ -144,9 +159,47 @@ class Archive {
       return generation;
     }catch(e){fs.rmSync(root,{recursive:true,force:true});throw e;}
   }
+  async convert(data) {
+    const result={},failed=[];let dropped=0;
+    for(const [raw,entry] of Object.entries(data.games)) {
+      const id=PREVIOUS.games[migrationKey('game',raw)]||raw;
+      if(!Object.hasOwn(games,id)||!entry||typeof entry!=='object')continue;
+      try {
+        const {migratePrivate,ctx}=await migrationHook(this.modules(id),id);
+        const count=out=>Number.isInteger(out?.dropped)&&out.dropped>0?out.dropped:0;
+        if(RTS.has(id)) {
+          const out=await migratePrivate({files:entry.files},ctx);
+          result[id]={files:out?.files};checkRecord(id,result[id]);dropped+=count(out);
+        }else{
+          if(!Array.isArray(entry.saves)||!entry.saves.length||entry.saves.length>10)throw Error('Invalid save envelope');
+          const saves=[];
+          for(const mode of ['player','sandbox']) {
+            const list=entry.saves.filter(e=>e?.payload?.mode===mode);
+            if(!list.length)continue;
+            for(const e of list){const p=e.payload;if(migrationKey('format',e.format)!==PREVIOUS.format||e.version!==1||typeof p!=='object'||Array.isArray(p)||p.game!==raw||checksum(p)!==e.checksum)throw Error('Invalid save envelope');}
+            const out=await migratePrivate({saves:list.map(e=>({...e,payload:{...e.payload,game:id}}))},{...ctx,mode});
+            if(!Array.isArray(out?.payloads)||out.payloads.length>10)throw Error('Invalid migration result');
+            for(const q of out.payloads){
+              if(!q||typeof q!=='object'||Array.isArray(q))throw Error('Invalid migration result');
+              const payload={...q,game:id,mode,exportedAt:q.exportedAt||new Date().toISOString()};
+              saves.push({format:SLOT_FORMAT,version:1,checksum:checksum(payload),payload});
+            }
+            dropped+=count(out);
+          }
+          result[id]={saves};checkRecord(id,result[id]);
+        }
+      }catch(e){delete result[id];failed.push({game:id,error:e.message});}
+    }
+    return {games:result,failed,dropped};
+  }
   async restore(file,selectArchive) {
     if(fs.statSync(file).size>LIMIT)throw Error('Archive is too large');
-    const data=jsonFile(file);
+    let data=jsonFile(file),previous=null;
+    if(data?.edition!=='public'&&migrationKey('format',data?.format)===PREVIOUS.format&&data.version===1&&data.games&&typeof data.games==='object'&&!Array.isArray(data.games)) {
+      previous=await this.convert(data);
+      if(!Object.keys(previous.games).length)return {converted:0,dropped:previous.dropped,failed:previous.failed};
+      data={format:FILE_FORMAT,edition:'public',version:1,games:previous.games};
+    }
     if(data?.edition!=='public'||data?.format!==FILE_FORMAT||data.version!==1||!data.games||typeof data.games!=='object'||Array.isArray(data.games))throw Error('Invalid unified save format');
     const options=data.recovered??[];
     if(!Array.isArray(options)||options.length>256)throw Error('Invalid recovery list');
@@ -179,7 +232,7 @@ class Archive {
         if(gen){staged.push(path.join(this.base,'profiles',id,gen));next[id]={generation:gen};}
         else{writeAtomic(path.join(this.base,'imports',token,id+'.json'),JSON.stringify(entry));next[id]={...before[id],pending:token};}
       }
-      writeAtomic(this.pointer,JSON.stringify(next));return ids.length;
+      writeAtomic(this.pointer,JSON.stringify(next));return previous?{converted:ids.length,dropped:previous.dropped,failed:previous.failed}:ids.length;
     }catch(e){for(const dir of staged)fs.rmSync(dir,{recursive:true,force:true});fs.rmSync(path.join(this.base,'imports',token),{recursive:true,force:true});throw e;}
   }
   async activate(id) {
@@ -192,4 +245,4 @@ class Archive {
     return this.root(id,meta);
   }
 }
-module.exports={Archive,RTS,rtsName,readGame,checkRecord};
+module.exports={Archive,RTS,rtsName,readGame,checkRecord,migrationHook};

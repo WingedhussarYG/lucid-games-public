@@ -1,11 +1,13 @@
 import type {Game} from './game';
+import {applyPublicRenames} from './public-renames';
 // Repeated player property names dominated the save payload. Column encoding is
 // lossless, keeps every career field and requires no external database version.
 export function packGame(game:Game){
  const names=new Set<string>();for(const player of game.players)for(const key of Object.keys(player))names.add(key);const keys=[...names];
  return {format:'touchline-columns-1',game:{...game,players:{keys,rows:game.players.map(p=>keys.map(k=>(p as unknown as Record<string,unknown>)[k]??null))}}};
 }
-export function unpackGame(input:unknown):unknown{
+export function unpackGame(input:unknown):unknown{return applyPublicRenames(unpackColumns(input));}
+function unpackColumns(input:unknown):unknown{
  const v=input as {format?:string;game?:Record<string,unknown>};
  if(v?.format!=='touchline-columns-1')return input;
  const game=v.game,table=game?.players as {keys?:unknown;rows?:unknown};

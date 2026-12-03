@@ -74,6 +74,19 @@ def find_modules(folders, games):
             else: found.pop(gid, None)
     return found
 
+def read_manifest(cfg, games, path):
+    """release-manifest.json: the release's module rows (as in its catalog.json) and the names of all its files."""
+    m = json.loads(path.read_text())
+    if m.get('format') != 1 or m.get('edition') != 'public' or not isinstance(m.get('modules'), list) or not isinstance(m.get('files'), list): raise SystemExit('release-manifest.json: invalid format')
+    if m.get('tag') != cfg['releaseTag']: raise SystemExit(f"release-manifest.json describes release {m.get('tag')!r}, site.config.json names {cfg['releaseTag']!r}")
+    seen = set()
+    for r in m['modules']:
+        if r.get('id') not in games or r['id'] in seen or r.get('file') != f"{r['id']}-{r.get('version')}.lgm" or r['file'] not in m['files'] \
+           or not re.fullmatch(r'[0-9a-f]{64}', r.get('sha256', '')) or not isinstance(r.get('bytes'), int) or r.get('kind') != games[r['id']]['kind']:
+            raise SystemExit(f"release-manifest.json: invalid module row {r.get('id')!r}")
+        seen.add(r['id'])
+    return m
+
 def boot_script(slug, game, base, locales=()):
     short = json.dumps(game.get('shortTags', []))
     region = dict(REGION, en=game.get('english', 'en-GB'))
@@ -98,6 +111,9 @@ def add_game(slug, game, path, version, assets, robots):
             cfg = json.loads((src / 'config.json').read_text())
             if cfg.get('slug') != slug: raise SystemExit(f'{path.name}: config.json slug is {cfg.get("slug")!r}')
             shutil.copytree(src / 'www', app); shutil.copy(src / 'routes.mjs', home / 'routes.mjs')
+            # converter for saves from the previous edition (optional): served next to routes.mjs, with its data folder
+            if (src / 'migrate-private.mjs').is_file(): shutil.copy(src / 'migrate-private.mjs', home / 'migrate-private.mjs')
+            if (src / 'migrate').is_dir(): shutil.copytree(src / 'migrate', home / 'migrate')
             manifest = {'kind': 'portable', 'slug': slug, 'version': version, 'sandboxNotice': cfg.get('sandboxNotice', []),
                         'migrations': [{'name': p.name, 'sql': p.read_text('utf-8')} for p in sorted((src / 'migrations').glob('*.sql'))]}
             page = (app / 'index.html').read_text('utf-8'); (app / 'index.html').unlink()
@@ -134,16 +150,18 @@ def main():
     ap.add_argument('--modules', type=Path, action='append', default=[], help='folder searched for reviewed <id>-<version>.lgm game modules')
     ap.add_argument('--wiki', type=Path, help='folder with the strategy wiki (index.html ...); a placeholder page is used without it')
     ap.add_argument('--out', type=Path, default=HERE / 'dist')
-    ap.add_argument('--open', default='', help='testing only: comma-separated game ids (or "all") treated as ready regardless of catalog.json')
+    ap.add_argument('--open', default='', help='testing only: comma-separated game ids (or "all") treated as ready, without the approvedSha256 pin, regardless of catalog.json')
+    ap.add_argument('--release-manifest', type=Path, default=HERE / 'release-manifest.json', help='what the GitHub release holds (default: release-manifest.json next to this script)')
     ap.add_argument('--require-all', action='store_true', help='fail unless all eleven games are published')
     a = ap.parse_args()
     cfg = settings(); catalog = json.loads((HERE / 'catalog.json').read_text()); games = catalog['games']; ver = versions()
+    manifest = read_manifest(cfg, games, a.release_manifest); held = set(manifest['files'])
     noindex = catalog.get('robots', 'noindex') != 'index'
     robots = '<meta name="robots" content="noindex,nofollow">' if noindex else ''
     out = a.out.resolve(); assets = out / 'assets'; site = assets / '_site'
     if out.exists(): shutil.rmtree(out)
     site.mkdir(parents=True)
-    for f in ('i18n.js', 'bridge.mjs', 'saves.mjs', 'translate.js', 'rts-storage.js', 'bar.css'): shutil.copy(HERE / 'runtime' / f, site / f)
+    for f in ('i18n.js', 'bridge.mjs', 'saves.mjs', 'transfer-worker.mjs', 'translate.js', 'rts-storage.js', 'bar.css'): shutil.copy(HERE / 'runtime' / f, site / f)
     for f in ('home.css', 'home.mjs', 'home-saves.mjs', 'home-strings.js', 'play.mjs'): shutil.copy(HERE / 'pages' / f, site / f)
     shutil.copytree(HERE / 'art', site / 'art')
     notices = HERE.parent / 'THIRD-PARTY-NOTICES.txt'
@@ -153,8 +171,8 @@ def main():
         shutil.copy(HERE.parent / name, site / f'{name}.txt')
     (assets / 'index.html').write_text((HERE / 'pages/home.html').read_text('utf-8').replace('<head>', '<head>' + robots, 1), 'utf-8')
     # games
+    for slug in (games if a.open == 'all' else filter(None, a.open.split(','))): games[slug]['status'] = 'ready'; games[slug].pop('approvedSha256', None)
     modules = find_modules(a.modules, games); rows = []; state = {}
-    for slug in (games if a.open == 'all' else filter(None, a.open.split(','))): games[slug]['status'] = 'ready'
     for slug, game in games.items():
         ready = game.get('status') == 'ready' and slug in modules
         if game.get('status') == 'ready' and slug not in modules: print(f'note: {slug} is marked ready but no module was given; shown as being prepared')
@@ -173,18 +191,30 @@ def main():
     for d in catalog['downloads']:
         item = {k: d[k] for k in ('id', 'kind', 'label', 'labelKey') if k in d}
         name = d.get('file', '').format(**ver)
+        # a launcher whose version in the source is ahead of the release keeps linking to the release's own file for that
+        # platform until the release is replaced (and release-manifest.json with it)
+        if name and name not in held and '{' in d.get('file', ''):
+            same = re.compile(re.escape(d['file']).replace(r'\{desktop\}', '[0-9.]+').replace(r'\{mobile\}', '[0-9.]+') + '$')
+            name = next((f for f in sorted(held) if same.match(f)), name)
         url = d.get('url') or (cfg['releaseBase'] + name if cfg['releaseBase'] and name else '')
         open_ = bool(url) and d.get('status') != 'hold'       # "hold" keeps one file closed even after the release is published
         item.update(status='ready' if open_ else 'soon', url=url if open_ else '')
         downloads.append(item)
+    # module downloads and the launchers' catalog follow what the release holds (release-manifest.json), not the newest
+    # approved module: /play may already run a newer version than the release, whose file would not exist there yet
+    release = {m['id']: m for m in manifest['modules']}
     for r in rows:
-        url = cfg['releaseBase'] + r['file'] if cfg['releaseBase'] else ''
-        r['url'] = url
-        downloads.append({'id': 'module-' + r['id'], 'kind': 'module', 'game': r['id'], 'version': r['version'], 'bytes': r['bytes'], 'status': 'ready' if url else 'soon', 'url': url})
+        m = release.get(r['id']); url = cfg['releaseBase'] + m['file'] if cfg['releaseBase'] and m else ''
+        downloads.append({'id': 'module-' + r['id'], 'kind': 'module', 'game': r['id'], 'version': m['version'] if m else r['version'], 'bytes': m['bytes'] if m else r['bytes'], 'status': 'ready' if url else 'soon', 'url': url})
+    launcher = [{**{k: v for k, v in release[r['id']].items() if k != 'file'}, 'title': r['title'], 'url': cfg['releaseBase'] + release[r['id']]['file']} for r in rows if cfg['releaseBase'] and r['id'] in release]
+    # every link into the release must name a file the release holds
+    base = cfg['releaseBase']
+    missing = [u for u in [d['url'] for d in downloads] + [m['url'] for m in launcher] if base and u.startswith(base) and u[len(base):] not in held]
+    if missing: raise SystemExit('Download links to files that release-manifest.json does not list: ' + ', '.join(missing))
     (site / 'site-data.json').write_text(json.dumps({'groups': catalog['groups'], 'games': state, 'downloads': downloads,
         'repositoryUrl': f"https://github.com/{cfg['repository']}" if cfg['hasRepository'] else ''}, ensure_ascii=False))
     (assets / 'launcher').mkdir()
-    (assets / 'launcher/catalog.json').write_text(json.dumps({'format': 1, 'edition': 'public', 'modules': [{k: v for k, v in r.items() if k != 'file'} for r in rows if r['url']]}, ensure_ascii=False, indent=1))
+    (assets / 'launcher/catalog.json').write_text(json.dumps({'format': 1, 'edition': 'public', 'modules': launcher}, ensure_ascii=False, indent=1))
     # wiki
     wiki = assets / 'wiki'
     if a.wiki: shutil.copytree(a.wiki, wiki)

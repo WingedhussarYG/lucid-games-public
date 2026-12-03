@@ -43,6 +43,10 @@ export const nationNames:readonly (readonly [string,string,string,string,string,
  ['신성 원정단','Divine Expedition','Expedición Divina','神聖遠征団','神圣远征队','Göttliche Expedition','Expédition divine'],
 ];
 const byName=new Map(nationNames.map(row=>[row[0],row]));
+// Names the game generates for factions (not names a player typed in another form).
+export const isGeneratedNationName=(name:string)=>byName.has(name.trim());
+// Default fleet names the game assigns ('제1 원정함대', '예비 함대 2', '<faction> 제1함대').
+export const isGeneratedFleetName=(name:string)=>{const n=name.trim();return /^제\d+ 원정함대$/.test(n)||/^예비 함대 \d+$/.test(n)||n.endsWith(' 제1함대')&&byName.has(n.slice(0,-5));};
 export function localiseNationName(name:string,locale:Locale='ko'):string{
  return byName.get(name)?.[Math.max(0,locales.indexOf(locale))]??name;
 }
