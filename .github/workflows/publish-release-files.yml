@@ -1,0 +1,101 @@
+# Publishes release files that were built and reviewed elsewhere.
+# The files arrive on temporary branches named release-staging-* (split into parts under 100 MB).
+# This workflow joins the parts, checks every file against the SHA-256 listed below, builds the source ZIP
+# from the target commit, creates the release and uploads everything, then deletes the temporary branches.
+# Run it by hand: Actions > Publish release files > Run workflow. Nothing here runs on push.
+name: Publish release files
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag
+        default: public-latest
+      target:
+        description: Commit the tag points at (the source ZIP is built from it)
+        default: 240cec39e71bfe8e8b867841e2d5eb71b3c9a533
+permissions:
+  contents: write
+concurrency:
+  group: publish-${{ inputs.tag }}
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+      TARGET: ${{ inputs.target }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Join the parts from the staging branches
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin '+refs/heads/release-staging-*:refs/remotes/origin/release-staging-*'
+          mkdir -p "$RUNNER_TEMP/parts" "$RUNNER_TEMP/release"
+          for ref in $(git for-each-ref --format='%(refname)' 'refs/remotes/origin/release-staging-*'); do
+            git archive "$ref" | tar -x -C "$RUNNER_TEMP/parts"
+          done
+          cd "$RUNNER_TEMP/parts"
+          ls
+          for name in $(ls | grep -E '\.part[0-9]+$' | sed -E 's/\.part[0-9]+$//' | sort -u); do
+            cat $(ls "$name".part* | sort) > "$RUNNER_TEMP/release/$name"
+          done
+          for f in $(ls | grep -vE '\.part[0-9]+$|^RELEASE-NOTES\.md$'); do cp "$f" "$RUNNER_TEMP/release/$f"; done
+          ls -l "$RUNNER_TEMP/release"
+      - name: Check every file against the reviewed SHA-256
+        working-directory: ${{ runner.temp }}/release
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/expected.txt" <<'SUMS'
+          dde34e9b4e9f6e68fd0434d2f6faa2481fa594776d9625ee02662f50482e705c  azure-voyage-v83-public.6.lgm
+          607fcd1d57118bcb072e6ded359a0ae6700494bbb2c8d1a9f4d6812f7fa6a989  bluewater-command-v32-public.5.lgm
+          f4b0c118d9f90e2c015d4d6891af78badc2d85ec04c979118435cb5bc7ae59c5  catalog.json
+          f6b5534ed956e4fed09d6618bf47479e38b1e5cea98031d71847c6672b58c327  chronica-divina-v53-public.7.lgm
+          53756040547a30fb0b12cb29e7a715ca8d0e80cc0eebf98a6208e2487698b645  colliding-worlds-2.5.2-public.3.lgm
+          dd628069871d698468903a5cc1b4a868bab7b974ab4b4057d325eff2c3001833  dugout-manager-v42-public.6.lgm
+          4bce47e46523a2af07bd40f46fd4894f6359d2a74f4ac7e59f46c502deada421  e-champion-manager-v27-public.6.lgm
+          a127a7cd15b6313d20d66c289ed09dc7cba7e13c7e7da93801da38b100c91713  gridiron-manager-v36-public.5.lgm
+          e959d16d7332bfa0ca8392240678b7566a03be99d0baa773022442a3ef0cce55  lucid-games-public-1.3.0-android-test.apk
+          360780cde9696208f674cc9889151e99b19728a3180c657b68beba039d862d4c  lucid-games-public-1.4.0-linux-x64.zip
+          bd8fb873759fddd22a5a7c798f2e60e9afe7de6be1ac911a19bc85483ea87c88  lucid-games-public-1.4.0-macos-arm64.zip
+          23b1645c81f974bba6420885b24da0a89fc714648bdb7cbdb4e74362af4adb35  lucid-games-public-1.4.0-macos-x64.zip
+          ae929497ab3c909f92f351b41c342ea7ff0d8578d45bb871c2cdcb899154b0c5  lucid-games-public-1.4.0-windows-x64.zip
+          5369466c6f4d2038caee833b344a1455f76891aedee36a5c064a9df41e4e85f3  pit-manager-v34-public.7.lgm
+          aff3418b150c3a88414fc48c1bdc1434f68e8571b9938e3cfb6ed2b43bf9c4fc  sports-empire-v28-public.5.lgm
+          2d54c5514f802507f895ca039a391f27dfa0e2d0668e1b1d90bae5360abfd5c9  touchline-manager-v55-public.9.lgm
+          3c2a92fc3b24588230f2b44fe6ba591b6590d8d28403db4016f742fe4c600f56  world-of-realms-6.0.2-public.4.lgm
+          SUMS
+          sed -i 's/^ *//' "$RUNNER_TEMP/expected.txt"
+          sha256sum -c "$RUNNER_TEMP/expected.txt"
+          test "$(ls | wc -l)" -eq "$(wc -l < "$RUNNER_TEMP/expected.txt")"
+      - name: Build the source ZIP from the target commit
+        run: |
+          set -euo pipefail
+          git worktree add --detach "$RUNNER_TEMP/src" "$TARGET"
+          python3 - "$RUNNER_TEMP/src" "$RUNNER_TEMP/release/Lucid-Games-Public-Source.zip" <<'PY'
+          import importlib.util, subprocess, sys
+          from pathlib import Path
+          root, out = Path(sys.argv[1]), Path(sys.argv[2])
+          spec = importlib.util.spec_from_file_location('release', root / 'tools/release.py')
+          rel = importlib.util.module_from_spec(spec); spec.loader.exec_module(rel)
+          files = [f for f in subprocess.run(['git', '-C', str(root), 'ls-files', '-z'], capture_output=True, check=True).stdout.decode().split('\0') if f]
+          rel.write_zip(out, [('lucid-games-public/' + n, root / n) for n in files])
+          print(len(files), 'files,', out.stat().st_size, 'bytes')
+          PY
+          cd "$RUNNER_TEMP/release" && sha256sum * > "$RUNNER_TEMP/SHA256SUMS.txt" && mv "$RUNNER_TEMP/SHA256SUMS.txt" . && cat SHA256SUMS.txt
+      - name: Create the release and upload the files
+        run: |
+          set -euo pipefail
+          sha=$(git rev-parse "$TARGET^{commit}")
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$sha" --title "Lucid Games Public" \
+            --notes-file "$RUNNER_TEMP/parts/RELEASE-NOTES.md" --latest "$RUNNER_TEMP"/release/*
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | "\(.name) \(.size)"'
+      - name: Delete the staging branches
+        run: |
+          set -euo pipefail
+          for ref in $(git for-each-ref --format='%(refname:lstrip=3)' 'refs/remotes/origin/release-staging-*'); do
+            git push origin --delete "$ref"
+          done
