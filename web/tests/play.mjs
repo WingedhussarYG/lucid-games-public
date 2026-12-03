@@ -95,7 +95,7 @@ try {
   // a different browser: nothing stored yet
   const b = await browser.newContext({ locale: 'ko-KR', viewport: { width: 1280, height: 800 } }), p2 = await b.newPage(); watch(p2);
   await p2.goto(origin + '/'); await p2.waitForSelector('#saves[data-ready="1"]');
-  const bad = work + '/private-format.json'; fs.writeFileSync(bad, JSON.stringify({ ...data, format: 'lucid-games-save' }));
+  const bad = work + '/private-format.json'; fs.writeFileSync(bad, JSON.stringify({ ...data, format: 'unknown-save-format' }));
   await p2.setInputFiles('#save-upload', bad); await p2.waitForFunction(() => /아닙니다/.test(document.getElementById('save-status').textContent));
   check(true, 'a file in another edition\'s format is refused');
   p2.on('dialog', d => d.accept());

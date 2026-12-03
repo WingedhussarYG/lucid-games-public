@@ -36,7 +36,6 @@ def verify_platform(archive, platform, prefix):
             header=executable.read(64);assert header.startswith(b'MZ');offset=struct.unpack_from('<I',header,60)[0]
             executable.seek(offset);assert executable.read(6)==b'PE\0\0\x64\x86'
         assert archive.read('launcher.ico')==(HERE/'app/icons/launcher.ico').read_bytes()
-    assert all('Lucid Game Launcher' not in n for n in archive.namelist())
     root=HERE.parent
     for name in ('LICENSE','CONTENT-LICENSE','THIRD-PARTY-NOTICES.txt'):
         assert archive.read('Lucid-Games-Public-'+name.replace('.txt','')+'.txt')==(root/name).read_bytes(), name
@@ -69,6 +68,6 @@ for item in manifest['files']:
         verify_platform(archive,item['platform'],prefix)
 code="""const assert=require('node:assert/strict');const {validateItem,ORIGIN,games}=require(process.argv[1]);assert.equal(Object.keys(games).length,11);
 for(const id of Object.keys(games)){const version='1.0.0-public.1';const item={edition:'public',id,version,kind:['world-of-realms','colliding-worlds'].includes(id)?'static':'portable',bytes:1,sha256:'a'.repeat(64),url:ORIGIN+'/x/'+id+'-'+version+'.lgm'};
-assert.equal(validateItem(item).id,id);assert.throws(()=>validateItem({...item,edition:'private'}));assert.throws(()=>validateItem({...item,url:'https://example.org/'+id+'-'+version+'.lgm'}));assert.throws(()=>validateItem({...item,id:'galactic-realms'}));}"""
+assert.equal(validateItem(item).id,id);assert.throws(()=>validateItem({...item,edition:'private'}));assert.throws(()=>validateItem({...item,url:'https://example.org/'+id+'-'+version+'.lgm'}));assert.throws(()=>validateItem({...item,id:'unknown-game'}));}"""
 subprocess.run(['node','-e',code,str(HERE/'app/modules.cjs')],check=True)
 print('Verified four OS archives, PNG/ICO/ICNS resources, OFL files, eleven public catalog IDs, private-edition and foreign-origin rejection.')

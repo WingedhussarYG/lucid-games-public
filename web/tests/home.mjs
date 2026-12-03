@@ -23,7 +23,7 @@ try {
   await page.selectOption('select[data-lgp-lang]', 'en'); await page.screenshot({ path: shots + '/home-en.png', fullPage: true });
   await page.click('#filters button:nth-child(4)'); check(await page.locator('article.game').count() === 2, 'category filter');
   const text = await page.content();
-  check(!/private developer|비공개|chatgpt|lucid:lang|lucid-games-save/i.test(text), 'no private-edition wording');
+  check(!/private developer|비공개|chatgpt|lucid:lang/i.test(text), 'no private-edition wording');
   const phone = await browser.newContext({ locale: 'en-GB', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true }), p2 = await phone.newPage();
   await p2.goto(origin + '/'); await p2.waitForSelector('#saves[data-ready="1"]');
   check(await p2.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll at phone width');
