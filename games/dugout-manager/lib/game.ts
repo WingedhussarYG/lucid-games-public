@@ -23,6 +23,7 @@ import {ensureDrafts,processDraftDay,pendingDraft,rolloverPlayers} from './draft
 import {accruePayroll,settleTax,monthlyOperations} from './finances';
 import {ensureAffiliations,affiliateMonthly} from './affiliates';
 import {processAIMarket} from './ai-market';
+import {reviewFreeAgents} from './retirements';
 
 export type Setup={nationalSquad?:NationalSquad;founding?:TeamDesign;manager:string;title:string;teamId:string;mode:'manager'|'owner';sandbox:boolean;job:'club'|'national'|'both';nation:string;wealth:number;ownerStyle:string};
 import {generatePlayer,positions} from './generation';
@@ -107,10 +108,10 @@ export function afterResult(g:Game,attended?:Fixture){
  }
  progressNationals(g);progressPlayoffs(g);g.news=g.news.slice(0,80);
 }
-export function nextDay(g:Game){initializeWorld(g);migrateCareerRatings(g);processContractDay(g);processRedistributionDay(g);if(pendingRedistribution(g))throw Error('이적 시장의 재분배 드래프트에서 지명하거나 위임하세요.');processDraftDay(g);if(pendingDraft(g))throw Error('신인 드래프트에서 지명을 완료하거나 스카우트에게 위임하세요.');if(g.match)throw Error('진행 중인 경기 결과부터 확정하세요.');const own=nextFixture(g);if(own&&own.date<=g.day)throw Error('오늘 배정된 경기를 먼저 진행하세요.');afterResult(g);accruePayroll(g);advancePlayerDay(g,g.day);g.day=addDays(g.day,1);for(const p of g.players)mirrorHealth(g,p);progressNationals(g);for(const p of g.players){if(p.contract?.status!=='normal')continue;const t=g.teams.find(t=>t.id===p.team);if(g.day.endsWith('-01')&&p.level!=='active'&&p.age<26&&overall(p)<p.potential){const gain=.4+(t?.facilities.training||1)*.15+(t?.staff.coach||60)/200;p.contact=clamp(p.contact+gain,1,p.potential);p.power=clamp(p.power+gain,1,p.potential);p.stuff=clamp(p.stuff+gain,1,p.potential);p.control=clamp(p.control+gain,1,p.potential);}}
+export function nextDay(g:Game){initializeWorld(g);migrateCareerRatings(g);processContractDay(g);processRedistributionDay(g);if(pendingRedistribution(g))throw Error('이적 시장의 재분배 드래프트에서 지명하거나 위임하세요.');processDraftDay(g);if(pendingDraft(g))throw Error('신인 드래프트에서 지명을 완료하거나 스카우트에게 위임하세요.');if(g.match)throw Error('진행 중인 경기 결과부터 확정하세요.');const own=nextFixture(g);if(own&&own.date<=g.day)throw Error('오늘 배정된 경기를 먼저 진행하세요.');afterResult(g);accruePayroll(g);advancePlayerDay(g,g.day);g.day=addDays(g.day,1);for(const p of g.players)mirrorHealth(g,p);progressNationals(g);for(const p of g.players){if(p.contract?.status!=='normal')continue;const t=g.teams.find(t=>t.id===p.team);if(g.day.endsWith('-01')&&p.level!=='active'&&p.age<26&&overall(p)<p.potential){const gain=.4+(t?.facilities.training||1)*.15+(t?.staff.coach||60)/200;const grow=(v:number)=>Math.round(clamp(v+gain,1,p.potential)*100)/100;p.contact=grow(p.contact);p.power=grow(p.power);p.stuff=grow(p.stuff);p.control=grow(p.control);}}
  if(g.day.endsWith('-01')){refreshOffers(g);monthlyOperations(g);affiliateMonthly(g);}
  processContractDay(g);processRedistributionDay(g);processAIMarket(g);processDraftDay(g);if(g.day===`${g.year}-12-01`)settleTax(g);
- for(const p of g.postings)if(p.status==='open'&&p.expires<g.day){p.status='expired';g.news.unshift({date:g.day,text:'포스팅 협상 기간이 종료되어 원소속팀에 잔류합니다.'});}officeDay(g);return g;}
+ for(const p of g.postings)if(p.status==='open'&&p.expires<g.day){p.status='expired';g.news.unshift({date:g.day,text:'포스팅 협상 기간이 종료되어 원소속팀에 잔류합니다.'});}reviewFreeAgents(g);officeDay(g);return g;}
 export function advanceToNext(g:Game,maxDays=370,throughOffseason=false){
  if(g.match)return g;
  const first=nextFixture(g),waiting=pendingMatchup(g,first);

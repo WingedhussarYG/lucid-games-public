@@ -70,6 +70,11 @@ export function maintainAIRoster(g:Game,team:string,delegate=false){
  }
  const eligible=g.players.filter(p=>p.team===team&&canRegister(p)&&p.level!=='active'&&selectionHealthy(g,p)&&p.returnDate<=g.day).sort((a,b)=>overall(b)-overall(a));
  for(const p of eligible){const active=roster(g,team);if(active.length>=activeLimit(g,t.league))break;const prior=p.level,forty=p.forty;p.level='active';if(t.league==='GLB')p.forty=true;if(registrationIssues(g,team).length){p.level=prior;p.forty=forty;}else{noteClubPromotion(g,t,p,prior);const c=contractOf(g,p);c.optionStart='';if(t.league==='GLB')registerMajor(g,p);}}
+ // KDL/JDL/TDL have no pitcher cap, so a full active roster could hold nothing but pitchers while batters sat in reserve and the
+ // club could not field nine (a throw in createMatch). Swap the weakest surplus pitcher for the best eligible batter.
+ for(let guard=0;guard<9;guard++){const active=roster(g,team);if(active.filter(p=>!isPitcher(p)).length>=9)break;const bat=eligible.find(p=>!isPitcher(p)&&p.level!=='active'&&p.team===team);if(!bat)break;
+  if(active.length>=activeLimit(g,t.league as LeagueId)){const pitchers=active.filter(isPitcher).sort((a,b)=>overall(a)-overall(b));const out=pitchers.length>10?pitchers.find(p=>{if(t.league!=='GLB')return true;try{checkMinorAssignment(g,p);return true;}catch{return false;}}):undefined;if(!out)break;if(t.league==='GLB')optionAssignment(g,out);out.level=t.league==='GLB'?'AAA':'reserve';out.returnDate=addDays(g.day,10);}
+  const prior=bat.level,forty=bat.forty;bat.level='active';if(t.league==='GLB')bat.forty=true;if(registrationIssues(g,team).length){bat.level=prior;bat.forty=forty;break;}noteClubPromotion(g,t,bat,prior);contractOf(g,bat).optionStart='';if(t.league==='GLB')registerMajor(g,bat);}
  t.lineup=autoLineup(roster(g,team),t.lineup.strategy);
 }
 // Existing careers must preserve 40-man rights. Rebuilding all rosters on a

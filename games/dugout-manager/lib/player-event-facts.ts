@@ -35,7 +35,7 @@ export function playerEventFacts(g: ClubGame, before?: ClubGame): PlayerEventFac
   const previousCallups = before && new Set((before.nationalCallups || []).map(n => callup(n).id));
   const output: PlayerEventFact[] = (g.world?.retired || [])
     .filter(p => p.year === g.year && !previousRetirements?.has(p.id))
-    .map(p => retirementFact(p.year + '-03-01', p.team, p.id, p.name));
+    .map(p => retirementFact(p.day || p.year + '-03-01', p.team || 'FA', p.id, p.name));
   for (const item of g.nationalCallups || []) {
     if (!item.date.startsWith(g.year + '-')) continue;
     const fact = callup(item);
