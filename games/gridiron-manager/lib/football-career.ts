@@ -22,6 +22,18 @@ export function generatedPlayer(g:Game,team:string,pos:Position,age=21):Player{
  return normalizeGenerated({id:`generated-${g.year}-${serial}-${seed}`,name:first[(seed>>>8)%first.length]+' '+last[(seed>>>16)%last.length],team,pos,number:seed%99,age,rating,potential,speed:1+Math.floor(rand(g)*100),power:1+Math.floor(rand(g)*100),skill:rating,fitness:100,sharpness:75,conditionDay:g.day,injuryUntil:'',status:'active',salary:0,bonus:0,bonusAnnual:0,contractStart:capYear(g),guarantee:0,contractEnd:capYear(g)+3,year:team==='FA'||team.startsWith('agl-')?0:1,eligibility:team==='FA'||team.startsWith('agl-')?0:4,seasons:0,redshirtUsed:false,generated:true,training:{focus:'team',target:null,lastDay:'',xp:0},skills:{[pos]:100},stats:blankStats(),careerStats:blankStats()},'football-us',g.year,55);
 }
 export function makePools(g:Game){for(let i=0;i<52;i++){const p=generatedPlayer(g,'FA',POSITIONS[i%13],23+Math.floor(rand(g)*7));p.salary=Math.round(900000+Math.pow(Math.max(0,p.rating-58),2)*28000);g.players.push(p);}for(let i=0;i<170;i++)g.players.push(generatedPlayer(g,'HS',POSITIONS[i%13],18));}
+// Yearly intake. Expiring AGL contracts, college graduates, early entrants and portal exits used to be replaced only up to two
+// players per position, so rosters drained every season until a college program could not field eleven. Each AGL club and
+// playable program is now topped up to its new-game size (AGL 69 = 53 active + 16 practice, college 85) by position:
+// free agents for AGL; high-school recruits and portal transfers for college; generated players when the pools run out.
+const ROSTER_SHARE:Record<Position,number>={QB:3,RB:4,WR:7,TE:3,OT:4,OG:4,C:2,DL:8,LB:6,CB:6,S:4,K:1,P:1};
+export const rosterTarget=(t:Team)=>t.league==='AGL'?69:t.playable?85:0;
+export function fillRoster(g:Game,t:Team){const roster=g.players.filter(p=>p.team===t.id),target=rosterTarget(t);if(roster.length>=target)return 0;const pools=t.league==='AGL'?['FA']:['HS','PORTAL'],pool=g.players.filter(p=>pools.includes(p.team)&&p.sourceTeam!==t.id).sort((a,b)=>b.rating-a.rating||a.id.localeCompare(b.id)),count=(pos:Position)=>roster.filter(p=>p.pos===pos).length/ROSTER_SHARE[pos];let added=0;
+ while(roster.length<target){const pos=POSITIONS.reduce((a,b)=>count(b)<count(a)?b:a),options=pool.filter(p=>p.pos===pos).slice(0,8);let p=options[hash(t.id+':'+g.year+':'+roster.length)%Math.max(1,options.length)];
+  if(p){pool.splice(pool.indexOf(p),1);p.team=t.id;p.status='active';if(t.league==='AGL'){p.contractEnd=g.year+1;p.salary=Math.max(900000,p.salary);}else{p.salary=0;p.bonus=0;p.guarantee=0;}}
+  else{p=generatedPlayer(g,t.id,pos,t.league==='CFB'?18:undefined);p.salary=t.league==='AGL'?900000:0;g.players.push(p);}
+  roster.push(p);added++;}
+ return added;}
 function noMatch(g:Game){if(g.match)throw Error('경기 결과를 확정한 후 변경하세요.');}
 function transactions(g:Game){noMatch(g);if(g.career.mode==='owner')throw Error('구단 운영 모드에서는 선수 영입을 감독과 스카우트진에 맡기세요.');if(!g.career.job)throw Error('먼저 팀에 부임하세요.');}
 export const aglCutdownDay=(year:number)=>year===2026?'2026-08-30':addDays(seasonDate.aglOpen(year),-9);
