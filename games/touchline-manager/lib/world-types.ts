@@ -1,0 +1,8 @@
+import type {Team, RawPlayer} from './game';
+import type {CompetitionPolicy} from './competition-policy';
+import type {TournamentList} from './tournament-registration';
+export type Qualification={target:string;slots:number;direct:string[];rounds:number;eliminate:number;regions?:{conf:string;slots:number;groups:number[]}[];qualified?:string[];reserves?:string[]};
+export type Background={team:Team;players:RawPlayer[]};
+export type Competition={qualification?:Qualification;drawNote?:string;entrants?:Record<string,string[]>;roundIndex?:number;roundCount?:number;category?:'club'|'national';id:string;league:string;name:string;season:number;start:string;end:string;renewal:string;format:string;phase:string;teams:string[];groups:string[][];seeds:string[];regularRounds:number;tableFrom:number;complete:boolean;champion:string|null;promoted:string[];relegated:string[];promotionDone:boolean;promotionCandidate?:string;incoming?:string[];special?:string;parent?:string;challengers?:string[]};
+export type World={version:1;policy?:CompetitionPolicy;tournamentLists?:Record<string,TournamentList>;tenure?:Record<string,{club:string;from:string;association:string}>;competitions:Record<string,Competition>;pools:Record<string,Background[]>;archive:{competition:string;name:string;year:number;champion:string|null;ranking:string[];promoted:string[];relegated:string[]}[];averages:Record<string,{year:number;points:number;played:number}[]>};
+export type FixtureRules={scheduleSource?:'real'|'game';delegated?:boolean;id?:string;date?:string;competition?:string;phase?:string;group?:string;counts?:boolean;decider?:'extra'|'penalties'|'seed'|'extra-seed';preferred?:string;winner?:string;neutral?:boolean};

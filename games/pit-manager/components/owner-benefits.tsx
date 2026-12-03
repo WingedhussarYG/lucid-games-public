@@ -1,0 +1,2 @@
+import {ownerBenefits} from '@/lib/owner-styles';
+export function OwnerBenefits({style}:{style:string}){return <section className="owner-benefits" aria-label="구단주 스타일 혜택"><h3 className="font-bold">{style} · 플레이 혜택</h3><ul className="small mt-2 space-y-1">{ownerBenefits(style).benefits.map(b=><li key={b}>• {b}</li>)}</ul><p className="small muted mt-3">기존 커리어에도 적용됩니다. 신규 발주·계약부터 할인과 기간을 계산하며, 비용 상한은 유지됩니다.</p></section>;}

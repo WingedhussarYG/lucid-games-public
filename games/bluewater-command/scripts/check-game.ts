@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import {CATALOG,catalogFor} from '../lib/catalog.server';
+import {MAPS,modifiedShip,levelOf} from '../lib/naval';
+import {freshState,current,applyAction,newBattle,publicState,advanceBattleJobs,settlePending} from '../lib/state';
+import {createSim,step,replay,neutralInput,onLand,MAX_TICKS,type Input} from '../lib/engine';
+assert.equal(CATALOG.length,200);assert.equal(catalogFor(false).filter(s=>s.era==='modern').length,100);
+const state=freshState(CATALOG);const p=current(state);assert.equal(p.owned.length,5);
+assert.throws(()=>applyAction(state,{action:'sandbox',enabled:true},CATALOG,false));
+applyAction(state,{action:'era',era:'modern'},CATALOG,false);
+assert.throws(()=>applyAction(state,{action:'select',shipId:'modern-DD-11'},CATALOG,false));
+assert.equal(publicState(state,CATALOG,false,'test',0).catalog.filter(s=>s.era==='modern'&&s.tier===20).length,5);
+assert.equal(current(state).xp,0);applyAction(state,{action:'era',era:'historical'},CATALOG,false);
+applyAction(state,{action:'upgrade',shipId:p.selected,part:'guns'},CATALOG,false);assert.ok(modifiedShip(CATALOG.find(x=>x.id===p.selected)!,p).damage>CATALOG.find(x=>x.id===p.selected)!.damage);
+p.xp=1000;assert.equal(levelOf(p.xp),3);applyAction(state,{action:'research',shipId:'historical-BB-2'},CATALOG,false);assert.ok(p.owned.includes('historical-BB-2'));
+assert.throws(()=>applyAction(state,{action:'research',shipId:'historical-BB-4'},CATALOG,false));
+applyAction(state,{action:'officer',officerId:'reed'},CATALOG,false);assert.ok(p.admiral==='reed');
+const results=[];let example:any;
+for(const era of ['historical','modern'] as const){for(const map of MAPS){const st=freshState(CATALOG);st.era=era;const config=newBattle(st,CATALOG,map.id,3,18242,`${era}-${map.id}`);assert.equal(config.ships.filter(s=>s.era===era).length,20);const sim=createSim(config);const input={...neutralInput(),auto:true};let invasions=0;const start=performance.now();while(!sim.result){step(sim,input);if(sim.units.some(u=>onLand(sim.map,u.x,u.y)))invasions++;}assert.equal(invasions,0,`${era} ${map.id} land collision`);assert.ok(sim.units.some(u=>u.damage>0),`No damage ${map.id}`);results.push({era,map:map.id,result:sim.result,ticks:sim.tick,alive:sim.units.filter(u=>u.hp>0).length,ms:Math.round(performance.now()-start)});if(era==='historical'&&map.id==='lofoten')example={config,sim,input};}}
+const {config,sim,input}=example;const replayed=replay(config,[{...input,t:0}],sim.tick);assert.deepEqual(replayed.units.map(u=>[u.hp,u.damage,u.kills]),sim.units.map((u:any)=>[u.hp,u.damage,u.kills]));
+const rewardState=freshState(CATALOG);config.startedAt=Date.now()-MAX_TICKS*100;rewardState.active=config;applyAction(rewardState,{action:'finish',battleId:config.id,ticks:sim.tick,events:[{...input,t:0}]},CATALOG,false);while(rewardState.battleJobs?.length)advanceBattleJobs(rewardState);settlePending(rewardState);const report=rewardState.history[0];const balance=current(rewardState).dollars;assert.ok(report);applyAction(rewardState,{action:'finish',battleId:config.id,ticks:sim.tick,events:[{...input,t:0}]},CATALOG,false);assert.equal(current(rewardState).dollars,balance,'duplicate reward');
+const tamper=freshState(CATALOG);tamper.active={...config,id:'tamper'};assert.throws(()=>applyAction(tamper,{action:'finish',battleId:'tamper',ticks:sim.tick,events:[{...input,t:0,x:Infinity}]},CATALOG,false));applyAction(tamper,{action:'finish',battleId:'tamper',ticks:1,events:[]},CATALOG,false);advanceBattleJobs(tamper);assert.equal(tamper.battleJobs![0].kind,'checkpoint');assert.equal(tamper.history.length,0);
+const normalBefore=JSON.stringify(state.progress);applyAction(state,{action:'sandbox',enabled:true},CATALOG,true);applyAction(state,{action:'era',era:'modern'},CATALOG,true);applyAction(state,{action:'select',shipId:'modern-DD-20'},CATALOG,true);assert.equal(current(state).selected,'modern-DD-20');assert.equal(JSON.stringify(state.progress),normalBefore);
+console.log(JSON.stringify({passed:true,checks:['catalog tiers','era separation','developer authorization','research gates','upgrade effects','admiral assignment','terrain collision on 16 battles','deterministic replay','duplicate reward protection','tamper rejection','sandbox isolation'],results},null,2));
+
+// Equipment is account- and era-scoped, with server-side level and compatibility gates.
+const {EQUIPMENT,gearValue}=await import('../lib/equipment');
+const {hasWeapon}=await import('../lib/systems');
+const legacySave=freshState(CATALOG);const legacyP=current(legacySave);delete legacyP.equipment;delete legacyP.loadouts;
+const main=EQUIPMENT.find(e=>e.id==='historical-main-1')!;
+assert.throws(()=>applyAction(legacySave,{action:'buyEquipment',equipmentId:'historical-radar-1'},CATALOG,false));
+assert.throws(()=>applyAction(legacySave,{action:'buyEquipment',equipmentId:'modern-main-1'},CATALOG,false));
+const beforeBuy=legacyP.dollars;
+applyAction(legacySave,{action:'buyEquipment',equipmentId:main.id},CATALOG,false);
+assert.equal(legacyP.dollars,beforeBuy-main.price);assert.equal(legacyP.equipment?.[main.id],0);
+assert.throws(()=>applyAction(legacySave,{action:'buyEquipment',equipmentId:main.id},CATALOG,false));
+assert.throws(()=>applyAction(legacySave,{action:'mountEquipment',shipId:'historical-CV-1',equipmentId:main.id},CATALOG,false));
+applyAction(legacySave,{action:'mountEquipment',shipId:legacyP.selected,equipmentId:main.id},CATALOG,false);
+assert.equal(modifiedShip(CATALOG.find(s=>s.id===legacyP.selected)!,legacyP).gear?.mainDamage,1+gearValue(main,0));
+assert.throws(()=>applyAction(legacySave,{action:'upgradeEquipment',equipmentId:main.id},CATALOG,false));
+legacyP.xp=100000;legacyP.dollars=999999;
+for(let i=0;i<3;i++)applyAction(legacySave,{action:'upgradeEquipment',equipmentId:main.id},CATALOG,false);
+assert.equal(legacyP.equipment?.[main.id],3);assert.throws(()=>applyAction(legacySave,{action:'upgradeEquipment',equipmentId:main.id},CATALOG,false));
+applyAction(legacySave,{action:'mountEquipment',shipId:'historical-DD-1',equipmentId:main.id},CATALOG,false);
+assert.equal(current(legacySave).loadouts?.[legacyP.selected]?.main,undefined,'one physical item cannot be on two ships');
+assert.equal(current(legacySave).loadouts?.['historical-DD-1']?.main,main.id);
+applyAction(legacySave,{action:'unmountEquipment',shipId:'historical-DD-1',slot:'main'},CATALOG,false);
+assert.equal(current(legacySave).loadouts?.['historical-DD-1']?.main,undefined);
+const savedAgain=JSON.parse(JSON.stringify(legacySave));assert.equal(current(savedAgain).equipment?.[main.id],3);
+applyAction(legacySave,{action:'era',era:'modern'},CATALOG,false);assert.equal(current(legacySave).equipment?.[main.id],undefined);
+
+const {shoot}=await import('../lib/engine');
+function encounter(){const c=newBattle(freshState(CATALOG),CATALOG,'channel',3,3023,'controls');const s=createSim(c);s.units.forEach((u,i)=>{u.hp=i===0||i===10?u.ship.hp:0;u.cooldowns.fill(0);});Object.assign(s.units[0],{x:1100,y:750,angle:0});Object.assign(s.units[10],{x:1280,y:750,angle:Math.PI});return s;}
+const separate=encounter();shoot(separate,separate.units[0],1280,750,0,'AP');shoot(separate,separate.units[0],1280,750,1,'HE');assert.ok(separate.shots.some(p=>p.weapon===0));assert.ok(separate.shots.some(p=>p.weapon===1));const shotCount=separate.shots.length;shoot(separate,separate.units[0],1280,750,0,'AP');assert.equal(separate.shots.length,shotCount);shoot(separate,separate.units[0],1280,750,2,'AP');assert.equal(separate.shots.length,shotCount,'battleship must not gain torpedoes');
+assert.ok(!hasWeapon(CATALOG.find(s=>s.id==='historical-CV-1')!,0));assert.ok(hasWeapon(CATALOG.find(s=>s.id==='historical-CV-1')!,4));
+const autoSecondary=encounter();step(autoSecondary,{...neutralInput(),autoMask:2,focus:10});assert.ok(autoSecondary.shots.some(p=>p.owner===0&&p.weapon===1));assert.ok(!autoSecondary.shots.some(p=>p.owner===0&&p.weapon!==1));
+const manual=encounter();step(manual,{...neutralInput(),autoMask:0});assert.ok(!manual.shots.some(p=>p.owner===0));
+const pilot=encounter();for(let i=0;i<60;i++)step(pilot,{...neutralInput(),autoMask:0,autopilot:true});assert.ok(Math.hypot(pilot.units[0].x-1100,pilot.units[0].y-750)>15,'autopilot moves the flagship');
+const boost=encounter(),cruise=encounter();for(let i=0;i<80;i++){step(boost,{...neutralInput(),throttle:1,autoMask:0,ability:i===0?4:0});step(cruise,{...neutralInput(),throttle:1,autoMask:0});}assert.ok(boost.units[0].speed>cruise.units[0].speed*1.25);assert.ok(boost.units[0].boost>0&&boost.units[0].boostCd>0);
+const sinking=encounter();sinking.units[10].hp=1;shoot(sinking,sinking.units[0],1280,750,0,'AP');for(let i=0;i<30&&!sinking.result;i++)step(sinking,{...neutralInput(),autoMask:31,focus:10});assert.ok(sinking.log.length);assert.equal(sinking.log[0].attacker.team,0);assert.equal(sinking.log[0].victim.team,1);assert.equal(sinking.log[0].victim.id,10);assert.ok(sinking.log[0].weapon);
+const {createSim:createLegacy,step:stepLegacy,neutralInput:legacyNeutral}=await import('../lib/engine-legacy');
+const oldConfig=newBattle(freshState(CATALOG),CATALOG,'channel',1,1305,'legacy-active');delete oldConfig.engineVersion;oldConfig.startedAt=Date.now()-MAX_TICKS*100;
+const oldSim=createLegacy(oldConfig),oldInput={...legacyNeutral(),auto:true};while(!oldSim.result)stepLegacy(oldSim,oldInput);const oldState=freshState(CATALOG);oldState.active=oldConfig;applyAction(oldState,{action:'finish',battleId:oldConfig.id,ticks:oldSim.tick,events:[oldInput]},CATALOG,false);while(oldState.battleJobs?.length)advanceBattleJobs(oldState);settlePending(oldState);const oldReport=oldState.history[0];assert.equal(oldReport?.damage,Math.round(oldSim.units[0].damage));
+const resume=freshState(CATALOG);resume.active=oldConfig;applyAction(resume,{action:'resume'},CATALOG,false);assert.equal(resume.active,null);assert.equal(resume.battleJobs![0].config.id,oldConfig.id);assert.equal(resume.battleJobs![0].config.seed,oldConfig.seed);
+console.log('V2 passed: equipment ownership/levels/compatibility/upgrades/transfers/persistence; independent weapons; manual and automatic fire; autopilot; boost; attributed kills; legacy rewards and resume.');

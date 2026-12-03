@@ -1,0 +1,133 @@
+# DRAFT. Full build from source -> GitHub release assets -> (optional) website deploy.
+# Run it by hand (Actions > Release > Run workflow). Nothing here runs on push.
+#
+# Repository settings used:
+#   Variables: LUCID_PUBLIC_ORIGIN (https origin of the website; falls back to site.config.json)
+#   Secrets  : CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID (website deploy)
+#              ANDROID_KEYSTORE_B64, ANDROID_STORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD (optional release signing)
+# The repository name is taken from the repository that runs the workflow.
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag that receives the assets
+        default: public-latest
+      deploy:
+        description: Deploy the website after the release assets are uploaded
+        type: boolean
+        default: false
+permissions:
+  contents: read
+env:
+  LUCID_PUBLIC_REPOSITORY: ${{ github.repository }}
+  LUCID_PUBLIC_RELEASE_TAG: ${{ inputs.tag }}
+  LUCID_PUBLIC_ORIGIN: ${{ vars.LUCID_PUBLIC_ORIGIN }}
+concurrency:
+  group: release-${{ inputs.tag }}
+  cancel-in-progress: false
+jobs:
+  modules:
+    name: Module ${{ matrix.game }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        game: [sports-empire, touchline-manager, dugout-manager, gridiron-manager, pit-manager, e-champion-manager, azure-voyage, bluewater-command, chronica-divina, world-of-realms, colliding-worlds]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-go@v5
+        if: hashFiles(format('games/{0}/go.mod', matrix.game)) != ''
+        with:
+          go-version-file: games/${{ matrix.game }}/go.mod
+          cache: false
+      - name: Install locked dependencies
+        working-directory: games/${{ matrix.game }}
+        run: |
+          if [ -f pnpm-lock.yaml ]; then corepack enable && pnpm install --frozen-lockfile
+          elif [ -f package-lock.json ]; then npm ci
+          fi
+          # the portable (offline) build has its own lock file in most games
+          if [ -f portable/package-lock.json ]; then npm ci --prefix portable; fi
+      - name: Build the module
+        run: python3 tools/pack-game.py "${{ matrix.game }}" "$RUNNER_TEMP/out"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: module-${{ matrix.game }}
+          path: ${{ runner.temp }}/out/*.lgm
+          if-no-files-found: error
+          compression-level: 0
+
+  desktop:
+    name: Desktop launchers
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Download the pinned Electron archives
+        run: |
+          mkdir -p "$RUNNER_TEMP/electron"
+          python3 - "$RUNNER_TEMP/electron" <<'PY'
+          import json, sys, urllib.request
+          lock = json.load(open('launcher-desktop/runtime-lock.json'))
+          for a in lock['archives']:
+              url = f"https://github.com/electron/electron/releases/download/v{lock['electron']}/{a['file']}"
+              print(url); urllib.request.urlretrieve(url, f"{sys.argv[1]}/{a['file']}")
+          PY
+      - name: Package and verify (sizes and SHA-256 of the runtimes are checked by the packer)
+        run: |
+          python3 launcher-desktop/package.py --runtimes "$RUNNER_TEMP/electron" --output "$RUNNER_TEMP/desktop" --jobs 2
+          python3 launcher-desktop/verify-release.py --packages "$RUNNER_TEMP/desktop"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop
+          path: ${{ runner.temp }}/desktop/*.zip
+          if-no-files-found: error
+          compression-level: 0
+
+  mobile:
+    uses: ./.github/workflows/mobile.yml
+    secrets: inherit
+
+  release:
+    name: Assemble and upload release assets
+    needs: [modules, desktop, mobile]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'module-*', path: '${{ runner.temp }}/modules', merge-multiple: true }
+      - uses: actions/download-artifact@v4
+        with: { name: desktop, path: '${{ runner.temp }}/desktop' }
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'mobile-*', path: '${{ runner.temp }}/mobile', merge-multiple: true }
+      - name: Third-party notices are current
+        run: python3 tools/notices.py --check
+      - name: Assemble
+        run: python3 tools/release.py --modules "$RUNNER_TEMP/modules" --desktop "$RUNNER_TEMP/desktop" --mobile "$RUNNER_TEMP/mobile" --output "$RUNNER_TEMP/release" --require-all
+      - name: Upload to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "${{ inputs.tag }}" >/dev/null 2>&1 || gh release create "${{ inputs.tag }}" --title "Lucid Games Public" --notes "Game modules, launchers, the collection and the source archive. Checksums: SHA256SUMS.txt"
+          gh release upload "${{ inputs.tag }}" "$RUNNER_TEMP"/release/* --clobber
+
+  website:
+    needs: release
+    if: inputs.deploy
+    uses: ./.github/workflows/website.yml
+    with:
+      tag: ${{ inputs.tag }}
+      deploy: true
+    secrets: inherit

@@ -1,0 +1,51 @@
+{
+ "ko": [
+  "현재 연결된 게임 전체",
+  "이전 기록",
+  "다음 기록",
+  "취소",
+  "복원할 진행을 선택하세요."
+ ],
+ "en": [
+  "All linked games",
+  "Previous save",
+  "Next saves",
+  "Cancel",
+  "Choose the progress to restore."
+ ],
+ "es": [
+  "Todos los juegos vinculados",
+  "Partida anterior",
+  "Más partidas",
+  "Cancelar",
+  "Elige la partida que quieres restaurar."
+ ],
+ "ja": [
+  "連携中の全ゲーム",
+  "以前のセーブ",
+  "次のセーブ",
+  "キャンセル",
+  "復元するセーブを選んでください。"
+ ],
+ "zh": [
+  "所有已关联游戏",
+  "以前的存档",
+  "更多存档",
+  "取消",
+  "选择要恢复的进度。"
+ ],
+ "de": [
+  "Alle verknüpften Spiele",
+  "Früherer Spielstand",
+  "Weitere Spielstände",
+  "Abbrechen",
+  "Wähle den Spielstand zur Wiederherstellung."
+ ],
+ "fr": [
+  "Tous les jeux associés",
+  "Ancienne sauvegarde",
+  "Sauvegardes suivantes",
+  "Annuler",
+  "Choisissez la progression à restaurer."
+ ]
+}

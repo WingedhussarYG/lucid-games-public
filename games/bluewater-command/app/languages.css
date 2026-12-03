@@ -1,0 +1,21 @@
+.network-tools{display:flex;align-items:center;justify-content:flex-end;gap:22px;min-width:0;flex-wrap:wrap}
+.language-control{display:inline-flex;align-items:center;gap:7px;color:#dbe6eb;flex:0 0 auto;font-size:12px;line-height:1.3}
+.language-control select{max-width:170px;min-width:110px;border:1px solid #496072;background:#0d1c2a;color:#edf3f6;border-radius:6px;padding:6px 24px 6px 8px;cursor:pointer;font:inherit;min-height:32px}
+.language-control select:focus-visible{outline:2px solid #e4c684;outline-offset:3px}
+.language-control option{background:#0d1c2a;color:#edf3f6}
+.battle-actions .language-control select{max-width:140px;min-width:0;padding:5px;font-size:11px}
+.battle-actions .language-control{gap:4px}
+.battle-compact .battle-top .language-control,.battle-compact .battle-top select{pointer-events:auto}
+html:not([lang^="ko"]) .gold-button,html:not([lang^="ko"]) .gold-outline-button,html:not([lang^="ko"]) .outline-button{white-space:normal;line-height:1.4;min-width:0;height:auto;min-height:36px}
+html:not([lang^="ko"]) .page-heading{flex-wrap:wrap;gap:16px}
+html:not([lang^="ko"]) .page-heading h1{overflow-wrap:anywhere}
+html:not([lang^="ko"]) .stat-row span{overflow-wrap:anywhere}
+html:not([lang^="ko"]) .raid-fleet .op-card,html:not([lang^="ko"]) .base-vessel,html:not([lang^="ko"]) .officer-card{min-width:0;overflow-wrap:anywhere}
+html:not([lang^="ko"]) .op-reset{flex-shrink:1;min-width:0}
+html:not([lang^="ko"]) .battle-compact .weapon-card .weapon{grid-template-rows:minmax(26px,auto) 12px;min-height:54px;height:auto}
+html:not([lang^="ko"]) .battle-compact .weapon-card .weapon b{white-space:normal;overflow-wrap:anywhere;line-height:13px}
+@media(max-width:740px){.network-tools{width:100%;justify-content:space-between;gap:8px}.network-tools .related-games{flex-wrap:wrap;gap:12px}.network-bar{flex-wrap:wrap}.language-control select{max-width:145px;min-width:0}.battle-actions .language-control>svg{display:none}.battle-actions .language-control select{max-width:108px;min-height:30px}.pvp-live-heading{flex-wrap:wrap;gap:10px}}
+@media(max-width:420px){.network-tools{justify-content:center}.battle-actions .language-control select{max-width:83px;font-size:10px}}
+
+.ship-source{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;line-height:1.7;color:#a9bdc8;margin-top:14px}.ship-source a{color:#e0c38a;text-underline-offset:3px}
+@media(max-width:740px){.battle-actions .language-control{flex-wrap:wrap;max-width:108px}.battle-actions .language-control>span{font-size:10px;line-height:1}}

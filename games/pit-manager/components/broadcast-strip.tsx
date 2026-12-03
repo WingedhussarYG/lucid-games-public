@@ -1,0 +1,8 @@
+"use client";
+type Sport='football'|'baseball'|'football-us'|'racing';
+const calls:Record<string,string[]>={goal:['들어갔습니다! 골입니다!','골망을 흔듭니다! 관중석이 들썩입니다!','해냈습니다! 마침내 골문이 열립니다!'],homer:['쭉쭉 뻗습니다, 담장을 넘깁니다! 홈런!','맞는 순간 알 수 있었습니다! 홈런입니다!','타구가 밤하늘을 가릅니다! 그대로 담장 밖으로!'],touchdown:['엔드존으로! 터치다운입니다!','수비를 뚫었습니다! 터치다운!','두 팔을 들어 올립니다! 터치다운입니다!'],dramatic:['순위가 단숨에 뒤집힙니다! 믿기 힘든 질주입니다!','연속 추월! 순위표가 요동칩니다!','이 틈을 놓치지 않습니다! 대단한 역전입니다!'],save:['막아냅니다! 골키퍼의 눈부신 반응입니다.'],shot:['공간이 열렸습니다, 슈팅으로 연결합니다!'],single:['배트 중심에 맞았습니다! 안타로 연결됩니다.'],double:['외야를 가르는 타구! 타자가 2루를 향합니다!'],triple:['외야 깊숙합니다! 멈추지 않고 3루까지!'],doubleplay:['하나 잡고, 1루까지! 병살로 위기를 넘깁니다!'],strike:['포수 미트에 꽂힙니다! 스트라이크.'],walk:['끝까지 골라냅니다. 볼넷으로 출루합니다.'],interception:['수비수가 먼저 잡습니다! 공격권이 바뀝니다!'],sack:['압박이 도착합니다! 쿼터백을 잡아냅니다!'],fumble:['공이 빠졌습니다! 모두가 공을 향해 달려듭니다!'],pit:['피트 레인으로 들어옵니다. 크루의 손끝에 시간이 달렸습니다.'],weather:['노면 상황이 바뀝니다. 타이어 선택이 중요해집니다.']};
+export function BroadcastStrip({sport,kind='ready',text,stamp,major=false}:{sport:Sport;kind?:string;text?:string;stamp?:string|number;major?:boolean}){
+ const dramatic=major||['goal','homer','touchdown','dramatic'].includes(kind),hash=String(stamp??text??'').split('').reduce((n,c)=>n+c.charCodeAt(0),0),prefix=calls[major?'dramatic':kind]?.[hash%(calls[major?'dramatic':kind]?.length||1)];
+ const idle={football:'선수들이 자리를 잡습니다. 킥오프를 기다리고 있습니다.',baseball:'마운드와 타석이 준비됐습니다. 첫 공을 기다립니다.','football-us':'양 팀이 대형을 갖춥니다. 다음 플레이를 준비합니다.',racing:'엔진 소리가 커집니다. 다음 세션을 기다립니다.'};
+ return <div key={String(stamp??'ready')} className={'broadcast-strip'+(dramatic?' is-moment':'')} role="status" aria-live="polite" aria-atomic="true"><strong>{dramatic?'HIGHLIGHT':'LIVE'}</strong><span>{prefix?prefix+' ':''}{text||idle[sport]}</span></div>;
+}

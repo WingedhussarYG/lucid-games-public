@@ -1,0 +1,65 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+
+# vercel
+.vercel
+
+# typescript
+next-env.d.ts
+/dist/
+/.wrangler/
+/.sites-runtime/
+/outputs/
+/work/
+
+*.tsbuildinfo
+!.env.example
+
+# Desktop build outputs and local tooling
+portable-build/
+portable/node_modules/
+
+/desktop-releases/
+/portable/.runtime-cache/
+
+/portable/.transfer-test.generated.*
+
+/portable/.electron-cache/
+/desktop-releases/
+/portable-build/
+/portable/__pycache__/
+/portable/desktop/__pycache__/
+/portable/.native-test*/
+.rsync-tmp/
+
+/portable/.client.generated.tsx
+/portable/.routes.generated.ts

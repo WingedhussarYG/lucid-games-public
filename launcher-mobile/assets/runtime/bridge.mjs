@@ -1,0 +1,88 @@
+const realFetch = globalThis.fetch.bind(globalThis);
+const boot = globalThis.__PORTABLE__;
+const json = (obj, status=200) => Response.json(obj,{status});
+const auth = {'X-Lucid-Key':boot.key};
+async function host(path, init={}) {
+  const headers=new Headers(init.headers); headers.set('X-Lucid-Key',boot.key);
+  const response=await realFetch('/__mobile/'+path,{...init,headers});
+  if(!response.ok) throw new Error(await response.text());
+  return response;
+}
+const bindValue = value => value instanceof ArrayBuffer || ArrayBuffer.isView(value)
+  ? {lucidBytes:Array.from(new Uint8Array(value.buffer||value,value.byteOffset||0,value.byteLength))} : value ?? null;
+async function sql(ops, tx=false){
+  return (await host('sql',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ops,tx})})).json();
+}
+class Statement{
+  constructor(sql,args=[]){this.sql=sql;this.args=args.map(bindValue);}
+  bind(...args){return new Statement(this.sql,args);}
+  async all(){return (await sql([this]))[0];}
+  run(){return this.all();}
+  async first(column){const row=(await this.all()).results[0];return column ? row?.[column]??null : row??null;}
+  async raw(options={}){const res=await this.all();const rows=res.results.map(r=>res.columns.map(c=>r[c]));return options.columnNames?[res.columns,...rows]:rows;}
+}
+const d1={prepare:q=>new Statement(q),batch:ops=>sql(ops,true),async exec(script){await host('exec',{method:'POST',body:script});return {duration:0,count:1};}};
+const objectUrl=key=>'object?key='+encodeURIComponent(key);
+async function getObject(key,head=false){
+  const res=await realFetch('/__mobile/'+objectUrl(key),{method:head?'HEAD':'GET',headers:auth});
+  if(res.status===404)return null;if(!res.ok)throw Error('Object store unavailable');
+  const etag=res.headers.get('etag')||'';
+  return {key,size:Number(res.headers.get('content-length')),etag:etag.replaceAll('"',''),httpEtag:etag,body:res.body,
+    text:()=>res.text(),json:()=>res.json(),arrayBuffer:()=>res.arrayBuffer(),writeHttpMetadata(h){h.set('Content-Type','application/json');}};
+}
+const bucket={get:getObject,head:key=>getObject(key,true),
+  async put(key,value){const bytes=await new Response(value).arrayBuffer();await host(objectUrl(key),{method:'PUT',body:bytes});return{key,size:bytes.byteLength};},
+  async delete(keys){for(const key of Array.isArray(keys)?keys:[keys])await host(objectUrl(key),{method:'DELETE'});}
+};
+const context={headers:new Headers(),mode:boot.mode,env:{DB:d1,BUCKET:bucket,DEVELOPER_BOOTSTRAP_EMAIL:'sandbox@portable.local',AZURE_DEVELOPER_EMAIL:'sandbox@portable.local',CHRONICA_DEVELOPER_EMAIL:'sandbox@portable.local',DEVELOPER_EMAILS:'sandbox@portable.local'}};
+globalThis.__portableContext={getStore:()=>context};
+const api=await import('/__mobile/routes.mjs');
+let queue=Promise.resolve(), flush=async()=>{};
+globalThis.lucidDesktop={onBeforeClose:fn=>{flush=fn;}};
+globalThis.lucidDrain=async()=>{await flush();await queue;};
+async function dispatch(req){
+  const url=new URL(req.url),h=new Headers(req.headers);
+  for(const key of [...h.keys()])if(key.startsWith('x-lucid-player-'))h.delete(key);
+  for(const [k,v] of Object.entries({'id':'portable-'+boot.mode,'email':boot.mode==='sandbox'?'sandbox@portable.local':'player@portable.local','full-name':encodeURIComponent('로컬 플레이어'),'full-name-encoding':'percent-encoded-utf-8'}))h.set('x-lucid-player-'+k,v);
+  context.headers=h;
+  if(url.pathname.startsWith('/api/portable')||url.pathname==='/api/bridge'||url.pathname==='/api/empire'&&boot.slug!=='sports-empire'||url.pathname.startsWith('/api/pvp'))return json({error:'Online feature'},409);
+  if(url.pathname==='/api/config')return json({googleClientId:''});
+  if(['azure-voyage','chronica-divina'].includes(boot.slug))url.searchParams.set('mode',boot.mode);
+  if(boot.slug==='sports-empire')url.searchParams.set('mode',boot.mode==='sandbox'?'sandbox':'normal');
+  let body;
+  if(!['GET','HEAD'].includes(req.method)){
+    body=await req.arrayBuffer();
+    if(h.get('x-touchline-encoding')==='gzip'){
+      body=await new Response(new Blob([body]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();h.delete('x-touchline-encoding');
+    }
+    if(body.byteLength&&h.get('content-type')?.includes('application/json')){
+      const value=JSON.parse(new TextDecoder().decode(body)),career=boot.slug==='e-champion-manager'&&url.pathname==='/api/careers'?value.state:value.format==='touchline-columns-1'?value.game:value;
+      const flag=career?.career?.sandbox??career?.sandbox;
+      if((url.pathname.startsWith('/api/saves')||url.pathname==='/api/careers')&&typeof flag==='boolean'&&flag!==(boot.mode==='sandbox'))return json({error:'Save mode mismatch'},409);
+      if(boot.slug==='sports-empire')value.mode=boot.mode==='sandbox'?'sandbox':'normal';
+      if(boot.slug==='pit-manager'&&url.pathname==='/api/saves'&&req.method==='POST')value.sandbox=boot.mode==='sandbox';
+      if(boot.slug==='bluewater-command'&&value.action==='sandbox')value.enabled=boot.mode==='sandbox';
+      body=JSON.stringify(value);h.delete('content-length');
+    }
+  }
+  if(api.bootstrap)await api.bootstrap(boot.mode);
+  // Same-origin Origin header for the game routes' CSRF guard (a page cannot set it on a Request it builds).
+  h.set('origin',location.origin);
+  const out=new Request(url,{method:req.method,headers:h,body});
+  Object.defineProperty(out,'headers',{value:h});
+  return api.dispatch(out);
+}
+globalThis.fetch=(input,init)=>{
+  const req=new Request(input instanceof Request?input:new URL(input,location.href),init),u=new URL(req.url);
+  if(u.origin!==location.origin)return Promise.reject(new Error('Offline game boundary'));
+  if(u.pathname==='/__portable/preferences')return realFetch(req);
+  if(!u.pathname.startsWith('/api/')&&!(boot.slug==='azure-voyage'&&u.pathname.startsWith('/data/')))return realFetch(req);
+  const job=queue.then(()=>dispatch(req));queue=job.catch(()=>{});return job;
+};
+if(boot.transfer){
+ try{
+  const {transfer}=await import('/__mobile/saves.mjs');
+  const job=await (await host('transfer')).json(),result=await transfer(job,{boot,api,d1,bucket});
+  await host('result',{method:'POST',body:JSON.stringify(result)});
+ }catch(e){await host('result',{method:'POST',body:JSON.stringify({error:String(e)})});}
+}else{await import('/_portable/game.js');}

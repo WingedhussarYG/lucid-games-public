@@ -1,0 +1,13 @@
+import nationalities from './data/nationality-overrides.json';
+import bios from './data/biographies.json';
+import type {Biography,Player,Staff,GameState} from './types';
+const nationalCodes:Record<string,string>={...Object.fromEntries(Object.values(nationalities).map(p=>[p.nationality,p.countryCode])),KOR:'KR',CHN:'CN',TPE:'TW',JPN:'JP',HKG:'HK',VNM:'VN',USA:'US',BRA:'BR',CAN:'CA',FRA:'FR',DEU:'DE',DNK:'DK',ESP:'ES',TUR:'TR',AUS:'AU'};
+export function biography(p:Player|Staff):Biography{return {...(bios as Record<string,Biography>)[p.id],...(p.birthDate?{birthDate:p.birthDate}:{}),...(p.countryCode?{countryCode:p.countryCode}:{}),...('nationality' in p&&p.nationality&&nationalCodes[p.nationality]?{countryCode:nationalCodes[p.nationality]}:{}),...(p.bioSource?{bioSource:p.bioSource}:{})};}
+export function ageAt(p:Player|Staff,s:Pick<GameState,'day'|'year'>){const dob=biography(p).birthDate;if(!dob)return null;const now=new Date(Date.UTC(s.year,0,1)+s.day*86400000),born=new Date(dob+'T00:00:00Z');if(!Number.isFinite(born.getTime()))return null;let age=now.getUTCFullYear()-born.getUTCFullYear();if(now.getUTCMonth()<born.getUTCMonth()||now.getUTCMonth()===born.getUTCMonth()&&now.getUTCDate()<born.getUTCDate())age--;return age<0?null:age;}
+export function countryName(p:Player|Staff,locale='ko-KR'){const code=biography(p).countryCode;if(!code)return '';try{return new Intl.DisplayNames([locale],{type:'region'}).of(code)||code;}catch{return code;}}
+export const PEOPLE_SORTS=[['rating','종합 능력'],['country','국적·국가'],['age','나이'],['name','이름'],['salary','연봉'],['contract','계약 종료']] as const;
+export const PLAYER_SORTS=[...PEOPLE_SORTS,['laning','라인전'],['mechanics','메커닉'],['teamfight','팀 교전'],['vision','시야'],['macro','운영'],['pool','챔피언 폭'],['kda','KDA'],['games','경기 수']] as const;
+export function comparePeople(a:Player|Staff,b:Player|Staff,key:string,dir:'asc'|'desc',s:Pick<GameState,'day'|'year'>,locale='ko-KR'){
+ const value=(p:Player|Staff):number|string|null=>{if(key==='name')return p.handle;if(key==='country')return countryName(p,locale)||null;if(key==='age')return ageAt(p,s);if(key==='contract')return p.contractEnd||null;if(key==='rating')return 'growth' in p?p.rating+p.growth+(p.form-75)*.08+(p.morale-75)*.04-(100-p.fitness)*.18:p.rating;if(key==='salary')return p.salary;if('skills' in p&&key in p.skills)return p.skills[key as keyof typeof p.skills];if('stats' in p&&(key==='kda'||key==='games'))return p.stats[key];return null;};
+ const x=value(a),y=value(b);if(x===null||y===null)return x===y?a.handle.localeCompare(b.handle,locale):x===null?1:-1;const n=typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),locale);return (dir==='asc'?n:-n)||a.handle.localeCompare(b.handle,locale);
+}

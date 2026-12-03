@@ -1,0 +1,34 @@
+'use client';
+import {galaxyOf} from '@/lib/galaxy-data';
+import {surfaceControl} from '@/lib/surface';
+import {useState} from 'react';
+import {SurfaceCampaign} from './surface-campaign';
+import {surfaceEnabled} from '@/lib/surface-rules';
+import {Localise} from './localisation';
+
+import {PlanetTraits,InvestmentPanel} from './frontier-panels';
+import {resourceCost,quoteCost} from '@/lib/polity';
+
+import {Tabs,TabsList,TabsTrigger,TabsContent} from './ui/tabs';
+import {QuickServices} from './command-deck';
+
+
+import {Landmark,Shield,ArrowUpRight,Radar} from 'lucide-react';
+import {biomes} from '@/lib/cosmos';
+import {yieldFor,developmentCost,investmentRequired,claimCost,defense,colonyCount} from '@/lib/engine';
+import {PlanetSurface} from './planet-surface';
+
+import {Atlas} from './art';
+import {Btn,Panel,Metric,Bar,Choice,num,ownerName,ownerColor,type PlayProps} from './game-ui';
+export function Colony({s,run,busy,selected,setSelected,go,fraction,surfaceFocus=0}:{surfaceFocus?:number;fraction:number;selected:number;setSelected:(n:number)=>void;go:(tab:string)=>void}&PlayProps){const {planets,systems}=galaxyOf(s);
+ const [section,setSection]=useState(surfaceFocus||s.surface?.operation?'sectors':'surface');
+ const p=planets[selected],w=s.worlds[selected],y=yieldFor(s,selected),devCost=resourceCost(s,developmentCost(s,selected)),required=investmentRequired(s,selected),claim=quoteCost(s,claimCost(s,selected)),hostile=s.hostiles.some(h=>h.planet===selected),d=w.owner>0?s.diplomacy[w.owner-1]:null;
+ const permitted=!d||(['trade','alliance'].includes(d.treaty)&&d.relation>=30);
+ return <Localise><div className="content-shell"><div className="view-title"><div><span className="section-kicker">PLANETARY ADMINISTRATION</span><h1>행성 표면</h1></div><Choice value={String(selected)} onChange={v=>setSelected(+v)} label="개발할 행성 선택" options={planets.map(p=>({value:String(p.id),label:p.name+(s.worlds[p.id].owner===0?' · 지배':'' )}))}/></div>
+ <div className="planet-shortcuts"><Btn kind="secondary" onClick={()=>setSelected(s.planet)}>현재 정박 행성 · {planets[s.planet].name}</Btn><Btn kind="secondary" onClick={()=>go('galaxy')}>은하 항해도</Btn><Btn kind="secondary" onClick={()=>go('trade')}>현지 교역소</Btn></div><Tabs value={section} onValueChange={setSection}><TabsList><TabsTrigger value="surface">시설 지도</TabsTrigger>{surfaceEnabled(s.multiplayer?'multiplayer':s.sandbox?'sandbox':'player')&&<TabsTrigger value="sectors">섹터전·개발</TabsTrigger>}<TabsTrigger value="administration">개발·통치</TabsTrigger></TabsList><TabsContent value="surface"><PlanetSurface s={s} run={run} busy={busy} planet={selected} go={go} fraction={fraction}/>
+ {selected===s.planet&&<QuickServices s={s} run={run} busy={busy}/>}</TabsContent>{surfaceEnabled(s.multiplayer?'multiplayer':s.sandbox?'sandbox':'player')&&<TabsContent value="sectors"><SurfaceCampaign key={selected} s={s} run={run} busy={busy} planet={selected}/></TabsContent>}<TabsContent value="administration"><div className="colony-top"><div className="planet-profile"><Atlas type="planet" index={w.terraformed?0:p.biome} label={p.name}/><div><span className="section-kicker">{systems[p.system].name} / {biomes[w.terraformed?0:p.biome].name}</span><h2>{p.name}</h2><p style={{color:ownerColor(s,w.owner)}}>{ownerName(s,w.owner)}</p><div className="tag-row"><span className="pill">개발도 {w.development}/8</span><span className="pill">안정도 {Math.floor(w.stability)}%</span><span className="pill">{w.surveyed?'탐사 완료':'미탐사'}</span></div><button className="text-button" onClick={()=>go('galaxy')}>지도에서 항로 확인 <ArrowUpRight size={15}/></button></div></div><Panel title="행성 생산 · 매일" className="yield-panel"><div className="metrics four"><Metric label="세입" value={`+${num(y.credits)}`} note="크레딧"/><Metric label="합금" value={`+${y.alloy}`} note="건설·함대"/><Metric label="연구" value={`+${y.science}`} note="기술·이상"/><Metric label="영향력" value={`+${y.influence}`} note="영토·외교"/></div><p className="micro">{w.owner===0?'안정도와 진행 중인 이상현상 효과가 반영된 생산량입니다.':'지배권을 확보하면 이 행성의 생산물을 수령합니다.'}</p></Panel></div>
+  <PlanetTraits s={s} run={run} busy={busy} planet={selected}/>{w.owner>=0&&<InvestmentPanel s={s} run={run} busy={busy} planet={selected}/>}<div className="two-column"><Panel title={<><Landmark size={18}/> 개발 투자와 지배권</>}><div className="panel-body"><p className="muted">{w.owner===0?'투자로 개발도를 높이면 세입과 자원 생산이 함께 증가합니다.':w.owner<0?'성계를 탐사하고 개발에 3회 투자한 뒤 지배권을 확보하세요.':'행정 업무국의 행성 투자로 영향력을 5단계까지 높이면 지배권 이양을 제안할 수 있습니다. 교역협정과 호감도 40 이상이 필요하며, 투자로 하락한 평판은 사절·국가 투자로 회복할 수 있습니다.'}</p><p className="micro">행성 개발 상한 · {surfaceControl(s,selected).developmentLimit}/8</p><Bar label={w.owner===0?'개발도':'지배권을 위한 누적 투자'} value={w.owner===0?w.development:Math.min(required,w.investment)} max={w.owner===0?8:required}/><div className="action-row">{w.owner<=0&&<Btn disabled={busy||!w.surveyed||!permitted||hostile||w.owner===0&&w.development>=surfaceControl(s,selected).developmentLimit||(w.development>=8&&w.investment>=required)||s.credits<devCost} onClick={()=>run({type:'invest',target:selected})}>개발 투자 · {num(devCost)} Cr</Btn>}{w.owner!==0&&<Btn kind="gold" disabled={busy||!!w.native||!w.surveyed||w.investment<required||hostile||s.influence<claim.influence||s.credits<claim.credits||(!!d&&(!permitted||d.relation<40))} onClick={()=>run({type:'claim',target:selected})}>지배권 확보</Btn>}</div>{w.owner!==0&&<p className="micro">지배권 비용: {num(claim.credits)} Cr + 영향력 {claim.influence}. 타 세력이 선점한 행성은 이양 조건이 적용됩니다.</p>}{!w.surveyed&&<div className="inline-warning"><Radar size={17}/> 함대를 보내 성계를 먼저 탐사하세요.</div>}{hostile&&<div className="inline-warning"><Shield size={17}/> 이 행성을 봉쇄한 적을 토벌해야 합니다.</div>}</div></Panel><Panel title={<><Shield size={18}/> 방어와 통치</>}><div className="panel-body"><div className="metrics three"><Metric label="행성 방어력" value={num(defense(s,selected))}/><Metric label="전체 지배 행성" value={colonyCount(s)}/><Metric label="행성 인구" value={`${(w.population??p.population).toFixed(3)}억`}/></div><p className="muted">안정도가 낮으면 생산이 감소합니다. 전쟁 중인 AI는 20일마다 인접 행성을 공격할 수 있습니다. 방어망과 현지 함대가 강할수록 침공을 막기 쉽습니다.</p><p className="micro">점령 후 안정도는 매일 회복됩니다. 인구는 종족별 성장률에 따라 증가하며 주둔군 회복에도 반영됩니다. 몰락한 제국은 번식과 영토 확장에 강한 제약이 있습니다.</p></div></Panel></div>
+ </TabsContent></Tabs><div className="section-title"><h2>지배 행성</h2><span>{colonyCount(s)} / 192</span></div><div className="colony-grid">{planets.filter(p=>s.worlds[p.id].owner===0).map(p=><button key={p.id} className={`colony-chip ${p.id===selected?'selected':''}`} onClick={()=>setSelected(p.id)}><Atlas type="planet" index={s.worlds[p.id].terraformed?0:p.biome} label={p.name}/><div><b>{p.name}</b><small>Lv.{s.worlds[p.id].development} · +{num(yieldFor(s,p.id).credits)} Cr/일</small></div></button>)}{!colonyCount(s)&&<p className="muted">지배 행성이 없습니다. 은하 탈출 이민으로 다음 원정을 시작할 수 있습니다.</p>}</div>
+ </div></Localise>;
+}
+export {Trade} from './trade';

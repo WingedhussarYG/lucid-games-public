@@ -1,0 +1,206 @@
+"""Build the Lucid Games Public website into dist/ (static assets, a minimal Worker and wrangler.jsonc).
+
+  python3 build.py                              home page only; every game and download shows as being prepared
+  python3 build.py --modules ../../out          also publish the games marked "ready" in catalog.json
+  cd dist && npx wrangler deploy                deploy (needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID)
+
+catalog.json decides what is open. Addresses, the repository name and the repositoryPublished / releasesPublished switches
+come from ../site.config.json or the LUCID_PUBLIC_* environment variables (see the notes in that file). While a switch is off
+the repository link is hidden and every download shows as being prepared.
+"""
+import argparse, hashlib, json, os, re, shutil, sys, tempfile
+from pathlib import Path
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE / 'tools'))
+import lgm
+
+LIMIT = 25 * 1024 * 1024          # Cloudflare static asset size limit per file
+REGION = {'ko': 'ko-KR', 'en': 'en-GB', 'es': 'es-ES', 'ja': 'ja-JP', 'zh': 'zh-CN', 'de': 'de-DE', 'fr': 'fr-FR'}
+
+def flag(cfg, key, env):
+    """A true/false switch from the environment (true/false, 1/0, yes/no) or site.config.json."""
+    v = os.environ.get(env, '').strip().lower()
+    if v:
+        if v not in ('1', '0', 'true', 'false', 'yes', 'no'): raise SystemExit(f'{env}: use true or false, not {v!r}')
+        return v in ('1', 'true', 'yes')
+    return cfg.get(key) is True
+
+def settings():
+    cfg = json.loads((HERE.parent / 'site.config.json').read_text())
+    for key, env in (('siteOrigin', 'LUCID_PUBLIC_ORIGIN'), ('repository', 'LUCID_PUBLIC_REPOSITORY'), ('releaseTag', 'LUCID_PUBLIC_RELEASE_TAG')):
+        if os.environ.get(env): cfg[key] = os.environ[env]
+    cfg['siteOrigin'] = cfg['siteOrigin'].rstrip('/')
+    repo = cfg['repository']
+    named = bool(re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', repo)) and repo != 'OWNER/REPOSITORY'
+    # Links are only written once the repository is public and the release is uploaded, so the site never links to a 404.
+    repo_on, releases_on = flag(cfg, 'repositoryPublished', 'LUCID_PUBLIC_REPOSITORY_PUBLISHED'), flag(cfg, 'releasesPublished', 'LUCID_PUBLIC_RELEASES_PUBLISHED')
+    cfg['hasRepository'] = named and repo_on
+    cfg['hasReleases'] = cfg['hasRepository'] and releases_on
+    cfg['releaseBase'] = f"https://github.com/{repo}/releases/download/{cfg['releaseTag']}/" if cfg['hasReleases'] else ''
+    return cfg
+
+def versions():
+    desktop = json.loads((HERE.parent / 'launcher-desktop/app/package.json').read_text())['version']
+    mobile = re.search(r'^version:\s*([0-9.]+)', (HERE.parent / 'launcher-mobile/pubspec.yaml').read_text(), re.M).group(1)
+    return {'desktop': desktop, 'mobile': mobile}
+
+def sha256(path):
+    with open(path, 'rb') as f: return hashlib.file_digest(f, 'sha256').hexdigest()
+
+def find_modules(folders, games):
+    """Module per game id, by file name <id>-<version>.lgm. A game with "approvedSha256" in catalog.json gets exactly
+    the module with that checksum (a rebuilt file with the same name is not published until it is approved);
+    otherwise the newest version wins."""
+    pinned = {}
+    for folder in folders:
+        for path in Path(folder).rglob('*.lgm'):
+            for gid, game in games.items():
+                if game.get('approvedSha256') and path.name.startswith(gid + '-') and sha256(path) == game['approvedSha256']:
+                    pinned[gid] = (path, path.name[len(gid) + 1:-4])
+    found = {}
+    ids = sorted(games, key=len, reverse=True)
+    for folder in folders:
+        natural = lambda p: [int(x) if x.isdigit() else x for x in re.split(r'(\d+)', p.name)]
+        for path in sorted(Path(folder).rglob('*.lgm'), key=natural):   # later versions win (v83-public.10 after .9)
+            for gid in ids:
+                if path.name.startswith(gid + '-'):
+                    version = path.name[len(gid) + 1:-4]
+                    if re.fullmatch(r'[0-9A-Za-z][0-9A-Za-z_.-]{0,80}', version): found[gid] = (path, version)
+                    break
+    for gid, game in games.items():
+        if game.get('approvedSha256'):
+            if gid in pinned: found[gid] = pinned[gid]
+            elif game.get('status') == 'ready' and gid in found: raise SystemExit(f'{gid}: no module matches approvedSha256 in catalog.json (found {found[gid][0].name} with another checksum)')
+            else: found.pop(gid, None)
+    return found
+
+def boot_script(slug, game, base, locales=()):
+    short = json.dumps(game.get('shortTags', []))
+    region = dict(REGION, en=game.get('english', 'en-GB'))
+    return ("(()=>{if(top===self){location.replace('../'+location.search);return}"
+      f"const S={json.dumps(slug)},K={json.dumps(game['langKey'])},R={json.dumps(region)},short={short};"
+      "const q=new URLSearchParams(location.search),mode=q.get('mode')==='sandbox'?'sandbox':'player',T=window.__LGP_TRANSFER__===true;"
+      "const k='lgp.prefs.'+S+'.'+mode;let p={};try{p=JSON.parse(localStorage.getItem(k)||'{}')||{}}catch{}"
+      "const c=window.lgpI18n.lang(),tag=short.includes(c)?c:R[c];"
+      "if(p['lgp.lang']!==c||p[K]==null){p[K]=tag;p['lgp.lang']=c;try{localStorage.setItem(k,JSON.stringify(p))}catch{}}"
+      "if(!T)document.documentElement.lang=p[K];"
+      f"window.__PORTABLE__={{mode,slug:S,base:{json.dumps(base)},title:{json.dumps(game['ko'])},prefs:p,saveDirectory:'browser',key:'',transfer:T,locales:{json.dumps(locales)}}};"
+      "})();").replace('<', '\\u003c')
+
+def add_game(slug, game, path, version, assets, robots):
+    """Unpack one module under /play/<slug>/ and return its catalog rows."""
+    home = assets / 'play' / slug; app = home / 'app'; base = f'/play/{slug}/app'
+    with tempfile.TemporaryDirectory() as tmp:
+        lgm.extract(path, tmp); src = Path(tmp)
+        portable = (src / 'www/index.html').is_file() and (src / 'routes.mjs').is_file()
+        if portable != (game['kind'] == 'portable'): raise SystemExit(f'{path.name}: module kind does not match catalog.json')
+        if portable:
+            cfg = json.loads((src / 'config.json').read_text())
+            if cfg.get('slug') != slug: raise SystemExit(f'{path.name}: config.json slug is {cfg.get("slug")!r}')
+            shutil.copytree(src / 'www', app); shutil.copy(src / 'routes.mjs', home / 'routes.mjs')
+            manifest = {'kind': 'portable', 'slug': slug, 'version': version, 'sandboxNotice': cfg.get('sandboxNotice', []),
+                        'migrations': [{'name': p.name, 'sql': p.read_text('utf-8')} for p in sorted((src / 'migrations').glob('*.sql'))]}
+            page = (app / 'index.html').read_text('utf-8'); (app / 'index.html').unlink()
+            for needle in ('/*PORTABLE_BOOT*/', 'src="/_portable/game.js"'):
+                if page.count(needle) != 1: raise SystemExit(f'{path.name}: www/index.html lacks {needle}')
+            page = re.sub(r'<div id="portable-bar">.*?</div>', '', page, flags=re.S)
+            page = re.sub(r"<script>document\.getElementById\('portable-mode-label'\).*?</script>", '', page, flags=re.S)
+            page = page.replace('src="/_portable/game.js"', 'src="/_site/bridge.mjs"').replace('href="/', f'href="{base}/')
+            page = page.replace('<script>/*PORTABLE_BOOT*/</script>', '<script src="/_site/i18n.js"></script><script>/*PORTABLE_BOOT*/</script>')
+            page = page.replace('/*PORTABLE_BOOT*/', boot_script(slug, game, base, sorted(p.stem for p in (src / 'www/locales').glob('*.json'))))
+            page = page.replace('<head>', '<head>' + robots, 1)
+            # an icon the module does not ship (the page or the game would ask for it and get 404): use the site's art for the game
+            if not (app / 'favicon.svg').is_file(): shutil.copy(HERE / 'art' / f'{slug}.svg', app / 'favicon.svg')
+            for href in re.findall(r'<link[^>]*rel="(?:shortcut )?icon"[^>]*href="([^"]+)"', page):
+                if href.startswith(base + '/') and not (app / href[len(base) + 1:]).is_file(): page = page.replace(f'href="{href}"', f'href="/_site/art/{slug}.svg"')
+            (home / 'frame').mkdir(); (home / 'frame/index.html').write_text(page, 'utf-8')
+            (home / 'transfer').mkdir()
+            (home / 'transfer/index.html').write_text('<!doctype html><meta charset="utf-8">' + robots + '<title>transfer</title><script src="/_site/i18n.js"></script>'
+                '<script>window.__LGP_TRANSFER__=true;' + boot_script(slug, game, base) + '</script><script type="module" src="/_site/bridge.mjs"></script>', 'utf-8')
+        else:
+            if not (src / 'index.html').is_file(): raise SystemExit(f'{path.name}: index.html is missing')
+            shutil.copytree(src, app)
+            manifest = {'kind': 'static', 'slug': slug, 'version': version}
+    (home / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False))
+    info = {'slug': slug, 'kind': game['kind'], 'titles': {'ko': game['ko'], 'en': game['en']}}
+    english = ' data-english="English (US)"' if game.get('english') == 'en-US' else ''
+    shell = (HERE / 'pages/play.html').read_text('utf-8').replace('__SLUG__', slug).replace('__TITLE__', game['ko']).replace('__ENGLISH__', english).replace('__GAME__', json.dumps(info, ensure_ascii=False).replace('<', '\\u003c')).replace('<head>', '<head>' + robots, 1)
+    (home / 'index.html').write_text(shell, 'utf-8')
+    return {'edition': 'public', 'id': slug, 'title': game['ko'], 'version': version, 'kind': game['kind'],
+            'entry': 'www/index.html' if portable else 'index.html', 'bytes': path.stat().st_size, 'sha256': sha256(path), 'file': path.name}
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--modules', type=Path, action='append', default=[], help='folder searched for reviewed <id>-<version>.lgm game modules')
+    ap.add_argument('--wiki', type=Path, help='folder with the strategy wiki (index.html ...); a placeholder page is used without it')
+    ap.add_argument('--out', type=Path, default=HERE / 'dist')
+    ap.add_argument('--open', default='', help='testing only: comma-separated game ids (or "all") treated as ready regardless of catalog.json')
+    ap.add_argument('--require-all', action='store_true', help='fail unless all eleven games are published')
+    a = ap.parse_args()
+    cfg = settings(); catalog = json.loads((HERE / 'catalog.json').read_text()); games = catalog['games']; ver = versions()
+    noindex = catalog.get('robots', 'noindex') != 'index'
+    robots = '<meta name="robots" content="noindex,nofollow">' if noindex else ''
+    out = a.out.resolve(); assets = out / 'assets'; site = assets / '_site'
+    if out.exists(): shutil.rmtree(out)
+    site.mkdir(parents=True)
+    for f in ('i18n.js', 'bridge.mjs', 'saves.mjs', 'translate.js', 'rts-storage.js', 'bar.css'): shutil.copy(HERE / 'runtime' / f, site / f)
+    for f in ('home.css', 'home.mjs', 'home-saves.mjs', 'home-strings.js', 'play.mjs'): shutil.copy(HERE / 'pages' / f, site / f)
+    shutil.copytree(HERE / 'art', site / 'art')
+    notices = HERE.parent / 'THIRD-PARTY-NOTICES.txt'
+    (site / 'THIRD-PARTY-NOTICES.txt').write_text(notices.read_text('utf-8') if notices.is_file() else 'See the source repository.\n', 'utf-8')
+    for name in ('LICENSE', 'CONTENT-LICENSE'):      # the licence texts are served too, so the footer works before the repository is public
+        if not (HERE.parent / name).is_file(): raise SystemExit(f'{name} is missing from the top of the tree')
+        shutil.copy(HERE.parent / name, site / f'{name}.txt')
+    (assets / 'index.html').write_text((HERE / 'pages/home.html').read_text('utf-8').replace('<head>', '<head>' + robots, 1), 'utf-8')
+    # games
+    modules = find_modules(a.modules, games); rows = []; state = {}
+    for slug in (games if a.open == 'all' else filter(None, a.open.split(','))): games[slug]['status'] = 'ready'
+    for slug, game in games.items():
+        ready = game.get('status') == 'ready' and slug in modules
+        if game.get('status') == 'ready' and slug not in modules: print(f'note: {slug} is marked ready but no module was given; shown as being prepared')
+        state[slug] = {'titles': {'ko': game['ko'], 'en': game['en']}, 'kind': game['kind'], 'status': 'ready' if ready else 'soon'}
+        if ready:
+            row = add_game(slug, game, *modules[slug], assets, robots); rows.append(row); state[slug]['version'] = row['version']
+    if a.require_all and len(rows) != len(games): raise SystemExit('Not all games are published: ' + ', '.join(s for s in games if state[s]['status'] != 'ready'))
+    if any(r['kind'] == 'portable' for r in rows):
+        sql = HERE / 'node_modules/sql.js/dist'
+        if not (sql / 'sql-wasm.wasm').is_file(): raise SystemExit('Run "npm ci" in src/web first (sql.js is needed for the browser game runtime).')
+        for f in ('sql-wasm.js', 'sql-wasm.wasm'): shutil.copy(sql / f, site / f)
+        lic = sql.parent / 'LICENSE'
+        if lic.is_file(): shutil.copy(lic, site / 'sql.js-LICENSE.txt')
+    # downloads and the launcher catalog (module files themselves are release assets, not site files)
+    downloads = []
+    for d in catalog['downloads']:
+        item = {k: d[k] for k in ('id', 'kind', 'label', 'labelKey') if k in d}
+        name = d.get('file', '').format(**ver)
+        url = d.get('url') or (cfg['releaseBase'] + name if cfg['releaseBase'] and name else '')
+        open_ = bool(url) and d.get('status') != 'hold'       # "hold" keeps one file closed even after the release is published
+        item.update(status='ready' if open_ else 'soon', url=url if open_ else '')
+        downloads.append(item)
+    for r in rows:
+        url = cfg['releaseBase'] + r['file'] if cfg['releaseBase'] else ''
+        r['url'] = url
+        downloads.append({'id': 'module-' + r['id'], 'kind': 'module', 'game': r['id'], 'version': r['version'], 'bytes': r['bytes'], 'status': 'ready' if url else 'soon', 'url': url})
+    (site / 'site-data.json').write_text(json.dumps({'groups': catalog['groups'], 'games': state, 'downloads': downloads,
+        'repositoryUrl': f"https://github.com/{cfg['repository']}" if cfg['hasRepository'] else ''}, ensure_ascii=False))
+    (assets / 'launcher').mkdir()
+    (assets / 'launcher/catalog.json').write_text(json.dumps({'format': 1, 'edition': 'public', 'modules': [{k: v for k, v in r.items() if k != 'file'} for r in rows if r['url']]}, ensure_ascii=False, indent=1))
+    # wiki
+    wiki = assets / 'wiki'
+    if a.wiki: shutil.copytree(a.wiki, wiki)
+    else: wiki.mkdir(); (wiki / 'index.html').write_text((HERE / 'pages/wiki.html').read_text('utf-8').replace('<head>', '<head>' + robots, 1), 'utf-8')
+    (assets / 'robots.txt').write_text('User-agent: *\n' + ('Disallow: /\n' if noindex else 'Disallow: /play/\nAllow: /\n'))
+    (assets / '_headers').write_text('/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: same-origin\n' + ('  X-Robots-Tag: noindex, nofollow\n' if noindex else '')
+        + '/_site/*\n  Cache-Control: no-cache\n/launcher/*\n  Cache-Control: no-cache\n  Access-Control-Allow-Origin: *\n')
+    files = [p for p in assets.rglob('*') if p.is_file()]
+    big = [str(p.relative_to(assets)) for p in files if p.stat().st_size > LIMIT]
+    if big: raise SystemExit('Files over the 25 MiB static asset limit: ' + ', '.join(big))
+    if len(files) > 20000: print(f'warning: {len(files)} files; the Workers free plan allows 20,000 static assets per deployment')
+    shutil.copy(HERE / 'worker.mjs', out / 'worker.mjs')
+    (out / 'wrangler.jsonc').write_text('// Generated by build.py. Deploy with: npx wrangler deploy\n' + json.dumps({
+        'name': cfg['workerName'], 'main': 'worker.mjs', 'compatibility_date': '2026-11-01', 'workers_dev': True, 'preview_urls': False,
+        'assets': {'directory': './assets', 'html_handling': 'auto-trailing-slash', 'not_found_handling': 'none'}}, indent=2) + '\n')
+    print(f"built {out}: {len(files)} files, {sum(p.stat().st_size for p in files) / 1e6:.1f} MB, games open: {len(rows)}/{len(games)}, robots: {'noindex' if noindex else 'index'}, "
+          f"repository link: {'on' if cfg['hasRepository'] else 'off'}, release downloads: {'on' if cfg['hasReleases'] else 'off (shown as being prepared)'}")
+
+if __name__ == '__main__': main()

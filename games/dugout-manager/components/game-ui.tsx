@@ -1,0 +1,11 @@
+'use client';
+import type {ReactNode} from 'react';
+import {Select,SelectTrigger,SelectValue,SelectContent,SelectItem} from '@/components/ui/select';
+import {Button} from '@/components/ui/button';
+import {Empty,EmptyDescription} from '@/components/ui/empty';
+import {AlertDialog,AlertDialogTrigger,AlertDialogContent,AlertDialogHeader,AlertDialogTitle,AlertDialogDescription,AlertDialogFooter,AlertDialogCancel,AlertDialogAction} from '@/components/ui/alert-dialog';
+export function Choice({value,onChange,options,label,disabled=false}:{value:string;onChange:(v:string)=>void;options:{value:string;label:string}[];label:string;disabled?:boolean}){return <Select value={value} onValueChange={onChange} disabled={disabled}><SelectTrigger aria-label={label} className="w-full min-w-0 h-10"><SelectValue placeholder={label}/></SelectTrigger><SelectContent position="popper">{options.filter(o=>o.value).map(o=><SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent></Select>;}
+export function Confirm({title,description,onConfirm,children,disabled=false}:{title:string;description:string;onConfirm:()=>void;children:ReactNode;disabled?:boolean}){return <AlertDialog><AlertDialogTrigger asChild><Button variant="outline" disabled={disabled}>{children}</Button></AlertDialogTrigger><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{title}</AlertDialogTitle><AlertDialogDescription>{description}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>취소</AlertDialogCancel><AlertDialogAction onClick={onConfirm}>확인</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>;}
+export function Panel({title,aside,children,className=''}:{title?:string;aside?:ReactNode;children:ReactNode;className?:string}){return <section className={'panel '+className}>{title&&<div className="panel-heading"><h2>{title}</h2>{aside}</div>}{children}</section>;}
+export function EmptyState({children}:{children:ReactNode}){return <Empty className="empty-message"><EmptyDescription>{children}</EmptyDescription></Empty>;}
+export function Rating({value}:{value:number}){return <span className={'rating '+(value>=80?'elite':value>=65?'good':'')}>{Math.round(value)}</span>;}

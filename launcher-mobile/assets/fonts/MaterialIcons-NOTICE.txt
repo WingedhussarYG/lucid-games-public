@@ -1,0 +1,2 @@
+Material Icons font. Copyright 2019 Google LLC. Licensed under the Apache License, Version 2.0.
+https://developers.google.com/fonts/docs/material_icons

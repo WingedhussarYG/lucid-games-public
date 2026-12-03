@@ -1,0 +1,192 @@
+[
+  {
+    "id": 0,
+    "cost": 0,
+    "alloy": 0,
+    "days": 2,
+    "hp": 60,
+    "power": 12,
+    "speed": 4,
+    "armor": 2
+  },
+  {
+    "id": 1,
+    "cost": 2250,
+    "alloy": 40,
+    "days": 4,
+    "hp": 110,
+    "power": 33,
+    "speed": 5.5,
+    "armor": 4
+  },
+  {
+    "id": 2,
+    "cost": 4250,
+    "alloy": 75,
+    "days": 5,
+    "hp": 160,
+    "power": 26,
+    "speed": 5,
+    "armor": 5
+  },
+  {
+    "id": 3,
+    "cost": 9000,
+    "alloy": 180,
+    "days": 7,
+    "hp": 290,
+    "power": 90,
+    "speed": 8,
+    "armor": 8
+  },
+  {
+    "id": 4,
+    "cost": 21000,
+    "alloy": 450,
+    "days": 10,
+    "hp": 550,
+    "power": 210,
+    "speed": 10,
+    "armor": 11
+  },
+  {
+    "id": 5,
+    "cost": 50000,
+    "alloy": 1100,
+    "days": 17,
+    "hp": 1100,
+    "power": 475,
+    "speed": 12,
+    "armor": 15
+  },
+  {
+    "id": 38,
+    "cost": 70359,
+    "alloy": 1843,
+    "days": 54,
+    "hp": 10051,
+    "power": 788,
+    "speed": 2,
+    "armor": 33
+  },
+  {
+    "id": 43,
+    "cost": 83624,
+    "alloy": 2190,
+    "days": 60,
+    "hp": 11947,
+    "power": 936,
+    "speed": 2,
+    "armor": 33
+  },
+  {
+    "id": 48,
+    "cost": 99390,
+    "alloy": 2603,
+    "days": 67,
+    "hp": 14199,
+    "power": 1112,
+    "speed": 2,
+    "armor": 34
+  },
+  {
+    "id": 53,
+    "cost": 118129,
+    "alloy": 3094,
+    "days": 74,
+    "hp": 16876,
+    "power": 1322,
+    "speed": 2,
+    "armor": 35
+  },
+  {
+    "id": 58,
+    "cost": 140402,
+    "alloy": 3677,
+    "days": 80,
+    "hp": 20058,
+    "power": 1571,
+    "speed": 1.5,
+    "armor": 36
+  },
+  {
+    "id": 63,
+    "cost": 166873,
+    "alloy": 4371,
+    "days": 87,
+    "hp": 23839,
+    "power": 1868,
+    "speed": 1.5,
+    "armor": 37
+  },
+  {
+    "id": 68,
+    "cost": 198335,
+    "alloy": 5195,
+    "days": 94,
+    "hp": 28334,
+    "power": 2220,
+    "speed": 1.5,
+    "armor": 38
+  },
+  {
+    "id": 73,
+    "cost": 235729,
+    "alloy": 6174,
+    "days": 100,
+    "hp": 33676,
+    "power": 2638,
+    "speed": 1.5,
+    "armor": 39
+  },
+  {
+    "id": 78,
+    "cost": 280173,
+    "alloy": 7338,
+    "days": 107,
+    "hp": 40025,
+    "power": 3136,
+    "speed": 1,
+    "armor": 40
+  },
+  {
+    "id": 83,
+    "cost": 332997,
+    "alloy": 8722,
+    "days": 114,
+    "hp": 47571,
+    "power": 3727,
+    "speed": 1,
+    "armor": 41
+  },
+  {
+    "id": 88,
+    "cost": 395780,
+    "alloy": 10366,
+    "days": 120,
+    "hp": 56540,
+    "power": 4429,
+    "speed": 1,
+    "armor": 42
+  },
+  {
+    "id": 93,
+    "cost": 470401,
+    "alloy": 12320,
+    "days": 127,
+    "hp": 67200,
+    "power": 5264,
+    "speed": 1,
+    "armor": 42
+  },
+  {
+    "id": 98,
+    "cost": 559090,
+    "alloy": 14643,
+    "days": 134,
+    "hp": 79870,
+    "power": 6257,
+    "speed": 0.5,
+    "armor": 43
+  }
+]

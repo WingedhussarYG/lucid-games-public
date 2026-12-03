@@ -1,0 +1,1 @@
+export function stageName(s:string){return ({preseason:'프리시즌',regular:'정규시즌',conference:'컨퍼런스 결승',wildcard:'와일드카드',divisional:'디비저널',championship:'컨퍼런스 결승',crownbowl:'크라운볼',cfp1:'CCP 1라운드',cfp2:'CCP 8강',cfp3:'CCP 준결승',cfp4:'CCP 결승',bowl:'볼 경기'} as Record<string,string>)[s]??s;}

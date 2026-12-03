@@ -1,0 +1,1 @@
+언어별 화면 문구 목록(한국어 원문 → 번역). tools/i18n/build_catalogs.py 가 만든다.

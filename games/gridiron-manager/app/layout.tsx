@@ -1,0 +1,3 @@
+import {getPlayerUser} from '@/app/player-identity';
+import {LanguageSelector} from "@/components/language-provider";
+import type {Metadata} from "next";import "./globals.css";export const metadata:Metadata={title:"그리드아이언 매니저",description:"AGL과 대학풋볼 구단 매니지먼트",icons:{icon:"/favicon.svg",shortcut:"/favicon.svg"}};export default async function RootLayout({children}:{children:React.ReactNode}){return <html lang="ko"><body><LanguageSelector signedIn={!!(await getPlayerUser())}/>{children}</body></html>;}

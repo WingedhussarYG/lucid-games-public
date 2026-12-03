@@ -1,0 +1,99 @@
+# Lucid Games Public
+
+Eleven browser and desktop games with their launchers, the public website and every build tool.
+일반 공개판 소스입니다. 게임 11종, 런처(데스크톱·모바일), 공개 웹사이트, 빌드 도구가 들어 있습니다.
+
+| 폴더 | 내용 |
+| --- | --- |
+| `games/<game>` | 게임 11종의 소스. 9종은 웹(휴대용 모듈) 게임, `world-of-realms`·`colliding-worlds` 는 Go/WASM 실시간 전략 게임 |
+| `web` | 공개 웹사이트(Cloudflare Workers 정적 자산). 홈, 브라우저 플레이, 세이브 내려받기·올리기, 다운로드, 위키 |
+| `launcher-desktop` | Electron 데스크톱 런처(Windows·macOS·Linux) |
+| `launcher-mobile` | Flutter 모바일 런처(Android·iOS) |
+| `tools` | 게임 모듈 포장, 릴리스 조립, 제3자 고지 재생성 |
+| `.github/workflows` | 전체 빌드 → 릴리스 자산 → 웹 배포 초안 |
+
+## 설정은 한 곳
+
+`site.config.json` 에 웹사이트 주소(`siteOrigin`), GitHub 저장소(`repository`: `WingedhussarYG/lucid-games-public`), 릴리스 태그(`releaseTag`), Worker 이름이 있습니다.
+환경 변수 `LUCID_PUBLIC_ORIGIN`, `LUCID_PUBLIC_REPOSITORY`, `LUCID_PUBLIC_RELEASE_TAG` 가 있으면 그 값이 우선합니다.
+소스의 다른 곳에는 주소나 저장소 이름이 적혀 있지 않습니다. 런처에 들어가는 기본값(`launcher-desktop/app/site.json`, `launcher-mobile/lib/common.dart`)이 이 파일과 다르면 `python3 tools/site-settings.py --lint` 가 실패합니다.
+
+사이트가 아직 없는 페이지로 연결하지 않도록 스위치가 두 개 있습니다(환경 변수 `LUCID_PUBLIC_REPOSITORY_PUBLISHED`, `LUCID_PUBLIC_RELEASES_PUBLISHED` 로도 지정, 값은 true/false).
+
+| 스위치 | false(기본) | true |
+| --- | --- | --- |
+| `repositoryPublished` | 바닥글의 "소스 저장소" 링크를 숨김 | 저장소 링크 표시 |
+| `releasesPublished` | 런처·패키지·소스·게임 모듈 다운로드를 "준비 중"으로 표시, 런처 카탈로그 비움 | GitHub 릴리스 주소로 연결, 런처가 모듈을 내려받음 |
+
+저장소를 공개하고 릴리스 자산을 올린 뒤 두 값을 true 로 바꾸고 웹사이트를 다시 빌드합니다. `releasesPublished` 는 `repositoryPublished` 가 true 일 때만 효과가 있습니다. 하나만 닫아 두려면 `web/catalog.json` 의 해당 다운로드에 `"status": "hold"` 를 적습니다. Actions 의 `website.yml` 은 저장소에서 돌기 때문에 저장소 링크를 켜고(저장소 변수 `LUCID_PUBLIC_REPOSITORY_PUBLISHED=false` 로 끌 수 있음), 초안이 아닌 릴리스가 있을 때만 다운로드를 엽니다.
+
+## 필요한 도구
+
+Node.js 22.13 이상, Python 3.12 이상, pnpm(게임별 잠금 파일 기준), Go 1.25(RTS 2종), Flutter 3.29.3 + JDK 17(모바일), Electron 45.2.2 배포 묶음 4개(데스크톱, `launcher-desktop/runtime-lock.json` 에 크기와 SHA-256 기록).
+
+## 처음부터 빌드하기
+
+```sh
+# 1. 게임 모듈(.lgm) 11개. 각 게임 폴더에서 잠금 파일대로 의존성을 설치한 뒤 실행합니다.
+#    (pnpm-lock.yaml 이 있으면 pnpm install --frozen-lockfile, 아니면 npm ci; portable/package-lock.json 이 있으면 npm ci --prefix portable)
+python3 tools/pack-game.py <game> ../out/<game>
+
+# 2. 데스크톱 런처 4종
+python3 launcher-desktop/package.py --runtimes /path/to/electron-archives --output ../out/desktop --jobs 1
+python3 launcher-desktop/verify-release.py --packages ../out/desktop
+
+# 3. 모바일 런처 (자세한 내용은 launcher-mobile/README.md)
+cd launcher-mobile && flutter build apk --release \
+  --dart-define=LUCID_PUBLIC_ORIGIN=https://your.site --dart-define=LUCID_PUBLIC_REPOSITORY=owner/repo
+
+# 4. 릴리스 폴더: 모듈, catalog.json, 런처, 통합 패키지 ZIP, 통합 소스 ZIP, SHA256SUMS.txt
+python3 tools/release.py --modules ../out --desktop ../out/desktop --mobile ../out/mobile --output ../out/release
+
+# 5. 웹사이트
+cd web && npm ci && python3 build.py --modules ../../out --require-all
+node tools/dev-server.mjs            # http://localhost:8788 에서 확인
+node tests/home.mjs http://127.0.0.1:8788 /tmp/shots              # 홈 검사(Playwright Chromium)
+node tests/voyage.mjs http://127.0.0.1:8788 /tmp/work             # 항해 3종: 플레이 → 세이브 내보내기 → 새 브라우저에서 가져오기
+node tests/play.mjs http://127.0.0.1:8788 /tmp/work pit-manager -  # 휴대용 게임 1종(pit-manager, e-champion-manager) 커리어·세이브 왕복
+node tests/rts.mjs http://127.0.0.1:8788 /tmp/work world-of-realms # 실시간 전략: 스커미시·저장·불러오기·세이브 왕복
+cd dist && npx wrangler deploy        # 배포(Cloudflare 계정 필요)
+```
+
+웹사이트에서 게임을 여는 스위치는 `web/catalog.json` 입니다(다운로드는 위의 `releasesPublished`). `status` 가 `ready` 이고 해당 모듈이 `--modules` 폴더에 있을 때만 게임이 공개됩니다. `approvedSha256` 을 적은 게임은 그 해시와 같은 모듈 파일만 쓰고, 같은 이름으로 다시 만든 파일은 해시를 고칠 때까지 열리지 않습니다(`tools/release.py --ready-only` 도 같은 규칙).
+모듈 파일(.lgm), 런처, 통합 패키지, 통합 소스는 GitHub 릴리스 자산으로 올리고 웹사이트는 그 주소로 연결합니다(Workers 정적 자산은 파일당 25MiB 제한).
+
+## 저장 데이터
+
+웹·데스크톱·모바일은 같은 통합 세이브 파일(`lucid-public-save` 버전 1, `Lucid-Public-Saves-날짜.lpsave.json`)을 씁니다. 브라우저에서는 IndexedDB 에만 저장되며 서버로 보내지 않습니다.
+
+## 세계관 고지
+
+게임 속 진영·인물·세계관은 저작권자의 소설 시리즈 「신성 연대기」와 「마지막 기사단」을 원작으로 합니다. 그 밖의 설정은 다른 작품에서 모티브를 얻은 독자 설정이며, 다른 게임·영화·리그·구단·인물과 제휴하거나 승인받은 관계가 아닙니다.
+
+## 라이선스
+
+| 대상 | 라이선스 | 파일 |
+| --- | --- | --- |
+| 프로그램 코드(소스 코드, 빌드 스크립트, 설정, 테스트, 메뉴·버튼·메시지 같은 프로그램 화면 문구) | MIT | `LICENSE` |
+| 게임 콘텐츠(그림·음악·영상·3D 모델, 게임 제목·로고, 세계관·이야기·등장인물·진영·이름·대사·설명 등 창작 텍스트) | All rights reserved. 개인적·비상업적 플레이와 빌드만 허용 | `CONTENT-LICENSE` |
+| 제3자 소프트웨어·글꼴 | 각자의 라이선스 | `THIRD-PARTY-NOTICES.txt`, `THIRD-PARTY.spdx.json` |
+
+`LICENSE` 는 MIT 원문 그대로이며(GitHub 가 MIT 로 인식), **MIT 는 프로그램 코드에만 적용됩니다.** 콘텐츠는 소스·데이터·번역 파일 안에 문자열이나 데이터 표로 들어 있어도 콘텐츠이며 MIT 가 적용되지 않습니다(`CONTENT-LICENSE` 0·1절). 코드를 가져다 쓸 때는 콘텐츠를 직접 만든 것으로 바꿔야 합니다. 세계관 고지(『신성 연대기』·『마지막 기사단』 원작)도 `CONTENT-LICENSE` 에 있습니다. 웹사이트 바닥글은 세 파일을 사이트에서 바로 보여 줍니다.
+
+고지 파일은 `python3 tools/notices.py` 로 다시 만들고 `--check` 로 최신인지 확인합니다(`check.yml`). 자체 저작물은 SPDX 문서에 `MIT AND LicenseRef-Lucid-Games-Content` 로 선언됩니다.
+
+### SPDX 헤더 정책
+
+- 파일마다 헤더를 달 필요는 없습니다. 기본 규칙은 최상위 `LICENSE`(코드)와 `CONTENT-LICENSE`(콘텐츠)가 정합니다.
+- 헤더를 달 때는 첫 주석 줄에 한 줄만 씁니다. 코드: `SPDX-License-Identifier: MIT`. 주로 콘텐츠를 담은 파일(인물·진영·세계관 데이터, 이야기 텍스트, 그 번역): `SPDX-License-Identifier: LicenseRef-Lucid-Games-Content`. 저작권 줄을 함께 쓸 때는 `SPDX-FileCopyrightText: 2026 Lucid Games`.
+- 콘텐츠가 섞인 코드 파일에 `MIT` 헤더를 달지 않습니다(콘텐츠까지 MIT 로 읽힐 수 있음).
+- 제3자 파일(`games/*/vendor/`, `*/licenses/`, 복사해 온 라이브러리)의 원래 헤더와 저작권 표시는 지우거나 바꾸지 않습니다. 새로 들여오면 라이선스 원문을 옆에 두고 `tools/notices.py` 를 다시 돌립니다.
+- JSON 처럼 주석을 못 쓰는 파일은 헤더 없이 기본 규칙을 따릅니다. `package.json` 의 `license` 는 `MIT` 입니다.
+
+## English summary
+
+`site.config.json` is the only place that names the site address and the GitHub repository. Build the eleven game modules with `tools/pack-game.py`, the desktop launchers with `launcher-desktop/package.py`, the mobile launcher with Flutter, assemble release assets with `tools/release.py`, then build the site with `web/build.py` and deploy `web/dist` with `npx wrangler deploy`. `web/catalog.json` opens a game on the site; `repositoryPublished` and `releasesPublished` in `site.config.json` open the repository link and the release downloads once they exist.
+
+Licences: the MIT License in `LICENSE` (the unmodified MIT text) applies to the program code only; the game content (art, music, worlds, stories, characters, names and other creative text, also where it sits inside source or data files) is all rights reserved (`CONTENT-LICENSE`); third-party components keep their own licences (`THIRD-PARTY-NOTICES.txt`). SPDX headers are optional: `MIT` for code, `LicenseRef-Lucid-Games-Content` for content files, and third-party headers are never changed.
+
+Settings, factions and characters come from the copyright holder's novel series *Chronica Divina* (신성 연대기) and *The Last Knights* (마지막 기사단); everything else is an independent setting inspired by genre conventions, with no affiliation with or endorsement by any other publisher, studio, league, club or person.

@@ -1,0 +1,4 @@
+import {sqliteTable,text,integer,index,primaryKey} from 'drizzle-orm/sqlite-core';
+export const players=sqliteTable('players',{id:text('id').primaryKey(),state:text('state').notNull(),revision:integer('revision').notNull().default(0),updatedAt:integer('updated_at').notNull()});
+export const pvpRooms=sqliteTable('pvp_rooms',{id:text('id').primaryKey(),state:text('state').notNull(),status:text('status').notNull(),sandbox:integer('sandbox').notNull(),tier:integer('tier').notNull(),revision:integer('revision').notNull().default(0),updatedAt:integer('updated_at').notNull(),mutationToken:text('mutation_token').notNull()},t=>[index('idx_pvp_rooms_lobby').on(t.status,t.sandbox,t.updatedAt)]);
+export const pvpRewards=sqliteTable('pvp_rewards',{roomId:text('room_id').notNull(),playerId:text('player_id').notNull(),token:text('token').notNull(),createdAt:integer('created_at').notNull()},t=>[primaryKey({columns:[t.roomId,t.playerId]})]);

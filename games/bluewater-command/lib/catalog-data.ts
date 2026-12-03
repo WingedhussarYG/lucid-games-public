@@ -1,0 +1,15 @@
+import {MODERN_ROSTER} from './modern-designs';
+import type {ClassId,Era} from './naval';
+export type Entry=[string,string,string,string?];
+const historical:Record<string,Entry[]>={
+ BB:[['드레드노트','Dreadnought','GB'],['나사우','Nassau','DE'],['가와치','Kawachi','JP'],['단테 알리기에리','Dante Alighieri','IT'],['쿠르베','Courbet','FR'],['강구트','Gangut','SU'],['와이오밍','Wyoming','US'],['에린','Erin','GB'],['쾨니히','König','DE'],['뉴욕','New York','US'],['후소','Fusō','JP'],['브르타뉴','Bretagne','FR'],['퀸 엘리자베스','Queen Elizabeth','GB'],['나가토','Nagato','JP'],['넬슨','Nelson','GB'],['리슐리외','Richelieu','FR'],['비스마르크','Bismarck','DE'],['비토리오 베네토','Vittorio Veneto','IT'],['아이오와','Iowa','US'],['야마토','Yamato','JP']],
+ DD:[['스미스','Smith','US'],['움카제','Umikaze','JP'],['노비크','Novik','SU'],['메데아','Medea','GB'],['V-25','V-25','DE'],['클렘슨','Clemson','US'],['미네카제','Minekaze','JP'],['아카스타','Acasta','GB'],['푸순','Fushun','CN','transfer'],['안산','Anshan','CN','transfer'],['부라스크','Bourrasque','FR'],['블리스카비차','Błyskawica','PL'],['후부키','Fubuki','JP'],['마에스트랄레','Maestrale','IT'],['자비스','Jervis','GB'],['르 팡타스크','Le Fantasque','FR'],['단양','Dan Yang','ROC','transfer'],['충무','Chung Mu','KR','transfer'],['플레처','Fletcher','US'],['시마카제','Shimakaze','JP']],
+ CA:[['체스터','Chester','US'],['치쿠마','Chikuma','JP'],['드레스덴','Dresden','DE'],['칼레돈','Caledon','GB'],['스베틀라나','Svetlana','SU'],['자바','Java','NL'],['닝하이','Ning Hai','ROC'],['다나에','Danae','GB'],['뒤게 트루앵','Duguay-Trouin','FR'],['에메랄드','Emerald','GB'],['쾨니히스베르크','Königsberg','DE'],['충칭','Chongqing','ROC','transfer'],['엑서터','Exeter','GB'],['자라','Zara','IT'],['키로프','Kirov','SU'],['카나리아스','Canarias','ES'],['시드니','Sydney','CW'],['아드미랄 히퍼','Admiral Hipper','DE'],['볼티모어','Baltimore','US'],['알래스카','Alaska','US']],
+ CV:[['호쇼','Hōshō','JP'],['랭글리','Langley','US'],['아거스','Argus','GB'],['허미즈','Hermes','GB'],['이글','Eagle','GB'],['베아른','Béarn','FR'],['류조','Ryūjō','JP'],['인디펜던스','Independence','US'],['주이호','Zuihō','JP'],['레인저','Ranger','US'],['퓨리어스','Furious','GB'],['소류','Sōryū','JP'],['히류','Hiryū','JP'],['와스프','Wasp','US'],['아크 로열','Ark Royal','GB'],['요크타운','Yorktown','US'],['일러스트리어스','Illustrious','GB'],['쇼카쿠','Shōkaku','JP'],['타이호','Taihō','JP'],['에식스','Essex','US']],
+ SS:[['홀랜드','Holland','US'],['A1','A1','GB'],['U-1','U-1','DE'],['나르발','Narval','FR'],['E9','E9','GB'],['U-35','U-35','DE'],['L-1','L-1','US'],['K XV','K XV','NL'],['L-3','L-3','SU'],['시렌','Sirène','FR'],['오르젤','Orzeł','PL'],['시울레','Scirè','IT'],['새먼','Salmon','US'],['U-47','U-47','DE'],['트루언트','Truant','GB'],['I-19','I-19','JP'],['가토','Gato','US'],['발라오','Balao','US'],['탠치','Tench','US'],['U-2511','U-2511','DE']]
+};
+export type ShipIdentity={id:string;name:string;english:string;nation:string;era:Era;classId:ClassId;tier:number;entry:Entry};
+export const SHIP_IDENTITIES:ShipIdentity[]=[];
+function identify(era:Era,c:string,e:Entry,i:number){SHIP_IDENTITIES.push({id:`${era}-${c}-${i+1}`,name:e[0],english:e[1],nation:e[2],era,classId:c as ClassId,tier:i+1,entry:e});}
+for(const [c,entries] of Object.entries(historical))entries.forEach((e,i)=>identify('historical',c,e,i));
+for(const s of MODERN_ROSTER)identify('modern',s.classId,[s.name,s.english,s.nation],s.tier-1);

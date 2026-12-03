@@ -1,0 +1,25 @@
+'use client';
+import {useLanguage} from '@/components/i18n/LanguageProvider';
+import Localised from '@/components/i18n/Localised';
+
+import {useState} from 'react';
+import {Crosshair,Radio,Plane,Navigation,Zap,Shield,Lock,Check,ArrowUp,Anchor} from 'lucide-react';
+import {Select,SelectTrigger,SelectContent,SelectItem,SelectValue} from '@/components/ui/select';
+import {EQUIPMENT,SLOT_NAMES,compatible,gearDescription,gearUpgradeLevel,gearUpgradePrice,type EquipmentSlot} from '@/lib/equipment';
+import {type FleetProgress,type Ship,levelOf,CLASSES} from '@/lib/naval';
+import {ShipPreview} from './ShipDetails';
+const ICONS={main:Crosshair,secondary:Shield,radar:Radio,aircraft:Plane,torpedo:Navigation,engine:Zap};
+export default function EquipmentBay({profile:p,ships,busy,act,initialShipId}:{profile:FleetProgress;ships:Ship[];initialShipId?:string;busy:boolean;act:(a:Record<string,unknown>,m?:string)=>Promise<unknown>}){
+ const {locale}=useLanguage();
+
+ const [shipId,setShipId]=useState(initialShipId||p.selected),[filter,setFilter]=useState('all');const ship=ships.find(s=>s.id===shipId)||ships.find(s=>s.id===p.selected)||ships[0],lv=levelOf(p.xp),owned=ships.filter(s=>p.owned.includes(s.id)),loadout=p.loadouts?.[ship.id]||{};
+ const available=EQUIPMENT.filter(e=>e.era===ship.era&&compatible(e,ship));
+ return <Localised><div className="equipment-bay"><div className="page-heading"><div><span className="eyebrow">FLEET ARSENAL</span><h1>장비고</h1><p>사령부 레벨로 장비를 해금하고, 구매한 장비를 함선에 장착합니다. 장비마다 3회 개량할 수 있습니다.</p></div><span className="subtle-tag">사령부 LV. {lv}</span></div>
+ <div className="equipment-layout"><aside className="equipment-ship"><label className="setting-label" htmlFor="equipment-ship">장착할 함선</label><Select value={ship.id} onValueChange={v=>{setShipId(v);setFilter('all');}}><SelectTrigger id="equipment-ship"><SelectValue/></SelectTrigger><SelectContent>{owned.map(s=><SelectItem key={s.id} value={s.id}>T{s.tier} · {s.name} · {CLASSES[s.classId].name}</SelectItem>)}</SelectContent></Select><ShipPreview ship={ship}/><h2>{ship.name}</h2><div className="loadout-list">{(Object.keys(SLOT_NAMES) as EquipmentSlot[]).filter(slot=>available.some(e=>e.slot===slot)).map(slot=>{const e=EQUIPMENT.find(e=>e.id===loadout[slot]),Icon=ICONS[slot];return <div key={slot}><Icon size={18}/><span><small>{SLOT_NAMES[slot]}</small><b>{e?e.name:'기본 장비'}</b>{e&&<small>{gearDescription(e,p.equipment?.[e.id]||0)}</small>}</span>{e&&<button disabled={busy} onClick={()=>act({action:'unmountEquipment',shipId:ship.id,slot},'장비를 해제했습니다.')}>해제</button>}</div>;})}</div><p>구매한 장비는 한 척에 장착합니다. 다른 함선에 장착하면 기존 함선에서 자동으로 해제됩니다.</p></aside>
+ <section className="equipment-catalog"><div className="equipment-toolbar"><h2>장비 연구 · 구매</h2><Select value={filter} onValueChange={setFilter}><SelectTrigger aria-label="장비 종류"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="all">모든 장비</SelectItem>{(Object.keys(SLOT_NAMES) as EquipmentSlot[]).filter(slot=>available.some(e=>e.slot===slot)).map(slot=><SelectItem key={slot} value={slot}>{SLOT_NAMES[slot]}</SelectItem>)}</SelectContent></Select></div><div className="equipment-grid">{available.filter(e=>filter==='all'||filter===e.slot).map(e=>{
+ const rank=p.equipment?.[e.id],has=rank!==undefined,locked=lv<e.level,mounted=loadout[e.slot]===e.id,other=ships.find(s=>s.id!==ship.id&&p.loadouts?.[s.id]?.[e.slot]===e.id),Icon=ICONS[e.slot],nextLevel=gearUpgradeLevel(e,rank||0),cost=gearUpgradePrice(e,rank||0);
+ return <article key={e.id} className={`equipment-card ${locked?'locked':''} ${mounted?'mounted':''}`}><div className="equipment-card-top"><Icon size={25}/><span>{locked?<><Lock size={13}/>LV. {e.level} 해금</>:mounted?<><Check size={13}/>장착 중</>:has?`보유 · 개량 ${rank}/3`:`LV. ${e.level}`}</span></div><small>{SLOT_NAMES[e.slot]}</small><h3>{e.name}</h3><p className="equipment-effect">{gearDescription(e,rank||0)}</p>{has&&<div className="equipment-ranks" aria-label={`개량 ${rank} / 3`}>{[1,2,3].map(n=><i key={n} className={n<=rank?'filled':''}/>)}</div>}
+ {other&&<p className="equipment-assigned">현재 {other.name}에 장착</p>}
+ <div className="equipment-card-actions">{!has?<button className="gold-outline-button" disabled={busy||locked||p.dollars<e.price} onClick={()=>act({action:'buyEquipment',equipmentId:e.id},`${e.name} 구매 완료 · 장착할 수 있습니다.`)}>{locked?`LV. ${e.level} 필요`:`구매 · $${e.price.toLocaleString(locale)}`}</button>:<><button className={mounted?'outline-button':'gold-outline-button'} disabled={busy||mounted} onClick={()=>act({action:'mountEquipment',equipmentId:e.id,shipId:ship.id},`${ship.name}에 장비를 장착했습니다.`)}>{mounted?<><Check size={15}/>장착 중</>:<><Anchor size={15}/>이 함선에 장착</>}</button><button className="equipment-upgrade" disabled={busy||rank>=3||lv<nextLevel||p.dollars<cost} onClick={()=>act({action:'upgradeEquipment',equipmentId:e.id},'장비 개량을 완료했습니다.')}><ArrowUp size={15}/>{rank>=3?'최대 개량':lv<nextLevel?`다음 개량 · LV. ${nextLevel}`:`개량 · $${cost.toLocaleString(locale)}`}</button>{rank<3&&<small className="next-gear-effect">다음: {gearDescription(e,rank+1)}</small>}</>}</div></article>;
+ })}</div></section></div></div></Localised>;
+}

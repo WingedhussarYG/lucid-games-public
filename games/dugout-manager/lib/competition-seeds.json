@@ -1,0 +1,204 @@
+{
+  "wbc2026": [
+    {
+      "date": "2026-03-05",
+      "home": "NAT_AUS",
+      "away": "NAT_TPE"
+    },
+    {
+      "date": "2026-03-05",
+      "home": "NAT_KOR",
+      "away": "NAT_CZE"
+    },
+    {
+      "date": "2026-03-06",
+      "home": "NAT_CZE",
+      "away": "NAT_AUS"
+    },
+    {
+      "date": "2026-03-06",
+      "home": "NAT_TPE",
+      "away": "NAT_JPN"
+    },
+    {
+      "date": "2026-03-06",
+      "home": "NAT_PAN",
+      "away": "NAT_CUB"
+    },
+    {
+      "date": "2026-03-06",
+      "home": "NAT_VEN",
+      "away": "NAT_NED"
+    },
+    {
+      "date": "2026-03-06",
+      "home": "NAT_GBR",
+      "away": "NAT_MEX"
+    },
+    {
+      "date": "2026-03-06",
+      "home": "NAT_COL",
+      "away": "NAT_PUR"
+    },
+    {
+      "date": "2026-03-06",
+      "home": "NAT_DOM",
+      "away": "NAT_NCA"
+    },
+    {
+      "date": "2026-03-06",
+      "home": "NAT_BRA",
+      "away": "NAT_USA"
+    },
+    {
+      "date": "2026-03-07",
+      "home": "NAT_CZE",
+      "away": "NAT_TPE"
+    },
+    {
+      "date": "2026-03-07",
+      "home": "NAT_JPN",
+      "away": "NAT_KOR"
+    },
+    {
+      "date": "2026-03-07",
+      "home": "NAT_CAN",
+      "away": "NAT_COL"
+    },
+    {
+      "date": "2026-03-07",
+      "home": "NAT_NED",
+      "away": "NAT_NCA"
+    },
+    {
+      "date": "2026-03-07",
+      "home": "NAT_ITA",
+      "away": "NAT_BRA"
+    },
+    {
+      "date": "2026-03-07",
+      "home": "NAT_PUR",
+      "away": "NAT_PAN"
+    },
+    {
+      "date": "2026-03-07",
+      "home": "NAT_VEN",
+      "away": "NAT_ISR"
+    },
+    {
+      "date": "2026-03-07",
+      "home": "NAT_USA",
+      "away": "NAT_GBR"
+    },
+    {
+      "date": "2026-03-08",
+      "home": "NAT_KOR",
+      "away": "NAT_TPE"
+    },
+    {
+      "date": "2026-03-08",
+      "home": "NAT_JPN",
+      "away": "NAT_AUS"
+    },
+    {
+      "date": "2026-03-08",
+      "home": "NAT_CUB",
+      "away": "NAT_COL"
+    },
+    {
+      "date": "2026-03-08",
+      "home": "NAT_DOM",
+      "away": "NAT_NED"
+    },
+    {
+      "date": "2026-03-08",
+      "home": "NAT_ITA",
+      "away": "NAT_GBR"
+    },
+    {
+      "date": "2026-03-08",
+      "home": "NAT_ISR",
+      "away": "NAT_NCA"
+    },
+    {
+      "date": "2026-03-08",
+      "home": "NAT_CAN",
+      "away": "NAT_PAN"
+    },
+    {
+      "date": "2026-03-08",
+      "home": "NAT_MEX",
+      "away": "NAT_BRA"
+    },
+    {
+      "date": "2026-03-09",
+      "home": "NAT_AUS",
+      "away": "NAT_KOR"
+    },
+    {
+      "date": "2026-03-09",
+      "home": "NAT_ISR",
+      "away": "NAT_DOM"
+    },
+    {
+      "date": "2026-03-09",
+      "home": "NAT_PAN",
+      "away": "NAT_COL"
+    },
+    {
+      "date": "2026-03-09",
+      "home": "NAT_GBR",
+      "away": "NAT_BRA"
+    },
+    {
+      "date": "2026-03-09",
+      "home": "NAT_PUR",
+      "away": "NAT_CUB"
+    },
+    {
+      "date": "2026-03-09",
+      "home": "NAT_NCA",
+      "away": "NAT_VEN"
+    },
+    {
+      "date": "2026-03-09",
+      "home": "NAT_USA",
+      "away": "NAT_MEX"
+    },
+    {
+      "date": "2026-03-10",
+      "home": "NAT_JPN",
+      "away": "NAT_CZE"
+    },
+    {
+      "date": "2026-03-10",
+      "home": "NAT_NED",
+      "away": "NAT_ISR"
+    },
+    {
+      "date": "2026-03-10",
+      "home": "NAT_PUR",
+      "away": "NAT_CAN"
+    },
+    {
+      "date": "2026-03-10",
+      "home": "NAT_USA",
+      "away": "NAT_ITA"
+    },
+    {
+      "date": "2026-03-11",
+      "home": "NAT_CUB",
+      "away": "NAT_CAN"
+    },
+    {
+      "date": "2026-03-11",
+      "home": "NAT_MEX",
+      "away": "NAT_ITA"
+    },
+    {
+      "date": "2026-03-11",
+      "home": "NAT_VEN",
+      "away": "NAT_DOM"
+    }
+  ]
+}

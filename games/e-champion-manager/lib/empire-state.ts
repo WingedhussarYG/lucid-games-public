@@ -1,0 +1,9 @@
+import {gameDay} from './manager-features';
+import {postMoney,ensureFinance} from './finance';
+import type {GameState} from './types';
+import {club} from './catalog';
+import type {ClubSnapshot} from './empire-protocol';
+export function capitalBasis(s:GameState){return Number.isFinite(s.empireCapitalBasis)?Math.max(0,s.empireCapitalBasis!):Math.max(0,s.cash);}
+export function availableDividend(s:GameState){return s.sandbox?0:Math.max(0,Math.floor(s.cash-capitalBasis(s)));}
+export function snapshot(s:GameState,owner:string,revision:number,savedAt:string):ClubSnapshot{return {sourceOwner:owner,slot:s.slot,revision:String(revision),name:club(s.club)?.name||s.name,teamId:s.club,day:new Date(Date.UTC(s.year,0,1)+s.day*86400000).toISOString().slice(0,10),league:club(s.club)?.league||'',budget:s.cash,currency:'USD',facilities:s.facilities,sandbox:s.sandbox,mode:'owner',savedAt,affiliates:(s.managerFeatures?.affiliations||[]).filter(a=>a.team===s.club&&a.kind==='board'&&a.start<=gameDay(s)&&a.end>=gameDay(s)).map(a=>({teamId:a.partner,name:a.name,league:a.league,ownership:'holding' as const,share:100})),distributable:availableDividend(s)};}
+export function applyCapital(s:GameState,kind:'invest'|'dividend',amount:number){if(s.mode!=='owner'||s.sandbox)throw Error('일반 구단주 커리어만 자금을 이전할 수 있습니다.');if(!Number.isSafeInteger(amount)||amount<=0)throw Error('자금 이전 금액을 확인하세요.');ensureFinance(s);if(kind==='invest'){if(![1000000,5000000,10000000].includes(amount))throw Error('지원 금액을 확인하세요.');s.empireCapitalBasis=capitalBasis(s)+amount;postMoney(s,amount,'스포츠 엠파이어 자금 지원','support');}else{if(amount>availableDividend(s))throw Error('배당 가능한 운영 이익이 부족합니다.');s.empireCapitalBasis=capitalBasis(s);postMoney(s,-amount,'스포츠 엠파이어 운영 이익 배당','dividend');}delete s.matchUndo;const label=kind==='invest'?'스포츠 엠파이어 자금 지원':'스포츠 엠파이어 운영 이익 배당';s.news.unshift({day:s.day,text:label});s.news=s.news.slice(0,80);}

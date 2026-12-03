@@ -1,0 +1,100 @@
+Lucid Games Public: content notice
+
+Copyright (c) 2026 Lucid Games. All rights reserved.
+
+0. Two licences in this repository
+
+   LICENSE (the MIT License) applies only to the program code written for
+   Lucid Games: source code, build scripts, configuration, tests and the
+   program's own user-interface text (menus, buttons, messages). In LICENSE,
+   "the Software" means that code. The MIT License does not apply to the
+   content described below, even where that content sits inside a file that
+   otherwise holds code. If you reuse the code, replace the content with your
+   own. Third-party software, fonts and other material keep their own licences
+   (THIRD-PARTY-NOTICES.txt, THIRD-PARTY.spdx.json).
+
+1. What is content
+
+   "Content" means the creative material of the games, launchers and website in
+   this repository, as opposed to the program code that LICENSE (MIT) covers:
+
+   a. artwork and other images (illustrations, portraits, sprites, maps, icons
+      and backgrounds made for the games), music and sound effects, video,
+      3D models and textures;
+   b. the game titles, logos, wordmarks and app icons;
+   c. the worlds, settings, histories, stories, campaigns and scenarios, the
+      characters, factions, nations, species, teams, clubs and their names,
+      profiles and portraits, and all dialogue, descriptions, lore and other
+      creative text, in every language.
+
+   Content is covered by this notice wherever it is stored: in image, audio or
+   model files, and also as strings or data tables inside source, data and
+   translation files. Third-party material keeps its own licence (see
+   THIRD-PARTY-NOTICES.txt) and is not covered by this notice.
+
+2. What you may do
+
+   You may download, build and play the games, and keep copies of the
+   repository and of the release files, for your own personal, non-commercial
+   use. Forks of this repository on GitHub are allowed as GitHub's terms of
+   service provide.
+
+   Any other use of the content, including copying it into other works,
+   redistributing it outside this repository, modifying it for publication,
+   selling it or using it to train models, needs prior written permission from
+   the copyright holder. Requests can be made through the repository's issue
+   tracker.
+
+3. Source works
+
+   Many settings, factions and characters in these games come from the
+   copyright holder's own novel series 『신성 연대기』 (Chronica Divina) and
+   『마지막 기사단』 (The Last Knights), and from the web game built on them.
+   The rights in those novels, their worlds and their characters belong to
+   their author. Their use in these games grants no licence to them.
+
+   The other settings are independent creations inspired by genre conventions.
+   Teams, clubs, players, drivers, companies and people in the sports games are
+   fictional; any resemblance to real persons or organisations is coincidental.
+   Historical states, dynasties and figures in the strategy games are named
+   only as historical facts. The games have no affiliation with, and no
+   endorsement from, any other publisher, studio, league, club, team, company
+   or person.
+
+4. No warranty
+
+   THE CONTENT IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. IN NO EVENT
+   SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY ARISING FROM THE CONTENT OR ITS USE.
+
+-------------------------------------------------------------------------------
+콘텐츠 권리 고지 (한국어 안내, 위 영문이 정본)
+
+Copyright (c) 2026 Lucid Games. 모든 권리 보유.
+
+0. 두 가지 라이선스: LICENSE(MIT)는 Lucid Games 가 작성한 프로그램 코드(소스 코드, 빌드
+   스크립트, 설정, 테스트, 메뉴·버튼·메시지 같은 프로그램 화면 문구)에만 적용됩니다. 아래의
+   콘텐츠에는 코드 파일 안에 들어 있더라도 MIT 가 적용되지 않습니다. 코드를 가져다 쓸 때는
+   콘텐츠를 직접 만든 것으로 바꿔 주세요. 제3자 자료는 각자의 라이선스를 따릅니다.
+
+1. 콘텐츠의 범위: 그림·이미지(일러스트, 초상, 스프라이트, 지도, 게임용 아이콘과 배경),
+   음악·효과음, 영상, 3D 모델·텍스처, 게임 제목·로고·워드마크·앱 아이콘, 그리고
+   세계관·설정·역사·이야기·캠페인·시나리오, 등장인물·진영·국가·종족·팀·구단과 그 이름·
+   프로필·초상, 모든 언어의 대사·설명·설정 문구 등 창작 텍스트. 이미지·음원 파일뿐 아니라
+   소스·데이터·번역 파일 안의 문자열과 데이터 표도 포함합니다. 제3자 자료는 각자의
+   라이선스를 따릅니다(THIRD-PARTY-NOTICES.txt).
+
+2. 허용: 개인적·비상업적 용도로 내려받고, 빌드하고, 게임을 하고, 저장소와 릴리스 파일의
+   사본을 보관할 수 있습니다. GitHub 이용약관이 허용하는 범위의 포크도 됩니다. 그 밖의
+   이용(다른 작품에 넣기, 저장소 밖 재배포, 공개용 수정, 판매, 모델 학습 등)은 저작권자의
+   사전 서면 허락이 필요합니다. 요청은 저장소의 이슈로 해 주세요.
+
+3. 원작 고지: 많은 설정·진영·인물은 저작권자 본인의 소설 『신성 연대기』와 『마지막
+   기사단』, 그리고 이를 바탕으로 한 웹게임에서 왔습니다. 소설과 그 세계관·인물의 권리는
+   작가에게 있으며, 게임에 쓰였다고 해서 이에 대한 이용 허락이 주어지지는 않습니다.
+   그 밖의 설정은 장르 관습에서 모티브를 얻은 독자 설정입니다. 스포츠 게임의 팀·구단·
+   선수·드라이버·기업·인물은 가상이며 실존 인물·단체와 비슷하더라도 우연입니다. 전략
+   게임의 역사 국가·왕조·인물은 역사적 사실로서만 이름을 씁니다. 이 게임들은 다른 배급사·
+   개발사·리그·구단·팀·기업·인물과 제휴하거나 승인받은 관계가 아닙니다.
+
+4. 이 콘텐츠는 어떠한 보증도 없이 "있는 그대로" 제공됩니다.

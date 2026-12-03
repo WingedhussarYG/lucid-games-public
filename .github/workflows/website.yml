@@ -1,0 +1,65 @@
+# DRAFT. Builds the public website and (optionally) deploys it to Cloudflare Workers static assets.
+# Game modules come from the GitHub release; a game is published only when web/catalog.json marks it 'ready'
+# AND its module is in the release. With no modules the result is the home page with every game "being prepared".
+# Secrets: CLOUDFLARE_API_TOKEN (Workers Scripts: Edit), CLOUDFLARE_ACCOUNT_ID.
+name: Website
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag that holds the game modules
+        default: public-latest
+      deploy:
+        description: Deploy to Cloudflare (otherwise build and test only)
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      tag: { type: string, default: public-latest }
+      deploy: { type: boolean, default: false }
+permissions:
+  contents: read
+env:
+  LUCID_PUBLIC_REPOSITORY: ${{ github.repository }}
+  LUCID_PUBLIC_RELEASE_TAG: ${{ inputs.tag }}
+  LUCID_PUBLIC_ORIGIN: ${{ vars.LUCID_PUBLIC_ORIGIN }}
+  # The source link is shown when the workflow runs in the repository (set the variable to false while it is private).
+  # Download links open only when the release below exists and is not a draft.
+  LUCID_PUBLIC_REPOSITORY_PUBLISHED: ${{ vars.LUCID_PUBLIC_REPOSITORY_PUBLISHED || 'true' }}
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    defaults:
+      run: { working-directory: web }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci
+      - name: Fetch the released game modules
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/modules"
+          if [ "$(gh release view "${{ inputs.tag }}" --json isDraft -q .isDraft 2>/dev/null)" = false ]; then
+            gh release download "${{ inputs.tag }}" --pattern '*.lgm' --dir "$RUNNER_TEMP/modules"
+            echo 'LUCID_PUBLIC_RELEASES_PUBLISHED=true' >> "$GITHUB_ENV"
+          else
+            echo 'LUCID_PUBLIC_RELEASES_PUBLISHED=false' >> "$GITHUB_ENV"
+            echo 'No published release: building the home page with every game and download shown as being prepared.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - run: python3 build.py --modules "$RUNNER_TEMP/modules"
+      - name: Browser check of the home page
+        run: |
+          npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+          node tools/dev-server.mjs & sleep 2
+          node tests/home.mjs http://127.0.0.1:8788 "$RUNNER_TEMP"
+      - name: Deploy
+        if: inputs.deploy
+        working-directory: web/dist
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: ../node_modules/.bin/wrangler deploy

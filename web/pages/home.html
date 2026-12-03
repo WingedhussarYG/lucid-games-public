@@ -1,0 +1,21 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b6b6b"><title>Lucid Games Public</title>
+<meta name="description" content="Eleven original games that run in the browser: sports management, voyages and space, and real-time strategy. No account needed.">
+<script>if(top!==self){try{top.location.replace(location.href)}catch(e){}}</script>
+<link rel="icon" href="/_site/art/mark.svg"><link rel="stylesheet" href="/_site/home.css"><script src="/_site/i18n.js"></script><script src="/_site/home-strings.js"></script><script src="/_site/rts-storage.js"></script></head><body>
+<header class="top"><div class="wrap"><a class="brand" href="/"><img src="/_site/art/mark.svg" alt="" width="40" height="40"><span>Lucid Games <em data-t="edition">일반 공개판</em></span></a>
+<nav aria-label="Main"><a href="#games" data-t="navGames">게임</a><a href="#saves" data-t="navSaves">세이브 파일</a><a href="#downloads" data-t="navDownloads">다운로드</a><a href="/wiki/" data-t="wiki">공략 위키</a></nav>
+<label class="lang"><span data-t="language">언어</span><select data-lgp-lang></select></label></div></header>
+<main class="wrap">
+<section class="hero"><h1 data-t="heroTitle">브라우저에서 바로 여는 열한 개의 게임</h1><p data-t="heroText"></p></section>
+<section id="games"><div class="chips" role="group" id="filters"></div><div id="shelves"></div><p class="note" data-t="sandboxNote"></p>
+<p><a class="link" href="/wiki/"><span data-t="wikiLong">왕국의 세계 · 충돌하는 세계 공략 위키</span> →</a></p></section>
+<section id="saves" class="panel"><h2 data-t="savesTitle">통합 세이브 파일</h2><p data-t="savesText"></p><div class="actions"><button id="save-download" class="btn" disabled data-t="saveDownload">통합 세이브 내려받기</button><label class="btn alt" id="save-upload-label"><span data-t="saveUpload">통합 세이브 올리기</span><input id="save-upload" type="file" disabled accept=".json,application/json" hidden></label></div><p id="save-status" role="status" aria-live="polite"></p><p class="note" data-t="savesWarn"></p></section>
+<section id="downloads" class="panel"><h2 data-t="dlTitle">다운로드</h2><p data-t="dlText"></p>
+<h3 data-t="dlLaunchers">런처</h3><div class="actions" id="dl-launchers"></div>
+<h3 data-t="dlBundles">통합본</h3><div class="actions" id="dl-bundles"></div>
+<details><summary data-t="dlModules">게임별 패키지</summary><ul id="dl-modules" class="files"></ul></details>
+<p class="note" id="dl-note" data-t="dlHost"></p></section>
+<details class="panel"><summary data-t="gfxTitle"></summary><p data-t="gfxText"></p></details>
+</main>
+<footer class="wrap"><p data-t="footRights"></p><p><a id="repo" href="#" rel="noopener" data-t="footRepo">소스 저장소</a> <a href="/_site/LICENSE.txt" data-t="footLicense">라이선스</a> <a href="/_site/CONTENT-LICENSE.txt" data-t="footContent">콘텐츠 권리 고지</a> <a href="/_site/THIRD-PARTY-NOTICES.txt" data-t="footNotices">제3자 고지</a></p></footer>
+<script type="module" src="/_site/home.mjs"></script></body></html>

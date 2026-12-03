@@ -1,0 +1,266 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:webview_flutter/webview_flutter.dart';
+import 'common.dart';
+import 'modules.dart';
+import 'host.dart';
+import 'language.dart';
+
+void main(){WidgetsFlutterBinding.ensureInitialized();final theme=ThemeData(useMaterial3:true,colorScheme:ColorScheme.fromSeed(seedColor:const Color(0xff0b6b6b),surface:const Color(0xfff6f2e9)),fontFamily:'Lucid Noto Sans',fontFamilyFallback:const ['Lucid Noto Sans SC']);
+ runApp(MaterialApp(title:'Lucid Games Public',theme:theme,home:const Home()));}
+class Home extends StatefulWidget{const Home({super.key});@override State<Home> createState()=>HomeState();}
+class HomeState extends State<Home>{
+ Directory? root;Map<String,Map<String,dynamic>> online={};String? error,busy;double? progress;
+ @override void initState(){super.initState();load();}
+ static const hints=MethodChannel('games.lucidpublic.launcher/language');
+ Future<void> load() async {
+  final r=await appRoot();
+  if(!mounted)return;
+  readLanguage(r);
+  void receive(String? value){if(value!=null && languages.containsKey(value)&&mounted){setState(()=>preference=value);saveLanguage(r);}}
+  hints.setMethodCallHandler((call) async {if(call.method=='language')receive(call.arguments as String?);});
+  try{
+   downloadedLanguage=await hints.invokeMethod<String>('downloadLanguage')??'';
+   receive(await hints.invokeMethod<String>('initial'));
+  }on MissingPluginException {}
+  if(!mounted)return;
+  setState(()=>root=r);
+  await refresh();
+ }
+ Future<void> refresh() async {
+  try {
+   final list=await catalog().timeout(const Duration(seconds:25));
+   if(!mounted)return;
+   setState((){online={for(final game in list) game['id'] as String:game};error=null;});
+  }catch(_){
+   if(mounted)setState((){online={};error=tr('카탈로그에 연결할 수 없습니다. 이미 받은 게임은 오프라인으로 실행할 수 있습니다.');});
+  }
+ }
+ Directory get profileRoot=>root!;
+ Directory current(){
+  final f=childFile(profileRoot,'selected.json'),s=f.existsSync()?readJson(f)['generation']:'initial';
+  if(s is! String||!safeVersion(s))throw FormatException('Invalid profile');
+  return Directory('${profileRoot.path}/profiles/$s')..createSync(recursive:true);
+ }
+ Map<String,dynamic> pending(Directory d){final f=childFile(d,'pending.json');return f.existsSync()?readJson(f):{};}
+ void info(String msg){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(msg)));}
+ Future<bool> ask(String title,String msg)async=>await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:Text(title),content:Text(msg),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:Text(tr('취소'))),FilledButton(onPressed:()=>Navigator.pop(c,true),child:Text(tr('계속')))]))??false;
+ Future<void> action(String label,Future<void> Function() fn)async{
+  if(busy!=null||root==null)return;setState(()=>busy=label);
+  try{await fn();}catch(e){info(e.toString());}finally{if(mounted)setState((){busy=null;progress=null;});}
+ }
+ Future<Map<String,dynamic>> runHost(String id,String mode,Directory base,{Map<String,dynamic>? job})async{
+  final module=installed(root!,id);if(module==null)throw StateError(tr('먼저 게임을 다운로드하세요.'));
+  final h=await GameHost.start(module,Directory('${base.path}/$id/$mode'),id,mode);h.transferJob=job;
+  try{
+   if(!mounted)throw StateError('Launcher closed');
+   final result=await Navigator.of(context).push<Map<String,dynamic>>(MaterialPageRoute(builder:(_)=>GameScreen(h)));
+   if(job!=null&&(result==null||result.containsKey('error')))throw StateError(result?['error']??tr('저장 파일 처리 중단'));
+   return result??{};
+  }finally{await h.close();}
+ }
+ Future<void> applyGame(Directory dir,String id,Map<String,dynamic> entry)async{
+  final records=entry['saves'];if(records is! List||records.length>10)throw FormatException('Invalid game archive');
+  for(final mode in ['player','sandbox']){
+   final part=records.where((x)=>x['payload']?['mode']==mode).toList();
+   if(part.isNotEmpty)await runHost(id,mode,dir,job:{'action':'import','saves':part});
+   if(records.any((x)=>!['player','sandbox'].contains(x['payload']?['mode'])))throw FormatException('Invalid save mode');
+  }
+ }
+ Future<void> copyTree(Directory src,Directory dest)async{
+  await dest.create(recursive:true);await for(final f in src.list(followLinks:false)){
+   final name=f.uri.pathSegments.where((x)=>x.isNotEmpty).last,child='${dest.path}/$name';
+   if(f is Directory){await copyTree(f,Directory(child));}else if(f is File){await f.copy(child);}else{throw StateError('Unsupported save file');}
+  }
+ }
+ Future<void> merge(Map<String,dynamic> entries,{List<Map<String,dynamic>> alternatives=const []})async{
+  final old=current(),gen=nonce(),staging=Directory('${profileRoot.path}/profiles/$gen');
+  try{
+   await copyTree(old,staging);final queued=pending(staging);
+   for(final e in entries.entries){
+    if(!mobileGames.containsKey(e.key)&&!desktopGames.containsKey(e.key))throw FormatException('Unknown game');
+    final record=e.value as Map<String,dynamic>;
+    if(mobileGames.containsKey(e.key)){
+     final previous=(queued[e.key]?['saves']??[]) as List, incoming=record['saves'];
+     if(incoming is! List||incoming.length>10)throw FormatException('Invalid game archive');
+     final ids=<String>{};
+     for(final value in incoming){
+      final payload=value['payload'];
+      if(payload is! Map || payload['game']!=e.key || !['player','sandbox'].contains(payload['mode']))throw FormatException('Invalid save metadata');
+      if(!ids.add("${payload['mode']}/${payload['slot']??''}"))throw FormatException('Duplicate slot');
+     }
+     final keyed={for(final value in [...previous,...incoming])"${value['payload']['mode']}/${value['payload']['slot']??''}":value};
+     final merged={'saves':keyed.values.toList()};
+     if(installed(root!,e.key)!=null){
+      await applyGame(staging,e.key,merged);queued.remove(e.key);
+     }else{
+      queued[e.key]=merged;
+     }
+    }else{queued[e.key]={'files':{...?queued[e.key]?['files'],...(record['files'] as Map)}};}
+   }
+   if(alternatives.isNotEmpty){
+    final existing=recoveryEntries(staging);
+    for(final item in alternatives){
+     if(!existing.any((v)=>v['game']==item['game']&&v['profile']==item['profile']&&jsonEncode(v['data'])==jsonEncode(item['data'])))existing.add(item);
+    }
+    writeJson(childFile(staging,'recovered.json'),{'entries':existing});
+   }
+   writeJson(childFile(staging,'pending.json'),queued);writeJson(childFile(profileRoot,'selected.json'),{'generation':gen});
+   final dirs=staging.parent.listSync().whereType<Directory>().where((d)=>d.path!=old.path&&d.path!=staging.path);
+   for(final d in dirs){try{await d.delete(recursive:true);}catch(_){}}
+  }catch(_){if(staging.existsSync())await staging.delete(recursive:true);rethrow;}
+ }
+ List<Map<String,dynamic>> recoveryEntries(Directory dir){
+  final file=childFile(dir,'recovered.json');
+  if(!file.existsSync())return [];
+  return (readJson(file)['entries'] as List).cast<Map<String,dynamic>>().toList();
+ }
+ List<Map<String,dynamic>> parseAlternatives(dynamic value){
+  if(value==null)return [];
+  if(value is! List)throw FormatException(tr('이전 기록 목록이 잘못되었습니다.'));
+  final entries=value.cast<Map<String,dynamic>>();
+  for(final item in entries){
+   final id=item['game'],data=item['data'];
+   if((!mobileGames.containsKey(id)&&!desktopGames.containsKey(id))||data is! Map<String,dynamic>||item['profile'] is! String)throw FormatException(tr('이전 기록 형식이 잘못되었습니다.'));
+   if(mobileGames.containsKey(id)?data['saves'] is! List:data['files'] is! Map)throw FormatException(tr('이전 세이브 형식이 잘못되었습니다.'));
+  }
+  return entries.toList(growable:true);
+ }
+ Future<void> restore()async{
+  final picked=await FilePicker.platform.pickFiles(type:FileType.any);if(picked==null)return;
+  final path=picked.files.single.path;if(path==null)throw StateError(tr('선택한 파일을 열 수 없습니다.'));
+  final f=File(path);if(f.lengthSync()>512*1024*1024)throw FormatException(tr('512 MB 제한'));
+  final env=readJson(f);if(env['edition']!='public'||env['format']!='lucid-public-save'||env['version']!=1||env['games'] is! Map)throw FormatException(tr('지원하지 않는 통합 세이브입니다.'));
+  final alternatives=parseAlternatives(env['recovered']);
+  var games=(env['games'] as Map).cast<String,dynamic>();
+  if(alternatives.isNotEmpty){
+   if(!mounted)return;
+   final choice=await showDialog<int>(context:context,builder:(c)=>SimpleDialog(title:Text(tr('복원할 진행 선택')),children:[
+    SimpleDialogOption(onPressed:()=>Navigator.pop(c,-1),child:Text(tr('현재 연결된 모든 게임'))),
+    for(var i=0;i<alternatives.length;i++)SimpleDialogOption(onPressed:()=>Navigator.pop(c,i),child:Text(gameName(alternatives[i]['game'])+' · '+tr('이전 기록')+' ${i+1}')),
+   ]));
+   if(choice==null)return;
+   if(choice>=0){
+    final item=alternatives[choice];
+    for(final entry in games.entries){
+     alternatives.add({'game':entry.key,'profile':'imported-active','data':entry.value});
+    }
+    games={item['game'] as String:item['data']};
+   }
+  }
+  if(!await ask(tr('통합 세이브 불러오기'),tr('파일에 포함된 슬롯을 복원합니다. 기존 슬롯과 겹치면 불러온 진행 기록을 사용합니다.')))return;
+  await merge(games,alternatives:alternatives);info(tr('불러왔습니다.'));
+ }
+ Future<void> backup()async{
+  final dir=current(),entries=pending(dir);
+  for(final id in mobileGames.keys){
+   if(installed(root!,id)==null)continue;final saved=<dynamic>[];
+   for(final mode in ['player','sandbox']){
+    if(!childFile(dir,'$id/$mode/saves.sqlite').existsSync())continue;
+    final row=await runHost(id,mode,dir,job:{'action':'export'});saved.addAll(row['saves'] as List);
+   }
+   final queued=(entries[id]?['saves']??[]) as List;
+   final combined={for(final e in [...saved,...queued])"${e['payload']['mode']}/${e['payload']['slot']??''}":e};
+   if(combined.isNotEmpty)entries[id]={'saves':combined.values.toList()};
+  }
+  final data=utf8.encode(jsonEncode({'format':'lucid-public-save','edition':'public','version':1,'exportedAt':DateTime.now().toUtc().toIso8601String(),'games':entries,if(recoveryEntries(dir).isNotEmpty)'recovered':recoveryEntries(dir)}));
+  if(data.length>512*1024*1024)throw FormatException(tr('512 MB 제한'));
+  await FilePicker.platform.saveFile(dialogTitle:tr('통합 세이브 내보내기'),fileName:'Lucid-Public-Saves-${DateTime.now().toUtc().toIso8601String().substring(0,10)}.lpsave.json',bytes:Uint8List.fromList(data));
+ }
+ Future<void> play(String id,String mode)async{
+  final q=pending(current());if(q.containsKey(id))await merge({id:q[id]});
+  await runHost(id,mode,current());
+ }
+ Future<void> choosePlay(String id)async{
+  final mode=await showDialog<String>(context:context,builder:(c)=>SimpleDialog(title:Text(gameName(id)+' · '+tr('플레이 모드')),children:[
+   SimpleDialogOption(onPressed:()=>Navigator.pop(c,'player'),child:Text(tr('일반 모드'))),
+   SimpleDialogOption(onPressed:()=>Navigator.pop(c,'sandbox'),child:Text(tr('샌드박스 모드'))),
+  ]));
+  if(mode!=null)await play(id,mode);
+ }
+ Future<void> download(Map<String,dynamic> game)async{
+  setState(()=>progress=0);
+  await downloadGame(root!,game,progress:(received,total){if(mounted)setState(()=>progress=received/total);});
+  info(gameName(game['id'])+' · '+tr('다운로드 완료'));
+ }
+ Widget gameTile(String id){
+  final desktopOnly=!mobileGames.containsKey(id);
+  final title=gameName(id);
+  final mod=root==null?null:installed(root!,id),game=online[id];
+  final saved=mod==null?null:readJson(childFile(mod.parent,'current.json'));
+  final ready=mod!=null,canDownload=game!=null&&busy==null&&root!=null;
+  return Card(margin:EdgeInsets.zero,child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+   Image.asset('assets/icons/$id.webp',width:58,height:58,errorBuilder:(_,__,___)=>const Icon(Icons.sports_esports,size:48)),
+   const SizedBox(height:8),Text(title,style:Theme.of(context).textTheme.titleMedium),
+   if(!desktopOnly)Text(ready?tr('기기 저장됨')+' · ${saved?['version']}':game==null?tr('다운로드 연결 필요'):'${((game['bytes'] as int)/1048576).ceil()} MB',style:Theme.of(context).textTheme.bodySmall),
+   const SizedBox(height:8),
+   if(desktopOnly)OutlinedButton(onPressed:null,child:Text(tr('데스크톱·웹에서 플레이')))
+   else Wrap(spacing:4,runSpacing:4,children:[
+    FilledButton(onPressed:ready?(busy==null?()=>action(title,()=>choosePlay(id)):null):canDownload?()=>action(title,()=>download(game!)):null,child:Text(ready?tr('플레이'):tr('다운로드'))),
+    if(ready&&game!=null&&game['sha256']!=saved?['sha256'])
+     IconButton(tooltip:tr('업데이트 다운로드'),icon:const Icon(Icons.system_update_alt),onPressed:canDownload?()=>action(title,()=>download(game)):null),
+   ]),
+  ])));
+ }
+ Widget category(String title,List<String> ids){
+  return Padding(padding:const EdgeInsets.only(bottom:20),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+   Padding(padding:const EdgeInsets.only(top:12,bottom:10),child:Text(title,style:Theme.of(context).textTheme.titleLarge)),
+   LayoutBuilder(builder:(c,constraints){
+    final columns=(constraints.maxWidth/168).floor().clamp(1,5).toInt();
+    final width=(constraints.maxWidth-10*(columns-1))/columns;
+    return Wrap(spacing:10,runSpacing:10,children:[for(final id in ids)SizedBox(width:width,child:gameTile(id))]);
+   }),
+  ]));
+ }
+ @override Widget build(BuildContext context){
+  return Scaffold(appBar:AppBar(title:const Text('Lucid Games Public'),actions:[PopupMenuButton<String>(tooltip:tr('언어'),icon:const Icon(Icons.language),initialValue:preference,
+   itemBuilder:(_)=>[for(final item in {'auto':tr('자동'),...languages}.entries)PopupMenuItem(value:item.key,child:Text(item.value))],
+   onSelected:(choice){setState(()=>preference=choice);if(root!=null)saveLanguage(root!);}),IconButton(tooltip:tr('목록 업데이트'),icon:const Icon(Icons.refresh),onPressed:refresh)]),
+   body:SafeArea(child:ListView(padding:const EdgeInsets.all(16),children:[
+    if(error!=null)Text(error!),if(busy!=null)LinearProgressIndicator(value:progress,semanticsLabel:busy),
+    category(tr('스포츠 엠파이어 계열'),['sports-empire','touchline-manager','dugout-manager','gridiron-manager','pit-manager','e-champion-manager']),
+    category(tr('항해 및 우주개척 계열'),['azure-voyage','chronica-divina','bluewater-command']),
+    category(tr('전략 시뮬레이션 계열'),['world-of-realms','colliding-worlds']),
+    Wrap(spacing:12,children:[OutlinedButton(onPressed:busy==null?()=>action(tr('세이브 내보내기'),backup):null,child:Text(tr('통합 세이브 내보내기'))),OutlinedButton(onPressed:busy==null?()=>action(tr('세이브 불러오기'),restore):null,child:Text(tr('통합 세이브 불러오기')))])
+   ])));
+ }
+}
+class GameScreen extends StatefulWidget{
+ final GameHost host;const GameScreen(this.host,{super.key});@override State<GameScreen> createState()=>GameScreenState();
+}
+class GameScreenState extends State<GameScreen> with WidgetsBindingObserver{
+ late final WebViewController controller;bool pop=false,draining=false;
+ final drained=Completer<void>();
+ @override void initState(){super.initState();WidgetsBinding.instance.addObserver(this);open();}
+ @override void dispose(){WidgetsBinding.instance.removeObserver(this);super.dispose();}
+ @override void didChangeAppLifecycleState(AppLifecycleState state){if(state==AppLifecycleState.inactive&&widget.host.transferJob==null)controller.runJavaScript('void window.lucidDrain?.()').catchError((_){});}
+ Future<void> open()async{
+  final h=widget.host;controller=WebViewController();await controller.setJavaScriptMode(JavaScriptMode.unrestricted);
+  await controller.addJavaScriptChannel('LucidClose',onMessageReceived:(m){if(!drained.isCompleted){if(m.message=='ok'){drained.complete();}else{drained.completeError(StateError(m.message));}}});
+  await controller.setNavigationDelegate(NavigationDelegate(onNavigationRequest:(req){
+   final uri=Uri.tryParse(req.url);if(uri==null||!uri.hasAuthority||uri.origin!=h.origin)return NavigationDecision.prevent;
+   return ['/start','/play'].contains(uri.path)||!req.isMainFrame?NavigationDecision.navigate:NavigationDecision.prevent;
+  }));
+  await controller.loadRequest(Uri.parse('${h.origin}/start?token=${h.session}'));
+  if(h.transferJob!=null){
+   try{final result=await h.transferResult.future.timeout(const Duration(minutes:3));if(mounted)Navigator.pop(context,result);}
+   catch(e){if(mounted)Navigator.pop(context,{'error':e.toString()});}
+  }
+ }
+ Future<void> leave()async{
+  if(draining)return;draining=true;
+  if(widget.host.transferJob!=null){Navigator.pop(context,{'error':'Transfer cancelled'});return;}
+  try{
+   await controller.runJavaScript("Promise.resolve(window.lucidDrain?.()).then(()=>LucidClose.postMessage('ok'),e=>LucidClose.postMessage(String(e)))");
+   await drained.future.timeout(const Duration(seconds:45));if(mounted)Navigator.pop(context,{});
+  }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(e.toString())));draining=false;}
+ }
+ @override Widget build(BuildContext c)=>PopScope(canPop:pop,onPopInvokedWithResult:(ok,_) {if(!ok)leave();},
+ child:Scaffold(appBar:AppBar(automaticallyImplyLeading:false,leading:IconButton(tooltip:tr('런처로 돌아가기'),icon:const Icon(Icons.arrow_back),onPressed:leave),title:Text(gameName(widget.host.slug))),body:Stack(children:[
+ WebViewWidget(controller:controller),if(widget.host.transferJob!=null)const ColoredBox(color:Color(0xfff6f2e9),child:Center(child:CircularProgressIndicator()))])));
+}

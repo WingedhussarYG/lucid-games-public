@@ -1,0 +1,12 @@
+export type CoachStyle='possession'|'press'|'counter'|'development';
+export type CoachProfile={style:CoachStyle;description:string;youth:number;risk:number;formation?:string;baseball?:{approach:'balanced'|'patient'|'power';running:'careful'|'normal'|'aggressive';hook:'early'|'normal'|'late'};gridiron?:{offense:'Shotgun'|'I-Form'|'Pistol'|'Singleback'|'Empty';style:'balanced'|'air'|'ground';defense:'4-3'|'3-4'|'Nickel'|'Dime';coverage:'zone'|'man'|'blitz';tempo:'normal'|'hurry'|'chew';fourth:'safe'|'balanced'|'aggressive'}};
+const normalize=(name:string)=>name.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9가-힣]/g,'');
+const named:Record<string,Partial<CoachProfile>>={};
+const lookup=new Map(Object.entries(named).map(([name,p])=>[normalize(name),p]));
+const descriptions:Record<CoachStyle,string>={"possession": "패스 운영과 기술을 중시합니다.", "press": "공격적인 압박과 4다운 선택을 선호합니다.", "counter": "러닝 게임과 시간 관리를 선호합니다.", "development": "잠재력과 포지션별 선수층을 중시합니다."};
+/** Public careers inform this game interpretation; it is not a claim about a person's private decisions. */
+export function coachProfile(name='',fallback:CoachStyle='possession'):CoachProfile{const p=lookup.get(normalize(name)),style=p?.style||fallback;return {style,description:descriptions[style],youth:style==='development'?.5:style==='counter'?.15:.25,risk:style==='press'?.8:style==='counter'?.3:.5,...p};}
+type Talent={rating?:number;pace?:number;potential:number;age:number;pos?:string;fitness?:number;sharpness?:number;power?:number;eye?:number;speed?:number;fielding?:number;stuff?:number;control?:number;skill?:number;racecraft?:number;tyreManagement?:number;consistency?:number;contact?:number;secondary?:string[]};
+export function coachFit(profile:CoachProfile,p:Talent){const overall=p.rating??p.pace??((p.contact||50)+(p.power||50)+(p.fielding||50))/3;return Math.max(0,p.potential-overall)*profile.youth+Math.max(-3,Math.min(6,24-p.age))*profile.youth+(profile.style==='possession'?(p.skill||50)*.12:profile.style==='press'?(p.speed||50)*.08+(p.power||50)*.04:(p.power||50)*.12);}
+
+export function footballTactics(name:string,style?:CoachStyle){const p=coachProfile(name,style);return p.gridiron||{offense:p.style==='counter'?'I-Form':'Shotgun',defense:'Nickel',style:p.style==='possession'?'air':p.style==='counter'?'ground':'balanced',coverage:p.style==='press'?'blitz':'zone',tempo:p.style==='press'?'hurry':'normal',fourth:p.style==='press'?'aggressive':'balanced'} as NonNullable<CoachProfile['gridiron']>;}

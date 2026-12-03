@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300">
+  <title>Australia flag</title>
+  <defs>
+    <clipPath id="canton"><path d="M0 0h300v150H0z"/></clipPath>
+    <path id="star7" d="m0-1 .174.64.608-.264-.392.534.585.313-.662.027.121.652L0 .4l-.434.501.121-.652-.662-.027.585-.313-.392-.534.608.264z"/>
+    <path id="star5" d="m0-1 .224.691.727 0-.588.427.225.691L0 .382l-.588.427.225-.691-.588-.427.727 0z"/>
+  </defs>
+  <path fill="#012169" d="M0 0h600v300H0z"/>
+  <g clip-path="url(#canton)">
+    <path stroke="#fff" stroke-width="30" d="m0 0 300 150M300 0 0 150"/>
+    <path fill="#c8102e" d="m0 0 150 75h-22L0 11zM300 0 150 75V64L278 0zM0 150l150-75v11L22 150zM300 150 150 75h22l128 64z"/>
+    <path stroke="#fff" stroke-width="50" d="M150 0v150M0 75h300"/>
+    <path stroke="#c8102e" stroke-width="30" d="M150 0v150M0 75h300"/>
+  </g>
+  <g fill="#fff">
+    <use href="#star7" transform="translate(150 225) scale(45)"/>
+    <use href="#star7" transform="translate(450 50) scale(21.4286)"/>
+    <use href="#star7" transform="translate(375 131.25) scale(21.4286)"/>
+    <use href="#star7" transform="translate(516.6667 112.5) scale(21.4286)"/>
+    <use href="#star7" transform="translate(450 250) scale(21.4286)"/>
+    <use href="#star5" transform="translate(487.5 162.5) scale(12.5)"/>
+  </g>
+</svg>

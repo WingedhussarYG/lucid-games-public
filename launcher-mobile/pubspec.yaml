@@ -1,0 +1,30 @@
+name: lucid_public_launcher
+description: Lucid Games Public launcher for Android and iOS
+version: 1.3.0+8
+publish_to: none
+environment:
+  sdk: '>=3.7.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  crypto: ^3.0.6
+  path_provider: ^2.1.5
+  webview_flutter: ^4.10.0
+  sqlite3: ^2.7.4
+  sqlite3_flutter_libs: ^0.5.29
+  file_picker: ^8.1.7
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/fonts/OFL.txt
+    - assets/fonts/MaterialIcons-NOTICE.txt
+    - assets/fonts/Apache-2.0.txt
+    - assets/icons/
+    - assets/runtime/
+  fonts:
+    - family: Lucid Noto Sans
+      fonts:
+        - asset: assets/fonts/lucid-noto-sans.ttf
+    - family: Lucid Noto Sans SC
+      fonts:
+        - asset: assets/fonts/lucid-noto-sans-sc.ttf

@@ -1,0 +1,121 @@
+{
+  "source": "npc-sprite-atlas.png",
+  "width": 1254,
+  "height": 1254,
+  "alpha": true,
+  "note": "Recommended custom source rectangles include padding and avoid adjacent figures. The generator did not conform precisely to equal 4x4 cell bounds. Rectangles use x,y,width,height in source pixels.",
+  "sprites": {
+    "human": {
+      "x": 85,
+      "y": 45,
+      "width": 155,
+      "height": 265,
+      "index": 0
+    },
+    "human-hovercar": {
+      "x": 312,
+      "y": 90,
+      "width": 335,
+      "height": 215,
+      "index": 1
+    },
+    "celestial": {
+      "x": 651,
+      "y": 17,
+      "width": 239,
+      "height": 303,
+      "index": 2
+    },
+    "celestial-speeder": {
+      "x": 900,
+      "y": 16,
+      "width": 353,
+      "height": 291,
+      "index": 3
+    },
+    "kabila": {
+      "x": 13,
+      "y": 338,
+      "width": 260,
+      "height": 282,
+      "index": 4
+    },
+    "organic-crawler": {
+      "x": 281,
+      "y": 333,
+      "width": 389,
+      "height": 284,
+      "index": 5
+    },
+    "demon": {
+      "x": 666,
+      "y": 322,
+      "width": 211,
+      "height": 305,
+      "index": 6
+    },
+    "demon-transport": {
+      "x": 892,
+      "y": 337,
+      "width": 357,
+      "height": 281,
+      "index": 7
+    },
+    "brena-beast": {
+      "x": 17,
+      "y": 630,
+      "width": 251,
+      "height": 272,
+      "index": 8
+    },
+    "rustic-cart": {
+      "x": 287,
+      "y": 651,
+      "width": 363,
+      "height": 244,
+      "index": 9
+    },
+    "robot": {
+      "x": 700,
+      "y": 642,
+      "width": 193,
+      "height": 260,
+      "index": 10
+    },
+    "machine-vehicle": {
+      "x": 914,
+      "y": 658,
+      "width": 329,
+      "height": 246,
+      "index": 11
+    },
+    "umar-giant": {
+      "x": 9,
+      "y": 900,
+      "width": 272,
+      "height": 335,
+      "index": 12
+    },
+    "steampunk-wagon": {
+      "x": 282,
+      "y": 909,
+      "width": 362,
+      "height": 316,
+      "index": 13
+    },
+    "dragon-avatar": {
+      "x": 641,
+      "y": 902,
+      "width": 243,
+      "height": 329,
+      "index": 14
+    },
+    "dragon-palanquin": {
+      "x": 900,
+      "y": 909,
+      "width": 353,
+      "height": 312,
+      "index": 15
+    }
+  }
+}

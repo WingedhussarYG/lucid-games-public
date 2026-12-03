@@ -1,0 +1,9 @@
+'use client';
+import {useUiLocale} from '@/components/i18n/locale-provider';
+import {serviceCost} from '@/lib/nations';
+import {useState} from 'react';
+import {schoolLanguages,personLanguages} from '@/lib/languages';
+import {ownedPeople,personData,personLocation,personFleet} from '@/lib/personnel';
+import type {Game,Action} from '@/lib/game';
+export function LanguageResearch({s,disabled,act}:{s:Game;disabled:boolean;act:(a:Action)=>Promise<boolean|undefined>}){
+ const {t:uiText,locale:uiLocale,n:uiName,f:uiFormat}=useUiLocale();const people=ownedPeople(s).filter(ref=>personLocation(s,ref)===s.port&&!personFleet(s,ref)?.dispatch),languages=schoolLanguages(s),[person,setPerson]=useState(''),[language,setLanguage]=useState(''),ref=people.includes(person as any)?person:people[0],lang=languages.includes(language)?language:languages[0];if(!ref)return null;const current=personLanguages(s,ref)[lang]||0,cost=serviceCost(s,500*(current+1)**2);return <section className="language-research"><h4>{uiText("언어 문헌 연구")}</h4><p>{uiText("연구 한 번에 언어 숙련도 한 단계가 오릅니다. 새 언어는 Lv.1부터, 통역사는 Lv.3부터 시작합니다. Lv.1이면 시설 이용이 가능하고, 숙련도가 높을수록 가격 협상에 유리합니다.")}</p><div className="research-selectors"><label>{uiText("학습 인원")}<select value={ref} onChange={e=>setPerson(e.target.value)}>{people.map(ref=><option key={ref} value={ref}>{uiName(personData(ref)?.name)}</option>)}</select></label><label>{uiText("연구 언어")}<select value={lang} onChange={e=>setLanguage(e.target.value)}>{languages.map(l=><option key={l} value={l}>{uiText(l)}{uiText(" · Lv.")}{uiText(personLanguages(s,ref)[l]||0)}</option>)}</select></label></div><button className="gold" disabled={disabled||current>=5||s.gold<cost} onClick={()=>act({type:'learnLanguage',personId:ref,language:lang})}>{uiText(current>=5?'최고 숙련도':`${lang} 연구 · ${cost.toLocaleString(uiLocale)} D · 1일`)}</button><p className="muted">{uiText("이 도서관은 현지 언어와 인접 항로의 언어 문헌을 보유합니다. 입항 전에 통역 가능한 동료를 승선시키거나 출발지 도서관에서 기초 회화를 연구하세요.")}</p></section>;}

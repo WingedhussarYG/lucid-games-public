@@ -1,0 +1,30 @@
+{
+  "electron": "45.2.2",
+  "url": "https://github.com/electron/electron/releases/download/v45.2.2/",
+  "archives": [
+    {
+      "arch": "linux-x64",
+      "file": "electron-v45.2.2-linux-x64.zip",
+      "bytes": 123921792,
+      "sha256": "b5d3e7e5a80faeb194e741f85c667951490ba8052b655566d47dacb20f9868f9"
+    },
+    {
+      "arch": "win32-x64",
+      "file": "electron-v45.2.2-win32-x64.zip",
+      "bytes": 158037212,
+      "sha256": "a234388419ccbcb18dd2feec856e4ae1832499e200837f23f8e653bd51ff3be5"
+    },
+    {
+      "arch": "darwin-arm64",
+      "file": "electron-v45.2.2-darwin-arm64.zip",
+      "bytes": 121033967,
+      "sha256": "f9d9a3419cb9514a209fb95470f520b7e557c6262849bde81ca91d7a7435772e"
+    },
+    {
+      "arch": "darwin-x64",
+      "file": "electron-v45.2.2-darwin-x64.zip",
+      "bytes": 125031847,
+      "sha256": "fbf5bcc8eee6c45e99f5aeaf63adfad8a75cb46974c258f5d0f2d865bedb8536"
+    }
+  ]
+}

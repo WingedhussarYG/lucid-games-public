@@ -1,0 +1,109 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "../vendor/shadcn-tailwind-4.13.0.css";
+
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility scrollbar-gutter-stable {
+  scrollbar-gutter: stable;
+}
+
+:root{--background:#0d121a;--foreground:#edf1f7;--card:#151d29;--card-foreground:#edf1f7;--popover:#1b2533;--popover-foreground:#edf1f7;--primary:#d7ff3f;--primary-foreground:#141b0a;--secondary:#233042;--secondary-foreground:#edf1f7;--muted:#1c2633;--muted-foreground:#9dabbc;--accent:#283847;--accent-foreground:#fff;--destructive:#ff6e70;--border:#2c3848;--input:#3e4b5d;--ring:#d7ff3f;--chart-1:#d7ff3f;--chart-2:#7dd8ff;--chart-3:#fa744f;--chart-4:#b69bff;--chart-5:#ffcb63;--radius:0.65rem;--sidebar:#111923;--sidebar-foreground:#edf1f7;--sidebar-primary:#d7ff3f;--sidebar-primary-foreground:#141b0a;--sidebar-accent:#233042;--sidebar-accent-foreground:#edf1f7;--sidebar-border:#2c3848;--sidebar-ring:#d7ff3f;color-scheme:dark;}
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: Arial, Helvetica, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+}
+
+
+*{box-sizing:border-box}body{margin:0;background:var(--background);color:var(--foreground);font-family:"Lucid Noto Sans", "Lucid Noto Sans SC", "Lucid Noto Sports", sans-serif;font-size:16px;line-height:1.55}button,a,input{touch-action:manipulation}button{cursor:pointer}button:disabled{cursor:not-allowed}a{color:inherit}.shell{max-width:1540px;margin:auto;padding:24px 28px}.masthead{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:10px 0 24px;border-bottom:1px solid var(--border);margin-bottom:24px}.brand{font-size:24px;font-weight:900;letter-spacing:-.04em;line-height:1.2}.eyebrow{font:600 12px/1.4 "Lucid Noto Sans", "Lucid Noto Sans SC", "Lucid Noto Sports", sans-serif;letter-spacing:.16em;color:var(--muted-foreground);text-transform:uppercase}.mono{font-family:"Lucid Noto Sans", "Lucid Noto Sans SC", "Lucid Noto Sports", sans-serif;font-variant-numeric:tabular-nums}.muted{color:var(--muted-foreground)}.small{font-size:14px}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.stack{display:flex;flex-direction:column;gap:20px}.panel{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px}.panel-title{font-size:18px;font-weight:750;margin-bottom:16px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:10px;overflow:hidden}.stat{background:var(--card);padding:18px 22px}.stat strong{display:block;font:600 28px/1.3 "Lucid Noto Sans", "Lucid Noto Sans SC", "Lucid Noto Sports", sans-serif;margin-top:5px}.nav-tabs{overflow-x:auto;padding-bottom:7px;margin:20px 0}.nav-tabs [role=tablist]{min-width:max-content;background:transparent;gap:8px;height:auto}.nav-tabs [role=tab]{font-size:14px;padding:11px 16px;flex:none;border-radius:7px;color:var(--muted-foreground)}.nav-tabs [role=tab][data-state=active]{background:var(--primary);color:var(--primary-foreground)}.pit-layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px}.track-panel{background:#101c25;overflow:hidden;padding:0;position:relative;min-height:400px}.track-top{position:absolute;top:20px;left:22px;right:22px;display:flex;justify-content:space-between;z-index:2;pointer-events:none}.track-map{width:100%;height:auto;display:block;aspect-ratio:1.7}.timing-row{display:grid;grid-template-columns:22px 5px 42px minmax(0,1fr) 58px;gap:10px;align-items:center;border-bottom:1px solid var(--border);padding:9px 0;font-size:14px}.timing-row.mine{color:var(--primary)}.tyre{display:inline-flex;align-items:center;justify-content:center;border:2px solid currentColor;border-radius:50%;width:24px;height:24px;font:700 12px "Lucid Noto Sans", "Lucid Noto Sans SC", "Lucid Noto Sports", sans-serif}.news-item{padding:13px 0;border-bottom:1px solid var(--border)}.data-table{font-size:14px}.data-table th{color:var(--muted-foreground)}.data-table th,.data-table td{padding:10px 12px}.accent-line{border-left:3px solid var(--primary);padding-left:15px}.start-layout{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:28px;align-items:start}.team-button{padding:16px;text-align:left;background:var(--card);border:1px solid var(--border);border-left:4px solid var(--team-color);border-radius:9px}.team-button[aria-pressed=true]{border-color:var(--primary);background:#222c23}.driver-card{border-top:3px solid var(--team-color,var(--primary))}.screen-title{font-size:30px;font-weight:850;letter-spacing:-.04em}.race-strip{background:var(--primary);color:var(--primary-foreground);padding:12px 18px;border-radius:8px;font-weight:750}.scroll-x{overflow-x:auto}.progress-line{height:5px;background:var(--border);border-radius:4px;overflow:hidden}.progress-line>span{height:100%;display:block;background:var(--primary)}
+@media(max-width:1050px){.pit-layout{grid-template-columns:1fr}.timing-tower{max-height:460px;overflow:auto}.start-layout{grid-template-columns:1fr}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:650px){.shell{padding:16px 12px}.masthead{align-items:flex-start;gap:12px}.brand{font-size:20px}.panel{padding:16px}.grid2,.grid3{grid-template-columns:1fr}.stat-grid{grid-template-columns:1fr 1fr}.stat{padding:14px}.stat strong{font-size:23px}.track-panel{min-height:290px}.track-map{min-height:290px}.track-top{left:14px;top:14px}.screen-title{font-size:25px}}
+
+.honours-card{display:flex;align-items:center;gap:26px;padding:16px;background:#101923;border-radius:9px;min-width:0}.honours-card img{object-fit:contain;max-width:42%;height:180px}.partner-choice{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;text-align:left;padding:14px;border:1px solid var(--border);border-radius:8px;margin-bottom:10px}.partner-choice.selected{border-color:var(--primary);background:#242e22}.grid2>*{min-width:0}@media(max-width:650px){.honours-card{gap:16px}.honours-card img{height:145px}}
+
+.empire-global-link{position:fixed;right:18px;bottom:15px;z-index:35;background:#242d28;color:#e6cc91;border:1px solid #86774e;padding:9px 13px;border-radius:6px;font-size:14px;box-shadow:0 3px 15px #0005;text-decoration:none}.empire-global-link:hover{background:#364033}.empire-global-link:focus-visible{outline:2px solid #e6cc91;outline-offset:3px}
+
+.owner-benefits,.partner-benefits{border:1px solid #4a6040;border-left:3px solid var(--primary);background:#1a251e;padding:16px 18px;border-radius:8px}
+.partner-benefits{margin-top:18px}.livery-presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:10px}.livery-preset{border:1px solid var(--border);border-radius:7px;padding:10px;background:var(--card);font-size:14px;text-align:left}.livery-preset:hover,.livery-preset:focus-visible{border-color:var(--primary)}.palette-swatches{display:flex;height:20px;margin-bottom:8px;border-radius:4px;overflow:hidden}.palette-swatches i{flex:1}
+
+.track-viewport{width:100%;overflow:auto;overscroll-behavior:contain}.race-track .track-map{margin:auto;min-height:0}.race-track{min-height:0}.track-size-controls{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid var(--border)}.track-size-button{font-size:14px;border:1px solid var(--border);padding:6px 12px;border-radius:6px;background:var(--secondary);white-space:nowrap}.track-size-button:focus-visible{outline:2px solid var(--primary)}
+@media(max-width:650px){.race-track{padding:0}.track-size-controls{padding:10px}.track-size-controls span{max-width:70%}}
+
+/* Period simulation and a compact, readable broadcast strip. */
+.auto-progress-panel{margin:0 0 20px;padding:14px 16px;border:1px solid var(--border);border-radius:12px;background:var(--card)}
+.auto-progress-buttons{display:flex;flex-wrap:wrap;gap:8px}.auto-progress-help{font-size:12px;opacity:.65;margin-top:9px;line-height:1.6}.auto-results{max-height:340px;overflow:auto}.auto-results table{width:100%;font-size:12px;text-align:left;border-collapse:collapse}.auto-results td,.auto-results th{padding:9px 8px;border-bottom:1px solid var(--border)}.auto-results small{display:block;opacity:.6}.broadcast-strip{position:relative;display:flex;align-items:center;gap:12px;min-height:44px;padding:10px 16px;border:1px solid #ffffff1f;border-top:0;background:#10202d;color:#edf7ff;font-size:13px;line-height:1.5;isolation:isolate}.broadcast-strip strong{flex-shrink:0;font-size:10px;letter-spacing:.13em;color:#72dfcb}.broadcast-strip span{font-weight:550}.broadcast-strip.is-moment{animation:broadcast-moment 2.4s ease-in-out 2;border-color:#eebd59}.broadcast-strip.is-moment strong{color:#fff4b0}@keyframes broadcast-moment{0%,100%{background:#153442;box-shadow:inset 4px 0 #55dabd}33%{background:#554527;box-shadow:inset 4px 0 #ffe087}66%{background:#423454;box-shadow:inset 4px 0 #b898f8}}@media(prefers-reduced-motion:reduce){.broadcast-strip.is-moment{animation:none;background:#493e24;border-color:#eebd59}}
+
+/* Language choice is a device preference, independent of career saves. */
+.language-toolbar{position:sticky;top:0;z-index:30;min-height:46px;padding:7px clamp(12px,3vw,32px);display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;background:#101922;color:#edf3f6;border-bottom:1px solid #35434f;font:400 .875rem/1.4 "Lucid Noto Sans", "Lucid Noto Sans SC", "Lucid Noto Sports", sans-serif;letter-spacing:normal}
+.language-toolbar label{display:flex;align-items:center;gap:6px;font-size:.875rem;white-space:nowrap}
+.language-toolbar select{width:auto;min-width:170px;max-width:65vw;height:32px;padding:3px 28px 3px 9px;background:#182731;color:#fff;border:1px solid #71808a;border-radius:5px;font-size:.875rem}
+.language-toolbar select:focus-visible{outline:2px solid #e5c67d;outline-offset:3px}
+.language-toolbar [role=alert]{color:#ffc5bb;flex-basis:100%;text-align:right}
+html:not([lang^="ko"]) button,html:not([lang^="ko"]) label{overflow-wrap:anywhere}
+
+/* Keep desktop navigation below the shared language selector. */
+[data-slot="sidebar-container"]{top:var(--sports-toolbar-height,46px);height:calc(100svh - var(--sports-toolbar-height,46px))}
+[data-slot="sidebar-wrapper"]{min-height:calc(100svh - var(--sports-toolbar-height,46px))}
+
+.account-signout{margin-inline-start:auto;padding:.25rem .65rem;border:1px solid currentColor;border-radius:.4rem;font-size:.875rem;white-space:nowrap}.account-signout:hover{text-decoration:underline}
+
+.auto-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem;margin:1rem 0}.auto-summary>div{border:1px solid var(--border,#7775);border-radius:.5rem;padding:.7rem}.auto-summary dt{font-size:.85rem;opacity:.75}.auto-summary dd{font-size:1.2rem;font-weight:700;margin:0}@media(max-width:500px){.auto-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.market-budget,.auto-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px;margin:14px 0;padding:18px;border:1px solid #ffffff25;border-radius:12px;background:#12252a}.market-budget small,.market-budget strong,.auto-summary dt,.auto-summary dd{display:block}.market-budget small,.auto-summary dt{font-size:12px;color:#a8babb}.market-budget strong,.auto-summary dd{font-size:20px;font-variant-numeric:tabular-nums;margin:6px 0 0}
+
+.club-name-link{display:inline;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:inherit;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:4px;cursor:pointer}.club-name-link:hover{color:var(--primary,#cfe6ac)}.team-roster-dialog{max-width:760px!important}.team-roster-scroll{max-height:62vh;overflow:auto}.team-roster-scroll table{width:100%;border-collapse:collapse;font-size:13px}.team-roster-scroll th,.team-roster-scroll td{text-align:left;padding:10px;border-bottom:1px solid #ffffff20}.team-roster-scroll small{display:block;opacity:.65}.team-roster-pages{display:flex;gap:16px;align-items:center;justify-content:flex-end}
+
+.captain-panel,.national-selection-panel{margin:18px 0;padding:20px;min-width:0}.captain-panel p,.national-selection-panel p{font-size:14px;line-height:1.6;margin:8px 0;opacity:.85}.captain-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0}.captain-controls label{display:grid;gap:5px}.captain-controls select,.captain-controls input,.captain-panel input{max-width:100%;padding:8px 10px;background:var(--background,#101820);color:inherit;border:1px solid #65758555;border-radius:6px;font:inherit}.captain-controls button,.national-selection-scroll button{padding:8px 12px;border:1px solid #78908466;border-radius:6px;background:var(--secondary,#24332c);color:inherit;font:inherit;font-size:14px}.captain-controls button:disabled,.national-selection-scroll button:disabled{opacity:.45;cursor:not-allowed}.captain-roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;max-height:260px;overflow:auto;margin-top:12px}.captain-roster span{display:flex;justify-content:space-between;gap:8px;font-size:14px}.national-selection-scroll{overflow:auto;max-height:560px}.national-selection-scroll table{width:100%;border-collapse:collapse}.national-selection-scroll th,.national-selection-scroll td{text-align:left;padding:10px;border-bottom:1px solid #65758533;font-size:14px}.own-player-label{paint-order:stroke;stroke:#08121ddd;stroke-width:3px;fill:#fff;font-weight:700;pointer-events:none}
+
+svg .own-player-label{paint-order:stroke;stroke:#081b22;stroke-width:3px;stroke-linejoin:round;fill:#fff;font-weight:700;pointer-events:none}.pitch-player .own-player-label{display:block!important;white-space:nowrap;background:#071a24e8;padding:2px 5px;border-radius:3px;font-size:11px;color:#fff;max-width:160px}.two-columns>.captain-panel{grid-column:1/-1}.own-unit .unit-dot{outline:2px solid #fff;outline-offset:3px}.own-unit .unit-label{background:#071a24e8;padding:2px 5px;border-radius:3px}.own-unit .unit-label b{font-weight:600;color:#fff}
+
+/* Lucid self-hosted text fonts */
+@font-face { font-family: "Lucid Noto Sans"; src: url("/fonts/lucid-noto-sans.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Lucid Noto Sans SC"; src: url("/fonts/lucid-noto-sans-sc.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+html, body, button, input, select, textarea, pre, code { font-family: "Lucid Noto Sans", "Lucid Noto Sans SC", "Lucid Noto Sports", sans-serif; }
+@font-face {font-family:"Lucid Noto Sports";src:url("/fonts/lucid-noto-sports-extra.woff2") format("woff2");font-display:swap;}

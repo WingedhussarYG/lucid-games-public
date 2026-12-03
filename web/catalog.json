@@ -1,0 +1,177 @@
+{
+  "_comment": "The one file that opens games and downloads on the public home page. status: 'soon' shows the entry as being prepared; 'ready' opens it. A game also needs its reviewed module passed to build.py --modules; without it the game stays 'soon'. A download needs status 'ready' and either url or file (file is resolved against the GitHub release in ../site.config.json). approvedSha256 (optional) pins the exact reviewed module file; a rebuilt module with another checksum stays closed until the pin is updated.",
+  "robots": "noindex",
+  "groups": [
+    {
+      "id": "sports",
+      "games": [
+        "sports-empire",
+        "touchline-manager",
+        "dugout-manager",
+        "gridiron-manager",
+        "pit-manager",
+        "e-champion-manager"
+      ]
+    },
+    {
+      "id": "voyage",
+      "games": [
+        "azure-voyage",
+        "bluewater-command",
+        "chronica-divina"
+      ]
+    },
+    {
+      "id": "strategy",
+      "games": [
+        "world-of-realms",
+        "colliding-worlds"
+      ]
+    }
+  ],
+  "games": {
+    "sports-empire": {
+      "kind": "portable",
+      "ko": "스포츠 엠파이어",
+      "en": "Sports Empire",
+      "langKey": "sports-suite-language-v1",
+      "status": "ready",
+      "approvedSha256": "aff3418b150c3a88414fc48c1bdc1434f68e8571b9938e3cfb6ed2b43bf9c4fc"
+    },
+    "touchline-manager": {
+      "kind": "portable",
+      "ko": "터치라인 매니저",
+      "en": "Touchline Manager",
+      "langKey": "sports-suite-language-v1",
+      "status": "ready",
+      "approvedSha256": "2d54c5514f802507f895ca039a391f27dfa0e2d0668e1b1d90bae5360abfd5c9"
+    },
+    "dugout-manager": {
+      "kind": "portable",
+      "ko": "더그아웃 매니저",
+      "en": "Dugout Manager",
+      "langKey": "sports-suite-language-v1",
+      "status": "ready",
+      "approvedSha256": "dd628069871d698468903a5cc1b4a868bab7b974ab4b4057d325eff2c3001833"
+    },
+    "gridiron-manager": {
+      "kind": "portable",
+      "ko": "그리드아이언 매니저",
+      "en": "Gridiron Manager",
+      "langKey": "sports-suite-language-v1",
+      "english": "en-US",
+      "status": "ready",
+      "approvedSha256": "a127a7cd15b6313d20d66c289ed09dc7cba7e13c7e7da93801da38b100c91713"
+    },
+    "pit-manager": {
+      "kind": "portable",
+      "ko": "피트 매니저",
+      "en": "Pit Manager",
+      "langKey": "sports-suite-language-v1",
+      "status": "ready",
+      "approvedSha256": "5369466c6f4d2038caee833b344a1455f76891aedee36a5c064a9df41e4e85f3"
+    },
+    "e-champion-manager": {
+      "kind": "portable",
+      "ko": "e-챔피언 매니저",
+      "en": "e-Champion Manager",
+      "langKey": "sports-suite-language-v1",
+      "status": "ready",
+      "approvedSha256": "4bce47e46523a2af07bd40f46fd4894f6359d2a74f4ac7e59f46c502deada421"
+    },
+    "azure-voyage": {
+      "kind": "portable",
+      "ko": "청해의 항로",
+      "en": "Azure Voyage",
+      "langKey": "azure-voyage:ui-locale:v1",
+      "status": "ready",
+      "approvedSha256": "dde34e9b4e9f6e68fd0434d2f6faa2481fa594776d9625ee02662f50482e705c"
+    },
+    "bluewater-command": {
+      "kind": "portable",
+      "ko": "대양 함대",
+      "en": "Bluewater Command",
+      "langKey": "bluewater-language",
+      "status": "ready",
+      "approvedSha256": "607fcd1d57118bcb072e6ded359a0ae6700494bbb2c8d1a9f4d6812f7fa6a989"
+    },
+    "chronica-divina": {
+      "kind": "portable",
+      "ko": "신성 연대기",
+      "en": "Chronica Divina",
+      "langKey": "chronica-divina:language",
+      "shortTags": [
+        "ko",
+        "ja",
+        "de",
+        "fr"
+      ],
+      "status": "ready",
+      "approvedSha256": "f6b5534ed956e4fed09d6618bf47479e38b1e5cea98031d71847c6672b58c327"
+    },
+    "world-of-realms": {
+      "kind": "static",
+      "ko": "왕국의 세계",
+      "en": "World of Realms",
+      "status": "ready",
+      "approvedSha256": "3c2a92fc3b24588230f2b44fe6ba591b6590d8d28403db4016f742fe4c600f56"
+    },
+    "colliding-worlds": {
+      "kind": "static",
+      "ko": "충돌하는 세계",
+      "en": "The Colliding Worlds",
+      "status": "ready",
+      "approvedSha256": "53756040547a30fb0b12cb29e7a715ca8d0e80cc0eebf98a6208e2487698b645"
+    }
+  },
+  "downloads": [
+    {
+      "id": "windows-x64",
+      "kind": "launcher",
+      "label": "Windows (x64)",
+      "file": "lucid-games-public-{desktop}-windows-x64.zip"
+    },
+    {
+      "id": "macos-arm64",
+      "kind": "launcher",
+      "label": "macOS (Apple Silicon)",
+      "file": "lucid-games-public-{desktop}-macos-arm64.zip"
+    },
+    {
+      "id": "macos-x64",
+      "kind": "launcher",
+      "label": "macOS (Intel)",
+      "file": "lucid-games-public-{desktop}-macos-x64.zip"
+    },
+    {
+      "id": "linux-x64",
+      "kind": "launcher",
+      "label": "Linux (x64)",
+      "file": "lucid-games-public-{desktop}-linux-x64.zip"
+    },
+    {
+      "id": "android",
+      "kind": "launcher",
+      "label": "Android (APK)",
+      "file": "lucid-games-public-{mobile}-android.apk"
+    },
+    {
+      "id": "ios",
+      "kind": "launcher",
+      "labelKey": "dlIos",
+      "file": "lucid-games-public-{mobile}-ios-unsigned.ipa"
+    },
+    {
+      "id": "collection",
+      "kind": "bundle",
+      "labelKey": "dlCollection",
+      "file": "Lucid-Games-Public-Collection.zip"
+    },
+    {
+      "id": "source",
+      "kind": "bundle",
+      "labelKey": "dlSource",
+      "file": "Lucid-Games-Public-Source.zip"
+    }
+  ]
+}

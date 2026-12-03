@@ -1,0 +1,10 @@
+import type {Game,Position} from './football-types';
+import type {Assignment} from './management-types';
+import {teamOf,POSITIONS} from './football-common';
+
+function editable(g:Game){if(g.match)throw Error('경기를 확정한 뒤 플레이북을 변경하세요.');if(g.career.mode!=='manager'||g.career.job!==g.teamId)throw Error('플레이북은 현직 감독이 설정합니다.');}
+export function savePlaybook(g:Game,slot:number,name:string){editable(g);if(!Number.isInteger(slot)||slot<1||slot>3)throw Error('팀별 저장 슬롯은 1~3입니다.');if(!name.trim()||name.trim().length>40)throw Error('이름은 1~40자로 입력하세요.');const t=teamOf(g);t.playbooks=(t.playbooks??[]).filter(p=>p.slot!==slot);t.playbooks.push({slot,name:name.trim(),savedAt:g.day,tactics:structuredClone(t.tactics)});t.playbooks.sort((a,b)=>a.slot-b.slot);}
+export function loadPlaybook(g:Game,slot:number){editable(g);const t=teamOf(g),saved=t.playbooks?.find(p=>p.slot===slot);if(!saved)throw Error('비어 있는 슬롯입니다.');t.tactics=structuredClone(saved.tactics);const own=new Set(g.players.filter(p=>p.team===t.id).map(p=>p.id));for(const pos of POSITIONS)t.tactics.depth[pos]=(t.tactics.depth[pos]??[]).filter(id=>own.has(id));t.tactics.assignments=Object.fromEntries(Object.entries(t.tactics.assignments??{}).filter(([id])=>own.has(id)));}
+export function deletePlaybook(g:Game,slot:number){editable(g);const t=teamOf(g);t.playbooks=(t.playbooks??[]).filter(p=>p.slot!==slot);}
+export const allowedRoles=(pos:Position):Assignment['role'][]=>['OT','OG','C'].includes(pos)?['balanced','block']:['QB','RB','WR','TE'].includes(pos)?['balanced','block','short','deep']:['DL','LB','CB','S'].includes(pos)?['balanced','contain','rush']:['balanced'];
+export function setAssignment(g:Game,id:string,assignment:Assignment){editable(g);const p=g.players.find(p=>p.id===id&&p.team===g.teamId);if(!p||!allowedRoles(p.pos).includes(assignment.role))throw Error('해당 포지션에 맞는 지시를 선택하세요.');if(![1,2,3].includes(assignment.usage)||!['safe','normal','aggressive'].includes(assignment.aggression))throw Error('선수 지시를 확인하세요.');const t=teamOf(g);t.tactics.assignments??={};t.tactics.assignments[id]=assignment;}

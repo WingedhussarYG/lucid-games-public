@@ -1,0 +1,21 @@
+'use client';
+import {galaxyOf} from '@/lib/galaxy-data';
+import {useState} from 'react';
+import {megastructures,megaOwner,megaOwnerName,megaColour,megaStages,megaUnlocked,megaRepairCost,megaAssaultQuote,type MegaRecord} from '@/lib/megastructures';
+
+import {resourceCost} from '@/lib/polity';
+import {Btn,Panel,Bar,num,type PlayProps} from './game-ui';
+import {Atlas} from './art';
+import {Localise} from './localisation';
+import {AlertDialog,AlertDialogContent,AlertDialogHeader,AlertDialogTitle,AlertDialogDescription,AlertDialogFooter,AlertDialogAction,AlertDialogCancel} from './ui/alert-dialog';
+export function MegaSite({s,run,busy,m,fraction=0}:{m:MegaRecord;fraction?:number}&PlayProps){const {planets,systems}=galaxyOf(s);
+ const [attackRevision,setAttackRevision]=useState<number|null>(null),def=megastructures.find(d=>d.key===m.kind)!,own=megaOwner(s,m)===s.activeRealm,dead=m.condition==='destroyed',damaged=m.condition==='damaged',repair=megaRepairCost(m.kind),q=megaAssaultQuote(s,m),local=planets[s.planet].system===m.system&&!s.journey;
+ const friendly=!!s.multiplayer&&s.multiplayer.players[s.activeRealm]?.team===s.multiplayer.players[megaOwner(s,m)]?.team;
+ const afford=(cost:{credits:number;alloy:number;science?:number})=>s.credits>=resourceCost(s,cost.credits)&&s.alloy>=resourceCost(s,cost.alloy)&&s.science>=resourceCost(s,cost.science||0);
+ return <Localise><Panel className="mega-site"><Atlas type="mega" index={megastructures.findIndex(d=>d.key===m.kind)} label={def.name}/><div className="panel-body"><span className="section-kicker">{systems[m.system].name}</span><h2>{def.name}</h2><p style={{color:megaColour(s,m)}}>{megaOwnerName(s,m)}</p><p className="micro">건설자 · {m.builderName||megaOwnerName(s,m)}</p><p>{dead?'완전 파괴 · 사용 불가':damaged?'점령 후 손상 · 수리 필요':m.stage===3?'가동 중 · 효과 적용':megaStages[m.stage]}</p>
+ {m.doneDay!==null&&!dead&&<><Bar label="현재 단계 공사" value={s.day-m.startedDay+fraction} max={m.doneDay-m.startedDay}/><p>{Math.max(0,Math.ceil((m.doneDay-s.day-fraction)*10))}초 남음</p></>}
+ {own&&!dead&&m.stage<3&&m.doneDay===null&&<><Btn disabled={busy||!megaUnlocked(s)||!afford({credits:def.cost*(m.stage+1),alloy:def.alloy*(m.stage+1),science:def.science})} onClick={()=>run({type:'megaUpgrade',target:m.id})}>{megaStages[m.stage+1]} 단계 착수</Btn><p className="micro">{num(resourceCost(s,def.cost*(m.stage+1)))} Cr · 합금 {num(resourceCost(s,def.alloy*(m.stage+1)))} · 연구 {num(resourceCost(s,def.science))} · {def.days*(m.stage+1)}일</p></>}
+ {own&&damaged&&!dead&&<><p>전체 건설 비용의 50%로 수리한 뒤 효과가 재개됩니다.</p><p>{num(resourceCost(s,repair.credits))} Cr · 합금 {num(resourceCost(s,repair.alloy))} · 연구 {num(resourceCost(s,repair.science))}</p><Btn disabled={busy||!megaUnlocked(s)||!afford(repair)} onClick={()=>run({type:'megaRepair',target:m.id,amount:m.revision??1})}>거대구조물 수리</Btn>{!megaUnlocked(s)&&<p className="notice">은하 제국 수립과 모든 분야 연구 4단계가 필요합니다.</p>}</>}
+ {m.stage===3&&!dead&&!own&&<><p>점령 확률 {Math.round(q.chance*(1-q.destruction)*100)}% · 완전 파괴 확률 7.5%</p><p className="micro">함선·강화 부품·배치 항해사와 선체 상태를 반영합니다.</p><p className="micro">공격 전력 {num(q.attack)} · 방어 전력 {num(q.defense)}</p>{!local&&<Btn kind="secondary" disabled={busy||!!s.combat} onClick={()=>run({type:s.journey?'reroute':'travel',target:m.system*3})}>해당 성계로 이동</Btn>}<Btn kind="danger" disabled={busy||!local||!!s.combat||friendly||q.cooldown>0||!afford(q.cost)} onClick={()=>setAttackRevision(m.revision??1)}>거대구조물 공격</Btn><p className="micro">{num(resourceCost(s,q.cost.credits))} Cr · 합금 {num(resourceCost(s,q.cost.alloy))} · 재공격 대기 {q.cooldown}일</p>{friendly&&<p className="notice">같은 진영의 거대구조물은 공격할 수 없습니다.</p>}</>}
+ <p className="mega-effect">{def.effect}</p></div></Panel><AlertDialog open={attackRevision!==null} onOpenChange={v=>{if(!v)setAttackRevision(null);}}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>거대구조물을 공격할까요?</AlertDialogTitle><AlertDialogDescription>공격할 때마다 7.5% 확률로 완전히 파괴됩니다. 점령에 성공해도 전체 건설 비용의 50%를 지불해 수리하기 전에는 사용할 수 없습니다.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>취소</AlertDialogCancel><AlertDialogAction disabled={busy} onClick={()=>{if(attackRevision!==null)void run({type:'megaAttack',target:m.id,amount:attackRevision});setAttackRevision(null);}}>공격 실행</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog></Localise>;
+}

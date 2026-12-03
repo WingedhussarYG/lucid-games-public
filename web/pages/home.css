@@ -1,0 +1,43 @@
+/* Lucid Games Public: home page. Daylight paper theme with teal and vermilion accents. */
+:root{--paper:#f6f2e9;--card:#fffdf8;--ink:#1d2733;--soft:#55606e;--line:#d9d2c3;--teal:#0b6b6b;--teal-deep:#094f4f;--red:#c9482a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--paper:#15191c;--card:#1d2327;--ink:#eef0ea;--soft:#aab3b5;--line:#343d41;--teal:#3fb7a9;--teal-deep:#62cdbf;--red:#f08a6c;color-scheme:dark}.btn{color:#08201e!important}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{word-break:keep-all;overflow-wrap:anywhere;margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI","Noto Sans KR","Noto Sans JP","Noto Sans SC",sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+a{color:var(--teal)}a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible,.btn:focus-within{outline:3px solid var(--red);outline-offset:2px}
+.top{border-bottom:3px double var(--line);background:var(--card)}
+.top .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap;min-height:68px;padding-top:10px;padding-bottom:10px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);font:700 1.25rem/1.1 Georgia,"Iowan Old Style","Noto Serif KR",serif}
+.brand em{display:block;font:600 .72rem/1.4 system-ui,sans-serif;color:var(--red);letter-spacing:.04em;font-style:normal}
+.top nav{display:flex;gap:18px;flex:1;flex-wrap:wrap}.top nav a{color:var(--ink);text-decoration:none;border-bottom:2px solid transparent}.top nav a:hover{border-color:var(--red)}
+.lang{display:flex;align-items:center;gap:8px;color:var(--soft);font-size:.92rem}
+select{height:38px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit}
+.hero{padding:52px 0 26px;max-width:800px}
+.hero h1{margin:0 0 14px;font:700 clamp(1.9rem,4.6vw,3rem)/1.18 Georgia,"Iowan Old Style","Noto Serif KR",serif;letter-spacing:-.01em}
+.hero p{margin:0;color:var(--soft);font-size:1.08rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+.chips button{padding:7px 16px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700}
+.shelf h2{margin:30px 0 12px;padding-left:12px;border-left:5px solid var(--red);font:700 1.3rem/1.3 Georgia,"Iowan Old Style","Noto Serif KR",serif}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.game{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.game img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--line)}
+.game .body{display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px;flex:1}
+.game h3{margin:0;font-size:1.12rem;line-height:1.3}.game small{color:var(--soft)}
+.game .actions{margin-top:auto;padding-top:8px}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:8px 18px;border:2px solid var(--teal);border-radius:6px;background:var(--teal);color:#fff;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--teal-deep);border-color:var(--teal-deep)}
+.btn.alt{background:transparent;color:var(--teal)!important}.btn.alt:hover{background:color-mix(in srgb,var(--teal) 12%,transparent)}
+.btn[disabled],.btn[aria-disabled=true],body.busy .btn{opacity:.5;pointer-events:none}
+.btn small{font-weight:400;margin-left:8px;opacity:.85}
+.panel{margin:34px 0 0;padding:24px 26px;background:var(--card);border:1px solid var(--line);border-radius:8px}
+.panel h2{margin:0 0 8px;font:700 1.35rem/1.3 Georgia,"Iowan Old Style","Noto Serif KR",serif}.panel h3{margin:20px 0 10px;font-size:1rem;color:var(--soft)}
+.panel p{margin:0 0 14px}.note{color:var(--soft);font-size:.93rem}section>.note{margin-top:16px}
+#save-status{min-height:1.6em;margin-top:14px;font-weight:600}
+.link{font-weight:700;text-decoration:none}.link:hover{text-decoration:underline}
+details summary{cursor:pointer;font-weight:700}details.panel summary{font-size:1.02rem}details[open] summary{margin-bottom:10px}
+.files{margin:12px 0 0;padding-left:20px}.files li{margin:4px 0}.files small{color:var(--soft);margin-left:8px}
+footer{margin-top:46px;padding-top:22px;padding-bottom:40px;border-top:3px double var(--line);color:var(--soft);font-size:.92rem}
+[hidden]{display:none!important}
+@media(max-width:640px){.top nav{order:3;flex-basis:100%}.hero{padding-top:34px}.panel{padding:20px 18px}}

@@ -1,0 +1,503 @@
+청해의 항로|Azure Voyage|Rutas del mar azul|青海の航路|青海航路|Die blaue Seeroute|Les routes de la mer d’azur
+항해 RPG|Sailing RPG|RPG de navegación|航海RPG|航海角色扮演游戏|Seefahrt-Rollenspiel|RPG de navigation
+화면 언어|Interface language|Idioma de la interfaz|表示言語|界面语言|Anzeigesprache|Langue de l’interface
+화면 언어 선택|Select interface language|Seleccionar idioma de la interfaz|表示言語を選択|选择界面语言|Anzeigesprache auswählen|Choisir la langue de l’interface
+이 브라우저에 저장됩니다. 화면 언어는 게임 내 언어 숙련도와 별개입니다.|Saved in this browser. Interface language is separate from your crew’s language skills.|Se guarda en este navegador. El idioma de la interfaz es independiente de los idiomas de la tripulación.|このブラウザーに保存されます。表示言語はゲーム内の言語熟練度とは別の設定です。|保存在此浏览器中。界面语言与游戏内的语言熟练度无关。|Wird in diesem Browser gespeichert. Die Anzeigesprache ist unabhängig von den Sprachkenntnissen der Besatzung.|Enregistré dans ce navigateur. La langue de l’interface est indépendante des compétences linguistiques de l’équipage.
+고유명사와 아직 번역되지 않은 상세 설명은 한국어 원문으로 표시됩니다.|Proper names and descriptions awaiting translation are shown in the original Korean.|Los nombres propios y las descripciones pendientes de traducción se muestran en coreano.|固有名詞と未翻訳の詳しい説明は韓国語の原文で表示されます。|专有名词及尚未翻译的详细说明保留韩语原文。|Eigennamen und noch nicht übersetzte Beschreibungen erscheinen im koreanischen Original.|Les noms propres et les descriptions non encore traduites restent en coréen.
+항구|Port|Puerto|港|港口|Hafen|Port
+항해도|Sea chart|Carta náutica|航海図|航海图|Seekarte|Carte marine
+교역소|Market|Mercado|交易所|交易所|Markt|Comptoir
+함대|Fleet|Flota|艦隊|舰队|Flotte|Flotte
+해전|Naval battle|Batalla naval|海戦|海战|Seeschlacht|Bataille navale
+항해 일지|Ship’s log|Cuaderno de bitácora|航海日誌|航海日志|Logbuch|Journal de bord
+국가·외교|Nations & diplomacy|Naciones y diplomacia|国家・外交|国家与外交|Staaten & Diplomatie|Nations et diplomatie
+두카트|Ducats|Ducados|ドゥカート|杜卡特|Dukaten|Ducats
+두캇|Ducats|Ducados|ドゥカート|杜卡特|Dukaten|Ducats
+식량|Food|Víveres|食料|食物|Nahrung|Vivres
+식수|Drinking water|Agua potable|飲料水|饮用水|Trinkwasser|Eau potable
+항해일|Voyage day|Día de navegación|航海日|航海日|Reisetag|Jour de navigation
+연결 중|Connecting|Conectando|接続中|正在连接|Verbindung wird hergestellt|Connexion en cours
+저장 중|Saving|Guardando|保存中|正在保存|Wird gespeichert|Sauvegarde en cours
+저장 결과 확인 중|Checking save|Comprobando el guardado|保存結果を確認中|正在确认保存结果|Speicherstand wird geprüft|Vérification de la sauvegarde
+연결 재시도 중|Reconnecting|Reconectando|再接続中|正在重新连接|Verbindung wird wiederhergestellt|Reconnexion en cours
+서버 기록 유지|Server progress retained|Se conserva el progreso del servidor|サーバー記録を保持|保留服务器进度|Server-Spielstand beibehalten|Progression du serveur conservée
+저장 결과 확인|Check save|Comprobar el guardado|保存結果を確認|确认保存结果|Speicherstand prüfen|Vérifier la sauvegarde
+다시 연결|Reconnect|Volver a conectar|再接続|重新连接|Neu verbinden|Se reconnecter
+연결을 다시 확인합니다.|Checking the connection again.|Comprobando de nuevo la conexión.|接続を再確認しています。|正在重新检查连接。|Die Verbindung wird erneut geprüft.|Nouvelle vérification de la connexion.
+연결을 복구하며 이전 행동의 저장 결과를 확인하고 있습니다. 중복 실행되지 않도록 잠시 기다려 주세요.|Reconnecting and checking your previous action. Please wait to avoid submitting it twice.|Se está recuperando la conexión y comprobando la acción anterior. Espera para evitar duplicarla.|接続を復旧し、直前の操作の保存結果を確認しています。重複実行を防ぐため、しばらくお待ちください。|正在恢复连接并检查上一次操作的保存结果。请稍候，以免重复执行。|Die Verbindung wird wiederhergestellt und die letzte Aktion geprüft. Bitte warte, um sie nicht doppelt auszuführen.|Reconnexion et vérification de l’action précédente. Veuillez patienter pour éviter de l’exécuter deux fois.
+일반 플레이로 전환|Switch to normal play|Cambiar al juego normal|通常プレイに切り替え|切换到普通游戏|Zum normalen Spiel wechseln|Passer au jeu normal
+개발자 모드로 전환|Switch to developer mode|Cambiar al modo de desarrollo|開発者モードに切り替え|切换到开发者模式|Zum Entwicklermodus wechseln|Passer au mode développeur
+제독을 선택하세요|Choose an admiral|Elige un almirante|提督を選んでください|请选择提督|Wähle einen Admiral|Choisissez un amiral
+제독 선택|Choose admiral|Elegir almirante|提督を選択|选择提督|Admiral wählen|Choisir un amiral
+제독|Admiral|Almirante|提督|提督|Admiral|Amiral
+계정|Fleet|Flota|船団|船队|Flotte|Flotte
+제독 Lv.{0} · 선단 Lv.{1}|Admiral Lv.{0} · Fleet Lv.{1}|Almirante niv.{0} · Flota niv.{1}|提督Lv.{0}・船団Lv.{1}|提督等级{0} · 船队等级{1}|Admiral St.{0} · Flotte St.{1}|Amiral niv.{0} · Flotte niv.{1}
+누적 {0} 경험치|{0} total XP|{0} EXP acumulada|累計経験値{0}|累计经验值{0}|{0} Gesamt-EP|{0} EXP au total
+항해 의뢰|Voyage commissions|Encargos de navegación|航海依頼|航海委托|Seefahrtsaufträge|Missions de navigation
+완료|Completed|Completado|完了|已完成|Abgeschlossen|Terminé
+조합에서 수령|Claim at the guild|Recoger en el gremio|組合で受領|前往公会领取|Bei der Gilde abholen|Récupérer à la guilde
+{0} D 보상|Reward: {0} D|Recompensa: {0} D|報酬：{0} D|奖励：{0} D|Belohnung: {0} D|Récompense : {0} D
+첫 교역은 리스본의 소금.|Try salt from Lisbon for your first trade.|Prueba con la sal de Lisboa para tu primer negocio.|最初の交易はリスボンの塩。|首次贸易可购买里斯本的盐。|Beginne mit Salz aus Lissabon.|Pour votre premier échange, achetez du sel à Lisbonne.
+세비야에서 판매해 보세요.|Try selling it in Seville.|Prueba a venderla en Sevilla.|セビリアで売ってみましょう。|试着到塞维利亚出售。|Verkaufe es in Sevilla.|Essayez de le vendre à Séville.
+해상 교전 중 · 항해 일시 정지|Naval engagement · voyage paused|Combate naval · navegación en pausa|海上交戦中・航海一時停止|海上交战中 · 航行暂停|Seegefecht · Reise pausiert|Combat naval · navigation en pause
+해전 지휘하기|Command the battle|Dirigir la batalla|海戦を指揮|指挥海战|Schlacht befehligen|Commander la bataille
+탐사대가 조사 중입니다.|The expedition is investigating.|La expedición está investigando.|探査隊が調査中です。|探险队正在调查。|Die Expedition untersucht das Gebiet.|L’expédition mène l’enquête.
+탐사 진행 보기|View expedition progress|Ver progreso de la expedición|探査状況を見る|查看探险进度|Expeditionsfortschritt ansehen|Voir la progression de l’expédition
+출항 전, 잠깐의 정비|Prepare before setting sail|Prepárate antes de zarpar|出航前の整備|出航前的准备|Vor dem Auslaufen vorbereiten|Préparez votre départ
+교역품을 싣고 보급품을 채우세요. 항해도에서 목적지를 선택하면 항해 일수와 필요한 보급량을 확인할 수 있습니다.|Load cargo and replenish supplies. Select a destination on the chart to see the travel time and supplies required.|Carga mercancías y repón provisiones. Elige un destino en la carta para ver la duración del viaje y los suministros necesarios.|交易品を積み、物資を補給しましょう。航海図で目的地を選ぶと、航海日数と必要な物資を確認できます。|装载货物并补充物资。在航海图选择目的地，即可查看航行天数与所需补给。|Lade Waren und fülle Vorräte auf. Wähle auf der Karte ein Ziel, um Reisedauer und benötigte Vorräte zu sehen.|Chargez des marchandises et faites le plein de provisions. Choisissez une destination sur la carte pour voir la durée du voyage et les besoins en ravitaillement.
+보급품 충전 · {0} D|Replenish supplies · {0} D|Reponer provisiones · {0} D|物資補給・{0} D|补充物资 · {0} D|Vorräte auffüllen · {0} D|Ravitailler · {0} D
+보급 · {0} D|Resupply · {0} D|Reabastecer · {0} D|補給・{0} D|补给 · {0} D|Versorgen · {0} D|Ravitailler · {0} D
+나의 함대|My fleets|Mis flotas|所有艦隊|我的舰队|Meine Flotten|Mes flottes
+선단당 5개 함대 · 함대당 10척 · 현재 지휘: {0}|5 fleets per fleet · 10 ships per fleet · Commanding: {0}|5 flotas por flota · 10 barcos por flota · Al mando: {0}|1船団5艦隊・1艦隊10隻・現在の指揮：{0}|每船队5支舰队 · 每舰队10艘船 · 当前指挥：{0}|5 Flotten je Flotte · 10 Schiffe je Flotte · Unter Befehl: {0}|5 flottes par flotte · 10 navires par flotte · Aux commandes : {0}
+지휘권 변경|Transfer command|Cambiar el mando|指揮権変更|变更指挥权|Kommando übertragen|Transférer le commandement
+제독 변경은 공관이 있는 항구에서 가능합니다.|Change admirals at a port with an embassy.|Cambia de almirante en un puerto con delegación.|提督の変更は公館がある港で可能です。|可在设有公馆的港口更换提督。|Admirale können in Häfen mit einer Gesandtschaft gewechselt werden.|Changez d’amiral dans un port disposant d’une délégation.
+선체 수리 · {0} D|Repair hull · {0} D|Reparar casco · {0} D|船体修理・{0} D|维修船体 · {0} D|Rumpf reparieren · {0} D|Réparer la coque · {0} D
+조선소 · 선박 건조|Shipyard · build ships|Astillero · construir barcos|造船所・船舶建造|造船厂 · 建造船舶|Werft · Schiffe bauen|Chantier naval · construction
+현재 항구 여관 방문|Visit the local inn|Visitar la posada local|現在の港の宿屋へ|前往当前港口旅馆|Örtliches Gasthaus besuchen|Visiter l’auberge du port
+선체 내구도|Hull integrity|Integridad del casco|船体耐久度|船体耐久|Rumpfzustand|Intégrité de la coque
+적재 공간|Cargo space|Espacio de carga|積載スペース|货舱空间|Laderaum|Espace de chargement
+오늘의 교역 정보|Today’s trade tips|Información comercial del día|本日の交易情報|今日贸易信息|Heutige Handelstipps|Conseils commerciaux du jour
+실제 가격은 국적·평판·투자·날짜·동료에 따라 달라집니다.|Actual prices depend on nationality, reputation, investment, date and companions.|Los precios dependen de la nacionalidad, la reputación, las inversiones, la fecha y los compañeros.|実際の価格は国籍・評判・投資・日付・仲間によって変わります。|实际价格取决于国籍、声望、投资、日期和同伴。|Preise hängen von Nationalität, Ansehen, Investitionen, Datum und Begleitern ab.|Les prix dépendent de la nationalité, de la réputation, des investissements, de la date et des compagnons.
+최근 기록|Recent events|Sucesos recientes|最近の記録|最近记录|Letzte Ereignisse|Événements récents
+전체 항해 기록|Full voyage log|Bitácora completa|全航海記録|全部航海记录|Vollständiges Logbuch|Journal complet
+실시간 항해 · 10초 = 1일|Real-time sailing · 10 seconds = 1 day|Navegación en tiempo real · 10 s = 1 día|リアルタイム航海・10秒＝1日|实时航行 · 10秒＝1天|Echtzeitseefahrt · 10 Sekunden = 1 Tag|Navigation en temps réel · 10 secondes = 1 jour
+저장 관리|Save settings|Gestionar guardados|保存管理|存档管理|Speicherstände|Gestion des sauvegardes
+항해 기록 저장|Save your voyage|Guardar la travesía|航海記録の保存|保存航海记录|Reise speichern|Sauvegarder le voyage
+개발자 시험 기록을 별도로 자동 저장합니다. 일반 플레이에는 복원할 수 없습니다.|Developer progress is saved separately and cannot be restored to normal play.|Las pruebas se guardan por separado y no pueden restaurarse en el juego normal.|開発者テストの記録は別途自動保存され、通常プレイには復元できません。|开发者测试进度独立保存，无法恢复到普通游戏。|Entwickler-Spielstände werden getrennt gespeichert und können nicht ins normale Spiel übernommen werden.|Les essais développeur sont sauvegardés séparément et ne peuvent pas être restaurés en jeu normal.
+백업 파일 내려받기|Download backup|Descargar copia de seguridad|バックアップをダウンロード|下载备份文件|Sicherung herunterladen|Télécharger une sauvegarde
+백업 파일 불러오기|Load backup file|Cargar copia de seguridad|バックアップを読み込む|导入备份文件|Sicherungsdatei laden|Charger une sauvegarde
+Google Drive 추가 백업|Extra Google Drive backup|Copia adicional en Google Drive|Google Driveへの追加バックアップ|额外备份到Google Drive|Zusätzliche Google-Drive-Sicherung|Sauvegarde supplémentaire sur Google Drive
+Google에 저장|Save to Google|Guardar en Google|Googleに保存|保存到Google|Bei Google speichern|Enregistrer sur Google
+Google에서 불러오기|Load from Google|Cargar desde Google|Googleから読み込む|从Google导入|Von Google laden|Charger depuis Google
+이 기록으로 복원|Restore this save|Restaurar esta partida|この記録を復元|恢复此存档|Diesen Stand wiederherstellen|Restaurer cette sauvegarde
+취소|Cancel|Cancelar|キャンセル|取消|Abbrechen|Annuler
+닫기|Close|Cerrar|閉じる|关闭|Schließen|Fermer
+확인|Confirm|Confirmar|確認|确认|Bestätigen|Confirmer
+초기화|Reset|Reiniciar|初期化|重置|Zurücksetzen|Réinitialiser
+다시 시작|Start again|Volver a empezar|最初から始める|重新开始|Neu anfangen|Recommencer
+선택|Select|Seleccionar|選択|选择|Auswählen|Sélectionner
+열기|Open|Abrir|開く|打开|Öffnen|Ouvrir
+전체|All|Todo|すべて|全部|Alle|Tout
+없음|None|Ninguno|なし|无|Keine|Aucun
+무료|Free|Gratis|無料|免费|Kostenlos|Gratuit
+출항|Set sail|Zarpar|出航|出航|Auslaufen|Prendre la mer
+출항소|Docks|Muelle|出航所|码头|Hafenamt|Quais
+조선소|Shipyard|Astillero|造船所|造船厂|Werft|Chantier naval
+여관|Inn|Posada|宿屋|旅馆|Gasthaus|Auberge
+여관·선술집|Inn & tavern|Posada y taberna|宿屋・酒場|旅馆与酒馆|Gasthaus & Taverne|Auberge et taverne
+은행|Bank|Banco|銀行|银行|Bank|Banque
+조합|Guild|Gremio|組合|公会|Gilde|Guilde
+도구점|Item shop|Tienda de objetos|道具屋|道具店|Ausrüstungsladen|Boutique
+상점|Shop|Tienda|商店|商店|Laden|Boutique
+종교 시설|Place of worship|Templo|宗教施設|宗教设施|Gotteshaus|Lieu de culte
+수집가 저택|Collector’s estate|Mansión del coleccionista|収集家の屋敷|收藏家宅邸|Sammleranwesen|Demeure du collectionneur
+왕궁|Palace|Palacio|王宮|王宫|Palast|Palais
+도서관|Library|Biblioteca|図書館|图书馆|Bibliothek|Bibliothèque
+광장|Square|Plaza|広場|广场|Platz|Place
+유적|Ruins|Ruinas|遺跡|遗迹|Ruinen|Ruines
+공관|Embassy|Delegación|公館|公馆|Gesandtschaft|Délégation
+점술소|Fortune-teller|Adivino|占い所|占卜所|Wahrsager|Voyant
+보급과 출항|Supplies and departure|Provisiones y salida|補給と出航|补给与出航|Versorgung und Abfahrt|Ravitaillement et départ
+시세 확인·교역|Prices and trade|Precios y comercio|相場確認・交易|查看行情与贸易|Preise und Handel|Prix et commerce
+선박 건조·기함 교체·수리|Build ships, change flagship and repair|Construir, cambiar buque insignia y reparar|建造・旗艦変更・修理|造船、更换旗舰与维修|Schiffbau, Flaggschiffwechsel und Reparatur|Construction, changement de navire amiral et réparation
+휴식·회식·항해사 영입|Rest, feast and recruit sailors|Descansar, celebrar banquetes y reclutar marinos|休息・宴会・航海士の雇用|休息、聚餐与招募航海士|Erholen, feiern und Seeleute anwerben|Repos, banquets et recrutement
+두카트 예금·인출|Deposit and withdraw ducats|Depositar y retirar ducados|ドゥカートの預金・引き出し|存入与提取杜卡特|Dukaten einzahlen und abheben|Déposer et retirer des ducats
+의뢰·보상·도시 일손 돕기|Commissions, rewards and port work|Encargos, recompensas y trabajo local|依頼・報酬・街の手伝い|委托、奖励与城市工作|Aufträge, Belohnungen und Hafenarbeit|Missions, récompenses et travaux locaux
+항해 도구 구매|Buy sailing equipment|Comprar equipo de navegación|航海道具の購入|购买航海道具|Navigationsausrüstung kaufen|Acheter du matériel de navigation
+문헌 연구|Study documents|Estudiar documentos|文献研究|文献研究|Schriften studieren|Étudier des documents
+유적 조사|Investigate ruins|Explorar ruinas|遺跡調査|调查遗迹|Ruinen untersuchen|Explorer les ruines
+항해사 소재 점치기|Locate a sailor|Localizar a un marino|航海士の居場所を占う|占卜航海士下落|Seeleute aufspüren|Localiser un navigateur
+유적 창 닫기|Close ruins window|Cerrar ventana de ruinas|遺跡画面を閉じる|关闭遗迹窗口|Ruinenfenster schließen|Fermer la fenêtre des ruines
+항만 투자·배당|Port investment & dividends|Inversiones portuarias y dividendos|港湾投資・配当|港口投资与分红|Hafeninvestitionen & Dividenden|Investissement portuaire et dividendes
+제독 영입·지휘|Admirals & command|Almirantes y mando|提督雇用・指揮|招募提督与指挥|Admirale & Kommando|Amiraux et commandement
+세계 항해도 열기|Open world chart|Abrir carta mundial|世界航海図を開く|打开世界航海图|Weltseekarte öffnen|Ouvrir la carte mondiale
+교역 시작|Start trading|Comerciar|交易を始める|开始贸易|Handel beginnen|Commencer à commercer
+지역별 교역품 가격을 비교하고 적재 공간을 관리하세요.|Compare regional prices and manage cargo space.|Compara precios regionales y gestiona la bodega.|地域ごとの交易品価格を比較し、積載スペースを管理しましょう。|比较各地区货物价格并管理货舱空间。|Vergleiche regionale Preise und verwalte den Laderaum.|Comparez les prix régionaux et gérez votre cargaison.
+머물고 있는 항해사|Sailors at the inn|Marinos alojados|滞在中の航海士|当前旅馆的航海士|Anwesende Seeleute|Navigateurs présents
+고용|Recruit|Reclutar|雇用|雇用|Anwerben|Recruter
+영입 완료|Recruited|Reclutado|雇用済み|已招募|Angeworben|Recruté
+보유 중|Owned|En propiedad|所有中|已拥有|Im Besitz|Possédé
+승선 중|Aboard|A bordo|乗船中|已登船|An Bord|À bord
+대기 중|Standing by|En espera|待機中|待命中|In Bereitschaft|En attente
+현재 축복 없음|No active blessing|Sin bendición activa|現在の祝福なし|当前无祝福|Kein aktiver Segen|Aucune bénédiction active
+발견물 일괄 보고|Report all discoveries|Informar de todos los descubrimientos|発見物を一括報告|批量报告发现物|Alle Entdeckungen melden|Signaler toutes les découvertes
+제독 장비|Admiral equipment|Equipo del almirante|提督装備|提督装备|Admiralsausrüstung|Équipement de l’amiral
+재난 대응품·항해 도구|Emergency supplies & navigation tools|Suministros de emergencia y navegación|災害対策品・航海道具|灾害应对物资与航海道具|Notfallbedarf & Navigationsgeräte|Fournitures d’urgence et navigation
+구급 상자 구매 수량|First-aid kits to buy|Botiquines que comprar|救急箱の購入数|急救箱购买数量|Anzahl der Erste-Hilfe-Kästen|Nombre de trousses de secours
+해도·망원경은 영구 도구로 1개만 보유합니다.|Charts and telescopes are permanent tools; you can own one of each.|Las cartas y los catalejos son permanentes; solo puedes tener uno de cada.|海図と望遠鏡は永久道具で、各1個のみ所有できます。|海图和望远镜为永久道具，每种只能拥有一个。|Seekarten und Fernrohre sind dauerhaft; du kannst jeweils eines besitzen.|Les cartes et les longues-vues sont permanentes ; vous pouvez en posséder un de chaque.
+구매|Buy|Comprar|購入|购买|Kaufen|Acheter
+판매|Sell|Vender|売却|出售|Verkaufen|Vendre
+매입|Buy|Comprar|買付|买入|Kaufen|Acheter
+매각|Sell|Vender|売却|卖出|Verkaufen|Vendre
+매입가|Purchase price|Precio de compra|購入価格|购入价|Einkaufspreis|Prix d’achat
+매각가|Sale price|Precio de venta|売却価格|出售价|Verkaufspreis|Prix de vente
+가격|Price|Precio|価格|价格|Preis|Prix
+수량|Quantity|Cantidad|数量|数量|Menge|Quantité
+교역품|Trade goods|Mercancías|交易品|贸易品|Handelswaren|Marchandises
+원산지|Origin|Origen|原産地|原产地|Herkunft|Origine
+보유|Owned|En propiedad|所有|拥有|Besitz|Possédé
+적재량|Cargo capacity|Capacidad de carga|積載量|载货量|Ladekapazität|Capacité de chargement
+창고|Warehouse|Almacén|倉庫|仓库|Lager|Entrepôt
+전체 판매|Sell all|Vender todo|すべて売却|全部出售|Alles verkaufen|Tout vendre
+최대|Maximum|Máximo|最大|最大|Maximum|Maximum
+합계|Total|Total|合計|总计|Gesamt|Total
+순수익|Net profit|Beneficio neto|純利益|净利润|Nettogewinn|Bénéfice net
+수익|Profit|Beneficio|利益|利润|Gewinn|Bénéfice
+손익|Profit / loss|Beneficio / pérdida|損益|盈亏|Gewinn / Verlust|Gain / perte
+구입|Purchase|Comprar|購入|购买|Kaufen|Acheter
+선박|Ships|Barcos|船舶|船舶|Schiffe|Navires
+기함|Flagship|Buque insignia|旗艦|旗舰|Flaggschiff|Navire amiral
+예비선|Reserve ship|Barco de reserva|予備船|备用船|Reserveschiff|Navire de réserve
+전투력|Combat power|Poder de combate|戦闘力|战斗力|Kampfkraft|Puissance de combat
+속도|Speed|Velocidad|速度|速度|Geschwindigkeit|Vitesse
+내구도|Durability|Durabilidad|耐久度|耐久|Haltbarkeit|Résistance
+무장|Armament|Armamento|武装|武装|Bewaffnung|Armement
+선원|Crew|Tripulación|船員|船员|Besatzung|Équipage
+등급|Tier|Grado|等級|等级|Stufe|Rang
+전설|Legendary|Legendario|伝説|传说|Legendär|Légendaire
+영웅|Epic|Épico|英雄|史诗|Episch|Épique
+희귀|Rare|Raro|希少|稀有|Selten|Rare
+고급|Fine|Superior|上級|高级|Hochwertig|Supérieur
+탐사력|Exploration skill|Capacidad de exploración|探査力|探险能力|Erkundungsfähigkeit|Capacité d’exploration
+지식|Knowledge|Conocimiento|知識|知识|Wissen|Connaissances
+함대 사령부|Fleet headquarters|Cuartel general de la flota|艦隊司令部|舰队司令部|Flottenhauptquartier|Quartier général de la flotte
+함대 창설|Create fleet|Crear flota|艦隊を設立|创建舰队|Flotte gründen|Créer une flotte
+직접 지휘|Take command|Tomar el mando|直接指揮|亲自指挥|Selbst befehligen|Prendre le commandement
+귀환 완료|Returned|Ha regresado|帰還完了|已返回|Zurückgekehrt|De retour
+파견 중|On assignment|En misión|派遣中|派遣中|Im Einsatz|En mission
+대기|Standby|En espera|待機|待命|Bereit|En attente
+선박을 편성하세요|Assign ships|Asigna barcos|船舶を編成してください|请编入船舶|Schiffe zuweisen|Affectez des navires
+파견|Dispatch|Misión|派遣|派遣|Einsatz|Mission
+파견 보상 수령|Claim dispatch rewards|Recoger recompensas de misión|派遣報酬を受領|领取派遣奖励|Einsatzbelohnung abholen|Récupérer les récompenses
+함대 정보 · 이름 변경|Fleet details · rename|Datos de la flota · cambiar nombre|艦隊情報・名前変更|舰队详情 · 更名|Flottendetails · umbenennen|Détails de la flotte · renommer
+편성 · 인원 · 부품|Formation · crew · parts|Formación · tripulación · piezas|編成・人員・部品|编队 · 人员 · 部件|Aufstellung · Personal · Bauteile|Formation · équipage · pièces
+지역 파견|Regional assignment|Misión regional|地域派遣|地区派遣|Regionaler Einsatz|Mission régionale
+타 지역 파견|Dispatch to another region|Enviar a otra región|他地域へ派遣|派往其他地区|In andere Region entsenden|Envoyer dans une autre région
+전체 수리 · {0} D|Repair all · {0} D|Reparar todo · {0} D|一括修理・{0} D|全部维修 · {0} D|Alles reparieren · {0} D|Tout réparer · {0} D
+이름 변경|Rename|Cambiar nombre|名前変更|更名|Umbenennen|Renommer
+함대 이름|Fleet name|Nombre de la flota|艦隊名|舰队名称|Flottenname|Nom de la flotte
+선박 이름|Ship name|Nombre del barco|船名|船名|Schiffsname|Nom du navire
+선박 이름 1~24자|Ship name: 1–24 characters|Nombre: 1–24 caracteres|船名：1〜24文字|船名：1至24个字符|Schiffsname: 1–24 Zeichen|Nom : 1 à 24 caractères
+이 함대 기함으로 지정|Set as fleet flagship|Designar buque insignia|この艦隊の旗艦に指定|设为本舰队旗舰|Als Flaggschiff festlegen|Définir comme navire amiral
+예비선 추가|Add reserve ship|Añadir barco de reserva|予備船を追加|添加备用船|Reserveschiff hinzufügen|Ajouter un navire de réserve
+편성|Assign|Asignar|編成|编入|Zuweisen|Affecter
+출발·귀환 중심도시|Departure and return hub|Centro de salida y regreso|出発・帰還拠点|出发与返回的中心城市|Abfahrts- und Rückkehrhafen|Port de départ et de retour
+왕복 해상 거리|Round-trip sea distance|Distancia marítima de ida y vuelta|往復航海距離|往返海上距离|Seestrecke hin und zurück|Distance maritime aller-retour
+실제 파견 시간|Real-world mission duration|Duración real de la misión|現実時間の派遣期間|实际派遣时长|Reale Einsatzdauer|Durée réelle de la mission
+파견 비용|Dispatch fee|Coste de la misión|派遣費用|派遣费用|Einsatzkosten|Coût de la mission
+귀환 보상|Return reward|Recompensa al regresar|帰還報酬|返回奖励|Rückkehrbelohnung|Récompense au retour
+파견 출발|Begin assignment|Iniciar misión|派遣開始|出发派遣|Einsatz beginnen|Lancer la mission
+선박을 한 척 이상 편성하세요.|Assign at least one ship.|Asigna al menos un barco.|船舶を1隻以上編成してください。|请至少编入一艘船。|Weise mindestens ein Schiff zu.|Affectez au moins un navire.
+즉시 귀환|Return immediately|Regresar ahora|即時帰還|立即返回|Sofort zurückkehren|Rentrer immédiatement
+남은 시간 50% 단축|Halve remaining time|Reducir el tiempo restante a la mitad|残り時間を50%短縮|剩余时间缩短50%|Restzeit halbieren|Réduire de moitié le temps restant
+승선|Board|Embarcar|乗船|登船|An Bord|Embarquer
+선원 충원|Recruit crew|Reponer tripulación|船員補充|补充船员|Besatzung auffüllen|Recruter un équipage
+최소 선원|Minimum crew|Tripulación mínima|最少船員|最低船员|Mindestbesatzung|Équipage minimum
+최대 선원|Maximum crew|Tripulación máxima|最大船員|最大船员|Maximale Besatzung|Équipage maximum
+함대 해전|Fleet battle|Batalla de flotas|艦隊海戦|舰队海战|Flottenschlacht|Bataille de flottes
+항해 중에도 주변 해적과 국가 함대를 실시간으로 탐지하고 교전할 수 있습니다.|Detect and engage nearby pirates and national fleets in real time, even whilst sailing.|Detecta y combate piratas y flotas nacionales en tiempo real, incluso mientras navegas.|航海中でも周囲の海賊や国家艦隊をリアルタイムで探知し、交戦できます。|航行中也可实时探测并交战附近海盗与国家舰队。|Auch während der Fahrt kannst du Piraten und nationale Flotten in Echtzeit orten und bekämpfen.|Détectez et affrontez les pirates et les flottes nationales en temps réel, même en navigation.
+인근 해역에 함선이 존재하지 않습니다.|There are no ships in nearby waters.|No hay barcos en las aguas cercanas.|近海に艦船はいません。|附近海域没有船只。|In den nahen Gewässern gibt es keine Schiffe.|Aucun navire dans les eaux voisines.
+함대 전투력|Fleet combat power|Poder de combate de la flota|艦隊戦闘力|舰队战斗力|Flottenkampfkraft|Puissance de la flotte
+현재 승리 확률|Current victory chance|Probabilidad actual de victoria|現在の勝率|当前胜率|Aktuelle Siegchance|Chance de victoire actuelle
+예상 승리 확률|Estimated victory chance|Probabilidad estimada de victoria|予想勝率|预计胜率|Geschätzte Siegchance|Chance de victoire estimée
+아군 전투력|Friendly combat power|Poder aliado|味方戦闘力|我方战斗力|Eigene Kampfkraft|Puissance alliée
+적군 전투력|Enemy combat power|Poder enemigo|敵戦闘力|敌方战斗力|Feindliche Kampfkraft|Puissance ennemie
+일제 포격|Broadside|Andanada|一斉砲撃|齐射|Breitseite|Bordée
+백병전|Boarding action|Abordaje|白兵戦|接舷战|Entern|Abordage
+방어 사격|Defensive fire|Fuego defensivo|防御射撃|防御射击|Abwehrfeuer|Tir défensif
+퇴각|Withdraw|Retirarse|撤退|撤退|Rückzug|Se replier
+승리|Victory|Victoria|勝利|胜利|Sieg|Victoire
+패배|Defeat|Derrota|敗北|失败|Niederlage|Défaite
+일제사격 명령 완료|Broadside ordered|Andanada ordenada|一斉射撃命令済み|已下达齐射命令|Breitseite befohlen|Bordée ordonnée
+포격 위치 확보 중|Moving into firing position|Buscando posición de tiro|砲撃位置を確保中|正在进入炮击位置|Feuerposition wird bezogen|Mise en position de tir
+일제사격 · 전투력 +6%|Broadside · combat power +6%|Andanada · poder +6%|一斉射撃・戦闘力+6%|齐射 · 战斗力+6%|Breitseite · Kampfkraft +6%|Bordée · puissance +6 %
+연안 해적 토벌|Coastal pirate hunt|Cazar piratas costeros|沿岸海賊討伐|讨伐沿岸海盗|Küstenpiraten bekämpfen|Chasse aux pirates côtiers
+해상 교전 시작 · 24초|Engage at sea · 24 seconds|Iniciar combate naval · 24 s|海上交戦開始・24秒|开始海战 · 24秒|Seegefecht beginnen · 24 Sekunden|Engager le combat naval · 24 secondes
+전투 판정|Battle resolution|Resolución del combate|戦闘判定|战斗判定|Kampfauswertung|Résolution du combat
+즉시 종료|Finish now|Finalizar ahora|即時終了|立即结束|Sofort beenden|Terminer maintenant
+전투 종료|Battle over|Fin del combate|戦闘終了|战斗结束|Kampf beendet|Combat terminé
+박빙 · 전투력 차이 20% 이내|Evenly matched · power gap within 20%|Igualado · diferencia de poder de hasta el 20 %|接戦・戦闘力差20%以内|势均力敌 · 战力差20%以内|Ausgeglichen · Kraftunterschied bis 20 %|Forces proches · écart de puissance inférieur à 20 %
+아군 우세 · 방심하면 패배할 수 있습니다|Advantage to you · defeat remains possible|Ventaja aliada · aún puedes perder|味方優勢・油断すると敗北します|我方占优 · 仍可能战败|Eigener Vorteil · Niederlage weiterhin möglich|Avantage allié · la défaite reste possible
+적군 우세 · 열세에서도 승리할 수 있습니다|Enemy advantage · victory remains possible|Ventaja enemiga · aún puedes ganar|敵優勢・劣勢でも勝機はあります|敌方占优 · 仍有获胜可能|Feindlicher Vorteil · Sieg weiterhin möglich|Avantage ennemi · la victoire reste possible
+항구 공격|Port assault|Ataque al puerto|港湾攻撃|攻击港口|Hafenangriff|Assaut du port
+성공 확률|Success chance|Probabilidad de éxito|成功率|成功率|Erfolgschance|Probabilité de réussite
+함대 준비|Fleet readiness|Preparación de la flota|艦隊準備|舰队准备|Flottenbereitschaft|Préparation de la flotte
+함대 준비도|Fleet readiness|Preparación de la flota|艦隊準備度|舰队准备度|Flottenbereitschaft|Niveau de préparation
+제독 명령 : 인근 자국 함대 징발|Admiral’s order: requisition nearby national fleets|Orden del almirante: requisar flotas nacionales cercanas|提督命令：近隣の自国艦隊を徴発|提督命令：征调附近本国舰队|Admiralsbefehl: nahe eigene Flotten einziehen|Ordre de l’amiral : réquisitionner les flottes nationales proches
+해상 보험|Marine insurance|Seguro marítimo|海上保険|海上保险|Seeversicherung|Assurance maritime
+선체 수리비|Hull repair costs|Coste de reparación del casco|船体修理費|船体维修费|Rumpfreparaturkosten|Frais de réparation de coque
+최소 선원 보충비|Minimum crew replacement costs|Coste para reponer la tripulación mínima|最少船員補充費|最低船员补充费|Kosten der Mindestbesatzung|Frais de remplacement de l’équipage minimum
+손실 교역품 구매 원가|Original cost of lost goods|Coste de compra de mercancías perdidas|失った交易品の購入原価|损失贸易品的购入成本|Einkaufskosten verlorener Waren|Coût d’achat des marchandises perdues
+소지금 손실|Cash lost|Efectivo perdido|所持金の損失|现金损失|Bargeldverlust|Perte d’argent liquide
+손실 항목|Loss category|Tipo de pérdida|損失項目|损失项目|Schadensart|Type de perte
+이번 피해 평가액|Assessed loss|Pérdida valorada|今回の損害評価額|本次损失估值|Bewerteter Schaden|Montant du préjudice
+요율 적용액|Amount after coverage rate|Importe tras aplicar la cobertura|補償率適用額|按赔付率计算的金额|Betrag nach Deckungssatz|Montant après application du taux
+세부 기록 없음|No detailed record|Sin registro detallado|詳細記録なし|无详细记录|Keine Detailaufzeichnung|Aucun détail enregistré
+가입한 보험이 없습니다.|No active insurance policy.|No tienes seguro contratado.|保険に加入していません。|尚未投保。|Keine Versicherung abgeschlossen.|Aucune assurance souscrite.
+적재물|Cargo|Carga|積荷|货物|Ladung|Cargaison
+소지금|Cash|Efectivo|所持金|持有现金|Bargeld|Argent liquide
+보험 가입|Take out insurance|Contratar seguro|保険に加入|购买保险|Versicherung abschließen|Souscrire une assurance
+보장 만료|Coverage expired|Cobertura caducada|補償期間終了|保障已到期|Deckung abgelaufen|Couverture expirée
+기존 계약을 종료하고 새로 가입|End current policy and take out a new one|Finalizar la póliza y contratar una nueva|現契約を終了して新規加入|终止现有合同并重新投保|Alten Vertrag beenden und neuen abschließen|Terminer le contrat actuel et en souscrire un nouveau
+보험 적재물 보장 한도|Insured cargo limit|Límite de cobertura de la carga|積荷の補償限度額|货物保险限额|Versicherungsgrenze für Ladung|Plafond de couverture de la cargaison
+사고당 적재물 구매 원가 한도|Cargo purchase-cost limit per incident|Límite de coste de carga por siniestro|事故ごとの積荷購入原価限度額|每次事故的货物购入成本限额|Ladungskostenlimit je Schadenfall|Plafond du coût d’achat par sinistre
+세계 공통 보험금 내역|Global insurance claims|Historial mundial de indemnizaciones|世界共通の保険金履歴|全球保险理赔记录|Weltweite Versicherungszahlungen|Historique mondial des indemnisations
+아직 정산한 사고가 없습니다.|No claims have been settled yet.|Aún no se ha liquidado ningún siniestro.|まだ精算済みの事故はありません。|尚无已结算的事故。|Noch keine Schäden abgerechnet.|Aucun sinistre réglé pour le moment.
+해전 종료|End of naval battle|Fin de la batalla naval|海戦終了|海战结束|Ende der Seeschlacht|Fin de la bataille navale
+항구 공격 종료|End of port assault|Fin del ataque al puerto|港湾攻撃終了|港口攻击结束|Ende des Hafenangriffs|Fin de l’assaut du port
+보험금 즉시 지급 +{0} D|Insurance paid immediately +{0} D|Seguro pagado al instante +{0} D|保険金即時支給+{0} D|保险金即时赔付+{0} D|Versicherung sofort ausgezahlt +{0} D|Assurance versée immédiatement +{0} D
+현재 함대 구성과 일치|Matches the current fleet|Coincide con la flota actual|現在の艦隊編成と一致|与当前舰队配置一致|Entspricht der aktuellen Flotte|Correspond à la flotte actuelle
+해전·항구 공격:|Naval battles and port assaults:|Batallas navales y ataques a puertos:|海戦・港湾攻撃：|海战与港口攻击：|Seeschlachten und Hafenangriffe:|Batailles navales et assauts de ports :
+해상 재난·난파·보급 고갈:|Disasters, shipwrecks and exhausted supplies:|Desastres, naufragios y falta de provisiones:|海上災害・難破・物資枯渇：|海上灾难、沉船与补给耗尽：|Katastrophen, Schiffbruch und leere Vorräte:|Catastrophes, naufrages et pénuries :
+함대 화물|Fleet cargo|Carga de la flota|艦隊の積荷|舰队货物|Flottenladung|Cargaison de la flotte
+품목을 눌러 거래 수량 선택|Select an item to choose the quantity|Elige un artículo y la cantidad|品目を押して取引数量を選択|点击货物选择交易数量|Ware auswählen und Menge festlegen|Choisissez une marchandise et la quantité
+교역 물품 구분|Trade categories|Categorías de mercancías|交易品の分類|贸易品分类|Warenkategorien|Catégories de marchandises
+교역소 판매품 · {0}종|Market stock · {0} types|Mercancías del mercado · {0} tipos|交易所の商品・{0}種類|市场商品 · {0}种|Marktangebot · {0} Arten|Marchandises du comptoir · {0} types
+내 함대 화물 · {0}종|My fleet’s cargo · {0} types|Carga de mi flota · {0} tipos|自艦隊の積荷・{0}種類|我的舰队货物 · {0}种|Eigene Ladung · {0} Arten|Ma cargaison · {0} types
+매각 단가|Sale price per unit|Precio de venta por unidad|売却単価|出售单价|Verkaufspreis je Stück|Prix de vente unitaire
+구매 단가|Purchase price per unit|Precio de compra por unidad|購入単価|购买单价|Einkaufspreis je Stück|Prix d’achat unitaire
+함대 보유|Fleet stock|Existencias de la flota|艦隊保有|舰队持有|Flottenbestand|Stock de la flotte
+교역소 재고|Market stock|Existencias del mercado|交易所の在庫|市场库存|Marktbestand|Stock du comptoir
+판매 수량 선택|Choose quantity to sell|Elegir cantidad de venta|売却数量を選択|选择出售数量|Verkaufsmenge wählen|Choisir la quantité à vendre
+구매 수량 선택|Choose quantity to buy|Elegir cantidad de compra|購入数量を選択|选择购买数量|Kaufmenge wählen|Choisir la quantité à acheter
+보유 화물을 교역소에 판매합니다.|Sell your cargo to the market.|Vende tu carga al mercado.|所有する積荷を交易所に売却します。|将持有货物出售给市场。|Verkaufe deine Ladung an den Markt.|Vendez votre cargaison au comptoir.
+교역소 재고를 함대에 싣습니다.|Load market goods onto your fleet.|Carga las mercancías del mercado en tu flota.|交易所の商品を艦隊に積み込みます。|将市场商品装载到舰队。|Lade Marktwaren auf deine Flotte.|Chargez les marchandises du comptoir sur votre flotte.
+매입 가능|Can buy|Disponible para comprar|購入可能|可购入|Kauf möglich|Achat possible
+재고|Stock|Existencias|在庫|库存|Bestand|Stock
+남은 적재 공간|Remaining cargo space|Espacio de carga restante|残り積載スペース|剩余货舱空间|Freier Laderaum|Espace de chargement restant
+이번 거래 가능|Available for this trade|Disponible en esta operación|今回の取引可能数|本次可交易数量|Für diesen Handel verfügbar|Disponible pour cet échange
+거래 수량|Trade quantity|Cantidad de la operación|取引数量|交易数量|Handelsmenge|Quantité échangée
+거래 수량 조절|Adjust trade quantity|Ajustar cantidad|取引数量を調整|调整交易数量|Handelsmenge anpassen|Ajuster la quantité
+최대 {0}개|Up to {0} units|Hasta {0} unidades|最大{0}個|最多{0}个|Bis zu {0} Stück|Jusqu’à {0} unités
+{0}개|{0} units|{0} unidades|{0}個|{0}个|{0} Stück|{0} unités
+{0}척|{0} ships|{0} barcos|{0}隻|{0}艘|{0} Schiffe|{0} navires
+{0}명|{0} people|{0} personas|{0}名|{0}人|{0} Personen|{0} personnes
+{0}일|{0} days|{0} días|{0}日|{0}天|{0} Tage|{0} jours
+{0}초|{0} seconds|{0} segundos|{0}秒|{0}秒|{0} Sekunden|{0} secondes
+{0}단계|Tier {0}|Nivel {0}|段階{0}|第{0}级|Stufe {0}|Niveau {0}
+{0}등급|Tier {0}|Grado {0}|等級{0}|等级{0}|Stufe {0}|Rang {0}
+협상 전 {0} · 관세 포함|Before negotiation {0} · includes tariffs|Antes de negociar {0} · aranceles incluidos|交渉前{0}・関税込み|议价前{0} · 含关税|Vor Verhandlung {0} · inklusive Zölle|Avant négociation {0} · droits inclus
+수령액|Amount received|Importe recibido|受取額|实收金额|Erhaltener Betrag|Montant reçu
+결제액|Amount payable|Importe a pagar|支払額|支付金额|Zahlbetrag|Montant à payer
+협상 제안 {0}% · 협상 성공 {1}%|Negotiation offered {0}% · success {1}%|Oferta de negociación {0} % · éxito {1} %|交渉提案{0}%・交渉成功{1}%|议价提案{0}% · 议价成功{1}%|Verhandlungsangebot {0} % · Erfolg {1} %|Proposition de négociation {0} % · réussite {1} %
+교역소 매입 한도 소진 · 갱신 후 판매할 수 있습니다.|Market purchase limit reached · sell after the next refresh.|Límite de compra agotado · podrás vender tras la renovación.|交易所の買取限度に達しました。更新後に売却できます。|市场收购额度已用尽，刷新后可出售。|Ankauflimit erreicht · nach Aktualisierung wieder verkaufen.|Limite d’achat atteinte · vente possible après actualisation.
+판매할 화물이 없습니다.|No cargo to sell.|No hay carga para vender.|売却できる積荷がありません。|没有可出售的货物。|Keine Ladung zum Verkauf.|Aucune cargaison à vendre.
+재고가 소진됐습니다. 재입고를 기다리세요.|Out of stock. Wait for restocking.|Sin existencias. Espera a la reposición.|在庫切れです。入荷をお待ちください。|库存已售罄，请等待补货。|Ausverkauft. Warte auf neue Waren.|Stock épuisé. Attendez le réapprovisionnement.
+적재 공간이나 두카트가 부족합니다.|Insufficient cargo space or ducats.|Falta espacio de carga o ducados.|積載スペースまたはドゥカートが不足しています。|货舱空间或杜卡特不足。|Zu wenig Laderaum oder Dukaten.|Espace de chargement ou ducats insuffisants.
+전량|All|Todo|全量|全部|Alles|Tout
+재고 전량|All stock|Todas las existencias|在庫すべて|全部库存|Gesamter Bestand|Tout le stock
+가능 수량 전부|Maximum available|Máximo disponible|可能な数量すべて|全部可用数量|Maximal verfügbare Menge|Quantité maximale disponible
+세계은행 · 모든 항구 공동 계좌|World Bank · shared account at every port|Banco Mundial · cuenta común en todos los puertos|世界銀行・全港共通口座|世界银行 · 所有港口共用账户|Weltbank · gemeinsames Konto in allen Häfen|Banque mondiale · compte commun à tous les ports
+거래 금액|Transaction amount|Importe de la operación|取引金額|交易金额|Transaktionsbetrag|Montant de l’opération
+은행 거래 금액|Bank transaction amount|Importe de la operación bancaria|銀行取引金額|银行交易金额|Banktransaktionsbetrag|Montant de l’opération bancaire
+예금|Deposit|Depositar|預金|存款|Einzahlen|Déposer
+인출|Withdraw|Retirar|引き出し|取款|Abheben|Retirer
+최고 선단 레벨|Maximum fleet level|Nivel máximo de flota|最高船団レベル|船队满级|Maximale Flottenstufe|Niveau de flotte maximal
+선단 Lv.{0}|Fleet Lv.{0}|Flota niv.{0}|船団Lv.{0}|船队等级{0}|Flotte St.{0}|Flotte niv.{0}
+최대 {0}등급 선박 건조 가능|Build ships up to tier {0}|Construye barcos hasta grado {0}|等級{0}まで建造可能|可建造最高{0}级船舶|Schiffbau bis Stufe {0}|Construction jusqu’au rang {0}
+추가 투자금|Additional investment|Inversión adicional|追加投資額|追加投资金额|Zusatzinvestition|Investissement supplémentaire
+투자하기|Invest|Invertir|投資する|投资|Investieren|Investir
+투자금|Investment|Inversión|投資額|投资额|Investition|Investissement
+혜택|Benefits|Ventajas|特典|权益|Vorteile|Avantages
+배당 대기|Dividends pending|Dividendos pendientes|配当待ち|等待分红|Dividenden ausstehend|Dividendes en attente
+아직 투자한 항구가 없습니다.|No port investments yet.|Aún no has invertido en ningún puerto.|まだ投資した港はありません。|尚未投资任何港口。|Noch keine Hafeninvestitionen.|Aucun investissement portuaire pour le moment.
+전 항구 배당 일괄 수령|Collect all port dividends|Cobrar todos los dividendos portuarios|全港の配当を一括受領|领取所有港口分红|Alle Hafendividenden abholen|Récupérer tous les dividendes portuaires
+항해 재난 대응품|Maritime emergency supplies|Suministros para emergencias marítimas|航海災害対策品|航海灾难应对物资|Seenotfallbedarf|Fournitures d’urgence en mer
+구매 수량|Quantity to buy|Cantidad de compra|購入数量|购买数量|Kaufmenge|Quantité à acheter
+재난 대응품 구매 수량|Emergency supply quantity|Cantidad de suministros de emergencia|災害対策品の購入数|应急物资购买数量|Menge an Notfallbedarf|Quantité de fournitures d’urgence
+해적|Pirates|Piratas|海賊|海盗|Piraten|Pirates
+선박 부품 상점|Ship parts shop|Tienda de piezas navales|船舶部品店|船舶部件商店|Schiffsbauteileladen|Boutique de pièces navales
+제독 장비 상점|Admiral equipment shop|Tienda de equipo de almirante|提督装備店|提督装备商店|Admiralsausrüstungsladen|Boutique d’équipement d’amiral
+장비 구매 수량|Equipment quantity|Cantidad de equipo|装備購入数|装备购买数量|Ausrüstungsmenge|Quantité d’équipement
+등급별 판매 항구|Ports selling each tier|Puertos de venta por grado|等級別の販売港|各等级出售港口|Verkaufshäfen nach Stufe|Ports de vente par rang
+선박 장착 부품|Installed ship parts|Piezas instaladas|船舶装着部品|已装配船舶部件|Montierte Schiffsbauteile|Pièces installées
+미장착|Not installed|Sin instalar|未装着|未安装|Nicht montiert|Non installé
+미장착 · 보관함으로|Remove · return to storage|Retirar · devolver al almacén|取り外す・倉庫へ|卸下 · 放入库存|Abmontieren · einlagern|Retirer · ranger
+제독 착용 장비|Admiral’s equipped items|Objetos equipados del almirante|提督の着用装備|提督穿戴装备|Angelegte Admiralsausrüstung|Équipement porté par l’amiral
+장비를 관리할 제독|Admiral to equip|Almirante que equipar|装備を管理する提督|选择要管理装备的提督|Auszurüstender Admiral|Amiral à équiper
+미착용|Not equipped|Sin equipar|未着用|未穿戴|Nicht angelegt|Non équipé
+미착용 · 보관함으로|Unequip · return to storage|Desequipar · devolver al almacén|装備解除・倉庫へ|脱下 · 放入库存|Ablegen · einlagern|Déséquiper · ranger
+부품·등급|Parts and tier|Piezas y grado|部品・等級|部件与等级|Bauteile und Stufe|Pièces et rang
+해전 기여|Battle contribution|Aportación al combate|海戦への寄与|海战贡献|Schlachtbeitrag|Contribution au combat
+점령 기여|Conquest contribution|Aportación a la conquista|占領への寄与|占领贡献|Eroberungsbeitrag|Contribution à la conquête
+유효 장비|Effective equipment|Equipo efectivo|有効装備|有效装备|Wirksame Ausrüstung|Équipement actif
+역할|Role|Función|役割|职责|Rolle|Rôle
+미착용·레벨 미달|Unequipped or level too low|Sin equipar o nivel insuficiente|未着用・レベル不足|未装备或等级不足|Nicht angelegt oder Stufe zu niedrig|Non équipé ou niveau insuffisant
+함대 지휘|Fleet command|Mando de la flota|艦隊指揮|舰队指挥|Flottenführung|Commandement de flotte
+최종 승률 {0}|Final victory chance {0}|Probabilidad final de victoria {0}|最終勝率{0}|最终胜率{0}|Endgültige Siegchance {0}|Chance de victoire finale {0}
+장비 확률 보너스 · 부품 장착 {0}/{1}척|Equipment chance bonus · {0}/{1} ships fitted|Bonificación de equipo · {0}/{1} barcos equipados|装備確率ボーナス・部品装着{0}/{1}隻|装备概率加成 · 已装配{0}/{1}艘|Ausrüstungsbonus · {0}/{1} Schiffe ausgestattet|Bonus d’équipement · {0}/{1} navires équipés
+세계 항해도|World sea chart|Carta náutica mundial|世界航海図|世界航海图|Weltseekarte|Carte marine mondiale
+해상 항해 중|Sailing at sea|Navegando en alta mar|海上航行中|正在海上航行|Auf See|Navigation en mer
+개발자 전체 지도|Developer world map|Mapa completo de desarrollo|開発者用全体地図|开发者完整地图|Entwickler-Weltkarte|Carte complète développeur
+국가별 항구 이름 색상|Port-name colours by nation|Colores de puertos por nación|国家別の港名色|按国家区分港名颜色|Hafennamenfarben nach Staat|Couleurs des ports par nation
+독립|Independent|Independiente|独立|独立|Unabhängig|Indépendant
+중립 자유항|Neutral free port|Puerto libre neutral|中立自由港|中立自由港|Neutraler Freihafen|Port franc neutre
+항해사 모집 거점|Navigator recruitment hub|Centro de reclutamiento|航海士募集拠点|航海士招募据点|Rekrutierungszentrum|Centre de recrutement
+지도 확대|Zoom in|Acercar mapa|地図を拡大|放大地图|Karte vergrößern|Zoom avant
+지도 축소|Zoom out|Alejar mapa|地図を縮小|缩小地图|Karte verkleinern|Zoom arrière
+선택 항구 확대|Zoom to selected port|Ampliar el puerto elegido|選択した港を拡大|放大所选港口|Ausgewählten Hafen vergrößern|Zoomer sur le port sélectionné
+항구·옛 지명·국가 검색|Search ports, historical names or nations|Buscar puertos, nombres históricos o naciones|港・旧地名・国家を検索|搜索港口、旧地名或国家|Häfen, historische Namen oder Staaten suchen|Rechercher ports, noms historiques ou nations
+항구 검색|Search ports|Buscar puertos|港を検索|搜索港口|Häfen suchen|Rechercher des ports
+항해사 여관만|Recruitment inns only|Solo posadas de reclutamiento|航海士のいる宿屋のみ|仅显示招募旅馆|Nur Rekrutierungsgasthäuser|Auberges de recrutement uniquement
+시설 찾기|Find facilities|Buscar instalaciones|施設を探す|查找设施|Einrichtungen finden|Trouver des installations
+항구 검색 결과|Port search results|Resultados de búsqueda de puertos|港の検索結果|港口搜索结果|Hafensuchergebnisse|Résultats de recherche des ports
+{0}개 항구|{0} ports|{0} puertos|{0}港|{0}个港口|{0} Häfen|{0} ports
+조건에 맞는 항구가 없습니다.|No ports match your search.|Ningún puerto coincide con la búsqueda.|条件に合う港はありません。|没有符合条件的港口。|Keine passenden Häfen gefunden.|Aucun port ne correspond à la recherche.
+개척 의뢰 필요|Exploration commission required|Requiere encargo de exploración|開拓依頼が必要|需要开拓委托|Erschließungsauftrag erforderlich|Mission d’exploration requise
+개척 진행 중|Exploration in progress|Exploración en curso|開拓進行中|开拓进行中|Erschließung läuft|Exploration en cours
+방문|Visited|Visitado|訪問済み|已访问|Besucht|Visité
+항해 중 확인|Sighted whilst sailing|Avistado durante la navegación|航海中に確認|航行中发现|Auf See gesichtet|Repéré en navigation
+문헌 해도|Chart from documents|Carta obtenida de documentos|文献海図|文献海图|Seekarte aus Schriften|Carte issue de documents
+출항 시 결제|Pay on departure|Pagar al zarpar|出航時に支払う|出航时付款|Bei Abfahrt bezahlen|Payer au départ
+변경 시 추가 결제|Additional fee for changing route|Coste adicional al cambiar de ruta|変更時に追加支払い|改道时补付费用|Zusatzgebühr bei Routenwechsel|Supplément lors du changement de route
+이 항로의 운하 통항료 없음|No canal tolls on this route|Sin peajes de canal en esta ruta|この航路の運河通行料なし|此航线无运河通行费|Keine Kanalgebühr auf dieser Route|Aucun péage de canal sur cette route
+남은 항로 보급|Supplies for remaining route|Provisiones para la ruta restante|残り航路の補給|剩余航程补给|Vorräte für die Reststrecke|Provisions pour la route restante
+출항 준비|Departure preparations|Preparativos de salida|出航準備|出航准备|Abfahrtsvorbereitung|Préparatifs de départ
+목적지 변경|Change destination|Cambiar destino|目的地を変更|更改目的地|Ziel ändern|Changer de destination
+사용 언어: {0}|Local languages: {0}|Idiomas locales: {0}|使用言語：{0}|当地语言：{0}|Örtliche Sprachen: {0}|Langues locales : {0}
+항해 중|Sailing|Navegando|航海中|航行中|Unterwegs|En navigation
+교전 중 · 항해 일시 정지|In combat · voyage paused|En combate · navegación en pausa|交戦中・航海一時停止|交战中 · 航行暂停|Im Kampf · Reise pausiert|Au combat · navigation en pause
+10초 = 1일 · 하루마다 식량 1, 식수 1 소비|10 seconds = 1 day · consumes 1 food and 1 water daily|10 s = 1 día · consume 1 de víveres y 1 de agua al día|10秒＝1日・毎日食料1、飲料水1を消費|10秒＝1天 · 每天消耗食物和饮水各1份|10 Sekunden = 1 Tag · täglich je 1 Nahrung und Wasser|10 secondes = 1 jour · consomme 1 vivre et 1 eau par jour
+재생|Play|Reproducir|再生|播放|Abspielen|Lire
+멈춤|Pause|Pausar|一時停止|暂停|Pause|Pause
+항해 재난|Maritime disaster|Desastre marítimo|航海災害|航海灾难|Seekatastrophe|Catastrophe maritime
+변경한 항로|Revised route|Ruta modificada|変更後の航路|变更后的航线|Geänderte Route|Route modifiée
+해상 항로|Sea route|Ruta marítima|海上航路|海上航线|Seeroute|Route maritime
+항해도 · 목적지 변경|Chart · change destination|Carta · cambiar destino|航海図・目的地変更|航海图 · 更改目的地|Seekarte · Ziel ändern|Carte · changer de destination
+{0}일 경과|{0} days elapsed|Han pasado {0} días|{0}日経過|已过{0}天|{0} Tage vergangen|{0} jours écoulés
+외해 대기 중|Waiting offshore|En espera mar adentro|沖合で待機中|正在外海待命|Wartet auf offener See|En attente au large
+입항 기록 동기화 중|Synchronising arrival|Sincronizando la llegada|入港記録を同期中|正在同步入港记录|Ankunft wird synchronisiert|Synchronisation de l’arrivée
+포격 위력|Firepower|Potencia de fuego|砲撃威力|炮击威力|Feuerkraft|Puissance de feu
+기준 속도|Base speed|Velocidad base|基準速度|基础速度|Grundgeschwindigkeit|Vitesse de base
+교역품 공간|Trade cargo space|Espacio para mercancías|交易品スペース|贸易品空间|Handelswarenraum|Espace pour marchandises
+항해사 정원|Navigator capacity|Capacidad de navegantes|航海士定員|航海士名额|Navigatorenplätze|Places de navigateurs
+최소 / 최대 선원|Minimum / maximum crew|Tripulación mínima / máxima|最少／最大船員|最低／最高船员|Mindest- / Höchstbesatzung|Équipage minimum / maximum
+전세계 선박 건조 현황|Worldwide shipbuilding|Construcción naval mundial|世界の造船状況|全球船舶建造进度|Weltweiter Schiffbau|Construction navale mondiale
+건조 완료|Construction complete|Construcción terminada|建造完了|建造完成|Bau abgeschlossen|Construction terminée
+건조 중|Under construction|En construcción|建造中|建造中|Im Bau|En construction
+건조 진행 중|Construction in progress|Construcción en curso|建造進行中|正在建造|Bau läuft|Construction en cours
+인도 대기|Awaiting delivery|Pendiente de entrega|引き渡し待ち|等待交付|Wartet auf Übergabe|En attente de livraison
+완성된 선박 무료 인도받기|Collect completed ship for free|Recoger gratis el barco terminado|完成船を無料で受領|免费领取已建成船舶|Fertiges Schiff kostenlos übernehmen|Récupérer gratuitement le navire achevé
+미배치|Unassigned|Sin asignar|未配置|未分配|Nicht zugewiesen|Non affecté
+정박 예비선|Moored reserve ship|Barco de reserva amarrado|停泊予備船|停泊备用船|Vertäutes Reserveschiff|Navire de réserve amarré
+현재 기함|Current flagship|Buque insignia actual|現在の旗艦|当前旗舰|Aktuelles Flaggschiff|Navire amiral actuel
+다른 함대·예비선|Other fleets and reserves|Otras flotas y reservas|他艦隊・予備船|其他舰队与备用船|Andere Flotten und Reserve|Autres flottes et réserves
+기함 지정|Set flagship|Designar buque insignia|旗艦指定|设为旗舰|Flaggschiff festlegen|Désigner le navire amiral
+수리 · {0} D|Repair · {0} D|Reparar · {0} D|修理・{0} D|维修 · {0} D|Reparieren · {0} D|Réparer · {0} D
+선박 부품 상점 · 대포·돛·선수상|Ship parts shop · cannon, sails and figureheads|Piezas navales · cañones, velas y mascarones|船舶部品店・大砲・帆・船首像|船舶部件商店 · 火炮、船帆与船首像|Schiffsbauteile · Kanonen, Segel und Galionsfiguren|Pièces navales · canons, voiles et figures de proue
+선박 건조 · 선단 Lv.{0}|Shipbuilding · fleet Lv.{0}|Construcción naval · flota niv.{0}|造船・船団Lv.{0}|造船 · 船队等级{0}|Schiffbau · Flotte St.{0}|Construction navale · flotte niv.{0}
+선단 레벨이 2 오를 때마다 다음 등급 해금|Unlock the next tier every 2 fleet levels|Desbloquea el siguiente grado cada 2 niveles de flota|船団レベル2ごとに次の等級を解放|船队每升2级解锁下一等级|Nächste Schiffsstufe alle 2 Flottenstufen|Rang suivant débloqué tous les 2 niveaux de flotte
+전체 등급|All tiers|Todos los grados|全等級|全部等级|Alle Stufen|Tous les rangs
+선박 등급 필터|Ship tier filter|Filtrar por grado de barco|船舶等級フィルター|船舶等级筛选|Schiffsstufenfilter|Filtre par rang de navire
+보유 한도|Ownership limit|Límite de propiedad|所有上限|持有上限|Besitzgrenze|Limite de possession
+공용 건조대 사용 중|Shared dock occupied|Dique compartido ocupado|共用建造台使用中|共用船坞使用中|Gemeinsame Helling belegt|Cale commune occupée
+두카트 부족|Not enough ducats|Ducados insuficientes|ドゥカート不足|杜卡特不足|Nicht genug Dukaten|Ducats insuffisants
+건조 주문|Order construction|Encargar construcción|建造を注文|下单建造|Bau beauftragen|Commander la construction
+샌드박스|Sandbox|Entorno de pruebas|サンドボックス|沙盒|Sandbox|Bac à sable
+일반 플레이|Normal play|Juego normal|通常プレイ|普通游戏|Normales Spiel|Jeu normal
+샌드박스 전용|Sandbox only|Solo en pruebas|サンドボックス専用|仅限沙盒|Nur Sandbox|Bac à sable uniquement
+게임 리셋|Reset game|Reiniciar partida|ゲームをリセット|重置游戏|Spiel zurücksetzen|Réinitialiser la partie
+{0}를 처음부터 다시 시작할까요?|Restart {0} from the beginning?|¿Reiniciar {0} desde el principio?|{0}を最初からやり直しますか？|确定从头开始{0}吗？|{0} von vorn beginnen?|Recommencer {0} depuis le début ?
+일반 플레이 기록은 유지됩니다.|Normal-play progress is retained.|Se conserva el progreso normal.|通常プレイの記録は保持されます。|普通游戏进度将保留。|Der normale Spielstand bleibt erhalten.|La progression normale est conservée.
+별도로 저장된 샌드박스 기록은 유지됩니다.|The separate sandbox save is retained.|Se conserva el guardado independiente de pruebas.|別途保存したサンドボックス記録は保持されます。|独立保存的沙盒进度将保留。|Der separate Sandbox-Spielstand bleibt erhalten.|La sauvegarde séparée du bac à sable est conservée.
+초기화 중…|Resetting…|Reiniciando…|リセット中…|正在重置…|Wird zurückgesetzt…|Réinitialisation…
+예 · 모든 진행 삭제 후 다시 시작|Yes · delete all progress and restart|Sí · borrar todo el progreso y reiniciar|はい・全進行を削除して再開始|是 · 删除所有进度并重新开始|Ja · Fortschritt löschen und neu beginnen|Oui · effacer la progression et recommencer
+해적 제독 연락소|Pirate admiral liaison|Enlace de almirantes piratas|海賊提督連絡所|海盗提督联络处|Kontaktstelle der Piratenadmirale|Bureau des amiraux pirates
+제독 임관실|Admiral commissioning office|Oficina de nombramiento de almirantes|提督任官室|提督任命处|Admiralsamt|Bureau de nomination des amiraux
+이 공관에서 만날 수 있는 제독|Admirals available here|Almirantes disponibles aquí|この公館で会える提督|此公馆可招募的提督|Hier verfügbare Admirale|Amiraux disponibles ici
+일반 항해사는 여관에서, 제독은 각국 거점의 공관에서 영입합니다.|Recruit sailors at inns and admirals at embassies in national hubs.|Recluta marinos en las posadas y almirantes en las delegaciones de los centros nacionales.|一般航海士は宿屋、提督は各国拠点の公館で雇用します。|普通航海士在旅馆招募，提督在各国据点公馆招募。|Seeleute gibt es in Gasthäusern, Admirale in Gesandtschaften der nationalen Zentren.|Recrutez des navigateurs dans les auberges et des amiraux dans les délégations des centres nationaux.
+당신의 항해를 이끌 제독|Choose who will lead your voyage|Elige al almirante que dirigirá tu travesía|航海を率いる提督|率领你航海的提督|Wer führt deine Reise an?|L’amiral qui mènera votre voyage
+제독 지휘권 인계|Transfer admiral command|Transferir el mando del almirante|提督指揮権の引き継ぎ|移交提督指挥权|Admiralskommando übergeben|Transférer le commandement
+제독 선택·지휘권 인계|Choose admiral · transfer command|Elegir almirante · transferir el mando|提督選択・指揮権引き継ぎ|选择提督 · 移交指挥权|Admiral wählen · Kommando übergeben|Choisir un amiral · transférer le commandement
+전체 제독의 영입처와 비용|Recruitment locations and costs for all admirals|Dónde reclutar a cada almirante y su coste|全提督の雇用場所と費用|所有提督的招募地点与费用|Anwerbeorte und Kosten aller Admirale|Lieux et coûts de recrutement des amiraux
+출발|Departure|Salida|出発|出发|Abfahrt|Départ
+영입처|Recruitment location|Lugar de reclutamiento|雇用場所|招募地点|Anwerbeort|Lieu de recrutement
+지휘 중|In command|Al mando|指揮中|指挥中|Im Kommando|Aux commandes
+함대 지휘 중|Commanding a fleet|Al mando de una flota|艦隊指揮中|正在指挥舰队|Befehligt eine Flotte|À la tête d’une flotte
+이 제독으로 출항|Set sail with this admiral|Zarpar con este almirante|この提督で出航|以此提督出航|Mit diesem Admiral auslaufen|Partir avec cet amiral
+제독 영입 · {0} D|Recruit admiral · {0} D|Reclutar almirante · {0} D|提督を雇用・{0} D|招募提督 · {0} D|Admiral anwerben · {0} D|Recruter l’amiral · {0} D
+지휘권 인계 · {0} D|Transfer command · {0} D|Transferir el mando · {0} D|指揮権引き継ぎ・{0} D|移交指挥权 · {0} D|Kommando übergeben · {0} D|Transférer le commandement · {0} D
+영입 필요 · {0} D|Recruit first · {0} D|Requiere reclutamiento · {0} D|雇用が必要・{0} D|需要招募 · {0} D|Zuerst anwerben · {0} D|Recrutement requis · {0} D
+대서양|Atlantic Ocean|Océano Atlántico|大西洋|大西洋|Atlantik|Océan Atlantique
+인도양|Indian Ocean|Océano Índico|インド洋|印度洋|Indischer Ozean|Océan Indien
+태평양|Pacific Ocean|Océano Pacífico|太平洋|太平洋|Pazifik|Océan Pacifique
+유럽|Europe|Europa|ヨーロッパ|欧洲|Europa|Europe
+아프리카|Africa|África|アフリカ|非洲|Afrika|Afrique
+중동·인도|Middle East & India|Oriente Medio e India|中東・インド|中东与印度|Naher Osten & Indien|Moyen-Orient et Inde
+동남아시아|South-East Asia|Sudeste Asiático|東南アジア|东南亚|Südostasien|Asie du Sud-Est
+동아시아|East Asia|Asia Oriental|東アジア|东亚|Ostasien|Asie de l’Est
+북중미|North & Central America|América del Norte y Central|北米・中米|北美与中美|Nord- und Mittelamerika|Amérique du Nord et centrale
+남미|South America|América del Sur|南米|南美|Südamerika|Amérique du Sud
+오세아니아|Oceania|Oceanía|オセアニア|大洋洲|Ozeanien|Océanie
+남극|Antarctica|Antártida|南極|南极|Antarktis|Antarctique
+유럽·카리브|Europe & Caribbean|Europa y Caribe|ヨーロッパ・カリブ|欧洲与加勒比|Europa & Karibik|Europe et Caraïbes
+결과 확인 중…|Checking result…|Comprobando el resultado…|結果を確認中…|正在查看结果…|Ergebnis wird geprüft…|Vérification du résultat…
+즉시 종료 · 결과 확인|Finish now · view result|Finalizar ahora · ver resultado|即時終了・結果確認|立即结束 · 查看结果|Sofort beenden · Ergebnis ansehen|Terminer maintenant · voir le résultat
+북|North|Norte|北|北|Norden|Nord
+목적항|Destination port|Puerto de destino|目的港|目的港|Zielhafen|Port de destination
+출발항|Departure port|Puerto de salida|出発港|出发港|Abfahrtshafen|Port de départ
+강변|Riverside|Ribera|川沿い|河岸|Flussufer|Rive
+소형 항구|Small port|Puerto pequeño|小規模港|小型港口|Kleiner Hafen|Petit port
+중형 항구|Medium port|Puerto mediano|中規模港|中型港口|Mittlerer Hafen|Port moyen
+대형 항구|Large port|Puerto grande|大規模港|大型港口|Großer Hafen|Grand port
+중심도시|Major city|Ciudad principal|中心都市|中心城市|Hauptstadt|Ville principale
+정박 중|Moored|Amarrado|停泊中|停泊中|Vor Anker|Au mouillage
+건물 이름을 누르면 시설에 들어갑니다.|Select a building name to enter.|Pulsa el nombre de un edificio para entrar.|建物名を押すと施設に入れます。|点击建筑名称即可进入设施。|Wähle einen Gebäudenamen, um einzutreten.|Sélectionnez le nom d’un bâtiment pour entrer.
+문화권·규모별 창작 도면 · 실제 도시 배치와 다릅니다.|Illustrative town plans by culture and size · not historical layouts.|Planos ilustrativos por cultura y tamaño · no son trazados históricos.|文化・規模別の創作図面で、実際の都市配置とは異なります。|按文化与规模创作的图示，与真实城市布局不同。|Fiktive Stadtpläne nach Kultur und Größe · keine historischen Grundrisse.|Plans imaginaires selon la culture et la taille, différents des plans historiques.
+등록된 탐사지 없음|No exploration site recorded|Sin lugar de exploración registrado|登録済み探査地なし|无已登记探险地点|Kein Erkundungsort verzeichnet|Aucun site d’exploration enregistré
+발견한 명소 보기|View discovered landmark|Ver lugar descubierto|発見した名所を見る|查看已发现名胜|Entdeckte Sehenswürdigkeit ansehen|Voir le site découvert
+유적·명소 탐사|Explore ruins and landmarks|Explorar ruinas y lugares de interés|遺跡・名所を探査|探索遗迹与名胜|Ruinen und Sehenswürdigkeiten erkunden|Explorer les ruines et les sites
+승리·패배·퇴각 모두 실제 피해를 계산해 교전 종료 직후 자동 지급합니다. 항해 중 전투도 즉시 지급합니다.|Actual losses are paid automatically as soon as combat ends, whether you win, lose or withdraw. Battles during a voyage are also paid immediately.|Las pérdidas reales se indemnizan al terminar el combate, tanto si ganas como si pierdes o te retiras. Los combates durante la navegación también se pagan al instante.|勝利・敗北・撤退を問わず、実際の損害を計算し、交戦終了直後に自動支給します。航海中の戦闘も即時支給します。|无论胜利、失败或撤退，均按实际损失计算，并在战斗结束后立即自动赔付。航行中的战斗也立即赔付。|Tatsächliche Verluste werden direkt nach Kampfende automatisch erstattet, ob Sieg, Niederlage oder Rückzug. Das gilt auch für Kämpfe während einer Reise.|Les pertes réelles sont indemnisées automatiquement dès la fin du combat, en cas de victoire, de défaite ou de retraite. Les combats en navigation sont aussi réglés immédiatement.
+피해가 발생할 때마다 보험금을 확정하고, 피해 후 첫 입항 시 합산 지급합니다. 외해 대기는 입항으로 계산하지 않습니다.|The payout is fixed when each loss occurs and paid in total at the first subsequent port call. Waiting offshore does not count as entering a port.|La indemnización se fija en cada siniestro y se abona al llegar al primer puerto posterior. Esperar mar adentro no cuenta como llegada a puerto.|被害が発生するたびに保険金を確定し、その後最初の入港時に合算支給します。沖合での待機は入港に含みません。|每次受损时确定赔付金额，在受损后首次入港时合并支付。外海待命不计为入港。|Die Entschädigung wird bei jedem Schaden festgelegt und beim ersten anschließenden Hafenbesuch gesammelt ausgezahlt. Warten auf See zählt nicht als Einlaufen.|L’indemnité est fixée à chaque sinistre et versée en totalité lors de la première escale suivante. Attendre au large ne compte pas comme une entrée au port.
+교역품은 손실 수량에 해당하는 실제 매입 원가를 사용합니다. 계약한 적재물 한도 안에서 같은 원산지·보관 위치의 평균 원가를 사용하고, 무료 획득품의 원가는 0 D입니다.|Lost goods are valued at their actual purchase cost. Within the cargo cover limit, the average cost for the same origin and storage location is used. Goods obtained free of charge have a cost of 0 D.|Las mercancías perdidas se valoran por su coste real de compra. Dentro del límite asegurado se usa el coste medio del mismo origen y lugar de almacenamiento. Los bienes gratuitos tienen un coste de 0 D.|失った交易品は実際の購入原価で評価します。契約上の積荷限度内で、同じ原産地・保管場所の平均原価を使います。無料入手品の原価は0 Dです。|损失货物按实际购入成本估值。在货物保险限额内，采用相同产地与存放位置的平均成本。免费获得的货物成本为0 D。|Verlorene Waren werden zum tatsächlichen Einkaufspreis bewertet. Innerhalb der Deckungsgrenze gilt der Durchschnittspreis gleicher Herkunft und Lagerung. Kostenlos erhaltene Waren kosten 0 D.|Les marchandises perdues sont évaluées à leur coût d’achat réel. Le coût moyen de même origine et lieu de stockage est retenu dans la limite assurée. Les biens gratuits valent 0 D.
+현재 함대·적재 한도로 계약 변경 · {0} D|Update policy for this fleet and cargo limit · {0} D|Actualizar póliza para esta flota y límite de carga · {0} D|現在の艦隊・積荷限度で契約変更・{0} D|按当前舰队与货物限额变更合同 · {0} D|Vertrag auf Flotte und Ladungsgrenze anpassen · {0} D|Adapter le contrat à cette flotte et à son plafond · {0} D
+수리|Repair|Reparar|修理|维修|Reparieren|Réparer
+장착|Install|Instalar|装着|安装|Montieren|Installer
+착용|Equip|Equipar|着用|穿戴|Anlegen|Équiper
+해제|Remove|Retirar|解除|卸下|Entfernen|Retirer
+고용 · {0} D|Recruit · {0} D|Reclutar · {0} D|雇用・{0} D|雇用 · {0} D|Anwerben · {0} D|Recruter · {0} D
+보급 충전 · {0} D|Replenish supplies · {0} D|Reponer provisiones · {0} D|補給・{0} D|补充物资 · {0} D|Vorräte auffüllen · {0} D|Ravitailler · {0} D
+거래 완료|Trade complete|Operación completada|取引完了|交易完成|Handel abgeschlossen|Échange terminé
+보상 수령|Claim reward|Recoger recompensa|報酬受領|领取奖励|Belohnung abholen|Récupérer la récompense
+의뢰 수락|Accept commission|Aceptar encargo|依頼を受諾|接受委托|Auftrag annehmen|Accepter la mission
+보고|Report|Informar|報告|报告|Melden|Signaler
+협상|Negotiate|Negociar|交渉|议价|Verhandeln|Négocier
+협상 수락|Accept negotiation|Aceptar negociación|交渉を承諾|接受议价|Verhandlung annehmen|Accepter la négociation
+협상 거절|Decline negotiation|Rechazar negociación|交渉を拒否|拒绝议价|Verhandlung ablehnen|Refuser la négociation
+포르투갈|Portugal|Portugal|ポルトガル|葡萄牙|Portugal|Portugal
+스페인|Spain|España|スペイン|西班牙|Spanien|Espagne
+잉글랜드|England|Inglaterra|イングランド|英格兰|England|Angleterre
+영국|Britain|Gran Bretaña|イギリス|英国|Großbritannien|Grande-Bretagne
+네덜란드|Netherlands|Países Bajos|オランダ|荷兰|Niederlande|Pays-Bas
+프랑스|France|Francia|フランス|法国|Frankreich|France
+독일|Germany|Alemania|ドイツ|德国|Deutschland|Allemagne
+한국|Korea|Corea|韓国|韩国|Korea|Corée
+조선|Joseon|Joseon|朝鮮|朝鲜|Joseon|Joseon
+일본|Japan|Japón|日本|日本|Japan|Japon
+중국|China|China|中国|中国|China|Chine
+오스만|Ottoman Empire|Imperio otomano|オスマン帝国|奥斯曼帝国|Osmanisches Reich|Empire ottoman
+영어|English|Inglés|英語|英语|Englisch|Anglais
+스페인어|Spanish|Español|スペイン語|西班牙语|Spanisch|Espagnol
+일본어|Japanese|Japonés|日本語|日语|Japanisch|Japonais
+중국어|Chinese|Chino|中国語|汉语|Chinesisch|Chinois
+독일어|German|Alemán|ドイツ語|德语|Deutsch|Allemand
+프랑스어|French|Francés|フランス語|法语|Französisch|Français
+한국어|Korean|Coreano|韓国語|韩语|Koreanisch|Coréen
+포르투갈어|Portuguese|Portugués|ポルトガル語|葡萄牙语|Portugiesisch|Portugais
+네덜란드어|Dutch|Neerlandés|オランダ語|荷兰语|Niederländisch|Néerlandais
+구사 언어|Spoken languages|Idiomas hablados|話せる言語|掌握的语言|Gesprochene Sprachen|Langues parlées
+교역 협상 능력|Trade negotiation skill|Habilidad de negociación comercial|交易交渉能力|贸易议价能力|Handelsverhandlungsgeschick|Compétence en négociation commerciale
+언어 문헌 연구|Language study|Estudio de idiomas|言語文献研究|语言文献研究|Sprachstudium|Étude des langues
+학습 인원|Student|Persona que estudia|学習する人物|学习人员|Lernende Person|Personne qui étudie
+연구 언어|Language to study|Idioma que estudiar|研究する言語|研究语言|Zu lernende Sprache|Langue à étudier
+최고 숙련도|Maximum proficiency|Dominio máximo|最高熟練度|最高熟练度|Maximale Sprachkenntnis|Maîtrise maximale
+탐사 학술 연구|Exploration research|Investigación de exploración|探査学術研究|探险学术研究|Erkundungsforschung|Recherche d’exploration
+이 기기에 저장됨|Saved on this device|Guardado en este dispositivo|この端末に保存済み|已保存到此设备|Auf diesem Gerät gespeichert|Sauvegardé sur cet appareil
+연결 확인 필요|Check connection|Comprueba la conexión|接続を確認してください|请检查连接|Verbindung prüfen|Vérifiez la connexion
+플레이어 정보를 확인하지 못했습니다. 다시 연결해 저장된 항해를 이어가세요.|Could not identify the player. Reconnect to continue your saved voyage.|No se pudo identificar al jugador. Vuelve a conectar para continuar tu travesía guardada.|プレイヤー情報を確認できませんでした。再接続して保存した航海を続けてください。|无法确认玩家信息。请重新连接以继续已保存的航行。|Spieler konnte nicht erkannt werden. Verbinde dich neu, um deine gespeicherte Reise fortzusetzen.|Impossible d'identifier le joueur. Reconnectez-vous pour reprendre votre voyage sauvegardé.
+싱글플레이 · 이 기기에 저장|Single player · saved on this device|Un jugador · guardado en este dispositivo|シングルプレイ・この端末に保存|单人游戏 · 保存在此设备|Einzelspieler · auf diesem Gerät gespeichert|Jeu solo · sauvegardé sur cet appareil
+싱글플레이 기록을 매 행동 후 이 기기에 자동 저장합니다.|Your single-player progress is saved on this device after every action.|Tu progreso de un jugador se guarda en este dispositivo tras cada acción.|シングルプレイの記録は行動のたびにこの端末へ自動保存されます。|每次行动后，单人游戏记录都会自动保存到此设备。|Dein Einzelspielerfortschritt wird nach jeder Aktion auf diesem Gerät gespeichert.|Votre progression en solo est sauvegardée sur cet appareil après chaque action.
+현재 게임의 저장 기록과 별도로 저장합니다.|Saved separately from the current game save.|Se guarda aparte de la partida actual.|現在のゲームの保存記録とは別に保存します。|与当前游戏存档分开保存。|Wird getrennt vom aktuellen Spielstand gespeichert.|Enregistré séparément de la sauvegarde actuelle.
+샌드박스는 개발자 모드에서만 열 수 있습니다.|The sandbox is only available in developer mode.|El modo sandbox solo está disponible en modo desarrollador.|サンドボックスは開発者モードでのみ利用できます。|沙盒仅在开发者模式下可用。|Die Sandbox ist nur im Entwicklermodus verfügbar.|Le bac à sable n'est disponible qu'en mode développeur.
+플레이어 정보가 필요합니다.|Player details are required.|Se necesitan los datos del jugador.|プレイヤー情報が必要です。|需要玩家信息。|Spielerdaten werden benötigt.|Les informations du joueur sont nécessaires.
+일반 플레이는 이 기기에서 생성한 최근 50개 백업만 복원합니다. 게임을 초기화하면 이전 백업의 복원 권한도 초기화됩니다. 파일을 직접 수정한 기록과 이전 형식의 백업은 샌드박스에서 확인할 수 있습니다.|Normal play restores only the 50 most recent backups created on this device. Resetting the game also resets restore permission for earlier backups. Manually edited files and backups in older formats can be checked in the sandbox.|El modo normal solo restaura las 50 copias de seguridad más recientes creadas en este dispositivo. Al reiniciar la partida también se reinicia el permiso de restauración de las copias anteriores. Los archivos editados manualmente y las copias en formatos antiguos pueden revisarse en el modo sandbox.|通常プレイでは、この端末で作成した最新50件のバックアップのみ復元できます。ゲームを初期化すると、以前のバックアップの復元権限も初期化されます。手動で編集したファイルや旧形式のバックアップはサンドボックスで確認できます。|普通游戏仅可恢复在此设备上创建的最近50个备份。重置游戏后，之前备份的恢复权限也会重置。手动修改过的文件和旧格式的备份可在沙盒中查看。|Im normalen Spiel werden nur die 50 neuesten auf diesem Gerät erstellten Sicherungen wiederhergestellt. Beim Zurücksetzen des Spiels wird auch die Wiederherstellungsberechtigung älterer Sicherungen zurückgesetzt. Manuell bearbeitete Dateien und Sicherungen in älteren Formaten können in der Sandbox geprüft werden.|Le jeu normal ne restaure que les 50 sauvegardes les plus récentes créées sur cet appareil. Réinitialiser la partie réinitialise aussi l'autorisation de restauration des sauvegardes précédentes. Les fichiers modifiés manuellement et les sauvegardes d'anciens formats peuvent être consultés dans le bac à sable.

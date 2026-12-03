@@ -1,0 +1,2 @@
+import fs from 'node:fs';const mode=process.argv[2],sandbox=mode==='sandbox';import {createGame} from '../lib/game';import data from '../public/data/football.json';const game=createGame(data as any,{team:'agl-12',manager:'Portable Test',title:'Portable '+mode,mode:'manager',sandbox});
+fs.writeFileSync(process.argv[3],JSON.stringify(game));

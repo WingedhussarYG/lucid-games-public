@@ -1,0 +1,2426 @@
+{
+  "{0} · {1} 시행.": [
+    "{0} · {1} implemented.",
+    "{0} · Se aplica {1}.",
+    "{0} · {1}を実施。",
+    "{0} · 实施{1}。",
+    "{0} · {1} umgesetzt.",
+    "{0} · {1} mise en œuvre."
+  ],
+  "{0} · {1} 외교 관계 갱신.": [
+    "{0} · Diplomatic relations with {1} updated.",
+    "{0} · Relaciones diplomáticas con {1} actualizadas.",
+    "{0} · {1}との外交関係を更新。",
+    "{0} · 已更新与{1}的外交关系。",
+    "{0} · Diplomatische Beziehungen zu {1} aktualisiert.",
+    "{0} · Relations diplomatiques avec {1} actualisées."
+  ],
+  "{0} · {1} 임명.": [
+    "{0} · Appointed as {1}.",
+    "{0} · Nombramiento: {1}.",
+    "{0} · {1}に任命。",
+    "{0} · 任命为{1}。",
+    "{0} · Ernennung: {1}.",
+    "{0} · Nomination : {1}."
+  ],
+  "{0} · {1} 전쟁 발발.": [
+    "War breaks out between {0} and {1}.",
+    "Estalla la guerra entre {0} y {1}.",
+    "{0}と{1}の間で戦争が勃発。",
+    "{0}与{1}之间爆发战争。",
+    "Zwischen {0} und {1} bricht Krieg aus.",
+    "La guerre éclate entre {0} et {1}."
+  ],
+  "{0} · {1} 평화협정 체결.": [
+    "{0} and {1} sign a peace treaty.",
+    "{0} y {1} firman un tratado de paz.",
+    "{0}と{1}が和平条約を締結。",
+    "{0}与{1}签订和平条约。",
+    "{0} und {1} schließen einen Friedensvertrag.",
+    "{0} et {1} signent un traité de paix."
+  ],
+  "{0} 거점 협정이 종료되었습니다.": [
+    "The outpost agreement at {0} has expired.",
+    "Ha vencido el acuerdo del enclave de {0}.",
+    "{0}の拠点協定が失効しました。",
+    "{0}的据点协议已到期。",
+    "Das Stützpunktabkommen für {0} ist abgelaufen.",
+    "L’accord relatif au comptoir de {0} a expiré."
+  ],
+  "{0} 군사 점령. 주권은 평화협정 전까지 유지됩니다.": [
+    "{0} is under military occupation. Sovereignty remains unchanged until a peace treaty.",
+    "{0} queda bajo ocupación militar. La soberanía no cambia hasta un tratado de paz.",
+    "{0}を軍事占領。和平条約まで主権は変更されません。",
+    "已军事占领{0}。和平条约签订前，主权保持不变。",
+    "{0} ist militärisch besetzt. Die Souveränität bleibt bis zum Friedensvertrag unverändert.",
+    "{0} est sous occupation militaire. La souveraineté reste inchangée jusqu’au traité de paix."
+  ],
+  "{0} 해안 습격. 영유권은 변경되지 않습니다.": [
+    "Coastal raid on {0}. Territorial ownership is unchanged.",
+    "Incursión costera en {0}. La soberanía territorial no cambia.",
+    "{0}を沿岸襲撃。領有権は変更されません。",
+    "已袭击{0}海岸。领土归属保持不变。",
+    "Küstenüberfall auf {0}. Die Gebietszugehörigkeit bleibt unverändert.",
+    "Raid côtier sur {0}. La souveraineté territoriale reste inchangée."
+  ],
+  "{0} 현지국": [
+    "{0} local polity",
+    "Estado local de {0}",
+    "{0}の現地国家",
+    "{0}当地政权",
+    "Lokaler Staat in {0}",
+    "État local de {0}"
+  ],
+  "개인 자금을 회사 운전자금에 출자했습니다.": [
+    "Personal funds have been invested in the company’s working capital.",
+    "Se han invertido fondos personales en el capital operativo de la compañía.",
+    "個人資金を会社の運転資金に出資しました。",
+    "已将个人资金投入公司的营运资金。",
+    "Privates Geld wurde in das Betriebskapital der Gesellschaft eingezahlt.",
+    "Des fonds personnels ont été investis dans le fonds de roulement de la compagnie."
+  ],
+  "거점 개발 단계를 높였습니다. 현지국의 주권은 유지됩니다.": [
+    "The outpost has advanced to the next development stage. The local polity retains sovereignty.",
+    "El enclave ha avanzado de etapa de desarrollo. El Estado local conserva su soberanía.",
+    "拠点の開発段階を進めました。現地国家の主権は維持されます。",
+    "据点已提升至下一发展阶段。当地政权保留主权。",
+    "Der Stützpunkt wurde weiterentwickelt. Der örtliche Staat behält seine Souveränität.",
+    "Le comptoir a atteint le stade de développement suivant. L’État local conserve sa souveraineté."
+  ],
+  "거점 개발 후원": [
+    "Outpost development patronage",
+    "Patrocinio del desarrollo de enclaves",
+    "拠点開発の後援",
+    "资助据点发展",
+    "Förderung des Stützpunktausbaus",
+    "Soutien au développement des comptoirs"
+  ],
+  "거점에 보급품을 전달했습니다.": [
+    "Supplies have been delivered to the outpost.",
+    "Se han entregado suministros al enclave.",
+    "拠点に補給品を届けました。",
+    "已向据点运送补给品。",
+    "Versorgungsgüter wurden zum Stützpunkt geliefert.",
+    "Des provisions ont été livrées au comptoir."
+  ],
+  "교역 거점": [
+    "Trading post",
+    "Enclave comercial",
+    "交易拠点",
+    "贸易据点",
+    "Handelsstützpunkt",
+    "Comptoir commercial"
+  ],
+  "교역 금지": [
+    "Trade prohibited",
+    "Comercio prohibido",
+    "交易禁止",
+    "禁止贸易",
+    "Handelsverbot",
+    "Commerce interdit"
+  ],
+  "교역권": [
+    "Trading rights",
+    "Derechos comerciales",
+    "交易権",
+    "贸易权",
+    "Handelsrechte",
+    "Droits commerciaux"
+  ],
+  "국가 간 전쟁으로 입항과 교역이 중단되었습니다.": [
+    "War between the nations has suspended port entry and trade.",
+    "La guerra entre las naciones ha suspendido el acceso al puerto y el comercio.",
+    "国家間の戦争により入港と交易が停止されています。",
+    "国家间的战争导致入港和贸易暂停。",
+    "Der Krieg zwischen den Staaten hat Hafenzugang und Handel unterbrochen.",
+    "La guerre entre les nations a suspendu l’accès au port et le commerce."
+  ],
+  "국가 관계 20 이상과 항구 사용권 협정이 필요합니다.": [
+    "Relations of at least 20 and a port access agreement are required.",
+    "Se necesitan relaciones de al menos 20 y un acuerdo de acceso portuario.",
+    "国家関係20以上と港湾利用協定が必要です。",
+    "需要国家关系达到20以上，并签订港口使用权协议。",
+    "Beziehungen von mindestens 20 und ein Hafenzugangsabkommen sind erforderlich.",
+    "Un niveau de relations d’au moins 20 et un accord d’accès portuaire sont nécessaires."
+  ],
+  "국가 교역 후원": [
+    "National trade patronage",
+    "Patrocinio del comercio nacional",
+    "国家交易の後援",
+    "国家贸易资助",
+    "Förderung des Staatshandels",
+    "Soutien au commerce national"
+  ],
+  "국가 대전략을 먼저 시작하세요.": [
+    "Start national grand strategy first.",
+    "Inicia primero la gran estrategia nacional.",
+    "先に国家大戦略を開始してください。",
+    "请先开启国家大战略。",
+    "Startet zuerst die nationale Globalstrategie.",
+    "Lancez d’abord la grande stratégie nationale."
+  ],
+  "국가 대전략을 시작했습니다. 개인 재산과 국고는 별도로 결산합니다.": [
+    "National grand strategy has started. Personal assets and the treasury are accounted for separately.",
+    "Se ha iniciado la gran estrategia nacional. El patrimonio personal y el tesoro se contabilizan por separado.",
+    "国家大戦略を開始しました。個人資産と国庫は別々に決算します。",
+    "国家大战略已开启。个人财产与国库分开结算。",
+    "Die nationale Globalstrategie wurde gestartet. Privatvermögen und Staatskasse werden getrennt abgerechnet.",
+    "La grande stratégie nationale a commencé. Les biens personnels et le trésor sont comptabilisés séparément."
+  ],
+  "국가 대전략이 이미 활성화되어 있습니다.": [
+    "National grand strategy is already enabled.",
+    "La gran estrategia nacional ya está activada.",
+    "国家大戦略はすでに有効です。",
+    "国家大战略已启用。",
+    "Die nationale Globalstrategie ist bereits aktiviert.",
+    "La grande stratégie nationale est déjà activée."
+  ],
+  "국가 명령의 대상과 수치를 확인하세요.": [
+    "Check the target and values of the national order.",
+    "Comprueba el objetivo y los valores de la orden nacional.",
+    "国家命令の対象と数値を確認してください。",
+    "请检查国家指令的目标和数值。",
+    "Prüft Ziel und Werte des Staatsbefehls.",
+    "Vérifiez la cible et les valeurs de l’ordre national."
+  ],
+  "국가 병력을 증강했습니다. 개인 함대와 별도로 유지비를 지불합니다.": [
+    "National forces have been reinforced. Their upkeep is paid separately from your personal fleet.",
+    "Se han reforzado las fuerzas nacionales. Su mantenimiento se paga por separado del de tu flota personal.",
+    "国家戦力を増強しました。個人艦隊とは別に維持費を支払います。",
+    "已扩充国家兵力。其维护费与个人舰队分开支付。",
+    "Die Staatsstreitkräfte wurden verstärkt. Ihr Unterhalt wird getrennt von eurer privaten Flotte bezahlt.",
+    "Les forces nationales ont été renforcées. Leur entretien est payé séparément de celui de votre flotte personnelle."
+  ],
+  "국가 시간 재개. 5분마다 1개월을 결산합니다.": [
+    "National time resumed. One month is settled every 5 minutes.",
+    "Se reanuda el tiempo nacional. Se liquida un mes cada 5 minutos.",
+    "国家時間を再開しました。5分ごとに1か月を決算します。",
+    "国家时间已恢复。每5分钟结算1个月。",
+    "Die Staatszeit läuft weiter. Alle 5 Minuten wird ein Monat abgerechnet.",
+    "Le temps national reprend. Un mois est comptabilisé toutes les 5 minutes."
+  ],
+  "국가 시간 정지. 항해와 교역은 계속할 수 있습니다.": [
+    "National time paused. Sailing and trade can continue.",
+    "Tiempo nacional en pausa. La navegación y el comercio pueden continuar.",
+    "国家時間を停止しました。航海と交易は続けられます。",
+    "国家时间已暂停。仍可继续航海和贸易。",
+    "Die Staatszeit ist angehalten. Seefahrt und Handel können weitergehen.",
+    "Le temps national est en pause. La navigation et le commerce restent possibles."
+  ],
+  "국가 월간 결산을 완료했습니다.": [
+    "The monthly national settlement is complete.",
+    "La liquidación mensual nacional ha finalizado.",
+    "国家の月次決算が完了しました。",
+    "国家月度结算已完成。",
+    "Die monatliche Staatsabrechnung ist abgeschlossen.",
+    "Le bilan national mensuel est terminé."
+  ],
+  "국가 임명장을 적용했습니다. 작위와 지휘권은 별도입니다.": [
+    "The national commission has been applied. Noble rank and command authority are separate.",
+    "Se ha aplicado el nombramiento nacional. El título nobiliario y la autoridad de mando son independientes.",
+    "国家の任命状を適用しました。爵位と指揮権は別です。",
+    "已应用国家任命。爵位与指挥权相互独立。",
+    "Die staatliche Ernennung wurde angewendet. Adelstitel und Befehlsgewalt sind getrennt.",
+    "La nomination nationale a été appliquée. Le titre de noblesse et l’autorité de commandement sont distincts."
+  ],
+  "국가 임무 완료. 국고에서 보상금을 지급하고 명성과 공적을 높였습니다.": [
+    "National mission complete. A reward was paid from the treasury, increasing your fame and merit.",
+    "Misión nacional completada. El tesoro ha pagado la recompensa y han aumentado tu fama y tus méritos.",
+    "国家任務を達成しました。国庫から報酬が支払われ、名声と功績が上がりました。",
+    "国家任务完成。国库已发放奖励，声望和功绩得到提升。",
+    "Staatsauftrag abgeschlossen. Die Staatskasse hat die Belohnung ausgezahlt; Ruhm und Verdienste sind gestiegen.",
+    "Mission nationale accomplie. Une récompense a été versée par le trésor, augmentant votre renommée et vos mérites."
+  ],
+  "국가 임무를 수락했습니다. 12개월 안에 목표를 달성하세요.": [
+    "National mission accepted. Complete the objective within 12 months.",
+    "Misión nacional aceptada. Cumple el objetivo en un plazo de 12 meses.",
+    "国家任務を受諾しました。12か月以内に目標を達成してください。",
+    "已接受国家任务。请在12个月内达成目标。",
+    "Staatsauftrag angenommen. Erfüllt das Ziel innerhalb von 12 Monaten.",
+    "Mission nationale acceptée. Atteignez l’objectif dans les 12 mois."
+  ],
+  "국가 임무의 목표·기한·보상 수령 여부를 확인하세요.": [
+    "Check the mission objective, deadline and reward claim status.",
+    "Comprueba el objetivo, el plazo y si ya has cobrado la recompensa de la misión.",
+    "国家任務の目標・期限・報酬受領状況を確認してください。",
+    "请检查国家任务的目标、期限和奖励领取状态。",
+    "Prüft Ziel, Frist und Belohnungsstatus des Staatsauftrags.",
+    "Vérifiez l’objectif, l’échéance et le statut de la récompense de la mission."
+  ],
+  "국가 정책을 변경했습니다.": [
+    "National policy has been changed.",
+    "Se ha cambiado la política nacional.",
+    "国家政策を変更しました。",
+    "已更改国家政策。",
+    "Die Staatspolitik wurde geändert.",
+    "La politique nationale a été modifiée."
+  ],
+  "국가 해군 지휘관": [
+    "National naval commander",
+    "Comandante naval nacional",
+    "国家海軍司令官",
+    "国家海军指挥官",
+    "Staatlicher Marinebefehlshaber",
+    "Commandant de la marine nationale"
+  ],
+  "국가를 선택하세요.": [
+    "Select a nation.",
+    "Selecciona una nación.",
+    "国家を選んでください。",
+    "请选择国家。",
+    "Wählt einen Staat aus.",
+    "Sélectionnez une nation."
+  ],
+  "국고가 부족합니다.": [
+    "The treasury has insufficient funds.",
+    "El tesoro no tiene fondos suficientes.",
+    "国庫の資金が不足しています。",
+    "国库资金不足。",
+    "Die Staatskasse verfügt nicht über genügend Mittel.",
+    "Les fonds du trésor sont insuffisants."
+  ],
+  "귀항 완료": [
+    "Return completed",
+    "Regreso completado",
+    "帰港完了",
+    "返港完成",
+    "Rückkehr abgeschlossen",
+    "Retour terminé"
+  ],
+  "균형 정책": [
+    "Balanced policy",
+    "Política equilibrada",
+    "均衡政策",
+    "均衡政策",
+    "Ausgewogene Politik",
+    "Politique équilibrée"
+  ],
+  "다른 국가의 특허 거점입니다.": [
+    "This chartered outpost belongs to another nation.",
+    "Este enclave autorizado pertenece a otra nación.",
+    "他国の特許拠点です。",
+    "这是其他国家的特许据点。",
+    "Dieser konzessionierte Stützpunkt gehört zu einem anderen Staat.",
+    "Ce comptoir sous charte appartient à une autre nation."
+  ],
+  "다음 월간 결산에 출항": [
+    "Sailing at the next monthly settlement",
+    "Salida en la próxima liquidación mensual",
+    "次の月次決算で出航",
+    "下次月度结算时出航",
+    "Abfahrt bei der nächsten Monatsabrechnung",
+    "Départ au prochain bilan mensuel"
+  ],
+  "다음 입항 후 회사 운항을 중단합니다.": [
+    "Company operations will stop after the next arrival.",
+    "La compañía suspenderá la navegación tras la próxima llegada.",
+    "次の入港後に会社の運航を停止します。",
+    "公司将在下次入港后停止航运。",
+    "Der Fahrbetrieb der Gesellschaft endet nach dem nächsten Anlegen.",
+    "La compagnie cessera ses traversées à la prochaine arrivée au port."
+  ],
+  "덴마크·노르웨이": [
+    "Denmark–Norway",
+    "Dinamarca-Noruega",
+    "デンマーク＝ノルウェー",
+    "丹麦—挪威",
+    "Dänemark-Norwegen",
+    "Danemark-Norvège"
+  ],
+  "독립 외교": [
+    "Independent diplomacy",
+    "Diplomacia independiente",
+    "独立外交",
+    "独立外交",
+    "Unabhängige Diplomatie",
+    "Diplomatie indépendante"
+  ],
+  "독립국 통치자": [
+    "Independent ruler",
+    "Gobernante independiente",
+    "独立国の統治者",
+    "独立国家统治者",
+    "Unabhängiger Herrscher",
+    "Souverain indépendant"
+  ],
+  "독립국을 수립했습니다. 외교·전쟁·국고·정책의 통치권을 획득했습니다.": [
+    "An independent state has been founded. You now govern diplomacy, war, the treasury and policy.",
+    "Se ha fundado un Estado independiente. Ahora controlas la diplomacia, la guerra, el tesoro y la política.",
+    "独立国を樹立しました。外交・戦争・国庫・政策の統治権を獲得しました。",
+    "已建立独立国家，取得外交、战争、国库和政策的统治权。",
+    "Ein unabhängiger Staat wurde gegründet. Ihr bestimmt nun über Diplomatie, Krieg, Staatskasse und Politik.",
+    "Un État indépendant a été fondé. Vous dirigez désormais la diplomatie, la guerre, le trésor et la politique."
+  ],
+  "독일 제후국": [
+    "German principalities",
+    "Principados alemanes",
+    "ドイツ諸侯国",
+    "德意志诸侯国",
+    "Deutsche Fürstentümer",
+    "Principautés allemandes"
+  ],
+  "동아프리카 항만국": [
+    "East African port states",
+    "Estados portuarios de África Oriental",
+    "東アフリカの港湾国家",
+    "东非港口城邦",
+    "Ostafrikanische Hafenstaaten",
+    "États portuaires d’Afrique de l’Est"
+  ],
+  "매입 수요 회복 대기": [
+    "Waiting for purchase demand to recover",
+    "A la espera de que se recupere la demanda de compra",
+    "買入需要の回復待ち",
+    "等待收购需求恢复",
+    "Warten auf Erholung der Kaufnachfrage",
+    "En attente d’une reprise de la demande d’achat"
+  ],
+  "먼저 교역 거점을 설립한 뒤 총독을 임명하세요.": [
+    "Establish a trading post before appointing a governor.",
+    "Establece un enclave comercial antes de nombrar a un gobernador.",
+    "交易拠点を設立してから総督を任命してください。",
+    "请先建立贸易据点，再任命总督。",
+    "Errichtet zunächst einen Handelsstützpunkt, bevor ihr einen Gouverneur ernennt.",
+    "Établissez un comptoir commercial avant de nommer un gouverneur."
+  ],
+  "목표 영토를 선택하세요.": [
+    "Select the target territory.",
+    "Selecciona el territorio objetivo.",
+    "対象の領土を選んでください。",
+    "请选择目标领土。",
+    "Wählt das Zielgebiet aus.",
+    "Sélectionnez le territoire cible."
+  ],
+  "무굴": [
+    "Mughal Empire",
+    "Imperio mogol",
+    "ムガル帝国",
+    "莫卧儿帝国",
+    "Mogulreich",
+    "Empire moghol"
+  ],
+  "무역 특권": [
+    "Trade privileges",
+    "Privilegios comerciales",
+    "貿易特権",
+    "贸易特权",
+    "Handelsprivilegien",
+    "Privilèges commerciaux"
+  ],
+  "무역회사를 선택하세요.": [
+    "Select a trading company.",
+    "Selecciona una compañía comercial.",
+    "貿易会社を選んでください。",
+    "请选择贸易公司。",
+    "Wählt eine Handelsgesellschaft aus.",
+    "Sélectionnez une compagnie commerciale."
+  ],
+  "무역회사를 해산한 뒤 함대를 직접 지휘하세요.": [
+    "Dissolve the trading company before taking direct command of its fleet.",
+    "Disuelve la compañía comercial antes de asumir el mando directo de su flota.",
+    "貿易会社を解散してから艦隊を直接指揮してください。",
+    "请先解散贸易公司，再直接指挥其舰队。",
+    "Löst die Handelsgesellschaft auf, bevor ihr ihre Flotte selbst befehligt.",
+    "Dissolvez la compagnie commerciale avant de commander directement sa flotte."
+  ],
+  "무역회사를 해산한 뒤 함대를 편성하세요.": [
+    "Dissolve the trading company before reorganising its fleet.",
+    "Disuelve la compañía comercial antes de reorganizar su flota.",
+    "貿易会社を解散してから艦隊を編成してください。",
+    "请先解散贸易公司，再调整其舰队编制。",
+    "Löst die Handelsgesellschaft auf, bevor ihr ihre Flotte neu zusammenstellt.",
+    "Dissolvez la compagnie commerciale avant de réorganiser sa flotte."
+  ],
+  "무역회사에 배정된 함대는 파견할 수 없습니다.": [
+    "A fleet assigned to a trading company cannot be dispatched.",
+    "No puedes enviar a una misión una flota asignada a una compañía comercial.",
+    "貿易会社に配属された艦隊は派遣できません。",
+    "已分配给贸易公司的舰队无法执行派遣任务。",
+    "Eine einer Handelsgesellschaft zugeteilte Flotte kann nicht auf Expedition geschickt werden.",
+    "Une flotte affectée à une compagnie commerciale ne peut pas être envoyée en expédition."
+  ],
+  "미접속 결산은 최대 3개월만 반영했습니다. 나머지 시간은 진행하지 않았습니다.": [
+    "Offline settlement was limited to 3 months. The remaining time was not advanced.",
+    "La liquidación sin conexión se ha limitado a 3 meses. El tiempo restante no ha avanzado.",
+    "オフライン決算は最大3か月分のみ反映しました。それ以降の時間は進めていません。",
+    "离线结算最多计入3个月，其余时间未推进。",
+    "Die Abrechnung während eurer Abwesenheit war auf 3 Monate begrenzt. Die übrige Zeit wurde nicht fortgeschrieben.",
+    "Le bilan hors connexion a été limité à 3 mois. Le temps restant n’a pas été écoulé."
+  ],
+  "방위 동맹": [
+    "Defensive alliance",
+    "Alianza defensiva",
+    "防衛同盟",
+    "防御同盟",
+    "Verteidigungsbündnis",
+    "Alliance défensive"
+  ],
+  "보호국": [
+    "Protectorate",
+    "Protectorado",
+    "保護国",
+    "保护国",
+    "Protektorat",
+    "Protectorat"
+  ],
+  "보호무역 정책": [
+    "Protectionist policy",
+    "Política proteccionista",
+    "保護貿易政策",
+    "保护贸易政策",
+    "Protektionistische Politik",
+    "Politique protectionniste"
+  ],
+  "봉쇄에 배치할 해군 전력이 부족합니다.": [
+    "Insufficient naval strength is available for the blockade.",
+    "No hay suficiente fuerza naval disponible para el bloqueo.",
+    "封鎖に配置できる海軍戦力が不足しています。",
+    "可用于封锁的海军战力不足。",
+    "Für die Blockade stehen nicht genügend Seestreitkräfte zur Verfügung.",
+    "Les forces navales disponibles sont insuffisantes pour le blocus."
+  ],
+  "분기 결산 완료. 국가 정책·외교·무역 정세를 갱신했습니다.": [
+    "Quarterly settlement complete. National policy, diplomacy and trade conditions have been updated.",
+    "Liquidación trimestral completada. Se han actualizado la política nacional, la diplomacia y la situación comercial.",
+    "四半期決算が完了しました。国家政策・外交・貿易情勢を更新しました。",
+    "季度结算完成。国家政策、外交和贸易局势已更新。",
+    "Quartalsabrechnung abgeschlossen. Staatspolitik, Diplomatie und Handelslage wurden aktualisiert.",
+    "Bilan trimestriel terminé. La politique nationale, la diplomatie et la situation commerciale ont été actualisées."
+  ],
+  "사략 제독": [
+    "Privateer admiral",
+    "Almirante corsario",
+    "私掠提督",
+    "私掠提督",
+    "Freibeuteradmiral",
+    "Amiral corsaire"
+  ],
+  "사용 가능한 대기 함대를 선택하세요. 무역회사는 최대 4개입니다.": [
+    "Select an available idle fleet. You can have up to 4 trading companies.",
+    "Selecciona una flota disponible en reserva. Puedes tener hasta 4 compañías comerciales.",
+    "利用可能な待機艦隊を選んでください。貿易会社は最大4社です。",
+    "请选择可用的待命舰队。最多可拥有4家贸易公司。",
+    "Wählt eine verfügbare Bereitschaftsflotte. Es sind höchstens 4 Handelsgesellschaften möglich.",
+    "Sélectionnez une flotte disponible en réserve. Vous pouvez posséder jusqu’à 4 compagnies commerciales."
+  ],
+  "사파비": [
+    "Safavid Empire",
+    "Imperio safávida",
+    "サファヴィー朝",
+    "萨法维帝国",
+    "Safawidenreich",
+    "Empire séfévide"
+  ],
+  "상인·제독": [
+    "Merchant and admiral",
+    "Comerciante y almirante",
+    "商人・提督",
+    "商人·提督",
+    "Händler und Admiral",
+    "Marchand et amiral"
+  ],
+  "새 거점은 최대 8곳까지 개척할 수 있습니다.": [
+    "You can establish up to 8 outposts.",
+    "Puedes establecer un máximo de 8 enclaves.",
+    "開拓できる拠点は最大8か所です。",
+    "最多可开拓8处据点。",
+    "Ihr könnt höchstens 8 Stützpunkte errichten.",
+    "Vous pouvez établir jusqu’à 8 comptoirs."
+  ],
+  "생산 항구·판매 항구·교역품을 확인하세요.": [
+    "Check the production port, selling port and trade good.",
+    "Comprueba el puerto productor, el puerto de venta y la mercancía.",
+    "生産港・販売港・交易品を確認してください。",
+    "请检查生产港、销售港和贸易商品。",
+    "Prüft Produktionshafen, Verkaufshafen und Handelsware.",
+    "Vérifiez le port de production, le port de vente et la marchandise."
+  ],
+  "선전포고를 전달했습니다. 적국 항구의 교역이 중단됩니다.": [
+    "War has been declared. Trade at enemy ports is suspended.",
+    "Se ha declarado la guerra. El comercio en los puertos enemigos queda suspendido.",
+    "宣戦布告しました。敵国の港での交易が停止されます。",
+    "已发出宣战声明。敌国港口的贸易将暂停。",
+    "Der Krieg wurde erklärt. Der Handel in feindlichen Häfen wird eingestellt.",
+    "La guerre a été déclarée. Le commerce dans les ports ennemis est suspendu."
+  ],
+  "선전포고와 평화협정은 독립국 통치자의 권한입니다.": [
+    "Only an independent ruler may declare war or conclude peace treaties.",
+    "Solo un gobernante independiente puede declarar la guerra o firmar tratados de paz.",
+    "宣戦布告と和平条約の締結は独立国の統治者の権限です。",
+    "只有独立国家统治者才有权宣战或签订和平条约。",
+    "Nur ein unabhängiger Herrscher darf Krieg erklären oder Friedensverträge schließen.",
+    "Seul un souverain indépendant peut déclarer la guerre ou conclure des traités de paix."
+  ],
+  "속국": [
+    "Vassal",
+    "Vasallo",
+    "属国",
+    "附庸国",
+    "Vasall",
+    "Vassal"
+  ],
+  "식민지 총독": [
+    "Colonial governor",
+    "Gobernador colonial",
+    "植民地総督",
+    "殖民地总督",
+    "Kolonialgouverneur",
+    "Gouverneur colonial"
+  ],
+  "실제 함대를 무역회사에 배정했습니다. 매월 재고·운임·위험을 결산합니다.": [
+    "Your fleet has been assigned to the trading company. Stock, freight costs and risks are settled monthly.",
+    "Tu flota ha sido asignada a la compañía comercial. Las existencias, los fletes y los riesgos se liquidan cada mes.",
+    "実際の艦隊を貿易会社に配属しました。在庫・運賃・危険を毎月決算します。",
+    "已将实际舰队分配给贸易公司。每月结算库存、运费和风险。",
+    "Eure Flotte wurde der Handelsgesellschaft zugeteilt. Bestände, Frachtkosten und Risiken werden monatlich abgerechnet.",
+    "Votre flotte a été affectée à la compagnie commerciale. Les stocks, les frais de transport et les risques sont évalués chaque mois."
+  ],
+  "안정된 자치 거점과 보급 50 이상이 필요합니다.": [
+    "A stable self-governing outpost with at least 50 supplies is required.",
+    "Se requiere un enclave autónomo estable con al menos 50 de suministros.",
+    "安定した自治拠点と補給50以上が必要です。",
+    "需要稳定的自治据点，且补给达到50以上。",
+    "Ein stabiler selbstverwalteter Stützpunkt mit mindestens 50 Versorgung ist erforderlich.",
+    "Un comptoir autonome stable disposant d’au moins 50 de ravitaillement est nécessaire."
+  ],
+  "알 수 없는 국가 명령입니다.": [
+    "Unknown national order.",
+    "Orden nacional desconocida.",
+    "不明な国家命令です。",
+    "未知的国家指令。",
+    "Unbekannter Staatsbefehl.",
+    "Ordre national inconnu."
+  ],
+  "왕실 고위 대신": [
+    "Senior royal minister",
+    "Alto ministro de la Corona",
+    "王室高官",
+    "王室高级大臣",
+    "Hoher königlicher Minister",
+    "Haut ministre de la Couronne"
+  ],
+  "왕실 특허 상인": [
+    "Royally chartered merchant",
+    "Comerciante con privilegio real",
+    "王室特許商人",
+    "王室特许商人",
+    "Königlich privilegierter Kaufmann",
+    "Marchand sous charte royale"
+  ],
+  "외교 명령을 반영했습니다.": [
+    "The diplomatic order has been carried out.",
+    "Se ha ejecutado la orden diplomática.",
+    "外交命令を反映しました。",
+    "已执行外交指令。",
+    "Der diplomatische Befehl wurde ausgeführt.",
+    "L’ordre diplomatique a été exécuté."
+  ],
+  "운항 중단": [
+    "Operations suspended",
+    "Navegación suspendida",
+    "運航停止",
+    "停止航运",
+    "Fahrbetrieb eingestellt",
+    "Traversées suspendues"
+  ],
+  "이 국가에는 종속 관계를 설정할 수 없습니다.": [
+    "This nation cannot be made a subject.",
+    "No se puede convertir a esta nación en un Estado subordinado.",
+    "この国家には従属関係を設定できません。",
+    "无法为该国设定从属关系。",
+    "Dieser Staat kann nicht unterworfen werden.",
+    "Cette nation ne peut pas être placée sous suzeraineté."
+  ],
+  "이 명령을 내릴 국가 임명 권한이 없습니다.": [
+    "Your national commission does not authorise this order.",
+    "Tu nombramiento nacional no te autoriza a dar esta orden.",
+    "この命令を出すための国家任命権限がありません。",
+    "您的国家任命权限不足以发布此指令。",
+    "Eure staatliche Ernennung berechtigt euch nicht zu diesem Befehl.",
+    "Votre nomination nationale ne vous autorise pas à donner cet ordre."
+  ],
+  "이 평화 조건을 요구할 전쟁 점수가 부족합니다.": [
+    "Your war score is too low to demand these peace terms.",
+    "Tu puntuación de guerra es insuficiente para exigir estas condiciones de paz.",
+    "この和平条件を要求するには戦争スコアが不足しています。",
+    "战争分数不足，无法提出此和平条件。",
+    "Euer Kriegswert reicht nicht aus, um diese Friedensbedingungen zu fordern.",
+    "Votre score de guerre est insuffisant pour exiger ces conditions de paix."
+  ],
+  "이미 독립국이 존재합니다.": [
+    "An independent state already exists.",
+    "Ya existe un Estado independiente.",
+    "独立国はすでに存在します。",
+    "独立国家已存在。",
+    "Ein unabhängiger Staat besteht bereits.",
+    "Un État indépendant existe déjà."
+  ],
+  "이미 운항 중입니다.": [
+    "Operations are already running.",
+    "La navegación ya está en marcha.",
+    "すでに運航中です。",
+    "已在航运中。",
+    "Der Fahrbetrieb läuft bereits.",
+    "Les traversées sont déjà en cours."
+  ],
+  "이미 자치 통치권을 확보한 거점입니다.": [
+    "This outpost already has self-governing status.",
+    "Este enclave ya tiene autonomía de gobierno.",
+    "この拠点はすでに自治統治権を獲得しています。",
+    "该据点已取得自治权。",
+    "Dieser Stützpunkt besitzt bereits Selbstverwaltungsrechte.",
+    "Ce comptoir dispose déjà d’un statut autonome."
+  ],
+  "이탈리아 제후국": [
+    "Italian principalities",
+    "Principados italianos",
+    "イタリア諸侯国",
+    "意大利诸侯国",
+    "Italienische Fürstentümer",
+    "Principautés italiennes"
+  ],
+  "임명받은 영토와 거점에서만 행정 명령을 내릴 수 있습니다.": [
+    "You may issue administrative orders only for territories and outposts under your commission.",
+    "Solo puedes dar órdenes administrativas en los territorios y enclaves bajo tu autoridad.",
+    "任命された領土と拠点でのみ行政命令を出せます。",
+    "只能在任命管辖的领土和据点发布行政指令。",
+    "Ihr dürft Verwaltungsbefehle nur für die euch unterstellten Gebiete und Stützpunkte erteilen.",
+    "Vous ne pouvez donner des ordres administratifs que dans les territoires et comptoirs relevant de votre mandat."
+  ],
+  "자동 교역 운항 중": [
+    "Automatic trading voyage in progress",
+    "Viaje comercial automático en curso",
+    "自動交易運航中",
+    "自动贸易航运中",
+    "Automatische Handelsfahrt läuft",
+    "Traversée commerciale automatique en cours"
+  ],
+  "자본·재고 회복 대기": [
+    "Waiting for capital and stock to recover",
+    "A la espera de que se recuperen el capital y las existencias",
+    "資本・在庫の回復待ち",
+    "等待资金和库存恢复",
+    "Warten auf Erholung von Kapital und Beständen",
+    "En attente du rétablissement du capital et des stocks"
+  ],
+  "자치 통치권": [
+    "Self-government",
+    "Autogobierno",
+    "自治統治権",
+    "自治权",
+    "Selbstverwaltung",
+    "Autonomie gouvernementale"
+  ],
+  "적국의 해상 봉쇄로 입항과 교역이 중단되었습니다.": [
+    "An enemy naval blockade has suspended port entry and trade.",
+    "Un bloqueo naval enemigo ha suspendido el acceso al puerto y el comercio.",
+    "敵国の海上封鎖により入港と交易が停止されています。",
+    "敌国海上封锁导致入港和贸易暂停。",
+    "Eine feindliche Seeblockade hat Hafenzugang und Handel unterbrochen.",
+    "Un blocus naval ennemi a suspendu l’accès au port et le commerce."
+  ],
+  "전쟁·반란 중에는 거점 협정을 체결할 수 없습니다.": [
+    "Outpost agreements cannot be concluded during war or rebellion.",
+    "No se pueden firmar acuerdos de enclave durante una guerra o rebelión.",
+    "戦争・反乱中は拠点協定を締結できません。",
+    "战争或叛乱期间无法签订据点协议。",
+    "Während Krieg oder Aufstand können keine Stützpunktabkommen geschlossen werden.",
+    "Aucun accord de comptoir ne peut être conclu pendant une guerre ou une rébellion."
+  ],
+  "전쟁·봉쇄 중인 항구에는 회사를 설립할 수 없습니다.": [
+    "A company cannot be established at a port affected by war or blockade.",
+    "No se puede fundar una compañía en un puerto afectado por la guerra o un bloqueo.",
+    "戦争・封鎖中の港には会社を設立できません。",
+    "无法在战争或封锁中的港口设立公司。",
+    "In einem von Krieg oder Blockade betroffenen Hafen kann keine Gesellschaft gegründet werden.",
+    "Une compagnie ne peut pas être fondée dans un port touché par la guerre ou un blocus."
+  ],
+  "전쟁·봉쇄로 대기": [
+    "Waiting due to war or blockade",
+    "En espera por guerra o bloqueo",
+    "戦争・封鎖のため待機",
+    "因战争或封锁而待命",
+    "Warten wegen Krieg oder Blockade",
+    "En attente en raison d’une guerre ou d’un blocus"
+  ],
+  "전쟁·종속 관계와 외교 대상을 확인하세요.": [
+    "Check the war status, subject relationships and diplomatic target.",
+    "Comprueba el estado de guerra, las relaciones de subordinación y el destinatario diplomático.",
+    "戦争・従属関係と外交対象を確認してください。",
+    "请检查战争、从属关系和外交目标。",
+    "Prüft Kriegszustand, Untertanenverhältnisse und diplomatisches Ziel.",
+    "Vérifiez l’état de guerre, les liens de suzeraineté et le destinataire diplomatique."
+  ],
+  "정비·운전자금 필요": [
+    "Maintenance and working capital required",
+    "Se necesitan mantenimiento y capital operativo",
+    "整備・運転資金が必要",
+    "需要维修及营运资金",
+    "Wartung und Betriebskapital erforderlich",
+    "Entretien et fonds de roulement nécessaires"
+  ],
+  "조공국": [
+    "Tributary state",
+    "Estado tributario",
+    "朝貢国",
+    "朝贡国",
+    "Tributstaat",
+    "État tributaire"
+  ],
+  "조호르": [
+    "Johor",
+    "Johor",
+    "ジョホール",
+    "柔佛",
+    "Johor",
+    "Johor"
+  ],
+  "지역 개발이 최고 단계입니다.": [
+    "Regional development is at its maximum level.",
+    "El desarrollo regional ha alcanzado su nivel máximo.",
+    "地域開発は最高段階です。",
+    "地区发展已达到最高等级。",
+    "Die Regionalentwicklung hat ihre höchste Stufe erreicht.",
+    "Le développement régional a atteint son niveau maximal."
+  ],
+  "지역 반란으로 입항과 교역이 중단되었습니다.": [
+    "A local rebellion has suspended port entry and trade.",
+    "Una rebelión local ha suspendido el acceso al puerto y el comercio.",
+    "地域の反乱により入港と交易が停止されています。",
+    "地区叛乱导致入港和贸易暂停。",
+    "Ein örtlicher Aufstand hat Hafenzugang und Handel unterbrochen.",
+    "Une rébellion locale a suspendu l’accès au port et le commerce."
+  ],
+  "지역 행정 명령을 반영했습니다.": [
+    "The regional administrative order has been carried out.",
+    "Se ha ejecutado la orden administrativa regional.",
+    "地域行政命令を反映しました。",
+    "已执行地区行政指令。",
+    "Der regionale Verwaltungsbefehl wurde ausgeführt.",
+    "L’ordre administratif régional a été exécuté."
+  ],
+  "직접 방문한 항구에서 거점을 개척하세요.": [
+    "Establish outposts at ports you have visited personally.",
+    "Establece enclaves en puertos que hayas visitado personalmente.",
+    "自分で訪問した港で拠点を開拓してください。",
+    "请在亲自到访过的港口开拓据点。",
+    "Errichtet Stützpunkte in Häfen, die ihr selbst besucht habt.",
+    "Établissez des comptoirs dans des ports que vous avez personnellement visités."
+  ],
+  "직접 점령한 적국 영토만 할양받을 수 있습니다.": [
+    "Only enemy territory under your own occupation can be ceded to you.",
+    "Solo puedes recibir territorios enemigos que estén bajo tu propia ocupación.",
+    "自国が占領している敵国領土のみ割譲を受けられます。",
+    "只能获让由己方占领的敌国领土。",
+    "Nur feindliche Gebiete unter eurer eigenen Besatzung können euch abgetreten werden.",
+    "Seuls les territoires ennemis que vous occupez peuvent vous être cédés."
+  ],
+  "진행 중인 국가 임무를 먼저 완료하세요.": [
+    "Complete an active national mission first.",
+    "Completa primero una misión nacional en curso.",
+    "先に進行中の国家任務を完了してください。",
+    "请先完成进行中的国家任务。",
+    "Schließt zuerst einen laufenden Staatsauftrag ab.",
+    "Terminez d’abord une mission nationale en cours."
+  ],
+  "진행 중인 국가 임무를 확인하세요.": [
+    "Check your active national missions.",
+    "Comprueba tus misiones nacionales en curso.",
+    "進行中の国家任務を確認してください。",
+    "请检查进行中的国家任务。",
+    "Prüft eure laufenden Staatsaufträge.",
+    "Vérifiez vos missions nationales en cours."
+  ],
+  "참전 중인 적국 항구와 해군 전력 20 이상이 필요합니다.": [
+    "Select a port belonging to an enemy in your current war. At least 20 naval strength is required.",
+    "Selecciona un puerto enemigo de una guerra en la que participes. Necesitas al menos 20 de fuerza naval.",
+    "参戦中の敵国の港と海軍戦力20以上が必要です。",
+    "需要选择当前参战敌国的港口，且海军战力达到20以上。",
+    "Wählt einen Hafen eines Kriegsgegners. Mindestens 20 Marinestärke ist erforderlich.",
+    "Choisissez un port ennemi dans une guerre à laquelle vous participez. Une puissance navale d’au moins 20 est nécessaire."
+  ],
+  "참전 중인 전쟁을 선택하세요.": [
+    "Select a war your nation is participating in.",
+    "Selecciona una guerra en la que participe tu nación.",
+    "参戦中の戦争を選んでください。",
+    "请选择正在参与的战争。",
+    "Wählt einen Krieg, an dem euer Staat beteiligt ist.",
+    "Sélectionnez une guerre à laquelle participe votre nation."
+  ],
+  "총독 또는 고위 대신의 임명이 필요합니다.": [
+    "An appointment as governor or senior minister is required.",
+    "Se requiere un nombramiento como gobernador o alto ministro.",
+    "総督または高官への任命が必要です。",
+    "需要获得总督或高级大臣任命。",
+    "Eine Ernennung zum Gouverneur oder hohen Minister ist erforderlich.",
+    "Une nomination comme gouverneur ou haut ministre est nécessaire."
+  ],
+  "총독 임명·보급 30 이상·불만 30 미만이 필요합니다.": [
+    "An appointed governor, at least 30 supplies and unrest below 30 are required.",
+    "Se necesitan un gobernador nombrado, al menos 30 de suministros y descontento inferior a 30.",
+    "総督の任命・補給30以上・不満30未満が必要です。",
+    "需要任命总督，补给达到30以上，不满低于30。",
+    "Ein ernannter Gouverneur, mindestens 30 Versorgung und Unruhe unter 30 sind erforderlich.",
+    "Un gouverneur nommé, au moins 30 de ravitaillement et une agitation inférieure à 30 sont nécessaires."
+  ],
+  "출자 금액과 개인 잔액을 확인하세요.": [
+    "Check the investment amount and your personal balance.",
+    "Comprueba el importe de la aportación y tu saldo personal.",
+    "出資額と個人残高を確認してください。",
+    "请检查出资金额和个人余额。",
+    "Prüft den Einzahlungsbetrag und euer privates Guthaben.",
+    "Vérifiez le montant de l’apport et votre solde personnel."
+  ],
+  "탐사": [
+    "Survey",
+    "Exploración",
+    "調査",
+    "勘探",
+    "Erkundung",
+    "Exploration"
+  ],
+  "통상 정책": [
+    "Commercial policy",
+    "Política comercial",
+    "通商政策",
+    "通商政策",
+    "Handelspolitik",
+    "Politique commerciale"
+  ],
+  "특허 무역회사": [
+    "Chartered trading company",
+    "Compañía comercial privilegiada",
+    "特許貿易会社",
+    "特许贸易公司",
+    "Privilegierte Handelsgesellschaft",
+    "Compagnie commerciale à charte"
+  ],
+  "평화 조건을 선택하세요.": [
+    "Select the peace terms.",
+    "Selecciona las condiciones de paz.",
+    "和平条件を選んでください。",
+    "请选择和平条件。",
+    "Wählt die Friedensbedingungen aus.",
+    "Sélectionnez les conditions de paix."
+  ],
+  "평화협정을 체결했습니다. 군사 점령을 해제하고 합의 조건을 반영했습니다.": [
+    "The peace treaty has been signed. Military occupations have ended and the agreed terms have been applied.",
+    "Se ha firmado el tratado de paz. Han terminado las ocupaciones militares y se han aplicado las condiciones acordadas.",
+    "和平条約を締結しました。軍事占領を解除し、合意条件を反映しました。",
+    "已签订和平条约。军事占领已解除，并执行约定条件。",
+    "Der Friedensvertrag wurde geschlossen. Militärische Besetzungen wurden beendet und die vereinbarten Bedingungen umgesetzt.",
+    "Le traité de paix a été signé. Les occupations militaires ont pris fin et les conditions convenues ont été appliquées."
+  ],
+  "플레이어 독립국": [
+    "Player’s independent state",
+    "Estado independiente del jugador",
+    "プレイヤー独立国",
+    "玩家独立国",
+    "Unabhängiger Spielerstaat",
+    "État indépendant du joueur"
+  ],
+  "하역할 회사 화물이 없습니다.": [
+    "The company has no cargo to unload.",
+    "La compañía no tiene carga que descargar.",
+    "荷下ろしする会社の貨物がありません。",
+    "公司没有可卸载的货物。",
+    "Die Gesellschaft hat keine Fracht zum Entladen.",
+    "La compagnie n’a aucune cargaison à décharger."
+  ],
+  "함대와 교역 항구를 선택하세요.": [
+    "Select a fleet and trading ports.",
+    "Selecciona una flota y los puertos comerciales.",
+    "艦隊と交易港を選んでください。",
+    "请选择舰队和贸易港口。",
+    "Wählt eine Flotte und Handelshäfen aus.",
+    "Sélectionnez une flotte et des ports commerciaux."
+  ],
+  "함대의 해전 승리를 국가 전쟁 점수에 반영했습니다.": [
+    "Your fleet’s naval victory has contributed to the national war score.",
+    "La victoria naval de tu flota ha contribuido a la puntuación de guerra nacional.",
+    "艦隊の海戦勝利を国家の戦争スコアに反映しました。",
+    "舰队的海战胜利已计入国家战争分数。",
+    "Der Seesieg eurer Flotte wurde dem nationalen Kriegswert angerechnet.",
+    "La victoire navale de votre flotte a contribué au score de guerre national."
+  ],
+  "항구 사용권": [
+    "Port access rights",
+    "Derechos de acceso portuario",
+    "港湾利用権",
+    "港口使用权",
+    "Hafenzugangsrechte",
+    "Droits d’accès portuaire"
+  ],
+  "해군 정책": [
+    "Naval policy",
+    "Política naval",
+    "海軍政策",
+    "海军政策",
+    "Marinepolitik",
+    "Politique navale"
+  ],
+  "해상 봉쇄 명령을 반영했습니다.": [
+    "The naval blockade order has been carried out.",
+    "Se ha ejecutado la orden de bloqueo naval.",
+    "海上封鎖命令を反映しました。",
+    "已执行海上封锁指令。",
+    "Der Befehl zur Seeblockade wurde ausgeführt.",
+    "L’ordre de blocus naval a été exécuté."
+  ],
+  "해상 안전 확보": [
+    "Secure the seas",
+    "Garantizar la seguridad marítima",
+    "海上の安全確保",
+    "保障海上安全",
+    "Sicherung der Seewege",
+    "Sécuriser les mers"
+  ],
+  "해외 거점을 발견했습니다. 다음 단계는 현지 탐사입니다.": [
+    "An overseas outpost site has been discovered. The next stage is a local survey.",
+    "Se ha descubierto un lugar para un enclave de ultramar. La siguiente etapa es la exploración local.",
+    "海外拠点を発見しました。次の段階は現地調査です。",
+    "已发现海外据点。下一阶段为当地勘探。",
+    "Ein Standort für einen Überseestützpunkt wurde entdeckt. Als Nächstes folgt die Erkundung vor Ort.",
+    "Un site de comptoir outre-mer a été découvert. La prochaine étape est l’exploration locale."
+  ],
+  "해외 조사 원정": [
+    "Overseas survey expedition",
+    "Expedición de exploración de ultramar",
+    "海外調査遠征",
+    "海外考察远征",
+    "Übersee-Erkundungsexpedition",
+    "Expédition d’exploration outre-mer"
+  ],
+  "해외 현지국의 항구를 선택하세요.": [
+    "Select a port belonging to a foreign local polity.",
+    "Selecciona un puerto de un Estado local extranjero.",
+    "海外の現地国家の港を選んでください。",
+    "请选择海外当地政权的港口。",
+    "Wählt einen Hafen eines ausländischen örtlichen Staates.",
+    "Sélectionnez un port appartenant à un État local étranger."
+  ],
+  "현재 선전포고할 수 없습니다.": [
+    "War cannot be declared at present.",
+    "No puedes declarar la guerra en este momento.",
+    "現在は宣戦布告できません。",
+    "目前无法宣战。",
+    "Derzeit kann kein Krieg erklärt werden.",
+    "Il est impossible de déclarer la guerre pour le moment."
+  ],
+  "현지국과 거점 임차 협정을 갱신했습니다.": [
+    "The outpost lease agreement with the local polity has been renewed.",
+    "Se ha renovado el arrendamiento del enclave con el Estado local.",
+    "現地国家との拠点租借協定を更新しました。",
+    "已与当地政权续签据点租借协议。",
+    "Das Pachtabkommen für den Stützpunkt wurde mit dem örtlichen Staat erneuert.",
+    "Le bail du comptoir a été renouvelé avec l’État local."
+  ],
+  "현지국과 관계 60 이상의 동맹 및 독립 협정이 필요합니다.": [
+    "An alliance with the local polity, relations of at least 60 and an independence agreement are required.",
+    "Se necesitan una alianza con el Estado local, relaciones de al menos 60 y un acuerdo de independencia.",
+    "現地国家との関係60以上の同盟と独立協定が必要です。",
+    "需要与当地政权建立关系达到60以上的同盟，并签订独立协议。",
+    "Ein Bündnis mit dem örtlichen Staat, Beziehungen von mindestens 60 und ein Unabhängigkeitsabkommen sind erforderlich.",
+    "Une alliance avec l’État local, des relations d’au moins 60 et un accord d’indépendance sont nécessaires."
+  ],
+  "현지국과 독립 협정을 체결하고 독립국 통치권을 수립했습니다.": [
+    "An independence agreement has been concluded with the local polity, establishing your sovereign rule.",
+    "Se ha firmado un acuerdo de independencia con el Estado local y establecido tu soberanía.",
+    "現地国家と独立協定を締結し、独立国の統治権を確立しました。",
+    "已与当地政权签订独立协议，确立独立国家统治权。",
+    "Mit dem örtlichen Staat wurde ein Unabhängigkeitsabkommen geschlossen und eure souveräne Herrschaft begründet.",
+    "Un accord d’indépendance a été conclu avec l’État local, établissant votre souveraineté."
+  ],
+  "협정 없음": [
+    "No treaty",
+    "Sin tratado",
+    "協定なし",
+    "无协议",
+    "Kein Abkommen",
+    "Aucun traité"
+  ],
+  "협정을 체결하기에는 국가 관계가 부족합니다.": [
+    "Relations are too low to conclude this treaty.",
+    "Las relaciones son insuficientes para firmar este tratado.",
+    "協定を締結するには国家関係が不足しています。",
+    "国家关系不足，无法签订此协议。",
+    "Die Beziehungen reichen für dieses Abkommen nicht aus.",
+    "Les relations sont insuffisantes pour conclure ce traité."
+  ],
+  "회사 운항을 재개했습니다.": [
+    "Company operations have resumed.",
+    "La compañía ha reanudado la navegación.",
+    "会社の運航を再開しました。",
+    "公司已恢复航运。",
+    "Der Fahrbetrieb der Gesellschaft wurde wieder aufgenommen.",
+    "La compagnie a repris ses traversées."
+  ],
+  "회사 함대의 내구도와 선원을 정비하세요.": [
+    "Repair the company fleet and replenish its crews.",
+    "Repara la flota de la compañía y repón sus tripulaciones.",
+    "会社艦隊の船体と船員を整えてください。",
+    "请修理公司舰队并补充船员。",
+    "Repariert die Flotte der Gesellschaft und ergänzt ihre Besatzungen.",
+    "Réparez la flotte de la compagnie et complétez ses équipages."
+  ],
+  "회사 함대의 보급 항속거리를 초과합니다. 가까운 항구를 선택하세요.": [
+    "This exceeds the company fleet’s supply range. Choose a closer port.",
+    "La ruta supera la autonomía de suministros de la flota. Elige un puerto más cercano.",
+    "会社艦隊の補給航続距離を超えています。近い港を選んでください。",
+    "超出公司舰队的补给航程，请选择更近的港口。",
+    "Dies überschreitet die Versorgungsreichweite der Gesellschaftsflotte. Wählt einen näheren Hafen.",
+    "Cela dépasse l’autonomie de ravitaillement de la flotte. Choisissez un port plus proche."
+  ],
+  "회사 현금을 개인 계정으로 인출했습니다.": [
+    "Company funds have been withdrawn to your personal account.",
+    "Se han retirado fondos de la compañía a tu cuenta personal.",
+    "会社資金を個人口座に引き出しました。",
+    "已将公司现金提取至个人账户。",
+    "Geld der Gesellschaft wurde auf euer Privatkonto ausgezahlt.",
+    "Des fonds de la compagnie ont été transférés sur votre compte personnel."
+  ],
+  "회사 화물을 공동 창고에 먼저 하역하세요.": [
+    "Unload the company’s cargo into the shared warehouse first.",
+    "Descarga primero la carga de la compañía en el almacén compartido.",
+    "先に会社の貨物を共同倉庫に荷下ろししてください。",
+    "请先将公司货物卸至共用仓库。",
+    "Entladet die Fracht der Gesellschaft zuerst ins gemeinsame Lager.",
+    "Déchargez d’abord la cargaison de la compagnie dans l’entrepôt commun."
+  ],
+  "회사 화물을 공동 창고에 하역했습니다.": [
+    "Company cargo has been unloaded into the shared warehouse.",
+    "La carga de la compañía se ha descargado en el almacén compartido.",
+    "会社の貨物を共同倉庫に荷下ろししました。",
+    "公司货物已卸至共用仓库。",
+    "Die Fracht der Gesellschaft wurde ins gemeinsame Lager entladen.",
+    "La cargaison de la compagnie a été déchargée dans l’entrepôt commun."
+  ],
+  "회사가 입항하고 운항을 중단한 뒤 처리하세요.": [
+    "Wait until the company fleet has arrived and operations have stopped.",
+    "Espera a que la flota de la compañía llegue al puerto y suspenda la navegación.",
+    "会社艦隊が入港し、運航を停止してから行ってください。",
+    "请在公司舰队入港并停止航运后操作。",
+    "Wartet, bis die Gesellschaftsflotte angelegt hat und der Fahrbetrieb eingestellt ist.",
+    "Attendez que la flotte de la compagnie soit au port et que ses traversées soient arrêtées."
+  ],
+  "회사를 해산하고 현금과 함대를 회수했습니다.": [
+    "The company has been dissolved. Its funds and fleet have been returned to you.",
+    "La compañía se ha disuelto. Has recuperado sus fondos y su flota.",
+    "会社を解散し、資金と艦隊を回収しました。",
+    "已解散公司并收回现金和舰队。",
+    "Die Gesellschaft wurde aufgelöst. Ihr habt ihr Geld und ihre Flotte zurückerhalten.",
+    "La compagnie a été dissoute. Ses fonds et sa flotte vous ont été restitués."
+  ],
+  "회사의 현금 잔액이 부족합니다.": [
+    "The company has insufficient cash.",
+    "La compañía no tiene efectivo suficiente.",
+    "会社の現金残高が不足しています。",
+    "公司现金余额不足。",
+    "Die Gesellschaft verfügt nicht über genügend Bargeld.",
+    "La trésorerie de la compagnie est insuffisante."
+  ],
+  "휴전·동맹·종속 관계와 목표 영토를 확인하세요.": [
+    "Check truces, alliances, subject relationships and the target territory.",
+    "Comprueba las treguas, las alianzas, las relaciones de subordinación y el territorio objetivo.",
+    "休戦・同盟・従属関係と対象領土を確認してください。",
+    "请检查停战、同盟、从属关系和目标领土。",
+    "Prüft Waffenstillstände, Bündnisse, Untertanenverhältnisse und das Zielgebiet.",
+    "Vérifiez les trêves, les alliances, les liens de suzeraineté et le territoire cible."
+  ],
+  "국가 대전략 영토를 선택하세요.": [
+    "Select a national grand strategy territory.",
+    "Selecciona un territorio de la gran estrategia nacional.",
+    "国家大戦略の領土を選んでください。",
+    "请选择国家大战略领土。",
+    "Wählt ein Gebiet der nationalen Globalstrategie aus.",
+    "Sélectionnez un territoire de la grande stratégie nationale."
+  ],
+  "자국 통제 영토는 공격할 수 없습니다.": [
+    "You cannot attack territory controlled by your own nation.",
+    "No puedes atacar un territorio controlado por tu propia nación.",
+    "自国が統制する領土は攻撃できません。",
+    "无法攻击本国控制的领土。",
+    "Ihr könnt kein Gebiet angreifen, das euer eigener Staat kontrolliert.",
+    "Vous ne pouvez pas attaquer un territoire contrôlé par votre nation."
+  ],
+  "{0} 국가 임무": [
+    "{0} national missions",
+    "Misiones nacionales de {0}",
+    "{0}の国家任務",
+    "{0}国家任务",
+    "Staatsaufträge: {0}",
+    "Missions nationales de {0}"
+  ],
+  "{0}개월": [
+    "Month {0}",
+    "Mes {0}",
+    "{0}か月目",
+    "第{0}个月",
+    "Monat {0}",
+    "Mois {0}"
+  ],
+  "1개월 결산": [
+    "Settle 1 month",
+    "Liquidar 1 mes",
+    "1か月決算",
+    "结算1个月",
+    "1 Monat abrechnen",
+    "Calculer 1 mois"
+  ],
+  "5분 = 1개월": [
+    "5 minutes = 1 month",
+    "5 minutos = 1 mes",
+    "5分＝1か月",
+    "5分钟＝1个月",
+    "5 Minuten = 1 Monat",
+    "5 minutes = 1 mois"
+  ],
+  "개발": [
+    "Development",
+    "Desarrollo",
+    "開発",
+    "发展",
+    "Entwicklung",
+    "Développement"
+  ],
+  "개발 단계": [
+    "Development level",
+    "Nivel de desarrollo",
+    "開発段階",
+    "发展等级",
+    "Entwicklungsstufe",
+    "Niveau de développement"
+  ],
+  "개발 투자 · {0} D": [
+    "Development investment · {0} D",
+    "Inversión en desarrollo · {0} D",
+    "開発投資 · {0} D",
+    "发展投资 · {0} D",
+    "Entwicklungsinvestition · {0} D",
+    "Investissement de développement · {0} D"
+  ],
+  "개발자 샌드박스": [
+    "Developer sandbox",
+    "Entorno de pruebas para desarrolladores",
+    "開発者サンドボックス",
+    "开发者沙盒",
+    "Entwickler-Sandbox",
+    "Bac à sable développeur"
+  ],
+  "개발자 임명장": [
+    "Developer commission",
+    "Nombramiento de pruebas",
+    "開発者用任命状",
+    "开发者任命",
+    "Entwickler-Ernennung",
+    "Nomination de test"
+  ],
+  "개인 자금": [
+    "Personal funds",
+    "Fondos personales",
+    "個人資金",
+    "个人资金",
+    "Privatvermögen",
+    "Fonds personnels"
+  ],
+  "거점 발견·다음 단계 개발": [
+    "Discover outpost / advance development",
+    "Descubrir enclave / avanzar de etapa",
+    "拠点発見・次の開発段階へ",
+    "发现据点／提升发展阶段",
+    "Stützpunkt entdecken / weiterentwickeln",
+    "Découvrir un comptoir / développer l’étape suivante"
+  ],
+  "거점 보급 · 5,000 D": [
+    "Supply outpost · 5,000 D",
+    "Abastecer enclave · 5.000 D",
+    "拠点補給 · 5,000 D",
+    "据点补给 · 5,000 D",
+    "Stützpunkt versorgen · 5.000 D",
+    "Ravitailler le comptoir · 5 000 D"
+  ],
+  "경제권": [
+    "Economic region",
+    "Región económica",
+    "経済圏",
+    "经济区",
+    "Wirtschaftsraum",
+    "Région économique"
+  ],
+  "공동 창고": [
+    "Shared warehouse",
+    "Almacén compartido",
+    "共同倉庫",
+    "共用仓库",
+    "Gemeinsames Lager",
+    "Entrepôt commun"
+  ],
+  "공동 창고 하역": [
+    "Unload to shared warehouse",
+    "Descargar en el almacén compartido",
+    "共同倉庫に荷下ろし",
+    "卸至共用仓库",
+    "Ins gemeinsame Lager entladen",
+    "Décharger dans l’entrepôt commun"
+  ],
+  "공유 재고·회계 장부": [
+    "Shared stock and accounts",
+    "Existencias y cuentas compartidas",
+    "共有在庫・会計帳簿",
+    "共享库存与账簿",
+    "Gemeinsame Bestände und Bücher",
+    "Stocks et comptes partagés"
+  ],
+  "관계 개선 · 10,000 D": [
+    "Improve relations · 10,000 D",
+    "Mejorar relaciones · 10.000 D",
+    "関係改善 · 10,000 D",
+    "改善关系 · 10,000 D",
+    "Beziehungen verbessern · 10.000 D",
+    "Améliorer les relations · 10 000 D"
+  ],
+  "교역 가격 ×{0} · 공급량 ×{1}": [
+    "Trade prices ×{0} · Supply ×{1}",
+    "Precios comerciales ×{0} · Oferta ×{1}",
+    "交易価格 ×{0} · 供給量 ×{1}",
+    "贸易价格 ×{0} · 供应量 ×{1}",
+    "Handelspreise ×{0} · Angebot ×{1}",
+    "Prix commerciaux ×{0} · Offre ×{1}"
+  ],
+  "국가 간 외교": [
+    "Diplomacy between nations",
+    "Diplomacia entre naciones",
+    "国家間外交",
+    "国家间外交",
+    "Diplomatie zwischen Staaten",
+    "Diplomatie entre nations"
+  ],
+  "국가 관계 {0}": [
+    "Relations {0}",
+    "Relaciones {0}",
+    "国家関係 {0}",
+    "国家关系 {0}",
+    "Beziehungen {0}",
+    "Relations {0}"
+  ],
+  "국가 군사력": [
+    "National military strength",
+    "Poder militar nacional",
+    "国家軍事力",
+    "国家军力",
+    "Staatliche Militärstärke",
+    "Puissance militaire nationale"
+  ],
+  "국가 대전략": [
+    "National grand strategy",
+    "Gran estrategia nacional",
+    "国家大戦略",
+    "国家大战略",
+    "Nationale Globalstrategie",
+    "Grande stratégie nationale"
+  ],
+  "국가 대전략 시작": [
+    "Start national grand strategy",
+    "Iniciar gran estrategia nacional",
+    "国家大戦略を開始",
+    "开启国家大战略",
+    "Nationale Globalstrategie starten",
+    "Lancer la grande stratégie nationale"
+  ],
+  "국가 시간 정지": [
+    "National time paused",
+    "Tiempo nacional en pausa",
+    "国家時間停止中",
+    "国家时间已暂停",
+    "Staatszeit angehalten",
+    "Temps national en pause"
+  ],
+  "국가 업무": [
+    "State affairs",
+    "Asuntos de Estado",
+    "国家業務",
+    "国家事务",
+    "Staatsangelegenheiten",
+    "Affaires de l’État"
+  ],
+  "국가 임무": [
+    "National missions",
+    "Misiones nacionales",
+    "国家任務",
+    "国家任务",
+    "Staatsaufträge",
+    "Missions nationales"
+  ],
+  "국가 임무 보상 수령": [
+    "Claim national mission reward",
+    "Cobrar recompensa de misión nacional",
+    "国家任務の報酬を受領",
+    "领取国家任务奖励",
+    "Belohnung für Staatsauftrag abholen",
+    "Recevoir la récompense de mission nationale"
+  ],
+  "국가 임무 진행률": [
+    "National mission progress",
+    "Progreso de la misión nacional",
+    "国家任務の進捗",
+    "国家任务进度",
+    "Fortschritt des Staatsauftrags",
+    "Progression de la mission nationale"
+  ],
+  "국가 정세 기록": [
+    "National affairs journal",
+    "Registro de asuntos nacionales",
+    "国家情勢記録",
+    "国家局势记录",
+    "Chronik der Staatsangelegenheiten",
+    "Journal de la situation nationale"
+  ],
+  "국가 정책과 군비": [
+    "National policy and armaments",
+    "Política nacional y armamento",
+    "国家政策と軍備",
+    "国家政策与军备",
+    "Staatspolitik und Rüstung",
+    "Politique nationale et armement"
+  ],
+  "국가 현황": [
+    "National overview",
+    "Panorama nacional",
+    "国家概況",
+    "国家概况",
+    "Staatsübersicht",
+    "Vue d’ensemble nationale"
+  ],
+  "국가별 항구와 해상 봉쇄 지도": [
+    "Map of national ports and naval blockades",
+    "Mapa de puertos por nación y bloqueos navales",
+    "国家別の港と海上封鎖の地図",
+    "各国港口与海上封锁地图",
+    "Karte der Staatshäfen und Seeblockaden",
+    "Carte des ports par nation et des blocus navals"
+  ],
+  "국고": [
+    "Treasury",
+    "Tesoro",
+    "国庫",
+    "国库",
+    "Staatskasse",
+    "Trésor"
+  ],
+  "국고와 별도 장부": [
+    "Accounted separately from the treasury",
+    "Cuenta separada del tesoro",
+    "国庫とは別会計",
+    "与国库分开记账",
+    "Getrennt von der Staatskasse verbucht",
+    "Comptabilité distincte du trésor"
+  ],
+  "군사 통제: {0}": [
+    "Military control: {0}",
+    "Control militar: {0}",
+    "軍事統制：{0}",
+    "军事控制：{0}",
+    "Militärische Kontrolle: {0}",
+    "Contrôle militaire : {0}"
+  ],
+  "금액": [
+    "Amount",
+    "Importe",
+    "金額",
+    "金额",
+    "Betrag",
+    "Montant"
+  ],
+  "기한 만료": [
+    "Expired",
+    "Vencido",
+    "期限切れ",
+    "已过期",
+    "Abgelaufen",
+    "Expiré"
+  ],
+  "누적 손익 {0} D": [
+    "Cumulative profit/loss {0} D",
+    "Beneficio/pérdida acumulados {0} D",
+    "累計損益 {0} D",
+    "累计损益 {0} D",
+    "Kumulierter Gewinn/Verlust {0} D",
+    "Résultat cumulé {0} D"
+  ],
+  "다음 단계 개발": [
+    "Advance development",
+    "Avanzar de etapa",
+    "次の開発段階へ",
+    "提升发展阶段",
+    "Weiterentwickeln",
+    "Développer l’étape suivante"
+  ],
+  "다음 입항 후 중단": [
+    "Stop after next arrival",
+    "Detener tras la próxima llegada",
+    "次の入港後に停止",
+    "下次入港后停止",
+    "Nach dem nächsten Anlegen stoppen",
+    "Arrêter à la prochaine arrivée"
+  ],
+  "도착 예정: {0}개월": [
+    "Expected arrival: month {0}",
+    "Llegada prevista: mes {0}",
+    "到着予定：{0}か月目",
+    "预计到达：第{0}个月",
+    "Voraussichtliche Ankunft: Monat {0}",
+    "Arrivée prévue : mois {0}"
+  ],
+  "독립 협정 · 200,000 D": [
+    "Independence agreement · 200,000 D",
+    "Acuerdo de independencia · 200.000 D",
+    "独立協定 · 200,000 D",
+    "独立协议 · 200,000 D",
+    "Unabhängigkeitsabkommen · 200.000 D",
+    "Accord d’indépendance · 200 000 D"
+  ],
+  "매입 항구": [
+    "Purchase port",
+    "Puerto de compra",
+    "買付港",
+    "采购港",
+    "Einkaufshafen",
+    "Port d’achat"
+  ],
+  "목표 영토": [
+    "Target territory",
+    "Territorio objetivo",
+    "対象領土",
+    "目标领土",
+    "Zielgebiet",
+    "Territoire cible"
+  ],
+  "무역회사": [
+    "Trading companies",
+    "Compañías comerciales",
+    "貿易会社",
+    "贸易公司",
+    "Handelsgesellschaften",
+    "Compagnies commerciales"
+  ],
+  "무조건 평화": [
+    "White peace",
+    "Paz blanca",
+    "白紙和平",
+    "维持现状和平",
+    "Weißer Frieden",
+    "Paix blanche"
+  ],
+  "배정 함대": [
+    "Assigned fleet",
+    "Flota asignada",
+    "配属艦隊",
+    "分配舰队",
+    "Zugewiesene Flotte",
+    "Flotte affectée"
+  ],
+  "번영": [
+    "Prosperity",
+    "Prosperidad",
+    "繁栄",
+    "繁荣",
+    "Wohlstand",
+    "Prospérité"
+  ],
+  "보급": [
+    "Supplies",
+    "Suministros",
+    "補給",
+    "补给",
+    "Versorgung",
+    "Ravitaillement"
+  ],
+  "보급 {0} · 불만 {1}": [
+    "Supplies {0} · Unrest {1}",
+    "Suministros {0} · Descontento {1}",
+    "補給 {0} · 不満 {1}",
+    "补给 {0} · 不满 {1}",
+    "Versorgung {0} · Unruhe {1}",
+    "Ravitaillement {0} · Agitation {1}"
+  ],
+  "보급 +30 · 10,000 D": [
+    "Supplies +30 · 10,000 D",
+    "Suministros +30 · 10.000 D",
+    "補給 +30 · 10,000 D",
+    "补给 +30 · 10,000 D",
+    "Versorgung +30 · 10.000 D",
+    "Ravitaillement +30 · 10 000 D"
+  ],
+  "보급·유지비": [
+    "Supply and upkeep",
+    "Suministros y mantenimiento",
+    "補給・維持費",
+    "补给及维护费",
+    "Versorgung und Unterhalt",
+    "Ravitaillement et entretien"
+  ],
+  "보상 {0} D · 기한 {1}개월": [
+    "Reward {0} D · Deadline: month {1}",
+    "Recompensa {0} D · Plazo: mes {1}",
+    "報酬 {0} D · 期限 {1}か月目",
+    "奖励 {0} D · 期限：第{1}个月",
+    "Belohnung {0} D · Frist: Monat {1}",
+    "Récompense {0} D · Échéance : mois {1}"
+  ],
+  "봉쇄: {0}": [
+    "Blockade: {0}",
+    "Bloqueo: {0}",
+    "封鎖：{0}",
+    "封锁：{0}",
+    "Blockade: {0}",
+    "Blocus : {0}"
+  ],
+  "분기 결산": [
+    "Quarterly settlement",
+    "Liquidación trimestral",
+    "四半期決算",
+    "季度结算",
+    "Quartalsabrechnung",
+    "Bilan trimestriel"
+  ],
+  "불만": [
+    "Unrest",
+    "Descontento",
+    "不満",
+    "不满",
+    "Unruhe",
+    "Agitation"
+  ],
+  "불만 −30 · 15,000 D": [
+    "Unrest −30 · 15,000 D",
+    "Descontento −30 · 15.000 D",
+    "不満 −30 · 15,000 D",
+    "不满 −30 · 15,000 D",
+    "Unruhe −30 · 15.000 D",
+    "Agitation −30 · 15 000 D"
+  ],
+  "선전포고": [
+    "Declare war",
+    "Declarar la guerra",
+    "宣戦布告",
+    "宣战",
+    "Krieg erklären",
+    "Déclarer la guerre"
+  ],
+  "설립 · 개인 출자 100,000 D + 허가비 5,000 D": [
+    "Establish · Personal capital 100,000 D + Licence 5,000 D",
+    "Fundar · Aportación personal de 100.000 D + Licencia de 5.000 D",
+    "設立 · 個人出資100,000 D＋許可料5,000 D",
+    "设立 · 个人出资100,000 D＋许可费5,000 D",
+    "Gründen · Privates Kapital 100.000 D + Lizenz 5.000 D",
+    "Fonder · Apport personnel de 100 000 D + Licence de 5 000 D"
+  ],
+  "수령 완료": [
+    "Claimed",
+    "Cobrado",
+    "受領済み",
+    "已领取",
+    "Abgeholt",
+    "Reçu"
+  ],
+  "수입 {0} / 유지비 {1}": [
+    "Income {0} / Upkeep {1}",
+    "Ingresos {0} / Mantenimiento {1}",
+    "収入 {0} / 維持費 {1}",
+    "收入 {0}／维护费 {1}",
+    "Einnahmen {0} / Unterhalt {1}",
+    "Revenus {0} / Entretien {1}"
+  ],
+  "아직 해외 거점이 없습니다.": [
+    "No overseas outposts yet.",
+    "Todavía no hay enclaves de ultramar.",
+    "海外拠点はまだありません。",
+    "尚无海外据点。",
+    "Noch keine Überseestützpunkte.",
+    "Aucun comptoir outre-mer pour le moment."
+  ],
+  "안정도 {0}": [
+    "Stability {0}",
+    "Estabilidad {0}",
+    "安定度 {0}",
+    "稳定度 {0}",
+    "Stabilität {0}",
+    "Stabilité {0}"
+  ],
+  "영토 할양": [
+    "Territorial cession",
+    "Cesión territorial",
+    "領土割譲",
+    "领土割让",
+    "Gebietsabtretung",
+    "Cession territoriale"
+  ],
+  "왕실 특허 무역회사": [
+    "Royally chartered trading companies",
+    "Compañías comerciales con privilegio real",
+    "王室特許貿易会社",
+    "王室特许贸易公司",
+    "Königlich privilegierte Handelsgesellschaften",
+    "Compagnies commerciales sous charte royale"
+  ],
+  "외교 대상": [
+    "Diplomatic counterpart",
+    "Interlocutor diplomático",
+    "外交対象",
+    "外交对象",
+    "Diplomatischer Partner",
+    "Interlocuteur diplomatique"
+  ],
+  "외교·전쟁": [
+    "Diplomacy and war",
+    "Diplomacia y guerra",
+    "外交・戦争",
+    "外交与战争",
+    "Diplomatie und Krieg",
+    "Diplomatie et guerre"
+  ],
+  "운송 손실": [
+    "Transport losses",
+    "Pérdidas en el transporte",
+    "輸送損失",
+    "运输损失",
+    "Transportverluste",
+    "Pertes de transport"
+  ],
+  "운송 재고 {0}": [
+    "Cargo stock {0}",
+    "Existencias en transporte {0}",
+    "輸送在庫 {0}",
+    "运输库存 {0}",
+    "Frachtbestand {0}",
+    "Stock transporté {0}"
+  ],
+  "운항 재개": [
+    "Resume operations",
+    "Reanudar navegación",
+    "運航再開",
+    "恢复航运",
+    "Fahrbetrieb fortsetzen",
+    "Reprendre les traversées"
+  ],
+  "육군 {0} · 해군 {1}": [
+    "Army {0} · Navy {1}",
+    "Ejército {0} · Armada {1}",
+    "陸軍 {0} · 海軍 {1}",
+    "陆军 {0} · 海军 {1}",
+    "Heer {0} · Marine {1}",
+    "Armée {0} · Marine {1}"
+  ],
+  "육군 +10 · 15,000 D": [
+    "Army +10 · 15,000 D",
+    "Ejército +10 · 15.000 D",
+    "陸軍 +10 · 15,000 D",
+    "陆军 +10 · 15,000 D",
+    "Heer +10 · 15.000 D",
+    "Armée +10 · 15 000 D"
+  ],
+  "이 거점의 총독 취임": [
+    "Become governor of this outpost",
+    "Asumir el gobierno de este enclave",
+    "この拠点の総督に就任",
+    "出任此据点总督",
+    "Gouverneur dieses Stützpunkts werden",
+    "Devenir gouverneur de ce comptoir"
+  ],
+  "이 영토의 주권국에 선전포고": [
+    "Declare war on this territory’s sovereign",
+    "Declarar la guerra al soberano de este territorio",
+    "この領土の主権国に宣戦布告",
+    "向此领土的主权国宣战",
+    "Dem souveränen Staat dieses Gebiets den Krieg erklären",
+    "Déclarer la guerre au souverain de ce territoire"
+  ],
+  "인구": [
+    "Population",
+    "Población",
+    "人口",
+    "人口",
+    "Bevölkerung",
+    "Population"
+  ],
+  "임명 국가": [
+    "Appointing nation",
+    "Nación que te nombra",
+    "任命国家",
+    "任命国家",
+    "Ernennender Staat",
+    "Nation de nomination"
+  ],
+  "임명 직책": [
+    "Appointed office",
+    "Cargo de nombramiento",
+    "任命職",
+    "任命职务",
+    "Ernanntes Amt",
+    "Fonction attribuée"
+  ],
+  "임명장 적용": [
+    "Apply commission",
+    "Aplicar nombramiento",
+    "任命状を適用",
+    "应用任命",
+    "Ernennung anwenden",
+    "Appliquer la nomination"
+  ],
+  "임차 갱신 · 15,000 D": [
+    "Renew lease · 15,000 D",
+    "Renovar arrendamiento · 15.000 D",
+    "租借更新 · 15,000 D",
+    "续签租约 · 15,000 D",
+    "Pacht erneuern · 15.000 D",
+    "Renouveler le bail · 15 000 D"
+  ],
+  "재개": [
+    "Resume",
+    "Reanudar",
+    "再開",
+    "恢复",
+    "Fortsetzen",
+    "Reprendre"
+  ],
+  "전략 {0}개월": [
+    "Strategy month {0}",
+    "Mes estratégico {0}",
+    "戦略{0}か月目",
+    "战略第{0}个月",
+    "Strategiemonat {0}",
+    "Mois stratégique {0}"
+  ],
+  "전략 월": [
+    "Strategy month",
+    "Mes estratégico",
+    "戦略月",
+    "战略月份",
+    "Strategiemonat",
+    "Mois stratégique"
+  ],
+  "전쟁 목표: {0} · 시작 {1}개월": [
+    "War objective: {0} · Started in month {1}",
+    "Objetivo de guerra: {0} · Inicio: mes {1}",
+    "戦争目標：{0} · 開始{1}か月目",
+    "战争目标：{0} · 第{1}个月开始",
+    "Kriegsziel: {0} · Beginn in Monat {1}",
+    "Objectif de guerre : {0} · Début au mois {1}"
+  ],
+  "전쟁 배상금": [
+    "War reparations",
+    "Reparaciones de guerra",
+    "戦争賠償金",
+    "战争赔款",
+    "Kriegsreparationen",
+    "Réparations de guerre"
+  ],
+  "전쟁 점수": [
+    "War score",
+    "Puntuación de guerra",
+    "戦争スコア",
+    "战争分数",
+    "Kriegswert",
+    "Score de guerre"
+  ],
+  "전쟁 점수 {0}": [
+    "War score {0}",
+    "Puntuación de guerra {0}",
+    "戦争スコア {0}",
+    "战争分数 {0}",
+    "Kriegswert {0}",
+    "Score de guerre {0}"
+  ],
+  "전쟁과 평화협정": [
+    "Wars and peace treaties",
+    "Guerras y tratados de paz",
+    "戦争と和平条約",
+    "战争与和平条约",
+    "Kriege und Friedensverträge",
+    "Guerres et traités de paix"
+  ],
+  "점령: {0}": [
+    "Occupied by: {0}",
+    "Ocupación: {0}",
+    "占領：{0}",
+    "占领方：{0}",
+    "Besetzt von: {0}",
+    "Occupation : {0}"
+  ],
+  "정지": [
+    "Pause",
+    "Pausar",
+    "停止",
+    "暂停",
+    "Anhalten",
+    "Pause"
+  ],
+  "정책 변경 10,000 D · 국고 지출": [
+    "Policy change: 10,000 D · Treasury expenditure",
+    "Cambio de política: 10.000 D · Gasto del tesoro",
+    "政策変更10,000 D · 国庫支出",
+    "更改政策10,000 D · 国库支出",
+    "Politikwechsel: 10.000 D · Staatsausgabe",
+    "Changement de politique : 10 000 D · Dépense du trésor"
+  ],
+  "주권 영토": [
+    "Sovereign territories",
+    "Territorios soberanos",
+    "主権領土",
+    "主权领土",
+    "Hoheitsgebiete",
+    "Territoires souverains"
+  ],
+  "주권: {0}": [
+    "Sovereignty: {0}",
+    "Soberanía: {0}",
+    "主権：{0}",
+    "主权：{0}",
+    "Souveränität: {0}",
+    "Souveraineté : {0}"
+  ],
+  "주권국": [
+    "Sovereign state",
+    "Estado soberano",
+    "主権国",
+    "主权国",
+    "Souveräner Staat",
+    "État souverain"
+  ],
+  "주요 생산": [
+    "Main product",
+    "Producto principal",
+    "主要産品",
+    "主要产品",
+    "Haupterzeugnis",
+    "Production principale"
+  ],
+  "주요 AI 국가 {0} · 전체 정치체 {1}": [
+    "Major AI nations {0} · Total polities {1}",
+    "Naciones principales de IA {0} · Estados totales {1}",
+    "主要AI国家 {0} · 全政治体 {1}",
+    "主要AI国家 {0} · 政治实体总数 {1}",
+    "Wichtige KI-Staaten {0} · Staaten insgesamt {1}",
+    "Nations principales de l’IA {0} · Entités politiques au total {1}"
+  ],
+  "지역 경제": [
+    "Regional economy",
+    "Economía regional",
+    "地域経済",
+    "地区经济",
+    "Regionalwirtschaft",
+    "Économie régionale"
+  ],
+  "진행 중인 전쟁 {0}": [
+    "Active wars {0}",
+    "Guerras activas {0}",
+    "進行中の戦争 {0}",
+    "进行中的战争 {0}",
+    "Laufende Kriege {0}",
+    "Guerres en cours {0}"
+  ],
+  "총독 관할 거점": [
+    "Governor’s assigned outpost",
+    "Enclave bajo el gobernador",
+    "総督の管轄拠点",
+    "总督管辖据点",
+    "Dem Gouverneur unterstellter Stützpunkt",
+    "Comptoir sous l’autorité du gouverneur"
+  ],
+  "총독 미임명": [
+    "No governor appointed",
+    "Sin gobernador nombrado",
+    "総督未任命",
+    "未任命总督",
+    "Kein Gouverneur ernannt",
+    "Aucun gouverneur nommé"
+  ],
+  "총독 임명 완료": [
+    "Governor appointed",
+    "Gobernador nombrado",
+    "総督任命済み",
+    "已任命总督",
+    "Gouverneur ernannt",
+    "Gouverneur nommé"
+  ],
+  "추가 출자 · 50,000 D": [
+    "Add capital · 50,000 D",
+    "Aportar capital · 50.000 D",
+    "追加出資 · 50,000 D",
+    "追加出资 · 50,000 D",
+    "Kapital einzahlen · 50.000 D",
+    "Apport supplémentaire · 50 000 D"
+  ],
+  "판매 항구": [
+    "Sale port",
+    "Puerto de venta",
+    "販売港",
+    "销售港",
+    "Verkaufshafen",
+    "Port de vente"
+  ],
+  "평화 조건": [
+    "Peace terms",
+    "Condiciones de paz",
+    "和平条件",
+    "和平条件",
+    "Friedensbedingungen",
+    "Conditions de paix"
+  ],
+  "평화협정 체결": [
+    "Conclude peace treaty",
+    "Firmar tratado de paz",
+    "和平条約を締結",
+    "签订和平条约",
+    "Friedensvertrag schließen",
+    "Conclure un traité de paix"
+  ],
+  "할양받을 영토": [
+    "Territory to be ceded",
+    "Territorio que se cederá",
+    "割譲を受ける領土",
+    "获让领土",
+    "Abzutretendes Gebiet",
+    "Territoire à céder"
+  ],
+  "함대 선택": [
+    "Select fleet",
+    "Seleccionar flota",
+    "艦隊を選択",
+    "选择舰队",
+    "Flotte wählen",
+    "Sélectionner une flotte"
+  ],
+  "함대 화면에서 직접 지휘하지 않는 대기 함대를 편성하세요.": [
+    "Use the fleet screen to form an idle fleet that you are not directly commanding.",
+    "Forma en la pantalla de flotas una flota de reserva que no esté bajo tu mando directo.",
+    "艦隊画面で、直接指揮していない待機艦隊を編成してください。",
+    "请在舰队界面编组一支非直接指挥的待命舰队。",
+    "Stellt in der Flottenansicht eine Bereitschaftsflotte zusammen, die ihr nicht selbst befehligt.",
+    "Dans l’écran des flottes, formez une flotte de réserve que vous ne commandez pas directement."
+  ],
+  "항목": [
+    "Entry",
+    "Concepto",
+    "項目",
+    "项目",
+    "Posten",
+    "Écriture"
+  ],
+  "항해에서 국가로": [
+    "From the sea to the state",
+    "Del mar al Estado",
+    "航海から国家へ",
+    "从航海到国家",
+    "Von der Seefahrt zum Staat",
+    "De la mer à l’État"
+  ],
+  "해군 +10 · 15,000 D": [
+    "Navy +10 · 15,000 D",
+    "Armada +10 · 15.000 D",
+    "海軍 +10 · 15,000 D",
+    "海军 +10 · 15,000 D",
+    "Marine +10 · 15.000 D",
+    "Marine +10 · 15 000 D"
+  ],
+  "해상 봉쇄 · 8,000 D": [
+    "Naval blockade · 8,000 D",
+    "Bloqueo naval · 8.000 D",
+    "海上封鎖 · 8,000 D",
+    "海上封锁 · 8,000 D",
+    "Seeblockade · 8.000 D",
+    "Blocus naval · 8 000 D"
+  ],
+  "해상 봉쇄 해제": [
+    "Lift naval blockade",
+    "Levantar bloqueo naval",
+    "海上封鎖解除",
+    "解除海上封锁",
+    "Seeblockade aufheben",
+    "Lever le blocus naval"
+  ],
+  "해양 세계의 정세": [
+    "The maritime world",
+    "Situación del mundo marítimo",
+    "海洋世界の情勢",
+    "海洋世界局势",
+    "Die Lage der Seemächte",
+    "La situation du monde maritime"
+  ],
+  "해외 거점": [
+    "Overseas outposts",
+    "Enclaves de ultramar",
+    "海外拠点",
+    "海外据点",
+    "Überseestützpunkte",
+    "Comptoirs outre-mer"
+  ],
+  "해외 항구": [
+    "Overseas port",
+    "Puerto de ultramar",
+    "海外の港",
+    "海外港口",
+    "Überseehafen",
+    "Port d’outre-mer"
+  ],
+  "행정 대상": [
+    "Administrative territory",
+    "Territorio administrado",
+    "行政対象",
+    "行政目标",
+    "Verwaltungsgebiet",
+    "Territoire administré"
+  ],
+  "현금 인출 · 50,000 D": [
+    "Withdraw cash · 50,000 D",
+    "Retirar efectivo · 50.000 D",
+    "現金引き出し · 50,000 D",
+    "提取现金 · 50,000 D",
+    "Bargeld abheben · 50.000 D",
+    "Retirer des fonds · 50 000 D"
+  ],
+  "현재 전쟁이 없습니다.": [
+    "There are no active wars.",
+    "No hay guerras activas.",
+    "現在、戦争はありません。",
+    "目前没有战争。",
+    "Derzeit gibt es keine Kriege.",
+    "Aucune guerre n’est en cours."
+  ],
+  "현지국과 함께하는 거점 개척": [
+    "Develop outposts with local polities",
+    "Desarrollar enclaves con Estados locales",
+    "現地国家と進める拠点開拓",
+    "与当地政权共同开拓据点",
+    "Stützpunkte mit örtlichen Staaten entwickeln",
+    "Développer des comptoirs avec les États locaux"
+  ],
+  "협정 종료: {0}개월": [
+    "Agreement expires: month {0}",
+    "Vencimiento del acuerdo: mes {0}",
+    "協定終了：{0}か月目",
+    "协议到期：第{0}个月",
+    "Abkommen endet: Monat {0}",
+    "Fin de l’accord : mois {0}"
+  ],
+  "협정 해지": [
+    "Cancel treaty",
+    "Cancelar tratado",
+    "協定解除",
+    "解除协议",
+    "Abkommen kündigen",
+    "Résilier le traité"
+  ],
+  "회사 해산·함대 반환": [
+    "Dissolve company and release fleet",
+    "Disolver compañía y recuperar flota",
+    "会社解散・艦隊返還",
+    "解散公司并收回舰队",
+    "Gesellschaft auflösen und Flotte zurückholen",
+    "Dissoudre la compagnie et récupérer la flotte"
+  ],
+  "회사 현금 {0} D": [
+    "Company cash {0} D",
+    "Efectivo de la compañía {0} D",
+    "会社現金 {0} D",
+    "公司现金 {0} D",
+    "Gesellschaftsguthaben {0} D",
+    "Trésorerie de la compagnie {0} D"
+  ],
+  "휴전 종료: {0}개월": [
+    "Truce ends: month {0}",
+    "Fin de la tregua: mes {0}",
+    "休戦終了：{0}か月目",
+    "停战到期：第{0}个月",
+    "Waffenstillstand endet: Monat {0}",
+    "Fin de la trêve : mois {0}"
+  ],
+  "국가 대전략 진행 규칙": [
+    "National grand strategy: rules of play",
+    "Reglas de la gran estrategia nacional",
+    "国家大戦略の進行ルール",
+    "国家大战略运行规则",
+    "Spielregeln der nationalen Großstrategie",
+    "Règles de la grande stratégie nationale"
+  ],
+  "독립국 통치로 복귀": [
+    "Return to ruling your independent state",
+    "Volver a gobernar tu Estado independiente",
+    "独立国の統治に戻る",
+    "返回独立国家统治",
+    "Zur Herrschaft über euren unabhängigen Staat zurückkehren",
+    "Reprendre le gouvernement de votre État indépendant"
+  ],
+  "개인 재산, 국가 국고, 회사 운전자금은 별도입니다. 국가 임무 보상과 회사 출자·인출만 명시적으로 장부 사이에서 이동합니다.": [
+    "Personal assets, the national treasury and company working capital are separate. Only national mission rewards and company deposits or withdrawals explicitly transfer money between these accounts.",
+    "El patrimonio personal, el tesoro nacional y el capital operativo de las compañías son independientes. Solo las recompensas de misiones nacionales y las aportaciones o retiradas de las compañías transfieren dinero expresamente entre estas cuentas.",
+    "個人資産・国家の国庫・会社の運転資金は別会計です。国家任務の報酬と会社への出資・引き出しのみ、明示的に会計間で資金を移動します。",
+    "个人财产、国家国库和公司营运资金相互独立。只有国家任务奖励以及公司出资、提款会明确在这些账簿之间转移资金。",
+    "Privatvermögen, Staatskasse und Betriebskapital der Gesellschaften sind getrennt. Nur Belohnungen für Staatsaufträge sowie Einzahlungen und Entnahmen bei Gesellschaften übertragen ausdrücklich Geld zwischen diesen Konten.",
+    "Les biens personnels, le trésor national et le fonds de roulement des compagnies sont distincts. Seules les récompenses de missions nationales et les apports ou retraits des compagnies transfèrent explicitement des fonds entre ces comptes."
+  ],
+  "거점은 발견 → 탐사 → 교역권 → 교역 거점 → 자치 통치권 순으로 발전합니다. 현지국과 항구 사용권을 체결하고, 총독·보급·치안을 갖춘 뒤 동맹과 독립 협정으로 통치자가 됩니다.": [
+    "Outposts progress through discovery → survey → trading rights → trading post → self-government. Negotiate port access with the local polity, appoint a governor, secure supplies and order, then become a ruler through an alliance and independence agreement.",
+    "Los enclaves avanzan de descubrimiento → exploración → derechos comerciales → enclave comercial → autogobierno. Negocia el acceso portuario con el Estado local, nombra un gobernador, garantiza suministros y orden, y conviértete en gobernante mediante una alianza y un acuerdo de independencia.",
+    "拠点は発見 → 調査 → 交易権 → 交易拠点 → 自治統治権の順に発展します。現地国家と港湾利用協定を結び、総督・補給・治安を整えた後、同盟と独立協定を通じて統治者になります。",
+    "据点按发现 → 勘探 → 贸易权 → 贸易据点 → 自治权的顺序发展。与当地政权签订港口使用权协议，配备总督、补给及治安后，通过同盟和独立协议成为统治者。",
+    "Stützpunkte entwickeln sich von Entdeckung → Erkundung → Handelsrechten → Handelsstützpunkt → Selbstverwaltung. Vereinbart Hafenzugang mit dem örtlichen Staat, ernennt einen Gouverneur und sichert Versorgung und Ordnung. Durch Bündnis und Unabhängigkeitsabkommen werdet ihr anschließend zum Herrscher.",
+    "Les comptoirs progressent ainsi : découverte → exploration → droits commerciaux → comptoir commercial → autonomie. Négociez l’accès portuaire avec l’État local, nommez un gouverneur et assurez ravitaillement et ordre, puis devenez souverain grâce à une alliance et un accord d’indépendance."
+  ],
+  "관계 개선 +20. 항구 사용권은 관계 20, 무역 특권은 40, 동맹은 60 이상이 필요합니다. 협정 체결 비용은 국고 20,000 D입니다.": [
+    "Improve relations by +20. Port access requires relations of at least 20, trade privileges 40 and an alliance 60. Each treaty costs the treasury 20,000 D.",
+    "La mejora de relaciones concede +20. El acceso portuario requiere al menos 20 de relaciones; los privilegios comerciales, 40; y una alianza, 60. Cada tratado cuesta 20.000 D del tesoro.",
+    "関係改善で+20。港湾利用権には関係20、貿易特権には40、同盟には60以上が必要です。協定締結には国庫から20,000 Dを支出します。",
+    "改善关系可增加20点。港口使用权需要关系20以上，贸易特权需要40以上，同盟需要60以上。签订协议花费国库20,000 D。",
+    "Beziehungen verbessern gewährt +20. Hafenzugang erfordert mindestens 20 Beziehungspunkte, Handelsprivilegien 40 und ein Bündnis 60. Jedes Abkommen kostet die Staatskasse 20.000 D.",
+    "L’amélioration des relations accorde +20. L’accès portuaire nécessite au moins 20 en relations, les privilèges commerciaux 40 et une alliance 60. Chaque traité coûte 20 000 D au trésor."
+  ],
+  "국가 시간의 한 번 갱신은 최대 3개월입니다. 더 오래 미접속한 시간은 건너뛰며 전쟁과 수익을 무제한 누적하지 않습니다.": [
+    "Each national time update advances at most 3 months. Any longer offline period is skipped, preventing unlimited accumulation of war outcomes and income.",
+    "Cada actualización del tiempo nacional avanza como máximo 3 meses. El tiempo adicional sin conexión se omite para evitar acumular indefinidamente resultados bélicos e ingresos.",
+    "国家時間の1回の更新は最大3か月です。それを超える未接続時間は飛ばし、戦争の結果や収益を無制限に蓄積しません。",
+    "国家时间每次更新最多推进3个月。更长的离线时间将跳过，不会无限累积战争结果和收益。",
+    "Jede Aktualisierung der Staatszeit umfasst höchstens 3 Monate. Längere Abwesenheit wird übersprungen, damit sich Kriegsergebnisse und Einnahmen nicht unbegrenzt ansammeln.",
+    "Chaque mise à jour du temps national avance de 3 mois au maximum. Toute absence supplémentaire est ignorée afin d’éviter une accumulation illimitée des résultats de guerre et des revenus."
+  ],
+  "단계별 국고 비용: 탐사 20,000 / 교역권 40,000 / 거점 60,000 / 자치 80,000 D. 협정은 12개월 동안 유효합니다.": [
+    "Treasury costs by stage: survey 20,000 / trading rights 40,000 / trading post 60,000 / self-government 80,000 D. Agreements are valid for 12 months.",
+    "Coste del tesoro por etapa: exploración 20.000 / derechos comerciales 40.000 / enclave 60.000 / autogobierno 80.000 D. Los acuerdos duran 12 meses.",
+    "段階別の国庫費用：調査20,000／交易権40,000／拠点60,000／自治80,000 D。協定の有効期間は12か月です。",
+    "各阶段国库费用：勘探20,000／贸易权40,000／据点60,000／自治80,000 D。协议有效期为12个月。",
+    "Kosten der Staatskasse je Stufe: Erkundung 20.000 / Handelsrechte 40.000 / Stützpunkt 60.000 / Selbstverwaltung 80.000 D. Abkommen gelten 12 Monate.",
+    "Coût par étape pour le trésor : exploration 20 000 / droits commerciaux 40 000 / comptoir 60 000 / autonomie 80 000 D. Les accords sont valables 12 mois."
+  ],
+  "대기 함대를 배정해 실제 시장 재고를 매입하고 운송합니다. 적재량·보급 항속거리·수요·관세·전쟁 위험과 선체 손상을 반영하며 수익은 회사 장부에 남습니다.": [
+    "Assign an idle fleet to buy and transport actual market stock. Cargo capacity, supply range, demand, tariffs, war risks and hull damage all apply. Earnings remain in the company accounts.",
+    "Asigna una flota de reserva para comprar y transportar existencias reales del mercado. Se aplican la capacidad de carga, la autonomía de suministros, la demanda, los aranceles, los riesgos bélicos y los daños del casco. Los ingresos permanecen en las cuentas de la compañía.",
+    "待機艦隊を配属し、実際の市場在庫を買い付けて輸送します。積載量・補給航続距離・需要・関税・戦争リスク・船体損傷を反映し、収益は会社の帳簿に残ります。",
+    "分配待命舰队采购并运输实际市场库存。系统计入载货量、补给航程、需求、关税、战争风险及船体损伤，收益留在公司账簿中。",
+    "Teilt eine Bereitschaftsflotte zu, um tatsächliche Marktbestände zu kaufen und zu transportieren. Ladekapazität, Versorgungsreichweite, Nachfrage, Zölle, Kriegsrisiken und Rumpfschäden werden berücksichtigt. Gewinne verbleiben in den Büchern der Gesellschaft.",
+    "Affectez une flotte de réserve à l’achat et au transport des stocks réels du marché. Capacité de chargement, autonomie, demande, droits de douane, risques de guerre et dommages aux coques sont pris en compte. Les bénéfices restent dans les comptes de la compagnie."
+  ],
+  "독립 조건: 총독이 있는 자치 거점, 보급 50 이상, 불만 20 미만, 현지국과 관계 60 이상의 동맹. 독립 협정 후 별도 국고 150,000 D로 시작합니다.": [
+    "Independence requires a self-governing outpost with a governor, supplies of at least 50, unrest below 20, and an alliance with the local polity at relations of 60 or more. After the independence agreement, you begin with a separate treasury of 150,000 D.",
+    "La independencia requiere un enclave autónomo con gobernador, al menos 50 de suministros, descontento inferior a 20 y una alianza con el Estado local con relaciones de 60 o más. Tras el acuerdo de independencia, comienzas con un tesoro independiente de 150.000 D.",
+    "独立条件：総督のいる自治拠点、補給50以上、不満20未満、現地国家との関係60以上の同盟。独立協定後は150,000 Dの独立した国庫で開始します。",
+    "独立条件：有总督的自治据点、补给50以上、不满低于20，以及与当地政权关系60以上的同盟。签订独立协议后，以独立国库150,000 D起步。",
+    "Voraussetzungen für die Unabhängigkeit: selbstverwalteter Stützpunkt mit Gouverneur, mindestens 50 Versorgung, Unruhe unter 20 und ein Bündnis mit dem örtlichen Staat bei Beziehungen ab 60. Nach dem Unabhängigkeitsabkommen beginnt ihr mit einer eigenen Staatskasse von 150.000 D.",
+    "Conditions d’indépendance : comptoir autonome avec gouverneur, ravitaillement d’au moins 50, agitation inférieure à 20 et alliance avec l’État local à un niveau de relations de 60 ou plus. Après l’accord d’indépendance, vous commencez avec un trésor distinct de 150 000 D."
+  ],
+  "배상·통상·보호·조공 조건은 점수 30, 영토 할양·속국은 60 이상이 필요합니다. 영토는 직접 점령한 곳만 요구할 수 있습니다. 무조건 평화는 주권을 유지합니다.": [
+    "Reparations, commercial terms, protectorates and tribute require a war score of at least 30; territorial cession and vassalage require 60. You may demand only territories you occupy. White peace leaves sovereignty unchanged.",
+    "Las reparaciones, las condiciones comerciales, los protectorados y el tributo requieren una puntuación de guerra de al menos 30; la cesión territorial y el vasallaje, 60. Solo puedes exigir territorios que ocupes. La paz blanca no altera la soberanía.",
+    "賠償・通商・保護・朝貢の条件にはスコア30、領土割譲・属国化には60以上が必要です。要求できる領土は自国が占領している場所のみです。白紙和平では主権を維持します。",
+    "赔款、通商、保护和朝贡条件需要战争分数30以上，领土割让和附庸需要60以上。只能要求己方占领的领土。维持现状和平保留原有主权。",
+    "Reparationen, Handelsbedingungen, Protektorate und Tribut erfordern mindestens 30 Kriegswert; Gebietsabtretung und Vasallentum mindestens 60. Ihr könnt nur selbst besetzte Gebiete fordern. Ein weißer Frieden lässt die Souveränität unverändert.",
+    "Les réparations, les conditions commerciales, le protectorat et le tribut nécessitent un score de guerre d’au moins 30 ; la cession territoriale et la vassalité, 60. Vous ne pouvez réclamer que les territoires que vous occupez. La paix blanche préserve la souveraineté."
+  ],
+  "선전포고는 국고 30,000 D를 소비합니다. 동맹·휴전·종속 관계에서는 제한됩니다. 일반 해군 지휘관은 전쟁 중 봉쇄와 군사 지원만 명령할 수 있습니다.": [
+    "Declaring war costs the treasury 30,000 D and is restricted by alliances, truces and subject relationships. An ordinary naval commander may only order blockades and military support during a war.",
+    "Declarar la guerra cuesta 30.000 D del tesoro y está limitado por alianzas, treguas y relaciones de subordinación. Un comandante naval ordinario solo puede ordenar bloqueos y apoyo militar durante una guerra.",
+    "宣戦布告には国庫から30,000 Dを支出します。同盟・休戦・従属関係では制限されます。通常の海軍司令官は戦争中の封鎖と軍事支援のみ命令できます。",
+    "宣战消耗国库30,000 D，并受同盟、停战和从属关系限制。普通海军指挥官在战争期间只能下达封锁和军事支援命令。",
+    "Eine Kriegserklärung kostet die Staatskasse 30.000 D und wird durch Bündnisse, Waffenstillstände und Untertanenverhältnisse eingeschränkt. Ein gewöhnlicher Marinebefehlshaber darf im Krieg nur Blockaden und militärische Unterstützung anordnen.",
+    "Déclarer la guerre coûte 30 000 D au trésor et est limité par les alliances, les trêves et les liens de suzeraineté. Un commandant naval ordinaire peut seulement ordonner des blocus et un soutien militaire pendant une guerre."
+  ],
+  "시험 기록에만 적용됩니다. 일반 플레이의 저장과 진행은 바뀌지 않습니다. 5분마다 1개월을 결산하며, 미접속 진행은 최대 3개월입니다.": [
+    "This applies only to the test save. Ordinary game saves and progress are unchanged. One month is settled every 5 minutes, with offline progress capped at 3 months.",
+    "Solo se aplica a la partida de prueba. Los datos guardados y el progreso de la partida normal no cambian. Se liquida un mes cada 5 minutos, con un máximo de 3 meses de progreso sin conexión.",
+    "テスト用記録にのみ適用されます。通常プレイの保存と進行は変わりません。5分ごとに1か月を決算し、未接続時の進行は最大3か月です。",
+    "仅适用于测试存档。普通游戏的存档和进度保持不变。每5分钟结算1个月，离线进度最多为3个月。",
+    "Dies gilt nur für den Testspielstand. Normale Spielstände und Fortschritte bleiben unverändert. Alle 5 Minuten wird ein Monat abgerechnet; der Fortschritt während der Abwesenheit ist auf 3 Monate begrenzt.",
+    "Cela s’applique uniquement à la sauvegarde de test. Les sauvegardes et la progression du jeu normal restent inchangées. Un mois est comptabilisé toutes les 5 minutes, avec une progression hors connexion limitée à 3 mois."
+  ],
+  "작위와 별도로 국가 임무와 지휘권을 시험합니다. 통치권은 자치 거점의 독립 협정으로 획득합니다.": [
+    "Test national duties and command authority independently of noble rank. Sovereign authority is acquired through an independence agreement for a self-governing outpost.",
+    "Prueba las funciones nacionales y la autoridad de mando independientemente del título nobiliario. La soberanía se obtiene mediante un acuerdo de independencia de un enclave autónomo.",
+    "爵位とは別に国家任務と指揮権を試します。統治権は自治拠点の独立協定によって獲得します。",
+    "独立于爵位测试国家职务和指挥权。统治权通过自治据点的独立协议获得。",
+    "Testet Staatsaufgaben und Befehlsgewalt unabhängig vom Adelstitel. Souveräne Herrschaft erlangt ihr durch ein Unabhängigkeitsabkommen für einen selbstverwalteten Stützpunkt.",
+    "Testez les fonctions nationales et l’autorité de commandement indépendamment du titre de noblesse. La souveraineté s’obtient par un accord d’indépendance pour un comptoir autonome."
+  ],
+  "통상: 가격 안정·관세 인하 / 해군: 항해 위험 완화 / 보호무역: 관세 인상·외교 마찰": [
+    "Commerce: steadier prices and lower tariffs / Naval: reduced sailing risk / Protectionism: higher tariffs and diplomatic friction",
+    "Comercio: precios más estables y aranceles más bajos / Armada: menor riesgo en la navegación / Proteccionismo: aranceles más altos y fricción diplomática",
+    "通商：価格安定・関税引き下げ／海軍：航海リスク軽減／保護貿易：関税引き上げ・外交摩擦",
+    "通商：稳定价格、降低关税／海军：降低航海风险／保护贸易：提高关税、增加外交摩擦",
+    "Handel: stabilere Preise und niedrigere Zölle / Marine: geringeres Seefahrtsrisiko / Protektionismus: höhere Zölle und diplomatische Spannungen",
+    "Commerce : prix plus stables et droits de douane réduits / Marine : risques de navigation moindres / Protectionnisme : droits de douane accrus et tensions diplomatiques"
+  ],
+  "투자는 상업 영향력만 높입니다. 습격은 약탈, 군사 점령은 전시 통제이며 주권 이전은 평화협정의 영토 할양으로 확정합니다.": [
+    "Investment increases commercial influence only. Raids bring plunder; military occupation grants wartime control. Sovereignty changes only through territorial cession in a peace treaty.",
+    "La inversión solo aumenta la influencia comercial. Las incursiones permiten saquear; la ocupación militar otorga control durante la guerra. La soberanía cambia únicamente mediante la cesión territorial en un tratado de paz.",
+    "投資は商業的影響力のみを高めます。襲撃は略奪、軍事占領は戦時の統制であり、主権移転は和平条約の領土割譲によって確定します。",
+    "投资只提高商业影响力。袭击用于掠夺，军事占领提供战时控制，而主权转移须通过和平条约中的领土割让确定。",
+    "Investitionen steigern nur den Handelseinfluss. Überfälle bringen Beute, militärische Besetzung gewährt Kontrolle im Krieg. Souveränität wechselt erst durch Gebietsabtretung in einem Friedensvertrag.",
+    "L’investissement accroît uniquement l’influence commerciale. Les raids rapportent du butin ; l’occupation militaire donne un contrôle en temps de guerre. La souveraineté ne change que par une cession territoriale dans un traité de paix."
+  ],
+  "특허 상인: 거점·회사 / 해군 지휘관: 병력·봉쇄 / 총독: 관할 행정 / 고위 대신: 정책·협정 / 통치자: 선전포고·평화협정": [
+    "Chartered merchant: outposts and companies / Naval commander: forces and blockades / Governor: local administration / Senior minister: policies and treaties / Ruler: war declarations and peace treaties",
+    "Comerciante privilegiado: enclaves y compañías / Comandante naval: fuerzas y bloqueos / Gobernador: administración local / Alto ministro: políticas y tratados / Gobernante: declaraciones de guerra y tratados de paz",
+    "特許商人：拠点・会社／海軍司令官：戦力・封鎖／総督：管轄行政／高官：政策・協定／統治者：宣戦布告・和平条約",
+    "特许商人：据点与公司／海军指挥官：兵力与封锁／总督：辖区行政／高级大臣：政策与协议／统治者：宣战与和平条约",
+    "Privilegierter Kaufmann: Stützpunkte und Gesellschaften / Marinebefehlshaber: Streitkräfte und Blockaden / Gouverneur: örtliche Verwaltung / Hoher Minister: Politik und Abkommen / Herrscher: Kriegserklärungen und Friedensverträge",
+    "Marchand sous charte : comptoirs et compagnies / Commandant naval : forces et blocus / Gouverneur : administration locale / Haut ministre : politiques et traités / Souverain : déclarations de guerre et traités de paix"
+  ],
+  "항구를 선택하면 영토 행정으로 이동합니다. 붉은 테두리는 봉쇄, 흰 테두리는 군사 점령입니다.": [
+    "Select a port to open its territorial administration. A red outline indicates a blockade; a white outline indicates military occupation.",
+    "Selecciona un puerto para abrir su administración territorial. El borde rojo indica un bloqueo; el blanco, una ocupación militar.",
+    "港を選ぶと領土行政に移動します。赤い縁は封鎖、白い縁は軍事占領を示します。",
+    "选择港口可进入领土行政。红色边框表示封锁，白色边框表示军事占领。",
+    "Wählt einen Hafen, um seine Gebietsverwaltung zu öffnen. Ein roter Rand kennzeichnet eine Blockade, ein weißer Rand eine militärische Besetzung.",
+    "Sélectionnez un port pour ouvrir son administration territoriale. Un contour rouge indique un blocus ; un contour blanc, une occupation militaire."
+  ],
+  "항해 10초 = 1일을 유지합니다. 국가 시간은 30일마다 월간, 3개월마다 분기 결산합니다. 국가 시간을 정지해도 직접 항해와 교역은 가능합니다.": [
+    "Sailing retains the pace of 10 seconds per day. National time is settled monthly every 30 days and quarterly every 3 months. You can still sail and trade while national time is paused.",
+    "La navegación mantiene el ritmo de 10 segundos por día. El tiempo nacional se liquida mensualmente cada 30 días y trimestralmente cada 3 meses. Puedes seguir navegando y comerciando con el tiempo nacional en pausa.",
+    "航海は10秒＝1日を維持します。国家時間は30日ごとに月次、3か月ごとに四半期決算を行います。国家時間を停止しても、自らの航海と交易は可能です。",
+    "航海保持10秒＝1天。国家时间每30天进行月度结算，每3个月进行季度结算。暂停国家时间后，仍可亲自航海和贸易。",
+    "Die Seefahrt bleibt bei 10 Sekunden pro Tag. Die Staatszeit wird alle 30 Tage monatlich und alle 3 Monate quartalsweise abgerechnet. Auch bei angehaltener Staatszeit könnt ihr selbst segeln und handeln.",
+    "La navigation conserve le rythme de 10 secondes par jour. Le temps national fait l’objet d’un bilan mensuel tous les 30 jours et trimestriel tous les 3 mois. Vous pouvez continuer à naviguer et à commercer lorsque le temps national est en pause."
+  ],
+  "항해와 교역을 이어가며 국가의 외교·전쟁·경제를 움직이세요. 투자 영향력, 군사 통제권, 영유권을 따로 관리합니다.": [
+    "Keep sailing and trading while shaping national diplomacy, war and the economy. Investment influence, military control and territorial sovereignty are managed separately.",
+    "Sigue navegando y comerciando mientras diriges la diplomacia, la guerra y la economía nacionales. La influencia inversora, el control militar y la soberanía territorial se gestionan por separado.",
+    "航海と交易を続けながら、国家の外交・戦争・経済を動かしましょう。投資の影響力、軍事統制権、領有権は別々に管理します。",
+    "在继续航海和贸易的同时，推动国家外交、战争与经济。投资影响力、军事控制权和领土主权分别管理。",
+    "Fahrt weiter zur See und handelt, während ihr Diplomatie, Krieg und Wirtschaft des Staates gestaltet. Investitionseinfluss, militärische Kontrolle und territoriale Souveränität werden getrennt verwaltet.",
+    "Continuez à naviguer et à commercer tout en façonnant la diplomatie, la guerre et l’économie nationales. L’influence des investissements, le contrôle militaire et la souveraineté territoriale sont gérés séparément."
+  ],
+  "행정 지출은 국고에서 차감됩니다. 반란 불만 90 이상은 입항과 교역을 중단시킵니다. 봉쇄 1곳마다 해군 전력 20이 필요합니다.": [
+    "Administrative costs are paid from the treasury. Unrest of 90 or more halts port entry and trade. Each blockade requires 20 naval strength.",
+    "Los gastos administrativos se pagan del tesoro. Un descontento de 90 o más impide el acceso al puerto y el comercio. Cada bloqueo requiere 20 de fuerza naval.",
+    "行政支出は国庫から差し引かれます。反乱の不満が90以上になると入港と交易が停止します。封鎖1か所ごとに海軍戦力20が必要です。",
+    "行政开支从国库扣除。不满达到90以上的叛乱会中断入港和贸易。每处封锁需要20点海军战力。",
+    "Verwaltungsausgaben werden aus der Staatskasse bezahlt. Unruhe ab 90 unterbindet Hafenzugang und Handel. Jede Blockade benötigt 20 Marinestärke.",
+    "Les dépenses administratives sont prélevées sur le trésor. Une agitation de 90 ou plus suspend l’accès au port et le commerce. Chaque blocus nécessite 20 de puissance navale."
+  ],
+  "현재 국가가 교역·조사·해상 경비·거점 개발을 후원합니다. 수락 후 실적만 인정하고, 완료 보상은 해당 국가의 국고에서 지급합니다.": [
+    "Your current nation sponsors trade, surveys, naval patrols and outpost development. Only progress made after acceptance counts, and completion rewards are paid from that nation’s treasury.",
+    "Tu nación actual patrocina el comercio, la exploración, las patrullas navales y el desarrollo de enclaves. Solo cuenta el progreso posterior a la aceptación, y las recompensas se pagan del tesoro de esa nación.",
+    "現在の国家が交易・調査・海上警備・拠点開発を後援します。受諾後の実績のみが認められ、達成報酬はその国家の国庫から支払われます。",
+    "当前国家资助贸易、考察、海上巡逻和据点发展。仅计入接受任务后的成果，完成奖励由该国国库支付。",
+    "Euer derzeitiger Staat fördert Handel, Erkundung, Seepatrouillen und Stützpunktausbau. Nur Fortschritte nach der Annahme zählen; Belohnungen werden aus der Staatskasse dieses Landes gezahlt.",
+    "Votre nation actuelle soutient le commerce, l’exploration, les patrouilles navales et le développement des comptoirs. Seuls les progrès réalisés après acceptation comptent, et les récompenses sont versées par le trésor de cette nation."
+  ],
+  "현지국의 주권을 유지한 채 협정·특허·임차로 성장합니다. 직접 방문한 항구에서 시작하고, 교역권 이후에는 국가 관계와 항구 사용권이 필요합니다.": [
+    "Expand through agreements, charters and leases while preserving local sovereignty. Start at a port you have personally visited. From the trading-rights stage onwards, national relations and port access rights are required.",
+    "Crece mediante acuerdos, privilegios y arrendamientos respetando la soberanía local. Empieza en un puerto que hayas visitado personalmente. Desde la etapa de derechos comerciales se necesitan relaciones nacionales y derechos de acceso portuario.",
+    "現地国家の主権を維持しつつ、協定・特許・租借を通じて成長します。自分で訪問した港から始め、交易権以降は国家関係と港湾利用権が必要です。",
+    "在维持当地政权主权的前提下，通过协议、特许和租借发展。从亲自到访过的港口开始，贸易权阶段及之后需要国家关系和港口使用权。",
+    "Wachst durch Abkommen, Konzessionen und Pachtverträge, ohne die örtliche Souveränität anzutasten. Beginnt in einem selbst besuchten Hafen. Ab der Stufe der Handelsrechte sind staatliche Beziehungen und Hafenzugangsrechte erforderlich.",
+    "Développez-vous par des accords, des chartes et des baux tout en préservant la souveraineté locale. Commencez dans un port visité personnellement. À partir du stade des droits commerciaux, des relations nationales et des droits d’accès portuaire sont nécessaires."
+  ],
+  "회사에 배정된 함대는 해산 전까지 직접 지휘·다른 파견·편성 변경이 제한됩니다. 항속거리 계산은 설립할 때 한 번만 수행합니다.": [
+    "A company fleet cannot be directly commanded, sent on another assignment or reorganised until the company is dissolved. Sailing range is calculated only once, when the company is established.",
+    "No puedes asumir el mando directo de una flota de compañía, enviarla a otra misión ni reorganizarla hasta disolver la compañía. La autonomía se calcula una sola vez, al fundarla.",
+    "会社に配属した艦隊は、会社を解散するまで直接指揮・別の派遣・編成変更が制限されます。航続距離の計算は設立時に一度だけ行います。",
+    "分配给公司的舰队在公司解散前，不能直接指挥、执行其他派遣或调整编制。航程仅在设立时计算一次。",
+    "Eine Gesellschaftsflotte kann bis zur Auflösung der Gesellschaft weder direkt befehligt noch anders entsandt oder umorganisiert werden. Die Reichweite wird nur einmal bei der Gründung berechnet.",
+    "Une flotte de compagnie ne peut être commandée directement, affectée à une autre expédition ni réorganisée avant la dissolution de la compagnie. L’autonomie n’est calculée qu’une fois, lors de sa fondation."
+  ],
+  "해안 작전 정산 · {0} D. 군사 통제와 영유권은 국가 대전략에서 확인하세요.": [
+    "Coastal operation settled · {0} D. Review military control and sovereignty in Grand Strategy.",
+    "Operación costera liquidada · {0} D. Consulta el control militar y la soberanía en Gran Estrategia.",
+    "沿岸作戦の精算 · {0} D。軍事支配と主権は国家大戦略で確認してください。",
+    "海岸行动结算 · {0} D。请在国家大战略中查看军事控制权和主权。",
+    "Küstenoperation abgerechnet · {0} D. Militärische Kontrolle und Souveränität findest du in der Staatsstrategie.",
+    "Opération côtière réglée · {0} D. Consultez le contrôle militaire et la souveraineté dans la grande stratégie."
+  ],
+  "개발자 샌드박스에서만 세이브를 다운로드할 수 있습니다.": [
+    "Saves can only be downloaded in the developer sandbox.",
+    "Solo puedes descargar partidas desde el entorno de pruebas para desarrolladores.",
+    "セーブデータは開発者サンドボックスでのみダウンロードできます。",
+    "只能在开发者沙盒中下载存档。",
+    "Spielstände können nur in der Entwickler-Sandbox heruntergeladen werden.",
+    "Les sauvegardes ne peuvent être téléchargées que dans le bac à sable développeur."
+  ],
+  "슬롯 ": [
+    "Slot ",
+    "Ranura ",
+    "スロット ",
+    "存档位 ",
+    "Speicherplatz ",
+    "Emplacement "
+  ],
+  "저장 기록이 없습니다.": [
+    "No saved progress is available.",
+    "No hay ninguna partida guardada.",
+    "保存記録がありません。",
+    "没有存档记录。",
+    "Es ist kein Spielstand vorhanden.",
+    "Aucune sauvegarde n’est disponible."
+  ],
+  "저장 서버에 연결하지 못했습니다.": [
+    "Could not connect to the save server.",
+    "No se ha podido conectar con el servidor de guardado.",
+    "保存サーバーに接続できませんでした。",
+    "无法连接存档服务器。",
+    "Die Verbindung zum Speicherserver ist fehlgeschlagen.",
+    "Impossible de se connecter au serveur de sauvegarde."
+  ],
+  "현재 샌드박스 진행을 저장한 뒤 다시 시도하세요.": [
+    "Save your current sandbox progress, then try again.",
+    "Guarda el progreso actual del modo de pruebas y vuelve a intentarlo.",
+    "現在のサンドボックスの進行を保存してから再試行してください。",
+    "请先保存当前沙盒进度，再重试。",
+    "Speichert euren aktuellen Sandbox-Fortschritt und versucht es dann erneut.",
+    "Enregistrez votre progression actuelle dans le bac à sable, puis réessayez."
+  ],
+  "5분마다 국가의 한 달이 지나며, 미접속 중에는 최대 3개월까지 진행됩니다.": [
+    "Five minutes advance the nation by one month. Up to three months pass while you are away.",
+    "El país avanza un mes cada cinco minutos. En tu ausencia transcurren hasta tres meses.",
+    "現実の5分で国家の時間が1か月進みます。オフライン中は最大3か月まで進行します。",
+    "每五分钟推进一个国家月，离线期间最多推进三个月。",
+    "Alle fünf Minuten vergeht ein Monat. In deiner Abwesenheit vergehen höchstens drei Monate.",
+    "Un mois s’écoule toutes les cinq minutes. En votre absence, trois mois au maximum peuvent s’écouler."
+  ],
+  "국가 임명장": [
+    "National commission",
+    "Nombramiento nacional",
+    "国家の任命状",
+    "国家任命状",
+    "Staatliche Ernennung",
+    "Nomination officielle"
+  ],
+  "임명된 직책에 따라 국가 임무와 지휘권이 달라집니다. 자치 거점에서 독립 협정을 맺으면 통치권을 얻습니다.": [
+    "Your appointment determines the missions and orders available to you. Sign an independence agreement at an autonomous outpost to become its ruler.",
+    "Tu cargo determina las misiones y las órdenes disponibles. Firma un acuerdo de independencia en un enclave autónomo para gobernarlo.",
+    "役職によって国家任務と指揮権が変わります。自治拠点で独立協定を結ぶと統治権を得ます。",
+    "任命的职务决定国家任务和指挥权。在自治据点签订独立协定即可取得统治权。",
+    "Dein Amt bestimmt deine Aufträge und Befehlsrechte. Mit einem Unabhängigkeitsabkommen in einem autonomen Stützpunkt erlangst du die Herrschaft.",
+    "Votre fonction détermine vos missions et vos pouvoirs de commandement. Signez un accord d’indépendance dans un comptoir autonome pour le gouverner."
+  ],
+  "중심도시는 공격하거나 봉쇄할 수 없습니다.": [
+    "This national capital cannot be attacked or blockaded.",
+    "No se puede atacar ni bloquear esta capital.",
+    "この首都は攻撃・封鎖できません。",
+    "这座首都不能被攻击或封锁。",
+    "Diese Hauptstadt kann weder angegriffen noch blockiert werden.",
+    "Cette capitale ne peut subir ni attaque ni blocus."
+  ],
+  "중심도시 보호 규칙에 따라 진행 중인 해안 공격이 취소되었습니다.": [
+    "The coastal assault was cancelled because its target is a protected capital.",
+    "Se ha cancelado el asalto costero porque el objetivo es una capital protegida.",
+    "目標が保護対象の首都であるため、進行中の沿岸攻撃は中止されました。",
+    "目标是受保护的首都，正在进行的海岸攻击已取消。",
+    "Der Küstenangriff wurde abgebrochen, da das Ziel eine geschützte Hauptstadt ist.",
+    "L’assaut côtier a été annulé, car il visait une capitale protégée."
+  ],
+  "공격과 봉쇄가 금지된 중심도시: {0}": [
+    "Capitals protected from attacks and blockades: {0}.",
+    "Capitales protegidas contra ataques y bloqueos: {0}.",
+    "攻撃・封鎖が禁止されている首都：{0}。",
+    "禁止攻击或封锁的首都：{0}。",
+    "Vor Angriffen und Blockaden geschützte Hauptstädte: {0}.",
+    "Capitales protégées contre les attaques et les blocus : {0}."
+  ],
+  "영토 목표 없음 · 시작 {0}개월": [
+    "No territorial objective · Began in month {0}",
+    "Sin objetivo territorial · Inicio en el mes {0}",
+    "目標領土なし · 開戦は第{0}月",
+    "无领土目标 · 第{0}月开战",
+    "Kein territoriales Kriegsziel · Beginn im Monat {0}",
+    "Aucun objectif territorial · Début au mois {0}"
+  ]
+}

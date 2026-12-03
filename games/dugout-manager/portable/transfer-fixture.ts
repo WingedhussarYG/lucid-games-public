@@ -1,0 +1,2 @@
+// Synthetic data for transfer regression tests; never a real account save.
+import fs from 'node:fs';import {createGame} from '../lib/game';export function fixture(sandbox:boolean){return createGame(JSON.parse(fs.readFileSync('public/data/baseball.json','utf8')),{manager:'Transfer QA',title:'Transfer QA',teamId:'KDL_HEK',mode:'manager',sandbox,job:'club',nation:'KOR',wealth:2,ownerStyle:'corporate'},421);}

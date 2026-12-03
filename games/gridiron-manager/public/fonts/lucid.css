@@ -1,0 +1,5 @@
+/* Lucid self-hosted text fonts */
+@font-face { font-family: "Lucid Noto Sans"; src: url("/fonts/lucid-noto-sans.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Lucid Noto Sans SC"; src: url("/fonts/lucid-noto-sans-sc.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+html, body, button, input, select, textarea, pre, code { font-family: "Lucid Noto Sans", "Lucid Noto Sans SC", "Lucid Noto Sports", sans-serif; }
+@font-face {font-family:"Lucid Noto Sports";src:url("/fonts/lucid-noto-sports-extra.woff2") format("woff2");font-display:swap;}

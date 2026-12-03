@@ -1,0 +1,76 @@
+{
+  "asOf": "2026-10-02",
+  "rugby": [
+    {
+      "name": "England Rugby Premier",
+      "region": "유럽",
+      "source": "",
+      "note": ""
+    },
+    {
+      "name": "France Rugby Elite",
+      "region": "유럽",
+      "source": "",
+      "note": ""
+    },
+    {
+      "name": "Union Rugby Series",
+      "region": "유럽",
+      "source": "",
+      "note": ""
+    },
+    {
+      "name": "France Rugby D2",
+      "region": "유럽",
+      "source": "",
+      "note": ""
+    },
+    {
+      "name": "North America Rugby League",
+      "region": "아메리카",
+      "source": "",
+      "note": ""
+    },
+    {
+      "name": "Americas Rugby Series",
+      "region": "아메리카",
+      "source": "",
+      "note": ""
+    },
+    {
+      "name": "Japan Rugby Top Division",
+      "region": "아시아",
+      "source": "",
+      "note": "디비전 1·2·3 포함"
+    },
+    {
+      "name": "Korean Rugby Union League · 가상",
+      "region": "아시아",
+      "source": "",
+      "note": "독자 창작 가상 프로리그입니다."
+    },
+    {
+      "name": "Pacific Rugby Series",
+      "region": "오세아니아",
+      "source": "",
+      "note": ""
+    },
+    {
+      "name": "New Zealand Provincial Cup",
+      "region": "오세아니아",
+      "source": "",
+      "note": "주 대표 프로·준프로 체계를 구단 운영권 투자로 표현합니다."
+    },
+    {
+      "name": "Cape Provincial Cup",
+      "region": "아프리카",
+      "source": ""
+    },
+    {
+      "name": "South Africa Shield",
+      "region": "아프리카",
+      "source": ""
+    }
+  ],
+  "note": "신규 종목 가치·수익·인수 가능 여부는 게임 설정입니다. NPC와 아프리카 지역 대회는 프로·준프로를 함께 포함합니다."
+}

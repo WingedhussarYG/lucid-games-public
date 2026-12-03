@@ -1,0 +1,1 @@
+ALTER TABLE `career_saves` ADD `match_json` text;

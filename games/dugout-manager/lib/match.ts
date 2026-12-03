@@ -1,0 +1,93 @@
+import {recordCash} from './accounting';
+import {youthPitchAllowance,YOUTH_PITCH_LIMITS,type YouthPitchRule} from './youth-pitching';
+import {captainEffects,captainFor} from './manager-features';
+import {recordFixture} from './world';
+import type {Game,Match,Fixture,Player,Runner,Animation,Stats,Position} from './baseball-types';
+import {ZERO,random,clamp,rule,isPitcher,overall,daysBetween} from './rules';
+import {roster,readyStarter,repairLineup,canPitch,registrationIssues,maintainAIRoster} from './roster';
+
+import {performance,selectionScore,recordAppearance} from './training';
+import {ensureNationalRoster} from './national';
+
+export const offense=(m:Match)=>m.bottom?0:1;
+export const defense=(m:Match)=>m.bottom?1:0;
+const stat=(m:Match,id:string)=>m.box[id]||(m.box[id]=ZERO());
+const inningKey=(m:Match)=>m.inning*2+(m.bottom?1:0);
+export function createMatch(g:Game,f:Fixture,now=Date.now(),delegate=false):Match{
+ const h=g.teams.find(t=>t.id===f.home)!,a=g.teams.find(t=>t.id===f.away)!;const tour=g.tournaments.find(t=>t.id===f.tournament);const wdc=tour?.kind==='WDC';const postseason=f.stage!=='정규시즌';
+ if(tour)for(const t of [h,a])ensureNationalRoster(g,tour,t.id);
+ for(const t of [h,a]){maintainAIRoster(g,t.id,delegate);repairLineup(g,t.id);if(new Set(t.lineup.order).size!==9||t.lineup.order.some(id=>!id))throw Error(`${t.name}의 타자 9명을 확보하세요.`);const problems=registrationIssues(g,t.id);if(problems.length&&[g.career.clubJob,g.career.nationalJob].includes(t.id))throw Error(problems[0]);}
+ const pitchRule=tour&&['U12','U15','U18'].includes(tour.kind)?tour.kind as YouthPitchRule:undefined;const limit=pitchRule?YOUTH_PITCH_LIMITS[pitchRule][4]:wdc?(f.stage==='조별리그'?65:f.stage==='8강'?80:95):0;const hp=readyStarter(g,h.id,limit,pitchRule),ap=readyStarter(g,a.id,limit,pitchRule);
+ const dh=tour?.kind==='U12'?false:f.league!=='JDL'||h.division==='PL'||g.year>=2027;const positions:[Position[],Position[]]=[h.lineup.positions.slice(),a.lineup.positions.slice()];const orders:[string[],string[]]=[h.lineup.order.slice(),a.lineup.order.slice()];
+ if(!dh){for(const [i,p]of [[0,hp],[1,ap]] as [number,Player][]){const idx=positions[i].indexOf('DH');orders[i][idx<0?8:idx]=p.id;positions[i][idx<0?8:idx]='SP';}}
+ const seed=(g.seed+g.fixtures.indexOf(f)*7919)>>>0;
+ return {...(pitchRule?{pitchRule}:{}),regulationInnings:tour?.regulationInnings??9,fixture:f.id,home:h.id,away:a.id,scope:f.league==='NAT'?'national':'club',inning:1,bottom:false,outs:0,balls:0,strikes:0,bases:[null,null,null],score:[0,0],hits:[0,0],errors:[0,0],innings:[[],[0]],orders,positions,next:[0,0],pitchers:[hp.id,ap.id],used:[[...orders[0],hp.id],[...orders[1],ap.id]],pitchCounts:{[hp.id]:0,[ap.id]:0},faced:{[hp.id]:0,[ap.id]:0},entered:{[hp.id]:2,[ap.id]:3},box:{},seed,initialSeed:seed,sequence:0,finished:false,log:['플레이볼!'],animation:{kind:'ready',batter:orders[1][0],field:1,startBases:[null,null,null],paths:[],stamp:0,label:'플레이볼'},dh,extraLimit:f.league==='NAT'?0:f.league==='KDL'&&postseason?15:rule(f.league).extra,ghost:f.league==='GLB'&&!postseason?1:f.league==='NAT'?(wdc?1:2):0,threeBatters:f.league==='GLB'||wdc,pitchLimit:limit,mercyFrom:tour?.kind==='U12'?4:tour?.kind==='APDC'?7:5,mercy:!!tour&&(wdc?f.stage==='조별리그':f.stage!=='결승'&&f.stage!=='4강'),decision:{winner:'',loser:''},leadPitcher:'',clock:{running:false,speed:4,at:now,carry:0},instruction:'normal',restart:0};
+}
+type MatchContext={source:Player[];day:string;players:Map<string,Player>;rosters:Map<string,Player[]>;captains:Map<string,Player|undefined>};
+const contexts=new WeakMap<Match,MatchContext>();
+function matchContext(g:Game,m:Match):MatchContext{
+ let c=contexts.get(m);
+ if(!c||c.source!==g.players||c.players.size!==g.players.length||c.day!==g.day){c={source:g.players,day:g.day,players:new Map(g.players.map(p=>[p.id,p])),rosters:new Map(),captains:new Map()};contexts.set(m,c);}
+ return c;
+}
+function matchRoster(g:Game,m:Match,team:string){const c=matchContext(g,m);let ps=c.rosters.get(team);if(!ps){ps=roster(g,team);c.rosters.set(team,ps);}return ps;}
+function end(m:Match){m.finished=true;m.clock.running=false;m.log.push(m.score[0]===m.score[1]?`${m.inning}회 종료 · 무승부`:`경기 종료 · ${m.score[1]} : ${m.score[0]}`);}
+function halfEnd(m:Match){
+ if(!m.bottom&&m.inning>=(m.regulationInnings??9)&&m.score[0]>m.score[1]){end(m);return;}
+ if(m.bottom&&m.inning>=(m.regulationInnings??9)&&(m.score[0]!==m.score[1]||m.extraLimit>0&&m.inning>=m.extraLimit)){end(m);return;}
+ if(m.mercy&&m.inning>=(m.mercyFrom??5)){const margin=Math.abs(m.score[0]-m.score[1]);if((m.regulationInnings===6?margin>=15||m.inning>=5&&margin>=10:m.regulationInnings===7?margin>=10:margin>=15||m.inning>=7&&margin>=10)&&((!m.bottom&&m.score[0]>m.score[1])||m.bottom)){end(m);return;}}
+ if(m.bottom){m.inning++;m.bottom=false;}else m.bottom=true;m.outs=0;m.balls=0;m.strikes=0;m.bases=[null,null,null];m.instruction='normal';m.innings[offense(m)][m.inning-1]=0;
+ if(m.inning>(m.regulationInnings??9)&&m.ghost){const bat=offense(m);m.bases[1]={id:m.orders[bat][(m.next[bat]+8)%9],pitcher:m.pitchers[defense(m)],earned:false};if(m.ghost===2)m.bases[0]={id:m.orders[bat][(m.next[bat]+7)%9],pitcher:m.pitchers[defense(m)],earned:false};m.log.push(`${m.inning}회${m.bottom?'말':'초'} · 승부치기 주자 배치`);}
+}
+function run(m:Match,r:Runner,batter:string,rbi=true){const side=offense(m);m.score[side]++;m.innings[side][m.inning-1]=(m.innings[side][m.inning-1]||0)+1;stat(m,r.id).r++;if(rbi)stat(m,batter).rbi++;if(r.earned)stat(m,r.pitcher).er++;if(m.score[side]===m.score[1-side]+1)m.decision={winner:m.pitchers[side],loser:r.pitcher};if(m.score[0]===m.score[1])m.decision={winner:'',loser:''};}
+function path(m:Match,r:Runner,from:number,to:number,out=false){m.animation.paths.push({id:r.id,from,to,out});}
+function scored(m:Match,r:Runner,from:number,batter:string,rbi=true){path(m,r,from,4);run(m,r,batter,rbi);}
+function walkoff(m:Match){return m.bottom&&m.inning>=(m.regulationInnings??9)&&m.score[0]>m.score[1];}
+export function resolvePlateAppearance(m:Match,kind:Animation['kind'],batter:Player,pitcher:Player,context?:Game){
+ const side=offense(m),def=defense(m),bs=stat(m,batter.id),ps=stat(m,pitcher.id);bs.pa++;m.faced[pitcher.id]=(m.faced[pitcher.id]||0)+1;const br:Runner={id:batter.id,pitcher:pitcher.id,earned:kind!=='error'};let label='';
+ if(kind==='walk'){
+  bs.bb++;ps.bba++;label='볼넷';if(m.bases[0]){if(m.bases[1]){if(m.bases[2])scored(m,m.bases[2],3,batter.id);path(m,m.bases[1],2,3);m.bases[2]=m.bases[1];}path(m,m.bases[0],1,2);m.bases[1]=m.bases[0];}m.bases[0]=br;path(m,br,0,1);
+ }else if(['single','double','triple','homer','error'].includes(kind)){
+  bs.ab++;const n=kind==='homer'?4:kind==='triple'?3:kind==='double'?2:1;label=kind==='homer'?'홈런!':kind==='error'?'수비 실책':n===3?'3루타':n===2?'2루타':'안타';if(kind==='error')m.errors[def]++;else{bs.h++;ps.ha++;m.hits[side]++;if(n===4)bs.hr++;}
+  const before=m.bases.slice();m.bases=[null,null,null];let winning=false;
+  for(let i=2;i>=0;i--){const r=before[i];if(!r)continue;let to=Math.min(4,i+1+n);const speed=context?.players.find(p=>p.id===r.id)?.speed??55;if(n===1&&kind!=='error'&&i===1&&random(m)<.32+speed/190)to=4;if(n===1&&i===0&&random(m)<speed/160)to=3;if(to<4&&m.bases[to-1])to--;if(kind==='error')r.earned=false;if(winning){m.bases[i]=r;continue;}if(to>=4){scored(m,r,i+1,batter.id,kind!=='error');winning=walkoff(m)&&kind!=='homer';}else{m.bases[to-1]=r;path(m,r,i+1,to);}}
+  if(n===4)scored(m,br,0,batter.id);else{m.bases[n-1]=br;path(m,br,0,n);}
+ }else{
+  const oldOuts=m.outs;let outs=1;label=kind==='strike'?'삼진':kind==='fly'?'뜬공 아웃':kind==='doubleplay'?'병살타':kind==='sacrifice'?'희생번트':'땅볼 아웃';
+  if(kind==='strike'){bs.so++;ps.ks++;}if(kind==='doubleplay'&&m.bases[0]&&oldOuts<2){path(m,m.bases[0],1,2,true);m.bases[0]=null;outs=2;}
+  const sacFly=kind==='fly'&&oldOuts<2&&m.bases[2]&&random(m)<.6;if(kind!=='sacrifice'&&!sacFly)bs.ab++;
+  m.outs+=outs;ps.outs+=outs;path(m,br,0,kind==='strike'?0:1,true);
+  if(m.outs<3){if(sacFly&&m.bases[2]){scored(m,m.bases[2],3,batter.id);m.bases[2]=null;label='희생플라이';}if(kind==='sacrifice'){for(let i=2;i>=0;i--){const r=m.bases[i];if(!r)continue;m.bases[i]=null;if(i===2)scored(m,r,3,batter.id);else{m.bases[i+1]=r;path(m,r,i+1,i+2);}}}}
+ }
+ m.animation.kind=kind;m.animation.label=`${batter.name} · ${label}`;m.log.push(`${m.inning}${m.bottom?'말':'초'} ${m.animation.label}`);m.next[side]=(m.next[side]+1)%9;m.balls=0;m.strikes=0;m.instruction='normal';if(walkoff(m))end(m);else if(m.outs>=3)halfEnd(m);
+}
+export function pitchingChange(g:Game,m:Match,team:string,id:string,automatic=false){if(![m.home,m.away].includes(team))throw Error('경기 중인 팀이 아닙니다.');const side:0|1=m.home===team?0:1;const p=matchRoster(g,m,team).find(p=>p.id===id&&(isPitcher(p)||p.secondary.includes('SP')));if(!p||m.used[side].includes(id)&&!p.secondary.includes('SP'))throw Error('등판 가능한 새 투수를 선택하세요.');if(m.pitchers[side]===id||Object.hasOwn(m.pitchCounts,id))throw Error('이미 등판한 투수는 재등판할 수 없습니다.');if(!canPitch(g,p,m.pitchLimit,m.pitchRule))throw Error('대회 의무 휴식일을 충족하지 못했습니다.');
+ const old=m.pitchers[side];const battingNow=side===offense(m);const boundary=battingNow||m.outs===0&&m.balls===0&&m.strikes===0&&m.entered[old]!==inningKey(m);if(!boundary&&(m.faced[old]||0)<(m.threeBatters?3:1)&&!automatic)throw Error(m.threeBatters?'최소 세 타자를 상대하거나 이닝을 마쳐야 교체할 수 있습니다.':'최소 한 타자를 상대해야 교체할 수 있습니다.');
+ if(!m.dh){const index=m.orders[side].indexOf(old);if(index>=0)m.orders[side][index]=id;else{const pi=m.positions[side].findIndex(pos=>pos==='SP'||pos==='RP');if(pi>=0)m.orders[side][pi]=id;}}
+ m.pitchers[side]=id;m.used[side].push(id);m.pitchCounts[id]=0;m.faced[id]=0;m.entered[id]=inningKey(m);m.log.push(`투수 교체 · ${p.name}`);
+}
+export function battingChange(g:Game,m:Match,team:string,id:string,index:number,pinchRunner=false){const side=m.home===team?0:m.away===team?1:-1;if(side<0||side!==offense(m))throw Error('우리 팀 공격 때 교체할 수 있습니다.');const p=matchRoster(g,m,team).find(p=>p.id===id&&!isPitcher(p));if(!p||m.used[side].includes(id))throw Error('아직 출전하지 않은 타자를 선택하세요.');if(!pinchRunner&&index!==m.next[side])throw Error('현재 타석의 타자만 대타로 교체할 수 있습니다.');const old=m.orders[side][index];const runner=m.bases.find(r=>r?.id===old);if(pinchRunner&&!runner)throw Error('해당 타자는 주자가 아닙니다.');m.orders[side][index]=id;m.used[side].push(id);if(runner)runner.id=id;m.log.push(`${pinchRunner?'대주자':'대타'} · ${p.name}`);}
+function autoPitcher(g:Game,m:Match){const side=defense(m),id=m.pitchers[side],p=matchContext(g,m).players.get(id)!;const team=g.teams.find(t=>t.id===(side===0?m.home:m.away))!;const count=m.pitchCounts[id]||0;const limit=Math.round((isPitcher(p)&&p.pos==='RP'?27:62+p.stamina*.48)+(team.lineup.strategy.hook==='late'?15:team.lineup.strategy.hook==='early'?-15:0)-p.fatigue*.4);
+ if(m.balls||m.strikes)return;const mandatory=m.pitchLimit>0&&count>=(m.pitchRule?youthPitchAllowance(p,g.day,m.pitchRule):m.pitchLimit);const boundary=m.outs===0&&m.entered[id]!==inningKey(m);if(!mandatory&&count<limit)return;if(!mandatory&&!boundary&&(m.faced[id]||0)<(m.threeBatters?3:1))return;
+ const choices=matchRoster(g,m,team.id).filter(p=>(isPitcher(p)||p.secondary.includes('SP'))&&!Object.hasOwn(m.pitchCounts,p.id)&&canPitch(g,p,m.pitchLimit,m.pitchRule)).sort((a,b)=>selectionScore(b)-b.fatigue*.4+(b.pos==='RP'?10:0)-selectionScore(a)+a.fatigue*.4-(a.pos==='RP'?10:0));if(choices[0])pitchingChange(g,m,team.id,choices[0].id,true);
+}
+export function pitch(g:Game,m:Match){
+ if(m.finished)return;autoPitcher(g,m);const side=offense(m),def=defense(m);const batter=matchContext(g,m).players.get(m.orders[side][m.next[side]]),pitcher=matchContext(g,m).players.get(m.pitchers[def]);if(!batter||!pitcher)throw Error('경기 선수 명단이 올바르지 않습니다.');const team=g.teams.find(t=>t.id===(side===0?m.home:m.away))!;
+ m.sequence++;m.animation={bottom:m.bottom,kind:'ready',batter:batter.id,field:Math.floor(random(m)*7)+2,startBases:m.bases.map(r=>r?.id||null),paths:[],stamp:m.sequence,label:''};
+ const running=team.lineup.strategy.running;if(m.instruction==='normal'&&m.bases[0]&&!m.bases[1]&&m.outs<2&&random(m)<(running==='aggressive'?.03:running==='careful'?.002:.009))m.instruction='steal';
+ if(m.instruction==='steal'&&m.bases[0]&&!m.bases[1]){const r=m.bases[0],runner=matchContext(g,m).players.get(r.id)!;m.bases[0]=null;if(random(m)<clamp(.35+runner.speed/140,.4,.9)){m.bases[1]=r;stat(m,r.id).sb++;path(m,r,1,2);m.animation.kind='steal';m.animation.label=runner.name+' · 2루 도루 성공';}else{m.outs++;stat(m,pitcher.id).outs++;path(m,r,1,2,true);m.animation.kind='caught';m.animation.label=runner.name+' · 도루 저지';}m.instruction='normal';m.log.push(m.animation.label);if(m.outs>=3)halfEnd(m);return;}
+ m.pitchCounts[pitcher.id]=(m.pitchCounts[pitcher.id]||0)+1;const fatigue=Math.max(0,(m.pitchCounts[pitcher.id]-(pitcher.pos==='RP'?23:50+pitcher.stamina*.45))*.5)+pitcher.fatigue*.22;const throwing=pitcher.throws==='S'?(batter.bats==='L'?'L':'R'):pitcher.throws;const platoon=batter.bats==='S'||batter.bats!==throwing?3:-2;const boost=(side:number)=>{const team=[m.home,m.away][side],context=matchContext(g,m);if(!context.captains.has(team))context.captains.set(team,captainFor(g,team,matchRoster(g,m,team)));const captain=context.captains.get(team);return captainEffects(g,team,captain?[captain]:[],[...m.orders[side],m.pitchers[side]]).multiplier;};const stuff=pitcher.stuff*performance(pitcher)*boost(def)-fatigue;const contact=batter.contact*performance(batter)*boost(side)+platoon-(isPitcher(batter)?28:0);const approach=team.lineup.strategy.approach;
+ const r=random(m);const ball=clamp(.33+(batter.eye*performance(batter)-pitcher.control*performance(pitcher)+fatigue)/480+(approach==='patient'?.025:0),.22,.48);const strike=clamp(.29+(stuff-contact)/420+(approach==='power'?.025:0),.18,.43);
+ if(r<ball){m.balls++;m.animation.kind='ball';m.animation.label='볼';if(m.balls>=4)resolvePlateAppearance(m,'walk',batter,pitcher,g);}
+ else if(r<ball+strike){m.strikes++;m.animation.kind='strike';m.animation.label='스트라이크';if(m.strikes>=3)resolvePlateAppearance(m,'strike',batter,pitcher,g);}
+ else if(r<ball+strike+.16){m.animation.kind='foul';m.animation.label='파울';if(m.strikes<2)m.strikes++;else if(m.instruction==='bunt')resolvePlateAppearance(m,'strike',batter,pitcher,g);}
+ else{let kind:Animation['kind'];const x=random(m);if(m.instruction==='bunt'&&m.outs<2&&m.bases.some(Boolean))kind=x<.76?'sacrifice':'ground';else{const fielders=m.orders[def].map((id,i)=>{const p=matchContext(g,m).players.get(id)!;return p.fielding*performance(p)-(p.pos===m.positions[def][i]||p.secondary.includes(m.positions[def][i])?0:22);});const fieldQuality=fielders.reduce((sum,v)=>sum+v,0)/fielders.length;const hit=clamp(.285+(contact-stuff)/310+(65-fieldQuality)/1300,.13,.5),hr=clamp(.055+(batter.power*performance(batter)-stuff)/500+(approach==='power'?.018:0),.01,.16);if(x<hr)kind='homer';else if(x<hit){const h=random(m);kind=h<.24?'double':h<.26?'triple':'single';}else if(x<hit+.006+(100-fieldQuality)/3200)kind='error';else if(x<.65)kind=m.bases[0]&&m.outs<2&&random(m)<.4?'doubleplay':'ground';else kind='fly';}resolvePlateAppearance(m,kind,batter,pitcher,g);}
+ if(m.log.length>140)m.log=m.log.slice(-140);
+}
+export function finishMatch(g:Game,m:Match){for(let i=0;i<15000&&!m.finished;i++)pitch(g,m);if(!m.finished)throw Error('경기가 매우 길어졌습니다. 계속 진행 후 완료하세요.');return m;}
+export function commitResult(g:Game,m:Match){const f=g.fixtures.find(f=>f.id===m.fixture)!;if(f.done)return;if(!m.finished)throw Error('아직 경기가 끝나지 않았습니다.');f.done=true;f.score=[...m.score];f.innings=structuredClone(m.innings);f.winner=m.score[0]===m.score[1]?undefined:m.score[0]>m.score[1]?m.home:m.away;
+ recordFixture(g,f);if(f.winner&&m.decision.winner&&m.decision.loser){let win=m.decision.winner;const ws=stat(m,win);if(ws.outs<((m.regulationInnings??9)<9?12:15)&&[g.checkpoint?.pitchers[0],g.checkpoint?.pitchers[1]].includes(win)){const candidates=Object.keys(m.pitchCounts).filter(id=>matchContext(g,m).players.get(id)?.team===matchContext(g,m).players.get(win)?.team&&id!==win).sort((a,b)=>stat(m,b).outs-stat(m,a).outs);if(candidates[0])win=candidates[0];}stat(m,win).w++;stat(m,m.decision.loser).l++;const side=m.home===f.winner?0:1,closer=m.pitchers[side];if(closer!==win&&(Math.abs(m.score[0]-m.score[1])<=3||stat(m,closer).outs>=9))stat(m,closer).sv++;}
+ for(const p of g.players){const box=m.box[p.id];if(box)for(const key of Object.keys(box) as (keyof Stats)[]){if(f.league!=='NAT')p.stats[key]+=box[key];p.careerStats[key]+=box[key];}if(m.used.flat().includes(p.id)||box)recordAppearance(p,f.date,m.pitchCounts[p.id]||0,box?.pa||0);}
+ for(const rec of g.career.history.filter(r=>r.to===null&&[f.home,f.away].includes(r.team))){if(!f.winner)rec.t++;else if(f.winner===rec.team)rec.w++;else rec.l++;}
+ const home=g.teams.find(t=>t.id===f.home)!;const gate=(f.league==='GLB'?230000:f.league==='JDL'?125000:f.league==='NAT'?0:60000)*(1+(home.facilities.stadium-1)*.12);home.budget+=gate;recordCash(g,gate,'tickets','홈 경기 입장 수입',true,home.id);g.news.unshift({date:g.day,text:`${g.teams.find(t=>t.id===f.away)!.short} ${m.score[1]} : ${m.score[0]} ${home.short} · ${f.stage}`});g.news=g.news.slice(0,80);g.seed=m.seed;g.round++;g.match=null;g.checkpoint=null;
+}
