@@ -1,10 +1,10 @@
 import {normalizeGenerated,generatedName} from './people-policy';
-import {type Game,type Player,hash,autoXI,notify} from './game';
+import {type Game,type Player,type Team,hash,autoXI,notify} from './game';
 import {autoRegistration,eligibleXI} from './registration';
 import {tacticRoles} from './formations';
 import {affiliationsFor} from './club-business';
 import {primeEnd,retirementAge} from './football-career-market';
-import {archiveRetirements,inheritOneSkill,type Lifecycle} from './retired-footballers';
+import {archiveRetirements,inheritOneSkill,removePlayers,type Lifecycle} from './retired-footballers';
 export type {Lifecycle} from './retired-footballers';
 export function nationalPlayerIds(g:Game){
  const ids=new Set(g.players.filter(p=>p.id.startsWith('natgen:')).map(p=>p.id));
@@ -17,6 +17,30 @@ export function reserveNationalId(ids:Set<string>,code:string,year:number,index:
  const id=prefix+index;ids.add(id);return id;
 }
 const roles=['GK','CB','CB','LB','RB','DM','CM','AM','LW','RW','ST'];
+// Clubs outside the modelled leagues (league 'external', about 750 of them) only need a matchday squad. They used to fill
+// up to 35 like league clubs, two academy players a year each, which alone added about 1,500 players to a save every year.
+export const EXTERNAL_SQUAD=22;
+const squadTarget=(t:Team)=>t.league==='external'?EXTERNAL_SQUAD:35;
+const QUIET_DAYS=180;
+/** External clubs above EXTERNAL_SQUAD release their surplus academy players: generated outfield players who have not
+ *  played for QUIET_DAYS, are not under contract, on the shortlist, in a tournament list, in the career's national squad
+ *  or on the pitch. Lowest potential goes first. Real (database) players are never released. */
+export function releaseExternalSurplus(g:Game,day:string,onPitch:Set<string>=new Set()):{game:Game;released:number}{
+ const external=new Set(g.teams.filter(t=>t.league==='external').map(t=>t.id));
+ const kept=new Set<string>([...g.shortlist,...(g.finance?.contracts||[]).map(c=>c.player),...(g.career?.national?.squad||[]),...onPitch,
+  ...Object.values(g.world?.tournamentLists||{}).flatMap(l=>[...l.listA,...l.listB])]);
+ const since=new Date(Date.parse(day)-QUIET_DAYS*864e5).toISOString().slice(0,10);
+ const squads=new Map<string,Player[]>();
+ for(const p of g.players)if(external.has(p.teamId)){const squad=squads.get(p.teamId)||[];squad.push(p);squads.set(p.teamId,squad);}
+ const ids=new Set<string>();
+ for(const squad of squads.values()){
+  const surplus=squad.length-EXTERNAL_SQUAD;if(surplus<=0)continue;
+  const candidates=squad.filter(p=>p.generated&&p.pos!=='GK'&&!kept.has(p.id)&&!(p.lastAppearance&&p.lastAppearance>=since))
+   .sort((a,b)=>a.potential-b.potential||a.rating-b.rating||(a.id<b.id?-1:1));
+  for(const p of candidates.slice(0,surplus))ids.add(p.id);
+ }
+ return {game:removePlayers(g,ids),released:ids.size};
+}
 export function youthPlayer(g:Game,team:string,year:number,index:number,base=g.players.filter(p=>p.teamId===team)):Player{
  const n=hash(g.id+team+year+':youth:'+index),sample=base[n%Math.max(1,base.length)],other=base[(n>>>6)%Math.max(1,base.length)],nation=sample?.nation||'ENG',age=16+n%4;
  const facility=team===g.teamId?(g.career?.owner?.facilities.academy||0):0,network=affiliationsFor(g,team).some(x=>x.kind==='feeder')?3:0;
@@ -27,7 +51,7 @@ export function youthPlayer(g:Game,team:string,year:number,index:number,base=g.p
 export function settleLifecycle(g:Game):Game{
  const prior=g.lifecycle||{year:Number(g.created.slice(0,4))||2026,created:0,retired:[]},year=Number(g.day.slice(0,4));
  if(year<=prior.year)return g.lifecycle?g:{...g,lifecycle:{...prior,year}};
- let l:Lifecycle=structuredClone(prior),out={...g,lifecycle:l};
+ let l:Lifecycle=structuredClone(prior),out={...g,lifecycle:l},released=0;
  for(let y=l.year+1;y<=year;y++){
   const retiring:Player[]=[];
   const contracts=new Set(out.finance?.contracts.filter(c=>c.end>=out.day).map(c=>c.player));
@@ -49,6 +73,7 @@ export function settleLifecycle(g:Game):Game{
    const processed=archiveRetirements(out,retiring,day);
    l=processed.lifecycle!;out={...processed,lifecycle:l};
   }
+  {const surplus=releaseExternalSurplus(out,day,onPitch);out={...surplus.game,lifecycle:l};released+=surplus.released;}
   const additions:Player[]=[];
   const squads=new Map<string,Player[]>();
   for(const player of out.players){const squad=squads.get(player.teamId)||[];squad.push(player);squads.set(player.teamId,squad);}
@@ -58,7 +83,7 @@ export function settleLifecycle(g:Game):Game{
    const needed=['GK',...roles.slice(1)].filter((pos,i)=>i===0?!keepers:!squad.some(p=>p.pos===pos));
    // A large retirement class must still leave a playable starting side.
    const replacements=(keepers?0:1)+Math.max(0,10-(healthy.length-keepers));
-   const count=Math.max(replacements,Math.min(2,Math.max(0,35-squad.length)));
+   const count=Math.max(replacements,Math.min(2,Math.max(0,squadTarget(t)-squad.length)));
    for(let i=0;i<count;i++){
     const p=youthPlayer(out,t.id,y,i,squad);
     p.pos=needed[i]||roles[1+i%(roles.length-1)];p.positions=[p.pos];additions.push(p);
@@ -70,5 +95,5 @@ export function settleLifecycle(g:Game):Game{
  const ids=new Set(out.players.map(p=>p.id));out={...out,lifecycle:l,shortlist:out.shortlist.filter(id=>ids.has(id)),registrations:undefined};
  out.tactics={...out.tactics,lineup:autoXI(out.players.filter(p=>p.teamId===out.teamId),out.tactics.formation,tacticRoles(out.tactics))};out.registrations={[out.teamId]:autoRegistration(out)};const valid=eligibleXI(out);if(valid.length===11)out.tactics.lineup=valid;
  if(out.career){const c=structuredClone(out.career);for(const [club,state]of Object.entries(c.clubArchive))state.tactics.lineup=autoXI(out.players.filter(p=>p.teamId===club),state.tactics.formation,tacticRoles(state.tactics));if(c.national){const n=c.national,pool=out.players.filter(p=>p.nation===n.country);n.squad=[...new Set([...autoXI(pool),...pool.sort((a,b)=>b.rating-a.rating).map(p=>p.id)])].slice(0,26);n.tactics.lineup=autoXI(pool.filter(p=>n.squad.includes(p.id)),n.tactics.formation,tacticRoles(n.tactics));}out={...out,career:c};}
- return notify(out,'아카데미·선수 세대 교체',`${year}년 선수단을 갱신했습니다. 은퇴 선수를 기록하고 각 구단의 유소년을 충원했습니다. 누적 생성 ${l.created.toLocaleString()}명.`);
+ return notify(out,'아카데미·선수 세대 교체',`${year}년 선수단을 갱신했습니다. 은퇴 선수를 기록하고 각 구단의 유소년을 충원했습니다. 누적 생성 ${l.created.toLocaleString()}명.`+(released?` 외부 구단의 정원(${EXTERNAL_SQUAD}명)을 넘는 유소년 ${released.toLocaleString()}명을 방출했습니다.`:''));
 }

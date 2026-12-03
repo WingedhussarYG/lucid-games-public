@@ -45,25 +45,12 @@ function offerRole(g:Game,life:Lifecycle,p:Player,clubs:Team[],former:string,yea
  appointments[selected.id]=[...(appointments[selected.id]||[]).filter(a=>a.until>=year),{employee,until:year+2+draw(':term')%3}];
  return {job:role,employer:selected.id,offeredBy:selected.id};
 }
-export function archiveRetirements(g:Game,people:Player[],day=g.day):Game{
- if(!people.length)return g;
- const year=Number(day.slice(0,4)),life:Lifecycle=structuredClone(g.lifecycle||{year,created:0,retired:[]});
- const ids=new Set(people.map(p=>p.id)),clubs=g.teams.filter(t=>playingClub(t)&&t.id!==g.teamId);
- const seen=new Set(life.retired.map(r=>r.id)),news:Retirement[]=[];
-
- const samples=life.skills??=[];
- for(const p of people){
-  if(seen.has(p.id))continue;
-  seen.add(p.id);
-  const team=p.teamId==='FREE'?p.freeAgency?.previousClub||'FREE':p.teamId;
-  const skill=retiringSkill(p,hash(g.id+p.id+':skill'));
-  if(skill)samples.push(skill);
-  const result:Retirement={id:p.id,name:p.name,team,day,year,age:p.age,apps:(p.pastApps||0)+p.apps,goals:(p.pastGoals||0)+p.goals,pos:p.pos,nation:p.nation,generated:p.generated,...offerRole(g,life,p,clubs,team,year)};life.retired.push(result);news.push(result);
- }
- life.skills=samples.slice(-512);
+/** Take players out of the game together with every reference to them (contracts, registrations, lists, health, national squads). */
+export function removePlayers(g:Game,ids:Set<string>):Game{
+ if(!ids.size)return g;
  const others=(list:string[])=>list.filter(id=>!ids.has(id));
  const remaining=<T,>(table:Record<string,T>)=>Object.fromEntries(Object.entries(table).filter(([id])=>!ids.has(id)));
- let out:Game={...g,lifecycle:life,players:g.players.filter(p=>!ids.has(p.id)),shortlist:others(g.shortlist)};
+ const out:Game={...g,players:g.players.filter(p=>!ids.has(p.id)),shortlist:others(g.shortlist)};
  if(g.finance)out.finance={...g.finance,contracts:g.finance.contracts.filter(c=>!ids.has(c.player))};
  if(g.fairplay)out.fairplay={clubs:Object.fromEntries(Object.entries(g.fairplay.clubs).map(([id,a])=>[id,{...a,assets:a.assets.filter(x=>!ids.has(x.player))}]))};
  if(g.registrations)out.registrations=Object.fromEntries(Object.entries(g.registrations).map(([id,r])=>[id,{players:others(r.players),exempt:others(r.exempt),trained:others(r.trained),clubTrained:others(r.clubTrained)}]));
@@ -88,6 +75,25 @@ export function archiveRetirements(g:Game,people:Player[],day=g.day):Game{
   const lineup=autoXI(pool.filter(p=>squad.includes(p.id)),n.tactics.formation);
   out.career={...g.career,national:{...n,squad,tactics:{...n.tactics,lineup}}};
  }
+ return out;
+}
+export function archiveRetirements(g:Game,people:Player[],day=g.day):Game{
+ if(!people.length)return g;
+ const year=Number(day.slice(0,4)),life:Lifecycle=structuredClone(g.lifecycle||{year,created:0,retired:[]});
+ const ids=new Set(people.map(p=>p.id)),clubs=g.teams.filter(t=>playingClub(t)&&t.id!==g.teamId);
+ const seen=new Set(life.retired.map(r=>r.id)),news:Retirement[]=[];
+
+ const samples=life.skills??=[];
+ for(const p of people){
+  if(seen.has(p.id))continue;
+  seen.add(p.id);
+  const team=p.teamId==='FREE'?p.freeAgency?.previousClub||'FREE':p.teamId;
+  const skill=retiringSkill(p,hash(g.id+p.id+':skill'));
+  if(skill)samples.push(skill);
+  const result:Retirement={id:p.id,name:p.name,team,day,year,age:p.age,apps:(p.pastApps||0)+p.apps,goals:(p.pastGoals||0)+p.goals,pos:p.pos,nation:p.nation,generated:p.generated,...offerRole(g,life,p,clubs,team,year)};life.retired.push(result);news.push(result);
+ }
+ life.skills=samples.slice(-512);
+ let out:Game=removePlayers({...g,lifecycle:life},ids);
  if(news.length){
   const own=news.filter(r=>r.team===g.teamId||g.career?.national?.squad.includes(r.id));
   const highlights=news.filter(r=>!own.includes(r)).sort((a,b)=>b.apps-a.apps||b.goals-a.goals);
