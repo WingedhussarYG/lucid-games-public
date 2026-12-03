@@ -153,19 +153,21 @@
       "id": "android",
       "kind": "launcher",
       "label": "Android (APK)",
-      "file": "lucid-games-public-{mobile}-android.apk"
+      "file": "lucid-games-public-{mobile}-android-test.apk"
     },
     {
       "id": "ios",
       "kind": "launcher",
       "labelKey": "dlIos",
-      "file": "lucid-games-public-{mobile}-ios-unsigned.ipa"
+      "file": "lucid-games-public-{mobile}-ios-unsigned.ipa",
+      "status": "hold"
     },
     {
       "id": "collection",
       "kind": "bundle",
       "labelKey": "dlCollection",
-      "file": "Lucid-Games-Public-Collection.zip"
+      "file": "Lucid-Games-Public-Collection.zip",
+      "status": "hold"
     },
     {
       "id": "source",

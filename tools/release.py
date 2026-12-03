@@ -60,6 +60,13 @@ def source_files():
         keep.append(n)
     return keep
 
+def place(src, dst, link):
+    """Copy src to dst, or hard-link it when asked (falls back to a copy across file systems)."""
+    if link:
+        try: os.link(src, dst); return
+        except OSError: pass
+    shutil.copyfile(src, dst)
+
 def write_zip(target, members, compress=zipfile.ZIP_DEFLATED):
     """members: (archive name, source path). Fixed timestamps keep the archive reproducible."""
     with zipfile.ZipFile(target, 'w', compress, compresslevel=9 if compress == zipfile.ZIP_DEFLATED else None) as z:
@@ -76,6 +83,8 @@ def main():
     p.add_argument('--output', type=Path, required=True)
     p.add_argument('--require-all', action='store_true', help='fail unless all eleven modules and four desktop launchers are present')
     p.add_argument('--no-source', action='store_true')
+    p.add_argument('--no-collection', action='store_true', help='skip the collection ZIP (modules + launchers in one file, about as large as both together)')
+    p.add_argument('--link', action='store_true', help='hard-link modules and launchers into the output instead of copying them (same file system; saves disk space)')
     p.add_argument('--ready-only', action='store_true', help='leave out modules of games that web/catalog.json does not mark "ready", and require approvedSha256 to match where it is set')
     a = p.parse_args()
     games = json.loads((ROOT / 'web/catalog.json').read_text())['games']
@@ -88,7 +97,7 @@ def main():
         if a.ready_only and pin and sha256(path) != pin: raise SystemExit(f'{path.name}: checksum differs from approvedSha256 in web/catalog.json')
         kind = 'static' if gid in STATIC else 'portable'
         entry = check_module(path, kind); name = f'{gid}-{version}.lgm'
-        shutil.copyfile(path, out / name)
+        place(path, out / name, a.link)
         rows.append({'edition': 'public', 'id': gid, 'title': games[gid]['en'], 'version': version, 'kind': kind, 'entry': entry,
                      'bytes': (out / name).stat().st_size, 'sha256': sha256(out / name), 'file': name})
         collection.append(('Lucid Public Content/' + name, out / name))
@@ -96,16 +105,16 @@ def main():
     (out / 'catalog.json').write_text(json.dumps({'format': 1, 'edition': 'public', 'modules': rows}, ensure_ascii=False, indent=2) + '\n')
     collection.insert(0, ('Lucid Public Content/catalog.json', out / 'catalog.json'))
     launchers = []
-    for folder, pattern in ((a.desktop, r'lucid-games-public-[0-9.]+-(windows-x64|linux-x64|macos-arm64|macos-x64)\.zip'), (a.mobile, r'lucid-games-public-[0-9.]+-(android\.apk|android\.aab|ios-unsigned\.ipa)')):
+    for folder, pattern in ((a.desktop, r'lucid-games-public-[0-9.]+-(windows-x64|linux-x64|macos-arm64|macos-x64)\.zip'), (a.mobile, r'lucid-games-public-[0-9.]+-(android\.apk|android-test\.apk|android\.aab|ios-unsigned\.ipa)')):
         if not folder: continue
         for path in sorted(folder.iterdir()):
-            if re.fullmatch(pattern, path.name): shutil.copyfile(path, out / path.name); launchers.append(path.name)
+            if re.fullmatch(pattern, path.name): place(path, out / path.name, a.link); launchers.append(path.name)
     desktop = [n for n in launchers if n.endswith('.zip')]
     if a.require_all and len(desktop) != 4: raise SystemExit('Four desktop launchers are required')
     for name in ('LICENSE', 'CONTENT-LICENSE', 'THIRD-PARTY-NOTICES.txt', 'README.md'):
         if (ROOT / name).is_file(): collection.append((name, ROOT / name))
     collection += [('Launchers/' + n, out / n) for n in launchers if not n.endswith('.aab')]
-    write_zip(out / 'Lucid-Games-Public-Collection.zip', collection, zipfile.ZIP_STORED)
+    if not a.no_collection: write_zip(out / 'Lucid-Games-Public-Collection.zip', collection, zipfile.ZIP_STORED)
     if not a.no_source:
         write_zip(out / 'Lucid-Games-Public-Source.zip', [('lucid-games-public/' + n, ROOT / n) for n in source_files()])
     sums = [f'{sha256(f)}  {f.name}' for f in sorted(out.iterdir()) if f.is_file()]
