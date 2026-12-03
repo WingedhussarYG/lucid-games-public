@@ -4,7 +4,7 @@ import {retirementFact,callupFact,type PlayerEventFact} from './player-event';
 export function playerEventFacts(g:Game):PlayerEventFact[]{
  const retired=(g.lifecycle?.retired||[]).filter(p=>p.year>=g.year-1);
  const notes=(g.managerFeatures?.callupHistory||[]).filter(n=>n.date>=String(g.year-1));
- return [...retired.map(p=>retirementFact(p.day||p.year+'-07-01',p.team,p.id,p.name)),...notes.map(n=>
+ return [...retired.map(p=>retirementFact(p.day||p.year+'-07-01',p.team||'FREE',p.id,p.name)),...notes.map(n=>
   callupFact(n.date,n.club,n.country,n.window,n.id,n.name,nationName(n.country.slice(3))))];
 }
 export function rememberCallups(g:Game,key:string,old:string[],ids:string[]){

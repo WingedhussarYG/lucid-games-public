@@ -65,12 +65,13 @@ function recruitingFit(p:Player,t:Team,s:Squad,e:Economy,wage:number){
  if(!prime&&p.rating<76&&need<=0&&!upgrade&&p.rating<rep-2)return -Infinity;
  return 35-Math.abs(rep-targetLevel)*1.6+Math.max(-6,Math.min(3,need))*3+(rich?2:0)+(upgrade?3:0);
 }
+const FREE_AGENT_DAYS=365;
 function matchFreeAgents(g:Game,e:Economy){
  const free=g.players.filter(p=>p.teamId==='FREE');
  if(!free.length||e.lastFreeReview===g.day&&free.every(p=>p.freeAgency))return g;
  const protectedIds=reserveOnPitch(g),summary=squadSummary(g.players);
  const clubs=g.teams.filter(t=>t.id!==g.teamId&&playingClub(t));
- const retired=new Map<string,Player[]>();
+ const retired=new Map<string,Player[]>(),shortlisted=new Set(g.shortlist);
  const today=g.day;
  // Strong and prime-age players receive the first available offers across all eligible buyers.
  free.sort((a,b)=>b.rating-a.rating||b.potential-a.potential||a.id.localeCompare(b.id));
@@ -95,7 +96,12 @@ function matchFreeAgents(g:Game,e:Economy){
     const group=role(p.pos) as Role,s=summary.get(buyer.id)||emptySquad();s.size++;s.counts[group]++;s.best[group]=Math.max(s.best[group],p.rating);summary.set(buyer.id,s);
    }
   }
-  if(!buyer&&today>fa.deadline){
+  // A free agent who finds no club within a year leaves the game (see archiveRetirements: one in ten joins a club's staff).
+  const yearOut=new Date(Date.parse(fa.since)+FREE_AGENT_DAYS*86400000).toISOString().slice(0,10);
+  if(!buyer&&today>=yearOut&&!shortlisted.has(p.id)){
+   const group=retired.get(yearOut)||[];group.push(p);retired.set(yearOut,group);metadata.delete(p.id);
+  }
+  else if(!buyer&&today>fa.deadline){
    if(p.age>=veteranAge(p)){
     const exitDay=new Date(Date.parse(fa.deadline)+86400000).toISOString().slice(0,10);
     const group=retired.get(exitDay)||[];group.push(p);retired.set(exitDay,group);metadata.delete(p.id);

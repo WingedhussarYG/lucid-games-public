@@ -5,7 +5,17 @@ import {playingClub} from './football-career-market';
 import {retiringSkill} from './player-abilities';
 
 export type SkillSample={key:string;value:number};
-export type Retirement={id:string;name:string;team:string;year:number;age:number;apps:number;goals:number;day?:string;pos?:string;nation?:string;generated?:boolean;job?:'coach'|'operations';employer?:string;offeredBy?:string};
+// A retired player keeps only a name: id (so it is never reused), retirement date and, for those who joined a club's staff,
+// the job. The last club stays for a year so news can name it. Older saves carried the full career line; those fields are optional.
+export type Retirement={id:string;name:string;team?:string;year:number;age?:number;apps?:number;goals?:number;day?:string;pos?:string;nation?:string;generated?:boolean;job?:'coach'|'operations';employer?:string;offeredBy?:string};
+/** The stored form of a retirement record: the last club only while news may still cite it (this year and last). */
+export function slimRetirement(r:Retirement,year:number):Retirement{
+ const out:Retirement={id:r.id,name:r.name,year:r.year};
+ if(r.day)out.day=r.day;if(r.team&&r.year>=year-1)out.team=r.team;if(r.job)out.job=r.job;if(r.employer)out.employer=r.employer;
+ return out;
+}
+/** About one retiring player in ten joins a club's staff; the rest leave football. */
+export const STAFF_SHARE=10;
 export type Appointment={employee:Employee;until:number};
 export type Lifecycle={year:number;created:number;retired:Retirement[];skills?:SkillSample[];appointments?:Record<string,Appointment[]>};
 export function inheritOneSkill(g:Game,p:Player):Player{
@@ -20,9 +30,9 @@ export function inheritOneSkill(g:Game,p:Player):Player{
  if(sample.key==='potential')return {...p,potential:sample.value};
  return {...p,generatedSkills:{...p.generatedSkills,[sample.key]:sample.value}};
 }
-function offerRole(g:Game,life:Lifecycle,p:Player,clubs:Team[],former:string,year:number):Pick<Retirement,'job'|'employer'|'offeredBy'>{
- if(!clubs.length)return {};
+function offerRole(g:Game,life:Lifecycle,p:Player,clubs:Team[],former:string,year:number):Pick<Retirement,'job'|'employer'>{
  const draw=(label:string)=>hash(g.id+p.id+label);
+ if(!clubs.length||draw(':staff')%100>=STAFF_SHARE)return {};
  const appointments=life.appointments??={};
  const formerTeam=clubs.find(t=>t.id===former);
  const options:Team[]=[];
@@ -38,12 +48,10 @@ function offerRole(g:Game,life:Lifecycle,p:Player,clubs:Team[],former:string,yea
  const selected=options.filter(team=>(appointments[team.id]||[]).filter(a=>a.until>=year&&a.employee.role===role).length<threshold)
   .sort((a,b)=>Number(b.id===former)-Number(a.id===former)||Math.abs(reputation(a)-p.rating)-Math.abs(reputation(b)-p.rating))[0];
  if(!selected)return {};
- const inclination=draw(':interest')%100,acceptance=42+Math.floor(leadership/5)+(selected.id===former?12:0)+(role==='coach'?7:0);
- if(inclination>=acceptance)return {offeredBy:selected.id};
  const rating=Math.max(35,Math.min(92,Math.round(p.rating*.54+leadership*.36+draw(':teaching')%11)));
  const employee:Employee={id:'alumni:'+p.id,name:p.name,role,job:OFFICE_ROLES[role],nationality:p.nation,club:selected.name,sport:'football',source:'선수 은퇴 후 선임',generated:!!p.generated,rating,potential:Math.min(99,rating+draw(':growth')%11),salary:Math.max(24000,rating*rating*(role==='operations'?62:24)),style:(['possession','press','counter','development'] as const)[draw(':style')%4]};
  appointments[selected.id]=[...(appointments[selected.id]||[]).filter(a=>a.until>=year),{employee,until:year+2+draw(':term')%3}];
- return {job:role,employer:selected.id,offeredBy:selected.id};
+ return {job:role,employer:selected.id};
 }
 /** Take players out of the game together with every reference to them (contracts, registrations, lists, health, national squads). */
 export function removePlayers(g:Game,ids:Set<string>):Game{
@@ -90,13 +98,13 @@ export function archiveRetirements(g:Game,people:Player[],day=g.day):Game{
   const team=p.teamId==='FREE'?p.freeAgency?.previousClub||'FREE':p.teamId;
   const skill=retiringSkill(p,hash(g.id+p.id+':skill'));
   if(skill)samples.push(skill);
-  const result:Retirement={id:p.id,name:p.name,team,day,year,age:p.age,apps:(p.pastApps||0)+p.apps,goals:(p.pastGoals||0)+p.goals,pos:p.pos,nation:p.nation,generated:p.generated,...offerRole(g,life,p,clubs,team,year)};life.retired.push(result);news.push(result);
+  const result:Retirement={id:p.id,name:p.name,team,day,year,apps:(p.pastApps||0)+p.apps,goals:(p.pastGoals||0)+p.goals,...offerRole(g,life,p,clubs,team,year)};life.retired.push(slimRetirement(result,year));news.push(result);
  }
  life.skills=samples.slice(-512);
  let out:Game=removePlayers({...g,lifecycle:life},ids);
  if(news.length){
   const own=news.filter(r=>r.team===g.teamId||g.career?.national?.squad.includes(r.id));
-  const highlights=news.filter(r=>!own.includes(r)).sort((a,b)=>b.apps-a.apps||b.goals-a.goals);
+  const highlights=news.filter(r=>!own.includes(r)).sort((a,b)=>(b.apps||0)-(a.apps||0)||(b.goals||0)-(a.goals||0));
   if(news.length>own.length+3)out=notify(out,'선수 은퇴 소식',news.length+'명이 현역 생활을 마쳤습니다. 선수 기록에서 전체 명단을 확인할 수 있습니다.');
   for(const r of [...highlights.slice(0,3),...own].slice(-15)){
    const employer=g.teams.find(t=>t.id===r.employer)?.short||'';

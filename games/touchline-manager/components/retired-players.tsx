@@ -19,8 +19,8 @@ export function RetiredPlayers({g}:{g:Game}){
    {['선수','은퇴일','마지막 소속','통산 출전','통산 득점','은퇴 후 진로'].map(k=><th key={k}>{localiseText(k)}</th>)}
   </tr></thead><tbody>{results.slice(current*perPage,(current+1)*perPage).map(r=><tr key={r.id}>
    <td><ProtectedText value={r.name} person identity={r}/></td><td>{r.day||r.year}</td>
-   <td>{r.team==='FREE'?localiseText('자유 계약'):localiseText(teamName(teams.get(r.team)))}</td>
-   <td>{r.apps}</td><td>{r.goals}</td>
+   <td>{!r.team?'—':r.team==='FREE'?localiseText('자유 계약'):localiseText(teamName(teams.get(r.team)))}</td>
+   <td>{r.apps??'—'}</td><td>{r.goals??'—'}</td>
    <td>{localiseText(r.job==='coach'?'코치':r.job==='operations'?'구단 운영진':r.day?'축구계 은퇴':'자료 미확인')}{r.employer&&<> · {localiseText(teamName(teams.get(r.employer)))}</>}</td>
   </tr>)}</tbody></table></div>
   {!results.length&&<p>{localiseText('검색 결과가 없습니다.')}</p>}
