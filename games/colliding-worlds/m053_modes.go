@@ -649,6 +649,14 @@ func (g *Game) genResources(starts []Pt, resv []bool) {
 		}
 	}
 
+	if d := mapDefOf(g.Map.Kind); !br && g.S.Campaign == nil && !d.Nomad {
+		if !d.NoLink && (d.Shape != nil || d.Mask != nil) && !voidMap() {
+			// trees dropped next to a base must not seal it in
+			cityUnblock(mc)
+		}
+		mc.topUpStarts()
+	}
+
 	if g.S.Mode == "relic" {
 		x, y, _ := m.FreeNear(n/2, n/2, false)
 		g.AddNature(NRelic, x, y, 0)

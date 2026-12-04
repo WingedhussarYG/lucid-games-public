@@ -27,6 +27,7 @@ type MapDef struct {
 	NoLink               bool    // 숲으로 막힌 지도(길을 내지 않음)
 	Island               bool    // 플레이어마다 섬 하나(시작 주변을 더 넓게 땅으로)
 	Nomad                bool    // 중심 회당 없이 시작
+	Legacy               bool    // 이전 공개판 지도: 저장 파일·캠페인에서만 쓰고 지도 고르기에는 나오지 않는다
 	Mask                 []string
 	Shape                func(c *mapCtx)
 	Res                  func(c *mapCtx)
@@ -262,12 +263,18 @@ func isLandT(t Terrain) bool { return t != TWater && t != TShallow }
 
 var mapDefs []MapDef
 
+// mapPickTypes: 일반 게임에서 고를 수 있는 지도(이전 공개판 지도 제외). mapTypes는 이름 찾기용으로 모두 담는다.
+var mapPickTypes []MapType
+
 func init() {
 	mapDefs = append(mapDefs, stdMaps()...)
 	mapDefs = append(mapDefs, realMaps()...)
-	mapTypes = mapTypes[:0]
+	mapTypes, mapPickTypes = mapTypes[:0], mapPickTypes[:0]
 	for _, d := range mapDefs {
 		mapTypes = append(mapTypes, MapType{d.Key, d.Name})
+		if !d.Legacy {
+			mapPickTypes = append(mapPickTypes, MapType{d.Key, d.Name})
+		}
 	}
 }
 
@@ -286,7 +293,7 @@ func resolveMapKey(k string, r *rand.Rand) string {
 	case "randommap", "randomreal", "randomwater":
 		var pool []string
 		for _, d := range mapDefs {
-			if d.Shape == nil && d.Mask == nil && d.Key != "aruen_plain" {
+			if d.Legacy || d.Shape == nil && d.Mask == nil && d.Key != "arabia" {
 				continue
 			}
 			switch {
@@ -301,7 +308,7 @@ func resolveMapKey(k string, r *rand.Rand) string {
 		if len(pool) > 0 {
 			return pool[r.Intn(len(pool))]
 		}
-		return "aruen_plain"
+		return "arabia"
 	}
 	return k
 }
@@ -1046,7 +1053,7 @@ func (g *Game) treeKindAt(x, y int) int {
 			return 2
 		}
 	}
-	if m.Kind == "irmos_grove" {
+	if m.Kind == "irmos_grove" || m.Kind == "blackforest" {
 		return 1
 	}
 	if (x*11+y*7)%6 == 0 {

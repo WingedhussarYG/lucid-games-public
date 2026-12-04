@@ -20,7 +20,7 @@ const check = (ok, what) => { if (!ok) throw Error('FAILED: ' + what); console.l
 const errors = [];
 const watch = page => { page.on('pageerror', e => errors.push(String(e).slice(0, 200))); page.on('response', r => { if (r.status() >= 400) errors.push(r.status() + ' ' + r.url()); }); };
 const bars = async page => { let n = 0; for (const f of page.frames()) n += await f.locator('#lgp-bar, #portable-bar, #lucid-bar').count().catch(() => 0); return n; };
-const engine = async page => { await page.waitForTimeout(1500); return page.waitForFunction(() => document.getElementById('lgp-game')?.contentDocument?.documentElement?.dataset.engine === 'ready', null, { timeout: 240000 }).then(() => page.waitForTimeout(4000)); };
+const engine = async page => { await page.waitForTimeout(1500); return page.waitForFunction(() => document.getElementById('lgp-game')?.contentDocument?.documentElement?.dataset.engine === 'ready', null, { timeout: 240000 }).then(() => page.evaluate(() => document.getElementById('lgp-notice-close')?.click())).then(() => page.waitForTimeout(4000)); };   // the save notice is closed: it moves the game down
 const files = page => page.evaluate(() => window.lucidRTSStorage.list());
 let top = 40;
 const click = (page, [x, y]) => page.mouse.click(x, y + top);

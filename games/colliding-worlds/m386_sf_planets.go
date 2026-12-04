@@ -249,14 +249,8 @@ func init() {
 	}
 	mapDefs = append(mapDefs, MapDef{Key: "p_random", Name: "무작위 행성", Cat: "행성 환경", Desc: "산등성이가 엄폐물을 제공하며 골짜기에서 자원을 모을 수 있습니다.", Biome: bTemperate})
 	if sfOnly {
-		mapCats = []string{"성간 조약 행성", "다른 행성", "원정 연합 행성", "독립 전구 행성", "원거리 개척지", "근대 전구 지구", "행성 환경"}
-		mapTypes = mapTypes[:0]
-		for _, d := range mapDefs {
-			if indexOf(mapCats, d.Cat) >= 0 {
-				mapTypes = append(mapTypes, MapType{d.Key, d.Name})
-			}
-		}
 		sfDefaultMap = "p_pakobar"
+		applyMapCatalog()
 	}
 }
 
@@ -264,13 +258,10 @@ func sfResolvePlanet(k string, r *rand.Rand) string {
 	if k != "p_random" {
 		return k
 	}
-	var pool []string
-	for _, p := range sfPlanets {
-		if p.Cat == "성간 조약 행성" {
-			pool = append(pool, p.Key)
-		}
+	if to, ok := pickListedMap(k, r); ok {
+		return to
 	}
-	return pool[r.Intn(len(pool))]
+	return sfDefaultMap
 }
 
 func setPlanet(kind string) { curPlanet = sfPlanetByKey[kind] }

@@ -158,12 +158,13 @@ func trainUnit55(p *Player, b *Ent, uid int, queued bool) (int, bool) {
 	if ok, _ := unitResearchReady55(p, uid); !ok {
 		return 0, false
 	}
+	bk := tacProdKind(p, b)
 	for _, l := range LinesFor(p.Civ) {
-		if !lineAtB(p.Civ, l, b.BK) {
+		if !lineAtB(p.Civ, l, bk) || p.tac && !tacLineOK(l) {
 			continue
 		}
 		t := clampi(p.Tier[l.Key], 0, len(l.Tiers)-1)
-		if ok, _ := productionReady551(p, l, t, b.BK); !ok {
+		if ok, _ := productionReady551(p, l, t, bk); !ok {
 			continue
 		}
 		for i, tier := range l.Tiers {

@@ -250,6 +250,9 @@ func buildingTweaks(p *Player, k BKind, s *Stats) {
 
 // shootsArrows: 화살을 쏘는 건물인가
 func shootsArrows(p *Player, b *Ent) bool {
+	if b.TacRole == tacRoleHQ {
+		return true
+	}
 	switch b.BK {
 	case BTownCenter, BTower, BCastle, BBombard, BKrepost:
 		return true

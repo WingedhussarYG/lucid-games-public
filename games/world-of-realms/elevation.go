@@ -176,11 +176,14 @@ func (c *mapCtx) genHeight() {
 	fine := newNoise(hr, 32, 4)
 	amp := 1.0
 	switch m.Kind {
-	case "belnia_shelf", "abrin_pools", "hares_shelf", "lenir_grove", "karaun_shelf", "berno_shelf", "amral_plain", "kalor_pools":
+	case "belnia_shelf", "abrin_pools", "hares_shelf", "lenir_grove", "karaun_shelf", "berno_shelf", "amral_plain", "kalor_pools",
+		"highland", "alpinelakes", "mountainpass", "valley", "kilimanjaro", "hillfort", "acropolis", "craterlake":
 		amp = 1.35
-	case "aruen_plain", "karmin_plain", "nubiar_grove", "asil_plain", "taneb_confluence":
+	case "aruen_plain", "karmin_plain", "nubiar_grove", "asil_plain", "taneb_confluence",
+		"arabia", "steppe", "mongolia", "atacama", "goldrush":
 		amp = 1.15
-	case "ormit_isles", "shalin_isles", "enebi_isles", "karja_isles", "heron_isles", "miret_isles", "silven_moor":
+	case "ormit_isles", "shalin_isles", "enebi_isles", "karja_isles", "heron_isles", "miret_isles", "silven_moor",
+		"islands", "teamislands", "archipelago", "migration", "pacificislands", "bogislands", "saltmarsh":
 		amp = 0.7
 	}
 	// 물에서 떨어진 거리(칸): 물가는 낮게
@@ -328,7 +331,7 @@ func (g *Game) spawnPeaks(c *mapCtx, resv []bool) {
 			continue
 		}
 		v := (x*7 + y*13 + x*y) % 6
-		if c.biome == bSnow || m.Hgt[i] >= 238 || m.Kind == "karaun_shelf" || m.Kind == "abrin_pools" {
+		if c.biome == bSnow || m.Hgt[i] >= 238 || m.Kind == "karaun_shelf" || m.Kind == "abrin_pools" || m.Kind == "kilimanjaro" || m.Kind == "alpinelakes" {
 			v |= 8
 		}
 		d5, d9 := dens(x, y, 2), dens(x, y, 4)
@@ -424,7 +427,7 @@ func heightTex(m *Map, pix []byte) {
 			sl := math.Hypot(gx, gy)
 			rock := smooth01((sl - 0.9) / 1.2)
 			snow := 0.0
-			if t := m.T[i]; t == TSnow || m.Biome == bSnow || m.Kind == "karaun_shelf" || m.Kind == "abrin_pools" {
+			if t := m.T[i]; t == TSnow || m.Biome == bSnow || m.Kind == "karaun_shelf" || m.Kind == "abrin_pools" || m.Kind == "kilimanjaro" || m.Kind == "alpinelakes" {
 				snow = smooth01((h[i] - 0.62) / 0.16)
 			} else {
 				snow = smooth01((h[i] - 0.84) / 0.1)

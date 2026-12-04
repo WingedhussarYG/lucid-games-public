@@ -98,9 +98,13 @@ func (g *Game) Update(dt float64) {
 	}
 	g.visT += dt
 	if g.visT >= 0.25 {
+		vt := g.visT
 		g.visT = 0
 		g.updateVisibility()
 		g.updateHerds()
+		if g.Tac != nil {
+			g.tacTick(vt)
+		}
 		g.checkModes()
 	}
 	g.aiT += dt
@@ -147,6 +151,9 @@ func (g *Game) unitSpeed(e *Ent) float64 {
 	}
 	if e.ScenarioSlowUntil > g.Time {
 		s *= .35
+	}
+	if e.tacRet {
+		s *= tacRetreatSpeed
 	}
 	return s * gameSpeedFactor * g.krabiDebuff(e) * g.speed57(e)
 }
@@ -1139,6 +1146,9 @@ func (g *Game) dealDamage(owner, src int, st *Stats, t *Ent, frac float64) {
 	}
 	st, def, protection := g.damage57(src, st, def, t)
 	dmg := calcDamage(st, def) * frac * g.hgtBonus(src, t) * g.siamProtection(t) * protection
+	if g.Tac != nil {
+		dmg = g.tacDamage(src, t, dmg)
+	}
 	t.HP -= dmg
 	if t.HP <= 0 {
 		g.kill(t, owner)
@@ -1918,6 +1928,9 @@ func (g *Game) updateBuilding(b *Ent, dt float64) {
 			total /= f
 		}
 	}
+	if g.Tac != nil && q.Unit != 0 {
+		total = tacTrainSec(GD.Units[q.Unit], q.Hero)
+	}
 	if p.Eco.Instant {
 		total = 0.05
 	}
@@ -1951,6 +1964,10 @@ func (g *Game) updateBuilding(b *Ent, dt float64) {
 }
 
 func (g *Game) trainDone(b *Ent, q QItem) {
+	if g.Tac != nil {
+		g.tacTrainDone(b, q)
+		return
+	}
 	g.P[b.Owner].Trained++
 	u := GD.Units[q.Unit]
 	water := u.Cat == "ship"
@@ -2056,6 +2073,9 @@ func (g *Game) CanPlace(p *Player, k BKind, x, y int) bool {
 	if isGateK(k) {
 		return g.CanPlaceGate(p, k, x, y, 0)
 	}
+	if g.Tac != nil && !g.tacSiteOK(p, k, x, y) {
+		return false
+	}
 	s := bldSize(p.Civ, k)
 	water := 0
 	landAdj := false
@@ -2122,6 +2142,9 @@ func (g *Game) CanPlace(p *Player, k BKind, x, y int) bool {
 }
 
 func (g *Game) CanBuildKind(p *Player, k BKind) (bool, string) {
+	if g.Tac != nil {
+		return g.tacCanBuildKind(p, k)
+	}
 	if p != nil && (p.RagnarChapter59 == 2 || p.RagnarChapter59 == 3) {
 		return false, "이 임무에서는 건물을 지을 수 없습니다."
 	}
@@ -2178,6 +2201,9 @@ func (g *Game) PlaceOrder(p *Player, k BKind, x, y int, builders []*Ent) *Ent {
 		return nil
 	}
 	b := g.PlaceBuilding(p.ID, k, x, y, false)
+	if g.Tac != nil && k == BTownCenter {
+		g.tacSetRole(b, tacRoleFwd)
+	}
 	for _, v := range builders {
 		g.CmdBuild(v, b)
 	}

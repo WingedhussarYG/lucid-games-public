@@ -22,10 +22,12 @@ const (
 
 var publicLandformLabels = []string{"들판과 얕은 골짜기 사이에 마을을 세웁니다.", "숲띠의 틈 사이로 이동합니다.", "높이가 다른 두 암반 사이에 통로가 있습니다.", "굽은 물길을 따라 여울과 합류점이 생깁니다.", "흩어진 호수 사이로 건설할 땅이 이어집니다.", "바닷가와 내륙의 자원을 함께 이용합니다.", "출발 섬과 무인도를 잇는 해상 지도입니다.", "얕은 습지와 둔덕이 교차합니다."}
 
+// stdMaps: 일반 게임 지도(maps_classic.go)에, 이전 공개판 지도를 숨김으로 덧붙인다.
+// 이전 지도는 저장 파일과 캠페인이 계속 쓰므로 열쇠와 생성기를 그대로 둔다.
 func stdMaps() []MapDef {
-	var result []MapDef
+	result := classicMaps()
 	for _, cfg := range publicLandforms {
-		d := MapDef{Key: cfg.key, Name: cfg.name, Desc: publicLandformLabels[cfg.style], Biome: cfg.biome, Forest: cfg.density, Rad: .32, Nomad: cfg.nomad, Cat: "표준"}
+		d := MapDef{Key: cfg.key, Name: cfg.name, Desc: publicLandformLabels[cfg.style], Biome: cfg.biome, Forest: cfg.density, Rad: .32, Nomad: cfg.nomad, Cat: "표준", Legacy: true}
 		if cfg.style == publicGrove {
 			d.Cat = "숲·닫힌 지형"
 		}
@@ -40,7 +42,7 @@ func stdMaps() []MapDef {
 		}
 		result = append(result, d)
 	}
-	return append(result, MapDef{Key: "randommap", Name: "내륙 탐색", Cat: "특수", Desc: "무작위 지도"}, MapDef{Key: "randomwater", Name: "수역 탐색", Cat: "특수", Desc: "무작위 지도"}, MapDef{Key: "randomreal", Name: "역사 지형 탐색", Cat: "특수", Desc: "무작위 지도"})
+	return result
 }
 func (m publicLandform) shape(c *mapCtx) {
 	a := m.bearing + .16*(c.r.Float64()-.5)
@@ -111,4 +113,12 @@ func (m publicLandform) shape(c *mapCtx) {
 		hill(.15, .24, .13, .58)
 		grove(-.1, -.22, .20, -.13, .018)
 	}
+}
+
+func mapKeysOf(ms []MapType) []string {
+	out := make([]string, len(ms))
+	for i, m := range ms {
+		out[i] = m.Key
+	}
+	return out
 }

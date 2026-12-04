@@ -72,6 +72,9 @@ func productionReady551(p *Player, l Line, tier int, k BKind) (bool, string) {
 	if !at {
 		return false, "이 문명은 지을 수 없음"
 	}
+	if p.tac && l.Hero {
+		age = 0 // 전술 전투: 지휘관은 처음부터 본부에서 부른다
+	}
 	if p.Age < age {
 		return false, p.AgeName(age) + " 필요"
 	}

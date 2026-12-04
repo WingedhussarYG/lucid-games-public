@@ -82,7 +82,7 @@ func (h *HUD) init(app *App, g *Game, r *Renderer) {
 		go prewarmVoices(g.P[g.Human].Civ.Key)
 	}
 	r.Reset(g)
-	if tc := g.townCenter(g.Human); tc != nil {
+	if tc := g.homeBuilding(g.Human); tc != nil {
 		r.CenterOn(tc.CX()+2, tc.CY()+2)
 	} else {
 		for _, e := range g.Ents {
@@ -135,6 +135,9 @@ func (h *HUD) overHUD(u *UI, x, y float64) bool {
 	if h.objOn && h.objRect(u).In(x, y) {
 		return true
 	}
+	if h.g.Tac != nil && (h.tacPanelRect(u).In(x, y) || h.tacScoreRect(u).In(x, y)) {
+		return true
+	}
 	return false
 }
 
@@ -167,6 +170,9 @@ func (h *HUD) refreshSel() {
 			}
 			h.sel = append(h.sel, e)
 		}
+	}
+	if h.g.Tac != nil {
+		h.sel = h.g.tacSelectSquads(h.sel, h.g.Human)
 	}
 	sort.SliceStable(h.sel, func(i, j int) bool { return h.sel[i].ID < h.sel[j].ID })
 }
@@ -441,7 +447,7 @@ func (h *HUD) Update(u *UI) {
 	// 단축키
 	if !ctrl {
 		if inpututil.IsKeyJustPressed(ebiten.KeyH) {
-			if tc := g.townCenter(g.Human); tc != nil {
+			if tc := g.homeBuilding(g.Human); tc != nil {
 				h.selectOnly(tc)
 				r.CenterOn(tc.CX(), tc.CY())
 			}
@@ -457,7 +463,9 @@ func (h *HUD) Update(u *UI) {
 		}
 		if inpututil.IsKeyJustPressed(ebiten.KeyDelete) {
 			for _, e := range h.ownSel() {
-				g.kill(e, -1)
+				if e.TacRole != tacRoleHQ {
+					g.kill(e, -1)
+				}
 			}
 		}
 	}
@@ -778,6 +786,9 @@ func (h *HUD) commandAt(wx, wy float64, t *Ent, shift bool) {
 	}
 	units := []*Ent{}
 	for _, e := range sel {
+		if e.T == EUnit && e.tacRet {
+			continue // 퇴각 중인 분대는 도착할 때까지 명령을 받지 않는다
+		}
 		if e.T == EUnit {
 			units = append(units, e)
 		} else if e.T == EBuilding && e.Built {
@@ -942,6 +953,9 @@ func (h *HUD) drawWorld(dst *ebiten.Image, u *UI) {
 	r.S = h.baseS * h.zoom
 	r.Draw(dst, h.g, u)
 	h.drawTargetMarks(dst, u, false)
+	if h.g.Tac != nil {
+		h.drawTacLabels(dst, u)
+	}
 }
 
 // attackTargets: 선택한 내 유닛이 공격하도록 지정된 대상(+방금 지정한 대상)
@@ -1027,6 +1041,9 @@ func (h *HUD) drawTargetMarks(dst *ebiten.Image, u *UI, ground bool) {
 func (u *UI) drawGroundOverlay(dst *ebiten.Image, g *Game, r *Renderer) {
 	h := &u.hud
 	p := g.P[g.Human]
+	if g.Tac != nil && h.g == g {
+		h.drawTacGround(dst, r)
+	}
 	h.drawTargetMarks(dst, u, true)
 	for _, e := range h.sel {
 		if e.T == EBuilding && e.Rally && e.Owner == g.Human {
@@ -1122,6 +1139,7 @@ func (h *HUD) Draw(dst *ebiten.Image, u *UI) {
 	}
 	u.tipHas = false
 	u.tooltip = u.tooltip[:0]
+	tacIcons = g.Tac != nil
 	// 언어 단추·목록 위 클릭은 아래 위젯보다 먼저 잡아 둔다
 	lclk, lheld := langCapture(u, h.hudLangRect(u))
 	// 팝업 창이 열려 있으면 아래 막대·명령 칸이 클릭과 단축키를 가로채지 않게 한다
@@ -1153,6 +1171,10 @@ func (h *HUD) Draw(dst *ebiten.Image, u *UI) {
 		if u.button(dst, r, Tf("지휘 진영: %s", g.P[g.Human].Name)+" [Tab]", true) {
 			h.switchSandboxFaction()
 		}
+	}
+	if g.Tac != nil {
+		h.drawTacScore(dst, u)
+		h.drawTacPanel(dst, u)
 	}
 	h.drawMessages(dst, u)
 	h.drawTimers(dst, u)
@@ -1201,22 +1223,28 @@ func (h *HUD) drawTop(dst *ebiten.Image, u *UI) {
 	x := 12 * u.Sc
 	ic := 22 * u.Sc
 	order := []int{1, 0, 2, 3}
+	if g.Tac != nil {
+		order = nil
+		h.drawTacTop(dst, u, tr)
+	}
 	for _, k := range order {
 		vector.FillRect(dst, float32(x-4*u.Sc), float32(tr.H-3*u.Sc), float32(68*u.Sc), float32(2*u.Sc), []color.NRGBA{{191, 125, 96, 255}, {117, 166, 143, 255}, {209, 172, 100, 255}, {144, 161, 174, 255}}[k], false)
 		u.resIcon(dst, k, x, tr.Y+6*u.Sc, ic)
 		u.textB(dst, itoa(int(p.Res[k])), x+ic+6*u.Sc, tr.Y+7*u.Sc, 15, colText, alignLeft)
 		x += 108 * u.Sc
 	}
-	u.resIcon(dst, 4, x, tr.Y+6*u.Sc, ic)
-	pc := colText
-	if p.Pop >= p.PopCap && p.PopCap < p.PopMax {
-		pc = colRed
+	if g.Tac == nil {
+		u.resIcon(dst, 4, x, tr.Y+6*u.Sc, ic)
+		pc := colText
+		if p.Pop >= p.PopCap && p.PopCap < p.PopMax {
+			pc = colRed
+		}
+		u.textB(dst, fmt.Sprintf("%d/%d", p.Pop, p.PopCap), x+ic+6*u.Sc, tr.Y+7*u.Sc, 15, pc, alignLeft)
+		x += 120 * u.Sc
+		nv := g.count(g.Human, func(e *Ent) bool { return e.IsVillager() })
+		vt := Tf("주민 %d", nv)
+		u.text(dst, vt, x, tr.Y+8*u.Sc, 14, colTextDim, alignLeft)
 	}
-	u.textB(dst, fmt.Sprintf("%d/%d", p.Pop, p.PopCap), x+ic+6*u.Sc, tr.Y+7*u.Sc, 15, pc, alignLeft)
-	x += 120 * u.Sc
-	nv := g.count(g.Human, func(e *Ent) bool { return e.IsVillager() })
-	vt := Tf("주민 %d", nv)
-	u.text(dst, vt, x, tr.Y+8*u.Sc, 14, colTextDim, alignLeft)
 	// 오른쪽 버튼(맨 끝은 언어 고르기 지구본 단추 자리)
 	bw := 92 * u.Sc
 	bx := h.hudLangRect(u).X - bw - 6*u.Sc
@@ -1259,6 +1287,9 @@ func (h *HUD) drawMapCaption(dst *ebiten.Image, u *UI, mm rect) {
 	age := p.AgeName(p.Age)
 	if p.Age < 3 && p.Busy[ageTechs[clampi(p.Age, 0, 2)]] {
 		age += " → " + p.AgeName(p.Age+1)
+	}
+	if h.g.Tac != nil {
+		age = Tf("기술 %d단계", p.Age)
 	}
 	t := int(h.g.Time)
 	clock := fmt.Sprintf("%02d:%02d:%02d", t/3600, t/60%60, t%60)
@@ -1402,15 +1433,20 @@ func (h *HUD) drawBottom(dst *ebiten.Image, u *UI) {
 	mm := h.miniRect(u)
 	realmsHudSurface(dst, rect{mm.X - 6*u.Sc, mm.Y - 6*u.Sc, mm.W + 12*u.Sc, mm.H + 12*u.Sc}, u.Sc, color.NRGBA{29, 51, 58, 255}, color.NRGBA{80, 125, 126, 255})
 	h.r.DrawMinimap(dst, g, mm.X, mm.Y, mm.W, mm.H)
+	if g.Tac != nil {
+		h.drawTacMinimap(dst, u, mm)
+	}
 	h.drawMapCaption(dst, u, mm)
 	// 노는 주민 버튼
 	idle := g.count(g.Human, func(e *Ent) bool { return e.T == EUnit && (e.IsVillager() || e.Fisher()) && e.Ord == OIdle })
 	ib := rect{mm.X + mm.W + 8*u.Sc, br.Y + br.H - 58*u.Sc, 38 * u.Sc, 38 * u.Sc}
 	icon := u.unitIcon(83, g.P[g.Human].Civ, g.P[g.Human].ColorIdx, 64)
-	if u.iconButton(dst, ib, icon, "", "", true, itoa(idle)) {
+	if g.Tac != nil {
+		// 전술 전투에는 주민이 없다
+	} else if u.iconButton(dst, ib, icon, "", "", true, itoa(idle)) {
 		h.cycleIdle(true)
 	}
-	if u.hover(ib) {
+	if g.Tac == nil && u.hover(ib) {
 		u.tooltip = append(u.tooltip[:0], "노는 주민 선택 (.)")
 	}
 	// 남은 키 입력 버리기
@@ -1641,7 +1677,9 @@ func (h *HUD) commands(u *UI) []Cmd {
 				}
 			}})
 		}
-		if !e.IsShip() && !e.IsHerd() {
+		if g.Tac != nil {
+			h.tacUnitCmds(add)
+		} else if !e.IsShip() && !e.IsHerd() {
 			add(Cmd{Name: "주둔", Label: "주둔", OK: true, Pos: 9, Desc: "건물·수송선·충차를 눌러 안으로 들여보냅니다. 걸어 다니는 유닛은 주둔할 수 있는 건물 어디에나 들어갑니다. (Alt+오른쪽 클릭도 가능)", Do: func() { h.cmdMode = 2 }})
 		}
 		if len(e.Inside) > 0 && (isRam(e) || isSiegeTower(e)) {
@@ -1698,12 +1736,16 @@ func (h *HUD) commands(u *UI) []Cmd {
 		}
 		// 생산
 		pos := 0
+		pk := tacProdKind(p, b)
 		for _, l := range LinesFor(p.Civ) {
-			if !lineAtB(p.Civ, l, b.BK) {
+			if !lineAtB(p.Civ, l, pk) || g.Tac != nil && !tacLineOK(l) {
 				continue
 			}
 			t := p.Tier[l.Key]
-			age, at := productionAge551(p.Civ, l, t, b.BK)
+			age, at := productionAge551(p.Civ, l, t, pk)
+			if g.Tac != nil && l.Hero {
+				age = 0
+			}
 			if p.RagnarChapter59 == 1 && l.Tiers[t][0] == 250 && b.BK == BDock {
 				age, at = 1, true
 			}
@@ -1714,7 +1756,7 @@ func (h *HUD) commands(u *UI) []Cmd {
 			un := GD.Units[uid]
 			hero := l.Hero
 			ok, why := true, ""
-			if ready, reason := productionReady551(p, l, t, b.BK); !ready {
+			if ready, reason := productionReady551(p, l, t, pk); !ready {
 				ok, why = false, reason
 			}
 			c := p.UnitCost(un)
@@ -1727,6 +1769,17 @@ func (h *HUD) commands(u *UI) []Cmd {
 			if p.Pop >= p.PopCap && !hero && un.Cat != "herdable" {
 				why = "인구 한도: 집을 더 지으세요"
 			}
+			cname, cdesc := un.Name, un.Desc
+			if g.Tac != nil {
+				if hero {
+					cname, cdesc = Tf("%s 소환", un.Name), "지휘관은 한 명뿐입니다. 쓰러지면 본부에서 다시 부를 수 있습니다."
+				} else {
+					cname = Tf("%s 분대 (%d명)", un.Name, tacSquadSize(un))
+					if g.tacSquadCount(p.ID)+g.tacQueued(p.ID) >= g.tacSquadCap(p) {
+						ok, why = false, "분대 한도에 도달했습니다"
+					}
+				}
+			}
 			n := 0
 			for _, q := range b.BQueue {
 				if q.Unit == uid {
@@ -1738,7 +1791,7 @@ func (h *HUD) commands(u *UI) []Cmd {
 				badge = itoa(n)
 			}
 			uidc := uid
-			add(Cmd{Name: un.Name, Icon: u.unitIcon(uid, p.Civ, p.ColorIdx, icon), Cost: c, OK: ok, Why: why, Badge: badge, Desc: un.Desc, Pos: pos, Do: func() {
+			add(Cmd{Name: cname, Icon: u.unitIcon(uid, p.Civ, p.ColorIdx, icon), Cost: c, OK: ok, Why: why, Badge: badge, Desc: cdesc, Pos: pos, Do: func() {
 				cnt := 1
 				if ebiten.IsKeyPressed(ebiten.KeyShift) {
 					cnt = 5
@@ -1774,7 +1827,10 @@ func (h *HUD) commands(u *UI) []Cmd {
 		if len(b.Inside) > 0 {
 			add(Cmd{Name: "모두 내보내기", Label: "내보내기", OK: true, Pos: 13, Desc: Tf("주둔한 유닛 %d기를 밖으로 내보냅니다.", len(b.Inside)), Do: func() { g.eject(b, 0) }})
 		}
-		if b.BK == BTownCenter {
+		if g.Tac != nil {
+			h.tacHQCmds(u, b, add)
+		}
+		if b.BK == BTownCenter && g.Tac == nil {
 			inside := 0
 			for _, x := range g.Ents {
 				if !x.Dead && x.Owner == g.Human && x.IsVillager() && x.In != 0 {
@@ -1844,6 +1900,16 @@ func (h *HUD) commands(u *UI) []Cmd {
 			h.productionSelection = b.ID
 		}
 		out = h.pageCmds(out, del)
+		if b.TacRole == tacRoleHQ {
+			// 본부는 스스로 없앨 수 없다
+			keep := out[:0]
+			for _, c := range out {
+				if c.Name != del.Name {
+					keep = append(keep, c)
+				}
+			}
+			out = keep
+		}
 	}
 	return out
 }
@@ -1912,19 +1978,27 @@ func (h *HUD) drawInfo(dst *ebiten.Image, u *UI, ir rect) {
 	g := h.g
 	if len(h.sel) == 0 {
 		u.text(dst, TCiv(g.P[g.Human].Civ.Name)+" — "+T(modeName(g.S.Mode)), ir.X+14*u.Sc, ir.Y+12*u.Sc, 14, colTextDim, alignLeft)
-		u.text(dst, "왼쪽 클릭: 선택 · 오른쪽 클릭: 명령 · H: 중심 회당 · .: 노는 주민", ir.X+14*u.Sc, ir.Y+40*u.Sc, 12, colTextDim, alignLeft)
+		if g.Tac != nil {
+			u.text(dst, "왼쪽 클릭: 분대 선택 · 오른쪽 클릭: 명령 · H: 본부 · T: 퇴각 · G: 보충", ir.X+14*u.Sc, ir.Y+40*u.Sc, 12, colTextDim, alignLeft)
+		} else {
+			u.text(dst, "왼쪽 클릭: 선택 · 오른쪽 클릭: 명령 · H: 중심 회당 · .: 노는 주민", ir.X+14*u.Sc, ir.Y+40*u.Sc, 12, colTextDim, alignLeft)
+		}
 		u.text(dst, "Enter: 채팅/치트 · F1: 문명 정보 · F3: 일시 정지 · F5: 저장 · F10: 메뉴", ir.X+14*u.Sc, ir.Y+62*u.Sc, 12, colTextDim, alignLeft)
 		return
 	}
 	if len(h.sel) > 1 {
 		cell := 40 * u.Sc
 		cols := int((ir.W - 16*u.Sc) / (cell + 2*u.Sc))
+		head := 0.0
+		if g.Tac != nil {
+			head = h.drawTacInfo(dst, u, ir)
+		}
 		for i, e := range h.sel {
-			if i >= cols*4 {
+			if i >= cols*4 || head > 0 && i >= cols*3 {
 				break
 			}
 			x := ir.X + 8*u.Sc + float64(i%cols)*(cell+2*u.Sc)
-			y := ir.Y + 8*u.Sc + float64(i/cols)*(cell+6*u.Sc)
+			y := ir.Y + 8*u.Sc + head + float64(i/cols)*(cell+6*u.Sc)
 			var ic *ebiten.Image
 			if e.T == EUnit {
 				ic = u.unitIcon(e.U.ID, g.P[e.Owner].Civ, g.P[e.Owner].ColorIdx, 64)

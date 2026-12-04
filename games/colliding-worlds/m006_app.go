@@ -97,6 +97,7 @@ func configFromData(b []byte) Config {
 		c.Players = defaultConfig().Players
 	}
 	v22NormalizeConfig(&c)
+	c.MapType = canonMapKey(c.MapType)
 	if mapDefOf(c.MapType).Key != c.MapType {
 		c.MapType = sfDefaultMap
 	}
@@ -454,7 +455,7 @@ func (a *App) shot(screen *ebiten.Image) {
 			a.scene = sHelp
 		case "mappick":
 			a.scene = sSetup
-			a.mapPick, a.mapCat, a.mapHov = true, 4, "britain"
+			a.mapPick, a.mapCat, a.mapHov = true, indexOf(mapCats, mapDefOf("britain").Cat), "britain"
 			if shotMap != "" {
 				a.mapCat, a.mapHov = indexOf(mapCats, mapDefOf(shotMap).Cat), shotMap
 			}
@@ -1506,7 +1507,22 @@ func (a *App) drawMapPicker(dst *ebiten.Image) {
 	u.panel(dst, r)
 	u.textB(dst, "지도 선택", r.X+20*u.Sc, r.Y+16*u.Sc, 20, colGold, alignLeft)
 
-	tx := r.X + 150*u.Sc
+	// Category tabs: one row while they fit at full width, otherwise two rows.
+	tabX0 := r.X + 150*u.Sc
+	if tw0, _ := u.measure("지도 선택", 20, true); r.X+34*u.Sc+tw0 > tabX0 {
+		tabX0 = r.X + 34*u.Sc + tw0 // longer titles in other languages
+	}
+	tabRows, perRow := 1, len(mapCats)
+	tabGap := 8 * u.Sc
+	tw := 150 * u.Sc
+	if float64(perRow)*(tw+tabGap) > r.X+r.W-20*u.Sc-tabX0 {
+		tabRows, perRow = 2, (len(mapCats)+1)/2
+		tw = (r.X + r.W - 20*u.Sc - tabX0 - float64(perRow-1)*tabGap) / float64(perRow)
+	}
+	tabH := 36 * u.Sc
+	if tabRows > 1 {
+		tabH = 30 * u.Sc
+	}
 	for i, cat := range mapCats {
 		n := 0
 		for _, d := range mapDefs {
@@ -1514,18 +1530,16 @@ func (a *App) drawMapPicker(dst *ebiten.Image) {
 				n++
 			}
 		}
-		tw := 150 * u.Sc
-		tr := rect{tx, r.Y + 12*u.Sc, tw, 36 * u.Sc}
+		tr := rect{tabX0 + float64(i%perRow)*(tw+tabGap), r.Y + 12*u.Sc + float64(i/perRow)*(tabH+tabGap), tw, tabH}
 		if i == a.mapCat {
 			vector.FillRect(dst, float32(tr.X-3), float32(tr.Y-3), float32(tr.W+6), float32(tr.H+6), colGoldDim, false)
 		}
 		if u.button(dst, tr, fmt.Sprintf("%s (%d)", cat, n), true) {
 			a.mapCat = i
 		}
-		tx += tw + 8*u.Sc
 	}
 
-	gx, gy := r.X+20*u.Sc, r.Y+68*u.Sc
+	gx, gy := r.X+20*u.Sc, r.Y+20*u.Sc+float64(tabRows)*(tabH+tabGap)+4*u.Sc
 	gw := r.W*0.6 - 30*u.Sc
 	cols := 3
 	bw := (gw - float64(cols-1)*8*u.Sc) / float64(cols)
@@ -1537,7 +1551,7 @@ func (a *App) drawMapPicker(dst *ebiten.Image) {
 		}
 	}
 	rows := (len(list) + cols - 1) / cols
-	if avail := r.H - 140*u.Sc; float64(rows)*(bh+8*u.Sc) > avail {
+	if avail := r.Y + r.H - 72*u.Sc - gy; float64(rows)*(bh+8*u.Sc) > avail {
 		bh = math.Max(22, avail/float64(rows)-8*u.Sc)
 	}
 	hov := ""
@@ -1579,7 +1593,7 @@ func (a *App) drawMapPicker(dst *ebiten.Image) {
 		u.text(dst, l, px, ty, 14, colText, alignLeft)
 		ty += 22 * u.Sc
 	}
-	if d.Cat == "실제 지형" {
+	if d.Mask != nil {
 		u.text(dst, "위쪽(북쪽)이 화면 오른쪽 위로 놓입니다.", px, ty+6*u.Sc, 12, colTextDim, alignLeft)
 	}
 	if u.button(dst, rect{r.X + r.W - 160*u.Sc, r.Y + r.H - 56*u.Sc, 140 * u.Sc, 40 * u.Sc}, "닫기", true) {

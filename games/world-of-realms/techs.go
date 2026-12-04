@@ -297,6 +297,9 @@ type TechOpt struct {
 }
 
 func (g *Game) TechOptions(p *Player, b *Ent) []TechOpt {
+	if g.Tac != nil {
+		return nil // 전술 전투: 연구 대신 기술 단계
+	}
 	var out []TechOpt
 	add := func(o TechOpt) { out = append(out, o) }
 	if b.BK == BTownCenter && p.Age < 3 {
@@ -428,6 +431,9 @@ func (g *Game) CmdTrain(p *Player, b *Ent, uid int, hero bool) bool {
 				return false
 			}
 		}
+	}
+	if g.Tac != nil && !hero && g.tacSquadCount(p.ID)+g.tacQueued(p.ID) >= g.tacSquadCap(p) {
+		return false // 분대 한도
 	}
 	c := p.UnitCost(GD.Units[uid])
 	if !p.Pay(c) {

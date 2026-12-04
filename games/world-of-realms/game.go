@@ -164,6 +164,12 @@ type Ent struct {
 	Prey   NatKind // 고기가 된 짐승 종류
 
 	Sel bool
+
+	// 전술 전투(0이면 기존 동작)
+	Squad   int   // 분대 번호
+	Vet     uint8 // 숙련도 단계(0~3)
+	TacRole uint8 // 건물의 전술 역할: 1 본부, 2 본부 방어탑, 3 전진기지
+	tacRet  bool  // 퇴각 중(분대 표에서 옮겨 적는다)
 }
 
 func (e *Ent) Alive() bool { return !e.Dead && e.HP > 0 }
@@ -206,6 +212,11 @@ func (e *Ent) Name() string {
 		}
 		return e.U.Name
 	case EBuilding:
+		if e.TacRole != 0 {
+			if n := tacBldName(e); n != "" {
+				return n
+			}
+		}
 		if n := ancBldName(e); n != "" {
 			return n
 		}
@@ -215,6 +226,11 @@ func (e *Ent) Name() string {
 			}
 		}
 		return e.BK.Name()
+	}
+	if e.NK == NMonument {
+		if n := tacPointName(e); n != "" {
+			return n
+		}
 	}
 	return natNames[e.NK]
 }
@@ -344,6 +360,8 @@ type Player struct {
 	HeroMade  map[int]bool
 	Price     [4]float64 // 시장 시세(100개당 금)
 	Diplomacy []int      // 0 적, 1 동맹
+	tac       bool       // 전술 전투: 비용을 분대·전술 자원 기준으로 계산한다
+	vetCache  map[[2]int]*Stats
 }
 
 func (p *Player) Enemy(o int) bool {
@@ -357,7 +375,7 @@ func (p *Player) Enemy(o int) bool {
 	return true
 }
 
-func (p *Player) invalidate() { p.cache = map[int]*Stats{} }
+func (p *Player) invalidate() { p.cache, p.vetCache = map[int]*Stats{}, nil }
 
 func (p *Player) Stats(u *UnitData) *Stats {
 	if s, ok := p.cache[u.ID]; ok {
@@ -508,6 +526,9 @@ func (p *Player) UnitCost(u *UnitData) Cost {
 			c.W *= m.Val
 		}
 	}
+	if p.tac {
+		return tacSquadCost(p, u, c)
+	}
 	return Cost{math.Round(c.F), math.Round(c.W), math.Round(c.G), math.Round(c.S)}
 }
 
@@ -525,6 +546,9 @@ func (p *Player) TrainTime(u *UnitData, bk BKind) float64 {
 }
 
 func (p *Player) BldCost(k BKind) Cost {
+	if p.tac {
+		return tacBuildingCost(k)
+	}
 	c := p.bdata(k).Cost
 	if p.Civ.Key == "siam_realm" && (k == BMill || k == BFarm || k == BTownCenter) {
 		c.F += c.W
@@ -661,6 +685,7 @@ type Game struct {
 	alertT    float64
 	AlertX    float64
 	AlertY    float64
+	Tac       *TacState // 전술 전투 상태(다른 모드에서는 nil)
 }
 
 // ---- 시장 ----
@@ -1049,6 +1074,9 @@ func (g *Game) ageBuildings(p *Player) {
 // entStats는 유닛 능력치(캠페인 영웅은 배율 적용)를 돌려준다.
 func entStats(p *Player, e *Ent) *Stats {
 	s := p.Stats(e.U)
+	if e.Vet > 0 {
+		s = p.vetStats(e.U, int(e.Vet), s)
+	}
 	if e.Boost <= 1 {
 		return s
 	}
@@ -1108,6 +1136,9 @@ func (g *Game) refreshStats(p *Player) {
 			ns = entStats(p, e)
 		} else if e.T == EBuilding {
 			ns = buildingStats(p, e.BK)
+			if e.TacRole != 0 {
+				ns = tacBldStats(e, ns)
+			}
 		} else {
 			continue
 		}
@@ -1324,6 +1355,9 @@ func (g *Game) updatePop() {
 		if p.PopCap > p.PopMax {
 			p.PopCap = p.PopMax
 		}
+	}
+	if g.Tac != nil {
+		g.tacPop()
 	}
 }
 

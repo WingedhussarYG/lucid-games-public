@@ -74,7 +74,7 @@ type Config struct {
 }
 
 func defaultConfig() Config {
-	return Config{Mode: "random", MapType: "aruen_plain", MapSize: 120, Difficulty: 1, PopLimit: 200, Speed: 1.7, UIScale: 1.14,
+	return Config{Mode: "random", MapType: "arabia", MapSize: 120, Difficulty: 1, PopLimit: 200, Speed: 1.7, UIScale: 1.14,
 		Players: []PlayerSetup{{CivKey: "england", Human: true, Team: 0, Color: 0}, {CivKey: "francia", Team: 0, Color: 1}}}
 }
 
@@ -838,7 +838,20 @@ func (a *App) drawSetup(dst *ebiten.Image) {
 	}
 	oy += gap
 	var mapNames, mapKeys []string
-	for _, m := range mapTypes {
+	tac := c.Mode == tacMode
+	mapList := mapPickTypes
+	if mapDefOf(c.MapType).Legacy || indexOf(mapKeysOf(mapPickTypes), c.MapType) < 0 {
+		c.MapType = "arabia" // 이전 공개판 지도가 설정에 남아 있으면 기본 지도로
+	}
+	if tac {
+		// 전술 전투: 육지 위주의 지도만
+		mapList = tacMaps()
+		if !tacMapOK(c.MapType) {
+			c.MapType = mapList[0].Key
+		}
+		c.Sandbox = false
+	}
+	for _, m := range mapList {
 		mapNames = append(mapNames, m.Name)
 		mapKeys = append(mapKeys, m.Key)
 	}
@@ -848,7 +861,7 @@ func (a *App) drawSetup(dst *ebiten.Image) {
 		d := mapDefOf(c.MapType)
 		u.tooltip = append(u.tooltip[:0], d.Name+" ("+d.Cat+")", d.Desc)
 	}
-	if u.button(dst, rect{ox + ow - lb, oy, lb, sh}, "목록…", true) {
+	if u.button(dst, rect{ox + ow - lb, oy, lb, sh}, "목록…", !tac) {
 		a.mapPick = true
 		a.mapCat = indexOf(mapCats, mapDefOf(c.MapType).Cat)
 	}
@@ -873,16 +886,22 @@ func (a *App) drawSetup(dst *ebiten.Image) {
 	oy += gap
 	c.Difficulty = u.spinner(dst, rect{ox, oy, ow, sh}, "난이도", diffNames, clampi(c.Difficulty, 0, 3))
 	oy += gap
-	c.StartRes = u.spinner(dst, rect{ox, oy, ow, sh}, "시작 자원", resNamesSet, clampi(c.StartRes, 0, 2))
-	oy += gap
-	c.StartAge = u.spinner(dst, rect{ox, oy, ow, sh}, "시작 시대", ternSS(c.Ancient, ancientAges, GD.Ages), clampi(c.StartAge, 0, 3))
-	oy += gap
-	var popNames []string
-	for _, p := range popVals {
-		popNames = append(popNames, itoa(p))
+	if tac {
+		// 시작 자원·시작 시대·인구 한도는 쓰지 않는다: 그 자리에 규칙을 적는다
+		a.drawTacSetupNote(dst, rect{ox, oy, ow, gap*3 - 8*u.Sc})
+		oy += gap * 3
+	} else {
+		c.StartRes = u.spinner(dst, rect{ox, oy, ow, sh}, "시작 자원", resNamesSet, clampi(c.StartRes, 0, 2))
+		oy += gap
+		c.StartAge = u.spinner(dst, rect{ox, oy, ow, sh}, "시작 시대", ternSS(c.Ancient, ancientAges, GD.Ages), clampi(c.StartAge, 0, 3))
+		oy += gap
+		var popNames []string
+		for _, p := range popVals {
+			popNames = append(popNames, itoa(p))
+		}
+		c.PopLimit = popVals[u.spinner(dst, rect{ox, oy, ow, sh}, "인구 한도", popNames, indexOf(popVals, c.PopLimit))]
+		oy += gap
 	}
-	c.PopLimit = popVals[u.spinner(dst, rect{ox, oy, ow, sh}, "인구 한도", popNames, indexOf(popVals, c.PopLimit))]
-	oy += gap
 	c.Reveal = u.spinner(dst, rect{ox, oy, ow, sh}, "지도 공개", revealNames, clampi(c.Reveal, 0, 2))
 	oy += gap
 	var spNames []string
@@ -1670,7 +1689,7 @@ func (a *App) drawMapPicker(dst *ebiten.Image) {
 	for i, cat := range mapCats {
 		n := 0
 		for _, d := range mapDefs {
-			if d.Cat == cat {
+			if d.Cat == cat && !d.Legacy {
 				n++
 			}
 		}
@@ -1692,7 +1711,7 @@ func (a *App) drawMapPicker(dst *ebiten.Image) {
 	bh := 40 * u.Sc
 	var list []*MapDef
 	for i := range mapDefs {
-		if mapDefs[i].Cat == mapCats[a.mapCat] {
+		if mapDefs[i].Cat == mapCats[a.mapCat] && !mapDefs[i].Legacy {
 			list = append(list, &mapDefs[i])
 		}
 	}

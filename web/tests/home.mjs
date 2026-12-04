@@ -28,7 +28,7 @@ try {
   await p2.goto(origin + '/'); await p2.waitForSelector('#saves[data-ready="1"]');
   check(await p2.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll at phone width');
   await p2.screenshot({ path: shots + '/home-phone.png', fullPage: true });
-  await p2.goto(origin + '/wiki/'); check(await p2.locator('#lgp-home').count() === 1, 'wiki placeholder has one home link');
+  await p2.goto(origin + '/wiki/'); check(await p2.locator('#lgp-home, a[href="/"]').count() >= 1, 'wiki page links back to the home page');
   check((await (await ctx.request.get(origin + '/nope')).status()) === 404, 'unknown address gives 404');
   check(errors.length === 0, 'no page errors ' + errors.join(' | '));
 } finally { await browser.close(); }

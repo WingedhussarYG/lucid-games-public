@@ -6,7 +6,7 @@ import (
 )
 
 var _ = func() int {
-	sfPlanets = append(sfPlanets, &Planet{Key: "e_migration", Name: "이주", Cat: "행성 환경", Base: "migration", Biome: bTropical, Forest: 0.74,
+	sfPlanets = append(sfPlanets, &Planet{Key: "e_migration", Name: "바다 건너 본토", Cat: "행성 환경", Base: "migration", Biome: bTropical, Forest: 0.74,
 		Desc:  "작은 섬에서 시작해 자원이 넉넉한 가운데 대륙으로 수송선을 타고 건너가야 하는 바다 행성. 섬 둘레에는 물고기가 많습니다.",
 		Pal:   pal(0x72b04a, 0x529034, 0x84bc56, 0x64a03e, 0xb09a68, 0x907a4a, 0xecdcaa, 0xccbc8a, 0x3e7a2a, 0x2a6020, 0x58c4c0, 0x38a4b0, 0x2a7ab0, 0x0a4278, 0xf0f0f0, 0xd8d8e0),
 		Water: [2]RGB{hexc(0x58c8c4), hexc(0x0a4278)}, Plant: plPalm, PlantA: hexc(0x4a9a3a), PlantB: hexc(0x8a6a44), Crystal: hexc(0x80e8ff), Ore: hexc(0x8a8a80), Fruit: hexc(0xf0b040),

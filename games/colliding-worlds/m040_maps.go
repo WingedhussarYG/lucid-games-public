@@ -48,6 +48,8 @@ type mapCtx struct {
 	a0     float64
 	biome  int
 	rnz    [2]*valueNoise
+
+	craterPts [][3]float64
 }
 
 func (c *mapCtx) in(x, y int) bool { return c.m.In(x, y) }
@@ -247,6 +249,7 @@ var mapDefs []MapDef
 
 func init() {
 	mapDefs = append(mapDefs, stdMaps()...)
+	mapDefs = append(mapDefs, moreMaps()...)
 	mapDefs = append(mapDefs, realMaps()...)
 	mapTypes = mapTypes[:0]
 	for _, d := range mapDefs {
@@ -266,6 +269,9 @@ func mapDefOf(k string) *MapDef {
 func resolveMapKey(k string, r *rand.Rand) string {
 	switch k {
 	case "randommap", "randomreal", "randomwater":
+		if to, ok := pickListedMap(k, r); ok {
+			return to
+		}
 		var pool []string
 		for _, d := range mapDefs {
 			if d.Shape == nil && d.Mask == nil && d.Key != "arabia" {
@@ -291,9 +297,9 @@ func resolveMapKey(k string, r *rand.Rand) string {
 func stdMaps() []MapDef {
 	return []MapDef{
 
-		{Key: "arabia", Name: "아라비아", Cat: "표준", Biome: bArid, Forest: 0.74,
+		{Key: "arabia", Name: "성긴 숲 들판", Cat: "표준", Biome: bArid, Forest: 0.74,
 			Desc: "트인 마른 땅에 작은 숲이 흩어져 있습니다. 가장 기본이 되는 대전 지도."},
-		{Key: "arena", Name: "아레나", Cat: "숲·닫힌 지형", Biome: bTemperate, Forest: 0.72,
+		{Key: "arena", Name: "숲 울타리 거점", Cat: "숲·닫힌 지형", Biome: bTemperate, Forest: 0.72,
 			Desc: "마을마다 두꺼운 숲 울타리가 둘러 있고 입구가 하나뿐입니다. 느긋한 성장전.",
 			Shape: func(c *mapCtx) {
 				for i := range c.starts {
@@ -301,7 +307,7 @@ func stdMaps() []MapDef {
 					c.ring(p.X, p.Y, 15, 17.5, TForest, []float64{c.towardCenter(i)}, 3.5)
 				}
 			}},
-		{Key: "blackforest", Name: "블랙 포레스트", Cat: "숲·닫힌 지형", Biome: bTemperate, Forest: 0.5,
+		{Key: "blackforest", Name: "빽빽한 숲길", Cat: "숲·닫힌 지형", Biome: bTemperate, Forest: 0.5,
 			Desc: "빽빽한 숲 사이로 좁은 길만 나 있습니다. 공격로가 적어 수비하기 좋습니다.",
 			Shape: func(c *mapCtx) {
 				for _, s := range c.starts {
@@ -322,20 +328,20 @@ func stdMaps() []MapDef {
 					}
 				}
 			}},
-		{Key: "goldrush", Name: "골드 러시", Cat: "표준", Biome: bArid, Forest: 0.73,
+		{Key: "goldrush", Name: "가운데 금맥", Cat: "표준", Biome: bArid, Forest: 0.73,
 			Desc: "지도 한가운데 큰 금광이 있습니다. 가운데를 차지하려는 다툼이 벌어집니다.",
 			Shape: func(c *mapCtx) {
 				c.ring(c.c, c.c, c.sc(0.09), c.sc(0.12), TForest, c.towardAll(), 3)
 			},
 			Res: func(c *mapCtx) { c.g.cluster(NGold, int(c.c), int(c.c), 30, 800, c.resv) }},
-		{Key: "nomad", Name: "유목민", Cat: "특수", Biome: bTemperate, Forest: 0.72, Nomad: true,
+		{Key: "nomad", Name: "떠돌이 정착 · 해안", Cat: "특수", Biome: bTemperate, Forest: 0.72, Nomad: true,
 			Desc:  "마을 회관 없이 주민만으로 시작합니다. 자리를 골라 마을을 세우세요. 가장자리는 바다입니다.",
 			Shape: func(c *mapCtx) { c.edgeSea(c.sc(0.06)) }},
-		{Key: "basidek", Name: "육지 유목민", Cat: "특수", Biome: bArid, Forest: 0.74, Nomad: true,
+		{Key: "basidek", Name: "떠돌이 정착 · 내륙", Cat: "특수", Biome: bArid, Forest: 0.74, Nomad: true,
 			Desc: "물 없는 땅에서 마을 회관 없이 시작합니다."},
-		{Key: "steppe", Name: "초원", Cat: "표준", Biome: bSteppe, Forest: 0.82,
+		{Key: "steppe", Name: "너른 풀밭", Cat: "표준", Biome: bSteppe, Forest: 0.82,
 			Desc: "나무가 드문 넓은 풀밭. 사냥감이 많고 기병이 활약합니다."},
-		{Key: "highland", Name: "고원", Cat: "표준", Biome: bTemperate, Forest: 0.7,
+		{Key: "highland", Name: "굽이 강 고지", Cat: "표준", Biome: bTemperate, Forest: 0.7,
 			Desc: "굽이진 강이 땅을 가르지만 곳곳의 얕은 여울로 건널 수 있습니다.",
 			Shape: func(c *mapCtx) {
 				for k := 0; k < 2; k++ {
@@ -349,7 +355,7 @@ func stdMaps() []MapDef {
 					c.blob(p.X, p.Y, c.sc(0.035)+2, TWater, 0.3)
 				}
 			}},
-		{Key: "rivers", Name: "강", Cat: "표준", Biome: bTemperate, Forest: 0.72,
+		{Key: "rivers", Name: "바퀴살 강", Cat: "표준", Biome: bTemperate, Forest: 0.72,
 			Desc: "가운데 호수에서 강이 뻗어 나가 플레이어 사이를 가릅니다. 여울로 건너세요.",
 			Shape: func(c *mapCtx) {
 				for _, a := range c.betweenAngles() {
@@ -357,13 +363,13 @@ func stdMaps() []MapDef {
 				}
 				c.blob(c.c, c.c, c.sc(0.08), TWater, 0.3)
 			}},
-		{Key: "riverdivide", Name: "갈라진 강", Cat: "물", Biome: bTemperate, Forest: 0.74,
+		{Key: "riverdivide", Name: "큰 강 가름", Cat: "물", Biome: bTemperate, Forest: 0.74,
 			Desc: "큰 강 하나가 두 편을 가릅니다. 여울 몇 곳과 강 위의 배가 승부를 가릅니다.",
 			Shape: func(c *mapCtx) {
 				a := c.divideAngle()
 				c.river([]fpt{c.polar(a, c.c*1.5), c.polar(a, c.sc(0.15)), c.polar(a+math.Pi, c.sc(0.15)), c.polar(a+math.Pi, c.c*1.5)}, 4.5, 34, TWater)
 			}},
-		{Key: "valley", Name: "계곡", Cat: "표준", Biome: bTemperate, Forest: 0.78,
+		{Key: "valley", Name: "강 골짜기", Cat: "표준", Biome: bTemperate, Forest: 0.78,
 			Desc: "강이 흐르는 골짜기 양옆으로 숲이 긴 등성이를 이룹니다.",
 			Shape: func(c *mapCtx) {
 				a := c.divideAngle()
@@ -374,14 +380,14 @@ func stdMaps() []MapDef {
 					c.forestLine(fpt{p0.X + off.X, p0.Y + off.Y}, fpt{p1.X + off.X, p1.Y + off.Y}, 2.5, 3)
 				}
 			}},
-		{Key: "mountainpass", Name: "산길", Cat: "숲·닫힌 지형", Biome: bTemperate, Forest: 0.76,
+		{Key: "mountainpass", Name: "능선 고갯길", Cat: "숲·닫힌 지형", Biome: bTemperate, Forest: 0.76,
 			Desc: "플레이어 사이를 숲 산줄기가 막고 좁은 고갯길만 열려 있습니다.",
 			Shape: func(c *mapCtx) {
 				for _, a := range c.betweenAngles() {
 					c.forestLine(c.polar(a, c.sc(0.06)), c.polar(a, c.c*1.45), 3, 2)
 				}
 			}},
-		{Key: "fortress", Name: "요새", Cat: "숲·닫힌 지형", Biome: bTemperate, Forest: 0.74,
+		{Key: "fortress", Name: "세 문 숲 성채", Cat: "숲·닫힌 지형", Biome: bTemperate, Forest: 0.74,
 			Desc: "마을마다 숲 성벽이 두르고 문이 셋 있습니다. 근처에 석재가 넉넉합니다.",
 			Shape: func(c *mapCtx) {
 				for i := range c.starts {
@@ -391,7 +397,7 @@ func stdMaps() []MapDef {
 				}
 			},
 			Res: func(c *mapCtx) { c.perPlayer(NStone, 2, 5, 350, 10, 14) }},
-		{Key: "hideout", Name: "은신처", Cat: "숲·닫힌 지형", Biome: bTemperate, Forest: 0.6,
+		{Key: "hideout", Name: "숲속 외길 빈터", Cat: "숲·닫힌 지형", Biome: bTemperate, Forest: 0.6,
 			Desc: "깊은 숲속 빈터에서 시작합니다. 바깥으로 나가는 길은 하나뿐입니다.",
 			Shape: func(c *mapCtx) {
 				for i := range c.starts {
@@ -399,7 +405,7 @@ func stdMaps() []MapDef {
 					c.ring(p.X, p.Y, 13, 19, TForest, []float64{c.towardCenter(i)}, 2.5)
 				}
 			}},
-		{Key: "lombardia", Name: "롬바르디아", Cat: "숲·닫힌 지형", Biome: bTemperate, Forest: 0.75,
+		{Key: "lombardia", Name: "호숫가 숲 마을", Cat: "숲·닫힌 지형", Biome: bTemperate, Forest: 0.75,
 			Desc: "숲으로 감싼 마을들이 가운데 호수를 둘러싸고 있습니다.",
 			Shape: func(c *mapCtx) {
 				for i := range c.starts {
@@ -408,7 +414,7 @@ func stdMaps() []MapDef {
 				}
 				c.blob(c.c, c.c, c.sc(0.09), TWater, 0.3)
 			}},
-		{Key: "hillfort", Name: "언덕 요새", Cat: "특수", Biome: bTemperate, Forest: 0.74,
+		{Key: "hillfort", Name: "숲 두른 보물 언덕", Cat: "특수", Biome: bTemperate, Forest: 0.74,
 			Desc: "가운데 숲으로 둘러싼 언덕에 금과 석재가 모여 있습니다.",
 			Shape: func(c *mapCtx) {
 				c.ring(c.c, c.c, c.sc(0.1), c.sc(0.14), TForest, c.towardAll(), 3)
@@ -417,7 +423,7 @@ func stdMaps() []MapDef {
 				c.g.cluster(NGold, int(c.c)-3, int(c.c), 12, 800, c.resv)
 				c.g.cluster(NStone, int(c.c)+3, int(c.c), 8, 350, c.resv)
 			}},
-		{Key: "acropolis", Name: "아크로폴리스", Cat: "특수", Biome: bArid, Forest: 0.78,
+		{Key: "acropolis", Name: "유물 성채 언덕", Cat: "특수", Biome: bArid, Forest: 0.78,
 			Desc: "가운데 성채 언덕에 유물이 모셔져 있습니다. 네 갈래 길로만 오를 수 있습니다.",
 			Shape: func(c *mapCtx) {
 				c.blob(c.c, c.c, c.sc(0.12), TDirt, 0.15)
@@ -432,7 +438,7 @@ func stdMaps() []MapDef {
 				}
 				c.g.cluster(NStone, int(c.c), int(c.c)+4, 6, 350, c.resv)
 			}},
-		{Key: "goldenpit", Name: "황금 구덩이", Cat: "특수", Biome: bArid, Forest: 0.76,
+		{Key: "goldenpit", Name: "트인 금 분지", Cat: "특수", Biome: bArid, Forest: 0.76,
 			Desc:  "가운데 구덩이에 금이 가득합니다. 넓게 트여 있어 지키기 어렵습니다.",
 			Shape: func(c *mapCtx) { c.blob(c.c, c.c, c.sc(0.11), TDirt, 0.2) },
 			Res: func(c *mapCtx) {
@@ -441,7 +447,7 @@ func stdMaps() []MapDef {
 					c.g.cluster(NGold, int(p.X), int(p.Y), 8, 800, c.resv)
 				}
 			}},
-		{Key: "budapest", Name: "부다페스트", Cat: "표준", Biome: bTemperate, Forest: 0.73,
+		{Key: "budapest", Name: "뒤뜰 연못", Cat: "표준", Biome: bTemperate, Forest: 0.73,
 			Desc: "마을마다 뒤쪽에 작은 호수가 있어 물고기를 잡을 수 있습니다.",
 			Shape: func(c *mapCtx) {
 				for i := range c.starts {
@@ -451,7 +457,7 @@ func stdMaps() []MapDef {
 				}
 			},
 			Res: func(c *mapCtx) { c.pondFish(4) }},
-		{Key: "oasis", Name: "오아시스", Cat: "표준", Biome: bDesert, Forest: 0.86,
+		{Key: "oasis", Name: "야자 샘터", Cat: "표준", Biome: bDesert, Forest: 0.86,
 			Desc: "사막 한가운데, 마을마다 야자수에 둘러싸인 오아시스가 있습니다.",
 			Shape: func(c *mapCtx) {
 				for i := range c.starts {
@@ -463,7 +469,7 @@ func stdMaps() []MapDef {
 				}
 			},
 			Res: func(c *mapCtx) { c.pondFish(2) }},
-		{Key: "cenotes", Name: "세노테", Cat: "특수", Biome: bTropical, Forest: 0.7,
+		{Key: "cenotes", Name: "밀림 샘구멍", Cat: "특수", Biome: bTropical, Forest: 0.7,
 			Desc: "밀림 곳곳에 깊은 샘(세노테)이 뚫려 있고 마을은 숲으로 둘러싸여 있습니다.",
 			Shape: func(c *mapCtx) {
 				for i := range c.starts {
@@ -476,7 +482,7 @@ func stdMaps() []MapDef {
 					c.blob(p.X, p.Y, 2.5+c.r.Float64()*1.5, TWater, 0.2)
 				}
 			}},
-		{Key: "africanclearing", Name: "아프리카 빈터", Cat: "표준", Biome: bTropical, Forest: 0.78,
+		{Key: "africanclearing", Name: "밀림 속 빈터", Cat: "표준", Biome: bTropical, Forest: 0.78,
 			Desc: "둘레를 두꺼운 밀림이 감싼 넓은 빈터. 사냥감이 아주 많습니다.",
 			Shape: func(c *mapCtx) {
 				nz := newNoise(c.r, 16, 6)
@@ -489,7 +495,7 @@ func stdMaps() []MapDef {
 				}
 			},
 			Res: func(c *mapCtx) { c.perPlayerSingle(NDeer, 5, 140, 12, 24); c.perPlayerSingle(NBoar, 1, 340, 14, 22) }},
-		{Key: "kilimanjaro", Name: "킬리만자로", Cat: "특수", Biome: bTropical, Forest: 0.76,
+		{Key: "kilimanjaro", Name: "가운데 큰 산", Cat: "특수", Biome: bTropical, Forest: 0.76,
 			Desc: "한가운데 눈 덮인 큰 산이 솟아 있고 밀림이 산기슭을 둘러쌉니다.",
 			Shape: func(c *mapCtx) {
 				c.blob(c.c, c.c, c.sc(0.12), TSnow, 0.2)
@@ -504,7 +510,7 @@ func stdMaps() []MapDef {
 				c.g.cluster(NGold, x1, y1, 8, 800, c.resv)
 				c.g.cluster(NStone, x2, y2, 6, 350, c.resv)
 			}},
-		{Key: "mongolia", Name: "몽골", Cat: "표준", Biome: bSteppe, Forest: 0.86,
+		{Key: "mongolia", Name: "바위 초원", Cat: "표준", Biome: bSteppe, Forest: 0.86,
 			Desc: "바위투성이 초원. 나무가 매우 귀하고 석재가 넉넉합니다.",
 			Shape: func(c *mapCtx) {
 				nz := newNoise(c.r, 16, 5)
@@ -517,23 +523,23 @@ func stdMaps() []MapDef {
 				}
 			},
 			Res: func(c *mapCtx) { c.perPlayer(NStone, 1, 6, 350, 14, 22) }},
-		{Key: "yucatan", Name: "유카탄", Cat: "표준", Biome: bTropical, Forest: 0.64,
+		{Key: "yucatan", Name: "밀림 해안", Cat: "표준", Biome: bTropical, Forest: 0.64,
 			Desc: "밀림 덩어리가 많은 해안 지도. 한쪽은 바다이며 사냥감이 많습니다.",
 			Shape: func(c *mapCtx) {
 				nz := newNoise(c.r, 16, 6)
 				for y := 0; y < c.n; y++ {
 					for x := 0; x < c.n; x++ {
-						if float64(x+y)/float64(2*c.n)+(nz.at(float64(x), float64(y))-0.5)*0.08 > 0.93 {
+						if float64(x+y)/float64(2*c.n)+(nz.at(float64(x), float64(y))-0.5)*0.08 > 0.8 {
 							c.set(x, y, TWater)
 						}
 					}
 				}
 			},
 			Res: func(c *mapCtx) { c.perPlayerSingle(NDeer, 3, 140, 12, 24) }},
-		{Key: "atacama", Name: "아타카마", Cat: "표준", Biome: bDesert, Forest: 0.9,
+		{Key: "atacama", Name: "메마른 모래 평원", Cat: "표준", Biome: bDesert, Forest: 0.9,
 			Desc: "비가 거의 오지 않는 사막. 나무는 귀하지만 금과 석재가 많습니다.",
 			Res:  func(c *mapCtx) { c.perPlayer(NGold, 1, 5, 800, 14, 22); c.perPlayer(NStone, 1, 4, 350, 14, 22) }},
-		{Key: "ghostlake", Name: "유령 호수", Cat: "특수", Biome: bTemperate, Forest: 0.75,
+		{Key: "ghostlake", Name: "언 호수 벌판", Cat: "특수", Biome: bTemperate, Forest: 0.75,
 			Desc: "꽁꽁 언 호수가 지도 가운데를 차지합니다. 얼음 위로 걸어서 건널 수 있습니다.",
 			Shape: func(c *mapCtx) {
 				c.blob(c.c, c.c, c.sc(0.17), TSnow, 0.15)
@@ -541,10 +547,10 @@ func stdMaps() []MapDef {
 					c.forestLine(c.polar(a, c.sc(0.22)), c.polar(a, c.c*1.45), 2.5, 0)
 				}
 			}},
-		{Key: "frigidlake", Name: "얼어붙은 호수", Cat: "물", Biome: bSnow, Forest: 0.72,
+		{Key: "frigidlake", Name: "살얼음 호수", Cat: "물", Biome: bSnow, Forest: 0.72,
 			Desc:  "눈 덮인 땅 한가운데 넓은 얕은 호수. 얼음처럼 걸어서 건널 수 있습니다.",
 			Shape: func(c *mapCtx) { c.blob(c.c, c.c, c.sc(0.16), TShallow, 0.25) }},
-		{Key: "fourlakes", Name: "네 호수", Cat: "물", Biome: bTemperate, Forest: 0.73,
+		{Key: "fourlakes", Name: "사방 호수", Cat: "물", Biome: bTemperate, Forest: 0.73,
 			Desc: "플레이어 사이에 호수 네 개가 있어 물과 땅을 함께 다뤄야 합니다.",
 			Shape: func(c *mapCtx) {
 				for k := 0; k < 4; k++ {
@@ -552,13 +558,13 @@ func stdMaps() []MapDef {
 					c.blob(p.X, p.Y, c.sc(0.075), TWater, 0.3)
 				}
 			}},
-		{Key: "craterlake", Name: "분화구 호수", Cat: "물", Biome: bTemperate, Forest: 0.75,
+		{Key: "craterlake", Name: "칼데라 호수", Cat: "물", Biome: bTemperate, Forest: 0.75,
 			Desc: "가운데 분화구 호수를 숲 둘레가 감싸고 있습니다.",
 			Shape: func(c *mapCtx) {
 				c.blob(c.c, c.c, c.sc(0.13), TWater, 0.2)
 				c.ring(c.c, c.c, c.sc(0.16), c.sc(0.21), TForest, c.towardAll(), 3)
 			}},
-		{Key: "alpinelakes", Name: "알프스 호수", Cat: "물", Biome: bSnow, Forest: 0.7,
+		{Key: "alpinelakes", Name: "눈 덮인 못골", Cat: "물", Biome: bSnow, Forest: 0.7,
 			Desc: "눈 덮인 산골에 작은 호수가 여럿 흩어져 있습니다.",
 			Shape: func(c *mapCtx) {
 				for k := 0; k < 5+len(c.starts); k++ {
@@ -566,35 +572,40 @@ func stdMaps() []MapDef {
 					c.blob(p.X, p.Y, 4+c.r.Float64()*3, TWater, 0.3)
 				}
 			}},
-		{Key: "mirata", Name: "미치", Cat: "숲·닫힌 지형", Biome: bTemperate, Forest: 0.8,
+		{Key: "mirata", Name: "막힌 숲 장벽", Cat: "숲·닫힌 지형", Biome: bTemperate, Forest: 0.8,
 			Desc:   "두 편 사이를 두꺼운 숲이 완전히 막고 있습니다. 나무를 베거나 공성 무기로 길을 내야 합니다.",
 			NoLink: true,
 			Shape: func(c *mapCtx) {
 				a := c.divideAngle()
 				c.forestLine(c.polar(a, c.c*1.5), c.polar(a+math.Pi, c.c*1.5), 6, 0)
 			}},
-		{Key: "megarandom", Name: "메가랜덤", Cat: "특수", Biome: -1,
+		{Key: "megarandom", Name: "뒤섞인 지형", Cat: "특수", Biome: -1,
 			Desc:  "기후·물·숲이 매번 무작위로 섞인 지도입니다.",
 			Shape: func(c *mapCtx) { c.megaRandom() }},
-		{Key: "randommap", Name: "무작위 지도", Cat: "특수", Desc: "물이 적은 지도 가운데 하나를 무작위로 고릅니다."},
-		{Key: "randomwater", Name: "무작위 물 지도", Cat: "특수", Desc: "물 지도 가운데 하나를 무작위로 고릅니다."},
+		{Key: "randommap", Name: "무작위 육지 지도", Cat: "특수", Desc: "물이 적은 지도 가운데 하나를 무작위로 고릅니다."},
+		{Key: "randomwater", Name: "무작위 바다 지도", Cat: "특수", Desc: "물 지도 가운데 하나를 무작위로 고릅니다."},
 		{Key: "randomreal", Name: "무작위 실제 지형", Cat: "특수", Desc: "실제 지형 지도 가운데 하나를 무작위로 고릅니다."},
 
-		{Key: "islands", Name: "섬", Cat: "물", Biome: bTemperate, Forest: 0.66, Naval: true, Island: true,
+		{Key: "islands", Name: "외딴 섬들", Cat: "물", Biome: bTemperate, Forest: 0.66, Naval: true, Island: true,
 			Desc: "플레이어마다 섬 하나. 배를 만들어 바다를 건너야 합니다.",
 			Shape: func(c *mapCtx) {
 				c.fill(TWater)
+				ir := c.sc(0.17)
+				if np := len(c.starts); np > 4 {
+					// keep every home island separate when the ring is crowded
+					ir = math.Max(11.5, math.Min(ir, c.sc(0.36)*2*math.Pi/float64(np)*0.36))
+				}
 				for i := range c.starts {
 					p := c.center(i)
-					c.blob(p.X, p.Y, c.sc(0.17), TGrass, 0.3)
+					c.blob(p.X, p.Y, ir, TGrass, 0.3)
 				}
 				for k := 0; k < len(c.starts); k++ {
 					p := c.polar(c.r.Float64()*2*math.Pi, c.r.Float64()*c.sc(0.18))
-					c.blob(p.X, p.Y, c.sc(0.06), TGrass2, 0.3)
+					c.blob(p.X, p.Y, math.Min(c.sc(0.06), ir*0.5), TGrass2, 0.3)
 				}
 				c.reForest(0.7)
 			}},
-		{Key: "teamislands", Name: "팀 섬", Cat: "물", Biome: bTemperate, Forest: 0.68, Naval: true, Island: true,
+		{Key: "teamislands", Name: "동맹 섬", Cat: "물", Biome: bTemperate, Forest: 0.68, Naval: true, Island: true,
 			Desc: "같은 편끼리 큰 섬 하나를 나눠 씁니다.",
 			Shape: func(c *mapCtx) {
 				c.fill(TWater)
@@ -621,7 +632,7 @@ func stdMaps() []MapDef {
 				}
 				c.reForest(0.7)
 			}},
-		{Key: "archipelago", Name: "군도", Cat: "물", Biome: bTemperate, Forest: 0.68, Naval: true, Island: true,
+		{Key: "archipelago", Name: "잔섬 바다", Cat: "물", Biome: bTemperate, Forest: 0.68, Naval: true, Island: true,
 			Desc: "작은 섬이 수없이 흩어진 바다. 섬을 건너다니며 자원을 모아야 합니다.",
 			Shape: func(c *mapCtx) {
 				c.fill(TWater)
@@ -635,7 +646,7 @@ func stdMaps() []MapDef {
 				}
 				c.reForest(0.7)
 			}},
-		{Key: "migration", Name: "이주", Cat: "물", Biome: bTropical, Forest: 0.7, Naval: true, Island: true, Rad: 0.42,
+		{Key: "migration", Name: "바다 건너 본토", Cat: "물", Biome: bTropical, Forest: 0.7, Naval: true, Island: true, Rad: 0.42,
 			Desc: "가장자리의 작은 섬에서 시작해 자원이 많은 가운데 대륙으로 건너가야 합니다.",
 			Shape: func(c *mapCtx) {
 				c.fill(TWater)
@@ -652,7 +663,7 @@ func stdMaps() []MapDef {
 					c.g.cluster(NGold, int(p.X), int(p.Y), 5, 800, c.resv)
 				}
 			}},
-		{Key: "mediterranean", Name: "지중해", Cat: "물", Biome: bTemperate, Forest: 0.7,
+		{Key: "mediterranean", Name: "가운데 내해", Cat: "물", Biome: bTemperate, Forest: 0.7,
 			Desc: "가운데 내해를 땅이 둘러싸고 있습니다. 땅과 바다 모두에서 싸웁니다.",
 			Shape: func(c *mapCtx) {
 				lake := newNoise(c.r, 16, 12)
@@ -665,7 +676,7 @@ func stdMaps() []MapDef {
 					}
 				}
 			}},
-		{Key: "baltic", Name: "발트해", Cat: "물", Biome: bTemperate, Forest: 0.68,
+		{Key: "baltic", Name: "깊은 만 내해", Cat: "물", Biome: bTemperate, Forest: 0.68,
 			Desc: "넓은 내해와 깊은 만이 땅을 파고듭니다. 바다를 쥔 쪽이 유리합니다.",
 			Shape: func(c *mapCtx) {
 				c.blob(c.c, c.c, c.sc(0.26), TWater, 0.35)
@@ -673,13 +684,13 @@ func stdMaps() []MapDef {
 					c.river([]fpt{c.polar(a, c.sc(0.2)), c.polar(a, c.sc(0.38))}, 3.5, 0, TWater)
 				}
 			}},
-		{Key: "coastal", Name: "해안", Cat: "물", Biome: bTemperate, Forest: 0.72,
+		{Key: "coastal", Name: "바다 두른 땅", Cat: "물", Biome: bTemperate, Forest: 0.72,
 			Desc:  "지도 둘레가 바다입니다. 땅 싸움과 바닷가 고기잡이를 함께 합니다.",
 			Shape: func(c *mapCtx) { c.edgeSea(c.sc(0.09)) }},
-		{Key: "continental", Name: "대륙", Cat: "물", Biome: bTemperate, Forest: 0.72, Rad: 0.32,
+		{Key: "continental", Name: "외딴 대륙", Cat: "물", Biome: bTemperate, Forest: 0.72, Rad: 0.32,
 			Desc:  "큰 대륙 하나를 바다가 둘러쌉니다. 바다를 차지하면 해안을 위협할 수 있습니다.",
 			Shape: func(c *mapCtx) { c.outerSea(0.82) }},
-		{Key: "lakes", Name: "호수", Cat: "물", Biome: bTemperate, Forest: 0.7,
+		{Key: "lakes", Name: "흩어진 호수", Cat: "물", Biome: bTemperate, Forest: 0.7,
 			Desc: "크고 작은 호수가 흩어져 있습니다.",
 			Shape: func(c *mapCtx) {
 				lake := newNoise(c.r, 16, 12)
@@ -691,7 +702,7 @@ func stdMaps() []MapDef {
 					}
 				}
 			}},
-		{Key: "scandinavia", Name: "스칸디나비아", Cat: "물", Biome: bSnow, Forest: 0.66,
+		{Key: "scandinavia", Name: "눈 덮인 협만", Cat: "물", Biome: bSnow, Forest: 0.66,
 			Desc: "눈 덮인 침엽수림 사이로 가운데 바다와 피오르가 파고듭니다.",
 			Shape: func(c *mapCtx) {
 				c.blob(c.c, c.c, c.sc(0.2), TWater, 0.3)
@@ -699,7 +710,7 @@ func stdMaps() []MapDef {
 					c.river([]fpt{c.polar(a, c.sc(0.15)), c.polar(a+0.2, c.sc(0.3)), c.polar(a, c.sc(0.42))}, 2.6, 0, TWater)
 				}
 			}},
-		{Key: "saltmarsh", Name: "소금 늪", Cat: "물", Biome: bTemperate, Forest: 0.74,
+		{Key: "saltmarsh", Name: "갈대 늪지", Cat: "물", Biome: bTemperate, Forest: 0.74,
 			Desc: "얕은 물웅덩이와 갈대밭이 가득한 늪지. 얕은 물은 걸어서 건널 수 있습니다.",
 			Shape: func(c *mapCtx) {
 				nz := newNoise(c.r, 16, 9)
@@ -715,7 +726,7 @@ func stdMaps() []MapDef {
 					}
 				}
 			}},
-		{Key: "bogislands", Name: "늪 섬", Cat: "물", Biome: bTemperate, Forest: 0.68, Island: true,
+		{Key: "bogislands", Name: "얕은 늪 섬", Cat: "물", Biome: bTemperate, Forest: 0.68, Island: true,
 			Desc: "섬들 사이가 모두 얕은 물이라 걸어서 건널 수 있습니다. 깊은 물웅덩이엔 물고기가 많습니다.",
 			Shape: func(c *mapCtx) {
 				c.fill(TShallow)
@@ -733,7 +744,7 @@ func stdMaps() []MapDef {
 				}
 				c.reForest(0.7)
 			}},
-		{Key: "pacificislands", Name: "태평양 섬", Cat: "물", Biome: bTropical, Forest: 0.68, Island: true,
+		{Key: "pacificislands", Name: "모래톱 섬 사슬", Cat: "물", Biome: bTropical, Forest: 0.68, Island: true,
 			Desc: "야자수 섬들이 얕은 모래톱(여울)으로 이어져 있습니다.",
 			Shape: func(c *mapCtx) {
 				c.fill(TWater)
@@ -749,7 +760,7 @@ func stdMaps() []MapDef {
 				c.blob(c.c, c.c, c.sc(0.07), TGrass2, 0.3)
 				c.reForest(0.7)
 			}},
-		{Key: "sandbank", Name: "모래톱", Cat: "물", Biome: bTemperate, Forest: 0.72,
+		{Key: "sandbank", Name: "가운데 모래톱", Cat: "물", Biome: bTemperate, Forest: 0.72,
 			Desc: "두 땅 사이를 바다가 가르고, 가운데 넓은 모래톱으로만 걸어서 건널 수 있습니다.",
 			Shape: func(c *mapCtx) {
 				a := c.divideAngle()

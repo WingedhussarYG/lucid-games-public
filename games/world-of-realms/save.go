@@ -95,6 +95,7 @@ type SaveGame struct {
 	Msgs                   []Msg
 	Flags                  map[string]bool
 	AlertT, AlertX, AlertY float64
+	Tac                    *TacState // [전술 전투] 없으면 nil: 기존 모드와 옛 저장 파일
 }
 
 // SaveGameTo는 게임을 파일로 저장하고 파일 이름을 돌려준다.
@@ -102,7 +103,7 @@ func SaveGameTo(g *Game) (string, error) {
 	sg := SaveGame{RulesRevision: 61, S: g.S, W: g.Map.W, H: g.Map.H, MapT: g.Map.T, MapOcc: g.Map.Occ, MapHgt: g.Map.Hgt, MapKind: g.Map.Kind,
 		Time: g.Time, NextID: g.nextID, Human: g.Human, Over: g.Over, Winner: g.Winner, WinText: g.WinText,
 		HillOwner: g.HillOwner, Relics: g.relics, Storm: g.storm, Msgs: g.Msgs, Flags: g.Flags,
-		AlertT: g.alertT, AlertX: g.AlertX, AlertY: g.AlertY}
+		AlertT: g.alertT, AlertX: g.AlertX, AlertY: g.AlertY, Tac: g.Tac}
 	sg.S.Campaign = nil
 	if m := g.S.Campaign; m != nil {
 		sg.HasCamp, sg.CI, sg.MI, sg.Said = true, m.CI, m.MI, m.said
@@ -243,6 +244,7 @@ func LoadGameFrom(file string) (*Game, error) {
 	if g.Flags == nil {
 		g.Flags = map[string]bool{}
 	}
+	g.tacLoadState(sg.Tac, sg.HasCamp) // [전술 전투 1/3] 플레이어를 만들기 전에 상태를 되돌린다
 	g.Map = &Map{W: sg.W, H: sg.H, T: sg.MapT, Occ: sg.MapOcc, Kind: sg.MapKind, Biome: max(0, mapDefOf(sg.MapKind).Biome),
 		Gate: make([]int8, sg.W*sg.H), Hgt: sg.MapHgt, Who: -1}
 	if len(g.Map.Hgt) != sg.W*sg.H {
@@ -352,6 +354,7 @@ func LoadGameFrom(file string) (*Game, error) {
 			e.St = entStats(g.P[e.Owner], e)
 		case EBuilding:
 			e.St = buildingStats(g.P[e.Owner], e.BK)
+			e.St = g.tacLoadBldStats(e) // [전술 전투 2/3] 본부·방어탑 능력치(기존 모드는 그대로)
 		}
 	}
 	g.nextID = sg.NextID
@@ -416,6 +419,7 @@ func LoadGameFrom(file string) (*Game, error) {
 	if sg.RulesRevision < 52 {
 		g.migrateCampaign52()
 	}
+	g.tacLoadDone() // [전술 전투 3/3] 분대 구성원 다시 잇기(기존 모드는 아무 일도 하지 않음)
 	g.updatePop()
 	g.updateVisibility()
 	g.msg("저장한 게임을 불러왔습니다.", hexc(0xc0e0a0))

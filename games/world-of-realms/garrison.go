@@ -81,6 +81,9 @@ func (g *Game) canGarrison(u, b *Ent) bool {
 	if u == nil || b == nil || !u.Alive() || !b.Alive() {
 		return false
 	}
+	if g.Tac != nil {
+		return false // 전술 전투: 분대는 건물에 들어가지 않는다
+	}
 	if b.T == EBuilding && b.BK == BNursery {
 		return u.IsHerd() && u.In == 0 && u.Owner == b.Owner && b.Built && len(b.Inside) < barnCapacity58
 	}
@@ -212,6 +215,12 @@ func (g *Game) eject(b *Ent, only int) int {
 // baseArrows: 주둔 없이 한 번에 쏘는 화살 수(성 5, 망루·중심 회당 1 + 기술)
 func (g *Game) baseArrows(b *Ent) int {
 	p := g.P[b.Owner]
+	switch b.TacRole {
+	case tacRoleHQ:
+		return tacHQArrows
+	case tacRoleHQTower:
+		return tacTowerArrows + p.Eco.TowerArrows
+	}
 	switch b.BK {
 	case BCastle:
 		return 5 + p.Eco.CastleArrows

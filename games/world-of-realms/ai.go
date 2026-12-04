@@ -24,7 +24,9 @@ type AI struct {
 	scoutWP     int
 	wonderMode  bool
 	pushT       float64
-	saving      bool // 시대 발전 자원을 모으는 중(주민 생산 중지)
+	saving      bool    // 시대 발전 자원을 모으는 중(주민 생산 중지)
+	tacPlanT    float64 // 전술 전투: 다음 편성 시각
+	tacSaveF    float64 // 전술 전투: 기술 단계를 위해 아끼는 보급
 }
 
 func newAI(g *Game, p *Player, d int) *AI {
@@ -185,6 +187,10 @@ func (a *AI) Think(g *Game, p *Player) {
 		if a.tick%2 != 0 {
 			return
 		}
+	}
+	if g.Tac != nil {
+		a.tacThink(g, p)
+		return
 	}
 	s := a.scan(g, p)
 	if s.tc == nil && len(s.vils) > 0 {
