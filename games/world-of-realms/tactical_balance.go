@@ -83,7 +83,88 @@ const (
 
 	// 지휘관
 	tacCommanderSec = 30.0
+
+	// ---- 2차: 사기 ----
+	tacMoraleShaken        = 50.0 // 사기가 이 아래로 내려가면 동요(공격 속도·명중이 떨어지기 시작)
+	tacMoraleBreak         = 20.0 // 이 아래로 내려가면 붕괴: 스스로 퇴각한다
+	tacMoraleRally         = 45.0 // 퇴각을 마친 분대의 사기는 적어도 이만큼으로 돌아온다
+	tacMoraleDeath         = 50.0 // 분대원 전원을 잃을 때 깎이는 총량(한 명을 잃으면 이 값 / 정원)
+	tacMoraleDamage        = 25.0 // 분대 전체 체력만큼 피해를 받을 때 깎이는 양
+	tacMoraleSideMul       = 1.6  // 측면에서 받은 피해가 사기를 깎는 배율
+	tacMoraleRearMul       = 2.2  // 후방에서 받은 피해가 사기를 깎는 배율
+	tacMoraleOutnumber     = 1.5  // 둘레의 적 전력이 아군의 이 배 이상이면 수적 열세
+	tacMoraleOutnumberLoss = 2.0  // 수적 열세로 싸우는 동안 초당 깎이는 사기
+	tacMoraleNearRadius    = 9.0  // 수적 열세·이웃 분대 전멸을 따지는 거리(칸)
+	tacMoraleCmdDeath      = 18.0 // 지휘관이 쓰러지면 모든 분대가 잃는 사기
+	tacMoraleCmdDeathNear  = 32.0 // 지휘관 곁(지휘 반경 안)에 있던 분대가 잃는 사기
+	tacMoraleSquadLost     = 12.0 // 가까이 있던 아군 분대가 전멸하면 잃는 사기
+	tacMoraleCalmSec       = 5.0  // 이만큼 피해를 받지 않으면 전투 밖으로 본다
+	tacMoraleRecover       = 2.5  // 전투 밖에서 초당 회복
+	tacMoraleBaseRecover   = 5.0  // 본부·전진기지 근처에서 추가 회복
+	tacMoraleCmdRecover    = 2.5  // 지휘관 곁에서 추가 회복
+	tacMoraleCmdRadius     = 8.0  // 지휘 반경(칸)
+	tacMoraleCmdShield     = 0.75 // 지휘관 곁에서는 사기가 이 배율로 덜 깎인다
+	tacMoraleVetShield     = 0.10 // 숙련도 한 단계마다 사기가 덜 깎이는 비율
+	tacShakenRate          = 0.25 // 사기가 붕괴 직전일 때 공격 속도 감소(동요 구간에서 0부터 차츰 커진다)
+	tacShakenMiss          = 0.20 // 사기가 붕괴 직전일 때 원거리 공격이 추가로 빗나갈 확률
+
+	// ---- 2차: 엄폐(원거리 피해만 줄인다) ----
+	tacCoverLightMul   = 0.85 // 가벼운 엄폐: 숲·건물에서 두 칸 안, 또는 굴곡진 땅
+	tacCoverHeavyMul   = 0.70 // 든든한 엄폐: 숲·바위·건물 바로 옆
+	tacCoverSlope      = 14   // 이웃 칸과 높이 차가 이만큼이면 굴곡진 땅(높이 0~255)
+	tacCoverPointBlank = 2.5  // 이 거리 안에서 쏘면 엄폐가 듣지 않는다
+
+	// ---- 2차: 측후방 피해 ----
+	tacFlankFrontCos = 0.30  // 분대가 보는 방향과 공격 방향의 코사인이 이 이상이면 정면
+	tacFlankRearCos  = -0.50 // 이 이하이면 후방, 그 사이는 측면
+	tacFlankSideDmg  = 0.15  // 측면 추가 피해
+	tacFlankRearDmg  = 0.30  // 후방 추가 피해
+	tacFlankShowSec  = 1.4   // 측후방 피격 표시가 떠 있는 시간
+
+	// ---- 2차: 진형 ----
+	tacWallSpeed       = 0.75 // 방패벽: 이동 속도 배율
+	tacWallFrontRanged = 0.60 // 방패벽: 정면에서 날아온 원거리 피해 배율
+	tacWedgeCharge     = 1.35 // 쐐기: 돌격 중 근접 피해 배율
+	tacWedgeChargeSec  = 3.0  // 쐐기: 첫 타격 뒤 돌격 효과가 이어지는 시간
+	tacWedgeRearmSec   = 8.0  // 쐐기: 이만큼 근접 공격을 쉬어야 다시 돌격할 수 있다
+	tacWedgeFlankMul   = 1.5  // 쐐기: 측후방 추가 피해가 이 배로 커진다
+	tacWedgeShock      = 1.5  // 쐐기: 돌격 타격이 상대 사기를 깎는 배율
+	tacFormMinAlive    = 2    // 진형 효과는 이 인원 이상 살아 있을 때만
+	tacFormSwitchSec   = 1.5  // 진형을 바꾸면 이만큼 공격을 쉰다
+
+	// ---- 2차: 특수 거점 ----
+	tacMaxPoints      = 13    // 거점 최대 수(특수 거점 포함)
+	tacWatchVision    = 14.0  // 감시탑: 주인 편이 보는 반경(칸)
+	tacHospitalRadius = 9.0   // 치료소: 치료 반경(칸)
+	tacHospitalHeal   = 0.012 // 치료소: 전투 밖 분대의 초당 회복(최대 체력 대비)
+	tacHospitalMorale = 2.0   // 치료소: 전투 밖 분대의 초당 사기 추가 회복
+
+	// ---- 2차: 열세 보정(점수가 크게 뒤진 편) ----
+	tacComebackGap       = 100.0 // 선두와 승리 점수 차가 이만큼 벌어지면 보정이 시작된다
+	tacComebackFull      = 250.0 // 이만큼 벌어지면 보정이 최대가 된다
+	tacComebackDrain     = 0.15  // 최대 보정일 때 점수 감소가 줄어드는 비율
+	tacComebackReinforce = 0.25  // 최대 보정일 때 보충 비용이 줄어드는 비율
+
+	// ---- 2차: 컴퓨터 지휘 ----
+	tacAIAssaultRatio  = 1.6   // 내 전력이 상대의 이 배 이상이면 거점이 남아 있어도 본부를 친다
+	tacAIAssaultKeep   = 1.1   // 치던 중에는 이 배 이상이면 계속한다
+	tacAIAssaultHQLow  = 0.5   // 상대 본부 체력이 이 비율 아래면 조금만 우세해도(계속 기준) 끝내러 간다
+	tacAIAssaultMaxSec = 600.0 // 지금 병력으로 본부를 부수는 데 이보다 오래 걸리면(또는 점수로 이기는 것보다 느리면) 치지 않는다
+	tacAISiegeDPS      = 2.5   // 본부에 초당 이만큼 피해를 주는 분대를 공성 분대로 센다
+	tacAIAssaultEff    = 0.4   // 본부 공격의 실제 화력 비율(다친 분대가 물러났다 돌아오는 몫을 뺀 어림값)
+	tacAISiegeGoal     = 8     // 본부를 칠 만할 때 모으는 공성 분대 수
+	tacAISiegeKeepSec  = 150.0 // 한 번 모으기로 하면 이 시간 동안은 계속 모은다
+	tacAIFlankSide     = 8.0   // 우회 분대가 거점 옆으로 돌아가는 거리(칸)
+	tacAICoverRadius   = 4.0   // 거점을 지킬 때 엄폐 자리를 찾는 반경(칸)
+	tacAIMoraleRetreat = 32.0  // 컴퓨터(보통 이상)는 사기가 이 아래로 내려가면 붕괴 전에 물린다
 )
+
+// 진형을 쓸 수 있는 분대 종류
+var tacWallCats = map[string]bool{"infantry": true}
+var tacWedgeCats = map[string]bool{"infantry": true, "cavalry": true, "camel": true, "elephant": true}
+
+// 컴퓨터가 거점 종류를 얼마나 값지게 보는지(보급, 전략, 승리, 감시탑, 치료소)
+var tacKindWeight = [5]float64{1.0, 1.25, 2.0, 0.8, 1.0}
 
 // 숙련도 단계에 필요한 누적 경험치(분대가 준 피해)
 var tacVetXP = [3]float64{350, 1000, 2200}

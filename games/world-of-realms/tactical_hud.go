@@ -10,6 +10,7 @@ import (
 )
 
 // 전술 전투 화면: 위 막대의 자원·분대 수, 승리 점수와 거점 상태, 분대 목록(퇴각·보충), 거점 고리, 미니맵 거점.
+// 2차: 분대 목록과 분대 머리 위의 사기 막대, 엄폐 표시, 측후방 피격 표시, 진형 단추, 특수 거점 모양.
 
 // tacIcons: 비용 줄(costLine)이 전술 자원 그림을 쓰게 한다. HUD가 프레임마다 맞춘다.
 var tacIcons bool
@@ -67,7 +68,7 @@ func (g *Game) tacPointColor(pid int) color.NRGBA {
 	return rgba(g.P[pid].Color.Mix(RGB{1, 1, 1}, 0.2), 255)
 }
 
-// tacPointGlyph: 거점 종류별 모양(보급 네모, 전략 세모, 승리 겹마름모).
+// tacPointGlyph: 거점 종류별 모양(보급 네모, 전략 세모, 승리 겹마름모, 감시탑 높은 망루, 치료소 열십자).
 func tacPointGlyph(dst *ebiten.Image, kind int, cx, cy, s float64, c color.NRGBA) {
 	fill := func(pts [][2]float64, col color.NRGBA) {
 		var p vector.Path
@@ -90,8 +91,24 @@ func tacPointGlyph(dst *ebiten.Image, kind int, cx, cy, s float64, c color.NRGBA
 		shape = [][2]float64{{-0.8, -0.8}, {0.8, -0.8}, {0.8, 0.8}, {-0.8, 0.8}}
 	case tacStrategic:
 		shape = [][2]float64{{0, -1}, {0.95, 0.75}, {-0.95, 0.75}}
+	case tacWatch:
+		shape = [][2]float64{{-0.75, -1.05}, {0.75, -1.05}, {0.75, -0.35}, {0.4, -0.35}, {0.62, 1}, {-0.62, 1}, {-0.4, -0.35}, {-0.75, -0.35}}
+	case tacHospital:
+		shape = [][2]float64{{-0.34, -1}, {0.34, -1}, {0.34, -0.34}, {1, -0.34}, {1, 0.34}, {0.34, 0.34}, {0.34, 1}, {-0.34, 1}, {-0.34, 0.34}, {-1, 0.34}, {-1, -0.34}, {-0.34, -0.34}}
 	default:
 		shape = [][2]float64{{0, -1.1}, {1.1, 0}, {0, 1.1}, {-1.1, 0}}
+	}
+	if kind == tacWatch || kind == tacHospital {
+		// 오목한 모양은 키워서 테두리를 만들 수 없으니 어두운 바탕 네모를 깐다
+		fill([][2]float64{{-1.3, -1.35}, {1.3, -1.35}, {1.3, 1.3}, {-1.3, 1.3}}, dark)
+		if kind == tacHospital {
+			fill([][2]float64{{-0.34, -1}, {0.34, -1}, {0.34, 1}, {-0.34, 1}}, c)
+			fill([][2]float64{{-1, -0.34}, {1, -0.34}, {1, 0.34}, {-1, 0.34}}, c)
+		} else {
+			fill([][2]float64{{-0.75, -1.05}, {0.75, -1.05}, {0.75, -0.35}, {-0.75, -0.35}}, c)
+			fill([][2]float64{{-0.4, -0.35}, {0.4, -0.35}, {0.62, 1}, {-0.62, 1}}, c)
+		}
+		return
 	}
 	big := make([][2]float64, len(shape))
 	for i, q := range shape {
@@ -197,6 +214,15 @@ func (h *HUD) drawTacScore(dst *ebiten.Image, u *UI) {
 			label = "—"
 		}
 		u.textB(dst, label, x, r.Y+15*u.Sc, 17, col, alignLeft)
+		// 열세 보정을 받는 편: 점수 옆에 작은 표시, 가리키면 설명
+		if f := g.tacComeback(rw.team); f > 0 && !p.Defeated {
+			lw, _ := u.measure(label, 17, true)
+			tacFormMark(dst, tacFormWedge, x+lw+5*u.Sc, r.Y+21*u.Sc, 8*u.Sc, color.NRGBA{150, 222, 150, 255})
+			if u.hover(rect{x, r.Y + 12*u.Sc, bw, 34 * u.Sc}) {
+				u.tooltip = append(u.tooltip[:0], "열세 보정", Tf("승리 점수가 크게 뒤져 점수 감소 -%d%%, 보충 비용 -%d%%.",
+					int(math.Round(tacComebackDrain*f*100)), int(math.Round(tacComebackReinforce*f*100))))
+			}
+		}
 		name := T(p.Name)
 		if p.Team > 0 {
 			name = Tf("팀 %d", p.Team)
@@ -227,12 +253,85 @@ func (h *HUD) drawTacScore(dst *ebiten.Image, u *UI) {
 				owner = g.P[pt.Owner].Name
 			}
 			u.tooltip = append(u.tooltip[:0], tacPointNames[pt.Kind], Tf("주인: %s", owner),
-				[]string{"보급 수입을 늘립니다.", "전략 물자 수입을 늘립니다.", "상대보다 많이 가지면 상대의 승리 점수가 줄어듭니다."}[pt.Kind], "눌러서 화면을 이 위치로 옮기기")
+				tacPointDesc(pt.Kind), "눌러서 화면을 이 위치로 옮기기")
 			if u.clicked(hr) {
 				h.r.CenterOn(pt.X, pt.Y)
 			}
 		}
 	}
+}
+
+// tacPointDesc: 거점 종류 설명.
+func tacPointDesc(kind int) string {
+	switch kind {
+	case tacSupply:
+		return "보급 수입을 늘립니다."
+	case tacStrategic:
+		return "전략 물자 수입을 늘립니다."
+	case tacWatch:
+		return Tf("둘레 %d칸을 늘 볼 수 있습니다.", int(tacWatchVision))
+	case tacHospital:
+		return Tf("둘레 %d칸 안에서 싸우지 않는 분대가 체력과 사기를 되찾습니다.", int(tacHospitalRadius))
+	}
+	return "상대보다 많이 가지면 상대의 승리 점수가 줄어듭니다."
+}
+
+// tacMoraleColor: 사기 막대 색(멀쩡, 동요, 붕괴 직전).
+func tacMoraleColor(m float64) color.NRGBA {
+	switch {
+	case m <= tacMoraleBreak+5:
+		return color.NRGBA{228, 72, 56, 255}
+	case m < tacMoraleShaken:
+		return color.NRGBA{240, 170, 60, 255}
+	}
+	return color.NRGBA{150, 208, 232, 255}
+}
+
+// tacFormMark: 진형 표시(방패벽 가로 막대, 쐐기 ㅅ자).
+func tacFormMark(dst *ebiten.Image, form int, x, y, s float64, c color.NRGBA) {
+	switch form {
+	case tacFormWall:
+		vector.FillRect(dst, float32(x), float32(y+s*0.3), float32(s), float32(s*0.4), c, false)
+	case tacFormWedge:
+		w := float32(math.Max(1.2, s*0.22))
+		vector.StrokeLine(dst, float32(x), float32(y+s), float32(x+s/2), float32(y), w, c, false)
+		vector.StrokeLine(dst, float32(x+s/2), float32(y), float32(x+s), float32(y+s), w, c, false)
+	}
+}
+
+// tacCoverMark: 엄폐 표시(방패 모양. 든든한 엄폐는 속을 채운다).
+func tacCoverMark(dst *ebiten.Image, cover int, x, y, s float64) {
+	if cover == tacCoverNone {
+		return
+	}
+	var p vector.Path
+	p.MoveTo(float32(x), float32(y))
+	p.LineTo(float32(x+s), float32(y))
+	p.LineTo(float32(x+s), float32(y+s*0.55))
+	p.LineTo(float32(x+s/2), float32(y+s*1.15))
+	p.LineTo(float32(x), float32(y+s*0.55))
+	p.Close()
+	c := color.NRGBA{150, 222, 150, 255}
+	op := &vector.DrawPathOptions{AntiAlias: false}
+	if cover == tacCoverHeavy {
+		op.ColorScale.ScaleWithColor(c)
+		vector.FillPath(dst, &p, nil, op)
+		return
+	}
+	op.ColorScale.ScaleWithColor(color.NRGBA{12, 20, 24, 220})
+	vector.FillPath(dst, &p, nil, op)
+	sop := &vector.DrawPathOptions{AntiAlias: false}
+	sop.ColorScale.ScaleWithColor(c)
+	vector.StrokePath(dst, &p, &vector.StrokeOptions{Width: float32(math.Max(1.2, s*0.16))}, sop)
+}
+
+// tacSquadNote: 분대의 사기·엄폐·진형을 한 줄로 적는다.
+func tacSquadNote(sq *TacSquad) string {
+	s := Tf("사기 %d", int(math.Round(sq.morale()))) + " · " + T(tacCoverNames[sq.cover])
+	if sq.Form != tacFormNone {
+		s += " · " + T(tacFormNames[sq.Form])
+	}
+	return s
 }
 
 // ---- 분대 목록 ----
@@ -335,12 +434,16 @@ func (h *HUD) drawTacPanel(dst *ebiten.Image, u *UI) {
 		}
 		state := ""
 		switch {
+		case sq.Retreat && sq.Broken:
+			state = "붕괴"
 		case sq.Retreat:
 			state = "퇴각"
 		case sq.Pending > 0:
 			state = "보충"
 		case sq.Hero:
 			state = "지휘관"
+		case sq.morale() < tacMoraleShaken:
+			state = "동요"
 		}
 		// 전력 막대(상태 글자가 길면 그만큼 줄인다)
 		gapR := 48 * u.Sc
@@ -351,15 +454,33 @@ func (h *HUD) drawTacPanel(dst *ebiten.Image, u *UI) {
 		}
 		bx, bw := tx+58*u.Sc, rr.W-34*u.Sc-58*u.Sc-gapR
 		if bw > 4*u.Sc {
-			vector.FillRect(dst, float32(bx), float32(rr.Y+11*u.Sc), float32(bw), float32(6*u.Sc), color.NRGBA{60, 14, 12, 255}, false)
-			vector.FillRect(dst, float32(bx), float32(rr.Y+11*u.Sc), float32(bw*clamp01(sq.hpFrac())), float32(6*u.Sc), colGreen, false)
+			// 위: 전력, 아래: 사기(지휘관은 사기 막대가 없다)
+			hy := 11.0
+			if !sq.Hero {
+				hy = 8
+				vector.FillRect(dst, float32(bx), float32(rr.Y+17*u.Sc), float32(bw), float32(4*u.Sc), color.NRGBA{10, 18, 24, 255}, false)
+				vector.FillRect(dst, float32(bx), float32(rr.Y+17*u.Sc), float32(bw*clamp01(sq.morale()/100)), float32(4*u.Sc), tacMoraleColor(sq.morale()), false)
+			}
+			vector.FillRect(dst, float32(bx), float32(rr.Y+hy*u.Sc), float32(bw), float32(6*u.Sc), color.NRGBA{60, 14, 12, 255}, false)
+			vector.FillRect(dst, float32(bx), float32(rr.Y+hy*u.Sc), float32(bw*clamp01(sq.hpFrac())), float32(6*u.Sc), colGreen, false)
 		}
+		// 진형과 엄폐: 숙련도 칸 오른쪽
+		tacFormMark(dst, sq.Form, tx+27*u.Sc, rr.Y+19*u.Sc, 8*u.Sc, color.NRGBA{232, 222, 190, 255})
+		tacCoverMark(dst, sq.cover, tx+40*u.Sc, rr.Y+19*u.Sc, 7*u.Sc)
 		if state != "" {
-			u.text(dst, state, rr.X+rr.W-4*u.Sc, rr.Y+7*u.Sc, 11, colGold, alignRight)
+			sc := colGold
+			if state == "붕괴" || state == "동요" {
+				sc = tacMoraleColor(sq.morale())
+			}
+			u.text(dst, state, rr.X+rr.W-4*u.Sc, rr.Y+7*u.Sc, 11, sc, alignRight)
 		}
 		if u.hover(rr) {
 			u.tooltip = append(u.tooltip[:0], Tf("%s 분대", GD.Units[sq.UID].Name),
-				Tf("인원 %d/%d · 숙련도: %s", alive, sq.Size, tacVetNames[sq.Rank]), "눌러서 선택, 두 번 눌러 화면 이동")
+				Tf("인원 %d/%d · 숙련도: %s", alive, sq.Size, tacVetNames[sq.Rank]))
+			if !sq.Hero {
+				u.tooltip = append(u.tooltip, tacSquadNote(sq))
+			}
+			u.tooltip = append(u.tooltip, "눌러서 선택, 두 번 눌러 화면 이동")
 			if u.clicked(rr) {
 				if h.clock-h.lastClk < 0.35 && h.lastClkID == -sq.ID {
 					x, yy := sq.center()
@@ -485,6 +606,43 @@ func (h *HUD) tacUnitCmds(add func(Cmd)) {
 		Desc: "가장 가까운 본부·전진기지로 물립니다. 더 빨리 움직이고 피해를 덜 받지만, 도착할 때까지 다른 명령을 받지 않습니다.", Do: h.tacRetreatSel})
 	add(Cmd{Name: "보충", Label: "보충", OK: canRe, Pos: 9, Cost: reCost, Why: why,
 		Desc: "본부·전진기지 근처에서 잃은 인원을 채웁니다. 새 분대를 만드는 것보다 쌉니다.", Do: h.tacReinforceSel})
+	// 진형: 쓸 수 있는 분대를 골랐을 때만 단추가 나온다. 켜져 있으면 다시 눌러 푼다.
+	for _, f := range []int{tacFormWall, tacFormWedge} {
+		f := f
+		can, on := false, true
+		for _, sq := range squads {
+			if sq.canForm(f) {
+				can = true
+				if sq.Form != f {
+					on = false
+				}
+			}
+		}
+		if !can {
+			continue
+		}
+		desc := Tf("어깨를 맞대고 한 줄로 섭니다. 정면에서 날아오는 원거리 피해 -%d%%, 이동 속도 -%d%%. 다시 누르면 진형을 풉니다.",
+			int(math.Round((1-tacWallFrontRanged)*100)), int(math.Round((1-tacWallSpeed)*100)))
+		if f == tacFormWedge {
+			desc = Tf("앞이 뾰족한 대형으로 들이칩니다. 첫 근접 타격부터 %d초 동안 근접 피해 +%d%%. 대신 옆과 뒤에서 받는 추가 피해가 %d%% 더 커집니다. 다시 누르면 진형을 풉니다.",
+				int(tacWedgeChargeSec), int(math.Round((tacWedgeCharge-1)*100)), int(math.Round((tacWedgeFlankMul-1)*100)))
+		}
+		add(Cmd{Name: "진형: " + tacFormNames[f], Label: ternS(on, "▶", "") + tacFormNames[f], OK: true, Pos: f - 1, Desc: desc, Do: func() {
+			to := f
+			if on {
+				to = tacFormNone
+			}
+			n := 0
+			for _, sq := range g.tacSelectedSquads(h.ownSel()) {
+				if sq.canForm(f) && g.TacSetForm(sq, to) {
+					n++
+				}
+			}
+			if n > 0 {
+				g.msg("진형: "+tacFormNames[to], hexc(0xd0d0d0))
+			}
+		}})
+	}
 }
 
 // tacHQCmds: 본부 명령(기술 단계, 건설).
@@ -598,6 +756,84 @@ func (h *HUD) drawTacLabels(dst *ebiten.Image, u *UI) {
 			vector.FillRect(dst, float32(sx-bw/2), float32(sy+22*u.Sc), float32(bw*clamp01(pt.Prog)), float32(5*u.Sc), g.tacPointColor(pt.CapBy), false)
 		}
 	}
+	h.drawTacSquadMarks(dst, u)
+}
+
+// drawTacSquadMarks: 분대 머리 위의 사기 막대, 엄폐·진형 표시, 측후방 피격·붕괴 글자, 그리고 마우스 아래 땅의 엄폐.
+// 내 분대는 사기가 깎였거나 골랐을 때, 다른 편 분대는 보이는 곳에서 사기가 깎였을 때만 그린다.
+func (h *HUD) drawTacSquadMarks(dst *ebiten.Image, u *UI) {
+	g, r := h.g, h.r
+	if g.Human < 0 || g.Human >= len(g.P) {
+		return
+	}
+	hp := g.P[g.Human]
+	isSel := map[int]bool{}
+	for _, sq := range g.tacSelectedSquads(h.ownSel()) {
+		isSel[sq.ID] = true
+	}
+	for _, sq := range g.Tac.order {
+		if sq.Hero || len(sq.members) == 0 {
+			continue
+		}
+		x, y := sq.center()
+		mine := sq.Owner == g.Human
+		flash := sq.flankK > 0 && g.Time-sq.flankT < tacFlankShowSec && sq.flankT > 0
+		if !mine {
+			if i := g.Map.I(int(x), int(y)); hp.Visible != nil && (i < 0 || i >= len(hp.Visible) || !hp.Visible[i]) {
+				continue
+			}
+			if sq.MorLoss < 5 && !flash {
+				continue
+			}
+		} else if sq.MorLoss < 5 && !isSel[sq.ID] && !flash && !sq.Retreat {
+			continue
+		}
+		sx, sy := r.ToScreen(x, y, 1.5)
+		if sx < -60 || sy < -60 || sx > float64(u.W)+60 || sy > float64(u.H)+60 {
+			continue
+		}
+		bw, bh := 36*u.Sc, 4*u.Sc
+		vector.FillRect(dst, float32(sx-bw/2-1), float32(sy-1), float32(bw+2), float32(bh+2), color.NRGBA{6, 10, 12, 210}, false)
+		vector.FillRect(dst, float32(sx-bw/2), float32(sy), float32(bw*clamp01(sq.morale()/100)), float32(bh), tacMoraleColor(sq.morale()), false)
+		if mine {
+			tacCoverMark(dst, sq.cover, sx-bw/2-11*u.Sc, sy-3*u.Sc, 8*u.Sc)
+			tacFormMark(dst, sq.Form, sx+bw/2+4*u.Sc, sy-2*u.Sc, 8*u.Sc, color.NRGBA{236, 226, 196, 255})
+		}
+		label, lc := "", color.NRGBA{255, 214, 120, 255}
+		switch {
+		case flash && sq.flankK == 2:
+			label = "후방 피격!"
+		case flash:
+			label = "측면 피격!"
+		case sq.Retreat && sq.Broken:
+			label = "붕괴"
+		}
+		if label != "" {
+			if mine || label == "붕괴" {
+				lc = color.NRGBA{255, 128, 104, 255}
+			}
+			name := T(label)
+			w, _ := u.measure(name, 11, true)
+			vector.FillRect(dst, float32(sx-w/2-3*u.Sc), float32(sy-17*u.Sc), float32(w+6*u.Sc), float32(15*u.Sc), color.NRGBA{10, 14, 16, 190}, false)
+			u.textB(dst, name, sx, sy-16*u.Sc, 11, lc, alignCenter)
+		}
+	}
+	// 마우스 아래 땅의 엄폐(내 분대를 골랐을 때만)
+	if len(isSel) == 0 || h.overHUD(u, u.mx, u.my) {
+		return
+	}
+	wx, wy := r.ToWorld(u.mx, u.my)
+	if !g.Map.In(int(wx), int(wy)) || hp.Explored != nil && !hp.Explored[g.Map.I(int(wx), int(wy))] {
+		return
+	}
+	if c := g.tacCoverAt(wx, wy); c != tacCoverNone {
+		txt := T(tacCoverNames[c]) + " · " + Tf("원거리 피해 -%d%%", int(math.Round((1-tacCoverMul(c))*100)))
+		w, _ := u.measure(txt, 11, false)
+		bx, by := u.mx+18*u.Sc, u.my+16*u.Sc
+		vector.FillRect(dst, float32(bx-3*u.Sc), float32(by-1*u.Sc), float32(w+19*u.Sc), float32(16*u.Sc), color.NRGBA{10, 14, 16, 200}, false)
+		tacCoverMark(dst, c, bx, by+2*u.Sc, 8*u.Sc)
+		u.text(dst, txt, bx+12*u.Sc, by, 11, colText, alignLeft)
+	}
 }
 
 // drawTacMinimap: 미니맵 위 거점.
@@ -638,7 +874,17 @@ func (h *HUD) drawTacInfo(dst *ebiten.Image, u *UI, ir rect) float64 {
 		info += " · " + T("퇴각 중")
 	}
 	u.text(dst, info, ir.X+20*u.Sc+nw, ir.Y+8*u.Sc, 12, colText, alignLeft)
-	return 24 * u.Sc
+	// 둘째 줄: 사기 막대와 엄폐·진형
+	y := ir.Y + 26*u.Sc
+	bw := 70 * u.Sc
+	vector.FillRect(dst, float32(ir.X+10*u.Sc), float32(y+4*u.Sc), float32(bw), float32(6*u.Sc), color.NRGBA{10, 18, 24, 255}, false)
+	vector.FillRect(dst, float32(ir.X+10*u.Sc), float32(y+4*u.Sc), float32(bw*clamp01(sq.morale()/100)), float32(6*u.Sc), tacMoraleColor(sq.morale()), false)
+	note := tacSquadNote(sq)
+	if sq.morale() < tacMoraleShaken {
+		note += " · " + T("동요") + fmt.Sprintf(" (-%d%%)", int(math.Round(tacShakenRate*sq.shaken()*100)))
+	}
+	u.text(dst, note, ir.X+18*u.Sc+bw, y, 12, colText, alignLeft)
+	return 42 * u.Sc
 }
 
 // drawTacSetupNote: 설정 화면에서 전술 전투를 골랐을 때 쓰지 않는 항목 자리에 규칙을 적는다.
@@ -650,6 +896,7 @@ func (a *App) drawTacSetupNote(dst *ebiten.Image, r rect) {
 		"상대의 승리 점수를 0으로 만들거나 상대 본부를 파괴하면 승리합니다.",
 		"주민과 채집이 없습니다. 거점을 점령하면 보급·전략 물자·지휘력이 들어옵니다.",
 		"유닛은 분대로 생산합니다. 다친 분대는 퇴각시키고 본부 근처에서 보충하세요.",
+		"사기가 꺾인 분대는 스스로 물러납니다. 엄폐물 곁에서는 원거리 피해를 덜 받고, 옆이나 뒤에서 맞으면 더 큰 피해를 받습니다.",
 	}
 	// 번역문 길이에 맞춰 글자 크기를 고른다(제목은 자리가 남을 때만)
 	var lines []string

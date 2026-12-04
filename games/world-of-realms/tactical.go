@@ -24,9 +24,12 @@ const (
 	tacSupply = iota
 	tacStrategic
 	tacVictory
+	tacWatch    // 감시탑: 주인 편에게 둘레 시야를 준다(2차)
+	tacHospital // 치료소: 둘레의 주인 편 분대를 치료한다(2차)
+	tacKinds
 )
 
-var tacPointNames = [3]string{"보급 거점", "전략 거점", "승리 거점"}
+var tacPointNames = [tacKinds]string{"보급 거점", "전략 거점", "승리 거점", "감시탑", "치료소"}
 
 type TacPoint struct {
 	X, Y  float64
@@ -52,7 +55,20 @@ type TacSquad struct {
 	ReB       int     // 보충을 맡은 건물
 	ReT       float64
 	ReCost    Cost // 보충 한 명 값(취소 시 환불)
-	members   []*Ent
+	// 2차(저장 파일에 없으면 0: 사기 가득, 진형 없음 — 1차 저장 파일과 같다)
+	MorLoss float64 // 잃은 사기(사기 = 100 - MorLoss)
+	Broken  bool    // 사기가 꺾여 스스로 퇴각하는 중
+	Form    int     // 진형: 0 없음, 1 방패벽, 2 쐐기
+	members []*Ent
+	// 그때그때 다시 계산하는 값
+	lx, ly  float64 // 마지막 위치
+	lastN   int     // 지난번에 센 인원(사상자 계산)
+	cmdNear bool    // 지휘관이 곁에 있음
+	cover   int     // 분대의 엄폐 단계
+	flankT  float64 // 마지막으로 측후방을 맞은 시각
+	flankK  int     // 1 측면, 2 후방
+	meleeT  float64 // 마지막 근접 타격 시각(쐐기 돌격)
+	chargeT float64 // 돌격 효과가 끝나는 시각
 	// 컴퓨터 지휘
 	job    int
 	jobPt  int
@@ -61,6 +77,8 @@ type TacSquad struct {
 	jobY   float64
 	hurtT  float64
 	lastHP float64
+	flank  int     // 우회 중: 0 아님, 1 옆으로 도는 중, 2 뒤에서 들이치는 중
+	spotT  float64 // 엄폐 자리를 고른 시각
 }
 
 type TacState struct {
@@ -325,6 +343,15 @@ var tacSlots = []struct {
 	{0.12, -0.42, tacSupply},
 }
 
+// 특수 거점(2차)도 같은 방식으로 플레이어마다 하나씩 놓는다. 거점 수 한도(tacMaxPoints)를 넘으면 놓지 않는다.
+var tacSpecialSlots = []struct {
+	Fwd, Side float64
+	Kind      int
+}{
+	{0.66, 0.12, tacWatch},
+	{0.42, -0.24, tacHospital},
+}
+
 func (g *Game) tacPlacePoints() {
 	m := g.Map
 	n := float64(m.W)
@@ -353,8 +380,11 @@ func (g *Game) tacPlacePoints() {
 		kind int
 	}
 	groups := [][]cand{{{c, c, tacVictory}}}
-	for s := 0; s < k; s++ {
-		sl := tacSlots[s]
+	slots := append(tacSlots[:k:k], tacSpecialSlots...)
+	for s, sl := range slots {
+		if s >= k && 1+len(hqs)*(s+1) > tacMaxPoints {
+			break
+		}
 		var grp []cand
 		for _, hq := range hqs {
 			dx, dy := c-hq.CX(), c-hq.CY()
@@ -500,8 +530,10 @@ func (g *Game) tacTick(dt float64) {
 	}
 	g.tacRefreshSquads()
 	g.tacCaptureTick(dt)
+	g.tacVisionTick()
 	g.tacIncomeTick(dt)
 	g.tacSquadTick(dt)
+	g.tacMoraleTick(dt)
 	g.tacTierTick(dt)
 	if !g.S.Sandbox && !g.Over {
 		g.tacScoreTick(dt)
@@ -656,7 +688,7 @@ func (g *Game) tacPointMsg(pt *TacPoint, pid int, taken bool) {
 }
 
 // tacTeamPoints: 팀이 가진 거점 수(종류별).
-func (g *Game) tacTeamPoints(team int) (kinds [3]int, total int) {
+func (g *Game) tacTeamPoints(team int) (kinds [tacKinds]int, total int) {
 	for i := range g.Tac.Points {
 		pt := &g.Tac.Points[i]
 		if pt.Owner >= 0 && teamOf(g.P[pt.Owner]) == team {
@@ -727,7 +759,58 @@ func (g *Game) tacDrain(team int) float64 {
 	if bestN > myN {
 		d += tacDrainMajority
 	}
-	return d
+	return d * (1 - tacComebackDrain*g.tacComeback(team))
+}
+
+// tacComeback: 열세 보정 정도(0~1). 선두 팀과 승리 점수 차가 크게 벌어진 편은 점수가 조금 천천히 줄고 보충이 조금 싸진다.
+func (g *Game) tacComeback(team int) float64 {
+	t := g.Tac
+	best := t.Score[team]
+	for _, p := range g.P {
+		if !p.Defeated {
+			best = math.Max(best, t.Score[teamOf(p)])
+		}
+	}
+	return clamp01((best - t.Score[team] - tacComebackGap) / (tacComebackFull - tacComebackGap))
+}
+
+// tacNearPoint: 플레이어 편이 가진 그 종류의 거점이 (x,y)에서 r 칸 안에 있는지.
+func (g *Game) tacNearPoint(p *Player, kind int, x, y, r float64) bool {
+	for i := range g.Tac.Points {
+		pt := &g.Tac.Points[i]
+		if pt.Kind == kind && pt.Owner >= 0 && teamOf(g.P[pt.Owner]) == teamOf(p) && math.Hypot(pt.X-x, pt.Y-y) <= r {
+			return true
+		}
+	}
+	return false
+}
+
+// tacVisionTick: 감시탑을 가진 편은 그 둘레를 본다. 시야 갱신(updateVisibility) 바로 뒤에 불린다.
+func (g *Game) tacVisionTick() {
+	m := g.Map
+	r := int(math.Ceil(tacWatchVision))
+	for i := range g.Tac.Points {
+		pt := &g.Tac.Points[i]
+		if pt.Kind != tacWatch || pt.Owner < 0 {
+			continue
+		}
+		owner := g.P[pt.Owner]
+		for _, q := range g.P {
+			if q.Visible == nil || q.ID != owner.ID && !(q.Team == owner.Team && owner.Team != 0) {
+				continue
+			}
+			for dy := -r; dy <= r; dy++ {
+				for dx := -r; dx <= r; dx++ {
+					x, y := int(pt.X)+dx, int(pt.Y)+dy
+					if float64(dx*dx+dy*dy) > tacWatchVision*tacWatchVision+0.5 || !m.In(x, y) {
+						continue
+					}
+					q.Visible[m.I(x, y)] = true
+					q.Explored[m.I(x, y)] = true
+				}
+			}
+		}
+	}
 }
 
 // tacScoreTick: 승리 점수 감소와 두 가지 승리 조건(점수 0, 본부 파괴).
@@ -908,14 +991,17 @@ func tacBldName(e *Ent) string {
 }
 
 // tacDamage: 본부는 피해를 덜 받고, 퇴각 중인 분대도 덜 받는다. 준 피해는 분대 경험치가 된다.
-func (g *Game) tacDamage(src int, t *Ent, dmg float64) float64 {
+// 2차: 엄폐·방패벽·측후방·쐐기 돌격과 사기(tacCombatMods). st 는 공격 능력치(날아온 공격인지 가린다).
+func (g *Game) tacDamage(src int, t *Ent, dmg float64, st *Stats) float64 {
 	if t.TacRole == tacRoleHQ {
 		dmg *= tacHQDamageMul
 	}
 	if t.tacRet {
 		dmg *= tacRetreatDamage
 	}
-	if a := g.byID[src]; a != nil && a.Squad != 0 && a.Owner != t.Owner {
+	a := g.byID[src]
+	dmg = g.tacCombatMods(a, t, dmg, st)
+	if a != nil && a.Squad != 0 && a.Owner != t.Owner {
 		if sq := g.Tac.Squads[a.Squad]; sq != nil {
 			xp := math.Min(dmg, math.Max(0, t.HP))
 			if t.T == EBuilding {

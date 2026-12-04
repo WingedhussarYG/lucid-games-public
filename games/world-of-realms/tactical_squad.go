@@ -272,9 +272,10 @@ func (g *Game) tacRefreshSquads() {
 		sq := t.Squads[e.Squad]
 		if sq == nil || sq.Owner != e.Owner {
 			// 다른 편으로 넘어간 유닛은 분대에서 빠진다
-			e.Squad, e.tacRet = 0, false
+			e.Squad, e.tacRet, e.tacSq = 0, false, nil
 			continue
 		}
+		e.tacSq = sq
 		if !e.Alive() {
 			continue
 		}
@@ -291,6 +292,7 @@ func (g *Game) tacRefreshSquads() {
 				g.msg(Tf("%s 분대가 전멸했습니다.", GD.Units[sq.UID].Name), hexc(0xff9070))
 			}
 			delete(t.Squads, id)
+			g.tacSquadLost(sq)
 			continue
 		}
 		sq.UID = sq.members[0].U.ID
@@ -406,7 +408,7 @@ func (g *Game) tacRetreatMove(sq *TacSquad, b *Ent) {
 	for _, e := range ms {
 		e.tacRet, e.Stand, e.AutoTgt = true, false, false
 	}
-	g.CmdFormationMove(ms, tx, ty, 0)
+	g.CmdFormationMove(ms, tx, ty, 0) // 퇴각 중에는 진형을 풀고 달린다
 	for _, e := range ms {
 		e.FormSpd = 0
 	}
@@ -433,7 +435,7 @@ func (g *Game) TacReinforce(sq *TacSquad) (bool, string) {
 		return false, "본부나 전진기지 근처에서만 보충할 수 있습니다"
 	}
 	u := GD.Units[sq.UID]
-	c := tacMemberCost(p, u)
+	c := g.tacMemberCostNow(p, u)
 	n := 0
 	for n < missing && p.Pay(c) {
 		n++
@@ -452,7 +454,17 @@ func (g *Game) tacReinforceCost(sq *TacSquad) (Cost, int) {
 	if missing <= 0 {
 		return Cost{}, 0
 	}
-	return tacMemberCost(g.P[sq.Owner], GD.Units[sq.UID]).Scale(float64(missing)), missing
+	return g.tacMemberCostNow(g.P[sq.Owner], GD.Units[sq.UID]).Scale(float64(missing)), missing
+}
+
+// tacMemberCostNow: 지금 보충 한 명의 값(열세 보정을 받는 편은 조금 싸다).
+func (g *Game) tacMemberCostNow(p *Player, u *UnitData) Cost {
+	c := tacMemberCost(p, u)
+	if f := g.tacComeback(teamOf(p)); f > 0 {
+		k := 1 - tacComebackReinforce*f
+		c = Cost{F: math.Ceil(c.F * k), G: math.Ceil(c.G * k)}
+	}
+	return c
 }
 
 // ---- 주기 처리: 퇴각 도착, 보충 도착, 회복, 숙련도 ----
@@ -488,6 +500,7 @@ func (g *Game) tacSquadTick(dt float64) {
 			}
 			if done {
 				sq.Retreat = false
+				sq.tacRallied()
 				for _, e := range sq.members {
 					e.tacRet = false
 				}
@@ -518,6 +531,14 @@ func (g *Game) tacSquadTick(dt float64) {
 			for _, e := range sq.members {
 				if e.Alive() && e.HP < e.St.HP {
 					e.HP = math.Min(e.St.HP, e.HP+e.St.HP*tacBaseHeal*dt)
+				}
+			}
+		}
+		// 치료소: 전투 밖의 분대를 치료한다(보충은 하지 않는다)
+		if g.Time-sq.hurtT > 4 && g.tacNearPoint(p, tacHospital, x, y, tacHospitalRadius) {
+			for _, e := range sq.members {
+				if e.Alive() && e.HP < e.St.HP {
+					e.HP = math.Min(e.St.HP, e.HP+e.St.HP*tacHospitalHeal*dt)
 				}
 			}
 		}

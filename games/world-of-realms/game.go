@@ -166,10 +166,11 @@ type Ent struct {
 	Sel bool
 
 	// 전술 전투(0이면 기존 동작)
-	Squad   int   // 분대 번호
-	Vet     uint8 // 숙련도 단계(0~3)
-	TacRole uint8 // 건물의 전술 역할: 1 본부, 2 본부 방어탑, 3 전진기지
-	tacRet  bool  // 퇴각 중(분대 표에서 옮겨 적는다)
+	Squad   int       // 분대 번호
+	Vet     uint8     // 숙련도 단계(0~3)
+	TacRole uint8     // 건물의 전술 역할: 1 본부, 2 본부 방어탑, 3 전진기지
+	tacRet  bool      // 퇴각 중(분대 표에서 옮겨 적는다)
+	tacSq   *TacSquad // 속한 분대(분대 표에서 옮겨 적는다. 기존 모드에서는 늘 nil)
 }
 
 func (e *Ent) Alive() bool { return !e.Dead && e.HP > 0 }

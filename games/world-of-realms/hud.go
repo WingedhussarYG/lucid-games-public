@@ -938,7 +938,11 @@ func (h *HUD) commandAt(wx, wy float64, t *Ent, shift bool) {
 				land = append(land, e)
 			}
 		}
-		g.CmdFormationMove(land, wx, wy, h.formation)
+		if g.Tac != nil {
+			g.tacMove(land, wx, wy, h.formation) // 전술 전투: 방패벽·쐐기를 친 분대는 제 진형으로
+		} else {
+			g.CmdFormationMove(land, wx, wy, h.formation)
+		}
 		g.CmdFormationMove(sea, wx, wy, h.formation)
 		g.FX = append(g.FX, &FX{X: wx, Y: wy, Dur: 0.5, Kind: 3})
 	}

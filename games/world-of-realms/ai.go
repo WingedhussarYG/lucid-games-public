@@ -24,9 +24,10 @@ type AI struct {
 	scoutWP     int
 	wonderMode  bool
 	pushT       float64
-	saving      bool    // 시대 발전 자원을 모으는 중(주민 생산 중지)
-	tacPlanT    float64 // 전술 전투: 다음 편성 시각
-	tacSaveF    float64 // 전술 전투: 기술 단계를 위해 아끼는 보급
+	saving      bool     // 시대 발전 자원을 모으는 중(주민 생산 중지)
+	tacPlanT    float64  // 전술 전투: 다음 편성 시각
+	tacSaveF    float64  // 전술 전투: 기술 단계를 위해 아끼는 보급
+	tac         tacAIMem // 전술 전투 2차: 컴퓨터 지휘가 기억해 두는 값(tactical_ai.go)
 }
 
 func newAI(g *Game, p *Player, d int) *AI {

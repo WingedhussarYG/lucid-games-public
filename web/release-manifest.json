@@ -118,12 +118,12 @@
    "edition": "public",
    "id": "world-of-realms",
    "title": "World of Realms",
-   "version": "6.0.2-public.6",
+   "version": "6.0.2-public.7",
    "kind": "static",
    "entry": "index.html",
-   "bytes": 17030263,
-   "sha256": "d454a8e0dc086770ad29df7df75b468933e6085ed2a0e5935790a5cbd1d0b7cf",
-   "file": "world-of-realms-6.0.2-public.6.lgm"
+   "bytes": 17078467,
+   "sha256": "9c670105832588262639e962edaa14deed70afdc98db9711723096e1e565cd96",
+   "file": "world-of-realms-6.0.2-public.7.lgm"
   }
  ],
  "files": [
@@ -145,6 +145,6 @@
   "pit-manager-v34-public.13.lgm",
   "sports-empire-v28-public.12.lgm",
   "touchline-manager-v55-public.17.lgm",
-  "world-of-realms-6.0.2-public.6.lgm"
+  "world-of-realms-6.0.2-public.7.lgm"
  ]
 }

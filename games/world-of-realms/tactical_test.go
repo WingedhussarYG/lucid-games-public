@@ -175,9 +175,9 @@ func TestTacticalSetup(t *testing.T) {
 	}
 }
 
-// 거점: 지도 크기에 따라 5~9개, 플레이어마다 같은 상대 위치, 모든 본부에서 걸어서 닿음.
+// 거점: 지도 크기에 따라 5~9개에 특수 거점(감시탑·치료소)이 플레이어마다 하나씩, 같은 상대 위치, 모든 본부에서 걸어서 닿음.
 func TestTacticalPoints(t *testing.T) {
-	want := map[int]int{96: 5, 120: 5, 144: 7, 168: 7, 200: 9}
+	want := map[int]int{96: 9, 120: 9, 144: 11, 168: 11, 200: 13}
 	for _, m := range []string{tmap(0), tmap(1), tmap(2)} {
 		for size, n := range want {
 			g := tacGame(m, size, int64(size)+3, 1, tcv(0), tcv(2))
@@ -185,19 +185,19 @@ func TestTacticalPoints(t *testing.T) {
 			if len(pts) != n {
 				t.Errorf("%s %d: %d points, want %d", m, size, len(pts), n)
 			}
-			kinds := [3]int{}
+			kinds := [tacKinds]int{}
 			for _, pt := range pts {
 				kinds[pt.Kind]++
 				if e := g.E(pt.EntID); e == nil || e.NK != NMonument || e.Name() != tacPointNames[pt.Kind] {
 					t.Errorf("%s %d: point marker missing", m, size)
 				}
 			}
-			if kinds[tacSupply] == 0 || kinds[tacStrategic] == 0 || kinds[tacVictory] == 0 || kinds[tacVictory]%2 != 1 {
+			if kinds[tacSupply] == 0 || kinds[tacStrategic] == 0 || kinds[tacVictory] == 0 || kinds[tacVictory]%2 != 1 || kinds[tacWatch] != 2 || kinds[tacHospital] != 2 {
 				t.Errorf("%s %d: kinds %v", m, size, kinds)
 			}
 			// 공평: 종류별로 본부에서 거점까지의 거리 목록이 두 플레이어에게 거의 같다
 			h0, h1 := g.tacHQ(0), g.tacHQ(1)
-			for k := 0; k < 3; k++ {
+			for k := 0; k < tacKinds; k++ {
 				var s0, s1 float64
 				for _, pt := range pts {
 					if pt.Kind == k {
@@ -223,11 +223,11 @@ func TestTacticalPoints(t *testing.T) {
 			}
 		}
 	}
-	// 여럿이 할 때도 5~9개
+	// 여럿이 할 때도 한도(13개) 안
 	for np := 3; np <= 8; np++ {
 		civs := []string{tcv(0), tcv(2), tcv(3), tcv(1), tcv(4), tcv(6), tcv(5), tcv(7)}[:np]
 		g := tacGame(tmap(0), 168, 21, 1, civs...)
-		if n := len(g.Tac.Points); n < 4 || n > 9 {
+		if n := len(g.Tac.Points); n < 4 || n > tacMaxPoints {
 			t.Errorf("%d players: %d points", np, n)
 		}
 	}

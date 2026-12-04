@@ -101,7 +101,7 @@ def verify(module, tests, chromium, flags, output):
         with module.open('rb') as archive:
             digest = hashlib.file_digest(archive, 'sha256').hexdigest()
         evidence = {'members': len(paths), 'wasm_sha256': wasm_hash,
-                    'module_fields': {'id': 'world-of-realms', 'version': '6.0.2-public.6',
+                    'module_fields': {'id': 'world-of-realms', 'version': '6.0.2-public.7',
                                       'bytes': module.stat().st_size, 'sha256': digest},
                     'profiles': profiles, 'test_exit': result,
                     'tests': [line for line in messages if line.startswith(('=== RUN', '--- PASS'))

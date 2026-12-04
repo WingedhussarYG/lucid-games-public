@@ -155,6 +155,9 @@ func (g *Game) unitSpeed(e *Ent) float64 {
 	if e.tacRet {
 		s *= tacRetreatSpeed
 	}
+	if e.tacSq != nil {
+		s *= e.tacSq.speedMul() // 전술 전투: 방패벽은 느리다
+	}
 	return s * gameSpeedFactor * g.krabiDebuff(e) * g.speed57(e)
 }
 
@@ -175,6 +178,9 @@ func (g *Game) updateUnit(e *Ent, dt float64) {
 	}
 	if e.Cool > 0 {
 		e.Cool -= dt * g.krabiDebuff(e) * g.attackRate57(e)
+		if e.tacSq != nil {
+			e.Cool += dt * (1 - e.tacSq.rateMul()) // 전술 전투: 사기가 낮으면 공격 대기 시간이 더디게 준다
+		}
 	}
 	if e.NavalChargeT > 0 {
 		e.NavalChargeT -= dt
@@ -959,6 +965,9 @@ func (g *Game) launch(owner, src int, st *Stats, x, y, z float64, t *Ent, kind i
 	st = &shot
 	tx, ty := t.CX(), t.CY()
 	miss := g.rng.Float64()*100 > st.Acc
+	if g.Tac != nil {
+		miss = g.tacMiss(src, miss) // 전술 전투: 사기가 낮으면 더 자주 빗나간다
+	}
 	var bdps, bdur float64
 	if s := g.byID[src]; s != nil && s.T == EUnit {
 		bdps, bdur = burnOf(s.U)
@@ -1147,7 +1156,7 @@ func (g *Game) dealDamage(owner, src int, st *Stats, t *Ent, frac float64) {
 	st, def, protection := g.damage57(src, st, def, t)
 	dmg := calcDamage(st, def) * frac * g.hgtBonus(src, t) * g.siamProtection(t) * protection
 	if g.Tac != nil {
-		dmg = g.tacDamage(src, t, dmg)
+		dmg = g.tacDamage(src, t, dmg, st)
 	}
 	t.HP -= dmg
 	if t.HP <= 0 {
