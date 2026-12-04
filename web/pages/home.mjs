@@ -38,6 +38,13 @@ function render() {
   document.getElementById('dl-modules').replaceChildren(...(modules.length ? modules.map(d => el('li', {}, el('a', { href: d.url, rel: 'noopener', textContent: I.title(d.game) + ' ' + d.version }), el('small', { textContent: size(d.bytes) }))) : [el('li', { textContent: I.t('soon') })]));
   const repo = document.getElementById('repo'); if (D.repositoryUrl) repo.href = D.repositoryUrl; else repo.hidden = true;
 }
-render(); document.addEventListener('lgp:language', render);
+// Persistent storage: say whether this browser keeps the saves when space runs short, and let the visitor ask for it.
+const persistNote = document.getElementById('persist-status'), persistAsk = document.getElementById('persist-ask');
+let persistState = 'persistUnsupported';
+const showPersist = () => { persistNote.textContent = I.t(persistState); persistAsk.hidden = persistState !== 'persistOff' && persistState !== 'persistDenied'; };
+const readPersist = async () => { try { if (navigator.storage?.persisted) persistState = await navigator.storage.persisted() ? 'persistOn' : 'persistOff'; } catch {} showPersist(); };
+persistAsk.addEventListener('click', async () => { try { persistState = await navigator.storage.persist() ? 'persistOn' : 'persistDenied'; } catch { persistState = 'persistDenied'; } showPersist(); });
+readPersist();
+render(); document.addEventListener('lgp:language', () => { render(); showPersist(); });
 window.__LGP_HOME__ = { data: D };
 await import('/_site/home-saves.mjs');
