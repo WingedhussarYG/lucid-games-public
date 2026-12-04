@@ -10,6 +10,10 @@ body.lgp-play{display:flex;flex-direction:column}
 #lgp-status[data-state=stFailed]{color:#b3261e;font-weight:700}
 #lgp-bar label{display:flex;align-items:center;gap:6px;white-space:nowrap}
 #lgp-bar select{height:28px;padding:0 6px;border-radius:6px;border:1px solid #b9c0bd;background:#fff;color:#1d2733;font:inherit}
+#lgp-notice{flex:none;display:flex;align-items:center;gap:10px;padding:8px 12px;background:#fff4d6;border-bottom:1px solid #e0c36a;color:#3b3212;font:13px/1.45 system-ui,-apple-system,"Noto Sans KR","Noto Sans JP","Noto Sans SC",sans-serif}
+#lgp-notice span{flex:1;min-width:0}
+#lgp-notice a{flex:none;color:#0b6b6b;font-weight:700;white-space:nowrap}
+#lgp-notice button{flex:none;height:28px;padding:0 10px;border-radius:6px;border:1px solid #b9a24a;background:#fff;color:#3b3212;font:inherit;cursor:pointer}
 #lgp-game{flex:1;min-height:0;width:100%;border:0;background:#101617}
 [hidden]{display:none!important}
 @media(max-width:640px){#lgp-bar label span,#lgp-status{display:none}}

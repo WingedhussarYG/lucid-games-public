@@ -42,3 +42,5 @@ details summary{cursor:pointer;font-weight:700}details.panel summary{font-size:1
 footer{margin-top:46px;padding-top:22px;padding-bottom:40px;border-top:3px double var(--line);color:var(--soft);font-size:.92rem}
 [hidden]{display:none!important}
 @media(max-width:640px){.top nav{order:3;flex-basis:100%}.hero{padding-top:34px}.panel{padding:20px 18px}}
+
+.notice{border-left:5px solid var(--red)}.notice ul{margin:0 0 16px;padding-left:1.2em}.notice li{margin:0 0 8px}

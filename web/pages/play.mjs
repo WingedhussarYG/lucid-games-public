@@ -3,6 +3,10 @@ const G = window.__LGP_GAME__, I = window.lgpI18n, frame = document.getElementBy
 I.setTitles({ [G.slug]: G.titles }); I.apply();
 const mode = G.kind === 'portable' && new URLSearchParams(location.search).get('mode') === 'sandbox' ? 'sandbox' : 'player';
 document.getElementById('lgp-mode').hidden = mode !== 'sandbox';
+// Where saves live, shown above the game until the visitor closes it (once per browser).
+const notice = document.getElementById('lgp-notice'), NOTICE_KEY = 'lgp.saveNotice';
+try { notice.hidden = localStorage.getItem(NOTICE_KEY) === '1'; } catch { notice.hidden = false; }
+document.getElementById('lgp-notice-close').addEventListener('click', () => { notice.hidden = true; try { localStorage.setItem(NOTICE_KEY, '1'); } catch {} });
 let state = '';
 const report = key => { state = key; status.textContent = I.t(key); status.dataset.state = key; };
 const retitle = () => { document.title = I.title(G.slug) + ' · Lucid Games Public'; frame.title = I.title(G.slug); };
