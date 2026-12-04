@@ -230,17 +230,20 @@ func TestTacticalSetup(t *testing.T) {
 	}
 }
 
-// 거점: 5~9개, 승리 거점 포함, 모두 걸어서 닿고, 플레이어마다 같은 상대 위치.
+// 거점: 일반 거점 5~9개(2차: 특수 거점을 더해 많아야 tacMaxPoints), 승리 거점 포함, 모두 걸어서 닿고, 플레이어마다 같은 상대 위치.
 func tacCheckPoints(t *testing.T, g *Game, label string) {
 	t.Helper()
 	pts := g.Tac.Points
-	vp := 0
+	vp, regular := 0, 0
 	for _, pt := range pts {
 		if pt.Kind == tacVictory {
 			vp++
 		}
+		if pt.Kind < tacWatch {
+			regular++
+		}
 	}
-	if len(pts) < tacPointsMin || len(pts) > tacPointsMax || vp == 0 {
+	if regular < tacPointsMin || regular > tacPointsMax || len(pts) > tacMaxPoints || vp == 0 {
 		t.Errorf("%s: %d points, %d victory points", label, len(pts), vp)
 		return
 	}
@@ -429,7 +432,7 @@ func TestTacticalIncome(t *testing.T) {
 	for i := range g.Tac.Points {
 		g.Tac.Points[i].Owner = 0
 	}
-	var k [3]int
+	var k [tacKinds]int
 	for _, pt := range g.Tac.Points {
 		k[pt.Kind]++
 	}
@@ -1386,7 +1389,7 @@ func TestTacticalAIGames(t *testing.T) {
 func TestTacticalTranslations(t *testing.T) {
 	tacNeedFiles(t)
 	tacLoad()
-	files, _ := filepath.Glob("m71[0-4]_tactical*.go")
+	files, _ := filepath.Glob("m71[0-47]_tactical*.go")
 	if len(files) < 5 {
 		t.Fatalf("tactical sources not found: %v", files)
 	}

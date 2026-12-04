@@ -25,9 +25,12 @@ const (
 	tacSupply = iota
 	tacStrategic
 	tacVictory
+	tacWatch    // 2차: 관측소(시야)
+	tacHospital // 2차: 야전 구호소(치료·수리)
+	tacKinds
 )
 
-var tacPointNames = [3]string{"보급 거점", "전략 거점", "승리 거점"}
+var tacPointNames = [tacKinds]string{"보급 거점", "전략 거점", "승리 거점", "관측소", "야전 구호소"}
 
 type TacPoint struct {
 	X, Y  float64
@@ -53,7 +56,22 @@ type TacSquad struct {
 	ReB       int     // 보충을 맡은 건물
 	ReT       float64
 	ReCost    Cost // 보충 한 명 값(취소 시 환불)
-	members   []*Ent
+	// 2차(1차 저장 파일에는 없어서 0으로 읽힌다: 제압 없음, 대열 없음)
+	Sup     float64 // 제압 0~100
+	Broken  bool    // 와해되어 스스로 퇴각하는 중
+	Form    int     // 대열
+	members []*Ent
+	// 2차 화면·판단용(저장하지 않는다)
+	lx, ly  float64 // 마지막으로 잰 분대 중심
+	lastN   int     // 마지막으로 센 인원
+	cmdNear bool    // 지휘관 곁
+	cover   int     // 분대 엄폐 단계
+	flankT  float64 // 마지막 측후방 피격 시각
+	flankK  int     // 1 측면, 2 후방
+	hitT    float64 // 마지막으로 적을 친 시각(돌파 쐐기)
+	chargeT float64 // 돌격 효과가 끝나는 시각
+	flank   int     // 컴퓨터: 우회 단계
+	spotT   float64 // 컴퓨터: 엄폐 자리를 고른 시각
 	// 컴퓨터 지휘
 	job    int
 	jobPt  int
@@ -66,8 +84,11 @@ type TacSquad struct {
 
 // tacAIState: 컴퓨터 지휘에 쓰는 플레이어별 값(저장하지 않는다).
 type tacAIState struct {
-	planT float64 // 다음 편성 시각
-	saveF float64 // 기술 단계를 위해 아끼는 보급 물자
+	planT  float64 // 다음 편성 시각
+	saveF  float64 // 기술 단계를 위해 아끼는 보급 물자
+	save   Cost    // 2차: 기술 단계를 위해 아끼는 자원 전체(전진기지·방어탑을 지을 때 남겨 둔다)
+	siege  bool    // 2차: 본부를 칠 만큼 우세한데 공성 화력이 모자라다: 공성 분대를 먼저 뽑는다
+	siegeT float64 // 2차: 이 시각까지는 공성 분대를 계속 모은다
 }
 
 type TacState struct {
@@ -78,6 +99,7 @@ type TacState struct {
 	TierT     []float64       // 플레이어별 기술 단계 올리기 진행(초, 0이면 안 함)
 	hq        []*Ent
 	bases     [][]*Ent
+	towers    [][]*Ent // 본부 방어탑(플레이어별)
 	order     []*TacSquad
 	ai        map[int]*tacAIState
 	vet       map[*Stats]*[4]*Stats // 숙련도 단계별 능력치(기본 능력치마다 한 번만 계산)
@@ -496,6 +518,19 @@ func (g *Game) tacPlacePoints() {
 		}
 		slot(sl[0], sl[1], []int{tacSupply, tacStrategic}[i%2], 14)
 	}
+	// 2차: 특수 거점(관측소, 야전 구호소)을 플레이어마다 같은 상대 위치에 하나씩. 일반 거점 자리는 바뀌지 않는다.
+	for _, sl := range tacSpecialSlots {
+		n0 := len(placed)
+		if len(placed)+len(hqs) <= tacMaxPoints {
+			slot(sl.Fwd, sl.Side, sl.Kind, 10)
+		}
+		for _, sp := range tacSpecialSpare {
+			if len(placed) > n0 || len(placed)+len(hqs) > tacMaxPoints {
+				break
+			}
+			slot(sp[0], sp[1], sl.Kind, 10)
+		}
+	}
 	for _, cd := range placed {
 		g.tacClear(int(cd.x), int(cd.y), 2)
 		pt := TacPoint{X: cd.x, Y: cd.y, Kind: cd.kind, Owner: -1, CapBy: -1}
@@ -577,6 +612,12 @@ func (g *Game) tacTick(dt float64) {
 	for i := range t.bases {
 		t.bases[i] = t.bases[i][:0]
 	}
+	if len(t.towers) != len(g.P) {
+		t.towers = make([][]*Ent, len(g.P))
+	}
+	for i := range t.towers {
+		t.towers[i] = t.towers[i][:0]
+	}
 	for _, e := range g.Kuli {
 		if e.Dead || e.T != EBuilding || e.Owner < 0 {
 			continue
@@ -591,11 +632,15 @@ func (g *Game) tacTick(dt float64) {
 			t.bases[e.Owner] = append(t.bases[e.Owner], e)
 		case tacRoleFwd:
 			t.bases[e.Owner] = append(t.bases[e.Owner], e)
+		case tacRoleHQTower:
+			t.towers[e.Owner] = append(t.towers[e.Owner], e)
 		}
 	}
 	g.tacRefreshSquads()
+	g.tacVisionTick()
 	g.tacCaptureTick(dt)
 	g.tacIncomeTick(dt)
+	g.tacSupTick(dt)
 	g.tacSquadTick(dt)
 	g.tacTierTick(dt)
 	if !g.Over {
@@ -761,7 +806,7 @@ func (g *Game) tacPointMsg(pt *TacPoint, pid int, taken bool) {
 }
 
 // tacTeamPoints: 팀이 가진 거점 수(종류별).
-func (g *Game) tacTeamPoints(team int) (kinds [3]int, total int) {
+func (g *Game) tacTeamPoints(team int) (kinds [tacKinds]int, total int) {
 	for i := range g.Tac.Points {
 		pt := &g.Tac.Points[i]
 		if pt.Owner >= 0 && teamOf(g.P[pt.Owner]) == team {
@@ -833,7 +878,7 @@ func (g *Game) tacDrain(team int) float64 {
 	if bestN > myN {
 		d += tacDrainMajority
 	}
-	return d
+	return d * (1 - tacComebackDrain*g.tacComeback(team))
 }
 
 // tacScoreTick: 승리 점수 감소와 두 가지 승리 조건(점수 0, 본부 파괴).
@@ -1022,14 +1067,22 @@ func tacBldName(e *Ent) string {
 }
 
 // tacDamage: 본부는 피해를 덜 받고, 퇴각 중인 분대도 덜 받는다. 준 피해는 분대 경험치가 된다.
-func (g *Game) tacDamage(src int, t *Ent, dmg float64) float64 {
-	if t.TacRole == tacRoleHQ {
-		dmg *= tacHQDamageMul
+// 2차: 엄폐·대열·측후방·돌격을 반영하고 제압을 올린다(tacCombatMods). st 는 공격하는 쪽의 능력치.
+func (g *Game) tacDamage(src int, t *Ent, dmg float64, st *Stats) float64 {
+	switch t.TacRole {
+	case tacRoleHQ:
+		dmg *= g.tacHQMul(t)
+	case tacRoleHQTower:
+		if g.tacIsolated(t.Owner) {
+			dmg *= tacTowerIsolatedMul
+		}
 	}
 	if t.tacRet {
 		dmg *= tacRetreatDamage
 	}
-	if a := g.byID[src]; a != nil && a.Squad != 0 && a.Owner != t.Owner {
+	a := g.byID[src]
+	dmg = g.tacCombatMods(a, t, dmg, st)
+	if a != nil && a.Squad != 0 && a.Owner != t.Owner {
 		if sq := g.Tac.Squads[a.Squad]; sq != nil {
 			xp := math.Min(dmg, math.Max(0, t.HP+t.Shield))
 			if t.T == EBuilding {
@@ -1044,6 +1097,35 @@ func (g *Game) tacDamage(src int, t *Ent, dmg float64) float64 {
 		}
 	}
 	return dmg
+}
+
+// tacIsolated: 2차 — 플레이어 편이 승리 거점을 하나도 갖지 못했는데 상대 편은 하나 이상 가졌는가(본부가 고립되었는가).
+func (g *Game) tacIsolated(pid int) bool {
+	if pid < 0 || pid >= len(g.P) {
+		return false
+	}
+	team := teamOf(g.P[pid])
+	mine, foe := 0, 0
+	for i := range g.Tac.Points {
+		pt := &g.Tac.Points[i]
+		if pt.Kind != tacVictory || pt.Owner < 0 {
+			continue
+		}
+		if teamOf(g.P[pt.Owner]) == team {
+			mine++
+		} else {
+			foe++
+		}
+	}
+	return mine == 0 && foe > 0
+}
+
+// tacHQMul: 본부가 받는 피해 배율(고립되면 더 크다).
+func (g *Game) tacHQMul(hq *Ent) float64 {
+	if g.tacIsolated(hq.Owner) {
+		return tacHQIsolatedMul
+	}
+	return tacHQDamageMul
 }
 
 // tacSquadCap: 분대 한도.

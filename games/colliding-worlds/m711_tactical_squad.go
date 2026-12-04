@@ -578,6 +578,7 @@ func (g *Game) tacRefreshSquads() {
 		sq.members = append(sq.members, e)
 	}
 	t.order = t.order[:0]
+	var lost []*TacSquad
 	for id, sq := range t.Squads {
 		if len(sq.members) == 0 {
 			if sq.Pending > 0 {
@@ -587,12 +588,17 @@ func (g *Game) tacRefreshSquads() {
 				g.msg(fmt.Sprintf("%s 분대가 전멸했습니다.", GD.Units[sq.UID].Name), hexc(0xff9070))
 			}
 			delete(t.Squads, id)
+			lost = append(lost, sq)
 			continue
 		}
 		sq.UID = sq.members[0].U.ID
 		t.order = append(t.order, sq)
 	}
 	sort.Slice(t.order, func(i, j int) bool { return t.order[i].ID < t.order[j].ID })
+	sort.Slice(lost, func(i, j int) bool { return lost[i].ID < lost[j].ID })
+	for _, sq := range lost {
+		g.tacSquadLost(sq) // 2차: 곁의 분대가 제압을 받는다
+	}
 }
 
 // tacSquadsOf: 플레이어의 분대(번호 순).
@@ -735,7 +741,7 @@ func (g *Game) TacReinforce(sq *TacSquad) (bool, string) {
 		return false, "본부나 전진기지 근처에서만 보충할 수 있습니다"
 	}
 	u := GD.Units[sq.UID]
-	c := tacMemberCost(p, u)
+	c := g.tacMemberCostNow(p, u)
 	n := 0
 	for n < missing && p.Pay(c) {
 		n++
@@ -754,7 +760,7 @@ func (g *Game) tacReinforceCost(sq *TacSquad) (Cost, int) {
 	if missing <= 0 {
 		return Cost{}, 0
 	}
-	return tacMemberCost(g.P[sq.Owner], GD.Units[sq.UID]).Scale(float64(missing)), missing
+	return g.tacMemberCostNow(g.P[sq.Owner], GD.Units[sq.UID]).Scale(float64(missing)), missing
 }
 
 // ---- 주기 처리: 퇴각 도착, 보충 도착, 회복, 숙련도 ----
@@ -790,6 +796,7 @@ func (g *Game) tacSquadTick(dt float64) {
 			}
 			if done {
 				sq.Retreat = false
+				sq.tacRallied()
 				for _, e := range sq.members {
 					e.tacRet = false
 				}
@@ -815,6 +822,8 @@ func (g *Game) tacSquadTick(dt float64) {
 				}
 			}
 		}
+		// 2차: 야전 구호소 둘레에서 회복
+		g.tacHospitalTick(sq, x, y, base != nil && bd <= tacBaseRadius, dt)
 		// 기지 근처에서 싸우지 않을 때 회복
 		if base != nil && bd <= tacBaseRadius && g.Time-sq.hurtT > 4 {
 			for _, e := range sq.members {

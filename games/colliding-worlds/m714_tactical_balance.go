@@ -98,7 +98,107 @@ const (
 
 	// 지휘관
 	tacCommanderSec = 30.0
+
+	// ---- 2차: 제압(분대마다 0~100, 높을수록 몰린 상태) ----
+	tacSupPinned       = 50.0 // 제압이 이 이상이면 위축: 공격 속도·명중이 떨어지기 시작한다
+	tacSupBroken       = 80.0 // 이 이상이면 와해: 스스로 퇴각한다
+	tacSupRally        = 55.0 // 퇴각을 마친 분대의 제압은 많아야 이만큼으로 내려온다
+	tacSupDeath        = 50.0 // 분대원 전원을 잃을 때 오르는 총량(한 기를 잃으면 이 값 / 정원)
+	tacSupDamage       = 25.0 // 분대 전체 체력(보호막 포함)만큼 피해를 받을 때 오르는 양
+	tacSupSideMul      = 1.6  // 측면에서 받은 피해가 제압을 올리는 배율
+	tacSupRearMul      = 2.2  // 후방에서 받은 피해가 제압을 올리는 배율
+	tacSupOutnumber    = 1.5  // 둘레의 적 전력이 아군의 이 배 이상이면 수적 열세
+	tacSupOutnumberSec = 2.0  // 수적 열세로 싸우는 동안 초당 오르는 양
+	tacSupNearRadius   = 9.0  // 수적 열세·이웃 분대 전멸을 따지는 거리(칸)
+	tacSupCmdDeath     = 18.0 // 지휘관이 쓰러지면 모든 분대에 오르는 양
+	tacSupCmdDeathNear = 32.0 // 지휘관 곁(지휘 반경 안)에 있던 분대에 오르는 양
+	tacSupSquadLost    = 12.0 // 가까이 있던 아군 분대가 전멸하면 오르는 양
+	tacSupCalmSec      = 5.0  // 이만큼 피해를 받지 않으면 전투 밖으로 본다
+	tacSupRecover      = 2.5  // 전투 밖에서 초당 내려가는 양
+	tacSupBaseRecover  = 5.0  // 본부·전진 기지 근처에서 추가로 내려가는 양
+	tacSupCmdRecover   = 2.5  // 지휘관 곁에서 추가로 내려가는 양
+	tacSupCmdRadius    = 8.0  // 지휘 반경(칸)
+	tacSupCmdShield    = 0.75 // 지휘관 곁에서는 제압이 이 배율로 덜 오른다
+	tacSupVetShield    = 0.10 // 숙련도 한 단계마다 제압이 덜 오르는 비율
+	tacSupHugeMul      = 0.5  // 초대형 분대는 제압이 이 배율로 덜 오른다
+	tacSupAAMul        = 1.5  // 대공 무기에 맞은 비행 분대는 제압이 이 배율로 더 오른다
+	tacPinnedRate      = 0.25 // 와해 직전일 때 공격 속도 감소(위축 구간에서 0부터 차츰 커진다)
+	tacPinnedMiss      = 0.20 // 와해 직전일 때 원거리 공격이 추가로 빗나갈 확률
+
+	// ---- 2차: 엄폐(원거리 피해만 줄인다) ----
+	tacCoverLightMul   = 0.85 // 가벼운 엄폐: 숲·구조물·건물에서 두 칸 안, 또는 비탈
+	tacCoverHeavyMul   = 0.70 // 든든한 엄폐: 숲·거대 구조물·다 지은 건물 바로 옆
+	tacCoverSlope      = 0.3  // 이웃 칸과 땅 높이 차가 이만큼(칸)이면 비탈(높낮이가 있는 도시·지형 지도에서만)
+	tacCoverPointBlank = 2.5  // 이 거리 안에서 쏘면 엄폐가 듣지 않는다
+	tacCoverRange      = 1.5  // 사거리가 이 이상인 공격을 원거리로 본다
+
+	// ---- 2차: 측후방 피해 ----
+	tacFlankFrontCos = 0.30  // 분대가 보는 방향과 공격 방향의 코사인이 이 이상이면 정면
+	tacFlankRearCos  = -0.50 // 이 이하이면 후방, 그 사이는 측면
+	tacFlankSideDmg  = 0.15  // 측면 추가 피해
+	tacFlankRearDmg  = 0.30  // 후방 추가 피해
+	tacFlankShowSec  = 1.4   // 측후방 피격 표시가 떠 있는 시간
+
+	// ---- 2차: 대열 ----
+	tacWallSpeed       = 0.75 // 방벽 대열: 이동 속도 배율
+	tacWallFrontRanged = 0.60 // 방벽 대열: 정면에서 날아온 원거리 피해 배율
+	tacWedgeCharge     = 1.35 // 돌파 쐐기: 돌격 중 근접 피해 배율
+	tacWedgeChargeShot = 1.15 // 돌파 쐐기: 돌격 중 원거리 피해 배율(가까이 붙어 쏘는 몫)
+	tacWedgeChargeSec  = 3.0  // 돌파 쐐기: 첫 타격 뒤 돌격 효과가 이어지는 시간
+	tacWedgeRearmSec   = 8.0  // 돌파 쐐기: 이만큼 공격을 쉬어야 다시 돌격할 수 있다
+	tacWedgeFlankMul   = 1.5  // 돌파 쐐기: 측후방 추가 피해가 이 배로 커진다
+	tacWedgeShock      = 1.5  // 돌파 쐐기: 돌격 타격이 상대 제압을 올리는 배율
+	tacFormMinAlive    = 2    // 대열 효과는 이 인원 이상 살아 있을 때만
+	tacFormSwitchSec   = 1.5  // 대열을 바꾸면 이만큼 공격을 쉰다
+
+	// ---- 2차: 특수 거점 ----
+	tacMaxPoints      = 13    // 거점 최대 수(특수 거점 포함)
+	tacWatchVision    = 14.0  // 관측소: 주인 편이 보는 반경(칸)
+	tacHospitalRadius = 9.0   // 야전 구호소: 치료·수리 반경(칸)
+	tacHospitalHeal   = 0.012 // 야전 구호소: 전투 밖 분대의 초당 회복(최대 체력 대비, 생체·기계 모두)
+	tacHospitalSup    = 2.0   // 야전 구호소: 전투 밖 분대의 제압이 초당 추가로 내려가는 양
+
+	// ---- 2차: 열세 보정(점수가 크게 뒤진 편) ----
+	tacComebackGap       = 100.0 // 선두와 승리 점수 차가 이만큼 벌어지면 보정이 시작된다
+	tacComebackFull      = 250.0 // 이만큼 벌어지면 보정이 최대가 된다
+	tacComebackDrain     = 0.15  // 최대 보정일 때 점수 감소가 줄어드는 비율
+	tacComebackReinforce = 0.25  // 최대 보정일 때 보충 비용이 줄어드는 비율
+
+	// ---- 2차: 컴퓨터 지휘 ----
+	tacAIAssaultRatio  = 1.6   // 내 전력이 상대의 이 배 이상이면 거점이 남아 있어도 본부를 친다
+	tacAIAssaultKeep   = 1.1   // 치던 중에는 이 배 이상이면 계속한다
+	tacAIAssaultHQLow  = 0.5   // 상대 본부 체력이 이 비율 아래면 조금만 우세해도(계속 기준) 끝내러 간다
+	tacAIAssaultMaxSec = 600.0 // 지금 병력으로 본부를 부수는 데 이보다 오래 걸리면(또는 점수로 이기는 것보다 느리면) 치지 않는다
+	tacAISiegeDPS      = 2.5   // 본부에 초당 이만큼 피해를 주는 분대를 공성 분대로 센다
+	tacAIAssaultEff    = 0.4   // 본부 공격의 실제 화력 비율(다친 분대가 물러났다 돌아오는 몫을 뺀 어림값)
+	tacAISiegeGoal     = 8     // 본부를 칠 만할 때 모으는 공성 분대 수
+	tacAISiegeKeepSec  = 150.0 // 한 번 모으기로 하면 이 시간 동안은 계속 모은다
+	tacAIFlankSide     = 8.0   // 우회 분대가 거점 옆으로 돌아가는 거리(칸)
+	tacAICoverRadius   = 4.0   // 거점을 지킬 때 엄폐 자리를 찾는 반경(칸)
+	tacAISupRetreat    = 68.0  // 컴퓨터(보통 이상)는 제압이 이 이상이면 와해 전에 물린다
+	tacAIDeployRange   = 10.0  // 전개해야 쏘는 포는 적이 이 거리 안에 들어오면 전개한다
+
+	// ---- 2차: 고립된 본부(이 게임만의 규칙) ----
+	// 승리 거점을 하나도 갖지 못했는데 상대 편은 하나 이상 가진 편의 본부와 본부 방어탑은 보급이 끊겨 더 쉽게 부서진다.
+	// (1차·2차 컴퓨터 대전에서 본부 파괴로 끝난 판이 80판에 1~2판뿐이어서, 크게 이긴 쪽이 판을 끝낼 길을 조금 넓힌다.)
+	tacHQIsolatedMul    = 0.65 // 고립된 본부가 받는 피해 배율(평소 tacHQDamageMul)
+	tacTowerIsolatedMul = 1.3  // 고립된 본부 방어탑이 받는 피해 배율(평소 1)
 )
+
+// 컴퓨터가 거점 종류를 얼마나 값지게 보는지(보급, 전략, 승리, 관측소, 야전 구호소)
+var tacKindWeight = [5]float64{1.0, 1.25, 2.0, 0.8, 1.0}
+
+// 특수 거점 자리(앞, 옆, 종류). 일반 거점을 모두 놓은 뒤 같은 방식으로 플레이어마다 하나씩 놓는다.
+var tacSpecialSlots = []struct {
+	Fwd, Side float64
+	Kind      int
+}{
+	{0.66, 0.12, tacWatch},
+	{0.42, -0.24, tacHospital},
+}
+
+// 특수 거점을 위 자리에 놓지 못했을 때 차례로 써 보는 자리(앞, 옆)
+var tacSpecialSpare = [][2]float64{{0.55, -0.12}, {0.3, 0.12}, {0.48, 0.42}, {0.48, -0.42}, {0.25, -0.6}, {0.25, 0.6}, {0.7, 0.32}, {0.7, -0.32}}
 
 // 숙련도 단계에 필요한 누적 경험치(분대가 준 피해)
 var tacVetXP = [3]float64{350, 1000, 2200}

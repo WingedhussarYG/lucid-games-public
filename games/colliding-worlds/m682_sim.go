@@ -154,6 +154,9 @@ func (g *Game) unitSpeed(e *Ent) float64 {
 	if e.tacRet {
 		s *= tacRetreatSpeed
 	}
+	if e.Squad != 0 && g.Tac != nil {
+		s *= g.tacSpeedMul(e)
+	}
 	if e.BuffT > g.Time {
 		s *= 1.2
 	}
@@ -206,7 +209,11 @@ func (g *Game) updateUnit(e *Ent, dt float64) {
 		e.HP = math.Min(e.St.HP, e.HP+e.St.Regen/60*dt)
 	}
 	if e.Cool > 0 {
-		e.Cool -= dt
+		if e.Squad != 0 && g.Tac != nil {
+			e.Cool -= dt * g.tacRateMul(e)
+		} else {
+			e.Cool -= dt
+		}
 	}
 	if e.FaithT > 0 {
 		e.FaithT -= dt
@@ -1032,6 +1039,9 @@ func (g *Game) fire(e *Ent, t *Ent) {
 func (g *Game) launch(owner, src int, st *Stats, x, y, z float64, t *Ent, kind int, splash float64) {
 	tx, ty := t.CX(), t.CY()
 	miss := g.rng.Float64()*100 > st.Acc
+	if g.Tac != nil {
+		miss = g.tacMiss(src, miss)
+	}
 	var bdps, bdur float64
 	srcUnit := 0
 	if s := g.byID[src]; s != nil && s.T == EUnit {
@@ -1204,7 +1214,7 @@ func (g *Game) dealDamage(owner, src int, st *Stats, t *Ent, frac float64) {
 	}
 	dmg *= g.abDmgMul(src, t)
 	if g.Tac != nil {
-		dmg = g.tacDamage(src, t, dmg)
+		dmg = g.tacDamage(src, t, dmg, st)
 	}
 	actual := g.shieldAbsorb(t, dmg)
 	t.HP -= actual
