@@ -3,6 +3,7 @@
 # EXPECTED-SHA256.txt (the reviewed checksums), OBSOLETE.txt (old asset names to delete) and RELEASE-NOTES.md.
 # This workflow joins the parts and checks every file against the checksum committed below for that list,
 # builds the source ZIP from the target commit, uploads the new files, deletes the obsolete ones,
+# rewrites SHA256SUMS.txt so that it lists every file of the release,
 # moves the tag to the target commit, updates the notes and then deletes the temporary branches.
 # Run it by hand: Actions > Update release files > Run workflow. Nothing here runs on push.
 name: Update release files
@@ -84,6 +85,20 @@ jobs:
             if [ -e "$RUNNER_TEMP/release/$name" ]; then echo "refusing to delete $name: it is also a new file"; exit 1; fi
             gh release delete-asset "$TAG" "$name" --repo "$GITHUB_REPOSITORY" --yes || echo "not present: $name"
           done < "$RUNNER_TEMP/parts/OBSOLETE.txt"
+          # SHA256SUMS.txt lists every file of the release, not only the ones replaced in this run: files kept from
+          # before take the digest GitHub recorded at their upload, or are downloaded and hashed when it has none.
+          cd "$RUNNER_TEMP/release" && : > "$RUNNER_TEMP/all-sums.txt"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.assets[] | select(.name != "SHA256SUMS.txt") | "\(.name)\t\(.digest // "")"' | sort > "$RUNNER_TEMP/assets.tsv"
+          while IFS="$(printf '\t')" read -r name digest; do
+            if [ -e "$name" ]; then sum=$(sha256sum "$name" | cut -d' ' -f1)
+            elif [ -n "$digest" ]; then sum=${digest#sha256:}
+            else gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$name" --dir "$RUNNER_TEMP/kept" --clobber; sum=$(sha256sum "$RUNNER_TEMP/kept/$name" | cut -d' ' -f1); rm -f "$RUNNER_TEMP/kept/$name"; fi
+            echo "$sum" | grep -qE '^[0-9a-f]{64}$'
+            echo "$sum  $name" >> "$RUNNER_TEMP/all-sums.txt"
+          done < "$RUNNER_TEMP/assets.tsv"
+          cp "$RUNNER_TEMP/all-sums.txt" SHA256SUMS.txt && cat SHA256SUMS.txt
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber SHA256SUMS.txt
+          cd "$GITHUB_WORKSPACE"
           git tag -f "$TAG" "$sha" && git push -f origin "refs/tags/$TAG"
           gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --target "$sha" --notes-file "$RUNNER_TEMP/parts/RELEASE-NOTES.md" --latest
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | "\(.name) \(.size)"'
