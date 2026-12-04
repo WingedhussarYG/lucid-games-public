@@ -13,8 +13,8 @@ How it works
      they write the tables the game really uses, and the game's own translations, as JSON.
   2. The JSON is cached in wiki-src/.cache/. If Go is missing or a game does not compile at
      the moment, the cached export is used and the report says so.
-  3. The tactical-combat section reads tactical_balance.go and tactical*.go directly from
-     the live source, so it follows that mode as it is at the time of the run.
+  3. The tactical-combat sections read each game's tactical balance file and tactical*.go
+     directly from the live source, so it follows that mode as it is at the time of the run.
   4. Pages are written for the seven site languages; report.json lists counts, untranslated
      game strings and facts in the wiki prose that no longer match the code.
 
@@ -41,6 +41,7 @@ import realms   # noqa: E402
 import cw       # noqa: E402
 
 GAME_DIRS = {'realms': 'world-of-realms', 'cw': 'colliding-worlds'}
+TAC_GLOB = {'realms': 'tactical*.go', 'cw': 'm71*_tactical*.go'}
 SKIP_TOP = {'build', 'packaging', 'tools', '.git', 'dist', 'node_modules'}
 
 
@@ -93,18 +94,17 @@ def export(game, work, report, use_go):
     """Return {name: data} for the game's exports, from a fresh run or from the cache."""
     os.makedirs(CACHE, exist_ok=True)
     src = os.path.join(GAMES, GAME_DIRS[game])
-    outs = {'realms': {'realms': 'WIKI_DUMP', 'realms_tac': 'WIKI_DUMP_TAC'}, 'cw': {'cw': 'WIKI_DUMP'}}[game]
+    outs = {'realms': {'realms': 'WIKI_DUMP', 'realms_tac': 'WIKI_DUMP_TAC'}, 'cw': {'cw': 'WIKI_DUMP', 'cw_tac': 'WIKI_DUMP_TAC'}}[game]
     tests = {'realms': {'realms_wikidump_test.go': 'zz_wikidump_test.go', 'realms_wikidump_tac_test.go': 'zz_wikidump_tac_test.go'},
-             'cw': {'cw_wikidump_test.go': 'zz_wikidump_test.go'}}[game]
+             'cw': {'cw_wikidump_test.go': 'zz_wikidump_test.go', 'cw_wikidump_tac_test.go': 'zz_wikidump_zztac_test.go'}}[game]
     fresh = {}
     if use_go:
         t0 = time.time()
         dst = copy_source(game, work)
         extra = list((realms if game == 'realms' else cw).EXTRA)
-        if game == 'realms':
-            import glob
-            tfiles = [f for f in sorted(glob.glob(os.path.join(src, 'tactical*.go'))) if not f.endswith('_test.go')]
-            extra += harvest_korean(tfiles)
+        import glob
+        tfiles = [f for f in sorted(glob.glob(os.path.join(src, TAC_GLOB[game]))) if not f.endswith('_test.go')]
+        extra += harvest_korean(tfiles)
         extra_path = os.path.join(work, game + '_extra.json')
         json.dump(sorted(set(extra)), open(extra_path, 'w', encoding='utf-8'), ensure_ascii=False)
         for a, b in tests.items():
@@ -117,10 +117,12 @@ def export(game, work, report, use_go):
                 os.remove(tmp[name])
             env[var] = tmp[name]
         ok, msg = go_test(dst, '^TestWikiDump', env)
-        if not ok and game == 'realms':
+        if not ok:
             # the tactical mode is being worked on: retry without its export so the rest survives
-            report['warnings'].append('realms: export with the tactical file failed, retried without it: ' + msg[-600:])
-            os.remove(os.path.join(dst, 'zz_wikidump_tac_test.go'))
+            report['warnings'].append(game + ': export with the tactical file failed, retried without it: ' + msg[-600:])
+            for f in ('zz_wikidump_tac_test.go', 'zz_wikidump_zztac_test.go'):   # (the cw one sorts after the main export, which loads the data)
+                if os.path.exists(os.path.join(dst, f)):
+                    os.remove(os.path.join(dst, f))
             ok, msg = go_test(dst, '^TestWikiDump$', env)
         if not ok:
             report['warnings'].append('%s: Go export failed, cached data used. %s' % (game, msg[-800:]))
@@ -242,6 +244,9 @@ def main():
     tac_src = os.path.join(GAMES, GAME_DIRS['realms'])
     data['tac_consts'] = parse_go_consts(os.path.join(tac_src, 'tactical_balance.go'))
     data['tac_notes'] = tac_setup_notes(os.path.join(tac_src, 'tactical_hud.go'))
+    cw_src = os.path.join(GAMES, GAME_DIRS['cw'])
+    data['cw_tac_consts'] = parse_go_consts(os.path.join(cw_src, 'm714_tactical_balance.go'))
+    data['cw_tac_notes'] = tac_setup_notes(os.path.join(cw_src, 'm713_tactical_hud.go'))
     data['cw_roles'] = cw_role_names(os.path.join(GAMES, GAME_DIRS['cw']))
     if not data['cw_roles']:
         report['warnings'].append('cw: role constants not found in the source; unit roles are grouped by category only')

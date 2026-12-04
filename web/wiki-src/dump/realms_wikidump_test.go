@@ -208,7 +208,7 @@ func TestWikiDump(t *testing.T) {
 	for _, m := range mapTypes {
 		d := mapDefOf(m.Key)
 		maps = append(maps, wd{"key": m.Key, "name": d.Name, "cat": d.Cat, "desc": d.Desc, "naval": d.Naval, "nolink": d.NoLink,
-			"island": d.Island, "nomad": d.Nomad, "real": d.Mask != nil})
+			"island": d.Island, "nomad": d.Nomad, "real": d.Mask != nil, "legacy": d.Legacy})
 	}
 	out["maps"] = maps
 

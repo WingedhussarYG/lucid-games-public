@@ -1,5 +1,5 @@
 {
-  "_comment": "The one file that opens games and downloads on the public home page. status: 'soon' shows the entry as being prepared; 'ready' opens it. A game also needs its reviewed module passed to build.py --modules; without it the game stays 'soon'. A download needs status 'ready' and either url or file (file is resolved against the GitHub release in ../site.config.json). approvedSha256 (optional) pins the exact reviewed module file; a rebuilt module with another checksum stays closed until the pin is updated.",
+  "_comment": "The one file that opens games and downloads on the public home page. status: 'soon' shows the entry as being prepared; 'ready' opens it. A game also needs its reviewed module passed to build.py --modules; without it the game stays 'soon'. A download needs status 'ready' and either url or file (file is resolved against the GitHub release in ../site.config.json). approvedSha256 (optional) pins the exact reviewed module file; a rebuilt module with another checksum stays closed until the pin is updated. requires (optional): the device a game needs. The only value is 'keyboard-mouse': the home page, the play page and the launchers say that a desktop computer with a keyboard and a mouse is needed, and phones and tablets (web and mobile app) list the game with that reason but do not start or download it; saves are still exported and imported there. Which browsers count as phones and tablets is decided in runtime/device.js.",
   "robots": "noindex",
   "groups": [
     {
@@ -111,6 +111,7 @@
     },
     "world-of-realms": {
       "kind": "static",
+      "requires": "keyboard-mouse",
       "ko": "왕국의 세계",
       "en": "World of Realms",
       "status": "ready",
@@ -118,6 +119,7 @@
     },
     "colliding-worlds": {
       "kind": "static",
+      "requires": "keyboard-mouse",
       "ko": "충돌하는 세계",
       "en": "The Colliding Worlds",
       "status": "ready",

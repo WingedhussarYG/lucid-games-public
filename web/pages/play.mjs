@@ -4,9 +4,20 @@ I.setTitles({ [G.slug]: G.titles }); I.apply();
 const mode = G.kind === 'portable' && new URLSearchParams(location.search).get('mode') === 'sandbox' ? 'sandbox' : 'player';
 document.getElementById('lgp-mode').hidden = mode !== 'sandbox';
 // Where saves live, shown above the game until the visitor closes it (once per browser).
-const notice = document.getElementById('lgp-notice'), NOTICE_KEY = 'lgp.saveNotice';
-try { notice.hidden = localStorage.getItem(NOTICE_KEY) === '1'; } catch { notice.hidden = false; }
-document.getElementById('lgp-notice-close').addEventListener('click', () => { notice.hidden = true; try { localStorage.setItem(NOTICE_KEY, '1'); } catch {} });
+// A game that needs a keyboard and a mouse (catalog.json "requires") says so in the same strip, also once per browser.
+const notice = document.getElementById('lgp-notice'), NOTICE_KEY = 'lgp.saveNotice', NEED_KEY = 'lgp.kbmNotice', needs = G.requires === 'keyboard-mouse';
+const seen = key => { try { return localStorage.getItem(key) === '1'; } catch { return false; } };
+document.getElementById('lgp-save-note').hidden = seen(NOTICE_KEY); document.getElementById('lgp-need').hidden = !needs || seen(NEED_KEY);
+notice.hidden = seen(NOTICE_KEY) && (!needs || seen(NEED_KEY));
+document.getElementById('lgp-notice-close').addEventListener('click', () => { notice.hidden = true; try { localStorage.setItem(NOTICE_KEY, '1'); if (needs) localStorage.setItem(NEED_KEY, '1'); } catch {} });
+const retitle = () => { document.title = I.title(G.slug) + ' · Lucid Games Public'; frame.title = I.title(G.slug); };
+// On a phone or tablet such a game is not started and none of its files are requested: the page explains what is
+// needed instead (runtime/device.js decides; the game's own pages send their visitors back here, see build.py).
+if (window.lgpDevice.blocks(G)) {
+  notice.hidden = true; frame.hidden = true; document.getElementById('lgp-blocked').hidden = false; document.body.dataset.blocked = G.requires;
+  retitle(); document.addEventListener('lgp:language', retitle);
+} else await start();
+async function start() {
 let state = '';
 const report = key => { state = key; status.textContent = I.t(key); status.dataset.state = key; if (key === 'stSaved') folderDirty(); };
 // Optional save folder on the visitor's disk: after the game saves, its saves are also written there as a file,
@@ -27,7 +38,6 @@ const folderMirror = () => folderBusy = folderBusy.then(async () => {
 });
 folderButton.addEventListener('click', async () => { if (folderLive || !folder) return; folderLive = (await F.permission(folder, true)) === 'granted'; folderShow(folderLive ? 'folderBarOn' : 'folderBarAsk'); if (folderLive) folderMirror(); });
 (async () => { try { F = await import('/_site/save-folder.mjs'); folder = await F.get(); if (!folder) return; folderLive = (await F.permission(folder)) === 'granted'; folderShow(folderLive ? 'folderBarOn' : 'folderBarAsk'); } catch (e) { console.warn(e); } })();
-const retitle = () => { document.title = I.title(G.slug) + ' · Lucid Games Public'; frame.title = I.title(G.slug); };
 addEventListener('message', e => { if (e.origin === location.origin && e.source === frame.contentWindow && typeof e.data?.lgpSave === 'string') report(e.data.lgpSave); });
 let storage = null;
 const src = () => G.kind === 'static' ? 'app/?lang=' + I.lang() : 'frame/?mode=' + mode;
@@ -39,3 +49,4 @@ try {
 document.addEventListener('lgp:language', async () => { retitle(); if (state) report(state); if (folder) folderShow(folderButton.dataset.state); await drain(); frame.src = src(); });
 document.getElementById('lgp-home').addEventListener('click', async e => { e.preventDefault(); const href = e.currentTarget.href; await drain(); if (folderLive) await Promise.race([folderMirror(), new Promise(r => setTimeout(r, 15000))]); location.href = href; });
 addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && folderLive && folderTimer) folderMirror(); });
+}

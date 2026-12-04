@@ -177,7 +177,7 @@ func TestWikiDump(t *testing.T) {
 			"island": d.Island, "nomad": d.Nomad, "real": d.Mask != nil})
 	}
 	out["maps"] = maps
-	out["bk"] = wd{"tc": int(BTownCenter), "house": int(BHouse), "lumber": int(BLumber), "mining": int(BMining), "mill": int(BMill), "farm": int(BFarm), "dock": int(BDock), "barracks": int(BBarracks), "archery": int(BArchery), "stable": int(BStable), "monastery": int(BMonastery), "siege": int(BSiege), "castle": int(BCastle), "tower": int(BTower), "wonder": int(BWonder)}
+	out["bk"] = wd{"tc": int(BTownCenter), "house": int(BHouse), "lumber": int(BLumber), "mining": int(BMining), "mill": int(BMill), "farm": int(BFarm), "dock": int(BDock), "barracks": int(BBarracks), "archery": int(BArchery), "stable": int(BStable), "monastery": int(BMonastery), "siege": int(BSiege), "castle": int(BCastle), "tower": int(BTower), "wonder": int(BWonder), "airbase": int(BAirbase), "defair": int(BDefAir)}
 	if u := GD.Units[125]; u != nil {
 		out["brUnit"] = u.Name
 	}

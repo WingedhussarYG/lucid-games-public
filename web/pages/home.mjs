@@ -4,6 +4,8 @@ I.setTitles(Object.fromEntries(Object.entries(D.games).map(([id, g]) => [id, g.t
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const size = n => n ? (n >= 1048576 ? Math.ceil(n / 1048576) + ' MB' : Math.ceil(n / 1024) + ' KB') : '';
 const GROUP = { sports: 'gSports', voyage: 'gVoyage', strategy: 'gStrategy' };
+// catalog.json "requires": the game needs a keyboard and a mouse; on a phone or tablet (runtime/device.js) it is listed but not started
+const needs = g => g.requires === 'keyboard-mouse', handheld = window.lgpDevice.handheld();
 let filter = 'all';
 function render() {
   const chips = document.getElementById('filters'); chips.replaceChildren();
@@ -16,16 +18,20 @@ function render() {
     if (filter !== 'all' && filter !== group.id) continue;
     const grid = el('div', { className: 'grid' });
     for (const id of group.games) {
-      const g = D.games[id], open = g.status === 'ready', actions = el('div', { className: 'actions' });
-      if (open) {
+      const g = D.games[id], open = g.status === 'ready', actions = el('div', { className: 'actions' }), blocked = needs(g) && handheld;
+      if (open && blocked) { const b = el('span', { className: 'btn alt', textContent: I.t('kbmUnavailable') }); b.setAttribute('aria-disabled', 'true'); actions.append(b); }
+      else if (open) {
         actions.append(el('a', { className: 'btn', href: '/play/' + id + '/', textContent: I.t('play') }));
         if (g.kind === 'portable') actions.append(el('a', { className: 'btn alt', href: '/play/' + id + '/?mode=sandbox', textContent: I.t('sandbox') }));
       } else { const b = el('span', { className: 'btn alt', textContent: I.t('soon') }); b.setAttribute('aria-disabled', 'true'); actions.append(b); }
       const card = el('article', { className: 'game' }, el('img', { src: '/_site/art/' + id + '.svg', alt: '', loading: 'lazy', width: 320, height: 180 }),
-        el('div', { className: 'body' }, el('h3', { textContent: I.title(id) }), el('small', { textContent: open ? g.version : '' }), actions));
-      card.dataset.game = id; card.dataset.status = g.status; grid.append(card);
+        el('div', { className: 'body' }, el('h3', { textContent: I.title(id) }), el('small', { textContent: open ? g.version : '' }),
+          ...(needs(g) ? [el('p', { className: 'req', textContent: I.t(blocked ? 'kbmBlockedCard' : 'kbmShort') })] : []), actions));
+      card.dataset.game = id; card.dataset.status = g.status; if (needs(g)) card.dataset.requires = g.requires; if (blocked) card.dataset.blocked = '1'; grid.append(card);
     }
-    host.append(el('section', { className: 'shelf' }, el('h2', { textContent: I.t(GROUP[group.id]) }), grid));
+    // a category whose games all need a keyboard and a mouse says so under its heading
+    const note = group.games.every(id => needs(D.games[id])) ? [el('p', { className: 'shelf-note', textContent: I.t('kbmNotice') })] : [];
+    host.append(el('section', { className: 'shelf' }, el('h2', { textContent: I.t(GROUP[group.id]) }), ...note, grid));
   }
   const link = d => {
     const label = d.labelKey ? I.t(d.labelKey) : d.label;

@@ -62,7 +62,8 @@ class Model:
         self.anc = {c['key'] for c in self.pools[1]}
         self.B = {b['k']: b for b in d['buildings']}
         self.bk = d['bk']
-        self.maps = {m['key']: m for m in d['maps']}
+        self.maps = {m['key']: m for m in d['maps']}          # every map, for looking up names (campaigns use older ones)
+        self.pick = [m for m in d['maps'] if not m.get('legacy')]   # the maps the setup screen lists
         self.used = collections.Counter()
         self.up = {}
         ups = {int(k): v for k, v in d.get('upgrades', {}).items()}
@@ -98,7 +99,7 @@ class Model:
         nm = sum(len(c['ms']) for c in d['campaigns'])
         self.counts = {'civilisations': len(self.civs), 'general': len(self.pools[0]), 'ancient_only': len(self.pools[1]),
                        'units': len(self.U), 'buildings': len(self.B), 'technologies': len(self.T), 'modes': len(d['modes']),
-                       'campaigns': len(d['campaigns']), 'missions': nm, 'maps': len(d['maps']),
+                       'campaigns': len(d['campaigns']), 'missions': nm, 'maps': len(self.pick), 'hidden_maps': len(d['maps']) - len(self.pick),
                        'tactical_maps': len(self.tac['maps']) if self.tac else None}
         cmds = {(tuple(self.U[c['commander']]['cost']), self.U[c['commander']]['time']) for c in self.civs if c['commander'] in self.U}
         if len(cmds) != 1:
@@ -377,7 +378,7 @@ def setup_table(ctx, M):
         (g('플레이어'), esc(t('s_players_v')), ''),
         (g('문명 묶음'), '%s (%d) · %s (%d)' % (g('일반'), len(M.pools[0]), g('고대 문명'), len(M.pools[1])), ''),
         (g('게임 모드'), sep.join(g(m['name']) for m in d['modes']), '<a href="#modes">%s</a>' % esc(t('modes'))),
-        (g('지도'), esc(t('s_map_v', n=len(d['maps']), cats=ctx.join(G(ctx, c) for c in s['mapCats']))), '<a href="wor-ref.html#maps">%s</a>' % esc(t('maps'))),
+        (g('지도'), esc(t('s_map_v', n=len(M.pick), cats=ctx.join(G(ctx, c) for c in s['mapCats']))), '<a href="wor-ref.html#maps">%s</a>' % esc(t('maps'))),
         (g('시작 위치'), sep.join([g('고정 (고른 원형 배치)'), g('고정 (역사 속 자리)'), g('무작위')]),
          '<br>'.join([g('고정: 지도 가운데를 둘러싼 원 위에 고른 간격으로 시작합니다(같은 팀은 이웃하게).'), g('고정: 지도에 정해진 역사 속 자리에서 플레이어 순서대로 시작합니다.'),
                       g('무작위: 매 게임 지도 위 아무 곳이나 새로 골라 시작합니다. 팀전이면 같은 팀은 서로 가까이 모입니다.')])),
@@ -662,7 +663,7 @@ def reference(ctx, M):
     toc.append(('maps', t('maps'), 2))
     tm = set(M.tac['maps']) if M.tac else set()
     rows = []
-    for m in d['maps']:
+    for m in M.pick:
         fl = [t(a) for a, on in (('f_naval', m['naval']), ('f_island', m['island']), ('f_nomad', m['nomad']), ('f_nolink', m['nolink']), ('f_real', m['real']),
                                  ('f_tac', m['key'] in tm)) if on]
         nm = G(ctx, m['name'])

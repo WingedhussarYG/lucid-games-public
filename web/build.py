@@ -15,6 +15,7 @@ sys.path.insert(0, str(HERE / 'tools'))
 import lgm
 
 LIMIT = 25 * 1024 * 1024          # Cloudflare static asset size limit per file
+REQUIRES = ('keyboard-mouse',)        # catalog.json "requires": devices a game needs (runtime/device.js)
 REGION = {'ko': 'ko-KR', 'en': 'en-GB', 'es': 'es-ES', 'ja': 'ja-JP', 'zh': 'zh-CN', 'de': 'de-DE', 'fr': 'fr-FR'}
 
 def flag(cfg, key, env):
@@ -100,6 +101,17 @@ def boot_script(slug, game, base, locales=()):
       f"window.__PORTABLE__={{mode,slug:S,base:{json.dumps(base)},title:{json.dumps(game['ko'])},prefs:p,saveDirectory:'browser',key:'',transfer:T,locales:{json.dumps(locales)}}};"
       "})();").replace('<', '\\u003c')
 
+def device_guard(slug):
+    """For a game that needs a keyboard and a mouse: first thing in each of its pages. On a phone or tablet the page goes
+    back to /play/<slug>/ (which explains why) and the rest of the document is not parsed, so nothing of the game loads.
+    runtime/device.js is written into the page itself: while a parser waits for a script file, the browser already
+    fetches the scripts further down."""
+    home = json.dumps(f'/play/{slug}/')
+    code = '\n'.join(l for l in (HERE / 'runtime/device.js').read_text('utf-8').splitlines() if not l.lstrip().startswith('//'))
+    if '</' in code: raise SystemExit('runtime/device.js cannot be written into a page as it is')
+    return ('<script>' + code + 'if(window.lgpDevice.handheld()){try{top.location.replace(' + home + ')}'
+            'catch(e){location.replace(' + home + ')}document.write("<plaintext hidden>")}</script>')
+
 def add_game(slug, game, path, version, assets, robots):
     """Unpack one module under /play/<slug>/ and return its catalog rows."""
     home = assets / 'play' / slug; app = home / 'app'; base = f'/play/{slug}/app'
@@ -155,7 +167,15 @@ def add_game(slug, game, path, version, assets, robots):
             entry.write_text(html.replace('</head>', '<script src="/_site/swipe-guard.js"></script></head>'), 'utf-8')
             manifest = {'kind': 'static', 'slug': slug, 'version': version}
     (home / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False))
-    info = {'slug': slug, 'kind': game['kind'], 'titles': {'ko': game['ko'], 'en': game['en']}}
+    if game.get('requires'):
+        # the game's own pages (not /transfer/: saves are still exported and imported on every device)
+        for doc in [*app.rglob('*.html'), *(home / 'frame').glob('index.html')]:
+            html = doc.read_text('utf-8')
+            # after the character set declaration when the page starts with one (it has to stay near the top of the file)
+            at = next((m for m in ('<head><meta charset="utf-8">', '<head>') if html.count(m) == 1), None)
+            if not at: raise SystemExit(f'{path.name}: {doc.relative_to(home)} needs one <head>')
+            doc.write_text(html.replace(at, at + device_guard(slug)), 'utf-8')
+    info = {'slug': slug, 'kind': game['kind'], 'titles': {'ko': game['ko'], 'en': game['en']}, **({'requires': game['requires']} if game.get('requires') else {})}
     english = ' data-english="English (US)"' if game.get('english') == 'en-US' else ''
     shell = (HERE / 'pages/play.html').read_text('utf-8').replace('__SLUG__', slug).replace('__TITLE__', game['ko']).replace('__ENGLISH__', english).replace('__GAME__', json.dumps(info, ensure_ascii=False).replace('<', '\\u003c')).replace('<head>', '<head>' + robots, 1)
     (home / 'index.html').write_text(shell, 'utf-8')
@@ -178,7 +198,7 @@ def main():
     out = a.out.resolve(); assets = out / 'assets'; site = assets / '_site'
     if out.exists(): shutil.rmtree(out)
     site.mkdir(parents=True)
-    for f in ('i18n.js', 'swipe-guard.js', 'bridge.mjs', 'saves.mjs', 'transfer-worker.mjs', 'translate.js', 'rts-storage.js', 'save-folder.mjs', 'bar.css'): shutil.copy(HERE / 'runtime' / f, site / f)
+    for f in ('i18n.js', 'device.js', 'swipe-guard.js', 'bridge.mjs', 'saves.mjs', 'transfer-worker.mjs', 'translate.js', 'rts-storage.js', 'save-folder.mjs', 'bar.css'): shutil.copy(HERE / 'runtime' / f, site / f)
     for f in ('home.css', 'home.mjs', 'home-saves.mjs', 'home-strings.js', 'play.mjs'): shutil.copy(HERE / 'pages' / f, site / f)
     shutil.copytree(HERE / 'art', site / 'art')
     notices = HERE.parent / 'THIRD-PARTY-NOTICES.txt'
@@ -191,9 +211,11 @@ def main():
     for slug in (games if a.open == 'all' else filter(None, a.open.split(','))): games[slug]['status'] = 'ready'; games[slug].pop('approvedSha256', None)
     modules = find_modules(a.modules, games); rows = []; state = {}
     for slug, game in games.items():
+        if game.get('requires') not in (None, *REQUIRES): raise SystemExit(f"catalog.json: {slug} requires {game['requires']!r}; known values: {', '.join(REQUIRES)}")
         ready = game.get('status') == 'ready' and slug in modules
         if game.get('status') == 'ready' and slug not in modules: print(f'note: {slug} is marked ready but no module was given; shown as being prepared')
         state[slug] = {'titles': {'ko': game['ko'], 'en': game['en']}, 'kind': game['kind'], 'status': 'ready' if ready else 'soon'}
+        if game.get('requires'): state[slug]['requires'] = game['requires']
         if ready:
             row = add_game(slug, game, *modules[slug], assets, robots); rows.append(row); state[slug]['version'] = row['version']
     if a.require_all and len(rows) != len(games): raise SystemExit('Not all games are published: ' + ', '.join(s for s in games if state[s]['status'] != 'ready'))
@@ -223,7 +245,8 @@ def main():
     for r in rows:
         m = release.get(r['id']); url = cfg['releaseBase'] + m['file'] if cfg['releaseBase'] and m else ''
         downloads.append({'id': 'module-' + r['id'], 'kind': 'module', 'game': r['id'], 'version': m['version'] if m else r['version'], 'bytes': m['bytes'] if m else r['bytes'], 'status': 'ready' if url else 'soon', 'url': url})
-    launcher = [{**{k: v for k, v in release[r['id']].items() if k != 'file'}, 'title': r['title'], 'url': cfg['releaseBase'] + release[r['id']]['file']} for r in rows if cfg['releaseBase'] and r['id'] in release]
+    launcher = [{**{k: v for k, v in release[r['id']].items() if k != 'file'}, 'title': r['title'], 'url': cfg['releaseBase'] + release[r['id']]['file'],
+                 **({'requires': games[r['id']]['requires']} if games[r['id']].get('requires') else {})} for r in rows if cfg['releaseBase'] and r['id'] in release]
     # every link into the release must name a file the release holds
     base = cfg['releaseBase']
     missing = [u for u in [d['url'] for d in downloads] + [m['url'] for m in launcher] if base and u.startswith(base) and u[len(base):] not in held]

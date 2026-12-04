@@ -11,6 +11,7 @@ try {
   await page.goto(origin + '/'); await page.waitForSelector('#saves[data-ready="1"]');
   check(await page.locator('article.game').count() === 11, 'eleven games listed');
   check(await page.locator('.shelf').count() === 3, 'three categories');
+  check(await page.locator('article.game[data-requires="keyboard-mouse"] .req').count() === 2 && await page.locator('article.game[data-blocked]').count() === 0 && await page.locator('.shelf-note').count() === 1, 'the two strategy games say they need a keyboard and mouse, and stay playable on a desktop');
   check((await page.locator('.hero h1').textContent()).includes('열한'), 'Korean chosen from the browser language');
   check(await page.locator('meta[name=robots]').getAttribute('content') === 'noindex,nofollow', 'noindex while unreleased');
   await page.screenshot({ path: shots + '/home-ko.png', fullPage: true });

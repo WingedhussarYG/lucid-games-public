@@ -43,6 +43,33 @@ FACTS = [
     ('m283_sf_galaxy.go', r'0\.7\*float64\(gx\.totalRegions\(\)\)', '70% of regions wins'),
     ('m283_sf_galaxy.go', r'MapSize: 96, Difficulty: gx\.Diff, PopLimit: 150', 'campaign battle settings'),
     ('m283_sf_galaxy.go', r'nr := 4 \+ r\.Intn\(4\)', '4-7 regions per planet'),
+    ('m710_tactical.go', r'1\+0\.15\*float64\(sides\[0\]\.n-1\)', 'tactical capture +15% per extra unit'),
+    ('m710_tactical.go', r'case m\.W >= 200:\s+k = 4\s+case m\.W >= 144:\s+k = 3', 'tactical points per player by map size'),
+    ('m710_tactical.go', r'1\+len\(hqs\)\*k > tacPointsMax', 'tactical point total capped'),
+    ('m714_tactical_balance.go', r'tacPointsMax\s+= 9\b', 'tactical at most 9 points'),
+    ('m710_tactical.go', r'if g\.S\.Treaty <= g\.Time \{', 'tactical no drain during treaty'),
+    ('m710_tactical.go', r'pt\.Prog -= dt / tacCaptureSec \* 2', 'owner wipes progress at double speed'),
+    ('m710_tactical.go', r'o\.Flies\(\) \|\| o\.IsShip\(\) \|\| o\.Ab != nil && \(o\.Ab\.Illu \|\| o\.Ab\.Bur == burDown\)', 'flyers, ships, illusions, burrowed units do not capture'),
+    ('m710_tactical.go', r'o\.In != 0 \|\| o\.tacRet \|\| !o\.IsMilitary\(\)', 'carried, retreating, non-military units do not capture'),
+    ('m710_tactical.go', r's\.Atk, s\.Rng, s\.MinR, s\.Reload = tacHQAtk, tacHQRange, 0, 2', 'HQ reload 2 s'),
+    ('m710_tactical.go', r'func tacHitsAll\(a \*Ent\) bool \{ return a != nil && a\.T == EBuilding && a\.TacRole == tacRoleHQ \}', 'HQ hits ground and air'),
+    ('m710_tactical.go', r'd\.Naval \|\| d\.NoLink \|\| d\.Nomad \|\| d\.Mask != nil \|\| tacMapDeny\[key\]', 'tactical map rule'),
+    ('m710_tactical.go', r's\.StartAge, s\.Turbo, s\.RandStart, s\.Sandbox = 0, false, false, false', 'tactical fixed settings'),
+    ('m710_tactical.go', r'e\.TacRole != tacRoleHQTower && \(e\.BK == k \|\| isTower\(k\) && isTower\(e\.BK\)\)', 'tower limit shared, HQ defences excluded'),
+    ('m711_tactical_squad.go', r'case tacClsFoot:\s+lo, hi = 3, 6\s+case tacClsElite, tacClsFast:\s+lo, hi = 2, 4\s+case tacClsHeavy:\s+lo, hi = 1, 2', 'squad size ranges'),
+    ('m711_tactical_squad.go', r'case RTrooper, RHeavyInf, RAntiArmor, RAntiAir, RSniper, RMelee, RSuicide:\s+cls = tacClsFoot', 'infantry class roles'),
+    ('m711_tactical_squad.go', r'case RElite, RDuelist, RCaster, RMedic:\s+cls = tacClsElite', 'elite class roles'),
+    ('m711_tactical_squad.go', r'case RScout, RMounted, RBeast, RLightVeh, RFighter, RGunship:\s+cls = tacClsFast', 'mobile class roles'),
+    ('m711_tactical_squad.go', r'case RTank, RWalker, RArtillery, RMobileAA, RBomber:\s+cls = tacClsHeavy', 'heavy class roles'),
+    ('m711_tactical_squad.go', r'case RAssault, RSuper, RCapital, RHero, RLeader:\s+cls = tacClsHuge', 'very large class roles'),
+    ('m711_tactical_squad.go', r'if v <= 0 \{\s+v = 80', 'free unit counts as 80 for squad size'),
+    ('m711_tactical_squad.go', r'return r == RTrooper \|\| r == RMelee', 'basic foot pays supply only'),
+    ('m711_tactical_squad.go', r'return Cost\{F: c\.F \+ c\.W, G: c\.G \+ c\.S\}', 'cost conversion'),
+    ('m711_tactical_squad.go', r'case u\.Fly:\s+k = BAirbase\s+case tacClass\(u\) == tacClsFast:\s+k = BStable\s+case tacClass\(u\) == tacClsHeavy \|\| tacClass\(u\) == tacClsHuge:\s+k = BSiege', 'production building by role'),
+    ('m711_tactical_squad.go', r'foot && \(!hasRole \|\| r == RHero\) && l\.Bld == BCastle:\s+rank = 0', 'commander preference'),
+    ('m711_tactical_squad.go', r'case RTrooper:\s+return 0\s+case RMelee:\s+return 1', 'starting squad order'),
+    ('m711_tactical_squad.go', r'anyBld && \(o\.Bld == BSiege \|\| o\.Bld == BAirbase\)', 'starting squads only from basic buildings'),
+    ('m711_tactical_squad.go', r'g\.Time-sq\.hurtT > 4', 'heal near base only out of combat'),
 ]
 
 # role constants (names parsed from the source by gen.py) -> the wiki's role groups
@@ -70,6 +97,10 @@ class Model:
         self.rnames = data.get('cw_roles') or []
         self.roles = {r['role']: r for r in d.get('roles', [])}
         self.bk = d['bk']
+        self.tac = data.get('cw_tac')
+        self.tc = data.get('cw_tac_consts')
+        self.tnotes = data.get('cw_tac_notes') or []
+        self.tmaps = set(self.tac['maps']) if self.tac else set()
         self.base = {}
         for f in self.F:
             for b in f['blds']:
@@ -97,6 +128,7 @@ class Model:
                        'units': nu, 'heroes': sum(1 for f in self.F for u in f['units'] if u['hero']),
                        'units_with_abilities': sum(1 for f in self.F for u in f['units'] if u['abs']),
                        'modes': len(d['modes']), 'campaign_modes': 2, 'scripted_missions': 0, 'maps': len(d['maps']), 'planets': len(d['planets']),
+                       'tactical_maps': len(self.tac['maps']) if self.tac else None,
                        'shared_techs': len(d['sharedTechs']), 'faction_pages': len(self.pages)}
         if d.get('menuUnits') and d['menuUnits'] != nu:
             report['notes'].append('cw: the unit catalogue has %d entries, the faction rosters %d' % (d['menuUnits'], nu))
@@ -265,6 +297,16 @@ def faction_card(ctx, M, f, slug):
             (t('fac_bonuses'), ul(esc(G(ctx, x)) for x in f['bonuses'] or [])), (t('team_bonus'), esc(G(ctx, f['team']))),
             (G(ctx, M.base[M.bk['wonder']]['base']), esc(G(ctx, f['wonder']))),
             (t('mix'), esc(' · '.join('%s %d' % (t('rc_' + g), mix[g]) for g in GROUPS if mix.get(g))))]
+    tc = (M.tac or {}).get('civs', {}).get(f['key'])
+    tu = tc['units'] if tc else {}
+    if tc:
+        cu = next((u for u in f['units'] if u['id'] == tc['commander']), None)
+        bits = []
+        if cu:
+            bits.append('%s: <a href="#u-%d">%s</a>' % (esc(t('commander')), cu['id'], esc(G(ctx, cu['name']))))
+        bits.append('%s: %s' % (esc(t('cwt_hqaa')), esc(t('yes')) if tc['aa'] else '—'))
+        bits.append('%s: %s' % (esc(t('buildings')), esc(ctx.join(tbld(ctx, M, b) for b in tc['prod']))))
+        rows.append(('<a href="cw-modes.html#tactical">%s</a>' % esc(t('p_tactical')), ' · '.join(bits)))
     out.append(kv(rows))
     out.append('<h4>%s</h4>%s' % (esc(t('howto')), ul(esc(x) for x in faction_notes(ctx, M, f))))
     if f['supers']:
@@ -289,11 +331,13 @@ def faction_card(ctx, M, f, slug):
         ab = '<br>'.join(ability(ctx, a) for a in u['abs'] or [])
         extra = esc(ctx.join(tg)) + ('<br>' if tg and ab else '') + ab
         urows.append((['<b>%s</b><br><small>%s</small>' % (esc(un), esc(desc)), esc(t('rc_' + M.rgroup(u))), esc(G(ctx, u['bldName'])), str(u['age'] + 1),
-                       cost(ctx, M, u['cost']), n(u['time']), n(u['hp']), n(u['atk']), '%s / %s' % (n(u['ma']), n(u['pa'])), n(u['rng']) if u['rng'] else '—', n(u['spd']), extra],
+                       cost(ctx, M, u['cost']), n(u['time']), n(u['hp']), n(u['atk']), '%s / %s' % (n(u['ma']), n(u['pa'])), n(u['rng']) if u['rng'] else '—', n(u['spd'])] +
+                      ([esc(t('cwt_col_v', n=tu[str(u['id'])]['size'], tier=tu[str(u['id'])]['tier'])) if str(u['id']) in tu else '—'] if tc else []) + [extra],
                       'class="it" id="u-%d"' % u['id']))
         ctx.add_search(un, '%s · %s' % (ctx.titles[GAME], name), '%s.html#u-%d' % (slug, u['id']))
-    out.append('<details open><summary>%s (%d)</summary><p class="note">%s</p>%s</details>' % (esc(t('units')), len(urows), esc(t('cw_units_note')), table(
-        [t('name'), t('role'), t('built_at'), t('level'), t('cost'), t('time'), t('hp'), t('atk'), t('armor'), t('range'), t('speed'), t('abilities')], urows, num=(3, 5, 6, 7, 9, 10))))
+    out.append('<details open><summary>%s (%d)</summary><p class="note">%s</p>%s</details>' % (esc(t('units')), len(urows), esc(t('cw_units_note') + (' ' + t('cwt_col_note') if tc else '')), table(
+        [t('name'), t('role'), t('built_at'), t('level'), t('cost'), t('time'), t('hp'), t('atk'), t('armor'), t('range'), t('speed')] + ([t('cwt_col')] if tc else []) + [t('abilities')],
+        urows, num=(3, 5, 6, 7, 9, 10))))
     out.append('</section>')
     ctx.add_search(name, '%s · %s' % (ctx.titles[GAME], t('p_factions')), '%s.html#f-%s' % (slug, f['key']))
     return ''.join(out)
@@ -345,6 +389,8 @@ def mode_rules(ctx, M, key):
         out.append(t('m_turbo', res='{S1}'))
     elif key == 'battleroyale':
         out.append(t('m_br', monk=G(ctx, d.get('brUnit') or ''), age=level(ctx, M, 2)))
+    elif key == 'tactical':
+        out.append(t('cwt_lead'))
     rep = {'{R}': cost(ctx, M, [20000, 20000, 10000, 5000]), '{D}': cost(ctx, M, [3000, 3000, 2000, 5000]), '{A}': cost(ctx, M, [5000, 5000, 4000, 1000]),
            '{S0}': cost(ctx, M, s['startRes'][0]), '{S1}': cost(ctx, M, s['startRes'][1])}
     res = []
@@ -353,7 +399,150 @@ def mode_rules(ctx, M, key):
         for k, v in rep.items():
             x = x.replace(k, v)
         res.append(x)
+    if key == 'tactical':
+        res.append('<a href="#tactical">%s</a>: %s' % (esc(t('p_tactical')), esc(t('m_tac_link'))))
     return res
+
+
+TAC_RES = ('tac_supply', 'tac_strategic', 'tac_command')
+TAC_PROD = {'barracks': 'cwt_pr_inf', 'stable': 'cwt_pr_fast', 'siege': 'cwt_pr_heavy', 'airbase': 'cwt_pr_air', 'tower': 'cwt_pr_tw', 'defair': 'cwt_pr_aa', 'tc': 'cwt_pr_fwd'}
+TAC_RANGE = ['3–6', '2–4', '2–4', '1–2', '1']   # checked against the code by FACTS
+
+
+def tres(ctx, M, i):
+    """Name of a tactical resource: the game's own word when it has a translation."""
+    ko = ((M.tac or {}).get('resNames') or ['보급 물자', '전략 물자', '지휘력'])[i]
+    v = G(ctx, ko)
+    return ctx.t(TAC_RES[i]) if (v == ko and ctx.lang != 'ko') else v
+
+
+def tcost(ctx, M, c):
+    """A cost in tactical-combat resources (F: supply, G: strategic material, S: command)."""
+    v = [c[0] + c[1], c[2], c[3]]
+    parts = ['%s %s' % (esc(tres(ctx, M, i)), ctx.num(x)) for i, x in enumerate(v) if x]
+    return ' · '.join(parts) or esc(ctx.t('free'))
+
+
+def tbld(ctx, M, k, fallback=''):
+    b = M.base.get(k)
+    return G(ctx, b['base'] if b else fallback)
+
+
+def tactical(ctx, M, toc):
+    t, K, tac = ctx.t, M.tc, M.tac
+    out = [h2('tactical', t('p_tactical'))]
+    toc.append(('tactical', t('p_tactical'), 2))
+    if not K:
+        return ''.join(out) + p(esc(t('tac_missing')), 'note warn')
+    n = ctx.num
+
+    def pct(x):
+        return n(x * 100)
+
+    def g(x):
+        return esc(G(ctx, x))
+
+    def k(name, default=0):
+        return K.get(name, default)
+    pn = (tac or {}).get('pointNames') or ['보급 거점', '전략 거점', '승리 거점']
+    vet = (tac or {}).get('vetNames') or ['신병', '숙련', '정예', '최정예']
+    bkn = {v: a for a, v in M.bk.items()}
+
+    def sub(i, title):
+        toc.append((i, title, 3))
+        out.append(h3(i, title))
+    out.append(p(esc(t('cwt_lead'))))
+    sub('tac-notes', t('tac_setup'))
+    if M.tnotes:
+        out.append(ul(g(x) for x in M.tnotes))
+    if tac:
+        maps = {m['key']: m for m in M.d['maps']}
+        out.append(p(esc(t('cwt_setup2', n=len(tac['maps']), d=len(tac.get('denied') or [])))))
+        out.append('<p><b>%s</b>: %s</p>' % (esc(t('tac_maps')), ctx.join(
+            '<a href="cw-ref.html#map-%s">%s</a>' % (esc(x), g(maps[x]['name'])) for x in tac['maps'] if x in maps)))
+    sub('tac-victory', t('tac_victory'))
+    out.append(ul([esc(t('tac_v1', start=n(k('tacScoreStart')))), esc(t('tac_v2', vp=n(k('tacDrainPerVP')), maj=n(k('tacDrainMajority'))))]))
+    sub('tac-hq', t('tac_hq'))
+    out.append(ul([esc(t('cwt_hq1', wonder=tbld(ctx, M, M.bk['wonder']), hp=n(k('tacHQHPMul')), arm=n(k('tacHQArmor')), dmg=pct(k('tacHQDamageMul')), atk=n(k('tacHQAtk')),
+                         rng=n(k('tacHQRange')), shots=n(k('tacHQShots')))),
+                   esc(t('cwt_hq2', n=n(k('tacHQTowers')), aa=n(k('tacHQAATowers')), hp=n(k('tacTowerHPMul')), atk=n(k('tacTowerAtkMul')), rng=n(k('tacTowerRangeAdd')),
+                         shots=n(k('tacTowerShots')), arm=n(k('tacTowerArmor')))),
+                   esc(t('cwt_start', n=n(k('tacStartSquads'))))]))
+    sub('tac-points', t('tac_points'))
+    out.append(ul([esc(t('tac_p1')), esc(t('cwt_p2', r=n(k('tacCaptureRadius')), sec=n(k('tacCaptureSec')), max=n(k('tacCaptureMaxMul')), enemy=n(k('tacEnemyCapMul')),
+                                           neu=pct(k('tacNeutralizeFrac')), decay=n(k('tacDecaySec'))))]))
+    sub('tac-res', t('tac_res'))
+    out.append(p(esc(t('tac_r1', ai=' / '.join(n(x) for x in k('tacAIIncome', []))))))
+    rows = [
+        ([esc(tres(ctx, M, 0)), n(k('tacStartSupply')), n(k('tacBaseSupply')),
+          esc(t('tac_res_pt', kind=G(ctx, pn[0]), n=n(k('tacPointSupply')))) + '<br>' + esc(t('tac_res_pt', kind=G(ctx, pn[2]), n=n(k('tacVPSupply'))))], ''),
+        ([esc(tres(ctx, M, 1)), n(k('tacStartStrategic')), n(k('tacBaseStrategic')), esc(t('tac_res_pt', kind=G(ctx, pn[1]), n=n(k('tacPointStrategic'))))], ''),
+        ([esc(tres(ctx, M, 2)), n(k('tacStartCommand')), n(k('tacBaseCommand')), esc(t('tac_res_any', n=n(k('tacPointCommand'))))], ''),
+    ]
+    out.append(table([t('resources'), t('tac_res_h_start'), t('tac_res_h_base'), t('tac_res_h_point')], rows, num=(1, 2)))
+    sub('tac-build', t('tac_build'))
+    out.append(p(esc(t('cwt_b1', hq=n(k('tacBuildRadiusHQ')), pt=n(k('tacBuildRadiusPt')), per=n(k('tacMaxPerBuilding')), tw=n(k('tacMaxTowers')), fwd=n(k('tacMaxFwdBases'))))))
+    if tac:
+        rows = []
+        for m in tac['menu']:
+            kind = bkn.get(m['k'], '')
+            sec = k('tacFwdBuildSec') if kind == 'tc' else k('tacBuildSec') if m.get('prod') else k('tacTowerBuildSec')
+            name = g(m['name']) if kind == 'tc' else esc(tbld(ctx, M, m['k'], m['name']))
+            role = TAC_PROD.get(kind, '')
+            rows.append(([name, esc(t(role)) if role else '', tcost(ctx, M, m['cost']), str(m['tier']), n(sec)], ''))
+        out.append(table([t('buildings'), t('cwt_produces'), t('cost'), t('tac_tier'), t('tac_build_sec')], rows, num=(3, 4)))
+    sub('tac-squads', t('tac_squads'))
+    out.append(ul([esc(t('cwt_s1', budget=n(k('tacSquadBudget')), big=n(k('tacBigHP')), huge=n(k('tacHugeHP')), rad=n(k('tacHugeRadius')))),
+                   esc(t('cwt_s2', mul=n(k('tacSquadCostMul')), solo=n(k('tacSoloCostMul')), min=pct(k('tacMinSupplyFrac')), hpv=n(k('tacFreeUnitPerHP')), minv=n(k('tacFreeUnitMin')),
+                         base=n(k('tacSquadTrainBase')), per=n(k('tacSquadTrainPer')), hugeadd=n(k('tacHugeTrainAdd')))),
+                   esc(t('cwt_huge', tier=n(k('tacHugeTier')), max=n(k('tacMaxHuge')))),
+                   esc(t('tac_s3', base=n(k('tacSquadCapBase')), tier=n(k('tacSquadCapTier')), max=n(k('tacSquadCapMax'))))]))
+    cnt = collections.Counter()
+    if tac:
+        for c in tac['civs'].values():
+            for u in c['units'].values():
+                cnt[u['cls']] += 1
+    rows = [([esc(t('cwt_c%d' % i)), TAC_RANGE[i], esc(t('cwt_r%d' % i))] + ([str(cnt.get(i, 0))] if tac else []), '') for i in range(5)]
+    out.append(table([t('cwt_cls'), t('cwt_range'), t('cwt_cls_roles')] + ([t('cwt_cls_n')] if tac else []), rows, num=(1, 3)))
+    sub('tac-retreat', t('tac_rr'))
+    out.append(ul([esc(t('tac_rr1', spd=n(k('tacRetreatSpeed')), dmg=pct(k('tacRetreatDamage')), max=n(k('tacRetreatMaxSec')))),
+                   esc(t('tac_rr2', r=n(k('tacBaseRadius')), mul=n(k('tacReinforceMul')), sec=n(k('tacReinforceSec')), heal=n(k('tacBaseHeal') * 100)))]))
+    sub('tac-vet', t('tac_vet'))
+    out.append(p(esc(t('tac_vet1', bld=pct(k('tacXPBldMul')), hp=pct(k('tacVetHP')), atk=pct(k('tacVetAtk')), rel=pct(k('tacVetReload'))))))
+    xp = [0] + list(k('tacVetXP', []))
+    rows = [([g(vet[i]) if i < len(vet) else str(i), n(x), '+%s%%' % pct(k('tacVetHP') * i), '+%s%%' % pct(k('tacVetAtk') * i), '−%s%%' % pct(k('tacVetReload') * i)], '')
+            for i, x in enumerate(xp)]
+    out.append(table([t('tac_rank'), t('tac_xp'), t('hp'), t('atk'), t('reload')], rows, num=(1, 2, 3, 4)))
+    sub('tac-tiers', t('tac_tiers'))
+    out.append(p(esc(t('tac_t1'))))
+    rows = [([str(i + 2), tcost(ctx, M, c), n(k('tacTier%dSec' % (i + 2)))], '') for i, c in enumerate(k('tacTierCost', []))]
+    if rows:
+        out.append(table([t('tac_tier'), t('cost'), t('time')], rows, num=(0, 2)))
+    out.append(p(esc(t('cwt_cmd', castle=tbld(ctx, M, M.bk['castle'])))))
+    cc = k('tacCommanderCost', [])
+    if cc:
+        out.append(p(esc(t('tac_t2', cost='{C}', sec=n(k('tacCommanderSec')))).replace('{C}', tcost(ctx, M, cc[0]))))
+    if tac:
+        prod = [m['k'] for m in tac['menu'] if m.get('prod')]
+        rows = []
+        for f in M.F:
+            c = tac['civs'].get(f['key'])
+            if not c:
+                continue
+            un = {u['id']: u for u in f['units']}
+            cu = un.get(c['commander'])
+            cmd = '<a href="%s.html#u-%d">%s</a>' % (M.fpage[f['key']], cu['id'], g(cu['name'])) if cu else '—'
+            per = collections.Counter(u['bld'] for u in c['units'].values())
+            rows.append((['<a href="%s.html#f-%s">%s</a>' % (M.fpage[f['key']], esc(f['key']), g(f['name'])), cmd, esc(t('yes')) if c['aa'] else '—'] +
+                         [str(per[b]) if b in c['prod'] else '—' for b in prod] + [str(sum(1 for u in c['units'].values() if u['huge']))], 'class="it"'))
+        out.append('<details class="m grp" id="tac-factions"><summary>%s <small>%d</small></summary><p class="note">%s</p>%s</details>' % (
+            esc(t('cwt_fac')), len(rows), esc(t('cwt_fac_note')), table(
+                [t('faction'), t('commander'), t('cwt_hqaa')] + [tbld(ctx, M, b) for b in prod] + [t('cwt_c4')], rows, num=tuple(range(3, 4 + len(prod))))))
+    rows = [(['<code>%s</code>' % esc(a), n(v, 4)], 'class="it"') for a, v, _ in k('_order', [])]
+    out.append('<details class="m grp" id="tac-tuning"><summary>%s <small>%d</small></summary><p class="note">%s</p>%s</details>' % (
+        esc(t('tac_tuning')), len(rows), esc(t('tac_tuning_note')), table([t('name'), t('value')], rows, num=(1,))))
+    ctx.add_search(t('p_tactical'), '%s · %s' % (ctx.titles[GAME], t('p_modes')), 'cw-modes.html#tactical')
+    return ''.join(out)
 
 
 def modes(ctx, M):
@@ -396,6 +585,7 @@ def modes(ctx, M):
                                                                  g("게임 중 위쪽 '진영 전환' 단추(또는 Tab)로 조종할 진영을 바꿉니다.")])),
     ]
     b.append(table([t('option'), t('choices'), t('notes')], [(list(r), '') for r in rows]))
+    b.append(tactical(ctx, M, toc))
     ctx.page('cw-modes', GAME, 'cw-modes', t('p_modes'), esc(t('modes_lead')), ''.join(b), toc=toc, filt=True)
 
 
@@ -480,11 +670,9 @@ def reference(ctx, M):
         [t('name'), t('level'), t('cost'), t('time'), t('hp'), t('atk'), t('range')], rows, num=(3, 4, 5, 6))))
     toc.append(('maps', t('maps'), 2))
     rows = []
-    pkeys = {m['key'] for m in d['planets']}
     for m in d['maps']:
-        if m['key'] in pkeys:
-            continue
-        fl = [t(a) for a, on in (('f_naval', m['naval']), ('f_island', m['island']), ('f_nomad', m['nomad']), ('f_nolink', m['nolink']), ('f_real', m['real'])) if on]
+        fl = [t(a) for a, on in (('f_naval', m['naval']), ('f_island', m['island']), ('f_nomad', m['nomad']), ('f_nolink', m['nolink']), ('f_real', m['real']),
+                                 ('f_tac', m['key'] in M.tmaps)) if on]
         nm = G(ctx, m['name'])
         rows.append(([esc(nm), g(m['cat']), esc(ctx.join(fl)), g(m['desc'])], 'class="it" id="map-%s"' % esc(m['key'])))
         ctx.add_search(nm, '%s · %s' % (ctx.titles[GAME], t('maps')), 'cw-ref.html#map-%s' % m['key'])
@@ -493,9 +681,9 @@ def reference(ctx, M):
     rows = []
     for m in d['planets']:
         nm = G(ctx, m['name'])
-        rows.append(([esc(nm), g(m['cat']), g(m['desc'])], 'class="it" id="map-%s"' % esc(m['key'])))
-        ctx.add_search(nm, '%s · %s' % (ctx.titles[GAME], t('planets')), 'cw-ref.html#map-%s' % m['key'])
-    b.append('<section class="grp">%s%s</section>' % (h2('planets', t('planets')), table([t('name'), t('category'), t('desc')], rows)))
+        rows.append(([esc(nm), g(m['cat']), g(m['desc'])], 'class="it" id="planet-%s"' % esc(m['key'])))
+        ctx.add_search(nm, '%s · %s' % (ctx.titles[GAME], t('planets')), 'cw-ref.html#planet-%s' % m['key'])
+    b.append('<section class="grp">%s%s%s</section>' % (h2('planets', t('planets')), p(esc(t('cwt_planets_note')), 'note'), table([t('name'), t('category'), t('desc')], rows)))
     ctx.page('cw-ref', GAME, 'cw-ref', t('p_ref'), esc(t('cw_ref_lead')), ''.join(b), toc=toc, filt=True)
 
 
