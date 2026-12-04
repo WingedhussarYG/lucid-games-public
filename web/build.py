@@ -178,7 +178,7 @@ def main():
     out = a.out.resolve(); assets = out / 'assets'; site = assets / '_site'
     if out.exists(): shutil.rmtree(out)
     site.mkdir(parents=True)
-    for f in ('i18n.js', 'swipe-guard.js', 'bridge.mjs', 'saves.mjs', 'transfer-worker.mjs', 'translate.js', 'rts-storage.js', 'bar.css'): shutil.copy(HERE / 'runtime' / f, site / f)
+    for f in ('i18n.js', 'swipe-guard.js', 'bridge.mjs', 'saves.mjs', 'transfer-worker.mjs', 'translate.js', 'rts-storage.js', 'save-folder.mjs', 'bar.css'): shutil.copy(HERE / 'runtime' / f, site / f)
     for f in ('home.css', 'home.mjs', 'home-saves.mjs', 'home-strings.js', 'play.mjs'): shutil.copy(HERE / 'pages' / f, site / f)
     shutil.copytree(HERE / 'art', site / 'art')
     notices = HERE.parent / 'THIRD-PARTY-NOTICES.txt'

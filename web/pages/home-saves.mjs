@@ -76,6 +76,10 @@ document.getElementById('save-upload').onchange = guard(async event => {
   const file = event.target.files[0]; event.target.value = ''; if (!file) return;
   say(I.t('svWorking'));
   let data; try { data = JSON.parse(await file.text()); } catch { throw Error(I.t('svInvalid')); }
+  await applyUnified(data);
+});
+// writes the games of one unified save file into this browser (asks first unless told the visitor already agreed)
+async function applyUnified(data, asked = false) {
   if (!data || typeof data !== 'object' || data.version !== 1 || !data.games || typeof data.games !== 'object' || Array.isArray(data.games)) throw Error(I.t('svInvalid'));
   // a file of this edition, or a unified file from the previous edition (recognised by its hashed format name)
   const previous = data.format !== FORMAT && await migrationKey('format', data.format) === PREVIOUS.format;
@@ -90,7 +94,7 @@ document.getElementById('save-upload').onchange = guard(async event => {
   // quick shape checks before asking; each game's slots are checked in full right before they are written
   const bad = [], good = list.filter(({ id, entry }) => { try { isRts(id) ? rtsFiles(entry) : parts(entry); return true; } catch (e) { bad.push(name(id) + ': ' + e.message); return false; } });
   if (!good.length) throw Error(bad.join(' / '));
-  if (!confirm(I.t('svConfirm') + '\n\n' + good.map(({ id }) => '· ' + name(id)).join('\n'))) return say('');
+  if (!asked && !confirm(I.t('svConfirm') + '\n\n' + good.map(({ id }) => '· ' + name(id)).join('\n'))) return say('');
   const done = [], failed = []; let dropped = 0;
   try {
     for (const [i, { id, entry }] of good.entries()) {
@@ -108,5 +112,45 @@ document.getElementById('save-upload').onchange = guard(async event => {
   const problems = [...bad, ...failed];
   const note = previous && done.length ? I.t('svConverted').replace('{n}', done.length).replace('{m}', dropped) + ' ' : '';
   say(note + (done.length ? I.t('svUploaded') + done.map(name).join(', ') : '') + (problems.length ? ' · ' + I.t('svFailed') + problems.join(' / ') : ''));
+}
+// Save folder (Chrome and Edge on desktop): the same saves as files in a folder the visitor chooses.
+const F = await import('/_site/save-folder.mjs'), fs = document.getElementById('folder-status'), fb = id => document.getElementById('folder-' + id);
+let folder = null, folderState = 'folderNone';
+function folderShow() {
+  fs.textContent = I.t(F.supported ? folderState : 'folderUnsupported').replace('{name}', folder?.name || '');
+  fb('pick').hidden = !F.supported; fb('allow').hidden = folderState !== 'folderAsk';
+  for (const id of ['write', 'load']) fb(id).hidden = folderState !== 'folderOn'; fb('clear').hidden = !folder;
+}
+async function folderRead() { folderState = !folder ? 'folderNone' : (await F.permission(folder)) === 'granted' ? 'folderOn' : 'folderAsk'; folderShow(); }
+async function folderWriteAll() {
+  const wrote = [], failed = await each(ready, async id => {
+    const entry = await exportGame(id); if (!entry) return;
+    if (entry.files) await F.write(folder, id, 'player', entry);
+    else for (const mode of ['player', 'sandbox']) { const saves = entry.saves.filter(s => s.payload.mode === mode); if (saves.length) await F.write(folder, id, mode, { saves }); }
+    wrote.push(id);
+  });
+  say((wrote.length ? I.t('folderWrote') + wrote.map(name).join(', ') : I.t('svNone')) + (failed.length ? ' · ' + I.t('svFailed') + failed.join(' / ') : ''));
+}
+// all files of the folder as one unified file: a game's player and sandbox files are joined
+async function folderMerged() {
+  const games = {};
+  for (const { data } of await F.readAll(folder)) for (const [id, entry] of Object.entries(data.games)) {
+    if (Array.isArray(entry?.saves)) (games[id] ||= { saves: [] }).saves?.push(...entry.saves);
+    else if (entry?.files && typeof entry.files === 'object') games[id] = { files: { ...(games[id]?.files || {}), ...entry.files } };
+  }
+  return games;
+}
+async function folderLoadAll(asked) { const games = await folderMerged(); if (!Object.keys(games).length) return say(I.t('folderEmpty')); await applyUnified({ format: FORMAT, version: 1, edition: 'public', games }, asked); }
+fb('pick').onclick = guard(async () => {
+  let handle; try { handle = await F.pick(); } catch { return; }
+  if ((await F.permission(handle, true)) !== 'granted') return;
+  folder = handle; await F.set(handle); await folderRead();
+  const n = (await F.readAll(folder)).length;
+  if (n && confirm(I.t('folderFound').replace('{n}', n))) await folderLoadAll(true); else await folderWriteAll();
 });
+fb('allow').onclick = guard(async () => { await F.permission(folder, true); await folderRead(); });
+fb('write').onclick = guard(folderWriteAll);
+fb('load').onclick = guard(() => folderLoadAll(false));
+fb('clear').onclick = guard(async () => { await F.clear(); folder = null; await folderRead(); });
+folder = await F.get(); await folderRead(); document.addEventListener('lgp:language', folderShow);
 document.getElementById('save-download').disabled = false; document.getElementById('save-upload').disabled = false; document.getElementById('saves').dataset.ready = '1';

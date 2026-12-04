@@ -164,5 +164,8 @@ if (boot.transfer) {
   const near = name => new URL(BASE + '/../' + name, location.href).href, progress = p => parent.postMessage({ lgpTransfer: 'progress', ...p }, location.origin);
   try { out = { result: await transfer(job, { boot, api, d1, bucket, hook: near('migrate-private.mjs'), routes: near('routes.mjs'), progress }) }; if (job.action === 'import' || job.apply) await globalThis.lgpDrain(); } catch (e) { out = { error: String(e?.message || e) }; }
   reply(out);
-} else { notify('stSaved'); if (boot.locales?.length) await script(SITE + 'translate.js'); await import(BASE + '/_portable/game.js'); }
+} else {
+  // the play page asks for this to mirror the saves into the visitor's save folder
+  globalThis.lgpExport = async () => { const { transfer } = await import(SITE + 'saves.mjs'), near = name => new URL(BASE + '/../' + name, location.href).href; return transfer({ action: 'export' }, { boot, api, d1, bucket, hook: near('migrate-private.mjs'), routes: near('routes.mjs') }); };
+  notify('stSaved'); if (boot.locales?.length) await script(SITE + 'translate.js'); await import(BASE + '/_portable/game.js'); }
 } catch (e) { console.error(e); if (boot?.transfer) reply({ error: String(e?.userMessage || e?.message || e) }); else fail(e); }
