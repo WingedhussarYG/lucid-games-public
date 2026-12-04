@@ -156,6 +156,12 @@ type Ent struct {
 	Sel bool
 
 	Ab *AbState
+
+	// 전술 전투: 분대 번호(0이면 분대 아님), 숙련도, 건물의 전술 역할, 퇴각 중
+	Squad   int
+	Vet     uint8
+	TacRole uint8
+	tacRet  bool
 }
 
 func (e *Ent) Alive() bool { return !e.Dead && e.HP > 0 }
@@ -216,10 +222,18 @@ func (e *Ent) Name() string {
 		}
 		return e.U.Name
 	case EBuilding:
+		if e.TacRole != 0 {
+			return tacBldName(e)
+		}
 		if g := e.game; g != nil && e.Owner >= 0 && e.Owner < len(g.P) && g.P[e.Owner] != nil {
 			return bldNameFor(g.P[e.Owner], e.BK)
 		}
 		return e.BK.Name()
+	}
+	if e.NK == NMonument && e.game != nil && e.game.Tac != nil {
+		if n := tacPointName(e); n != "" {
+			return n
+		}
 	}
 	return sfNatName(e.NK)
 }
@@ -293,6 +307,7 @@ type Eco struct {
 }
 
 type Player struct {
+	tac         bool // 전술 전투
 	v21Team     *v21TeamBonusState
 	ChurchRelic bool
 	ID          int
@@ -493,6 +508,9 @@ func (p *Player) UnitCost(u *UnitData) Cost {
 			c.W *= m.Val
 		}
 	}
+	if p.tac {
+		return tacSquadCost(p, u, c)
+	}
 	return Cost{math.Round(c.F), math.Round(c.W), math.Round(c.G), math.Round(c.S)}
 }
 
@@ -510,6 +528,11 @@ func (p *Player) TrainTime(u *UnitData, bk BKind) float64 {
 }
 
 func (p *Player) BldCost(k BKind) Cost {
+	if p.tac {
+		if c, ok := tacBldCost[k]; ok {
+			return c
+		}
+	}
 	c := p.bdata(k).Cost
 	if f, ok := p.Eco.BldCost[k]; ok {
 		c = c.Scale(f)
@@ -610,6 +633,7 @@ type PlayerSetup struct {
 }
 
 type Game struct {
+	Tac        *TacState // 전술 전투 상태(nil 이면 기존 모드)
 	V17Other   V17OtherWorld
 	cheatView  *V3
 	specB      []*Ent
@@ -1056,7 +1080,11 @@ func (g *Game) ageBuildings(p *Player) {
 }
 
 func entStats(p *Player, e *Ent) *Stats {
-	return r24t2EthStats(p, e, entStatsBase(p, e))
+	s := r24t2EthStats(p, e, entStatsBase(p, e))
+	if e.Vet != 0 {
+		return tacVetStats(e, s)
+	}
+	return s
 }
 
 func entStatsBase(p *Player, e *Ent) *Stats {
@@ -1118,6 +1146,9 @@ func (g *Game) refreshStats(p *Player) {
 			ns = v20CombatPermanentStats(p, e, ns)
 		} else if e.T == EBuilding {
 			ns = buildingStats(p, e.BK)
+			if e.TacRole != 0 {
+				ns = tacBldStats(e, ns)
+			}
 		} else {
 			continue
 		}
@@ -1269,6 +1300,10 @@ func (g *Game) count(owner int, f func(e *Ent) bool) int {
 }
 
 func (g *Game) updatePop() {
+	if g.Tac != nil {
+		g.tacPop()
+		return
+	}
 	for _, p := range g.P {
 		p.Pop, p.PopCap = 0, 0
 	}

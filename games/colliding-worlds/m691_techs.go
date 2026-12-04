@@ -342,6 +342,9 @@ type TechOpt struct {
 }
 
 func (g *Game) TechOptions(p *Player, b *Ent) []TechOpt {
+	if g.Tac != nil {
+		return nil // 전술 전투는 연구 대신 기술 단계만 올린다
+	}
 	var out []TechOpt
 	add := func(o TechOpt) { out = append(out, o) }
 	if b.BK == BTownCenter && p.Age < 3 {
@@ -485,6 +488,9 @@ func (g *Game) relicsHeld(p *Player) int {
 }
 
 func (g *Game) CmdTrain(p *Player, b *Ent, uid int, hero bool) bool {
+	if g.Tac != nil {
+		return g.tacCmdTrain(p, b, uid)
+	}
 	uid = sfSubst(p.Civ, uid)
 	if b == nil || b.Dead || b.T != EBuilding || b.Owner != p.ID || len(b.BQueue) >= 15 || !b.Built {
 		return false

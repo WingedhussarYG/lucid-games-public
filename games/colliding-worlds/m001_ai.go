@@ -191,6 +191,10 @@ func (a *AI) Think(g *Game, p *Player) {
 			return
 		}
 	}
+	if g.Tac != nil {
+		a.tacThink(g, p)
+		return
+	}
 	s := a.scan(g, p)
 	if s.tc == nil && len(s.vils) > 0 {
 

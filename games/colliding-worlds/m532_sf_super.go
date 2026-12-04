@@ -53,8 +53,8 @@ type SupFX struct {
 }
 
 func sfSupers(p *Player) []SFSuper {
-	if p == nil || p.Civ == nil || p.Civ.SF == nil {
-		return nil
+	if p == nil || p.Civ == nil || p.Civ.SF == nil || p.tac {
+		return nil // 전술 전투에는 초무기가 없다
 	}
 	return p.Civ.SF.Supers
 }

@@ -130,6 +130,9 @@ func (g *Game) Update(dt float64) {
 		g.visT = 0
 		g.updateVisibility()
 		g.updateHerds()
+		if g.Tac != nil {
+			g.tacTick(0.25)
+		}
 		g.checkModes()
 	}
 	g.aiT += dt
@@ -148,6 +151,9 @@ func (g *Game) Update(dt float64) {
 
 func (g *Game) unitSpeed(e *Ent) float64 {
 	s := e.St.Spd
+	if e.tacRet {
+		s *= tacRetreatSpeed
+	}
 	if e.BuffT > g.Time {
 		s *= 1.2
 	}
@@ -1197,6 +1203,9 @@ func (g *Game) dealDamage(owner, src int, st *Stats, t *Ent, frac float64) {
 		dmg *= a.BuffMul
 	}
 	dmg *= g.abDmgMul(src, t)
+	if g.Tac != nil {
+		dmg = g.tacDamage(src, t, dmg)
+	}
 	actual := g.shieldAbsorb(t, dmg)
 	t.HP -= actual
 	g.v17OtherAfterDamage(src, t, actual)
@@ -1897,7 +1906,9 @@ func (g *Game) updateBuilding(b *Ent, dt float64) {
 		return
 	}
 	if !b.Built {
-		g.sfMorphGrow(b, dt)
+		if g.Tac == nil { // 전술 전투의 토대는 tacBuildStep 이 올린다
+			g.sfMorphGrow(b, dt)
+		}
 		return
 	}
 	p := g.P[b.Owner]
@@ -1911,7 +1922,7 @@ func (g *Game) updateBuilding(b *Ent, dt float64) {
 		g.nurseryTick(b, p, dt)
 	}
 
-	if b.St.Atk > 0 && shootsArrows(p, b) && g.sfPowered(b) {
+	if b.St.Atk > 0 && (shootsArrows(p, b) || tacShoots(b)) && g.sfPowered(b) {
 		if b.Cool > 0 {
 			b.Cool -= dt * g.powerMul(b)
 		} else {
@@ -1935,6 +1946,9 @@ func (g *Game) updateBuilding(b *Ent, dt float64) {
 					n = 1 + p.Eco.TowerArrows
 				case BTownCenter:
 					n = 1 + p.Eco.TCArrows
+				}
+				if k := tacShots(b); k > 0 {
+					n = k
 				}
 				if b.BK == BBombard {
 
@@ -1966,6 +1980,9 @@ func (g *Game) updateBuilding(b *Ent, dt float64) {
 	if q.Unit != 0 {
 		u := GD.Units[q.Unit]
 		total = p.TrainTime(u, b.BK)
+		if g.Tac != nil {
+			total = tacTrainSec(u, q.Hero)
+		}
 		if p.Pop >= p.PopCap && q.Prog == 0 && !q.Hero && sfPopGive(u) == 0 {
 
 			return
@@ -1999,6 +2016,10 @@ func (g *Game) updateBuilding(b *Ent, dt float64) {
 }
 
 func (g *Game) trainDone(b *Ent, q QItem) {
+	if g.Tac != nil {
+		g.tacTrainDone(b, q)
+		return
+	}
 	p := g.P[b.Owner]
 
 	if ok, _ := g.productionAvailable(p, q.Unit, q.Hero, false); !ok {
@@ -2143,7 +2164,11 @@ func (g *Game) CanPlace(p *Player, k BKind, x, y int) bool {
 	if water > 0 {
 		return false
 	}
-	if !g.sfPlaceOK(p, k, x, y, s) {
+	if g.Tac != nil {
+		if !g.tacSiteOK(p, k, x, y) {
+			return false
+		}
+	} else if !g.sfPlaceOK(p, k, x, y, s) {
 		return false
 	}
 
@@ -2166,6 +2191,9 @@ func (g *Game) CanPlace(p *Player, k BKind, x, y int) bool {
 }
 
 func (g *Game) CanBuildKind(p *Player, k BKind) (bool, string) {
+	if g.Tac != nil {
+		return g.tacCanBuildKind(p, k)
+	}
 	d := bdefs[k]
 	if p.Civ.SF != nil && !p.Civ.HasBuilding(d.DataID) && k != BTownCenter && k != BWonder {
 
@@ -2222,6 +2250,9 @@ func (g *Game) PlaceOrder(p *Player, k BKind, x, y int, builders []*Ent) *Ent {
 		return nil
 	}
 	b := g.PlaceBuilding(p.ID, k, x, y, false)
+	if g.Tac != nil && k == BTownCenter {
+		b.TacRole = tacRoleFwd
+	}
 	for _, v := range g.sfMorphBuilders(p, k, x, y, builders) {
 		g.CmdBuild(v, b)
 	}

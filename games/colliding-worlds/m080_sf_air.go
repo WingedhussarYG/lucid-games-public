@@ -19,6 +19,9 @@ func layerOf(e *Ent) int {
 }
 
 func canHit(a, t *Ent) bool {
+	if tacHitsAll(a) {
+		return true
+	}
 	if !v20BDACCanHit(a, t) {
 		return false
 	}

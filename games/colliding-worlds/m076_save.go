@@ -94,6 +94,7 @@ type SaveGame struct {
 	Msgs                   []Msg
 	Flags                  map[string]bool
 	AlertT, AlertX, AlertY float64
+	Tac                    *TacState // 전술 전투 상태(기존 모드에서는 nil 이라 저장되지 않는다)
 }
 
 func SaveGameTo(g *Game) (string, error) {
@@ -102,6 +103,7 @@ func SaveGameTo(g *Game) (string, error) {
 		HillOwner: g.HillOwner, Relics: g.relics, Megas: g.megas, Storm: g.storm, Msgs: g.Msgs, Flags: g.Flags,
 		AlertT: g.alertT, AlertX: g.AlertX, AlertY: g.AlertY}
 	sg.AbilityFields, sg.AbilityReveals = g.ab.fields, g.ab.reveals
+	sg.Tac = g.Tac
 	sg.S.Campaign = nil
 	if m := g.S.Campaign; m != nil {
 		sg.HasCamp, sg.CI, sg.MI, sg.Said = true, m.CI, m.MI, m.said
@@ -244,6 +246,7 @@ func LoadGameFrom(file string) (*Game, error) {
 	setPlanet(sg.MapKind)
 	g.Map.Friend = g.Allied
 	g.grid = make([][]int32, sg.W*sg.H)
+	g.tacLoadState(sg.Tac, sg.HasCamp)
 
 	for i, sp := range sg.Players {
 		p := g.newPlayer(i, PlayerSetup{CivKey: sp.CivKey, Human: sp.Human, Team: sp.Team, Color: sp.ColorIdx})
@@ -330,6 +333,7 @@ func LoadGameFrom(file string) (*Game, error) {
 			e.St = v20CombatPermanentStats(g.P[e.Owner], e, e.St)
 		case EBuilding:
 			e.St = buildingStats(g.P[e.Owner], e.BK)
+			e.St = g.tacLoadBldStats(e)
 		}
 	}
 	g.nextID = sg.NextID
@@ -376,6 +380,7 @@ func LoadGameFrom(file string) (*Game, error) {
 			g.occupy(e, true)
 		}
 	}
+	g.tacLoadDone()
 	g.rebuildGrid()
 	g.updatePop()
 	g.updateVisibility()

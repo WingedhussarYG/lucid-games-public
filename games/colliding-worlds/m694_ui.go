@@ -378,7 +378,11 @@ func (u *UI) costLine(dst *ebiten.Image, c Cost, x, y float64, p *Player) float6
 		if a[k] <= 0 {
 			continue
 		}
-		u.resIcon(dst, k, x, y, s)
+		if tacIcons {
+			u.tacResIcon(dst, [4]int{0, 0, 1, 2}[k], x, y, s)
+		} else {
+			u.resIcon(dst, k, x, y, s)
+		}
 		col := color.Color(colText)
 		if p != nil && p.Res[k] < a[k] {
 			col = colRed

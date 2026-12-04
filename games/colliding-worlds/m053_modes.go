@@ -23,6 +23,7 @@ var gameModes = []ModeDef{
 	{"relic", "유물 쟁탈", "맵 가운데 유물 하나를 수도원에 100년 동안 보관하면 승리합니다."},
 	{"turbo", "터보 랜덤 맵", "채집·건설·생산·연구가 두 배로 빠른 랜덤 맵입니다."},
 	{"battleroyale", "배틀 로얄", "군대만 가지고 시작합니다. 안전 지대가 점점 줄어들며, 마지막까지 남은 플레이어가 승리합니다."},
+	{tacMode, "전술 전투", "일꾼과 채집 없이 본부와 거점을 두고 분대 단위로 싸웁니다. 거점을 점령해 상대의 승리 점수를 0으로 만들거나 상대 본부를 파괴하면 승리합니다."},
 }
 
 func modeName(k string) string {
@@ -66,6 +67,7 @@ var startRes = [][4]float64{{200, 200, 100, 200}, {500, 500, 300, 300}, {1000, 1
 
 func NewGame(s Settings) *Game {
 	s = v22PrepareSettings(s)
+	tacFixSettings(&s)
 	if s.Seed == 0 {
 		s.Seed = time.Now().UnixNano()
 	}
@@ -79,6 +81,9 @@ func NewGame(s Settings) *Game {
 		s.Turbo = true
 	}
 	g := &Game{S: s, byID: map[int]*Ent{}, rng: rand.New(rand.NewSource(s.Seed)), Flags: map[string]bool{}, HillOwner: -1, Human: -1}
+	if s.Mode == tacMode {
+		g.Tac = newTacState()
+	}
 	n := s.MapSize
 	g.Map = NewMap(n, n)
 	g.Map.Friend = g.Allied
@@ -102,7 +107,9 @@ func NewGame(s Settings) *Game {
 		g.placeStart(p, starts[i])
 	}
 	g.genResources(starts, resv)
-	g.genMegas(starts)
+	if g.Tac == nil {
+		g.genMegas(starts)
+	}
 	g.applyModeSetup(starts)
 	g.mctx = nil
 
@@ -167,6 +174,7 @@ func (g *Game) newPlayer(i int, ps PlayerSetup) *Player {
 	p := &Player{ID: i, Civ: playerCiv(civ, g.S.AllTech, g.S.Ancient), ColorIdx: ps.Color, Color: playerColors[ps.Color%len(playerColors)], Team: ps.Team, Human: ps.Human,
 		Techs: map[int]bool{}, Busy: map[int]bool{}, Tier: map[string]int{}, HeroMade: map[int]bool{}, cache: map[int]*Stats{}}
 	p.PopMax = g.S.PopLimit
+	p.tac = g.Tac != nil
 	p.Eco = Eco{Gather: [4]float64{1, 1, 1, 1}, TrainSpeed: map[BKind]float64{}, BldCost: map[BKind]float64{}, FreeTechs: map[int]bool{}, FishMul: 1}
 	for k := BKind(0); k < NumBKinds; k++ {
 		p.Eco.TrainSpeed[k] = 1
@@ -323,8 +331,12 @@ func (g *Game) reserveBases(starts []Pt) []bool {
 		copy(resv, g.mctx.lanes)
 	}
 	for _, s := range starts {
-		for dy := -3; dy <= 6; dy++ {
-			for dx := -3; dx <= 6; dx++ {
+		lo, hi := -3, 6
+		if g.Tac != nil {
+			lo, hi = -10, 14 // 본부와 본부 방어 시설 자리
+		}
+		for dy := lo; dy <= hi; dy++ {
+			for dx := lo; dx <= hi; dx++ {
 				if m.In(s.X+dx, s.Y+dy) {
 					resv[m.I(s.X+dx, s.Y+dy)] = true
 				}
@@ -335,6 +347,10 @@ func (g *Game) reserveBases(starts []Pt) []bool {
 }
 
 func (g *Game) placeStart(p *Player, s Pt) {
+	if g.Tac != nil {
+		g.tacPlaceStart(p, s)
+		return
+	}
 	mode := g.S.Mode
 	if mode == "battleroyale" {
 		g.placeArmy(p, s)
@@ -562,6 +578,9 @@ func (g *Game) genResources(starts []Pt, resv []bool) {
 			}
 		}
 	}
+	if g.Tac != nil {
+		return // 전술 전투: 채집할 자원을 놓지 않는다
+	}
 	br := g.S.Mode == "battleroyale"
 	for _, s := range starts {
 		cx, cy := s.X+2, s.Y+2
@@ -683,6 +702,10 @@ func (g *Game) applyModeSetup(starts []Pt) {
 		}
 	}
 	switch g.S.Mode {
+	case tacMode:
+		if g.Tac != nil {
+			g.tacSetup(starts)
+		}
 	case "empirewars":
 		for i, p := range g.P {
 			g.quietAge(p, 1)
@@ -859,8 +882,8 @@ func (g *Game) win(team int, why string) {
 }
 
 func (g *Game) checkModes() {
-	if g.Over {
-		return
+	if g.Over || g.Tac != nil {
+		return // 전술 전투의 승패는 tacScoreTick 이 정한다
 	}
 	dt := g.Time - g.ModeT
 	g.ModeT = g.Time

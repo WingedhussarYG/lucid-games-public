@@ -875,8 +875,12 @@ func (a *App) drawSetup(dst *ebiten.Image) {
 		u.tooltip = append(u.tooltip[:0], gameModes[mi].Name, gameModes[mi].Desc)
 	}
 	oy += gap
+	tac := c.Mode == tacMode // 전술 전투: 쓸 수 있는 지도만 보이고, 쓰지 않는 설정 대신 규칙을 적는다
 	var mapNames, mapKeys []string
 	for _, m := range mapTypes {
+		if tac && !tacMapOK(m.Key) {
+			continue
+		}
 		mapNames = append(mapNames, m.Name)
 		mapKeys = append(mapKeys, m.Key)
 	}
@@ -891,7 +895,7 @@ func (a *App) drawSetup(dst *ebiten.Image) {
 		a.mapCat = indexOf(mapCats, mapDefOf(c.MapType).Cat)
 	}
 	oy += gap
-	{
+	if !tac {
 		fixed := ternS(realMap, "고정 (역사 속 자리)", "고정 (고른 원형 배치)")
 		c.RandStart = u.spinner(dst, rect{ox, oy, ow, sh}, "시작 위치", []string{fixed, "무작위"}, boolInt(c.RandStart)) == 1
 		if u.hover(rect{ox, oy, ow, sh}) {
@@ -911,16 +915,18 @@ func (a *App) drawSetup(dst *ebiten.Image) {
 	oy += gap
 	c.Difficulty = u.spinner(dst, rect{ox, oy, ow, sh}, "난이도", diffNames, clampi(c.Difficulty, 0, 3))
 	oy += gap
-	c.StartRes = u.spinner(dst, rect{ox, oy, ow, sh}, "시작 자원", resNamesSet, clampi(c.StartRes, 0, 2))
-	oy += gap
-	c.StartAge = u.spinner(dst, rect{ox, oy, ow, sh}, "시작 기술 레벨", sfAgeNames, clampi(c.StartAge, 0, 3))
-	oy += gap
-	var popNames []string
-	for _, p := range popVals {
-		popNames = append(popNames, itoa(p))
+	if !tac {
+		c.StartRes = u.spinner(dst, rect{ox, oy, ow, sh}, "시작 자원", resNamesSet, clampi(c.StartRes, 0, 2))
+		oy += gap
+		c.StartAge = u.spinner(dst, rect{ox, oy, ow, sh}, "시작 기술 레벨", sfAgeNames, clampi(c.StartAge, 0, 3))
+		oy += gap
+		var popNames []string
+		for _, p := range popVals {
+			popNames = append(popNames, itoa(p))
+		}
+		c.PopLimit = popVals[u.spinner(dst, rect{ox, oy, ow, sh}, "인구 한도", popNames, indexOf(popVals, c.PopLimit))]
+		oy += gap
 	}
-	c.PopLimit = popVals[u.spinner(dst, rect{ox, oy, ow, sh}, "인구 한도", popNames, indexOf(popVals, c.PopLimit))]
-	oy += gap
 	c.Reveal = u.spinner(dst, rect{ox, oy, ow, sh}, "지도 공개", revealNames, clampi(c.Reveal, 0, 2))
 	oy += gap
 	var spNames []string
@@ -939,8 +945,9 @@ func (a *App) drawSetup(dst *ebiten.Image) {
 	}
 	c.Treaty = treatyVals[u.spinner(dst, rect{ox, oy, ow, sh}, "휴전", trNames, indexOf(treatyVals, c.Treaty))]
 	oy += gap
-	c.Sandbox = u.spinner(dst, rect{ox, oy, ow, sh}, "샌드박스 모드", []string{"끔", "켬"}, boolInt(c.Sandbox)) == 1
-	if u.hover(rect{ox, oy, ow, sh}) {
+	if tac {
+		a.drawTacSetupNote(dst, rect{ox, oy, ow, 5*gap - 8*u.Sc})
+	} else if c.Sandbox = u.spinner(dst, rect{ox, oy, ow, sh}, "샌드박스 모드", []string{"끔", "켬"}, boolInt(c.Sandbox)) == 1; u.hover(rect{ox, oy, ow, sh}) {
 		u.tooltip = append(u.tooltip[:0], "샌드박스 모드",
 			"컴퓨터가 끼어들지 않습니다. 모든 진영을 내가 조종합니다.",
 			"게임 중 위쪽 '진영 전환' 단추(또는 Tab)로 조종할 진영을 바꿉니다.")
@@ -1526,7 +1533,7 @@ func (a *App) drawMapPicker(dst *ebiten.Image) {
 	for i, cat := range mapCats {
 		n := 0
 		for _, d := range mapDefs {
-			if d.Cat == cat {
+			if d.Cat == cat && tacPickOK(c.Mode, d.Key) {
 				n++
 			}
 		}
@@ -1546,7 +1553,7 @@ func (a *App) drawMapPicker(dst *ebiten.Image) {
 	bh := 40 * u.Sc
 	var list []*MapDef
 	for i := range mapDefs {
-		if mapDefs[i].Cat == mapCats[a.mapCat] {
+		if mapDefs[i].Cat == mapCats[a.mapCat] && tacPickOK(c.Mode, mapDefs[i].Key) {
 			list = append(list, &mapDefs[i])
 		}
 	}

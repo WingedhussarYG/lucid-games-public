@@ -52,7 +52,7 @@ func (g *Game) powerAt(owner int, x, y float64) bool {
 }
 
 func (g *Game) sfPowered(b *Ent) bool {
-	if b.Owner < 0 || b.Owner >= len(g.P) || !powerNeedK(b.BK) || !sfPowerFac(g.P[b.Owner]) {
+	if g.Tac != nil || b.Owner < 0 || b.Owner >= len(g.P) || !powerNeedK(b.BK) || !sfPowerFac(g.P[b.Owner]) {
 		return true
 	}
 	return g.powerAt(b.Owner, b.CX(), b.CY())

@@ -78,6 +78,9 @@ func (g *Game) garrisonCap(b *Ent) int {
 }
 
 func (g *Game) canGarrison(u, b *Ent) bool {
+	if g.Tac != nil {
+		return false
+	}
 	if u == nil || b == nil || u.Dead || b.Dead || u.In != 0 || b.In != 0 || v21IsMobileProxy(u) || v21IsMobileProxy(b) {
 		return false
 	}
