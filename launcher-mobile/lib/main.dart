@@ -231,9 +231,10 @@ class HomeState extends State<Home>{
   return Card(margin:EdgeInsets.zero,child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
    Image.asset('assets/icons/$id.webp',width:58,height:58,errorBuilder:(_,__,___)=>const Icon(Icons.sports_esports,size:48)),
    const SizedBox(height:8),Text(title,style:Theme.of(context).textTheme.titleMedium),
+   if(desktopOnly)Text(tr('휴대폰·태블릿에서는 플레이할 수 없습니다. 키보드와 마우스가 있는 데스크톱 컴퓨터에서 플레이하세요.'),style:Theme.of(context).textTheme.bodySmall),
    if(!desktopOnly)Text(ready?tr('기기 저장됨')+' · ${saved?['version']}':game==null?tr('다운로드 연결 필요'):'${((game['bytes'] as int)/1048576).ceil()} MB',style:Theme.of(context).textTheme.bodySmall),
    const SizedBox(height:8),
-   if(desktopOnly)OutlinedButton(onPressed:null,child:Text(tr('데스크톱·웹에서 플레이')))
+   if(desktopOnly)OutlinedButton(onPressed:null,child:Text(tr('이 기기에서는 플레이 불가')))
    else Wrap(spacing:4,runSpacing:4,children:[
     FilledButton(onPressed:ready?(busy==null?()=>action(title,()=>choosePlay(id)):null):canDownload?()=>action(title,()=>download(game!)):null,child:Text(ready?tr('플레이'):tr('다운로드'))),
     if(ready&&game!=null&&game['sha256']!=saved?['sha256'])

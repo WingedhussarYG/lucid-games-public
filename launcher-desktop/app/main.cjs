@@ -53,7 +53,7 @@ async function start(){
     writeAtomic(cache,JSON.stringify(data));available=cacheable;offline=false;notify();
   }
   handle('state',()=>({offline,hasBundle,busy,activeId,items:Object.entries(games).map(([id,title])=>{
-    const release=available.get(id),local=installed(id);return {id,title,latest:release?.version,bytes:release?.bytes,installed:local?.version,update:!!local&&!!release&&compareRelease(release,local)>=0&&local.sha256!==release.sha256,kind:release?.kind||local?.kind};
+    const release=available.get(id),local=installed(id);return {id,title,latest:release?.version,bytes:release?.bytes,installed:local?.version,update:!!local&&!!release&&compareRelease(release,local)>=0&&local.sha256!==release.sha256,kind:release?.kind||local?.kind,requires:release?.requires||local?.requires};
   })}));
   handle('refresh',async()=>{try{await refresh();}catch(e){offline=true;notify();throw e;}});
   handle('download',id=>exclusive(async()=>{

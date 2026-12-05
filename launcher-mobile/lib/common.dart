@@ -8,6 +8,8 @@ import 'package:path_provider/path_provider.dart';
 // Set at build time: --dart-define=LUCID_PUBLIC_ORIGIN=https://... --dart-define=LUCID_PUBLIC_REPOSITORY=owner/name
 const origin = String.fromEnvironment('LUCID_PUBLIC_ORIGIN', defaultValue: 'https://lucid-games-public.patriot1225.workers.dev');
 const repository = String.fromEnvironment('LUCID_PUBLIC_REPOSITORY', defaultValue: 'WingedhussarYG/lucid-games-public');
+// Games that need a keyboard and a mouse ("requires": "keyboard-mouse" in the website's catalog.json): listed with the
+// reason, never downloaded or started in this app. A catalog row carrying that mark is refused as well (modules.dart).
 const desktopGames = <String,String>{'world-of-realms':'왕국의 세계','colliding-worlds':'충돌하는 세계'};
 const mobileGames = <String,String>{
  'azure-voyage':'청해의 항로','chronica-divina':'신성 연대기','bluewater-command':'대양 함대',

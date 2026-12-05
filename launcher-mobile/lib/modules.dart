@@ -21,7 +21,7 @@ Future<List<Map<String,dynamic>>> catalog() async{
  await for(final v in r){b.add(v);if(b.length>250000)throw FormatException('Catalog too large');}
  final data=jsonDecode(utf8.decode(b.takeBytes()));
  if(data['edition']!='public'||(data['schema']!=1&&data['format']!=1))throw FormatException('Unsupported catalog');
- return ((data['games']??data['modules']) as List).cast<Map<String,dynamic>>().where((g)=>g['edition']=='public'&&mobileGames.containsKey(g['id'])&&g['kind']=='portable').toList();
+ return ((data['games']??data['modules']) as List).cast<Map<String,dynamic>>().where((g)=>g['edition']=='public'&&mobileGames.containsKey(g['id'])&&g['kind']=='portable'&&g['requires']==null).toList();
  }finally{c.close(force:true);}
 }
 Directory? installed(Directory root,String id){
@@ -61,7 +61,7 @@ Future<void> unpackLgm(File packed,Directory dest,{required int maxBytes,int max
 Future<void> downloadGame(Directory root,Map<String,dynamic> game,{void Function(int received,int total)? progress})async{
  final String id=game['id'],version=game['version'],hash=game['sha256'];
  final int bytes=game['bytes'];
- if(game['edition']!='public'||!mobileGames.containsKey(id)||game['kind']!='portable'||!safeVersion(version)||!RegExp(r'^[0-9a-f]{64}$').hasMatch(hash)||bytes<1||bytes>maxDownload)throw FormatException('Invalid module');
+ if(game['edition']!='public'||!mobileGames.containsKey(id)||game['kind']!='portable'||game['requires']!=null||!safeVersion(version)||!RegExp(r'^[0-9a-f]{64}$').hasMatch(hash)||bytes<1||bytes>maxDownload)throw FormatException('Invalid module');
  final url=Uri.parse(origin).resolve(game['url']);
  if(!(url.origin==origin||releaseUrl(url))||!url.path.endsWith('/$id-$version.lgm'))throw FormatException('Invalid module source');
  final parent=Directory('${root.path}/modules/$id')..createSync(recursive:true);
