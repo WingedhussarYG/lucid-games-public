@@ -155,7 +155,7 @@
       "id": "android",
       "kind": "launcher",
       "label": "Android (APK)",
-      "file": "lucid-games-public-{mobile}-android-test.apk"
+      "file": "lucid-games-public-{mobile}-android.apk"
     },
     {
       "id": "ios",
