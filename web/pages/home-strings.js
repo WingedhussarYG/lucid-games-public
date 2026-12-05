@@ -75,5 +75,6 @@ window.lgpI18n.extend({
   footLicense: { ko: '라이선스', en: 'Licence', fr: 'Licence', de: 'Lizenz', es: 'Licencia', ja: 'ライセンス', zh: '许可证' },
   footContent: { ko: '콘텐츠 권리 고지', en: 'Content notice', fr: 'Avis sur le contenu', de: 'Hinweis zu den Inhalten', es: 'Aviso sobre el contenido', ja: 'コンテンツの権利表示', zh: '内容权利声明' },
   footRepo: { ko: '소스 저장소', en: 'Source repository', fr: 'Dépôt du code source', de: 'Quellcode-Repository', es: 'Repositorio del código', ja: 'ソースリポジトリ', zh: '源码仓库' },
+  footPrivacy: { ko: '개인정보처리방침', en: 'Privacy policy', fr: 'Politique de confidentialité', de: 'Datenschutzerklärung', es: 'Política de privacidad', ja: 'プライバシーポリシー', zh: '隐私政策' },
   footNotices: { ko: '제3자 고지', en: 'Third-party notices', fr: 'Mentions des tiers', de: 'Hinweise zu Drittanbietern', es: 'Avisos de terceros', ja: '第三者に関する表示', zh: '第三方声明' },
 });

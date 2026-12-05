@@ -207,6 +207,7 @@ def main():
         if not (HERE.parent / name).is_file(): raise SystemExit(f'{name} is missing from the top of the tree')
         shutil.copy(HERE.parent / name, site / f'{name}.txt')
     (assets / 'index.html').write_text((HERE / 'pages/home.html').read_text('utf-8').replace('<head>', '<head>' + robots, 1), 'utf-8')
+    (assets / 'privacy').mkdir(); (assets / 'privacy' / 'index.html').write_text((HERE / 'pages/privacy.html').read_text('utf-8').replace('<head>', '<head>' + robots, 1), 'utf-8')
     # games
     for slug in (games if a.open == 'all' else filter(None, a.open.split(','))): games[slug]['status'] = 'ready'; games[slug].pop('approvedSha256', None)
     modules = find_modules(a.modules, games); rows = []; state = {}
