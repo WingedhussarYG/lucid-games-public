@@ -9,7 +9,7 @@ func europeCamps() []Camp {
 
 // ---- 윌리엄 월리스 ----
 func euWallace() Camp {
-	c := Camp{RecoveredHistory: true, Cont: "유럽", Name: "스코틀랜드의 봉기", Civ: "gaels", Era: "1297–1298", Desc: "라나크의 밤부터 스털링 다리를 거쳐 폴커크까지.", Ms: []*Scn{
+	c := Camp{RecoveredHistory: true, Cont: "유럽", Name: "윌리엄 월리스", Civ: "gaels", Era: "1297–1298", Desc: "라나크의 밤부터 스털링 다리를 거쳐 폴커크까지.", Ms: []*Scn{
 		S("라나크의 밤", "1297", "belnia_shelf",
 			"1297년 5월. 잉글랜드가 세운 라나크 장관 헤즐리그가 월리스를 쫓아 그의 집을 덮쳤다. 숲으로 몸을 피한 월리스에게 남은 것은 동료 몇 명뿐이다.",
 			"흩어진 동조자들을 모아 밤이 끝나기 전에 라나크를 쳐라. 장관만 쓰러뜨리면 사람들이 일어설 것이다.").

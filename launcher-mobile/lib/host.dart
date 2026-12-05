@@ -24,11 +24,14 @@ Database openGameDB(Directory data,Directory module){
  }catch(_){db.dispose();rethrow;}
 }
 const mimes={'html':'text/html; charset=utf-8','css':'text/css','js':'text/javascript','mjs':'text/javascript','json':'application/json','svg':'image/svg+xml','jpg':'image/jpeg','jpeg':'image/jpeg','png':'image/png','webp':'image/webp','gif':'image/gif','ico':'image/x-icon','woff2':'font/woff2','woff':'font/woff','wasm':'application/wasm','mp3':'audio/mpeg','mp4':'video/mp4','ogg':'audio/ogg','avif':'image/avif'};
+const careerGames={'touchline-manager','dugout-manager','gridiron-manager','pit-manager','e-champion-manager'};
 class GameHost{
  final Directory module,data;
  final String slug,mode,key=nonce(),session=nonce();
  final HttpServer server;final Database db;
  Map<String,dynamic>? transferJob; final transferResult=Completer<Map<String,dynamic>>();
+ // User mods (lib/mods.dart): the checked manifest the game reads and the only image files it may load.
+ Map<String,dynamic>? mods; Map<String,File> modAssets={};
  late final String origin='http://127.0.0.1:${server.port}';
  GameHost._(this.module,this.data,this.slug,this.mode,this.server,this.db);
  static Future<GameHost> start(Directory module,Directory data,String slug,String mode)async{
@@ -64,7 +67,7 @@ class GameHost{
      final tag=gameLanguage(slug,inherited);
      saved[langKey]=tag;saved['lgp.lang']=inherited;writeJson(prefs,saved);
     }
-    final boot={'mode':mode,'slug':slug,'title':mobileGames[slug],'prefs':saved,'saveDirectory':data.path,'key':key,'transfer':transferJob!=null};
+    final boot={'mode':mode,'slug':slug,'title':mobileGames[slug],'prefs':saved,'saveDirectory':data.path,'key':key,'transfer':transferJob!=null,if(mods!=null&&transferJob==null)'mods':mods};
     var text=await childFile(module,'www/index.html').readAsString();
     if(slug=='bluewater-command'){text=text.replaceFirst('<html lang="ko">','<html lang="${gameLanguage(slug,inherited)}">');}
     text=text.replaceFirst('/*PORTABLE_BOOT*/','window.__PORTABLE__=${jsonEncode(boot).replaceAll('<',r'\u003c')};')
@@ -72,6 +75,15 @@ class GameHost{
      .replaceFirst(RegExp(r"<script>document\.getElementById\('portable-mode-label'\).*?</script>",dotAll:true),'')
      .replaceFirst('src="/_portable/game.js"','src="/__mobile/bridge.mjs"');
     res.headers.set('Content-Type',mimes['html']!);res.write(text);return;
+   }
+   // mod images: only the files listed in the enabled mods' manifest, as images that cannot run anything
+   if(p.startsWith('/__lucid_mods/')){
+    final f=transferJob==null?modAssets[p]:null;
+    if(!['GET','HEAD'].contains(req.method)||f==null||!f.existsSync()||FileSystemEntity.isLinkSync(f.path)||f.lengthSync()>4*1024*1024){res.statusCode=404;return;}
+    final ext=p.split('.').last.toLowerCase();
+    res.headers.set('Content-Type',ext=='png'?'image/png':ext=='webp'?'image/webp':'image/jpeg');
+    res.headers.set('Content-Security-Policy',"default-src 'none'; sandbox");res.contentLength=f.lengthSync();
+    if(req.method=='GET')await res.addStream(f.openRead());return;
    }
    if(p=='/__mobile/bridge.mjs'){res.headers.set('Content-Type',mimes['mjs']!);res.write(await rootBundle.loadString('assets/runtime/bridge.mjs'));return;}
    if(p=='/__mobile/saves.mjs'){res.headers.set('Content-Type',mimes['mjs']!);res.write(await rootBundle.loadString('assets/runtime/saves.mjs'));return;}
@@ -89,6 +101,27 @@ class GameHost{
     if(req.headers.value('X-Lucid-Key')!=key){res.statusCode=403;return;}
     if(p=='/__mobile/transfer'&&transferJob!=null){res.headers.contentType=ContentType.json;res.write(jsonEncode(transferJob));return;}
     if(p=='/__mobile/result'&&transferJob!=null&&req.method=='POST'){final result=jsonDecode(utf8.decode(await bytes(req,limit:256*1024*1024))) as Map<String,dynamic>;if(!transferResult.isCompleted)transferResult.complete(result);res.write('ok');return;}
+    // Sports Empire reads the other manager games' saves on this device, read-only (SELECT on a read-only connection).
+    if(slug=='sports-empire'&&(p=='/__mobile/peer'||p=='/__mobile/peer-sql'||p=='/__mobile/peer-object')){
+     final game=req.uri.queryParameters['game'],peerMode=req.uri.queryParameters['mode'];
+     if(!careerGames.contains(game)||!['player','sandbox'].contains(peerMode)){res.statusCode=400;return;}
+     final dir=Directory('${data.parent.parent.path}/$game/$peerMode'),file=childFile(dir,'saves.sqlite');
+     if(p=='/__mobile/peer'){res.headers.contentType=ContentType.json;res.write(jsonEncode({'exists':file.existsSync()}));return;}
+     if(p=='/__mobile/peer-object'){
+      final object=req.uri.queryParameters['key'];if(object==null||object.length>1500)throw FormatException('Object key');
+      final f=childFile(dir,'objects/${objectName(object)}');if(!f.existsSync()){res.statusCode=404;return;}
+      res.contentLength=f.lengthSync();await res.addStream(f.openRead());return;
+     }
+     if(req.method!='POST'||!file.existsSync()){res.statusCode=404;return;}
+     final body=jsonDecode(utf8.decode(await bytes(req,limit:1024*1024)));final sql=body['sql'];
+     if(sql is! String||!RegExp(r'^\s*select\b',caseSensitive:false).hasMatch(sql))throw FormatException('Read-only');
+     final peer=sqlite3.open(file.path,mode:OpenMode.readOnly);
+     try{
+      final rows=peer.select(sql,(body['args'] as List).map((v)=>v is bool?(v?1:0):v).toList());
+      res.headers.contentType=ContentType.json;res.write(jsonEncode({'success':true,'columns':rows.columnNames,'results':rows.map((r)=>Map.of(r)).toList(),'meta':{'changes':0}}));
+     }finally{peer.dispose();}
+     return;
+    }
     if(p=='/__mobile/sql'&&req.method=='POST'){
      final body=jsonDecode(utf8.decode(await bytes(req)));final ops=body['ops'];
      if(ops is! List||ops.length>10000)throw FormatException('SQL batch');

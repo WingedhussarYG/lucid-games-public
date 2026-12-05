@@ -4,7 +4,7 @@ import {needLocal,note,rng,shipStats,spend,type State,type Action} from './engin
 import {activeFleet,fleetStats,syncActive} from './operations';
 import {realmColor} from './polity';
 import {recordAttack} from './frontier';
-export type MegaKind='sunshell'|'bioband'|'science'|'farsight'|'gravwell'|'shipyard'|'command'|'forum';
+export type MegaKind='dyson'|'bioband'|'science'|'farsight'|'gravwell'|'shipyard'|'command'|'forum';
 export type MegaRecord={id:number;kind:MegaKind;system:number;stage:number;startedDay:number;doneDay:number|null;ownerRealm?:string;builderRealm?:string;builderName?:string;builderColor?:string;condition?:'active'|'damaged'|'destroyed';revision?:number;lastAttackDay?:number};
 export const MEGA_DESTRUCTION_CHANCE=.075;
 export const megaOwner=(s:State,m:MegaRecord)=>m.ownerRealm??s.activeRealm??'player';
@@ -12,7 +12,7 @@ export const megaOperational=(s:State,m:MegaRecord)=>m.stage===3&&(!m.condition|
 export const megaUnlocked=(s:Pick<State,'rank'|'tech'>)=>s.rank>=4&&(['nav','arms','industry','society','physics'] as const).every(k=>s.tech[k]>=4);
 export const megaBuildAllowed=(s:State)=>s.race!==14&&megaUnlocked(s);
 const megaDesigns=[
- {key:'sunshell',name:'항성 집광각',role:'항성 에너지',desc:'항성을 둘러싼 집광망으로 문명의 에너지 수요를 충당합니다.',effect:'완공 시 크레딧 +20,000/일',cost:180000,alloy:7000,science:3000,days:24,credits:20000},
+ {key:'dyson',name:'다이슨 스피어',role:'항성 에너지',desc:'항성을 둘러싼 집광망으로 문명의 에너지 수요를 충당합니다.',effect:'완공 시 크레딧 +20,000/일',cost:180000,alloy:7000,science:3000,days:24,credits:20000},
  {key:'bioband',name:'궤도 생태환',role:'인공 거주권',desc:'항성 궤도를 따라 거대한 생태 고리를 조성합니다.',effect:'완공 시 해당 성계 3개 행성 개발도 8·안정도 100, 영향력 +180/일',cost:240000,alloy:10000,science:5000,days:30,influence:180},
  {key:'science',name:'만학 연산원',role:'광역 연구',desc:'연구 시설과 관측 기지를 하나의 초대형 연산망으로 연결합니다.',effect:'완공 시 연구 +2,500/일',cost:160000,alloy:6000,science:4000,days:20,scienceYield:2500},
  {key:'farsight',name:'천리 관측망',role:'은하 관측',desc:'초장거리 센서로 은하 전역의 행성과 이상 신호를 조사합니다.',effect:'완공 시 전체 행성 조사, 함대 항속거리 +25%',cost:130000,alloy:5000,science:4500,days:18,range:.25},

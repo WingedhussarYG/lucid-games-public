@@ -2,10 +2,10 @@
 const {BrowserWindow,utilityProcess,ipcMain,dialog,Menu}=require('electron');
 const fs=require('node:fs');
 const path=require('node:path');
-const http=require('node:http');
 const {randomUUID}=require('node:crypto');
 const {rtsName}=require('./saves.cjs');
-const {safeName,writeAtomic,jsonFile}=require('./modules.cjs');
+const {writeAtomic,jsonFile}=require('./modules.cjs');
+const {staticServer}=require('./static-server.cjs');
 const {ORIGIN}=require('./modules.cjs');
 const WIKI=ORIGIN+'/wiki/';
 const rtsWindows=new Map();
@@ -32,27 +32,11 @@ ipcMain.on('lucid:rts-storage',(event,action,name,data)=>{
 function validLocal(address,origin){
   try{return new URL(address).origin===origin&&!new URL(address).username&&!new URL(address).password;}catch{return false;}
 }
-async function staticServer(dir,entry){
-  const mime={'.html':'text/html; charset=utf-8','.mjs':'text/javascript','.js':'text/javascript','.wasm':'application/wasm','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.css':'text/css'};
-  let origin;
-  const server=http.createServer((req,res)=>{
-    try {
-      if(!['GET','HEAD'].includes(req.method)||req.headers.host!==new URL(origin).host||req.headers.origin&&req.headers.origin!==origin){res.writeHead(403);res.end();return;}
-      const url=new URL(req.url,origin),name=url.pathname==='/'?entry:decodeURIComponent(url.pathname.slice(1));
-      if(!safeName(name)){res.writeHead(400);res.end();return;}
-      const file=path.join(dir,name),st=fs.statSync(file,{throwIfNoEntry:false});
-      if(!st?.isFile()){res.writeHead(404);res.end();return;}
-      res.writeHead(200,{'Content-Type':mime[path.extname(name)]||'application/octet-stream','Content-Length':st.size,'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Cross-Origin-Resource-Policy':'same-origin'});
-      if(req.method==='HEAD')res.end();else fs.createReadStream(file).on('error',()=>res.destroy()).pipe(res);
-    }catch{res.writeHead(400);res.end();}
-  });
-  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
-  origin='http://127.0.0.1:'+server.address().port;
-  return {origin,url:origin+'/',close:()=>new Promise(resolve=>{server.close(resolve);server.closeAllConnections();})};
-}
-async function portableServer(root,saves,mode,onGameExit){
+async function portableServer(root,saves,mode,onGameExit,careers,mods){
   const env={...process.env,PORTABLE_NO_BROWSER:'1',LUCID_DESKTOP:'1',LUCID_GAMES_SAVE_ROOT:saves};
-  for(const variable of ['PORTABLE_PORT','PORTABLE_TEST_TOKEN_FILE','NODE_OPTIONS','NODE_PATH','ELECTRON_RUN_AS_NODE'])delete env[variable];
+  for(const variable of ['PORTABLE_PORT','PORTABLE_TEST_TOKEN_FILE','NODE_OPTIONS','NODE_PATH','ELECTRON_RUN_AS_NODE','LUCID_MODS_MANIFEST','LUCID_MODS_DIR'])delete env[variable];
+  // enabled user mods (mods.cjs prepare): the module's server.mjs serves them read-only
+  if(mods){env.LUCID_MODS_MANIFEST=mods.file;env.LUCID_MODS_DIR=mods.dir;}
   const child=utilityProcess.fork(path.join(root,'server.mjs'),[],{cwd:root,env,stdio:'pipe',serviceName:'Lucid game'});
   let exiting=false,exitCode=null,diagnostic='';
   child.stdout?.resume();child.stderr?.on('data',bytes=>{diagnostic=(diagnostic+bytes.toString()).slice(-600);});
@@ -62,6 +46,7 @@ async function portableServer(root,saves,mode,onGameExit){
       const timer=setTimeout(()=>reject(Error('Local game startup timed out')),60_000);
       child.on('message',info=>{
         if(info?.type==='lucid-exit-request'){onGameExit(null);return;}
+        if(info?.type==='lucid-careers-request'&&typeof info.id==='string'){answerCareers(child,info.id,careers);return;}
         if(info?.type!=='lucid-ready')return;
         clearTimeout(timer);
         if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(info.origin)||!validLocal(info.launchURL,info.origin)){reject(Error('Unexpected game origin'));return;}
@@ -76,6 +61,12 @@ async function portableServer(root,saves,mode,onGameExit){
       async close(){exiting=true;if(exitCode===null){child.postMessage({type:'lucid-shutdown'});const code=await stopped;if(code!==0)throw Error('Game closing failed: '+code);}}};
   }catch(e){exiting=true;child.kill();throw e;}
 }
+// Sports Empire asks for the other manager games' saves (read-only, as unified-save data) to list owner careers.
+function answerCareers(child,id,careers){
+  if(!/^[0-9a-f]{24}$/.test(id))return;
+  let reply;try{reply=careers?{type:'lucid-careers',id,games:careers()}:{type:'lucid-careers',id,error:'Unavailable'};}catch(e){reply={type:'lucid-careers',id,error:String(e.message)};}
+  try{child.postMessage(reply);}catch{}
+}
 function mountReturn(label){
   if(document.getElementById('lucid-return'))return;
   const link=document.createElement('a');
@@ -83,7 +74,7 @@ function mountReturn(label){
   Object.assign(link.style,{position:'fixed',right:'10px',bottom:'8px',zIndex:'2147483647',padding:'5px 10px',borderRadius:'5px',background:'#14212c',color:'#fff',font:'13px system-ui',lineHeight:'20px',textDecoration:'none',boxShadow:'0 0 0 1px #617480'});
   document.body.append(link);
 }
-async function openGame(record,root,saveRoot,mode,finished,labels={}) {
+async function openGame(record,root,saveRoot,mode,finished,labels={},careers=null,mods=null) {
   const stat=record.kind==='static';
   let win,game,closing=false,closed=false;
   async function close(){
@@ -121,8 +112,9 @@ async function openGame(record,root,saveRoot,mode,finished,labels={}) {
       }
       selected=prefs[key];
     }
-    game=stat?await staticServer(root,record.entry):await portableServer(root,saveRoot,mode,unexpected);
-    win=new BrowserWindow({width:1440,height:920,show:false,title:record.title,backgroundColor:'#11151c',
+    game=stat?await staticServer(root,record.entry,mods):await portableServer(root,saveRoot,mode,unexpected,record.id==='sports-empire'?careers:null,mods);
+    const modded=(stat?game.modded:mods?.mods?.length)?' · '+(labels.modded||'Modded')+' ('+(stat?game.modded:mods.mods.length)+')':'';
+    win=new BrowserWindow({width:1440,height:920,show:false,title:record.title+modded,backgroundColor:'#11151c',
       webPreferences:{partition:'lucid-game-'+randomUUID(),contextIsolation:true,nodeIntegration:false,sandbox:true,
         preload:path.join(__dirname,stat?'rts-preload.cjs':'game-preload.cjs')}});
     const contents=win.webContents,session=contents.session;
@@ -149,6 +141,7 @@ async function openGame(record,root,saveRoot,mode,finished,labels={}) {
     }
     win.setMenu(Menu.buildFromTemplate([{label:labels.library||'Library',submenu:[{label:labels.back||'Return to launcher',click:close}]},{label:labels.view||'View',submenu:[{role:'resetZoom'},{role:'zoomIn'},{role:'zoomOut'},{role:'togglefullscreen'}]}]));
     win.on('close',e=>{if(!closed){e.preventDefault();void close();}});
+    if(modded)win.on('page-title-updated',(e,title)=>{e.preventDefault();win.setTitle(title+modded);});
     const page=new URL(game.url);page.searchParams.set('lang',selected);
     if(record.id==='bluewater-command')await session.cookies.set({url:game.origin,name:'bluewater-language',value:selected,path:'/'});
     await win.loadURL(page.href);

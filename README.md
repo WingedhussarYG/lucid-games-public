@@ -72,6 +72,10 @@ cd dist && npx wrangler deploy        # 배포(Cloudflare 계정 필요)
 - 구글 드라이브(선택): 홈에서 "구글 드라이브 연결"을 누르면 그 구글 계정의 내 드라이브 맨 위 `Lucid Games Public` 폴더에 게임별 `<게임>.lpsave.json` 이 저장됩니다. 게임에서 저장할 때마다 몇 초 뒤 자동으로 올리고, "지금 구글 드라이브에 저장" 버튼으로 언제든 덮어쓸 수 있습니다. 권한은 `drive.file` 하나라서 사이트가 만든 파일만 보입니다. 드라이브 폴더에 직접 복사해 넣은 파일은 사이트가 읽지 못하니 "세이브 불러오기" 버튼을 쓰세요. 구글 계정 저장 공간이 가득 차면 업로드되지 않습니다. 토큰은 브라우저 메모리에만 있고(약 1시간, 이후 버튼 한 번으로 다시 연결) 서버로 보내지 않습니다. 클라이언트 ID 는 `site.config.json` 의 `googleClientId`.
 - 데스크톱 런처·모바일 앱: 기기의 앱 데이터 폴더에 저장합니다. 앱을 지우면 세이브도 지워지니 먼저 "통합 세이브 내보내기"를 하세요.
 
+## 모드
+
+데스크톱 런처(1.5.0)와 모바일 앱(1.4.0)은 사용자가 만든 모드(데이터와 이미지만, 코드 불가)를 불러옵니다. 스포츠 게임 6종에서 구단·인물·스태프·리그 이름, 엠블럼, 화면 문구를 id로 바꿀 수 있습니다. 공개판에는 실제 이름·구단·엠블럼이 없으며 모드는 사용자가 넣는 것입니다. 웹사이트에서는 적용되지 않고, 직접 창단한 팀은 바뀌지 않습니다. 세이브에는 쓰인 모드의 id·버전이 기록되고, 그 모드 없이 열면 기본 데이터와 안내가 나옵니다. 형식·검사 규칙·템플릿 내보내기는 `docs/MODDING.md`. 검사: `node --test launcher-desktop/tests/mods.test.cjs`, `node tools/mods/test-hooks.mjs`.
+
 ## 앱 설치
 
 - 안드로이드: 릴리스의 `lucid-games-public-<버전>-android.apk`(정식 서명, 구글 플레이 미등록). "출처를 알 수 없는 앱" 설치를 허용한 뒤 설치합니다.
@@ -107,6 +111,8 @@ cd dist && npx wrangler deploy        # 배포(Cloudflare 계정 필요)
 `site.config.json` is the only place that names the site address and the GitHub repository. Build the eleven game modules with `tools/pack-game.py`, the desktop launchers with `launcher-desktop/package.py`, the mobile launcher with Flutter, assemble release assets with `tools/release.py`, then build the site with `web/build.py` and deploy `web/dist` with `npx wrangler deploy`. `web/catalog.json` opens a game on the site; `repositoryPublished` and `releasesPublished` in `site.config.json` open the repository link and the release downloads once they exist. Download links and the launchers' module catalog come from `web/release-manifest.json`, which lists what the GitHub release holds (`tools/release.py --manifest web/release-manifest.json` writes it); `/play` uses the approved modules, which can be newer than the release. `build.py` stops if a download link names a file the manifest does not list.
 
 Saves: by default only in the browser's storage on that device (lost when site data is cleared, a private window closes, or another browser or computer is used; closing a normal window does not delete them). Optional Google Drive sync (`drive.file` scope, token kept in page memory only) writes one `<game>.lpsave.json` per game to a "Lucid Games Public" folder at the top of the account's My Drive; files copied into that folder by hand are not visible to the site, use the import button. See `/saves/`. Android: release-signed APK. iOS: unsigned IPA, installed by sideloading (Sideloadly or AltStore, re-sign every 7 days with a free Apple ID); see `/ios/`.
+
+Mods: the desktop (1.5.0) and mobile (1.4.0) launchers load user-made mods, data and images only, that rename clubs, people, staff and leagues by id, replace crests and change text in the six sports games; never on the website, never on teams the player created. Saves record the mods used and fall back to stock data with a notice. Format and checks: `docs/MODDING.md`.
 
 Licences: the MIT License in `LICENSE` (the unmodified MIT text) applies to the program code only; the game content (art, music, worlds, stories, characters, names and other creative text, also where it sits inside source or data files) is all rights reserved (`CONTENT-LICENSE`); third-party components keep their own licences (`THIRD-PARTY-NOTICES.txt`). SPDX headers are optional: `MIT` for code, `LicenseRef-Lucid-Games-Content` for content files, and third-party headers are never changed.
 

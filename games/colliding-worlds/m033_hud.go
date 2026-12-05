@@ -31,6 +31,7 @@ type Cmd struct {
 }
 
 type HUD struct {
+	edge      edgeScroll // 화면 가장자리 스크롤 판정
 	g         *Game
 	r         *Renderer
 	sel       []*Ent
@@ -77,6 +78,9 @@ type HUD struct {
 	wallDrag  bool
 	wx0, wy0  int
 	gateAxis  int
+
+	modNoticeT   float64 // 모드가 꺼진 저장 파일 안내를 닫을 시각(m738_mods_ui.go)
+	modNoticeOff bool
 }
 
 func (h *HUD) init(app *App, g *Game, r *Renderer) {
@@ -272,6 +276,7 @@ func (h *HUD) pick(sx, sy float64) *Ent {
 }
 
 func (h *HUD) Update(u *UI) {
+	h.edge.tick(1.0 / 60)
 	g, r := h.g, h.r
 	h.clock += 1.0 / 60
 	mx, my := u.mx, u.my
@@ -402,25 +407,14 @@ func (h *HUD) Update(u *UI) {
 	if ebiten.IsKeyPressed(ebiten.KeyArrowDown) {
 		r.CamY += spd
 	}
-	if ebiten.IsFocused() && !ebiten.IsKeyPressed(ebiten.KeyAlt) {
-
-		e := math.Max(10, math.Min(float64(u.W), float64(u.H))*0.014)
-		out := 160 * u.Sc
-		if mx > -out && mx < float64(u.W)+out && my > -out && my < float64(u.H)+out {
-			if mx <= e {
-				r.CamX -= spd
-			}
-			if mx >= float64(u.W)-e-1 {
-				r.CamX += spd
-			}
-			if my <= e {
-				r.CamY -= spd
-			}
-			if my >= float64(u.H)-e-1 {
-				r.CamY += spd
-			}
-		}
-	}
+	// 화면 가장자리 스크롤: HUD 위·게임 화면 밖·HUD에서 누른 단추를 떼기 전에는 하지 않는다(edgeScroll)
+	btn := ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft) || ebiten.IsMouseButtonPressed(ebiten.MouseButtonRight)
+	btnJust := inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) || inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonRight)
+	ex, ey := h.edge.step(edgeInput{mx: mx, my: my, w: u.W, h: u.H, sc: u.Sc,
+		inside: cursorInside(mx, my, u.W, u.H), overHUD: h.overHUD(u, mx, my),
+		focused: ebiten.IsFocused() && !ebiten.IsKeyPressed(ebiten.KeyAlt), pressed: btn, justPressed: btnJust})
+	r.CamX += float64(ex) * spd
+	r.CamY += float64(ey) * spd
 
 	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonMiddle) {
 		h.mdrag, h.mdx, h.mdy = true, mx, my
@@ -1168,6 +1162,7 @@ func (h *HUD) Draw(dst *ebiten.Image, u *UI) {
 	tacIcons = g.Tac != nil
 	h.drawTop(dst, u)
 	h.drawBottom(dst, u)
+	h.drawModInfo(dst, u)
 	if g.Tac != nil {
 		h.drawTacScore(dst, u)
 		h.drawTacPanel(dst, u)
@@ -2062,6 +2057,10 @@ func (h *HUD) drawInfo(dst *ebiten.Image, u *UI, ir rect) {
 	u.textB(dst, e.Name(), tx, ir.Y+10*u.Sc, 17, colGold, alignLeft)
 	r24zNameBadge(dst, u, e, tx, ir.Y+10*u.Sc)
 	u.text(dst, owner, tx, ir.Y+36*u.Sc, 13, colTextDim, alignLeft)
+	if e.T == EUnit && modRT != nil {
+		ow, _ := u.measure(owner, 13, false)
+		drawModAbilities(dst, u, e.U, tx+ow+14*u.Sc, ir.Y+36*u.Sc)
+	}
 	y := ir.Y + 60*u.Sc
 	if e.St != nil && e.T != ENature {
 		w := 160 * u.Sc

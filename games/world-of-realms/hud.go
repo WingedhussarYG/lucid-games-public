@@ -32,6 +32,7 @@ type Cmd struct {
 }
 
 type HUD struct {
+	edge                                edgeScroll // 화면 가장자리 스크롤 판정
 	productionPage, productionSelection int
 	g                                   *Game
 	r                                   *Renderer
@@ -64,6 +65,9 @@ type HUD struct {
 	popWarnT                            float64
 	app                                 *App
 	clock                               float64
+	modBadge                            rect    // 모드 적용 표시(mods_ui.go)
+	modNoticeT                          float64 // 모드가 꺼진 저장 파일 안내를 닫을 시각
+	modNoticeOff                        bool
 	statTab                             int
 	statLine                            int
 	// 성벽 끌어 놓기·성문 방향
@@ -277,6 +281,7 @@ func (h *HUD) pick(sx, sy float64) *Ent {
 // ---- 입력 ----
 
 func (h *HUD) Update(u *UI) {
+	h.edge.tick(1.0 / 60)
 	if h.g.S.Sandbox && !h.chatOn && inpututil.IsKeyJustPressed(ebiten.KeyTab) {
 		h.switchSandboxFaction()
 	}
@@ -393,26 +398,14 @@ func (h *HUD) Update(u *UI) {
 	if ebiten.IsKeyPressed(ebiten.KeyArrowDown) {
 		r.CamY += spd
 	}
-	if ebiten.IsFocused() && !ebiten.IsKeyPressed(ebiten.KeyAlt) {
-		// 가장자리 폭: 화면 크기에 비례(고해상도에서도 잡히게). 커서가 빠르게 움직여 창 밖(위쪽 제목 표시줄 등)으로
-		// 조금 나가도 가장자리로 본다. 아주 멀리 나간 경우(다른 모니터 등)는 무시한다.
-		e := math.Max(10, math.Min(float64(u.W), float64(u.H))*0.014)
-		out := 160 * u.Sc
-		if mx > -out && mx < float64(u.W)+out && my > -out && my < float64(u.H)+out {
-			if mx <= e {
-				r.CamX -= spd
-			}
-			if mx >= float64(u.W)-e-1 {
-				r.CamX += spd
-			}
-			if my <= e {
-				r.CamY -= spd
-			}
-			if my >= float64(u.H)-e-1 {
-				r.CamY += spd
-			}
-		}
-	}
+	// 화면 가장자리 스크롤: HUD 위·게임 화면 밖·HUD에서 누른 단추를 떼기 전에는 하지 않는다(edgeScroll)
+	btn := ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft) || ebiten.IsMouseButtonPressed(ebiten.MouseButtonRight)
+	btnJust := inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) || inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonRight)
+	ex, ey := h.edge.step(edgeInput{mx: mx, my: my, w: u.W, h: u.H, sc: u.Sc,
+		inside: cursorInside(mx, my, u.W, u.H), exit: platformPointerExit(), overHUD: h.overHUD(u, mx, my),
+		focused: ebiten.IsFocused() && !ebiten.IsKeyPressed(ebiten.KeyAlt), pressed: btn, justPressed: btnJust})
+	r.CamX += float64(ex) * spd
+	r.CamY += float64(ey) * spd
 	// 가운데 버튼 끌기
 	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonMiddle) {
 		h.mdrag, h.mdx, h.mdy = true, mx, my
@@ -1181,6 +1174,7 @@ func (h *HUD) Draw(dst *ebiten.Image, u *UI) {
 		h.drawTacPanel(dst, u)
 	}
 	h.drawMessages(dst, u)
+	h.drawModInfo(dst, u)
 	h.drawTimers(dst, u)
 	if h.objOn && len(h.objectives()) > 0 {
 		h.drawObjectives(dst, u)
@@ -2060,6 +2054,10 @@ func (h *HUD) drawInfo(dst *ebiten.Image, u *UI, ir rect) {
 	tx := ir.X + pic + 24*u.Sc
 	u.textB(dst, e.Name(), tx, ir.Y+10*u.Sc, 17, colGold, alignLeft)
 	u.text(dst, owner, tx, ir.Y+36*u.Sc, 13, colTextDim, alignLeft)
+	if e.T == EUnit && modRT != nil {
+		ow, _ := u.measure(owner, 13, false)
+		drawModAbilities(dst, u, e.U, tx+ow+14*u.Sc, ir.Y+36*u.Sc)
+	}
 	if e.T == EUnit && e.HasRelic {
 		// 유물 운반 중 표시(초상화 위 금빛 띠)
 		vector.FillRect(dst, float32(pr.X), float32(pr.Y+pr.H-16*u.Sc), float32(pr.W), float32(16*u.Sc), color.NRGBA{40, 30, 10, 220}, false)

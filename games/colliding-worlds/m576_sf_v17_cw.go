@@ -38,7 +38,7 @@ func zraV17Key(e *Ent) string {
 }
 func zraV17Amphibious(e *Ent) bool {
 	switch zraV17Key(e) {
-	case "kabu_rulamu", "poza_ruronid", "poza_stingray", "poza_fasane", "poza_kobelo", "sofi_kobelo", "sofi_riptide", "sofi_sisugos", "sofi_robot", "kabu_sudden", "kabu_vapove", "kabu_collector", "cwv_hover":
+	case "kabu_rulamu", "poza_ruronid", "poza_stingray", "poza_fasane", "poza_kobelo", "sofi_kobelo", "sofi_great_suit", "sofi_sisugos", "sofi_robot", "kabu_sudden", "kabu_vapove", "kabu_collector", "cwv_hover":
 		return true
 	}
 	return false
@@ -106,7 +106,7 @@ func init() {
 	}
 }
 func zraV17Faction(f *SFFaction) {
-	prod := map[string]BKind{"poza_zulekan": BBarracks, "poza_maserar": BStable, "poza_gizatob": BBarracks, "poza_mindcommando": BBarracks, "poza_vampcorps": BBarracks, "poza_dozasa": BBarracks, "poza_lulana": BBarracks, "poza_folule": BStable, "poza_siege": BStable, "sofi_gesupo": BBarracks, "sofi_seal": BBarracks, "sofi_ccommando": BBarracks, "sofi_mezogi": BBarracks, "cwv_prime": BBarracks, "kabu_mapugu": BBarracks, "poza_mortar": BStable}
+	prod := map[string]BKind{"poza_zulekan": BBarracks, "poza_maserar": BStable, "poza_gizatob": BBarracks, "poza_mindcommando": BBarracks, "poza_vampcorps": BBarracks, "poza_dozasa": BBarracks, "poza_lulana": BBarracks, "poza_folule": BStable, "poza_siege": BStable, "sofi_gesupo": BBarracks, "sofi_frogman": BBarracks, "sofi_ccommando": BBarracks, "sofi_mezogi": BBarracks, "cwv_prime": BBarracks, "kabu_mapugu": BBarracks, "poza_mortar": BStable}
 	for _, u := range f.Units {
 		if b, ok := prod[u.Key]; ok {
 			u.Bld = b
@@ -297,7 +297,7 @@ func zraV17Tick(g *Game, dt float64) {
 		if key == "kvg_vegisut" {
 			zraV17Vegisut(g, e)
 		}
-		if key == "sofi_mirage" {
+		if key == "sofi_shimmer" {
 			s := zraV17St(g, e)
 			e.Ab.Cloak, e.Ab.HideT = false, 0
 			if e.Moving || e.Ord == OAttack || e.Ord == OAttackMove {
@@ -396,7 +396,7 @@ func zraV17KdauxStep(g *Game, e *Ent, s *zraV17State, dt float64) {
 		if g.Time >= s.KdauxNext {
 			s.KdauxNext = g.Time + math.Max(.3, e.St.Reload)
 			g.dealDamage(e.Owner, e.ID, e.St, tgt, 2)
-			g.abFXAdd(afxBeam, e.X, e.Y, tgt.X, tgt.Y, 0, rayPsi, .15)
+			g.abFXAdd(afxBeam, e.X, e.Y, tgt.X, tgt.Y, 0, rayMind, .15)
 		}
 		return
 	}

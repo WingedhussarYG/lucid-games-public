@@ -3,7 +3,7 @@ package main
 import "strings"
 
 // 6.0.0: 고구려·백제·신라(고대 전용)와 중세에서 넘어온 연대기 문명의 고대식 정리.
-// 수치 근거는 권고안 비율을 이 게임의 고대 최종 병종(비늘갑 창 기수·중장 군단 보병·각궁 사수·전투 노배)에 적용한 값이다.
+// 수치 근거는 권고안 비율을 이 게임의 고대 최종 병종(카타프락트·중장 군단 보병·각궁 사수·전투 갤리)에 적용한 값이다.
 
 const (
 	gaemaID60       = 9242 // 고구려 개마무사
@@ -14,7 +14,7 @@ const (
 	nodangEID60     = 9247
 	baekjeShipID60  = 9248 // 백제 병선(선착장)
 	baekjeShipEID60 = 9249
-	repeaterID60    = 9262 // 촉 중갑 연발 쇠뇌병(궁술 훈련장)
+	repeaterID60    = 9262 // 촉 중갑 연노병(궁술 훈련장)
 	repeaterEID60   = 9263
 
 	utIronBarding60 = 96901 // 철갑개마
@@ -68,16 +68,16 @@ var threeKingdoms60 = []threeKingdom60{
 		ut: []CivUT{{ID: utOhbu60, Name: "오부병 제도", Effect: "결사대의 원거리 방어력 +1, 기병 상대 공격력 +2."},
 			{ID: utGakgung60, Name: "각궁 제작", Effect: "보병 궁병 공격력 +1."}},
 		bonuses: []string{"보병 궁병 목재 비용 -10%", "시장 교역 수익 +15%", "배 건조 비용 -15%", "선착장에서 고유 전투선 백제 병선 생산"}, team: "교역 수익 +10%"},
-	{key: "silla", name: "신라", typ: "보병 및 쇠뇌 문명", wonder: "호국 구층목탑", recipe: "hwangnyong60",
+	{key: "silla", name: "신라", typ: "보병 및 쇠뇌 문명", wonder: "황룡사 구층목탑", recipe: "hwangnyong60",
 		lines: map[string]int{"levy": 5, "spear": 3, "archer": 2, "javelin": 2, "scout": 1, "knight": 2, "stonecart": 3, "boltcart": 2, "galley": 2},
 		uu:    CivUU{ID: nodangID60, Elite: nodangEID60, Name: "노당 쇠뇌병", Kind: "archer"},
 		ut: []CivUT{{ID: utHwarang60, Name: "화랑도", Effect: "모든 보병의 근접·원거리 방어력 +1."},
 			{ID: utCheonbo60, Name: "구진천의 천보노", Effect: "노당 쇠뇌병이 화살을 한 발 더 쏘고 사거리 +1."}},
-		bonuses: []string{"보병 생산 속도 +15%", "창병(청동 방패 창병 계열) 기병 상대 공격력 +1", "성벽·성문·탑 건설 속도 +15%"}, team: "보병 생산 속도 +5%"},
+		bonuses: []string{"보병 생산 속도 +15%", "창병(호플리테스 계열) 기병 상대 공격력 +1", "성벽·성문·탑 건설 속도 +15%"}, team: "보병 생산 속도 +5%"},
 }
 
 // 위·촉·오·로마: 일반 병종은 다른 고대 문명과 같은 계열표로 다시 짠다.
-// 그 문명 전용 지역 유닛(위·촉·오의 흑칠갑 기병·다층 누각선, 로마 군단 보병·화염 분사선)은 사용자 요청대로 남긴다.
+// 그 문명 전용 지역 유닛(위·촉·오의 흑칠갑 기병·누선, 로마 군단 보병·드로몬)은 사용자 요청대로 남긴다.
 var keepRegional60 = []string{"blacklacquer", "towership", "legionary", "siphonship"}
 
 var eraLines60 = map[string]map[string]int{
@@ -150,7 +150,7 @@ func setAtk60(u *UnitData, class, v int) {
 }
 
 func addThreeKingdomUnits60() {
-	// 개마무사: 비늘갑 창 기수보다 체력 +10%, 원거리 방어 +1, 이동 속도 -10%, 비용 +25%. 첫 근접 공격 +20%.
+	// 개마무사: 카타프락트보다 체력 +10%, 원거리 방어 +1, 이동 속도 -10%, 비용 +25%. 첫 근접 공격 +20%.
 	u := ancUnit60(gaemaID60, aCataphract, "개마무사", "GAEMA", "cavalry",
 		"말과 기수가 모두 철제 찰갑을 두른 고구려 중장기병. 첫 근접 공격 피해 +20%. 느리고 비싸며 창병에 약합니다.",
 		165, 14, 2, 4, 0, 1.22, 1.9, Cost{F: 75, G: 95})
@@ -172,16 +172,16 @@ func addThreeKingdomUnits60() {
 	v = ancUnit60(nodangEID60, nodangID60, "숙련 노당 쇠뇌병", "ENODANG", "archer", u.Desc, 36, 10, 0, 1, 6, .96, 1.6, u.Cost)
 	v.Time, v.LOS, v.Acc = 22, 8, 100
 	v.Attacks = append(v.Attacks, [2]int{8, 6}, [2]int{1, 4})
-	// 중갑 연발 쇠뇌병: 연발 쇠뇌병을 바탕으로, 한 발 공격력은 낮지만 세 발씩 쏘고(빗나갈 수 있음) 일반 궁병보다 튼튼하다.
-	u = ancUnit60(repeaterID60, 73, "중갑 연발 쇠뇌병", "ARMREPEAT", "archer",
-		"갑옷을 입은 촉한의 연발 쇠뇌병. 한 번에 화살 3발을 쏘며 한 발씩 빗나갈 수 있습니다. 한 발 공격력은 낮지만 일반 궁병보다 체력과 방어력이 높습니다.",
+	// 중갑 연노병: 연노병을 바탕으로, 한 발 공격력은 낮지만 세 발씩 쏘고(빗나갈 수 있음) 일반 궁병보다 튼튼하다.
+	u = ancUnit60(repeaterID60, 73, "중갑 연노병", "ARMREPEAT", "archer",
+		"갑옷을 입은 촉한의 연노병. 한 번에 화살 3발을 쏘며 한 발씩 빗나갈 수 있습니다. 한 발 공격력은 낮지만 일반 궁병보다 체력과 방어력이 높습니다.",
 		55, 5, 1, 2, 5, .96, 3, Cost{W: 45, G: 35})
 	u.Time, u.LOS, u.Acc = 20, 7, 70
-	v = ancUnit60(repeaterEID60, repeaterID60, "숙련 중갑 연발 쇠뇌병", "EARMREPEAT", "archer", u.Desc, 65, 6, 1, 3, 5, .96, 3, u.Cost)
+	v = ancUnit60(repeaterEID60, repeaterID60, "숙련 중갑 연노병", "EARMREPEAT", "archer", u.Desc, 65, 6, 1, 3, 5, .96, 3, u.Cost)
 	v.Time, v.LOS, v.Acc = 18, 7, 75
-	// 백제 병선: 전투 노배보다 빠르고 보병 등 땅 유닛 5기를 태울 수 있다.
+	// 백제 병선: 전투 갤리보다 빠르고 보병 등 땅 유닛 5기를 태울 수 있다.
 	u = ancUnit60(baekjeShipID60, aWarGalley, "백제 병선", "BAEKJESHIP", "ship",
-		"통나무 바닥에 판재를 올린 백제의 전투선. 전투 노배보다 빠르고 땅 유닛 5기를 태워 강과 바다로 실어 나릅니다.",
+		"통나무 바닥에 판재를 올린 백제의 전투선. 전투 갤리보다 빠르고 땅 유닛 5기를 태워 강과 바다로 실어 나릅니다.",
 		140, 7, 0, 4, 6, 1.6, 3, Cost{W: 90, G: 35})
 	u.Time, u.LOS = 30, 8
 	v = ancUnit60(baekjeShipEID60, baekjeShipID60, "숙련 백제 병선", "EBAEKJESHIP", "ship", u.Desc, 165, 9, 0, 5, 6, 1.65, 3, u.Cost)
@@ -250,7 +250,7 @@ func addThreeKingdoms60() {
 	}
 }
 
-// 위·촉·오·로마의 중세 병종을 고대 계열표로 바꾼다. 고유 유닛·영웅·고유 기술은 남기되 촉 전차는 중갑 연발 쇠뇌병으로 바꾼다.
+// 위·촉·오·로마의 중세 병종을 고대 계열표로 바꾼다. 고유 유닛·영웅·고유 기술은 남기되 촉 전차는 중갑 연노병으로 바꾼다.
 func eraizeChronicle60() {
 	for key, lines := range eraLines60 {
 		c := GD.CivByKey[key]
@@ -274,7 +274,7 @@ func eraizeChronicle60() {
 		for _, uu := range c.UU {
 			switch uu.ID {
 			case 1962: // 촉 전차(공성 무기) 폐기
-				uu = CivUU{ID: repeaterID60, Elite: repeaterEID60, Name: "중갑 연발 쇠뇌병", Kind: "archer"}
+				uu = CivUU{ID: repeaterID60, Elite: repeaterEID60, Name: "중갑 연노병", Kind: "archer"}
 			}
 			set[uu.ID] = true
 			if uu.Elite != 0 {
@@ -288,14 +288,14 @@ func eraizeChronicle60() {
 		c.bldSet[82] = true
 		syncCiv57(c)
 	}
-	// 연노 탄창은 촉 전차 대신 중갑 연발 쇠뇌병에 적용된다(궁병 선택자에 포함).
+	// 연노 탄창은 촉 전차 대신 중갑 연노병에 적용된다(궁병 선택자에 포함).
 	if t := GD.Techs[1069]; t != nil {
-		t.Desc = "궁병과 중갑 연발 쇠뇌병이 화살을 한 발 더 쏩니다."
+		t.Desc = "궁병과 중갑 연노병이 화살을 한 발 더 쏩니다."
 	}
 	if c := GD.CivByKey["shuhan"]; c != nil {
 		for i := range c.UT {
 			if c.UT[i].ID == 1069 {
-				c.UT[i].Effect = "궁병과 중갑 연발 쇠뇌병이 화살을 한 발 더 쏩니다."
+				c.UT[i].Effect = "궁병과 중갑 연노병이 화살을 한 발 더 쏩니다."
 			}
 		}
 	}
@@ -316,7 +316,7 @@ func addRevision60() {
 	for i, c := range GD.Civs {
 		c.Index = i
 	}
-	// 중국 연발 쇠뇌병과 촉 중갑 연발 쇠뇌병, 신라 노당 쇠뇌병 이름 정리(외국어 표기는 번역 묶음에서)
+	// 중국 연노병과 촉 중갑 연노병, 신라 노당 쇠뇌병 이름 정리(외국어 표기는 번역 묶음에서)
 	describeThreeKingdoms60()
 	fixMalkhaz60()
 	// 투피 대기념물: 자연 경관(이구아수 폭포) 대신 건축 유산인 투피남바 방책 마을(wonder60.go)

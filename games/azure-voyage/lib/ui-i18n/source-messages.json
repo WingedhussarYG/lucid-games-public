@@ -63,6 +63,9 @@
   " · 여관 영입": [
     "components/game/world-map.tsx"
   ],
+  " · 원본 그대로 사용": [
+    "components/game/nation-flag.tsx"
+  ],
   " · 이번 공격의 선체 수리비·최소 선원 보충비 기준. 은행에서 항목별 정산을 확인할 수 있습니다.": [
     "components/game/sandbox-content.tsx"
   ],
@@ -284,6 +287,9 @@
     "components/game/exploration.tsx",
     "components/game/fleet-manager.tsx",
     "components/game/voyage.tsx"
+  ],
+  ": 1518년 술탄 해군기를 빨간 바탕·녹색 타원·세 초승달로 설명합니다.": [
+    "components/game/nation-flag.tsx"
   ],
   ". 장비 총합 최대 19%p.": [
     "components/game/combat-equipment.tsx"
@@ -1327,9 +1333,6 @@
   "18–19세기 천문학자.": [
     "lib/sailor-origins.ts"
   ],
-  "태평양 포경 항로에 전해지는 거대한 수컷 알비노 향유고래. 포경선을 들이받아 침몰시킨다는 소문이 돕니다. 등장 해역은 게임 설정입니다.": [
-    "lib/raid-data.ts"
-  ],
   "18세기 말–19세기 초": [
     "lib/regional-ships.ts"
   ],
@@ -1405,6 +1408,9 @@
   "19세기 초 북미 서부 탐험의 통역·안내자.": [
     "lib/sailor-origins.ts"
   ],
+  "19세기 초 칠레 인근 해역에 서식하던 알비노 향유고래. 포악한 성질로 당시 선원들 사이에서 악명이 높았다. 1820년 포경선 에식스 호를 들이받아 침몰시킨 향유고래와 동일 개체라는 소문이 있다. 허먼 멜빌의 소설 『모비 딕』(1851)의 모티브로 알려져 있다. 등장 해역은 게임 설정.": [
+    "lib/raid-data.ts"
+  ],
   "1개월 결산": [
     "components/game/grand-strategy-panel.tsx"
   ],
@@ -1452,6 +1458,9 @@
   ],
   "80 D 기준": [
     "components/game/game-client.tsx"
+  ],
+  "가": [
+    "lib/public-renames.ts"
   ],
   "가격 조건 제안": [
     "components/game/negotiation.tsx"
@@ -1537,12 +1546,6 @@
   ],
   "간자 다우": [
     "lib/regional-ships.ts"
-  ],
-  "갈대 나침반": [
-    "lib/ships.ts"
-  ],
-  "갈대 나침반 호": [
-    "lib/raid-data.ts"
   ],
   "갈대서고": [
     "lib/renowned-ships.ts"
@@ -1657,12 +1660,6 @@
   "개발": [
     "components/game/grand-strategy-panel.tsx"
   ],
-  "개발자 샌드박스 선택 초기화 중 저장 충돌이 발생했습니다. 다시 연결하세요.": [
-    "lib/owner-maintenance.ts"
-  ],
-  "개발자 샌드박스 일반 플레이 지원금 2,300,000,000 D 지급.": [
-    "lib/owner-maintenance.ts"
-  ],
   "개발 단계": [
     "components/game/grand-strategy-panel.tsx"
   ],
@@ -1678,6 +1675,12 @@
   "개발자 모드에서만 사용할 수 있습니다.": [
     "app/api/game/route.ts",
     "lib/sandbox.ts"
+  ],
+  "개발자 샌드박스 선택 초기화 중 저장 충돌이 발생했습니다. 다시 연결하세요.": [
+    "lib/owner-maintenance.ts"
+  ],
+  "개발자 샌드박스 일반 플레이 지원금 2,300,000,000 D 지급.": [
+    "lib/owner-maintenance.ts"
   ],
   "개발자 샌드박스 전용 등급 포함": [
     "components/game/shipyard.tsx"
@@ -1823,6 +1826,9 @@
   "검은 샘 벨라미가 나포한 위다는 1717년 케이프코드 근해에서 침몰했습니다. 수중 발굴로 발견된 해적선 유물과 당대 범선에서 디자인을 착안했습니다.": [
     "lib/raid-data.ts"
   ],
+  "검은 수염 에드워드 티치가 프랑스 노예무역선 라 콩코르드를 빼앗아 개조한 실존 기함. 1718년 노스캐롤라이나 보퍼트 해협에서 좌초했으며 난파선 유물이 발굴되었습니다. 외형은 역사 기록을 바탕으로 한 게임용 재구성입니다.": [
+    "lib/ships.ts"
+  ],
   "검은 수염 티치는 프랑스 노예무역선 라 콩코르드를 빼앗아 기함으로 삼았습니다. 1718년 찰스턴을 봉쇄한 해적의 함선을 역사 기록에서 착안해 재구성했습니다.": [
     "lib/raid-data.ts"
   ],
@@ -1900,54 +1906,6 @@
   ],
   "계절풍 항로를 읽는 창작 여성 항해사.": [
     "lib/sailor-origins.ts"
-  ],
-  "선단 국적": [
-    "components/game/diplomacy.tsx"
-  ],
-  "선단 국적 {0}의 중심도시 {1}에서 유적까지 멀어질수록 성공률이 낮아집니다.": [
-    "components/game/exploration.tsx"
-  ],
-  "선단 국적 중심도시 · {0} {1}": [
-    "components/game/dispatch-map.tsx"
-  ],
-  "선단 국적: {0}.{1} 작위 유지 · 다음 변경은 7일 후.": [
-    "lib/game.ts"
-  ],
-  "선단 국적을 먼저 선택하세요.": [
-    "lib/occupations.ts"
-  ],
-  "선단 국적을 선택하세요.": [
-    "lib/nations.ts"
-  ],
-  "선단 국적의 중심도시에서 목적 해역으로 갔다가 같은 도시로 귀환합니다. 현지 활동 30분에 왕복 해상 거리 1,000km당 6분을 더하고 5분 단위로 올림합니다. 독립 국적은 제노바를 기준으로 합니다. 출발 시 국적과 일정을 확정하며, 국적 변경은 다음 파견부터 적용합니다.": [
-    "components/game/fleet-manager.tsx"
-  ],
-  "선단 내 모든 함대 합산 이번 주 {0}/3회 사용 · {1}회 남음. 횟수 초기화: {2} (한국 시간 월요일 00:00).": [
-    "components/game/sandbox-content.tsx"
-  ],
-  "선단 레벨이 2 오를 때마다 다음 등급 해금": [
-    "components/game/shipyard.tsx"
-  ],
-  "선단 본국 거리": [
-    "components/game/exploration.tsx"
-  ],
-  "선단 Lv.{0}": [
-    "components/game/economy-panels.tsx"
-  ],
-  "선단 Lv.{0} 필요 (현재 {1})": [
-    "lib/economy.ts"
-  ],
-  "선단 Lv.{0}에서 기본 효과에 추가": [
-    "components/game/national-bonus-summary.tsx"
-  ],
-  "선단당 5개 함대 · 함대당 10척 · 현재 지휘: {0}": [
-    "components/game/game-client.tsx"
-  ],
-  "선단당 보유 선박은 최대 50척입니다.": [
-    "lib/game.ts"
-  ],
-  "선단당 함대는 최대 5개입니다.": [
-    "lib/game.ts"
   ],
   "계피": [
     "lib/commodities.ts"
@@ -2120,6 +2078,9 @@
   ],
   "공작 귀족": [
     "lib/court-data.ts"
+  ],
+  "과": [
+    "lib/public-renames.ts"
   ],
   "과거 아바스 왕조 수도. 이 시대에는 오스만 총독이 왕명을 전달": [
     "lib/court-data.ts"
@@ -3209,6 +3170,9 @@
   "네덜란드 청동 함포": [
     "lib/commodities.ts"
   ],
+  "네덜란드 초기 공화국기 · 프린선플라흐": [
+    "lib/historical-flags.json"
+  ],
   "네덜란드 파이크": [
     "lib/commodities.ts"
   ],
@@ -3333,6 +3297,9 @@
   ],
   "뉴펀들랜드": [
     "lib/fleet-templates.ts"
+  ],
+  "는": [
+    "lib/public-renames.ts"
   ],
   "닝보": [
     "lib/port-consolidation.ts",
@@ -3721,13 +3688,19 @@
   "데날리산": [
     "lib/landmarks-v28.ts"
   ],
-  "코윈 헤일": [
+  "데비 존스": [
+    "lib/public-renames.ts",
     "lib/raid-data.ts"
   ],
-  "헤일의 해저 금고": [
+  "데비 존스 로커": [
+    "lib/public-renames.ts",
     "lib/raid-data.ts"
   ],
-  "코윈 헤일의 유령선": [
+  "데비 존스는 18세기 뱃사람들의 전승에서 바다 밑 죽음의 세계를 가리키던 이름으로, 공유 전승입니다. 썩어 가는 인간 선장과 유령선은 이 게임의 독자 해석이며 어떤 영화 속 인물과도 관계가 없습니다.": [
+    "lib/raid-data.ts"
+  ],
+  "데비 존스의 유령선": [
+    "lib/public-renames.ts",
     "lib/raid-data.ts"
   ],
   "덴마크": [
@@ -3780,8 +3753,7 @@
     "lib/landmarks-v28.ts"
   ],
   "도서 연락": [
-    "lib/renowned-ships.ts",
-    "lib/ships.ts"
+    "lib/renowned-ships.ts"
   ],
   "도서관": [
     "lib/world.ts"
@@ -4477,6 +4449,9 @@
     "lib/place-names.ts",
     "lib/world.ts"
   ],
+  "로": [
+    "lib/public-renames.ts"
+  ],
   "로도스": [
     "lib/world.ts"
   ],
@@ -4486,7 +4461,7 @@
   "로렌초 벨리니": [
     "lib/world.ts"
   ],
-  "베라크루스 앞바다의 모래톱마다 보물을 나눠 묻었다는 해적 카스크 선장. 가시고래 호의 선장이 남긴 표식을 따라 보물의 흔적을 쫓습니다.": [
+  "로버트 루이스 스티븐슨의 소설 『보물섬』(1883)에 나오는 가상의 해적 선장 플린트. 원작은 저작권이 만료된 공유 저작물이며, 월러스 호와 보물의 흔적은 원작에서 인용해 게임용으로 재구성했습니다.": [
     "lib/raid-data.ts"
   ],
   "로버트 블레이크": [
@@ -4549,6 +4524,9 @@
   ],
   "류큐어": [
     "lib/languages.ts"
+  ],
+  "를": [
+    "lib/public-renames.ts"
   ],
   "리가": [
     "lib/port-culture.ts",
@@ -4795,9 +4773,6 @@
     "lib/place-names.ts",
     "lib/raid-data.ts",
     "lib/world.ts"
-  ],
-  "말레의 도선사 헤일은 등불을 암초에 묶어 배들이 마지막으로 목격된 자리를 표시했다. 바다에서 숨진 뒤에도 그는 해마다 장부에서 사라진 배 한 척을 찾으러 돌아온다. 이 선장과 유령선은 이 게임의 독자 설정이다.": [
-    "lib/raid-data.ts"
   ],
   "말레이 란타카": [
     "lib/commodities.ts"
@@ -5132,10 +5107,12 @@
   "모직물": [
     "lib/commodities.ts"
   ],
-  "흰물마루": [
+  "모카 딕": [
+    "lib/public-renames.ts",
     "lib/raid-data.ts"
   ],
-  "흰물마루의 정제 고래기름": [
+  "모카 딕의 정제 고래기름": [
+    "lib/public-renames.ts",
     "lib/raid-data.ts"
   ],
   "모카 커피": [
@@ -5841,6 +5818,9 @@
     "lib/port-culture.ts",
     "lib/world.ts"
   ],
+  "베네치아 공화국기 · 콘타리니 도제기": [
+    "lib/historical-flags.json"
+  ],
   "베네치아 광장을 마주한 대성당. 돔과 모자이크에 동지중해와의 교류가 새겨져 있습니다.": [
     "lib/landmarks.ts"
   ],
@@ -6088,7 +6068,8 @@
   "보리": [
     "lib/commodities.ts"
   ],
-  "카스크의 모래톱 비밀들": [
+  "보물섬에서 가져온 비밀들": [
+    "lib/public-renames.ts",
     "lib/raid-data.ts"
   ],
   "보상": [
@@ -7081,6 +7062,54 @@
   "석회암 섬들이 이어진 하롱만과 깟바 군도를 조사합니다.": [
     "lib/landmarks-v28.ts"
   ],
+  "선단 국적": [
+    "components/game/diplomacy.tsx"
+  ],
+  "선단 국적 {0}의 중심도시 {1}에서 유적까지 멀어질수록 성공률이 낮아집니다.": [
+    "components/game/exploration.tsx"
+  ],
+  "선단 국적 중심도시 · {0} {1}": [
+    "components/game/dispatch-map.tsx"
+  ],
+  "선단 국적: {0}.{1} 작위 유지 · 다음 변경은 7일 후.": [
+    "lib/game.ts"
+  ],
+  "선단 국적을 먼저 선택하세요.": [
+    "lib/occupations.ts"
+  ],
+  "선단 국적을 선택하세요.": [
+    "lib/nations.ts"
+  ],
+  "선단 국적의 중심도시에서 목적 해역으로 갔다가 같은 도시로 귀환합니다. 현지 활동 30분에 왕복 해상 거리 1,000km당 6분을 더하고 5분 단위로 올림합니다. 독립 국적은 제노바를 기준으로 합니다. 출발 시 국적과 일정을 확정하며, 국적 변경은 다음 파견부터 적용합니다.": [
+    "components/game/fleet-manager.tsx"
+  ],
+  "선단 내 모든 함대 합산 이번 주 {0}/3회 사용 · {1}회 남음. 횟수 초기화: {2} (한국 시간 월요일 00:00).": [
+    "components/game/sandbox-content.tsx"
+  ],
+  "선단 레벨이 2 오를 때마다 다음 등급 해금": [
+    "components/game/shipyard.tsx"
+  ],
+  "선단 본국 거리": [
+    "components/game/exploration.tsx"
+  ],
+  "선단 Lv.{0}": [
+    "components/game/economy-panels.tsx"
+  ],
+  "선단 Lv.{0} 필요 (현재 {1})": [
+    "lib/economy.ts"
+  ],
+  "선단 Lv.{0}에서 기본 효과에 추가": [
+    "components/game/national-bonus-summary.tsx"
+  ],
+  "선단당 5개 함대 · 함대당 10척 · 현재 지휘: {0}": [
+    "components/game/game-client.tsx"
+  ],
+  "선단당 보유 선박은 최대 50척입니다.": [
+    "lib/game.ts"
+  ],
+  "선단당 함대는 최대 5개입니다.": [
+    "lib/game.ts"
+  ],
   "선미의 분리식 바지선으로 좌초한 배의 짐을 옮긴다.": [
     "lib/renowned-ships.ts",
     "lib/ships.ts"
@@ -7453,6 +7482,12 @@
   "소버린 오브 더 시즈": [
     "lib/renowned-ships.ts"
   ],
+  "소설": [
+    "lib/raid-data.ts"
+  ],
+  "소설 『홍길동전』에서 모티브를 얻은 중립 자유항": [
+    "lib/court-data.ts"
+  ],
   "소속": [
     "components/game/fleet-personnel.tsx"
   ],
@@ -7784,6 +7819,9 @@
   "스페인 모리온·흉갑": [
     "lib/commodities.ts"
   ],
+  "스페인 부르고뉴 군기": [
+    "lib/historical-flags.json"
+  ],
   "스페인 쇠뇌": [
     "lib/commodities.ts"
   ],
@@ -7850,6 +7888,9 @@
   ],
   "시노하라 렌": [
     "lib/elite-sailors.ts"
+  ],
+  "시대가 혼합된 세계관에 맞춰 왕실기·국기·상징기를 사용합니다. 네덜란드는 초기 오렌지·흰색·파랑 삼색기, 일본은 일장기, 조선은 어기(1882년 자료)입니다. 중국은 청나라 황룡기(1889–1912년 직사각형)를 사용합니다. 오스만은 ‘1517–1793년형’으로 알려진 빨간 바탕·녹색 원·세 초승달의 술탄기 복원 도안입니다. 정확한 사용 연대와 제국 전체의 단일 국기였는지는 확정되지 않았습니다.": [
+    "components/game/nation-flag.tsx"
   ],
   "시드니": [
     "lib/equipment.ts",
@@ -8543,6 +8584,11 @@
   "앤 보니": [
     "lib/sailor-origins.ts"
   ],
+  "앤여왕의복수 호": [
+    "lib/public-renames.ts",
+    "lib/raid-data.ts",
+    "lib/ships.ts"
+  ],
   "앤트워프": [
     "lib/commodities.ts",
     "lib/equipment.ts",
@@ -8611,8 +8657,7 @@
     "lib/waterways.ts"
   ],
   "얕은 수로의 우편과 밀물표를 싣고 매주 섬들을 돈다.": [
-    "lib/renowned-ships.ts",
-    "lib/ships.ts"
+    "lib/renowned-ships.ts"
   ],
   "어널래스카": [
     "lib/world.ts"
@@ -8747,6 +8792,12 @@
   "에페소스 유적": [
     "lib/landmarks-v28.ts"
   ],
+  "엘다": [
+    "lib/public-renames.ts"
+  ],
+  "엘다 연합": [
+    "lib/public-renames.ts"
+  ],
   "엘다 연합 · 엘리야급 초계함": [
     "lib/raid-data.ts"
   ],
@@ -8804,6 +8855,9 @@
   ],
   "역사 건축": [
     "lib/landmarks.ts"
+  ],
+  "역사 깃발·상징기 자료": [
+    "components/game/nation-flag.tsx"
   ],
   "역사 명소": [
     "lib/landmarks-v28.ts"
@@ -9162,6 +9216,9 @@
   "오스만 세라세르 직물": [
     "lib/commodities.ts"
   ],
+  "오스만 술탄기 · 1517–1793년형 (복원 도안)": [
+    "lib/historical-flags.json"
+  ],
   "오스만 장미수": [
     "lib/commodities.ts"
   ],
@@ -9173,6 +9230,9 @@
   ],
   "오스만 해군 전리품": [
     "lib/raid-data.ts"
+  ],
+  "오스만 해군기 연구 · Jaroslav Martykan, 1999": [
+    "components/game/nation-flag.tsx"
   ],
   "오스만 화승총": [
     "lib/commodities.ts"
@@ -9231,6 +9291,9 @@
   ],
   "옷": [
     "lib/equipment.ts"
+  ],
+  "와": [
+    "lib/public-renames.ts"
   ],
   "와 교전 시작.": [
     "lib/encounters.ts"
@@ -9559,7 +9622,11 @@
   "월계수 원시림": [
     "lib/world.ts"
   ],
-  "가시고래 호": [
+  "월러스": [
+    "lib/public-renames.ts"
+  ],
+  "월러스 호": [
+    "lib/public-renames.ts",
     "lib/raid-data.ts"
   ],
   "월로프어": [
@@ -9673,25 +9740,33 @@
   "윤서진": [
     "lib/world.ts"
   ],
-  "청람도": [
+  "율도국": [
     "lib/court-data.ts",
     "lib/languages.ts",
     "lib/port-culture.ts",
     "lib/port-knowledge.ts",
+    "lib/public-renames.ts",
     "lib/raid-data.ts",
     "lib/world.ts"
   ],
-  "청람도 교역물자": [
+  "율도국 교역물자": [
+    "lib/public-renames.ts",
     "lib/raid-data.ts"
   ],
-  "청람도 왕궁": [
-    "lib/court-data.ts"
+  "율도국 왕궁": [
+    "lib/court-data.ts",
+    "lib/public-renames.ts"
   ],
-  "청람도 용선": [
+  "율도국 용선": [
+    "lib/public-renames.ts",
     "lib/raid-data.ts"
+  ],
+  "으로": [
+    "lib/public-renames.ts"
   ],
   "은": [
-    "lib/commodities.ts"
+    "lib/commodities.ts",
+    "lib/public-renames.ts"
   ],
   "은빛 나침반": [
     "lib/fleet-templates.ts"
@@ -9717,6 +9792,9 @@
   ],
   "은행에서 원격 투자권을 먼저 사용하세요.": [
     "lib/royal-reward-actions.ts"
+  ],
+  "을": [
+    "lib/public-renames.ts"
   ],
   "을 {0}하고 {1} D를 받습니다. {2} 이 선박은 보유 목록에서 제거됩니다.": [
     "components/game/ship-service.tsx"
@@ -9775,14 +9853,11 @@
   "의회 의장": [
     "lib/court-data.ts"
   ],
+  "이": [
+    "lib/public-renames.ts"
+  ],
   "이 거점의 총독 취임": [
     "components/game/grand-strategy-panel.tsx"
-  ],
-  "이 기기에서 복원할 수 있는 백업을 생성했습니다.": [
-    "app/api/game/route.ts"
-  ],
-  "이 기기에서 확인한 백업이 아니거나 내용이 변경되었습니다. 새 백업은 저장 관리에서 생성하세요. 이전 형식의 파일은 샌드박스에서 확인할 수 있습니다.": [
-    "lib/verified-backup.ts"
   ],
   "이 공관에서 만날 수 있는 제독": [
     "components/game/admiralty.tsx"
@@ -9801,6 +9876,12 @@
   ],
   "이 기기에 저장됨": [
     "components/game/game-client.tsx"
+  ],
+  "이 기기에서 복원할 수 있는 백업을 생성했습니다.": [
+    "app/api/game/route.ts"
+  ],
+  "이 기기에서 확인한 백업이 아니거나 내용이 변경되었습니다. 새 백업은 저장 관리에서 생성하세요. 이전 형식의 파일은 샌드박스에서 확인할 수 있습니다.": [
+    "lib/verified-backup.ts"
   ],
   "이 기록으로 복원": [
     "components/game/game-client.tsx"
@@ -10343,11 +10424,11 @@
   "일반 플레이": [
     "components/game/reset-game.tsx"
   ],
-  "일반 플레이 선단이 탐험한 지역": [
-    "components/game/map-fog.tsx"
-  ],
   "일반 플레이 기록은 유지됩니다.": [
     "components/game/reset-game.tsx"
+  ],
+  "일반 플레이 선단이 탐험한 지역": [
+    "components/game/map-fog.tsx"
   ],
   "일반 플레이는 이 기기에서 생성한 최근 50개 백업만 복원합니다. 게임을 초기화하면 이전 백업의 복원 권한도 초기화됩니다. 파일을 직접 수정한 기록과 이전 형식의 백업은 샌드박스에서 확인할 수 있습니다.": [
     "components/game/game-client.tsx"
@@ -10433,6 +10514,9 @@
   ],
   "일손 돕기는 수행 후 24시간이 지나야 다시 할 수 있습니다.": [
     "lib/game.ts"
+  ],
+  "일장기": [
+    "lib/historical-flags.json"
   ],
   "일제 포격": [
     "components/game/naval-battle.tsx"
@@ -10525,6 +10609,9 @@
   ],
   "잉글랜드 머스킷": [
     "lib/commodities.ts"
+  ],
+  "잉글랜드 성 게오르기우스기": [
+    "lib/historical-flags.json"
   ],
   "잉글랜드 장궁": [
     "lib/commodities.ts"
@@ -11386,8 +11473,14 @@
   "조선 수군의 함포 전술과 수영 정비 체계": [
     "lib/national-bonuses.ts"
   ],
+  "조선 시대 소설 『홍길동전』의 가상 주인공 홍길동. 적서 차별에 맞서 조선을 떠나 바다 건너 율도국을 다스립니다. 원작은 저작권이 만료된 공유 저작물이며, 율도국을 지키는 용선은 이 게임의 독자 설계입니다.": [
+    "lib/raid-data.ts"
+  ],
   "조선 약재 함": [
     "lib/commodities.ts"
+  ],
+  "조선 어기 · 1882년본": [
+    "lib/historical-flags.json"
   ],
   "조선 오미자": [
     "lib/commodities.ts"
@@ -12261,6 +12354,9 @@
     "lib/commodities.ts",
     "lib/fleet-templates.ts"
   ],
+  "청나라 황룡기 · 1889–1912": [
+    "lib/historical-flags.json"
+  ],
   "청동 함포": [
     "lib/equipment.ts"
   ],
@@ -12364,14 +12460,14 @@
   "총통·덮개 갑판": [
     "lib/ships.ts"
   ],
-  "최고 선단 레벨": [
-    "components/game/economy-panels.tsx"
-  ],
   "최고 달성 단계 기준액의 1%를 지불해 관세 우대와 특산품 배당 단계를 7일간 유지합니다. 국가 간 투자 경쟁 잔액은 계속 주 10% 감소합니다. 선박·교역품·항해사 구매 해금은 유지비 없이 영구 보존됩니다.": [
     "components/game/economy-development.tsx"
   ],
   "최고 등급 함선입니다.": [
     "lib/game.ts"
+  ],
+  "최고 선단 레벨": [
+    "components/game/economy-panels.tsx"
   ],
   "최고 숙련도": [
     "components/game/language-research.tsx"
@@ -13892,6 +13988,9 @@
   "포르투갈 쇠뇌": [
     "lib/commodities.ts"
   ],
+  "포르투갈 왕국기 · 1707형": [
+    "lib/historical-flags.json"
+  ],
   "포르투갈 청동 함포": [
     "lib/commodities.ts"
   ],
@@ -14095,6 +14194,9 @@
   "프랑스 왕비이자 루이 14세의 모후로, 아들의 어린 시절 섭정을 맡았다.": [
     "lib/royal-sailors.ts"
   ],
+  "프랑스 왕실기": [
+    "lib/historical-flags.json"
+  ],
   "프랑스 청동 야포": [
     "lib/commodities.ts"
   ],
@@ -14179,7 +14281,11 @@
     "lib/port-culture.ts",
     "lib/world.ts"
   ],
-  "카스크 선장": [
+  "플린트": [
+    "lib/public-renames.ts"
+  ],
+  "플린트 선장": [
+    "lib/public-renames.ts",
     "lib/raid-data.ts"
   ],
   "피나자라": [
@@ -14652,10 +14758,6 @@
   ],
   "항구 선택": [
     "components/game/grand-strategy-panel.tsx"
-  ],
-  "항구 신호기": [
-    "components/game/nation-flag.tsx",
-    "lib/historical-flags.json"
   ],
   "항구 위치를 이미 알아도 국가 영지 문헌을 연구할 수 있습니다.": [
     "components/game/library.tsx"
@@ -15146,6 +15248,9 @@
   "해적 구급 상자": [
     "lib/pirate-tools.ts"
   ],
+  "해적 기함": [
+    "lib/ships.ts"
+  ],
   "해적 도구: {0}": [
     "components/game/game-client.tsx"
   ],
@@ -15201,6 +15306,9 @@
   ],
   "해적·집행 전단·자국을 제외한 적대 국가를 선택하세요.": [
     "lib/royal-reward-actions.ts"
+  ],
+  "해적기 · 해골 상징기": [
+    "lib/historical-flags.json"
   ],
   "해적왕": [
     "lib/court-data.ts"
@@ -15390,12 +15498,6 @@
   "현재 계약: {0} {1}척 · 적재물 {2} D · {3}": [
     "components/game/insurance-panel.tsx"
   ],
-  "현재 선단 국적: {0} · 경비병이 입장을 막고 있습니다.": [
-    "components/game/court.tsx"
-  ],
-  "현재 선단 국적입니다.": [
-    "lib/nations.ts"
-  ],
   "현재 교역소에서 판매 가능한 화물이 없습니다.": [
     "lib/trade.ts"
   ],
@@ -15431,6 +15533,12 @@
   ],
   "현재 상주하는 제독은 없습니다. 아래 영입처를 확인하세요.": [
     "components/game/admiralty.tsx"
+  ],
+  "현재 선단 국적: {0} · 경비병이 입장을 막고 있습니다.": [
+    "components/game/court.tsx"
+  ],
+  "현재 선단 국적입니다.": [
+    "lib/nations.ts"
   ],
   "현재 선전포고할 수 없습니다.": [
     "lib/grand-strategy.ts"
@@ -15655,14 +15763,9 @@
   "홍강": [
     "lib/waterways.ts"
   ],
-  "하백린": [
+  "홍길동": [
     "lib/court-data.ts",
-    "lib/raid-data.ts"
-  ],
-  "안개 속 항로를 지키는 중립 자유항": [
-    "lib/court-data.ts"
-  ],
-  "안개 낀 동중국해의 섬 청람도를 다스리는 선장 하백린. 섬의 항로를 지키는 용선을 게임의 독자 설정으로 구현했습니다.": [
+    "lib/public-renames.ts",
     "lib/raid-data.ts"
   ],
   "홍해 연안에서 요르단 내륙으로 장거리 원정을 보내 암벽 도시를 조사합니다.": [

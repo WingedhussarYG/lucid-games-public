@@ -34,7 +34,7 @@ type r24uTemplate struct {
 	bothCold  bool
 	mixed     bool
 
-	rough, warp, squeeze, polar float64
+	rough, rift, squeeze, polar float64
 	east                        *r24uTemplate
 }
 
@@ -110,19 +110,19 @@ func r24uTemplateField(seed int64, t *r24uTemplate) (landness, ridge []float32) 
 	W, H := continentWidth, continentHeight
 	landness, ridge = make([]float32, W*H), make([]float32, W*H)
 	s := uint64(seed)*0x9e3779b97f4a7c15 + 0x24
-	rough, warp := .56, 10.0
+	rough, rift := .56, 10.0
 	if t.rough > 0 {
 		rough = t.rough
 	}
-	if t.warp > 0 {
-		warp = t.warp
+	if t.rift > 0 {
+		rift = t.rift
 	}
 	for y := 0; y < H; y++ {
 		for x := 0; x < W; x++ {
 			fx, fy := float64(x), float64(y)
 
-			wx := fx + warp*r24uFbm(s+11, fx/46, fy/46, 2)
-			wy := fy + warp*r24uFbm(s+12, fx/46, fy/46, 2)
+			wx := fx + rift*r24uFbm(s+11, fx/46, fy/46, 2)
+			wy := fy + rift*r24uFbm(s+12, fx/46, fy/46, 2)
 			f := -1e9
 			tt, qx := t, wx
 			if t.east != nil && wx >= float64(W)/2 {

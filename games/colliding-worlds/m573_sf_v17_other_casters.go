@@ -29,7 +29,7 @@ func init() {
 	a = v17OtherAbility("v17_snare", "항목", "", AbCustom, AtGround, 30, 6)
 	a.Radius, a.Dur, a.Stun = 2.5, 60, 5
 	a.Desc = ""
-	v17OtherAdd("pactguard_commander pactguard_xv89", a)
+	v17OtherAdd("pactguard_commander pactguard_ks89", a)
 	sfAbCustom[a.Key] = func(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 		if !g.Map.Passable(int(x), int(y), false) {
 			return false
@@ -46,11 +46,11 @@ func init() {
 	}
 	a = v17OtherAbility("v17_target_acquired", "항목", "", AbBolt, AtEnemy, 35, 9)
 	a.Dmg = 180
-	v17OtherAdd("pactguard_commander pactguard_xv89", a)
+	v17OtherAdd("pactguard_commander pactguard_ks89", a)
 	a = v17OtherAbility("v17_shred", "항목", "", AbCustom, AtGround, 25, 1.5)
 	a.Dur = 15
 	a.Desc = ""
-	v17OtherAdd("pactguard_vespid", a)
+	v17OtherAdd("pactguard_stingwing", a)
 	sfAbCustom[a.Key] = func(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 		b := v17OtherBuilding(g, x, y)
 		if b == nil || b.Owner < 0 || !g.P[e.Owner].Enemy(b.Owner) || edgeDist(e, b) > a.Range+.4 {

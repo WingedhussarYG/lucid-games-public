@@ -1529,7 +1529,7 @@ func shedRingG60(m *Mesh, cx, cy, rf, rb float64, n int, z0, ze, zr, rise float6
 		c := p(rf, a0, z0)
 		colG60(m, c.X, c.Y, z0, ze-.03-z0, .02, 1, 5, wall, wall)
 		if i%3 == 1 {
-			// 끌어올린 삼층 노선의 이물과 청동 충각
+			// 끌어올린 삼단노선의 이물과 청동 충각
 			m.SetMat(MatPlank)
 			in, out := rf+(rb-rf)*.3, rf-(rb-rf)*.22
 			m.Ellipsoid(p(in, am, z0+.07), p(out, am, z0+.05), math.Abs(rf*(a1-a0))*.26, 5, hexc(0x6a4a30))
@@ -1651,7 +1651,7 @@ func carthaginiansWonderG60(m *Mesh, civ *CivData, pc RGB) {
 		m.Cylinder(3.95+.22*float64(i), 3.3, qz, .05, .02, 5, stone.Scale(.7))
 		m.Cylinder(3.95+.22*float64(i), 1.71, qz, .05, .02, 5, stone.Scale(.7))
 	}
-	// 배: 군항의 삼층 노선 둘, 상업 항구의 상선
+	// 배: 군항의 삼단노선 둘, 상업 항구의 상선
 	m.Begin(3)
 	for _, sp := range [][4]float64{{150, .89, .5, 0}, {292, .89, .5, 0}} {
 		a := rad(sp[0])

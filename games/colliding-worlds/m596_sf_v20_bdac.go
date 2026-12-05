@@ -2,9 +2,9 @@ package main
 
 import "math"
 
-func v20BDACGet(e *Ent, key string) float64 { return sc17State(e, "_bdac20_"+key) }
+func v20BDACGet(e *Ent, key string) float64 { return ith17State(e, "_bdac20_"+key) }
 func v20BDACSet(g *Game, e *Ent, key string, value float64) {
-	sc17St(g, e).Cool["_bdac20_"+key] = value
+	ith17St(g, e).Cool["_bdac20_"+key] = value
 }
 
 func v20BDACNearbyBuilding(g *Game, e *Ent, kind BKind, distance float64) bool {

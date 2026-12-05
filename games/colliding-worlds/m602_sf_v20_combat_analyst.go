@@ -9,7 +9,7 @@ import (
 const v20Vovised = "kvg_v20_vovised"
 
 func v20CombatVefe(e *Ent) bool {
-	k := sc17Key(e)
+	k := ith17Key(e)
 	return strings.HasPrefix(k, "kvg_mecha_") && k != "kvg_mecha_drone" && k != "kvg_mecha_tomogeg"
 }
 
@@ -92,24 +92,24 @@ func v20CombatVefeSetup() {
 			g7Abil["kvg_mecha_lamabi"][i].Energy = 15
 		}
 	}
-	sfAddBurrower("kvg_mecha_luguri", SFBurrow{MustAttack: true, Cast: true})
+	sfAddBurrower("kvg_mecha_luguri", SFDig{MustAttack: true, Cast: true})
 	sfExtraUnits["kabilavanguard"] = append(sfExtraUnits["kabilavanguard"], func(f *SFFaction) {
-		f.U(SFUnit{Key: v20Vovised, Name: "항목", Role: RScout, Bld: NumBKinds, HP: 150, H: .6, Fly: true, Alt: 1, Tune: sc17Still, Src: "coop", Note: "", Desc: ""})
+		f.U(SFUnit{Key: v20Vovised, Name: "항목", Role: RScout, Bld: NumBKinds, HP: 150, H: .6, Fly: true, Alt: 1, Tune: ith17Still, Src: "coop", Note: "", Desc: ""})
 		publicRegisterUnit(f, 567502500, "kvg_mecha_ribike_v20", "")
 		publicRegisterUnit(f, 932875406, "kvg_mecha_fapitil_v20", "")
-		sc17MorphOnly[v20Vovised], sc17MorphOnly["kvg_mecha_ribike_v20"] = true, true
-		sc17MorphOnly["kvg_mecha_fapitil_v20"] = true
+		ith17MorphOnly[v20Vovised], ith17MorphOnly["kvg_mecha_ribike_v20"] = true, true
+		ith17MorphOnly["kvg_mecha_fapitil_v20"] = true
 	})
 }
 
 func v20CombatVefeCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
-	s := sc17St(g, e)
+	s := ith17St(g, e)
 	switch a.Key {
 	case "v20_stet_speed", "v20_stet_heal", "v20_stet_energy":
 		mode := map[string]float64{"v20_stet_speed": 1, "v20_stet_heal": 2, "v20_stet_energy": 3}[a.Key]
 		for _, o := range g.Kuli {
-			if !o.Dead && o.Owner == e.Owner && (sc17Key(o) == "kvg_kese" || sc17Key(o) == v20Vovised) {
-				sc17St(g, o).Cool["_v20_stet_mode"] = mode
+			if !o.Dead && o.Owner == e.Owner && (ith17Key(o) == "kvg_kese" || ith17Key(o) == v20Vovised) {
+				ith17St(g, o).Cool["_v20_stet_mode"] = mode
 			}
 		}
 	case "v20_stet_deploy":
@@ -119,15 +119,15 @@ func v20CombatVefeCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool
 			return false
 		}
 		o := g.SpawnUnit(e.Owner, sfByKey["kabilavanguard"].ID(v20Vovised), x, y)
-		sc17St(g, o).Cool["_v20_stet_mode"] = v20CombatStetMode(e)
+		ith17St(g, o).Cool["_v20_stet_mode"] = v20CombatStetMode(e)
 		g.updatePop()
 	case "v20_stet_overcharge":
-		if t == nil || t.Owner != e.Owner || sc17Key(t) != v20Vovised {
+		if t == nil || t.Owner != e.Owner || ith17Key(t) != v20Vovised {
 			return false
 		}
-		sc17St(g, t).Cool["_v20_stet_overcharge"] = g.Time + 10
+		ith17St(g, t).Cool["_v20_stet_overcharge"] = g.Time + 10
 	case "v20_stet_transport":
-		if t == nil || t.Owner != e.Owner || sc17Key(t) != v20Vovised || t.StunT > g.Time {
+		if t == nil || t.Owner != e.Owner || ith17Key(t) != v20Vovised || t.StunT > g.Time {
 			return false
 		}
 		ox, oy := e.X, e.Y
@@ -136,7 +136,7 @@ func v20CombatVefeCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool
 			return false
 		}
 		e.X, e.Y, e.Ord, e.Path = float64(px)+.5, float64(py)+.5, OIdle, nil
-		g.abApply(e, &SFAbility{Kind: AbRecall, Radius: 3}, ox, oy, nil, abcPsi)
+		g.abApply(e, &SFAbility{Kind: AbRecall, Radius: 3}, ox, oy, nil, abcMind)
 	case "v20_super_kese":
 		if s.Cool["_v20_super_kese"] > 0 || !g.P[e.Owner].Pay(Cost{W: 200, G: 200}) {
 			return false
@@ -150,9 +150,9 @@ func v20CombatVefeCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool
 		if t == nil || t == e {
 			return false
 		}
-		sc17St(g, t).Cool["_v20_katu_end"] = g.Time + 10
+		ith17St(g, t).Cool["_v20_katu_end"] = g.Time + 10
 	case "v20_ribike_infest":
-		t = sc17FindAt(g, x, y, func(o *Ent) bool { return o.T == EBuilding && o.Owner >= 0 && g.P[e.Owner].Enemy(o.Owner) })
+		t = ith17FindAt(g, x, y, func(o *Ent) bool { return o.T == EBuilding && o.Owner >= 0 && g.P[e.Owner].Enemy(o.Owner) })
 		if t == nil {
 			return false
 		}
@@ -188,7 +188,7 @@ func v20CombatVefeCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool
 }
 
 func v20CombatStetMode(e *Ent) float64 {
-	if mode := sc17State(e, "_v20_stet_mode"); mode > 0 {
+	if mode := ith17State(e, "_v20_stet_mode"); mode > 0 {
 		return mode
 	}
 	return 3
@@ -196,7 +196,7 @@ func v20CombatStetMode(e *Ent) float64 {
 func v20CombatUnitCount(g *Game, owner int, key string) int {
 	n := 0
 	for _, e := range g.Kuli {
-		if !e.Dead && e.Owner == owner && sc17Key(e) == key {
+		if !e.Dead && e.Owner == owner && ith17Key(e) == key {
 			n++
 		}
 	}
@@ -204,16 +204,16 @@ func v20CombatUnitCount(g *Game, owner int, key string) int {
 }
 
 func v20CombatVefeHit(g *Game, e, t *Ent, dmg float64) {
-	if (sc17Key(t) == "kvg_mecha_fise" || sc17Key(t) == "kvg_mecha_bane") && t.Ab != nil && t.Ab.Energy >= 2 {
+	if (ith17Key(t) == "kvg_mecha_fise" || ith17Key(t) == "kvg_mecha_bane") && t.Ab != nil && t.Ab.Energy >= 2 {
 		t.Ab.Energy = math.Max(0, t.Ab.Energy-math.Max(2, dmg*.1))
 	}
 }
 
 func v20CombatVefeTick(g *Game, e *Ent, dt float64) {
-	key := sc17Key(e)
+	key := ith17Key(e)
 	if v20CombatVefe(e) {
 		base := *entStats(g.P[e.Owner], e)
-		s := sc17St(g, e)
+		s := ith17St(g, e)
 		if s.Energy >= 2 {
 			mul := 1.25
 			if key == "kvg_mecha_bane" {
@@ -234,9 +234,9 @@ func v20CombatVefeTick(g *Game, e *Ent, dt float64) {
 		}
 		e.St = &base
 	}
-	if sc17State(e, "_v20_katu_end") > g.Time {
+	if ith17State(e, "_v20_katu_end") > g.Time {
 		e.HP = math.Min(e.St.HP, e.HP+5*dt)
-		s := sc17St(g, e)
+		s := ith17St(g, e)
 		s.Energy = math.Min(abEMax, s.Energy+5*dt)
 		for _, a := range abList(e) {
 			if !a.Passive && s.Cool[a.Key] > g.Time {
@@ -248,7 +248,7 @@ func v20CombatVefeTick(g *Game, e *Ent, dt float64) {
 		return
 	}
 	radius := 7.0
-	if key == "kvg_kese" && sc17State(e, "_v20_super_kese") > 0 {
+	if key == "kvg_kese" && ith17State(e, "_v20_super_kese") > 0 {
 		radius = 9
 		e.St = v20CombatPermanentStats(g.P[e.Owner], e, entStats(g.P[e.Owner], e))
 		e.HP = math.Min(e.St.HP, e.HP+4*dt)
@@ -260,14 +260,14 @@ func v20CombatVefeTick(g *Game, e *Ent, dt float64) {
 	}
 	mode, factor := v20CombatStetMode(e), 1.0
 	stamp, strength := "_v20_stet_tick_"+strconv.Itoa(int(mode)), "_v20_stet_strength_"+strconv.Itoa(int(mode))
-	if sc17State(e, "_v20_stet_overcharge") > g.Time {
+	if ith17State(e, "_v20_stet_overcharge") > g.Time {
 		factor = 2
 	}
 	for _, o := range g.Kuli {
 		if o.Dead || o.T != EUnit || o.In != 0 || o.Owner < 0 || !g.Allied(e.Owner, o.Owner) || math.Hypot(e.X-o.X, e.Y-o.Y) > radius {
 			continue
 		}
-		s := sc17St(g, o)
+		s := ith17St(g, o)
 		previous := 0.0
 		if s.Cool[stamp] == g.Time {
 			previous = s.Cool[strength]
@@ -306,12 +306,12 @@ func v20CombatVefeDeath(g *Game, e *Ent) {
 	if !v20CombatVefe(e) || e.Ab != nil && e.Ab.Illu || e.Expire > 0 {
 		return
 	}
-	if sc17Key(e) == "kvg_mecha_rumemon" && e.Ab != nil && e.Ab.Energy >= 50 {
+	if ith17Key(e) == "kvg_mecha_rumemon" && e.Ab != nil && e.Ab.Energy >= 50 {
 		v20CombatSpawn(g, e, "kvg_mecha_ribike_v20", 2, e.X, e.Y, 30)
 	}
 	for _, o := range g.Kuli {
-		if !o.Dead && o.Owner == e.Owner && (sc17Key(o) == "kvg_kese" || sc17Key(o) == v20Vovised) && math.Hypot(e.X-o.X, e.Y-o.Y) <= 7 {
-			sc17St(g, o).Cool["_v20_remnant_"+strconv.Itoa(e.U.ID)]++
+		if !o.Dead && o.Owner == e.Owner && (ith17Key(o) == "kvg_kese" || ith17Key(o) == v20Vovised) && math.Hypot(e.X-o.X, e.Y-o.Y) <= 7 {
+			ith17St(g, o).Cool["_v20_remnant_"+strconv.Itoa(e.U.ID)]++
 			break
 		}
 	}

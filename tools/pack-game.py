@@ -8,8 +8,9 @@ import argparse,gzip,hashlib,json,os,shutil,struct,subprocess,tempfile
 
 root=Path(__file__).resolve().parents[1]
 # what a portable module carries: these files at the top, and these folders
-# (migrate-private.mjs and migrate/ convert saves from the previous edition; see notes on the save migration)
-ROOT_FILES={'config.json','routes.mjs','save-import.mjs','server.mjs','storage.mjs','migrate-private.mjs'}
+# (migrate-private.mjs and migrate/ convert saves from the previous edition; see notes on the save migration;
+#  mod-template.json lists the ids that user mods refer to, see docs/MODDING.md)
+ROOT_FILES={'config.json','routes.mjs','save-import.mjs','server.mjs','storage.mjs','migrate-private.mjs','mod-template.json'}
 FOLDERS={'www','migrations','hidden-data','migrate'}
 def included(name,root_files):
     return name.split('/')[0] in FOLDERS and '/' in name or name in root_files

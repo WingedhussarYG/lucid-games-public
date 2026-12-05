@@ -57,7 +57,7 @@ type Look struct {
 	HasPnt   bool
 	Robe     bool
 	Plume    bool
-	Wings    bool // 날개 창기병
+	Wings    bool // 윙드 후사르
 	Cape     bool
 	Howdah   int // 코끼리: 0 없음, 1 궁수 가마, 2 노포
 	Siege    string
@@ -477,6 +477,9 @@ func cartMesh(m *Mesh, kind string, st *ArtStyle, pc RGB, l Look, walk float64) 
 
 // unitMesh는 유닛 하나의 3D 모형을 만든다(+x 방향을 바라봄). dir은 회전각(라디안).
 func unitMesh(u *UnitData, civ *CivData, pc RGB, dir float64, anim int, frame int) *Mesh {
+	if b := modAddedUnit(u); b != nil {
+		u = b // a unit a user mod added looks like the unit it is based on (mods.go)
+	}
 	inUnitMesh = true
 	defer func() { inUnitMesh = false }()
 	st := styleOf(civ)
@@ -582,7 +585,7 @@ func sizeScale0(l Look) float64 {
 	case "ram":
 		return 2.24 // 충차: 3.2의 70%
 	case "stonecart":
-		return 2.45 // 투석차·오나거: 3.5의 70%
+		return 2.45 // 망고넬 투석기·오나거: 3.5의 70%
 	case "hwacha":
 		return 1.6 // 신기전 화차: 3.2의 절반
 	case "boltcart":

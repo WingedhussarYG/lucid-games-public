@@ -13,7 +13,7 @@ func gaviMonumentSupports(key string) []SFSuper {
 			Bld:  BWonder, Age: 3, Cost: Cost{W: 160, G: 220}, Cool: 210,
 			Kind: SupStrike, Dmg: 260, Radius: 4, Delay: 3, Count: 1, Col: hexc(0x85f1ce)}}
 	case "fhb_silien":
-		return []SFSuper{{Key: "fhb_silien_phoenix_kings_resolve", Name: "작전",
+		return []SFSuper{{Key: "fhb_silien_flamebird_kings_resolve", Name: "작전",
 			Desc: "작전",
 			Bld:  BWonder, Age: 3, Cost: Cost{F: 180, G: 180}, Cool: 180,
 			Kind: SupBuff, Dmg: 1.35, Radius: 8, Dur: 20, Col: hexc(0xa3f1d2)}}

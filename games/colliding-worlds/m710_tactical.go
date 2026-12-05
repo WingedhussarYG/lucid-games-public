@@ -89,6 +89,23 @@ type tacAIState struct {
 	save   Cost    // 2차: 기술 단계를 위해 아끼는 자원 전체(전진기지·방어탑을 지을 때 남겨 둔다)
 	siege  bool    // 2차: 본부를 칠 만큼 우세한데 공성 화력이 모자라다: 공성 분대를 먼저 뽑는다
 	siegeT float64 // 2차: 이 시각까지는 공성 분대를 계속 모은다
+	// 3차: 이긴 판 끝내기. 상대를 크게 꺾었으면(전력·거점·점수) 이 시각까지 본부를 부수러 가는 쪽으로 움직인다:
+	// 점수가 먼저 닳을 것 같아도 공성 분대를 모아 친다(점수는 그동안에도 닳으므로 잃을 것이 없다).
+	finishT   float64
+	siegeGoal int     // 지금 모으려는 공성 분대 수
+	stageT    float64 // 본부 공격조가 집결지로 모이기 시작한 시각
+	launchT   float64 // 집결지에서 출발한 시각(0 = 아직 모이는 중)
+	launchN   int     // 출발할 때 모여 있던(또는 이미 싸우던) 분대 수
+	diag      tacAIDiag
+}
+
+// tacAIDiag: 마지막 본부 공격 판단의 근거(시험·측정용).
+type tacAIDiag struct {
+	worth, finish bool
+	mine, foe     float64 // 전력
+	siege         int     // 공성 분대 수
+	need, limit   float64 // 본부를 부수는 데 걸릴 어림 시간, 허용 시간
+	lead          float64 // 승리 점수 차(내 편 - 상대 편)
 }
 
 type TacState struct {
@@ -1081,6 +1098,12 @@ func (g *Game) tacDamage(src int, t *Ent, dmg float64, st *Stats) float64 {
 		dmg *= tacRetreatDamage
 	}
 	a := g.byID[src]
+	if a != nil && a.T == EUnit && a.U != nil && (t.TacRole == tacRoleHQ || t.TacRole == tacRoleHQTower) && tacSiegeLine(a.U) {
+		dmg *= tacSiegeHQMul // 3차: 포대·공성 무기는 본부와 본부 방어탑에 더 큰 피해를 준다
+	}
+	if a != nil && (a.TacRole == tacRoleHQ || a.TacRole == tacRoleHQTower) && g.tacIsolated(a.Owner) {
+		dmg *= tacIsolatedFireMul // 3차: 고립된 본부와 그 방어탑은 사격도 약해진다
+	}
 	dmg = g.tacCombatMods(a, t, dmg, st)
 	if a != nil && a.Squad != 0 && a.Owner != t.Owner {
 		if sq := g.Tac.Squads[a.Squad]; sq != nil {

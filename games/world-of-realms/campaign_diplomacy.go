@@ -140,7 +140,7 @@ func (m *Mission) repairCampaignSave(g *Game) {
 		m.labelLandmark(g, pid, m.facAt[i], missingAtStart)
 	}
 	// Previously the Bronze Age event applied the opposite action.
-	if m.Campaign == "아케메네스의 정복" && m.Title == "메디아의 멍에" && m.Obj[m.objIndex("o1")].Done && !g.Flags["joined:메디아 본군"] {
+	if m.Campaign == "페르시아 제국" && m.Title == "메디아의 멍에" && m.Obj[m.objIndex("o1")].Done && !g.Flags["joined:메디아 본군"] {
 		m.run(g, []ScnAct{Join("메디아 본군")})
 	}
 	for i, f := range m.facs {

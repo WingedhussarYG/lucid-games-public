@@ -39,7 +39,10 @@ export async function migratePrivate(entry,ctx){
  const memo=new Map();
  const hk=(kind,v)=>{const k=kind+'\u0000'+v;let h=memo.get(k);if(h===undefined){h=sha20(prefix+kind+'/'+v);memo.set(k,h);}return h;};
  const own=Object.prototype.hasOwnProperty;
- const look=(kind,v)=>{const h=hk(kind,v);return own.call(T,h)?T[h]:undefined;};
+ // Per slot: ids given to created clubs (OVR), created clubs kept although their slot's club was dropped (SPARE),
+ // and the records whose identity is restored after conversion (KEEP: source record -> restore, KEPT: converted records).
+ let OVR=new Map(),SPARE=new Set(),KEEP=new WeakMap(),KEPT=[];
+ const look=(kind,v)=>{if(OVR.has(v))return OVR.get(v);const h=hk(kind,v);return own.call(T,h)?T[h]:undefined;};
  const stats={converted:0,replaced:new Set(),dropped:0};
  const subOf=v=>{if(!SUBS.size||PLAIN.test(v))return;const h=hk('v',v);if(SUBS.has(h))stats.replaced.add(h);};
  const ridOf=o=>(typeof o.id==='string'||(typeof o.id==='number'&&Number.isFinite(o.id)))?String(o.id):null;
@@ -62,7 +65,7 @@ export async function migratePrivate(entry,ctx){
   }
   return changed?tokens.join(''):text;
  }
- const isGone=v=>{const k=typeof v==='string'?v:isObj(v)?ridOf(v):null;return k!==null&&k!==''&&!PLAIN.test(k)&&GONE.has(hk('v',k));};
+ const isGone=v=>{const k=typeof v==='string'?v:isObj(v)?ridOf(v):null;return k!==null&&k!==''&&!PLAIN.test(k)&&!SPARE.has(k)&&GONE.has(hk('v',k));};
  const SEP=typeof opts.segSep==='string'&&opts.segSep.length===1&&opts.segSep!==':'?opts.segSep:'';
  const MAXW=Number.isInteger(opts.maxWords)&&opts.maxWords>0&&opts.maxWords<=8?opts.maxWords:4;
  const unconv=new Set();
@@ -118,11 +121,12 @@ export async function migratePrivate(entry,ctx){
   }
   const own=ridOf(node),out={};
   for(const [k,v] of Object.entries(node)){
-   if(GONE.size&&GONE.has(hk('v',k))){stats.dropped++;continue;}
+   if(GONE.size&&!SPARE.has(k)&&GONE.has(hk('v',k))){stats.dropped++;continue;}
    const nk=convKey(k);
    if(Object.prototype.hasOwnProperty.call(out,nk)){stats.dropped++;continue;}
    out[nk]=convert(v,k==='id'?field+'.id':k,isObj(v)||Array.isArray(v)?rid:own,isObj(v)||Array.isArray(v)?coll:field);
   }
+  if(KEEP.has(node))KEPT.push([out,KEEP.get(node)]);
   return out;
  }
  const payloads=[];
@@ -130,12 +134,15 @@ export async function migratePrivate(entry,ctx){
   const p=env&&isObj(env.payload)?env.payload:null;
   if(!p||!isObj(p.state))throw Error('Save slot is damaged.');
   const parts={state:p.state,summary:p.summary,title:p.title};
+  const made=createdClubs(p,id=>GONE.size>0&&!PLAIN.test(id)&&GONE.has(hk('v',id)));OVR=made.ovr;SPARE=made.spare;KEEP=made.keep;KEPT=[];
   const conv=convert(parts,'#',null,'#');
+  const keepMade=()=>{for(const [o,restore] of KEPT)restore(o);made.top(conv);};keepMade();
   if(opts.dropUnmappedPlayers)stats.dropped+=dropPlayers(conv.state,unconv,PEOPLE,opts.refPattern);
   if(opts.dropIdPattern)stats.dropped+=dropRecords(conv.state,new RegExp(opts.dropIdPattern));
   // Top-level parts with no public counterpart (for example real-world reference lists) take the public default.
   if(isObj(opts.reset))for(const [k,v] of Object.entries(opts.reset))if(own.call(conv.state,k))conv.state[k]=JSON.parse(JSON.stringify(v));
   const fix=HOOKS[game];if(fix)stats.dropped+=fix(conv,p,opts)||0;
+  keepMade();
   const out={game,mode:p.mode,title:typeof conv.title==='string'?conv.title:String(p.title||''),savedAt:p.savedAt,exportedAt:p.exportedAt||new Date().toISOString(),state:conv.state};
   if(p.slot!==undefined)out.slot=p.slot;
   if(p.summary!==undefined)out.summary=conv.summary;
@@ -175,3 +182,49 @@ function scrub(node,gone,re){
  else if(isObj(node)){for(const k of Object.keys(node)){if(gone.has(k)){delete node[k];continue;}scrub(node[k],gone,re);}}
 }
 const HOOKS={};
+
+// Clubs the player created in place of a stock club carry `foundation` with the player's design. What the player made
+// stays exactly as made, whatever it collides with (a real club's name, a public club's name, a value in the table):
+// name, short names, colours, crest, country, the design, and the stadium and car names derived from the design.
+// Ids and links still convert so the save stays whole, and foundation.slotName (the name of the club that was replaced)
+// converts like any club name. A club created in the place of a club the public edition dropped keeps its own record
+// under a neutral id instead of being dropped with that club.
+const KEEP_FIELDS=['name','short','abbr','color','logo','country','nation'];
+const isCreated=o=>isObj(o)&&isObj(o.foundation)&&isObj(o.foundation.design)&&(typeof o.id==='string'||typeof o.id==='number');
+const copy=v=>v===undefined?v:JSON.parse(JSON.stringify(v));
+function createdClubs(p,gone){
+ const keep=new WeakMap(),ovr=new Map(),spare=new Set(),names=new Map();
+ const designNames=[];
+ (function find(x,depth){
+  if(depth>40||!x||typeof x!=='object')return;
+  if(Array.isArray(x)){for(const v of x)find(v,depth+1);return;}
+  if(isCreated(x)){
+   const id=String(x.id),d=x.foundation.design,snap=copy(x);names.set(id,x.name);
+   if(typeof d.name==='string'&&d.name.length>=2)designNames.push(d.name);
+   if(gone(id)){spare.add(id);ovr.set(id,'founded-'+sha20('created/'+id).slice(0,8));}
+   const derived=s=>typeof s==='string'&&typeof d.name==='string'&&d.name.length>=2&&s.includes(d.name);
+   keep.set(x,o=>{
+    for(const k of KEEP_FIELDS)if(Object.prototype.hasOwnProperty.call(snap,k))o[k]=copy(snap[k]);
+    if(derived(snap.stadium))o.stadium=snap.stadium;
+    if(isObj(snap.car)&&isObj(o.car)&&typeof snap.car.name==='string'&&typeof d.short==='string'&&d.short.length>=2&&snap.car.name.startsWith(d.short))o.car.name=snap.car.name;
+    const slotName=isObj(o.foundation)&&typeof o.foundation.slotName==='string'?o.foundation.slotName:snap.foundation.slotName;
+    o.foundation=copy(snap.foundation);if(slotName!==undefined)o.foundation.slotName=slotName;
+   });
+   return;
+  }
+  for(const v of Object.values(x))find(v,depth+1);
+ })(p.state,0);
+ // the career's office: its stadium names derived from the created club's design
+ const g=isObj(p.state)&&p.state.format&&isObj(p.state.game)?p.state.game:p.state;
+ if(isObj(g)&&isObj(g.office)&&names.has(String(g.office.teamId))){
+  const snap={stadium:g.office.stadium,baseStadium:g.office.baseStadium},derived=s=>typeof s==='string'&&designNames.some(n=>s.includes(n));
+  const prev=keep.get(g.office);keep.set(g.office,o=>{if(prev)prev(o);for(const k of ['stadium','baseStadium'])if(derived(snap[k]))o[k]=snap[k];});
+ }
+ // the slot's summary and title name the created club as the player named it
+ const top=conv=>{
+  const s=p.summary,id=isObj(s)?String(s.teamId):'';if(!names.has(id))return;
+  if(isObj(conv.summary)){if(s.teamName===names.get(id))conv.summary.teamName=s.teamName;conv.summary.founded=true;}
+  if(p.title===names.get(id))conv.title=p.title;
+ };
+ return {keep,ovr,spare,top};
+}

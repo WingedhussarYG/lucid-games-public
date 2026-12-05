@@ -1,6 +1,6 @@
 import {hullById,hullDesignId,legacyHull,priorShipStats,shipComplement} from './ships.ts';
 export const SHIP_CATALOG_VERSION=3;
-const oldestHP:Record<string,number>={'legendary-copper-meridian':560,'legendary-ivory-delta':680,'legendary-reed-compass':620,'legendary-saffron-ferry':710,'legendary-cedar-basin':760};
+const oldestHP:Record<string,number>={'legendary-copper-meridian':560,'legendary-ivory-delta':680,'legendary-queen-annes-revenge':620,'legendary-saffron-ferry':710,'legendary-cedar-basin':760};
 export function migrateShipCatalog(v:Record<string,any>){
  if(v.shipCatalogVersion===SHIP_CATALOG_VERSION)return v;
  v.shipHP??={};v.shipCrew??={};

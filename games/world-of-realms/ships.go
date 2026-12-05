@@ -5,8 +5,8 @@ import "math"
 // 배: 나라마다 실제로 쓰던 배의 꼴을 따른다.
 //   북서유럽 코그·카락(층 높은 이물·고물 망루, 사각 돛), 바이킹 롱쉽(용머리·방패 줄·줄무늬 돛),
 //   동유럽 로댜, 지중해 갤리(충각·삼각돛·노), 이베리아 카라벨·나우, 아랍·페르시아 다우(앞으로 기운 삼각돛),
-//   오스만 카디르가, 중국 정크(평평한 고물·살 박은 돛·뱃머리 눈), 다층 누각선(층층 다락), 일본 세키부네·아타케부네(상자 다락),
-//   조선 판옥선·철갑 귀선, 동남아 왕실 전투선(나가 머리·정자), 말레이 종(기운 사각돛 탄자), 인도 배(공작 뱃머리·사각 돛),
+//   오스만 카디르가, 중국 정크(평평한 고물·살 박은 돛·뱃머리 눈), 누선(층층 다락), 일본 세키부네·아타케부네(상자 다락),
+//   조선 판옥선·거북선, 동남아 왕실 전투선(나가 머리·정자), 말레이 종(기운 사각돛 탄자), 인도 배(공작 뱃머리·사각 돛),
 //   서아프리카 강배(지붕 덮개), 메소아메리카 통나무 카누(방패·덮개), 잉카 발사 뗏목(A자 돛대).
 
 type shipArch int
@@ -925,7 +925,7 @@ func shipJunk(m *Mesh, h *hull, kind string, st *ArtStyle, pc RGB, anim float64,
 	m.SetMat(MatPlank)
 	m.Box(-L*1.04, -0.012, -0.02, -L*0.98, 0.012, hz, h.wood.Scale(0.8), h.wood)
 	if kind == "louchuan" {
-		// 다층 누각선: 층층 다락(성처럼 쌓은 갑판집)
+		// 누선: 층층 다락(성처럼 쌓은 갑판집)
 		m.SetMat(MatPlank)
 		for lv := 0; lv < 3; lv++ {
 			w := h.W * (0.85 - 0.18*float64(lv))
@@ -1073,10 +1073,10 @@ func shipJapan(m *Mesh, h *hull, kind string, st *ArtStyle, pc RGB, anim float64
 }
 
 // dragonHead: 용머리(목·벌린 입·뿔·눈)
-// neck은 목 길이 배율(철갑 귀선은 벽에 붙은 짧은 목)
+// neck은 목 길이 배율(거북선은 벽에 붙은 짧은 목)
 func dragonHead(m *Mesh, base V3, s, neck float64, col, gold RGB) {
-	// 조선 철갑 귀선 용두·중국 용선 공용: 각진 주둥이에 들린 코, 크게 벌린 위아래 턱과 송곳니,
-	// 부릅뜬 눈과 굵은 눈썹, 뒤로 뻗은 사슴뿔, 목덜미 갈기, 긴 수염. 입 안에는 포구(철갑 귀선은 용 입으로 포를 쏜다).
+	// 조선 거북선 용두·중국 용선 공용: 각진 주둥이에 들린 코, 크게 벌린 위아래 턱과 송곳니,
+	// 부릅뜬 눈과 굵은 눈썹, 뒤로 뻗은 사슴뿔, 목덜미 갈기, 긴 수염. 입 안에는 포구(거북선은 용 입으로 포를 쏜다).
 	m.Begin(1)
 	old := m.SetMat(MatPlank)
 	dark := col.Scale(0.6)
@@ -1264,7 +1264,7 @@ func shipMalay(m *Mesh, h *hull, kind string, st *ArtStyle, pc RGB, anim float64
 	m.Face(pc, v3(L*0.05, 0, H+0.78), v3(L*0.05-0.16, 0.01, H+0.76), v3(L*0.05, 0, H+0.71))
 }
 
-// 인도: 공작·마카라 뱃머리, 사각 돛, 고물 차양. 대양 원정함은 돛대 셋.
+// 인도: 공작·마카라 뱃머리, 사각 돛, 고물 차양. 티리사다이는 돛대 셋.
 func shipIndia(m *Mesh, h *hull, kind string, st *ArtStyle, pc RGB, anim float64, tier int, big bool) {
 	h.bowUp, h.sternUp = 0.14, 0.1
 	h.full, h.bottom, h.strakes = 2.4, 0.5, 3

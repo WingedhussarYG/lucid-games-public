@@ -56,12 +56,12 @@ func buildKabilavanguard(f *SFFaction) {
 	_ = c
 
 	publicRegisterUnit(f, 50783, "kvg_drone", "")
-	publicRegisterUnit(f, 50784, "kvg_queen", "")
+	publicRegisterUnit(f, 50784, "kvg_matron", "")
 	publicRegisterUnit(f, 50785, "kvg_nabofez", "")
 	publicRegisterUnit(f, 50786, "kvg_tomogeg", "")
 	f.U(SFUnit{Key: "kvg_vegisut", Name: "항목", Role: RScout, Bld: BTownCenter, Age: 1, H: 0.9, Spd: 1.5, Src: "base",
 		Tune: sczNoAtk, Desc: ""})
-	publicRegisterUnit(f, 50788, "kvg_larva", "")
+	publicRegisterUnit(f, 50788, "kvg_grub", "")
 
 	publicRegisterUnit(f, 50789, "kvg_kavilastrider", "kavilastrider")
 	publicRegisterUnit(f, 50790, "kvg_kavilastrider2", "kavilastrider")
@@ -74,7 +74,7 @@ func buildKabilavanguard(f *SFFaction) {
 	publicRegisterUnit(f, 50795, "kvg_luguri", "")
 
 	publicRegisterUnit(f, 50796, "kvg_rumemon", "")
-	publicRegisterUnit(f, 50797, "kvg_infested_leonard", "")
+	publicRegisterUnit(f, 50797, "kvg_blighted_leonard", "")
 	publicRegisterUnit(f, 50798, "kvg_brood_bearer", "")
 	publicRegisterUnit(f, 50799, "kvg_tasizi", "")
 	publicRegisterUnit(f, 50800, "kvg_armourback", "")
@@ -83,7 +83,7 @@ func buildKabilavanguard(f *SFFaction) {
 	publicRegisterUnit(f, 50802, "kvg_meranez", "")
 	publicRegisterUnit(f, 50803, "kvg_dekudom", "")
 	publicRegisterUnit(f, 50804, "kvg_gezafom", "")
-	publicRegisterUnit(f, 50805, "kvg_viper", "")
+	publicRegisterUnit(f, 50805, "kvg_lasher", "")
 
 	publicRegisterUnit(f, 50806, "kvg_ivran", "")
 
@@ -152,9 +152,9 @@ func buildKabilavanguard(f *SFFaction) {
 	coop("항목", SFUnit{Key: "kvg_corrupted_abom", Name: "항목", Role: RMelee, Age: 3, H: 2.7, Pow: 3.4, Note: "",
 		Desc: ""})
 
-	coop("항목", SFUnit{Key: "kvg_swarm_queen", Name: "항목", Role: RMedic, Bld: sczHatch, Age: 1, H: 2.0, HP: 200, Atk: 7, Rng: 5, AA: 1, Heal: 7, Note: "",
+	coop("항목", SFUnit{Key: "kvg_swarm_matron", Name: "항목", Role: RMedic, Bld: sczHatch, Age: 1, H: 2.0, HP: 200, Atk: 7, Rng: 5, AA: 1, Heal: 7, Note: "",
 		Desc: ""})
-	coop("항목", SFUnit{Key: "kvg_guardian", Name: "항목", Role: RBomber, Bld: BAirbase, Age: 3, H: 2.4, Pow: 1.1, Rng: 8, Proj: 8, Note: "",
+	coop("항목", SFUnit{Key: "kvg_bombardwing", Name: "항목", Role: RBomber, Bld: BAirbase, Age: 3, H: 2.4, Pow: 1.1, Rng: 8, Proj: 8, Note: "",
 		Desc: ""})
 	coop("항목", SFUnit{Key: "kvg_seduvag", Name: "항목", Role: RFighter, Bld: BAirbase, Age: 3, H: 2.3, Pow: 1.3, AA: 2, Rng: 6, Proj: 11, ProjCol: hexc(0xa0ff40), Note: "",
 		Desc: ""})
@@ -179,7 +179,7 @@ func buildKabilavanguard(f *SFFaction) {
 		Desc: ""})
 	coop("항목", SFUnit{Key: "kvg_inf_semomot", Name: "항목", Role: RFighter, Bld: BSpecB, Age: 3, H: 1.8, Pow: 1.2, AA: 2, Proj: 7,
 		Desc: ""})
-	coop("항목", SFUnit{Key: "kvg_brood_mother", Name: "항목", Role: RGunship, Bld: BSpecB, Age: 2, H: 2.2, Pow: 1, AA: 1, Proj: 11, Note: "",
+	coop("항목", SFUnit{Key: "kvg_clutch_mother", Name: "항목", Role: RGunship, Bld: BSpecB, Age: 2, H: 2.2, Pow: 1, AA: 1, Proj: 11, Note: "",
 		Desc: ""})
 	coop("항목", SFUnit{Key: "kvg_malopup", Name: "항목", Role: RSuper, Bld: BSpecB, Age: 3, H: 5.0, Pow: 0.9, AA: 1, Rng: 1,
 		Desc: ""})
@@ -196,7 +196,7 @@ func buildKabilavanguard(f *SFFaction) {
 		Desc: ""})
 	coop("항목", SFUnit{Key: "kvg_igniter", Name: "항목", Role: RHeavyInf, Age: 2, H: 1.6, Pow: 1.6, Rng: 3, Proj: 10, ProjCol: hexc(0xff8a20),
 		Desc: ""})
-	coop("항목", SFUnit{Key: "kvg_primal_guardian", Name: "항목", Role: RArtillery, Age: 2, H: 1.7, Pow: 1, Proj: 8,
+	coop("항목", SFUnit{Key: "kvg_primal_bombardwing", Name: "항목", Role: RArtillery, Age: 2, H: 1.7, Pow: 1, Proj: 8,
 		Desc: ""})
 	coop("항목", SFUnit{Key: "kvg_primal_mafedo", Name: "항목", Role: RTrooper, Age: 1, H: 1.7, Pow: 1.4, AA: 1, Proj: 7,
 		Desc: ""})

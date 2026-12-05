@@ -269,7 +269,7 @@ func applyUULook(u *UnitData, l *Look) {
 		l.Mount, l.Cart, l.Weapon = MFoot, "wagon", WBow
 	case is("h_armoured_tortoise_ship", "h_armoured_tortoise_ship_v"):
 		l.Ship = "turtle"
-	case is("h_jade_plume_bowman", "h_jade_plume_bowman_v"):
+	case is("h_maya_bowman", "h_maya_bowman_v"):
 		l.Weapon, l.Helm, l.Armor, l.Bare = WBow, HelmFeather, 0, true
 	case is("h_expedition_mounted_gunner", "h_expedition_mounted_gunner_v"):
 		l.Weapon, l.Helm, l.Armor = WGun, HelmKettle, 0.8
@@ -336,7 +336,7 @@ func applyUULook(u *UnitData, l *Look) {
 		l.Weapon, l.Wings, l.Armor, l.Helm = WLance, true, 0.6, HelmConical
 	case is("h_khans_guard_rider", "Eh_khans_guard_rider"):
 		l.Weapon, l.Armor, l.Helm = WScimitar, 0.6, HelmFur
-	case is("h_fire_laden_camel"):
+	case is("h_incendiary_camel"):
 		l.Weapon, l.Helm, l.Cart = WTorch, HelmNone, "firecamel"
 	case is("h_shock_lancer", "Eh_shock_lancer"):
 		l.Weapon, l.Barding, l.Armor, l.Helm, l.Plume = WSword, true, 0.9, HelmGreat, true
@@ -470,6 +470,9 @@ func cartMesh(m *Mesh, kind string, st *ArtStyle, pc RGB, l Look, walk float64) 
 }
 
 func unitMesh(u *UnitData, civ *CivData, pc RGB, dir float64, anim int, frame int) *Mesh {
+	if b := modAddedUnit(u); b != nil {
+		u = b // a unit a user mod added looks like the unit it is based on (m734_mods.go)
+	}
 	if sfUnitByID[u.ID] != nil {
 		return sfUnitMesh(u, civ, pc, dir, anim, frame)
 	}

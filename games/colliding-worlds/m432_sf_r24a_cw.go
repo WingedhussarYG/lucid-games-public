@@ -1,7 +1,7 @@
 package main
 
 var r24aFortress = map[string][]string{
-	"cw_allies":   {"sofi_gesupo", "sofi_seal", "sofi_dapina", "sofi_mezogi", "sofi_ccommando"},
+	"cw_allies":   {"sofi_gesupo", "sofi_frogman", "sofi_dapina", "sofi_mezogi", "sofi_ccommando"},
 	"cw_soviets":  {"poza_gizatob", "poza_lulana", "poza_dozasa", "poza_vampcorps", "poza_mindcommando", "poza_zulekan"},
 	"cw_vampires": {"cwv_prime", "cwv_virus"},
 	"cw_panasia":  {"kabu_mapugu", "kabu_sibubu", "kabu_duvinok"},
@@ -9,12 +9,12 @@ var r24aFortress = map[string][]string{
 
 var r24aMerged = map[string]BKind{
 	"sofi_tisavav": BBarracks, "sofi_javelin": BBarracks,
-	"sofi_riptide": BStable, "sofi_vozake": BStable, "sofi_teforu": BStable, "sofi_pafuguz": BStable, "sofi_sovizog": BStable,
+	"sofi_great_suit": BStable, "sofi_vozake": BStable, "sofi_teforu": BStable, "sofi_pafuguz": BStable, "sofi_sovizog": BStable,
 }
 
 var r24aLegacy = map[string]BKind{
 	"sofi_tisavav": BArchery, "sofi_javelin": BArchery,
-	"sofi_riptide": BSiege, "sofi_vozake": BSiege, "sofi_teforu": BSiege, "sofi_pafuguz": BSiege, "sofi_sovizog": BSiege,
+	"sofi_great_suit": BSiege, "sofi_vozake": BSiege, "sofi_teforu": BSiege, "sofi_pafuguz": BSiege, "sofi_sovizog": BSiege,
 }
 
 var sfMergedBld = map[string]map[BKind]BKind{

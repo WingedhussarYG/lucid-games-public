@@ -64,7 +64,7 @@ export const admiralCandidates=(race:number)=>officers.filter(o=>o.race===race&&
 export const admiralStats=(id:number)=>officers[id]?.role==='navigator'?{exploration:80,knowledge:55}:{exploration:55,knowledge:80};
 export const ruins=[
  {name:'침묵의 모노리스',desc:'진공 속에서 노래하는 거석. 표면의 좌표는 아직 태어나지 않은 별들을 가리킨다.',difficulty:0,science:160,credits:600},
- {name:'닫힌 태양의 정원',desc:'항성을 감싼 집광 구조체 내부. 빛이 닿지 않는 대륙에 정체불명의 정원이 남아 있다.',difficulty:4,science:620,credits:2100},
+ {name:'닫힌 태양의 정원',desc:'항성을 감싼 다이슨 구조체 내부. 빛이 닿지 않는 대륙에 정체불명의 정원이 남아 있다.',difficulty:4,science:620,credits:2100},
  {name:'세대선 에테르',desc:'승무원들이 사라진 채 수천 년을 항해한 방주. 마지막 선장의 기록은 내일 날짜로 끝난다.',difficulty:1,science:230,credits:900},
  {name:'되감기는 회랑',desc:'중력과 시간의 방향이 방마다 다른 유적. 탐사대는 자신의 발자국을 앞에서 발견한다.',difficulty:5,science:800,credits:2800},
  {name:'심해 기억 도서관',desc:'대양 아래 잠긴 결정 기록고. 물결마다 멸망한 문명의 기억이 재생된다.',difficulty:2,science:350,credits:1300},

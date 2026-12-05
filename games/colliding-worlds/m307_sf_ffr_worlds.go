@@ -15,7 +15,7 @@ func sfFfrPlanets() []*Planet {
 		{Key: "p_desebeb", Name: "코레쉬 서녘 여울", Cat: hw, Base: "mongolia", Biome: bTemperate, Forest: 0.8, Desc: "넓은 공터와 좁은 접근로가 번갈아 나타납니다.",
 			Pal:   pal(0xd8b458, 0xb89238, 0xb8a854, 0x98883a, 0x8a6a44, 0x6a4c2e, 0xd8c898, 0xb8a878, 0x6a6a30, 0x4a4a20, 0x78b0b0, 0x5a9098, 0x4a8ab0, 0x2a6890, 0xf0f0f0, 0xd8d8e0),
 			Water: [2]RGB{hexc(0x78b8c0), hexc(0x2a6890)}, Plant: plBroad, PlantA: hexc(0x7a8a2a), PlantB: hexc(0x6a4a30), Crystal: hexc(0x90c8ff), Ore: hexc(0x8a8070), Fruit: hexc(0xd83a2a),
-			Herd: anNerf, Game: qhmAnMoa, Beast: anKone, HerdName: "둥근뿔 가축", GameName: "들갈기 초식수", BeastName: "돌턱 포식수", PlantName: "세잎 줄기", Fauna: hexc(0x8a6a50)},
+			Herd: anShagbeast, Game: qhmAnMoa, Beast: anKone, HerdName: "둥근뿔 가축", GameName: "들갈기 초식수", BeastName: "돌턱 포식수", PlantName: "세잎 줄기", Fauna: hexc(0x8a6a50)},
 		{Key: "p_mumivig", Name: "키오레 돌담 분수령", Cat: hw, Base: "yucatan", Biome: bTropical, Forest: 0.62, Desc: "넓은 공터와 좁은 접근로가 번갈아 나타납니다.",
 			Pal:   pal(0x4e9a38, 0x307a22, 0x6aa840, 0x4a882c, 0xa06a3c, 0x7e4e28, 0xe2cc92, 0xc2aa70, 0x285a1c, 0x183e10, 0x50c0b0, 0x30a098, 0x2a90b0, 0x0a6080, 0xf0f0e8, 0xd8d8d0),
 			Water: [2]RGB{hexc(0x50c8c0), hexc(0x0a5a80)}, Plant: plPalm, PlantA: hexc(0x3a9a3a), PlantB: hexc(0x7a5a38), Crystal: hexc(0x70d8ff), Ore: hexc(0x8a7058), Fruit: hexc(0xffa020),
@@ -32,7 +32,7 @@ func sfFfrPlanets() []*Planet {
 		{Key: "p_bonume", Name: "타비스 조석 분지", Cat: hw, Base: "lakes", Biome: bTemperate, Desc: "넓은 공터와 좁은 접근로가 번갈아 나타납니다.",
 			Pal:   pal(0x5a9a3a, 0x3e7a2a, 0x7aa850, 0x5a8838, 0x7a7468, 0x5a5448, 0xc8c0a0, 0xa8a080, 0x2e5a24, 0x1e4018, 0x60b0c0, 0x4090a8, 0x2a70a8, 0x104a80, 0xf0f4f8, 0xd8e0e8),
 			Water: [2]RGB{hexc(0x60c0d0), hexc(0x104a80)}, Plant: plConifer, PlantA: hexc(0x2e5a3a), PlantB: hexc(0x5a4030), Crystal: hexc(0x70d8ff), Ore: hexc(0x7a7a80), Fruit: hexc(0x9050c0),
-			Herd: anNerf, Game: anSadasi, Beast: qhmAnSentinel, HerdName: "둥근뿔 가축", GameName: "들갈기 초식수", BeastName: "돌턱 포식수", PlantName: "세잎 줄기", Fauna: hexc(0x7a6a58)},
+			Herd: anShagbeast, Game: anSadasi, Beast: qhmAnSentinel, HerdName: "둥근뿔 가축", GameName: "들갈기 초식수", BeastName: "돌턱 포식수", PlantName: "세잎 줄기", Fauna: hexc(0x7a6a58)},
 		{Key: "p_rekemod", Name: "세누아 빛고랑", Cat: hw, Base: "craterlake", Biome: bArid, Desc: "외곽에서 자원을 확보하고 중앙 지역의 통로를 연결할 수 있습니다.",
 			Pal:   pal(0x9a8a5a, 0x7a6a40, 0xa07a68, 0x80584a, 0x6a5a40, 0x4a3e2a, 0xb09a70, 0x907a50, 0x5a4a30, 0x3e3020, 0x8a9a50, 0x6a7a34, 0x3e4a20, 0x1e240e, 0xe0d8c8, 0xc8c0b0),
 			Water: [2]RGB{hexc(0x8a9a48), hexc(0x242c10)}, Plant: plTentacle, PlantA: hexc(0xc0a070), PlantB: hexc(0x6a5a3a), Crystal: hexc(0x90ff70), Ore: hexc(0x6a5a48), Fruit: hexc(0x90ff60),
@@ -43,7 +43,7 @@ func sfFfrPlanets() []*Planet {
 var sfFfrFX = map[string]planetFX{
 	"p_desebeb": {wxDust, dtNone, 0.55, RGB{0.5, 0.38, 0.18}}, "p_mumivig": {wxSpore, dtNone, 0.6, RGB{}},
 	"p_fadode": {wxNone, dtNone, 0.3, RGB{0.15, 0.35, 0.45}}, "p_zefogi": {wxDust, dtRubble, 0.3, RGB{0.5, 0.32, 0.15}},
-	"p_bonume": {wxNone, dtNone, 0.6, RGB{}}, "p_rekemod": {wxSpore, dtCreep, 0.45, RGB{0.35, 0.3, 0.1}},
+	"p_bonume": {wxNone, dtNone, 0.6, RGB{}}, "p_rekemod": {wxSpore, dtBiomat, 0.45, RGB{0.35, 0.3, 0.1}},
 }
 
 const (

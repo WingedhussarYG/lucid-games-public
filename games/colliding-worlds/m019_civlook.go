@@ -128,7 +128,7 @@ var civTune = map[string]civTuneT{
 	"Tatars": {wall: hexc(0xd8c4a0), stone: hexc(0xb07850), roof2: hexc(0x2a5aa8), accent: hexc(0x5a3a8a), feat: FBrick | FTileBand | FDomes, cloth: hexc(0x4a3a5a), tunic: hexc(0xe8e0d0),
 		helm: hk(HelmKolpak), sail: hexc(0xe8e0d0), sailEm: 5, band: hexc(0x5a3a8a)},
 
-	"Hindustanis": {stone: hexc(0xb0583e), roof: hexc(0xf2eee4), trim: hexc(0xf2eee4), accent: hexc(0xf2eee4), feat: FDomes | FArcade | FTileBand, cloth: hexc(0xe8e0d0), tunic: hexc(0x2a5a3a),
+	"Hindustan": {stone: hexc(0xb0583e), roof: hexc(0xf2eee4), trim: hexc(0xf2eee4), accent: hexc(0xf2eee4), feat: FDomes | FArcade | FTileBand, cloth: hexc(0xe8e0d0), tunic: hexc(0x2a5a3a),
 		pants: hexc(0xf0ece0), sail: hexc(0xf0ece0), band: hexc(0x2a5a3a)},
 
 	"Bengalis": {accent: hexc(0xc88a5a), feat: FDomes, cloth: hexc(0xf2eee4), tunic: hexc(0xa83a2a), pants: hexc(0xf2eee4), helm: hk(HelmCap), sail: hexc(0xd8c49a), band: hexc(0xa83a2a)},

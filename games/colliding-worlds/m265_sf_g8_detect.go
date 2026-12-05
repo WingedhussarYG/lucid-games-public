@@ -23,6 +23,6 @@ func g8DetectInfo(dst *ebiten.Image, u *UI, e *Ent, x, y float64) float64 {
 	if r <= 0 {
 		return y
 	}
-	u.text(dst, fmt.Sprintf("탐지: 은폐·잠복 유닛 (반경 %.0f칸)", r), x, y, 13, colGold, alignLeft)
+	u.text(dst, fmt.Sprintf("탐지: 은폐·땅속 은신 유닛 (반경 %.0f칸)", r), x, y, 13, colGold, alignLeft)
 	return y + 20*u.Sc
 }

@@ -135,7 +135,7 @@ var ancUnitDefs = []ancUnitDef{
 	{id: aWarGalley, base: 21, name: "전투 갤리", int_: "A_WGAL", desc: "궁수를 태운 두 줄 노 갤리선."},
 	{id: aTrireme, base: 442, name: "삼단노선", int_: "A_TRIR", desc: "노를 세 줄로 젓는 빠른 전투선. 충각을 달았습니다."},
 	{id: aCatTrireme, base: 420, name: "투석 삼단노선", int_: "A_CTRI", rng: 10, desc: "갑판에 투석기를 실은 삼단노선. 해안 건물을 부숩니다."},
-	{id: aJuggernaut, base: 691, name: "저거너트", int_: "A_JUGG", rng: 11, desc: "거대한 투석기를 실은 대형 전투선."},
+	{id: aJuggernaut, base: 691, name: "저거너트", int_: "A_BULWARK", rng: 11, desc: "거대한 투석기를 실은 대형 전투선."},
 	{id: aFireGalley, base: 1103, name: "화공 갤리", int_: "A_FGAL", desc: "불붙은 기름 항아리를 던지는 갤리선."},
 	{id: aFireGalley2, base: 529, name: "중장 화공 갤리", int_: "A_FGAL2", desc: "더 큰 불항아리를 싣습니다."},
 
@@ -578,7 +578,7 @@ func applyAncientBonuses(g *Game, p *Player) {
 	ele := selInt("A_WELE", "A_AELE", "A_ELEAR", "A_ELEAR2", "A_PURU", "A_PURUE")
 	char := selInt("A_CHAR", "A_SCYTHE", "A_CHARA")
 	stone := selInt("A_STONE", "A_CATAP", "A_HCATA")
-	warship := selInt("A_SSHIP", "A_WGAL", "A_TRIR", "A_CTRI", "A_JUGG", "A_FGAL", "A_FGAL2")
+	warship := selInt("A_SSHIP", "A_WGAL", "A_TRIR", "A_CTRI", "A_BULWARK", "A_FGAL", "A_FGAL2")
 	switch p.Civ.Key {
 	case "Achaemenids":
 		e.TrainSpeed[BTownCenter] *= 1.1
@@ -649,7 +649,7 @@ func applyAncientBonuses(g *Game, p *Player) {
 	case "Phoenicians":
 		e.Gather[RWood] *= 1.2
 		p.mul(ele, "cost", 0.75)
-		p.mul(selInt("A_CTRI", "A_JUGG"), "reload", 0.7)
+		p.mul(selInt("A_CTRI", "A_BULWARK"), "reload", 0.7)
 	case "Shang":
 		p.mul(selVil, "cost", 0.8)
 		e.BldHP += 0.15
@@ -696,6 +696,11 @@ func techNameFor(p *Player, id int) string {
 }
 
 func bldNameFor(p *Player, k BKind) string {
+	if p != nil && modRT != nil {
+		if n := modBldName(p.Civ, k); n != "" { // a user mod's building name (m734_mods.go)
+			return n
+		}
+	}
 	if p != nil && p.Civ != nil && p.Civ.SF != nil {
 		return sfBldName(p.Civ.SF, k)
 	}

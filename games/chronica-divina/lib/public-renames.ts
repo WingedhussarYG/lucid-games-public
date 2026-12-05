@@ -1,6 +1,6 @@
 // Names renamed after a public release. Earlier names are kept only as hashes, so a save made
 // before the rename shows the current names once it is loaded.
-const RENAMES:Record<string,string>={"c6839952f69cc218": "엘다", "bbf357dd72cacf23": "ELTHA", "9ea8663de178b243": "Eltha", "6f65a51d278dbf63": "eltha"};
+const RENAMES:Record<string,string>={"c6839952f69cc218": "엘다", "bbf357dd72cacf23": "ELTHA", "9ea8663de178b243": "Eltha", "6f65a51d278dbf63": "eltha", "c92b9dd3bb11192d": "다이슨 스피어", "4bdefb5c81337cb2": "Dyson Sphere", "4fa9e16d3e31898f": "dyson", "9e3453c289b58ed8": "다이슨 구조체", "44c5147a5114143c": "Dyson structure"};
 function fnv(s:string,seed:number){let h=seed>>>0;for(const b of new TextEncoder().encode(s)){h^=b;h=Math.imul(h,0x01000193)>>>0;}return h;}
 const nameHash=(s:string)=>fnv(s,0x811c9dc5).toString(16).padStart(8,'0')+fnv(s,0x2f1a7c3b).toString(16).padStart(8,'0');
 const SPLIT=/([^\p{L}\p{N}]+)/u,MAXW=3;

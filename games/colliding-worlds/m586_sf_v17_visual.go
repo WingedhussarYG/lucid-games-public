@@ -64,7 +64,7 @@ func v17VUFAMode(g *Game, e *Ent) int8 {
 			return 5
 		case "sofi_dapina", "sofi_ccommando":
 			return 6
-		case "sofi_gesupo", "sofi_seal", "sofi_mezogi":
+		case "sofi_gesupo", "sofi_frogman", "sofi_mezogi":
 			return 7
 		default:
 			return 1

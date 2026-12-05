@@ -1,1 +1,90 @@
-{"베네치아":{"file":"/images/public-pennants/pennant-0.svg","labelKo":"항구 신호기"},"프랑스":{"file":"/images/public-pennants/pennant-1.svg","labelKo":"항구 신호기"},"스페인":{"file":"/images/public-pennants/pennant-2.svg","labelKo":"항구 신호기"},"포르투갈":{"file":"/images/public-pennants/pennant-3.svg","labelKo":"항구 신호기"},"잉글랜드":{"file":"/images/public-pennants/pennant-4.svg","labelKo":"항구 신호기"},"네덜란드":{"file":"/images/public-pennants/pennant-5.svg","labelKo":"항구 신호기"},"오스만":{"file":"/images/public-pennants/pennant-6.svg","labelKo":"항구 신호기"},"중국":{"file":"/images/public-pennants/pennant-7.svg","labelKo":"항구 신호기"},"조선":{"file":"/images/public-pennants/pennant-8.svg","labelKo":"항구 신호기"},"일본":{"file":"/images/public-pennants/pennant-9.svg","labelKo":"항구 신호기"},"해적":{"file":"/images/public-pennants/pennant-10.svg","labelKo":"항구 신호기"}}
+{
+  "베네치아": {
+    "file": "/images/v28/flags/venice.png",
+    "labelKo": "베네치아 공화국기 · 콘타리니 도제기",
+    "author": "Facquis, based on Oliviero Murru's reconstruction",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Flag_of_Republic_of_Venice_%281659-1675%29.svg"
+  },
+  "프랑스": {
+    "file": "/images/v28/flags/france.svg",
+    "labelKo": "프랑스 왕실기",
+    "author": "Sodacan",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Royal_Standard_of_the_King_of_France.svg"
+  },
+  "스페인": {
+    "file": "/images/v28/flags/spain.svg",
+    "labelKo": "스페인 부르고뉴 군기",
+    "author": "Ningyou and Wikimedia Commons contributors",
+    "license": "Public domain dedication; also offered under GFDL and CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Flag_of_Cross_of_Burgundy.svg"
+  },
+  "포르투갈": {
+    "file": "/images/v28/flags/portugal.svg",
+    "labelKo": "포르투갈 왕국기 · 1707형",
+    "author": "Tonyjeff",
+    "license": "Public domain dedication (PD-self)",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Flag_of_Portugal_%281707%29.svg"
+  },
+  "잉글랜드": {
+    "file": "/images/v28/flags/england.svg",
+    "labelKo": "잉글랜드 성 게오르기우스기",
+    "author": "Traditional; vector by Nicholas Shanks",
+    "license": "Public domain (simple geometry)",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Flag_of_England.svg"
+  },
+  "네덜란드": {
+    "file": "/images/v31/flags/netherlands.svg",
+    "labelKo": "네덜란드 초기 공화국기 · 프린선플라흐",
+    "author": "Miyamaki, Oren neu dag, Artem Karimov, Golradir; current original file revision 2024-01-10",
+    "license": "Public domain: author public-domain dedication (PD-self), as stated on Commons",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Prinsenvlag.svg"
+  },
+  "오스만": {
+    "file": "/images/v37/flags/ottoman-1517-1793.svg",
+    "labelKo": "오스만 술탄기 · 1517–1793년형 (복원 도안)",
+    "author": "Kurmanbek · original SVG revision 2022-09-26",
+    "license": "CC0 1.0 Universal Public Domain Dedication",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourcePage": "https://commons.wikimedia.org/w/index.php?title=File:Flag_of_Ottoman_Empire_(1517-1793).svg&oldid=1155193109"
+  },
+  "중국": {
+    "file": "/images/v37/flags/china-qing.svg",
+    "labelKo": "청나라 황룡기 · 1889–1912",
+    "author": "Original: Qing government; vector: Sodacan · current original file revision 2023-12-18",
+    "license": "Public domain (PD-ROC-exempt, PD-PRC-exempt and historical public-domain tags on Commons)",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Flag_of_China_(1889–1912).svg"
+  },
+  "조선": {
+    "file": "/images/v28/flags/joseon.svg",
+    "labelKo": "조선 어기 · 1882년본",
+    "author": "Historic author unknown; Wikimedia vector based on Kyujanggak manuscript",
+    "license": "Public domain (PD-old / PD-South Korea per source page)",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Flag_of_the_king_of_Joseon.svg"
+  },
+  "일본": {
+    "file": "/images/v31/flags/japan.svg",
+    "labelKo": "일장기",
+    "author": "Various; current original file revision by Zscout370 (2009-09-16)",
+    "license": "Public domain: PD-Japan-exempt / simple geometric design, as stated on Commons",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Flag_of_Japan.svg"
+  },
+  "해적": {
+    "file": "/images/v28/flags/pirates.png",
+    "labelKo": "해적기 · 해골 상징기",
+    "author": "Oren neu dag",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Pirate_Flag.svg"
+  }
+}

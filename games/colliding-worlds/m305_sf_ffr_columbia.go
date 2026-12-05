@@ -104,15 +104,15 @@ func buildCOLUMBIA(f *SFFaction) {
 	publicRegisterUnit(f, 50398, "cfw_ganimu", "hog")
 	publicRegisterUnit(f, 50399, "cfw_mubopos", "hog")
 	publicRegisterUnit(f, 50400, "cfw_nofamuk", "")
-	publicRegisterUnit(f, 50401, "cfw_wolverine", "")
+	publicRegisterUnit(f, 50401, "cfw_brawler", "")
 	publicRegisterUnit(f, 50402, "cfw_scorpion", "")
 	publicRegisterUnit(f, 50403, "cfw_cobra", "")
 
 	publicRegisterUnit(f, 50404, "cfw_mizuzi", "")
 	publicRegisterUnit(f, 50405, "cfw_neroku", "")
-	publicRegisterUnit(f, 50406, "cfw_elephant", "")
+	publicRegisterUnit(f, 50406, "cfw_crawlbase", "")
 
-	publicRegisterUnit(f, 50407, "cfw_hornet", "")
+	publicRegisterUnit(f, 50407, "cfw_rotorwing", "")
 	publicRegisterUnit(f, 50408, "cfw_nightingale", "")
 	publicRegisterUnit(f, 50409, "cfw_tipilo", "tipilo")
 	publicRegisterUnit(f, 50410, "cfw_condor", "tipilo")
@@ -120,9 +120,9 @@ func buildCOLUMBIA(f *SFFaction) {
 	publicRegisterUnit(f, 50412, "cfw_volopip", "")
 
 	publicRegisterUnit(f, 50413, "cfw_pusi", "")
-	publicRegisterUnit(f, 50414, "cfw_grizzly", "")
+	publicRegisterUnit(f, 50414, "cfw_bruin", "")
 	publicRegisterUnit(f, 50415, "cfw_hawk", "")
-	publicRegisterUnit(f, 50416, "cfw_mantis", "")
+	publicRegisterUnit(f, 50416, "cfw_stomper", "")
 	publicRegisterUnit(f, 50417, "cfw_sibosuf", "")
 	publicRegisterUnit(f, 50418, "cfw_botitol", "")
 	publicRegisterUnit(f, 50419, "cfw_tenisun", "")
@@ -161,7 +161,7 @@ func zimuSupers(f *SFFaction) {
 			Desc: ""},
 		SFSuper{Key: "cfw_doni", Name: "항목", Bld: BAirbase, Age: 3, Cool: 210, Kind: SupSummon, Unit: "cfw_volopip", Count: 3, Dur: 25, Delay: 1, Col: hexc(0xffc070),
 			Desc: ""},
-		SFSuper{Key: "cfw_danofol", Name: "항목", Bld: BSpecA, Age: 3, Cool: 300, Kind: SupSummon, Unit: "cfw_grizzly", Count: 3, Dur: 45, Delay: 1.5, Col: hexc(0xffc070),
+		SFSuper{Key: "cfw_danofol", Name: "항목", Bld: BSpecA, Age: 3, Cool: 300, Kind: SupSummon, Unit: "cfw_bruin", Count: 3, Dur: 45, Delay: 1.5, Col: hexc(0xffc070),
 			Desc: ""},
 		SFSuper{Key: "cfw_scatter", Name: "항목", Bld: BSiege, Age: 2, Cool: 140, Kind: SupStrike, Dmg: 90, Radius: 3, Delay: 2, Count: 6, Col: hexc(0xffa040),
 			Desc: ""},

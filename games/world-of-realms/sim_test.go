@@ -44,7 +44,7 @@ func TestModes(t *testing.T) {
 	if testing.Short() {
 		t.Skip()
 	}
-	for _, m := range []string{"regicide", "deathmatch", "empirewars", "sudden", "wonderrace", "defendwonder", "koth", "relic", "turbo", "battleroyale"} {
+	for _, m := range []string{"regicide", "deathmatch", "sudden", "wonderrace", "defendwonder", "relic", "battleroyale"} {
 		runSim(t, m, "aruen_plain", []string{"england", "nihon", "mexica"}, 900, 1)
 	}
 	for _, mp := range []string{"irmos_grove", "peran_pools", "bashul_bay", "ormit_isles", "karmin_plain", "serban_shelf", "taneb_confluence", "eshren_bay"} {

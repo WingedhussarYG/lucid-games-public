@@ -67,7 +67,8 @@ func sfUnitMesh(u *UnitData, civ *CivData, pc RGB, dir float64, anim, frame int)
 	}
 	phOn = su != nil && (publicHDAll || publicHDSample[su.Key])
 	defer func() { phOn = false }()
-	if !publicKakarukuGround(m, c) {
+	trader := sfLandTrader(su) || publicSummonCreature(su)
+	if trader || !publicKakarukuGround(m, c) {
 		publicUnitModel(m, c)
 	}
 	k := sfH
@@ -78,7 +79,7 @@ func sfUnitMesh(u *UnitData, civ *CivData, pc RGB, dir float64, anim, frame int)
 		}
 	}
 	scale := v3(1, 1, 1)
-	if dim, ok := publicForms[publicFormKey{'u', u.ID, 0}]; ok && !m.Own {
+	if dim, ok := publicForms[publicFormKey{'u', u.ID, 0}]; ok && !m.Own && !trader {
 		scale = dim.factor
 	}
 	m.Transform(func(p V3) V3 { return rotZ(publicScalePoint(p, scale).Mul(k), dir) })

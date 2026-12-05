@@ -21,6 +21,12 @@ const (
 	tacJobHold
 )
 
+// 본부 공격조의 jobPt: 집결지로 모이는 중 / 본부 앞 수비 병력을 치는 중(본부 자체는 본부 건물 번호).
+const (
+	tacPtStage = -2
+	tacPtGuard = -3
+)
+
 func (a *AI) tacThink(g *Game, p *Player) {
 	hq := g.tacHQ(p.ID)
 	if hq == nil {
@@ -84,12 +90,14 @@ func (a *AI) tacEconomy(g *Game, p *Player, hq *Ent, squads []*TacSquad) {
 		}
 	}
 	// 생산 건물
+	var bldSave Cost // 3차: 공성 분대를 모으는데 공성 공방을 지을 돈이 없으면 분대 생산·보충이 그 값을 남긴다
 	if unbuilt == 0 {
 		for _, w := range []struct {
 			k    BKind
 			when bool
 		}{
 			{BBarracks, true},
+			{BSiege, p.Age >= tacHeavyTier && st.siege && have[BSiege] == 0}, // 3차: 본부를 칠 때가 되었으면 공성 공방이 먼저다
 			{BStable, nSq >= 3 || g.Time > 90},
 			{BSiege, p.Age >= tacHeavyTier && (nSq >= 4 || st.siege)},
 			{BAirbase, p.Age >= tacHeavyTier && nSq >= 6},
@@ -104,6 +112,8 @@ func (a *AI) tacEconomy(g *Game, p *Player, hq *Ent, squads []*TacSquad) {
 			}
 			if p.CanAfford(p.BldCost(w.k)) {
 				a.tacPlace(g, p, w.k, hq.CX(), hq.CY(), float64(hq.fw())/2+5, tacBuildRadiusHQ-2)
+			} else if w.k == BSiege && st.siege {
+				bldSave = p.BldCost(w.k)
 			}
 			break
 		}
@@ -130,6 +140,7 @@ func (a *AI) tacEconomy(g *Game, p *Player, hq *Ent, squads []*TacSquad) {
 			}
 		}
 	}
+	reserve.F, reserve.G = reserve.F+bldSave.F, reserve.G+bldSave.G
 	st.saveF, st.save = reserve.F, hold
 	spare := func(c Cost) bool { // 아끼는 몫을 남기고도 낼 수 있는지
 		return p.Res[0] >= c.F+hold.F && p.Res[2] >= c.G+hold.G && p.Res[3] >= c.S+hold.S
@@ -147,10 +158,24 @@ func (a *AI) tacEconomy(g *Game, p *Player, hq *Ent, squads []*TacSquad) {
 		}
 		var cs []cand
 		sum := 0.0
+		// 3차: 공성 분대를 모으는 중이고 공성 분대를 뽑을 수 있으면, 값싼 분대가 자원을 먼저 써 버리지 않게 한다
+		// (공상과학 진영의 포대는 비싸서, 살 수 있을 때만 고르면 늘 다른 분대에 밀려 한 번도 뽑지 못했다).
+		siegeOpt := false
+		if st.siege && nSq >= 4 {
+			for _, o := range opts {
+				if u := GD.Units[o.UID]; tacSiegeLine(u) {
+					siegeOpt = true
+				}
+			}
+		}
 		for _, o := range opts {
 			u := GD.Units[o.UID]
 			c := p.UnitCost(u)
-			if p.Res[0] < c.F+reserve.F || p.Res[2] < c.G+reserve.G {
+			rs := reserve
+			if siegeOpt && tacSiegeLine(u) {
+				rs = Cost{} // 3차: 이긴 판을 끝낼 공성 분대가 기술 단계 저축보다 먼저다
+			}
+			if p.Res[0] < c.F+rs.F || p.Res[2] < c.G+rs.G {
 				continue
 			}
 			w := 1.0
@@ -171,7 +196,7 @@ func (a *AI) tacEconomy(g *Game, p *Player, hq *Ent, squads []*TacSquad) {
 			case air >= 3 && u.AA == 1:
 				w *= 1.8
 			}
-			if r, ok := sfRoleOf(u); ok && r == RArtillery || !ok && u.Cat == "siege" {
+			if tacSiegeLine(u) {
 				if nSq < 4 {
 					continue
 				}
@@ -179,6 +204,8 @@ func (a *AI) tacEconomy(g *Game, p *Player, hq *Ent, squads []*TacSquad) {
 				if st.siege {
 					w *= 40 // 본부를 치려면 공성 화력이 있어야 한다
 				}
+			} else if siegeOpt {
+				continue // 3차: 공성 분대를 모으는 중이면 공성 분대 값을 모을 때까지 다른 분대를 뽑지 않는다
 			}
 			if u.Fly && nSq < 3 {
 				continue // 거점을 점령할 지상 분대를 먼저 갖춘다
@@ -292,6 +319,10 @@ func (a *AI) tacRecover(g *Game, p *Player, squads []*TacSquad) {
 		if a.Diff >= 1 && hurt && bd > tacBaseRadius {
 			weak := sq.Size > 1 && len(ms)*2 <= sq.Size || hf < []float64{0, 0.2, 0.3, 0.34}[clampi(a.Diff, 0, 3)] ||
 				sq.sup() >= tacAISupRetreat // 와해되기 전에 물린다
+			if sq.job == tacJobAssault && a.attacking && st.diag.finish {
+				// 3차: 끝내기에서 본부 공격조(집결지에 모이는 분대 포함)는 덜 물러난다(멀리 본부까지 돌아갔다 오는 사이에 공격이 흩어진다)
+				weak = sq.Size > 1 && len(ms)*4 <= sq.Size || hf < tacAIFinishRetreatHP
+			}
 			if weak && g.TacRetreat(sq) {
 				sq.job, sq.jobT, sq.jobPt = tacJobRecover, g.Time, -1
 				continue
@@ -479,9 +510,17 @@ func (a *AI) tacOrders(g *Game, p *Player, hq *Ent, squads []*TacSquad) {
 		myK, _ := g.tacTeamPoints(team)
 		foeK, _ := g.tacTeamPoints(foeTeam)
 		ahead := myK[tacVictory] >= foeK[tacVictory]
+		lead := t.Score[team] - t.Score[foeTeam]
+		// 끝내기(3차): 2단계 이상, 초반이 지났고, 전력이 크게 앞서며, 승리 거점이 더 많거나 점수가 크게 앞선다
+		if p.Age >= 2 && g.Time >= tacAIFinishMinSec && len(att) >= need-1 && mine >= tacAIFinishRatio*math.Max(foe, 1) &&
+			(myK[tacVictory] > foeK[tacVictory] || lead >= tacAIFinishLead) {
+			st.finishT = g.Time + tacAIFinishKeepSec
+		}
+		finish := g.Time < st.finishT && ahead && len(att) >= 3 && mine >= tacAIAssaultKeep*math.Max(foe, 1)
 		worth := len(targets) == 0 && (len(att) >= need || a.attacking && len(att) >= 3) ||
 			ahead && len(att) >= need-1 && p.Age >= 2 && mine >= tacAIAssaultRatio*math.Max(foe, 1) ||
-			ahead && len(att) >= 3 && mine >= tacAIAssaultKeep*foe && (a.attacking || ehq.HP < ehq.St.HP*tacAIAssaultHQLow)
+			ahead && len(att) >= 3 && mine >= tacAIAssaultKeep*foe && (a.attacking || ehq.HP < ehq.St.HP*tacAIAssaultHQLow) ||
+			finish
 		if ehq.Owner < len(t.towers) {
 			for _, e := range t.towers[ehq.Owner] {
 				if !e.Dead {
@@ -489,38 +528,66 @@ func (a *AI) tacOrders(g *Game, p *Player, hq *Ent, squads []*TacSquad) {
 				}
 			}
 		}
+		// 공성 분대는 퇴각·보충 중인 것까지 센다(곧 돌아온다). 그래야 몇 분대가 물러날 때마다 본부 공격을 그만두지 않는다.
 		dps, nSiege := 0.0, 0
-		for _, sq := range att {
-			if ms := sq.alive(); len(ms) > 0 {
-				d := a.tacHQDPS(g, ms[0], ehq) * float64(len(ms))
-				if d >= tacAISiegeDPS { // 본부를 부수는 것은 공성 분대다(나머지는 방어탑을 맡는다)
+		for _, sq := range squads {
+			if ms := sq.alive(); len(ms) > 0 && !sq.Hero {
+				// 공성 분대인지는 분대 정원으로 가린다(몇이 쓰러졌다고 공성 분대에서 빠지면 본부 공격이 중간에 끊겼다)
+				d1 := a.tacHQDPS(g, ms[0], ehq)
+				if d1*float64(max(sq.Size, len(ms))) >= tacAISiegeDPS { // 본부를 부수는 것은 공성 분대다(나머지는 방어탑을 맡는다)
 					isSiege[sq.ID] = true
 					nSiege++
-					dps += d
+					dps += d1 * float64(len(ms))
 				}
 			}
 		}
 		// 다친 분대가 번갈아 물러났다 돌아오므로 실제 화력은 셈한 것의 일부다
 		need2 := ehq.HP / math.Max(dps*tacAIAssaultEff, 0.01)
 		limit := tacAIAssaultMaxSec
-		if d := g.tacDrain(foeTeam); d > 0 {
+		if finish {
+			limit = tacAIFinishMaxSec // 끝내기: 점수가 먼저 닳더라도 친다
+		} else if d := g.tacDrain(foeTeam); d > 0 {
 			limit = math.Min(limit, t.Score[foeTeam]/d)
 		}
 		if a.attacking {
 			limit *= 1.3 // 치던 중에는 쉽게 그만두지 않는다
 		}
 		assault = worth && need2 < limit
+		if a.attacking && finish && nSiege >= tacAIFinishSiegeMin {
+			assault = true // 끝내기에서 한 번 친 본부는 공성 분대가 남아 있는 한 계속 친다
+		}
+		st.diag = tacAIDiag{worth: worth, finish: finish, mine: mine, foe: foe, siege: nSiege, need: need2, limit: limit, lead: lead}
+		// 3차: 앞서 가기 시작하면(승리 거점이 더 많거나 점수가 앞서고 전력이 밀리지 않으면) 끝내기에 앞서 공성 분대 몇 개를 미리 갖춘다.
+		// (끝낼 때가 되어서야 공성 공방을 짓고 분대를 뽑으면 점수가 먼저 닳았다.)
+		goal := 0
 		if worth && p.Age >= tacHeavyTier {
+			goal = tacAISiegeGoal
+		} else if p.Age >= tacHeavyTier && g.Time >= tacAIFinishMinSec-tacAIPrepLeadSec && mine >= tacAIPrepRatio*math.Max(foe, 1) &&
+			(myK[tacVictory] > foeK[tacVictory] || lead >= tacAIFinishLead/2) {
+			goal = tacAIPrepSiege
+		}
+		if goal > 0 && nSiege < goal && g.Time >= st.siegeT {
 			st.siegeT = g.Time + tacAISiegeKeepSec
 		}
-		wantSiege = g.Time < st.siegeT && nSiege < tacAISiegeGoal
+		wantSiege = g.Time < st.siegeT && nSiege < max(goal, st.siegeGoal)
+		if goal > 0 {
+			st.siegeGoal = goal
+		} else if g.Time >= st.siegeT {
+			st.siegeGoal = 0
+		}
+	}
+	if !assault || !a.attacking {
+		st.launchT, st.stageT = 0, g.Time
 	}
 	a.attacking, st.siege = assault, wantSiege
 	if assault {
-		// 위협받는 내 거점에는 한 조씩 보내고, 나머지는 모두 본부로 간다
+		if threat == nil && st.diag.finish {
+			att = free // 끝내기에서는 본부가 위협받지 않는 한 수비조도 함께 간다
+		}
+		// 위협받는 내 거점에는 한 조씩 보내고(끝내기에서 이미 들이쳤으면 보내지 않는다), 나머지는 모두 본부로 간다
 		for k := range targets {
 			tg := &targets[k]
-			if !tg.mine || len(att) <= 3 {
+			if !tg.mine || len(att) <= 3 || st.diag.finish && st.launchT > 0 {
 				continue
 			}
 			pt := &t.Points[tg.i]
@@ -531,6 +598,58 @@ func (a *AI) tacOrders(g *Game, p *Player, hq *Ent, squads []*TacSquad) {
 			}
 			att = att[n:]
 		}
+		// 3차: 먼저 본부 사거리 밖 집결지에 모였다가 함께 들이친다(하나씩 도착해 차례로 쓰러지지 않게).
+		// 대부분이 모였으면(오래 기다릴수록 더 적게 모여도) 출발한다. 들이친 분대가 대부분 쓰러지거나 물러나면 다시 모인다.
+		{
+			dx, dy := hq.CX()-ehq.CX(), hq.CY()-ehq.CY()
+			d := math.Max(1, math.Hypot(dx, dy))
+			r := float64(ehq.fw())/2 + tacAIStageDist
+			sx, sy := ehq.CX()+dx/d*r, ehq.CY()+dy/d*r
+			if x, y, ok := g.Map.FreeNear(int(sx), int(sy), false); ok {
+				sx, sy = float64(x)+0.5, float64(y)+0.5
+			}
+			ready, engaged, near, sAll, sReady := 0, 0, 0, 0, 0
+			for _, sq := range att {
+				cx, cy := sq.center()
+				d := math.Hypot(cx-ehq.CX(), cy-ehq.CY())
+				if isSiege[sq.ID] {
+					sAll++
+				}
+				if d < r-2 {
+					engaged++
+				} else if math.Hypot(cx-sx, cy-sy) <= tacAIStageRadius {
+					ready++
+					if isSiege[sq.ID] {
+						sReady++
+					}
+				}
+				if d < r+tacAIStageRadius {
+					near++ // 본부 앞이나 집결지에 있는 분대(들이치는 길에 있는 것까지)
+				}
+			}
+			// 다시 모이는 기준은 출발할 때 함께 간 분대 수다(뒤늦게 기지에서 나온 분대 때문에 다시 모이지 않게).
+			// 본부 앞과 집결지에 남은 분대가 모두 줄었을 때만 다시 모인다(느린 공성 분대가 아직 걸어가는 중이면 기다린다).
+			if st.launchT > 0 && g.Time-st.launchT > tacAIRegroupSec && float64(near) < tacAIRegroupShare*float64(st.launchN) {
+				st.launchT, st.stageT = 0, g.Time // 다시 모인다
+			}
+			n := float64(len(att))
+			// 오래 기다릴수록 적게 모여도 출발한다(뒤늦게 기지에서 나오는 분대와 길에서 싸우는 분대를 끝없이 기다리지 않게)
+			wait, got := g.Time-st.stageT, float64(ready+engaged)
+			// 공성 분대는 함께 모여야 출발한다(하나씩 도착하면 본부·방어탑 사격에 차례로 무너졌다)
+			sOK := sAll == 0 || float64(sReady) >= math.Min(float64(sAll), math.Max(tacAIFinishSiegeMin, tacAIStageShare*float64(sAll))) ||
+				wait > 2*tacAIStageMaxSec && sReady >= 2
+			if st.launchT == 0 && sOK && (got >= tacAIStageShare*n || wait > tacAIStageMaxSec && got >= math.Max(3, 0.4*n) || wait > 2*tacAIStageMaxSec && got >= 2) {
+				st.launchT, st.launchN = g.Time, ready+engaged
+			}
+			if st.launchT == 0 {
+				for _, sq := range att {
+					a.tacSend(g, sq, tacJobAssault, tacPtStage, sx, sy, false)
+				}
+				return
+			}
+		}
+		// 3차: 본부를 지키는 적 분대가 있으면 공성 분대가 아닌 분대는 먼저 그들을 친다(공성 무기는 근접전에 약하다)
+		_, guard := a.tacEnemiesNear(g, p, ehq.CX(), ehq.CY(), float64(ehq.fw())/2+tacAIStageDist)
 		// 공성 분대는 곧장 본부를 치고, 나머지는 본부 체력이 반 넘게 남은 동안 방어탑(많이 부서진 것부터)을 친다.
 		tower := ehq
 		if ehq.HP >= ehq.St.HP*tacAIAssaultHQLow {
@@ -544,6 +663,9 @@ func (a *AI) tacOrders(g *Game, p *Player, hq *Ent, squads []*TacSquad) {
 			tgt := tower
 			if isSiege[sq.ID] {
 				tgt = ehq
+			} else if guard != nil {
+				a.tacSend(g, sq, tacJobAssault, tacPtGuard, guard.X, guard.Y, false)
+				continue
 			}
 			ms := sq.alive()
 			if sq.job == tacJobAssault && sq.jobPt == tgt.ID {
@@ -706,6 +828,12 @@ func (a *AI) tacOrders(g *Game, p *Player, hq *Ent, squads []*TacSquad) {
 	}
 }
 
+// tacSiegeLine: 컴퓨터가 본부를 칠 때 일부러 뽑는 공성 유닛(포대·공성 무기).
+func tacSiegeLine(u *UnitData) bool {
+	r, ok := sfRoleOf(u)
+	return ok && r == RArtillery || !ok && u.Cat == "siege"
+}
+
 // tacHQDPS: 유닛 하나가 본부에 주는 초당 피해(전개해야 쏘는 포는 전개했을 때 값).
 func (a *AI) tacHQDPS(g *Game, e *Ent, hq *Ent) float64 {
 	s := e.St
@@ -715,7 +843,11 @@ func (a *AI) tacHQDPS(g *Game, e *Ent, hq *Ent) float64 {
 	if s == nil || s.Atk <= 0 && len(s.Attacks) == 0 {
 		return 0
 	}
-	return calcDamage(s, hq.St) * g.tacHQMul(hq) / math.Max(0.5, s.Reload)
+	d := calcDamage(s, hq.St) * g.tacHQMul(hq) / math.Max(0.5, s.Reload)
+	if tacSiegeLine(e.U) {
+		d *= tacSiegeHQMul
+	}
+	return d
 }
 
 // tacPower: 플레이어의 전력(분대마다 남은 전력 비율의 합, 지휘관은 1).
@@ -824,12 +956,14 @@ func (a *AI) tacPickForm(g *Game, sq *TacSquad, job int, x, y float64) {
 func (a *AI) tacSendPoint(g *Game, sq *TacSquad, job, i int, pt *TacPoint) {
 	cx, cy := sq.center()
 	if u := GD.Units[sq.UID]; job == tacJobHold && a.Diff >= 1 && u != nil && !u.Fly && !tacHuge(u) {
-		if sq.job == job && sq.jobPt == i && g.Time-sq.spotT < 40 {
+		// 이미 고른 엄폐 자리는 아직 엄폐가 되는 동안 그대로 둔다(40초마다 다시 고르며 자리를 옮겨 다니지 않게).
+		if sq.job == job && sq.jobPt == i && (g.Time-sq.spotT < 40 || g.tacCoverAt(sq.jobX, sq.jobY) > tacCoverNone) {
 			a.tacSend(g, sq, job, i, sq.jobX, sq.jobY, false)
 			return
 		}
-		// 적이 올 쪽(지도 가운데 건너편)에 가까운 엄폐 자리
-		tx, ty := float64(g.Map.W)-cx, float64(g.Map.H)-cy
+		// 적이 올 쪽(지도 가운데 건너편)에 가까운 엄폐 자리. 방향은 분대의 지금 위치가 아니라 거점으로 정해
+		// 같은 거점이면 늘 같은 자리를 고른다.
+		tx, ty := float64(g.Map.W)-pt.X, float64(g.Map.H)-pt.Y
 		x, y, c := g.tacCoverSpot(pt.X, pt.Y, tacAICoverRadius, tx, ty)
 		if c > tacCoverNone {
 			sq.spotT = g.Time

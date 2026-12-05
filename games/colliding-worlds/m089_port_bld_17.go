@@ -710,7 +710,7 @@ func g10SMListenPost(m *Mesh, c *SFBCtx) {
 			m.SetMat(MatPaint)
 			m.BevelBox(gf.At(-0.02, 0, 0), 0.07, 0.08, 0.045, 0.012, p.Wall, p.Wall.Scale(1.05))
 			if c.Age >= 2 {
-				hwiHeavyBolter(m, xwmBDummy(p), gf.At(0.07, 0, 0), 0.9, c.Age >= 3)
+				hwiHeavyAutogun(m, xwmBDummy(p), gf.At(0.07, 0, 0), 0.9, c.Age >= 3)
 			} else {
 				m.SetMat(MatMetal)
 				m.LatheAxis(gf.P(0.06, 0, 0), gf.X, 0.16, [][2]float64{{0, 0.022}, {1, 0.018}}, 6, hwiGun, true)
@@ -2787,29 +2787,29 @@ func pltrEvilBuilding(m *Mesh, b *fleBS, k BKind, hw float64) bool {
 		}
 		pltrEvilMageTower(m, b, hw)
 	case BMining:
-		if b.Fac != fleIsen {
+		if b.Fac != fleIronvale {
 			return false
 		}
-		pltrIsenFurnace(m, b, hw)
+		pltrIronvaleFurnace(m, b, hw)
 	case BAirbase:
-		if b.Fac != fleIsen {
+		if b.Fac != fleIronvale {
 			return false
 		}
 		pltrCrebainRoost(m, b, hw)
 	case BWonder:
 		switch b.Fac {
-		case fleIsen:
+		case fleIronvale:
 			b.wonder(m, hw)
-			pltrOrthancMore(m, b, hw)
-			pltrOrthancMass(m, b, hw)
-			pltrOrthancMass2(m, b, hw)
-			pltrOrthancMass3(m, b)
-		case fleMord:
+			pltrSpirekeepMore(m, b, hw)
+			pltrSpirekeepMass(m, b, hw)
+			pltrSpirekeepMass2(m, b, hw)
+			pltrSpirekeepMass3(m, b)
+		case fleAshland:
 			b.wonder(m, hw)
-			pltrBaradMore(m, b, hw)
-			pltrBaradMass(m, b, hw)
-			pltrBaradMass2(m, b, hw)
-			pltrBaradMass3(m, b, hw)
+			pltrBlackspireMore(m, b, hw)
+			pltrBlackspireMass(m, b, hw)
+			pltrBlackspireMass2(m, b, hw)
+			pltrBlackspireMass3(m, b, hw)
 		default:
 			return false
 		}
@@ -2874,7 +2874,7 @@ func pltrEvilTower(m *Mesh, b *fleBS, hw float64, k BKind) {
 		r *= 0.92
 	}
 	m.SetMat(MatCut)
-	n := ternInt(b.Fac == fleMord, 6, 8)
+	n := ternInt(b.Fac == fleAshland, 6, 8)
 	fleRingZ(m, 0, 0, []float64{0.05, 0.1}, []float64{r * 1.62, r * 1.58}, n, 0, b.Stone2.Scale(0.9), true)
 	fleRingZ(m, 0, 0, []float64{0.1, 0.13}, []float64{r * 1.45, r * 1.42}, n, 0, b.Stone2, true)
 	b.noJoints = false
@@ -2886,7 +2886,7 @@ func pltrEvilTower(m *Mesh, b *fleBS, hw float64, k BKind) {
 		fleBox(m, r*1.5+float64(i)*0.05, 0, 0.1-float64(i)*0.03, 0.03, r*0.42, 0.02, b.Stone2.Scale(1.05), b.Stone2.Scale(1.2))
 	}
 	switch b.Fac {
-	case fleMord:
+	case fleAshland:
 		for i := 0; i < 6; i++ {
 			ang := float64(i)*math.Pi/3 + math.Pi/6
 			o := v3(math.Cos(ang), math.Sin(ang), 0)
@@ -2915,7 +2915,7 @@ func pltrEvilTower(m *Mesh, b *fleBS, hw float64, k BKind) {
 			b.skull(m, p.Add(v3(0, 0, 0.34)), 0.03)
 		}
 		pltrHangCloth(m, b, Frame{v3(r*0.6, r*0.79, z0+h*0.68), v3(-0.8, 0.6, 0), v3(0.6, 0.8, 0), v3(0, 0, 1)}, r*0.5, h*0.3)
-	case fleIsen:
+	case fleIronvale:
 		zg := z0 + h*0.72
 		m.SetMat(MatPlank)
 		fleRingZ(m, 0, 0, []float64{zg, zg + 0.03}, []float64{r * 1.4, r * 1.4}, 8, 0, b.Wood, true)
@@ -2987,7 +2987,7 @@ func pltrEvilTower(m *Mesh, b *fleBS, hw float64, k BKind) {
 
 func pltrEvilWard(m *Mesh, b *fleBS, hw float64) {
 	a := b.Age
-	n := ternInt(b.Fac == fleMord, 6, 8)
+	n := ternInt(b.Fac == fleAshland, 6, 8)
 	m.SetMat(MatCut)
 	for i, k := range []float64{0.92, 0.82, 0.68} {
 		z := 0.05 + 0.05*float64(i)
@@ -3018,12 +3018,12 @@ func pltrEvilWard(m *Mesh, b *fleBS, hw float64) {
 		tip := p.Add(o.Mul(-0.08)).Add(v3(0, 0, zt+sh))
 		m.SetMat(b.SM)
 		switch b.Fac {
-		case fleMord:
+		case fleAshland:
 			m.LoftF(FrameAlong(p.Add(v3(0, 0, zt)), tip, o), []float64{0, sh * 0.5, sh * 0.85, sh}, [][][2]float64{secOctC(0.16, 0.12, 0.04), secOctC(0.12, 0.1, 0.03), secOctC(0.07, 0.06, 0.02), secOctC(0.008, 0.008, 0)}, b.Stone.Scale(1.05), true)
 			pltrIronBand(m, b, p.X-o.X*0.02, p.Y-o.Y*0.02, zt+sh*0.2, 0.065, 6)
 			m.SetMat(MatMetal)
 			xpcSpike(m, p.Add(v3(0, 0, zt+sh*0.45)), p.Add(o.Mul(0.12)).Add(v3(0, 0, zt+sh*0.5)), 0.016, b.Iron)
-		case fleIsen:
+		case fleIronvale:
 			m.SetMat(MatCut)
 			fleRingZ(m, p.X, p.Y, []float64{zt, zt + sh*0.9, zt + sh}, []float64{0.07, 0.06, 0.03}, 8, 0, b.Stone.Scale(1.1), true)
 			for _, zz := range []float64{0.15, 0.5, 0.82} {
@@ -3058,7 +3058,7 @@ func pltrEvilWard(m *Mesh, b *fleBS, hw float64) {
 	fleRingZ(m, 0, 0, []float64{zt, zt + 0.06, zt + 0.08, zt + 0.32, zt + 0.36}, []float64{0.2, 0.18, 0.13, 0.11, 0.17}, 8, 0, b.Stone2, true)
 	zc := zt + 0.36
 	switch b.Fac {
-	case fleMord:
+	case fleAshland:
 		m.SetMat(MatMetal)
 		m.LatheAxis(v3(0, 0, zc), v3(0, 0, 1), 0.1, [][2]float64{{0, 0.08}, {0.6, 0.16}, {1, 0.18}}, 10, b.Iron, true)
 		for i := 0; i < 6; i++ {
@@ -3069,7 +3069,7 @@ func pltrEvilWard(m *Mesh, b *fleBS, hw float64) {
 		b.emblem(m, Frame{v3(0.02, 0, zc+0.3), v3(0, 1, 0), v3(1, 0, 0), v3(0, 0, 1)}, 0.32)
 		m.SetMat(MatFlat)
 		m.GlowDot(b.Glow, v3(0, 0, zc+0.16), 0.09)
-	case fleIsen:
+	case fleIronvale:
 		m.SetMat(MatMetal)
 		m.Torus(v3(0, 0, zc+0.03), v3(0, 0, 1), 0.14, 0.025, 12, 4, b.Iron)
 		for i := 0; i < 10; i++ {
@@ -3124,7 +3124,7 @@ func pltrEvilAltar(m *Mesh, b *fleBS, hw float64) {
 	fleBlk(m, 0, 0, z+0.14*k, z+0.17*k, 0.38*k, 0.26*k, 0.38*k, 0.26*k, b.Stone2.Scale(1.15), b.Stone2.Scale(1.2))
 	zt := z + 0.17*k
 	switch b.Fac {
-	case fleMord:
+	case fleAshland:
 		b.brazier(m, v3(0.05*k, 0, zt), 0.06*k)
 		m.SetMat(b.SM)
 		for _, s := range []float64{-1, 1} {
@@ -3148,7 +3148,7 @@ func pltrEvilAltar(m *Mesh, b *fleBS, hw float64) {
 				b.skull(m, v3(hw*q[0]+0.03*float64(j%2), hw*q[1]+0.04*float64(j), 0.07+0.03*float64(j/2)), 0.03)
 			}
 		}
-	case fleIsen:
+	case fleIronvale:
 		m.SetMat(MatCut)
 		fleRingZ(m, 0, 0, []float64{zt, zt + 0.3*k, zt + 0.34*k}, []float64{0.05 * k, 0.035 * k, 0.06 * k}, 8, 0, hexc(0x26292b), true)
 		m.SetMat(MatMetal)
@@ -3194,7 +3194,7 @@ func pltrEvilAltar(m *Mesh, b *fleBS, hw float64) {
 		m.SetMat(MatFlat)
 		m.GlowDot(b.Glow.Mix(hexc(0xffd080), 0.5), p.Add(v3(0, 0, 0.07)), 0.016)
 	}
-	if a >= 1 && b.Fac != fleIsen {
+	if a >= 1 && b.Fac != fleIronvale {
 		b.banner(m, v3(hw*0.85, -hw*0.85, 0.05), 0.9, 0)
 	}
 }
@@ -3208,7 +3208,7 @@ func pltrEvilMageTower(m *Mesh, b *fleBS, hw float64) {
 	top := b.tower(m, 0, 0, r, s*(0.82+0.05*a))
 	b.doorD(m, v3(r*1.05, 0, 0.13), 0, r*0.6, s*0.18)
 	for _, zz := range []float64{0.3, 0.62} {
-		pltrIronBand(m, b, 0, 0, 0.05+s*0.8*zz, r*(1-0.06*zz), ternInt(b.Fac == fleMord, 6, 8))
+		pltrIronBand(m, b, 0, 0, 0.05+s*0.8*zz, r*(1-0.06*zz), ternInt(b.Fac == fleAshland, 6, 8))
 	}
 	zc := top + 0.08
 	m.SetMat(MatMetal)
@@ -3244,7 +3244,7 @@ func pltrEvilMageTower(m *Mesh, b *fleBS, hw float64) {
 	}
 }
 
-func pltrIsenFurnace(m *Mesh, b *fleBS, hw float64) {
+func pltrIronvaleFurnace(m *Mesh, b *fleBS, hw float64) {
 	a := b.Age
 	b.pit(m, -hw*0.42, hw*0.38, hw*0.36)
 	m.SetMat(MatCut)
@@ -3367,7 +3367,7 @@ func pltrCrebainRoost(m *Mesh, b *fleBS, hw float64) {
 	}
 }
 
-func pltrOrthancMore(m *Mesh, b *fleBS, hw float64) {
+func pltrSpirekeepMore(m *Mesh, b *fleBS, hw float64) {
 	z0, H := 0.45, 8.3
 	black := hexc(0x26292b)
 	for i := 0; i < 4; i++ {
@@ -3440,7 +3440,7 @@ func pltrOrthancMore(m *Mesh, b *fleBS, hw float64) {
 	}
 }
 
-func pltrBaradMore(m *Mesh, b *fleBS, hw float64) {
+func pltrBlackspireMore(m *Mesh, b *fleBS, hw float64) {
 	black := hexc(0x262122)
 	for i := 0; i < 3; i++ {
 		r := hw * (0.85 - 0.18*float64(i))
@@ -3560,7 +3560,7 @@ func pltrEvilWallMore(m *Mesh, b *fleBS, f Frame, x0, l, h, t, tp float64) {
 		return
 	}
 	switch b.Fac {
-	case fleMord:
+	case fleAshland:
 		m.SetMat(MatMetal)
 		for x := x0 + 0.07; x < l-0.03; x += 0.12 {
 			p := f.P(x, yAt(1, h*0.25)+0.005, h*0.25)
@@ -3570,7 +3570,7 @@ func pltrEvilWallMore(m *Mesh, b *fleBS, f Frame, x0, l, h, t, tp float64) {
 		p := f.P(xm, yAt(1, h*0.8)+0.005, h*0.8)
 		m.Rod(p, p.Add(f.Y.Mul(0.06)), 0.008, 0.008, 4, b.Iron)
 		m.Rod(p.Add(f.Y.Mul(0.06)), p.Add(f.Y.Mul(0.06)).Add(v3(0, 0, -0.12)), 0.005, 0.005, 3, b.Iron.Scale(1.3))
-	case fleIsen:
+	case fleIronvale:
 		if b.Age < 2 {
 			break
 		}

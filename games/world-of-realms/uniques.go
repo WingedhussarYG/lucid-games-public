@@ -7,7 +7,7 @@ import "math"
 // 고유 건물
 //   일반 건물을 대신하는 것(같은 종류로 다루되 능력치·이름·모습·기능이 다르다):
 //     장원 농가(폴란드, 방앗간 대신), 정착지(잉카·마푸체·무이스카·투피, 방앗간·제재목·채굴장 대신),
-//     주탑(시칠리아, 망루 대신 — 창병 계열·축성 보병 생산), 성벽 교회(아르메니아·조지아, 수도원 대신 — 화살),
+//     주탑(시칠리아, 망루 대신 — 창병 계열·사전트 생산), 성벽 교회(아르메니아·조지아, 수도원 대신 — 화살),
 //     항구(말레이, 선착장 대신 — 화살)
 //   따로 짓는 것: 해외 상관(포르투갈), 대상 숙소(힌두스탄·페르시아), 변경 보루(불가리아)
 //   이동하는 하차 장소: 짐수레(아르메니아·조지아, 제재목·채굴장 대신 — 유닛)
@@ -15,8 +15,8 @@ import "math"
 //
 // 고유 유닛
 //   신기전 궁병(조선): 전투 마차 대신. 로켓 화살은 100% 명중하고 방어와 상관없이 3초 동안 불태운다. 빠른 보병.
-//   팔라 왕실 근위 전차(벵골): 근접·원거리 모드 전환
-//   차르 기마 근위대(불가리아): 말이 쓰러지면 도보 차르 근위대로 다시 일어선다
+//   라타 전차(벵골): 근접·원거리 모드 전환
+//   콘니크(불가리아): 말이 쓰러지면 도보 콘니크로 다시 일어선다
 //   사석포(사석포 이름 변경)
 
 const (
@@ -55,12 +55,16 @@ func civVariant(c *CivData, k BKind) int {
 }
 
 func bdataFor(c *CivData, k BKind) *BuildingData {
+	d := k.Data()
 	if id := civVariant(c, k); id != 0 {
-		if d := GD.Blds[id]; d != nil {
-			return d
+		if v := GD.Blds[id]; v != nil {
+			d = v
 		}
 	}
-	return k.Data()
+	if m := modBData(c, k, d); m != nil {
+		return m
+	}
+	return d
 }
 
 func (p *Player) bdata(k BKind) *BuildingData {
@@ -80,6 +84,9 @@ func bldSize(c *CivData, k BKind) int {
 
 // bldPop: 건물이 주는 인구
 func bldPop(c *CivData, k BKind) int {
+	if n, ok := modBldPop(c, k); ok {
+		return n
+	}
 	switch civVariant(c, k) {
 	case bFolwark:
 		return 5
@@ -137,16 +144,16 @@ func addUniques() {
 		u.Name = "사석포"
 		u.Desc = "큰 돌·쇠 포탄을 쏘는 대포. 건물·공성 무기에 강하고, 사거리가 깁니다."
 	}
-	// 라타·차르 기마 근위대 설명
+	// 라타·콘니크 설명
 	for id, d := range map[int]string{
 		1738: "벵골의 고유 유닛. 근접 모드: 창으로 싸웁니다. '원거리 모드'로 바꾸면 활을 쏩니다(바꾸는 데 잠깐 걸림).",
-		1740: "숙련 팔라 왕실 근위 전차. 근접 모드: 창으로 싸웁니다. '원거리 모드'로 바꾸면 활을 쏩니다.",
+		1740: "숙련 라타 전차. 근접 모드: 창으로 싸웁니다. '원거리 모드'로 바꾸면 활을 쏩니다.",
 		1759: "벵골의 고유 유닛. 원거리 모드: 활을 쏩니다. '근접 모드'로 바꾸면 창으로 싸웁니다.",
-		1761: "숙련 팔라 왕실 근위 전차. 원거리 모드: 활을 쏩니다. '근접 모드'로 바꾸면 창으로 싸웁니다.",
-		1225: "불가리아의 고유 기병. 말이 쓰러지면 도보 차르 근위대로 다시 일어서 싸웁니다.",
-		1227: "숙련 차르 기마 근위대. 말이 쓰러지면 숙련 도보 차르 근위대로 다시 일어서 싸웁니다.",
-		1254: "불가리아의 고유 기병(변경 보루). 말이 쓰러지면 도보 차르 근위대로 다시 일어서 싸웁니다.",
-		1255: "숙련 차르 기마 근위대(변경 보루). 말이 쓰러지면 숙련 도보 차르 근위대로 다시 일어서 싸웁니다.",
+		1761: "숙련 라타 전차. 원거리 모드: 활을 쏩니다. '근접 모드'로 바꾸면 창으로 싸웁니다.",
+		1225: "불가리아의 고유 기병. 말이 쓰러지면 도보 콘니크로 다시 일어서 싸웁니다.",
+		1227: "숙련 콘니크. 말이 쓰러지면 숙련 도보 콘니크로 다시 일어서 싸웁니다.",
+		1254: "불가리아의 고유 기병(변경 보루). 말이 쓰러지면 도보 콘니크로 다시 일어서 싸웁니다.",
+		1255: "숙련 콘니크(변경 보루). 말이 쓰러지면 숙련 도보 콘니크로 다시 일어서 싸웁니다.",
 	} {
 		if u := GD.Units[id]; u != nil {
 			u.Desc = d
@@ -213,7 +220,7 @@ func addUniques() {
 	}
 	// 건물 설명 보강
 	if d := GD.Blds[bDonjon]; d != nil {
-		d.Desc = "망루 대신 짓는 2칸 주탑. 화살을 쏘고, 창병 계열과 축성 보병을 생산합니다. 주둔한 궁수·주민만큼 화살이 늘어납니다."
+		d.Desc = "망루 대신 짓는 2칸 주탑. 화살을 쏘고, 창병 계열과 사전트를 생산합니다. 주둔한 궁수·주민만큼 화살이 늘어납니다."
 	}
 	if d := GD.Blds[bFolwark]; d != nil {
 		d.Desc = "방앗간 대신 짓는 농가. 식량을 받고 농업 기술을 연구합니다. 둘레 8칸 안에 다 지은 경작지는 식량량이 15% 많습니다. 인구 5."
@@ -228,7 +235,7 @@ func addUniques() {
 		d.Desc = "대상 숙소. 둘레 8칸 안의 상단 수레가 30% 빨라집니다."
 	}
 	if d := GD.Blds[bKrepost]; d != nil {
-		d.Desc = "변경에 세우는 작은 성. 화살을 쏘고 차르 기마 근위대를 생산합니다. 유닛 20을 주둔시킬 수 있습니다."
+		d.Desc = "변경에 세우는 작은 성. 화살을 쏘고 콘니크를 생산합니다. 유닛 20을 주둔시킬 수 있습니다."
 	}
 }
 
@@ -316,7 +323,7 @@ const feitoriaPop = 15
 // muleCartDrop: 이 유닛이 하차 장소인가(짐수레: 나무·금·석재·식량)
 func isMuleCart(e *Ent) bool { return e.T == EUnit && e.U != nil && e.U.Int == "MULECART" }
 
-// konnikDismount: 기마 차르 기마 근위대가 쓰러지면 도보 차르 근위대로 일어선다
+// konnikDismount: 기마 콘니크가 쓰러지면 도보 콘니크로 일어선다
 func (g *Game) konnikDismount(e *Ent) {
 	if e.T != EUnit || e.U == nil {
 		return
@@ -348,10 +355,10 @@ func (g *Game) konnikDismount(e *Ent) {
 // sideUpgrade: 정예 업그레이드(키 유닛 → [업그레이드 유닛, 바뀔 유닛]) — 계열 밖의 다른 모드
 var sideUpgrade = map[int][2]int{1738: {1761, 1740}, 1252: {1227, 1253}}
 
-// rathaPair: 팔라 왕실 근위 전차의 다른 모드
+// rathaPair: 라타 전차의 다른 모드
 var rathaPair = map[int]int{1738: 1759, 1759: 1738, 1740: 1761, 1761: 1740}
 
-// switchRatha: 팔라 왕실 근위 전차 모드를 바꾼다(체력 비율 유지)
+// switchRatha: 라타 전차 모드를 바꾼다(체력 비율 유지)
 func (g *Game) switchRatha(e *Ent) bool {
 	to, ok := rathaPair[e.U.ID]
 	if !ok || GD.Units[to] == nil {
@@ -470,7 +477,7 @@ func (a *AI) parkCart(g *Game, c, r *Ent) {
 	c.TgtX, c.TgtY = r.X, r.Y
 }
 
-// ---- 컴퓨터: 팔라 왕실 근위 전차 모드 ----
+// ---- 컴퓨터: 라타 전차 모드 ----
 
 // rathaWantMelee: 이 상대에게는 근접 모드가 낫다(건물·공성 무기·궁수·총병·성직자는 달려들어 벤다)
 func rathaWantMelee(t *Ent) bool {
@@ -494,7 +501,7 @@ func isRathaMelee(e *Ent) bool {
 	return e.U.Int == "pala_royal_guard_chariot" || e.U.Int == "pala_royal_guard_chariot_v"
 }
 
-// rathaMicro: 컴퓨터는 팔라 왕실 근위 전차의 모드를 상대에 맞춰 바꾼다
+// rathaMicro: 컴퓨터는 라타 전차의 모드를 상대에 맞춰 바꾼다
 func (a *AI) rathaMicro(g *Game, p *Player) {
 	if a.rathaT == nil {
 		a.rathaT = map[int]float64{}

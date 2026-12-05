@@ -37,7 +37,7 @@ func sofiAbilities(f *SFFaction) {
 		SFAbility{Key: "sofi_erase", Desc: "", Name: "항목", Kind: AbCustom, Tgt: AtEnemy, Cool: 12, Range: 6, Col: sofiColDapina})
 	c4 := SFAbility{Key: "sofi_c4", Desc: "", Name: "항목", Kind: AbCustom, Tgt: AtGround, Cool: 10, Range: 1.6, Col: sofiColRed}
 	set("sofi_gesupo", c4, SFAbility{Key: "sofi_nologib", Desc: "", Name: "항목", Kind: AbCustom, Tgt: AtSelf, Cool: 45, Col: sofiColDapina, Est: true})
-	set("sofi_seal", c4)
+	set("sofi_frogman", c4)
 	cblink := blink
 	cblink.Key, cblink.Cool, cblink.Orig = "sofi_cc_shift", 10, "세계관"
 	set("sofi_ccommando", cblink, c4)
@@ -46,17 +46,17 @@ func sofiAbilities(f *SFFaction) {
 	set("sofi_mezogi", SFAbility{Key: "sofi_zumanaz", Name: "항목", Kind: AbBlast, Tgt: AtSelf, Cool: 25, Radius: 2.5, Dmg: 20, Stun: 3, Spd: 0.5, Dur: 4, Col: sofiColCryo, Est: true})
 	set("sofi_loru", SFAbility{Key: "sofi_basedeploy", Desc: "", Name: "항목", Kind: AbCustom, Tgt: AtSelf, Cool: 5, Col: sofiColGold})
 	set("sofi_miner", SFAbility{Key: "sofi_pabupiz", Desc: "", Name: "항목", Kind: AbCustom, Tgt: AtSelf, Cool: 15, Col: sofiColDapina})
-	set("sofi_mirage", SFAbility{Key: "sofi_vetunoz", Desc: "", Name: "항목", Kind: AbCloak, Tgt: AtSelf, Cool: 2, Col: hexc(0x8ac070), Est: true})
+	set("sofi_shimmer", SFAbility{Key: "sofi_vetunoz", Desc: "", Name: "항목", Kind: AbCloak, Tgt: AtSelf, Cool: 2, Col: hexc(0x8ac070), Est: true})
 	set("sofi_vozake", SFAbility{Key: "sofi_painter", Name: "항목", Kind: AbDebuff, Tgt: AtGround, Cool: 20, Range: 7, Radius: 0.9, Taken: 1.25, Dur: 15, Col: sofiColRed})
-	set("sofi_teforu", SFAbility{Key: "sofi_aegis", Name: "항목", Kind: AbBuff, Tgt: AtSelf, Cool: 30, Dur: 8, Taken: 0.05, Mul: 0.01, Spd: 0.6, Col: sofiPrism})
+	set("sofi_teforu", SFAbility{Key: "sofi_bastion", Name: "항목", Kind: AbBuff, Tgt: AtSelf, Cool: 30, Dur: 8, Taken: 0.05, Mul: 0.01, Spd: 0.6, Col: sofiBeamtank})
 	set("sofi_pafuguz", SFAbility{Key: "sofi_tokoten", Name: "항목", Kind: AbStorm, Tgt: AtGround, Cool: 30, Range: 14, Radius: 2, Dmg: 220, Dur: 3, Col: sofiColGold, Est: true})
-	set("sofi_sovizog", SFAbility{Key: "sofi_lemuzal", Name: "항목", Kind: AbBlast, Tgt: AtGround, Cool: 25, Range: 9, Radius: 2, Dmg: 260, Stun: 1, Bld: true, Col: sofiPrism, Est: true})
-	set("sofi_apollo", SFAbility{Key: "sofi_afterburner", Name: "항목", Kind: AbBuff, Tgt: AtSelf, Cool: 25, Dur: 6, Spd: 1.8, Col: sofiColGold, Est: true})
+	set("sofi_sovizog", SFAbility{Key: "sofi_lemuzal", Name: "항목", Kind: AbBlast, Tgt: AtGround, Cool: 25, Range: 9, Radius: 2, Dmg: 260, Stun: 1, Bld: true, Col: sofiBeamtank, Est: true})
+	set("sofi_sunjet", SFAbility{Key: "sofi_afterburner", Name: "항목", Kind: AbBuff, Tgt: AtSelf, Cool: 25, Dur: 6, Spd: 1.8, Col: sofiColGold, Est: true})
 	set("sofi_fefevos",
 		SFAbility{Key: "sofi_sakafib", Name: "항목", Kind: AbBolt, Tgt: AtEnemy, Cool: 15, Range: 6, Dmg: 15, Stun: 4, Col: sofiColCryo},
 		SFAbility{Key: "sofi_shrink", Name: "항목", Kind: AbDebuff, Tgt: AtGround, Cool: 25, Range: 7, Radius: 1.4, Mul: 0.6, Taken: 1.5, Spd: 1.3, Dur: 15, Col: hexc(0xffa0ff)})
 	set("sofi_century", SFAbility{Key: "sofi_paradrop", Name: "항목", Kind: AbSummon, Tgt: AtSelf, Cool: 60, Unit: "sofi_tisavav", Count: 3, Col: sofiColGold, Est: true})
-	set("sofi_koragon", SFAbility{Key: "sofi_kepatel", Name: "항목", Kind: AbBuff, Tgt: AtSelf, Cool: 20, Dur: 15, Mul: 1.5, Col: sofiPrism})
+	set("sofi_koragon", SFAbility{Key: "sofi_kepatel", Name: "항목", Kind: AbBuff, Tgt: AtSelf, Cool: 20, Dur: 15, Mul: 1.5, Col: sofiBeamtank})
 	set("sofi_destroyer", SFAbility{Key: "sofi_osprey", Name: "항목", Kind: AbBolt, Tgt: AtEnemy, Cool: 20, Range: 9, Dmg: 140, Col: sofiColGold, Est: true})
 	set("sofi_hydrofoil", SFAbility{Key: "sofi_jammer", Name: "항목", Kind: AbDebuff, Tgt: AtGround, Cool: 20, Range: 7, Radius: 1.6, Mul: 0.01, Dur: 6, Col: hexc(0xa0c0ff)})
 	set("sofi_sisugos", SFAbility{Key: "sofi_satinum", Name: "항목", Kind: AbBuff, Tgt: AtSelf, Cool: 30, Dur: 12, Taken: 0.5, Col: hexc(0x9060ff)})
@@ -65,7 +65,7 @@ func sofiAbilities(f *SFFaction) {
 			su.Tune = func(u *UnitData) { u.Garrison = 1 }
 		}
 	}
-	for _, k := range []string{"sofi_fortress", "sofi_riptide"} {
+	for _, k := range []string{"sofi_fortress", "sofi_great_suit"} {
 		if su := f.byKey[k]; su != nil {
 			su.Tune = func(u *UnitData) { u.Garrison = 5 }
 		}
@@ -87,7 +87,7 @@ func sofiAbilities(f *SFFaction) {
 		{Key: "sofi_timebomb", Name: "작전", Desc: "작전", Bld: BTech, Age: 3,
 			Cost: Cost{G: 200}, Cool: 240, Kind: SupStun, Radius: 3, Dur: 8, Sky: "sofi_timebomb", Col: sofiColDapina},
 		{Key: "sofi_proton", Name: "작전", Desc: "작전", Bld: BTech, Age: 3,
-			Cost: Cost{G: 300, S: 200}, Cool: 420, Kind: SupStrike, Dmg: 520, Radius: 5, Delay: 4, Count: 5, Col: sofiPrism},
+			Cost: Cost{G: 300, S: 200}, Cool: 420, Kind: SupStrike, Dmg: 520, Radius: 5, Delay: 4, Count: 5, Col: sofiBeamtank},
 		{Key: "sofi_pukuzok", Name: "작전", Desc: "작전", Bld: BSpecA, Age: 3,
 			Cost: Cost{G: 200}, Cool: 300, Kind: SupSky, Radius: 3.5, Dur: 2, Sky: "sofi_dapina", Col: sofiColDapina},
 		{Key: "sofi_rift", Name: "작전", Desc: "작전", Bld: BSpecA, Age: 3,
@@ -178,7 +178,7 @@ func init() {
 	sfGarrisonRule = func(g *Game, u, b *Ent) (int, bool) {
 		if u != nil && b != nil && b.T == EUnit {
 			switch sofiKey(b) {
-			case "sofi_vufa", "sofi_fortress", "sofi_riptide":
+			case "sofi_vufa", "sofi_fortress", "sofi_great_suit":
 				switch u.U.Cat {
 				case "infantry", "archer", "gunner", "villager", "monk", "medic":
 					if !u.Flies() {
@@ -676,7 +676,7 @@ func (s *sofiGS) quarter() {
 			}
 		case "sofi_vufa":
 			s.vufaMode(e)
-		case "sofi_fortress", "sofi_riptide":
+		case "sofi_fortress", "sofi_great_suit":
 			s.fortMode(e)
 		case "sofi_miner":
 			if e.Ord == OReturn && e.Carry > 0 && now >= s.minerCD[e.ID] {
@@ -749,7 +749,7 @@ func (s *sofiGS) vufaMode(e *Ent) {
 		c.Attacks[clsHeavy] += 14
 	case "sofi_dapina", "sofi_ccommando":
 		mul(1.7)
-	case "sofi_gesupo", "sofi_seal", "sofi_mezogi":
+	case "sofi_gesupo", "sofi_frogman", "sofi_mezogi":
 		mul(1.4)
 		c.Attacks[clsInf] += 12
 		c.Reload *= 0.7

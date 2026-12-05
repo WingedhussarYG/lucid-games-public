@@ -23,14 +23,26 @@ func publicUnitModel(m *Mesh, c *SFCtx) {
 	p := publicStyle(c.F)
 
 	if c.U != nil {
-		variant := uint32(2166136261)
-		for _, b := range []byte(c.U.Key) {
-			variant = (variant ^ uint32(b)) * 16777619
-		}
+		variant := pubKeySeed(c.U.Key)
 		p.pattern += int(variant%97) + 2*c.Tier
 	}
 	u := publicUniformFor(c, p)
 	fantasy := c.F != nil && v22FantasyFaction(c.F)
+	if creature := publicSummonCreature(c.U); creature || sfLandTrader(c.U) {
+		if creature {
+			publicSummonModel(m, c)
+		} else {
+			publicHoverTrader(m, c, p, u, fantasy)
+		}
+		if !creature {
+			h *= tradeBodyFit
+		}
+		lo, hi := meshBounds(m)
+		if span := math.Max(hi.Z-lo.Z, math.Max(hi.X-lo.X, hi.Y-lo.Y)); span > 0 {
+			m.Transform(func(a V3) V3 { return v3(a.X*h/span, a.Y*h/span, (a.Z-lo.Z)*h/span) })
+		}
+		return
+	}
 	hd := publicHDModel(m, c, p, u, r)
 	fleet := !hd && c.F == sfCheatFac && publicChronicaFleet(m, c)
 	if !hd && !fleet && !publicChassisModel(m, c, p, u) && !publicOriusMounted(m, c) && !publicSeonhwanModel(m, c, u, r) {

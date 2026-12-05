@@ -72,7 +72,7 @@ func mavaAdd(f *SFFaction, rows []mavaRow) {
 			u.Note = ""
 		}
 		if r.bld == NumBKinds {
-			sc17MorphOnly[key] = true
+			ith17MorphOnly[key] = true
 			u.Note = ""
 		}
 		switch r.shape {
@@ -243,7 +243,7 @@ func mavaIronmarch(f *SFFaction) {
 }
 func mavaCinderfield(f *SFFaction) {
 	mavaAdd(f, []mavaRow{
-		mavaR("orc", "항목", "orc", RMelee, BBarracks, 0, .95, .8), mavaR("archer", "항목", "archer", RAntiAir, BBarracks, 0, .95, .85), mavaX(mavaR("black_orc", "항목", "bamanuz", RElite, BBarracks, 2, 1.15, 1.2)), mavaR("todeket", "항목", "todeket", RMelee, BArchery, 1, 1.05, 1.1), mavaR("corsair", "항목", "corsair", RElite, BArchery, 1, 1, 1), mavaR("sandmarcher_archer", "항목", "fakizof", RAntiAir, BArchery, 1, 1.05, 1.15), mavaX(mavaR("sandmarcher_lancer", "항목", "lancer", RMounted, BStable, 1, 1.7, 1.05)), mavaR("mountain_troll", "항목", "troll", RBeast, BStable, 1, 2.1, 1.35), mavaR("drummer_troll", "항목", "drummer", RBeast, BStable, 2, 2.2, 1.1), mavaR("attack_troll", "항목", "armored_troll", RBeast, BStable, 3, 2.5, 1.8), mavaR("colossant", "항목", "colossant", RAssault, BSpecA, 3, 3.6, 1.5), mavaX(mavaR("shadow_rider", "항목", "murelem", RMounted, BSpecA, 3, 1.75, 1.6)), mavaH("wraithrider", "항목", "wraithrider", 1, 1.7), mavaR("labourer", "항목", "worker", RWorker, BLumber, 0, .9, 1), mavaR("ram", "항목", "ram", RTank, BSiege, 1, 1.8, 1), mavaR("catapult", "항목", "catapult", RArtillery, BSiege, 2, 1.85, 1), mavaR("siege_tower", "항목", "siege_tower", RTank, BSiege, 2, 2.5, 1), mavaX(mavaH("fegivi", "항목", "fegivi", 1, 1.2)), mavaH("mouth", "항목", "mouth", 2, 1.8), mavaAirHero(mavaH("gupufi", "항목", "direwyrm", 2, 2.8)), mavaAirHero(mavaH("mikarap", "항목", "direwyrm", 2, 2.8)), mavaH("zusutar", "항목", "zusutar_fly", 3, 3.1), mavaR("pyrebeast", "항목", "pyrebeast", RBeast, NumBKinds, 3, 3.1, 2),
+		mavaR("orc", "항목", "orc", RMelee, BBarracks, 0, .95, .8), mavaR("archer", "항목", "archer", RAntiAir, BBarracks, 0, .95, .85), mavaX(mavaR("iron_orc", "항목", "bamanuz", RElite, BBarracks, 2, 1.15, 1.2)), mavaR("todeket", "항목", "todeket", RMelee, BArchery, 1, 1.05, 1.1), mavaR("corsair", "항목", "corsair", RElite, BArchery, 1, 1, 1), mavaR("sandmarcher_archer", "항목", "fakizof", RAntiAir, BArchery, 1, 1.05, 1.15), mavaX(mavaR("sandmarcher_lancer", "항목", "lancer", RMounted, BStable, 1, 1.7, 1.05)), mavaR("mountain_troll", "항목", "troll", RBeast, BStable, 1, 2.1, 1.35), mavaR("drummer_troll", "항목", "drummer", RBeast, BStable, 2, 2.2, 1.1), mavaR("attack_troll", "항목", "armored_troll", RBeast, BStable, 3, 2.5, 1.8), mavaR("colossant", "항목", "colossant", RAssault, BSpecA, 3, 3.6, 1.5), mavaX(mavaR("shadow_rider", "항목", "murelem", RMounted, BSpecA, 3, 1.75, 1.6)), mavaH("wraithrider", "항목", "wraithrider", 1, 1.7), mavaR("labourer", "항목", "worker", RWorker, BLumber, 0, .9, 1), mavaR("ram", "항목", "ram", RTank, BSiege, 1, 1.8, 1), mavaR("catapult", "항목", "catapult", RArtillery, BSiege, 2, 1.85, 1), mavaR("siege_tower", "항목", "siege_tower", RTank, BSiege, 2, 2.5, 1), mavaX(mavaH("fegivi", "항목", "fegivi", 1, 1.2)), mavaH("mouth", "항목", "mouth", 2, 1.8), mavaAirHero(mavaH("gupufi", "항목", "direwyrm", 2, 2.8)), mavaAirHero(mavaH("mikarap", "항목", "direwyrm", 2, 2.8)), mavaH("zusutar", "항목", "zusutar_fly", 3, 3.1), mavaR("pyrebeast", "항목", "pyrebeast", RBeast, NumBKinds, 3, 3.1, 2),
 	})
 	mavaUtility(f)
 }

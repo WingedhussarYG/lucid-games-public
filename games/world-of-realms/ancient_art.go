@@ -4,7 +4,7 @@ import "math"
 
 // 고대 문명의 건축·유닛·배 양식.
 //   이집트: 흙벽돌 집과 평지붕, 바깥으로 휜 코니스, 탑문(필론) 신전, 파피루스 다발 모양 배.
-//   헬라스(그리스·마케도니아): 회벽 집과 기와 지붕, 대리석 기둥과 박공, 삼층 노선(충각·눈·뒤로 휜 고물).
+//   헬라스(그리스·마케도니아): 회벽 집과 기와 지붕, 대리석 기둥과 박공, 삼단노선(충각·눈·뒤로 휜 고물).
 //   메소포타미아: 흙벽돌 안뜰 집, 계단 흉벽, 바빌론의 푸른 유약 벽돌 띠, 지구라트.
 //   아나톨리아(히타이트): 거석 기단 위 흙벽돌, 계단 흉벽, 사자문. 허리가 잘록한 방패.
 //   레반트(페니키아·카르타고·팔미라): 삼나무와 회벽, 이집트풍 코니스, 말머리 뱃머리와 방패 줄.
@@ -155,7 +155,7 @@ var ancShapes = map[string]civShapeDef{
 
 // 고대 배 꼴
 const (
-	aaGreek     = iota + 1 // 그리스 삼층 노선
+	aaGreek     = iota + 1 // 그리스 삼단노선
 	aaPhoen                // 페니키아: 말머리 뱃머리, 방패 줄
 	aaMinoan               // 미노아: 높은 이물 장대, 칠한 선체
 	aaEgypt                // 이집트: 파피루스 다발 모양(양끝이 솟아 안으로 휨)
@@ -1287,7 +1287,7 @@ func ancientShip(m *Mesh, kind string, st *ArtStyle, pc RGB, anim float64, tier 
 			h.bowUp, h.sternUp = 0.06, 0.08
 		case aaGreek:
 			if st.Civ == "athens" || st.Civ == "lakedaimon" {
-				h.wood = hexc(0x2a2420) // 타르 바른 검은 삼층 노선
+				h.wood = hexc(0x2a2420) // 타르 바른 검은 삼단노선
 			}
 		}
 		h.draw(m)

@@ -47,7 +47,7 @@ func (s *sheetGame) Draw(screen *ebiten.Image) {
 		}
 	case "buildings":
 		S = 1.0
-		for _, key := range []string{"Britons", "Teutons", "Vikings", "Slavs", "Byzantines", "Romans", "Armenians", "Saracens", "Malians", "Mongols", "Japanese", "Khmer", "Hindustanis", "Aztecs", "Incas"} {
+		for _, key := range []string{"Britons", "Teutons", "Vikings", "Slavs", "Byzantines", "Romans", "Armenians", "Saracens", "Malians", "Mongols", "Japanese", "Khmer", "Hindustan", "Aztecs", "Incas"} {
 			c := GD.CivByKey[key]
 			for _, k := range []BKind{BTownCenter, BHouse, BMill, BBarracks, BMarket, BMonastery, BCastle, BTower} {
 				cells = append(cells, RenderMesh(buildingMesh(k, c, playerColors[0], 2), S, true, 0.3))
@@ -384,7 +384,7 @@ func (s *sheetGame) Draw(screen *ebiten.Image) {
 		for _, it := range []struct {
 			civ string
 			k   BKind
-		}{{"Portuguese", BFeitoria}, {"Persians", BCaravanserai}, {"Hindustanis", BCaravanserai}, {"Bulgarians", BKrepost},
+		}{{"Portuguese", BFeitoria}, {"Persians", BCaravanserai}, {"Hindustan", BCaravanserai}, {"Bulgarians", BKrepost},
 			{"Sicilians", BTower}, {"Poles", BMill}, {"Incas", BMill}, {"Mapuche", BMill}, {"Armenians", BMonastery},
 			{"Georgians", BMonastery}, {"Malay", BDock}} {
 			c := GD.CivByKey[it.civ]
@@ -558,7 +558,7 @@ func (s *sheetGame) Draw(screen *ebiten.Image) {
 		}
 	case "armor":
 		S = 2.3
-		for i, key := range []string{"Koreans", "Chinese", "Japanese", "Britons", "Spanish", "Turks", "Persians", "Mongols", "Byzantines", "Hindustanis", "Aztecs", "Incas", "Malians", "Khmer", "Slavs"} {
+		for i, key := range []string{"Koreans", "Chinese", "Japanese", "Britons", "Spanish", "Turks", "Persians", "Mongols", "Byzantines", "Hindustan", "Aztecs", "Incas", "Malians", "Khmer", "Slavs"} {
 			c := GD.CivByKey[key]
 			for _, id := range []int{74, 75, 77, 93, 4, 38, 569} {
 				cells = append(cells, RenderMesh(unitMesh(GD.Units[id], c, playerColors[i%8], 0.4, 0, 0), S, true, 0.3))
@@ -574,7 +574,7 @@ func (s *sheetGame) Draw(screen *ebiten.Image) {
 		}
 	case "ships":
 		S = 0.9
-		for _, key := range []string{"Britons", "Vikings", "Slavs", "Italians", "Turks", "Portuguese", "Saracens", "Chinese", "Japanese", "Koreans", "Khmer", "Malay", "Hindustanis", "Aztecs", "Incas", "Malians"} {
+		for _, key := range []string{"Britons", "Vikings", "Slavs", "Italians", "Turks", "Portuguese", "Saracens", "Chinese", "Japanese", "Koreans", "Khmer", "Malay", "Hindustan", "Aztecs", "Incas", "Malians"} {
 			c := GD.CivByKey[key]
 			for _, id := range []int{13, 17, 539, 21, 442, 529, 420} {
 				if GD.Units[id] == nil {

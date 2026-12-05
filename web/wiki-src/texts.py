@@ -157,6 +157,15 @@ T('age_ancient', '고대 문명', 'Ancient civilisations', 'Civilizaciones antig
 T('age_cost', '올리는 비용', 'Cost to advance', 'Coste para avanzar', '進化コスト', '升级费用', 'Coût du passage', 'Kosten des Aufstiegs')
 T('start', '시작', 'start', 'inicio', '開始時', '初始', 'départ', 'Start')
 T('controls', '조작과 기본 개념', 'Controls and core concepts', 'Controles y conceptos básicos', '操作と基本概念', '操作与基本概念', 'Commandes et notions de base', 'Steuerung und Grundbegriffe')
+T('cheats', '치트 코드', 'Cheat codes', 'Códigos de trucos', 'チートコード', '作弊码', 'Codes de triche', 'Cheatcodes')
+T('cheats_note', '싱글 플레이에서 쓰는 치트입니다. 게임 중 Enter로 채팅창을 열고 코드를 입력합니다. 아래 설명은 게임 도움말과 같습니다.',
+  'Cheats for single-player games. During a game press Enter to open the chat box and type the code. The descriptions below match the in-game help.',
+  'Trucos para partidas de un jugador. Durante la partida pulsa Intro para abrir el chat y escribe el código. Las descripciones coinciden con la ayuda del juego.',
+  'シングルプレイ用のチートです。ゲーム中に Enter でチャット欄を開き、コードを入力します。説明はゲーム内ヘルプと同じです。',
+  '单人游戏使用的作弊码。游戏中按 Enter 打开聊天框并输入代码。下面的说明与游戏内帮助一致。',
+  'Codes de triche pour les parties en solo. En jeu, appuyez sur Entrée pour ouvrir la discussion et tapez le code. Les descriptions reprennent l’aide du jeu.',
+  'Cheats für Einzelspielerpartien. Im Spiel mit Enter das Chatfeld öffnen und den Code eingeben. Die Beschreibungen entsprechen der Hilfe im Spiel.')
+T('cheat_code', '코드', 'Code', 'Código', 'コード', '代码', 'Code', 'Code')
 T('controls_note', '아래는 게임의 도움말 화면에 실린 내용입니다.', 'The list below is the game’s own help screen.', 'La lista siguiente es la pantalla de ayuda del propio juego.', '以下はゲーム内ヘルプ画面の内容です。', '以下为游戏内帮助界面的内容。', 'La liste ci-dessous reprend l’écran d’aide du jeu.', 'Die folgende Liste stammt vom Hilfebildschirm des Spiels.')
 T('research', '연구', 'Research', 'Investigación', '研究', '研究', 'Recherche', 'Forschung')
 T('studies_note', '연구는 다섯 분야로 나뉩니다. 공통 분야는 모든 문명이 연구하고, 문명마다 주 분야 하나(3단계까지)와 부 분야 하나(2단계까지)가 더 열립니다. 분야 이름은 이 위키가 붙인 것이고, 연구 이름과 효과는 게임 데이터입니다.',
@@ -312,13 +321,13 @@ T('m_random_wor', '추가 승리 조건이 없습니다. 스커미시에서 유�
   '没有额外胜利条件。遭遇战中，圣物胜利只存在于“{relic}”模式，纪念建筑胜利只存在于“{wonderrace}”模式。守住纪念建筑 {years} 年获胜仅适用于战役。',
   'Aucune condition de victoire supplémentaire. En escarmouche, la victoire par reliques n’existe que dans « {relic} » et celle par merveille que dans « {wonderrace} ». Tenir une merveille {years} ans ne fait gagner qu’en campagne.',
   'Keine zusätzliche Siegbedingung. Im Gefecht gibt es den Reliktsieg nur in „{relic}“ und den Wundersieg nur in „{wonderrace}“. Ein Wunder {years} Jahre zu halten, bringt nur in Kampagnen den Sieg.')
-T('m_random_cw', '추가 승리 조건이 없습니다. 기념물 보유 승리는 «{culture}», 유물 보관 승리는 «{relicwin}»·«{relic}» 모드에만 있습니다.',
-  'No extra victory condition. The wonder victory exists only in “{culture}”, the relic victory only in “{relicwin}” and “{relic}”.',
-  'Sin condición de victoria adicional. La victoria por maravilla solo existe en «{culture}» y la de reliquias solo en «{relicwin}» y «{relic}».',
-  '追加の勝利条件はありません。記念物保持による勝利は「{culture}」、聖遺物保管による勝利は「{relicwin}」「{relic}」だけにあります。',
-  '没有额外胜利条件。纪念建筑胜利只存在于“{culture}”，圣物胜利只存在于“{relicwin}”和“{relic}”。',
-  'Aucune condition de victoire supplémentaire. La victoire par merveille n’existe que dans « {culture} », celle par reliques que dans « {relicwin} » et « {relic} ».',
-  'Keine zusätzliche Siegbedingung. Den Wundersieg gibt es nur in „{culture}“, den Reliktsieg nur in „{relicwin}“ und „{relic}“.')
+T('m_random_cw', '추가 승리 조건이 없습니다. 유물 보관 승리는 «{relic}» 모드에만 있고, «{wonderrace}» 모드에서는 가장 먼저 기념물을 완성한 플레이어가 승리합니다.',
+  'No extra victory condition. The relic victory exists only in “{relic}”; in “{wonderrace}” the first player to complete a monument wins.',
+  'Sin condición de victoria adicional. La victoria por reliquias solo existe en «{relic}»; en «{wonderrace}» gana el primer jugador que complete un monumento.',
+  '追加の勝利条件はありません。聖遺物保管による勝利は「{relic}」だけにあり、「{wonderrace}」では最初に記念碑を完成させたプレイヤーが勝利します。',
+  '没有额外胜利条件。圣物胜利只存在于“{relic}”模式；在“{wonderrace}”模式中，最先建成纪念碑的玩家获胜。',
+  'Aucune condition de victoire supplémentaire. La victoire par reliques n’existe que dans « {relic} » ; dans « {wonderrace} », le premier joueur à achever un monument l’emporte.',
+  'Keine zusätzliche Siegbedingung. Den Reliktsieg gibt es nur in „{relic}“; in „{wonderrace}“ gewinnt, wer zuerst ein Monument fertigstellt.')
 T('m_culture', '정복 승리에 더해, 완성한 {wonder} 건물을 {years}년(약 {sec}초) 동안 지키면 승리합니다. 건물을 잃으면 시계가 0으로 돌아갑니다.',
   'In addition to conquest, a completed {wonder} that stands for {years} years (about {sec} s) wins. Losing it resets the clock to zero.',
   'Además de la conquista, gana quien mantenga en pie un edificio {wonder} terminado durante {years} años (unos {sec} s). Si lo pierde, el reloj vuelve a cero.',
@@ -347,7 +356,7 @@ T('m_deathmatch', '시작 자원은 {res}로 고정됩니다. "시작 자원" �
   '初始资源固定为 {res}，“初始资源”设置无效。胜利条件为征服。',
   'Les ressources de départ sont fixées à {res} ; l’option de ressources de départ est ignorée. La victoire s’obtient par conquête.',
   'Die Startrohstoffe stehen fest: {res}; die Einstellung „Startrohstoffe“ wird ignoriert. Gewonnen wird durch Eroberung.')
-T('m_empirewars', '모든 플레이어가 {age}에서 시작합니다. {lumber} 옆에 나무꾼 6명, {mining} 옆에 금 광부 3명, {mill} 옆에 채집꾼 3명, 일꾼이 붙은 {farm} 최대 5곳, {house} 4채, {barracks} 1채가 주어지고 자원은 {res}로 맞춰집니다.',
+T('m_frontierwars', '모든 플레이어가 {age}에서 시작합니다. {lumber} 옆에 나무꾼 6명, {mining} 옆에 금 광부 3명, {mill} 옆에 채집꾼 3명, 일꾼이 붙은 {farm} 최대 5곳, {house} 4채, {barracks} 1채가 주어지고 자원은 {res}로 맞춰집니다.',
   'Everyone starts in {age} with 6 woodcutters at a {lumber}, 3 gold miners at a {mining}, 3 foragers at a {mill}, up to 5 staffed {farm} plots, 4 × {house} and 1 × {barracks}; resources are set to {res}.',
   'Todos empiezan en {age} con 6 leñadores junto a {lumber}, 3 mineros de oro junto a {mining}, 3 recolectores junto a {mill}, hasta 5 × {farm} con trabajadores, 4 × {house} y 1 × {barracks}; los recursos se fijan en {res}.',
   '全員が{age}で開始します。{lumber}のそばに木こり6人、{mining}のそばに金鉱夫3人、{mill}のそばに採集者3人、働き手つきの{farm}最大5か所、{house} 4軒、{barracks} 1棟が与えられ、資源は {res} になります。',
@@ -433,13 +442,13 @@ T('tac_lead', '스커미시 전용 모드입니다. 주민과 채집이 없고, 
   'Mode réservé à l’escarmouche, sans villageois ni récolte : on se bat par escouades pour un quartier général et des points de contrôle. Les chiffres de cette section sont lus dans le fichier de réglage du mode.',
   'Ein reiner Gefechtsmodus ohne Dorfbewohner und Sammeln: Gekämpft wird mit Trupps um ein Hauptquartier und Kontrollpunkte. Die Zahlen dieses Abschnitts stammen aus der Abstimmungsdatei des Modus.')
 T('tac_setup', '설정 화면의 안내', 'Notes on the setup screen', 'Notas de la pantalla de configuración', '設定画面の案内', '设置界面的说明', 'Notes de l’écran de réglages', 'Hinweise im Einstellungsbildschirm')
-T('tac_setup2', '시작 자원·시작 시대·인구 한도는 쓰지 않습니다. 시작 위치는 고정이고 터보는 꺼지며, 샌드박스와 함께 쓸 수 없습니다. 지도는 아래 {n}종으로 제한됩니다(물로 갈린 지도, 섬, 유랑, 길이 막힌 숲, 실제 지형 제외).',
-  'Starting resources, starting age and population limit are not used. Start positions are fixed, turbo is off and sandbox is unavailable. Maps are limited to the {n} below (no water-divided, island, nomad, closed-forest or real-terrain maps).',
-  'No se usan los recursos iniciales, la edad inicial ni el límite de población. Las posiciones iniciales son fijas, el turbo está desactivado y no hay modo libre. Los mapas se limitan a los {n} siguientes (sin mapas divididos por agua, de islas, nómadas, de bosque cerrado ni de terreno real).',
-  '初期資源・開始時代・人口上限は使いません。開始位置は固定でターボはオフになり、サンドボックスとは併用できません。マップは下の {n} 種に限られます(水で分断されたマップ、島、遊牧、道のふさがった森、実在地形を除く)。',
-  '不使用初始资源、初始时代和人口上限。出生位置固定，极速关闭，且不能与沙盒同时使用。地图限于下列 {n} 张（不含被水域分隔、岛屿、游牧、封闭森林和真实地形地图）。',
-  'Les ressources de départ, l’âge de départ et la limite de population ne servent pas. Les positions de départ sont fixes, le turbo est coupé et le bac à sable indisponible. Les cartes se limitent aux {n} ci-dessous (ni cartes coupées par l’eau, ni îles, ni nomade, ni forêt fermée, ni terrain réel).',
-  'Startrohstoffe, Startzeitalter und Bevölkerungslimit werden nicht verwendet. Die Startpositionen sind fest, Turbo ist aus und die Sandbox nicht verfügbar. Zur Wahl stehen nur die {n} Karten unten (keine wassergeteilten, Insel-, Nomaden-, geschlossenen Wald- oder Echtgelände-Karten).')
+T('tac_setup2', '시작 자원·시작 시대·인구 한도는 쓰지 않습니다. 시작 위치는 고정이고, 샌드박스와 함께 쓸 수 없습니다. 지도는 아래 {n}종으로 제한됩니다(물로 갈린 지도, 섬, 유랑, 길이 막힌 숲, 실제 지형 제외).',
+  'Starting resources, starting age and population limit are not used. Start positions are fixed and sandbox is unavailable. Maps are limited to the {n} below (no water-divided, island, nomad, closed-forest or real-terrain maps).',
+  'No se usan los recursos iniciales, la edad inicial ni el límite de población. Las posiciones iniciales son fijas y no hay modo libre. Los mapas se limitan a los {n} siguientes (sin mapas divididos por agua, de islas, nómadas, de bosque cerrado ni de terreno real).',
+  '初期資源・開始時代・人口上限は使いません。開始位置は固定で、サンドボックスとは併用できません。マップは下の {n} 種に限られます(水で分断されたマップ、島、遊牧、道のふさがった森、実在地形を除く)。',
+  '不使用初始资源、初始时代和人口上限。出生位置固定，且不能与沙盒同时使用。地图限于下列 {n} 张（不含被水域分隔、岛屿、游牧、封闭森林和真实地形地图）。',
+  'Les ressources de départ, l’âge de départ et la limite de population ne servent pas. Les positions de départ sont fixes et le bac à sable indisponible. Les cartes se limitent aux {n} ci-dessous (ni cartes coupées par l’eau, ni îles, ni nomade, ni forêt fermée, ni terrain réel).',
+  'Startrohstoffe, Startzeitalter und Bevölkerungslimit werden nicht verwendet. Die Startpositionen sind fest und die Sandbox nicht verfügbar. Zur Wahl stehen nur die {n} Karten unten (keine wassergeteilten, Insel-, Nomaden-, geschlossenen Wald- oder Echtgelände-Karten).')
 T('tac_victory', '승리 조건', 'Victory', 'Victoria', '勝利条件', '胜利条件', 'Victoire', 'Sieg')
 T('tac_v1', '팀마다 승리 점수 {start}으로 시작합니다. 본부가 파괴된 플레이어와, 팀 점수가 0이 된 플레이어는 탈락하며 한 팀만 남으면 그 팀이 승리합니다.',
   'Each team starts with {start} victory points. A player whose headquarters is destroyed, or whose team’s score reaches 0, is eliminated; the last team left wins.',
@@ -599,13 +608,13 @@ T('cwt_lead',
   'Un mode réservé à l’escarmouche, sans ouvriers ni récolte : on se bat par escouades autour d’un quartier général et de points de contrôle. Bâtiments et règles sont identiques pour toutes les familles de factions. Les chiffres de cette section sont lus dans le fichier de réglage du mode.',
   'Ein reiner Gefechtsmodus ohne Arbeiter und ohne Sammeln: Gekämpft wird mit Trupps um ein Hauptquartier und um Kontrollpunkte. Gebäude und Regeln sind für alle Fraktionsfamilien gleich. Die Zahlen dieses Abschnitts stammen aus der Abstimmungsdatei des Modus.')
 T('cwt_setup2',
-  '시작 위치·시작 자원·시작 기술 레벨·인구 한도·샌드박스 항목은 나오지 않습니다. 시작 위치는 고정이고 터보와 샌드박스는 꺼집니다. 지도는 아래 {n}종으로 제한됩니다. 배가 필요한 지도, 길이 막힌 지도, 떠돌이 시작, 실제 지형, 무작위 고르기 항목은 빠지고, 본부와 거점을 고르게 놓기 어려운 지도 {d}종도 따로 빠집니다.',
-  'The start position, starting resources, starting tech level, population limit and sandbox options are not shown. Start positions are fixed; turbo and sandbox are off. Maps are limited to the {n} below: maps that need ships, maps with blocked paths, nomad starts, real-terrain maps and the random-pick entries are left out, and so are {d} further maps on which headquarters and points cannot be placed evenly.',
-  'No se muestran las opciones de posición inicial, recursos iniciales, nivel técnico inicial, límite de población ni sandbox. Las posiciones iniciales son fijas; turbo y sandbox quedan desactivados. Los mapas se limitan a los {n} de abajo: quedan fuera los que requieren barcos, los de caminos bloqueados, los de inicio nómada, los de terreno real y las entradas de elección aleatoria, además de otros {d} mapas en los que no se pueden colocar de forma equilibrada los cuarteles y los puntos.',
-  '開始位置・開始資源・開始技術レベル・人口上限・サンドボックスの項目は表示されません。開始位置は固定で、ターボとサンドボックスはオフになります。マップは下記の {n} 種に限られます。船が必要なマップ、道が塞がったマップ、放浪スタート、実在地形、ランダム選択の項目は除外され、本部と拠点を均等に置きにくいマップ {d} 種も別途除外されます。',
-  '不显示起始位置、起始资源、起始科技等级、人口上限和沙盒选项。起始位置固定，涡轮和沙盒关闭。地图限于下列 {n} 张：需要船只的地图、道路被堵的地图、流浪开局、真实地形以及随机选择项均被排除，另有 {d} 张难以均衡放置总部和据点的地图也被排除。',
-  'Les options de position de départ, de ressources de départ, de niveau technique de départ, de limite de population et de bac à sable ne sont pas affichées. Les positions de départ sont fixes ; turbo et bac à sable sont désactivés. Les cartes se limitent aux {n} ci-dessous : sont exclues celles qui exigent des navires, celles aux passages bloqués, les départs nomades, les cartes de terrain réel et les entrées de choix aléatoire, ainsi que {d} autres cartes où quartiers généraux et points ne peuvent pas être placés équitablement.',
-  'Startposition, Startressourcen, Start-Techstufe, Bevölkerungslimit und Sandbox werden nicht angezeigt. Die Startpositionen sind fest; Turbo und Sandbox sind aus. Zur Wahl stehen nur die {n} Karten unten: Karten, die Schiffe brauchen, Karten mit versperrten Wegen, Nomadenstarts, Karten mit echtem Gelände und die Zufallseinträge entfallen, ebenso {d} weitere Karten, auf denen sich Hauptquartiere und Punkte nicht gleichmäßig platzieren lassen.')
+  '시작 위치·시작 자원·시작 기술 레벨·인구 한도·샌드박스 항목은 나오지 않습니다. 시작 위치는 고정이고 샌드박스는 꺼집니다. 지도는 아래 {n}종으로 제한됩니다. 배가 필요한 지도, 길이 막힌 지도, 떠돌이 시작, 실제 지형, 무작위 고르기 항목은 빠지고, 본부와 거점을 고르게 놓기 어려운 지도 {d}종도 따로 빠집니다.',
+  'The start position, starting resources, starting tech level, population limit and sandbox options are not shown. Start positions are fixed and sandbox is off. Maps are limited to the {n} below: maps that need ships, maps with blocked paths, nomad starts, real-terrain maps and the random-pick entries are left out, and so are {d} further maps on which headquarters and points cannot be placed evenly.',
+  'No se muestran las opciones de posición inicial, recursos iniciales, nivel técnico inicial, límite de población ni sandbox. Las posiciones iniciales son fijas y el sandbox queda desactivado. Los mapas se limitan a los {n} de abajo: quedan fuera los que requieren barcos, los de caminos bloqueados, los de inicio nómada, los de terreno real y las entradas de elección aleatoria, además de otros {d} mapas en los que no se pueden colocar de forma equilibrada los cuarteles y los puntos.',
+  '開始位置・開始資源・開始技術レベル・人口上限・サンドボックスの項目は表示されません。開始位置は固定で、サンドボックスはオフになります。マップは下記の {n} 種に限られます。船が必要なマップ、道が塞がったマップ、放浪スタート、実在地形、ランダム選択の項目は除外され、本部と拠点を均等に置きにくいマップ {d} 種も別途除外されます。',
+  '不显示起始位置、起始资源、起始科技等级、人口上限和沙盒选项。起始位置固定，沙盒关闭。地图限于下列 {n} 张：需要船只的地图、道路被堵的地图、流浪开局、真实地形以及随机选择项均被排除，另有 {d} 张难以均衡放置总部和据点的地图也被排除。',
+  'Les options de position de départ, de ressources de départ, de niveau technique de départ, de limite de population et de bac à sable ne sont pas affichées. Les positions de départ sont fixes et le bac à sable est désactivé. Les cartes se limitent aux {n} ci-dessous : sont exclues celles qui exigent des navires, celles aux passages bloqués, les départs nomades, les cartes de terrain réel et les entrées de choix aléatoire, ainsi que {d} autres cartes où quartiers généraux et points ne peuvent pas être placés équitablement.',
+  'Startposition, Startressourcen, Start-Techstufe, Bevölkerungslimit und Sandbox werden nicht angezeigt. Die Startpositionen sind fest und die Sandbox ist aus. Zur Wahl stehen nur die {n} Karten unten: Karten, die Schiffe brauchen, Karten mit versperrten Wegen, Nomadenstarts, Karten mit echtem Gelände und die Zufallseinträge entfallen, ebenso {d} weitere Karten, auf denen sich Hauptquartiere und Punkte nicht gleichmäßig platzieren lassen.')
 T('cwt_hq1',
   '본부는 진영의 {wonder}입니다. 체력과 보호막은 기본값의 {hp}배, 근접·원거리 방어 +{arm}이며 받는 피해는 모두 {dmg}%로 줄어듭니다. 지상과 공중을 모두 스스로 쏩니다: 공격력 {atk}, 사거리 {rng}, 한 번에 {shots}발, 공격 간격 2초.',
   'The headquarters is your faction’s {wonder}. It has {hp}× the base HP and shield, +{arm} melee and ranged armour, and takes only {dmg}% of all damage. It fires on both ground and air targets by itself: attack {atk}, range {rng}, {shots} shots at a time, every 2 s.',
@@ -632,10 +641,10 @@ T('cwt_start',
   'Startstreitmacht: ein Kommandant und {n} Trupps, gewählt in der Reihenfolge Linieninfanterie, Nahkampfinfanterie, übrige Infanterie. Alle beginnen auf Techstufe 1.')
 T('cwt_p2',
   '점령: 거점에서 {r}칸 안에 한 팀의 지상 전투 유닛만 있으면 진행됩니다. 비행 유닛, 함선, 땅속에 숨은 유닛, 환영, 수송 중이거나 퇴각 중인 유닛은 점령하지도 막지도 못합니다. 중립 거점은 유닛 하나로 {sec}초가 걸리고, 한 기 늘 때마다 15%씩 빨라져 최대 {max}배입니다. 적이 가진 거점은 속도가 {enemy}배이고 진행도가 {neu}%에 이르면 먼저 중립이 됩니다. 두 팀이 함께 있으면 멈추고, 주인만 남으면 상대가 쌓은 진행도가 두 배 속도로 지워지며, 아무도 없으면 {decay}초에 걸쳐 사라집니다.',
-  'Capturing: progress runs while only one team’s ground combat units are within {r} tiles. Flying units, ships, burrowed units, illusions, and units that are being transported or are retreating neither capture nor block. A neutral point takes {sec} s with one unit; each extra unit adds 15% speed, up to {max}×. An enemy-held point is captured at {enemy}× speed and turns neutral first at {neu}% progress. Progress stops while two teams are present, is wiped at double speed when only the owner is present, and decays over {decay} s when nobody is.',
+  'Capturing: progress runs while only one team’s ground combat units are within {r} tiles. Flying units, ships, dug-in units, illusions, and units that are being transported or are retreating neither capture nor block. A neutral point takes {sec} s with one unit; each extra unit adds 15% speed, up to {max}×. An enemy-held point is captured at {enemy}× speed and turns neutral first at {neu}% progress. Progress stops while two teams are present, is wiped at double speed when only the owner is present, and decays over {decay} s when nobody is.',
   'Captura: el progreso avanza mientras solo las unidades terrestres de combate de un equipo estén a {r} casillas o menos. Las unidades voladoras, los barcos, las unidades enterradas, las ilusiones y las unidades transportadas o en retirada ni capturan ni bloquean. Un punto neutral tarda {sec} s con una unidad; cada unidad adicional añade un 15% de velocidad, hasta {max}×. Un punto enemigo se captura a velocidad {enemy}× y pasa primero a neutral al {neu}% de progreso. El progreso se detiene con dos equipos presentes, se borra al doble de velocidad si solo está el dueño y decae en {decay} s si no hay nadie.',
   '占領: 拠点から {r} マス以内に 1 チームの地上戦闘ユニットだけがいると進行します。飛行ユニット、艦船、地中に潜ったユニット、幻影、輸送中または撤退中のユニットは占領も妨害もできません。中立拠点はユニット 1 体で {sec} 秒かかり、1 体増えるごとに 15% 速くなって最大 {max} 倍です。敵の拠点は速度が {enemy} 倍で、進行度が {neu}% に達するとまず中立になります。2 チームが同時にいると止まり、所有者だけが残ると相手の進行度が 2 倍の速さで消え、誰もいないと {decay} 秒かけて消えます。',
-  '占领：据点 {r} 格内只有一个队伍的地面战斗单位时推进。飞行单位、舰船、潜地单位、幻象以及运输中或撤退中的单位既不能占领也不能阻止。中立据点由 1 个单位占领需 {sec} 秒，每多 1 个单位加快 15%，最多 {max} 倍。敌方据点的速度为 {enemy} 倍，进度达到 {neu}% 时先变为中立。两队同时在场时停止；只有所有者在场时，对方的进度以两倍速度清除；无人时在 {decay} 秒内消退。',
+  '占领：据点 {r} 格内只有一个队伍的地面战斗单位时推进。飞行单位、舰船、地下隐匿单位、幻象以及运输中或撤退中的单位既不能占领也不能阻止。中立据点由 1 个单位占领需 {sec} 秒，每多 1 个单位加快 15%，最多 {max} 倍。敌方据点的速度为 {enemy} 倍，进度达到 {neu}% 时先变为中立。两队同时在场时停止；只有所有者在场时，对方的进度以两倍速度清除；无人时在 {decay} 秒内消退。',
   'Capture : la progression avance tant que seules les unités de combat terrestres d’une équipe se trouvent à {r} cases ou moins. Les unités volantes, les navires, les unités enfouies, les illusions et les unités transportées ou en retraite ne capturent pas et ne bloquent pas. Un point neutre demande {sec} s avec une unité ; chaque unité supplémentaire ajoute 15 % de vitesse, jusqu’à {max}×. Un point ennemi se capture à vitesse {enemy}× et devient d’abord neutre à {neu} % de progression. La progression s’arrête quand deux équipes sont présentes, s’efface deux fois plus vite quand seul le propriétaire est présent et retombe en {decay} s quand il n’y a personne.',
   'Einnahme: Der Fortschritt läuft, solange nur Boden-Kampfeinheiten eines Teams innerhalb von {r} Feldern stehen. Fliegende Einheiten, Schiffe, eingegrabene Einheiten, Illusionen sowie transportierte oder sich zurückziehende Einheiten nehmen weder ein noch blockieren sie. Ein neutraler Punkt braucht mit einer Einheit {sec} s; jede weitere Einheit bringt 15 % Tempo, bis zu {max}×. Ein feindlicher Punkt wird mit {enemy}× Tempo eingenommen und wird bei {neu} % Fortschritt zuerst neutral. Sind zwei Teams anwesend, steht der Fortschritt; ist nur der Besitzer da, wird er doppelt so schnell gelöscht; ist niemand da, verfällt er über {decay} s.')
 T('cwt_b1',

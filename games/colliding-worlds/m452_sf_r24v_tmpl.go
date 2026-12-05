@@ -150,7 +150,7 @@ func r24vTemplateOf(w *ContinentWorld) *r24uTemplate {
 		}
 		return p
 	}
-	out := &r24uTemplate{land: t.land, cut: t.cut, ranges: t.ranges, east: e, rough: t.rough, warp: t.warp, squeeze: r24vSqueeze,
+	out := &r24uTemplate{land: t.land, cut: t.cut, ranges: t.ranges, east: e, rough: t.rough, rift: t.rift, squeeze: r24vSqueeze,
 		bothCold: t.bothCold || e.bothCold, polar: (pol(t.polar) + pol(e.polar)) / 2}
 	for i, p := range []*r24uTemplate{t, e} {
 		c := half / 2
@@ -295,7 +295,7 @@ func r24vBuild(id, vr int, half bool) *r24uTemplate {
 	}
 	t.ranges = rs
 	t.rough = .46 + rng.Float64()*.2
-	t.warp = 8 + rng.Float64()*5
+	t.rift = 8 + rng.Float64()*5
 	return t
 }
 

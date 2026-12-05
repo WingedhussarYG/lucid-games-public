@@ -143,7 +143,7 @@ func (m *Mission) setupRagnar59(g *Game) {
 		rgBuilding59(g, 1, BMining, "원정 보급 창고 1", "0.45,0.25")
 		rgBuilding59(g, 3, BMining, "원정 보급 창고 2", "0.71,0.75")
 		if g.S.CampaignRewards59["ragnar:fleet"] {
-			m.run(g, []ScnAct{Reinforce("longship:1", "0.13,0.50"), Say("", "앞선 원정의 보상으로 용머리 장선 1척이 합류했습니다.")})
+			m.run(g, []ScnAct{Reinforce("longship:1", "0.13,0.50"), Say("", "앞선 원정의 보상으로 바이킹선 1척이 합류했습니다.")})
 		}
 	case 2:
 		for _, e := range g.Ents {

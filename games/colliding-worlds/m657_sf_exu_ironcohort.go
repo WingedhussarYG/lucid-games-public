@@ -55,7 +55,7 @@ func buildQWIroncohort(f *SFFaction) {
 		Tune: func(u *UnitData) { u.Garrison = 4 },
 	})
 	publicRegisterUnit(f, 52068, "irc_tepado", "")
-	publicRegisterUnit(f, 52069, "irc_dread", "irc_dread")
+	publicRegisterUnit(f, 52069, "irc_ironhulk", "irc_ironhulk")
 	publicRegisterUnit(f, 52070, "irc_punigal", "")
 	publicRegisterUnit(f, 52071, "irc_dinekur", "irc_ww")
 	f.U(SFUnit{Key: "irc_vutokur", Name: "항목", Role: RAssault, Bld: BSpecA, Age: 3, H: 3, Pow: 1.2, Src: "base",
@@ -83,9 +83,9 @@ func buildQWIroncohort(f *SFFaction) {
 	publicRegisterUnit(f, 52090, "irc_pred_executioner", "")
 	publicRegisterUnit(f, 52091, "irc_dinekur_mk1", "")
 	publicRegisterUnit(f, 52092, "irc_negagel", "")
-	publicRegisterUnit(f, 52093, "irc_dread_hellfire", "")
-	publicRegisterUnit(f, 52094, "irc_dread_ironclad", "")
-	publicRegisterUnit(f, 52095, "irc_dread_venerable", "")
+	publicRegisterUnit(f, 52093, "irc_ironhulk_hellfire", "")
+	publicRegisterUnit(f, 52094, "irc_ironhulk_ironclad", "")
+	publicRegisterUnit(f, 52095, "irc_ironhulk_venerable", "")
 	publicRegisterUnit(f, 52096, "irc_gogokat", "")
 	publicRegisterUnit(f, 52097, "irc_bapabi", "")
 	lrs := []struct {

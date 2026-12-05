@@ -130,6 +130,9 @@ type CivData struct {
 	Buildings []int      `json:"buildings"`
 	Techs     []int      `json:"techs"`
 	SF        *SFFaction `json:"-"`
+	// ModKey: a faction a user mod added (m734_mods.go). It keeps the Key and SF of the faction it is based on, so
+	// that faction's rules apply; ModKey is its own id in setups and saves.
+	ModKey string `json:"-"`
 
 	unitSet map[int]bool
 	techSet map[int]bool

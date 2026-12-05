@@ -1431,7 +1431,7 @@ func stpCRoofKit(m *Mesh, b stpCBSty, x0, y0, x1, y1, z float64, seed int) {
 	}
 }
 
-func stpCPylon(m *Mesh, b stpCBSty, x, y, z, h float64) {
+func stpCPwrnode(m *Mesh, b stpCBSty, x, y, z, h float64) {
 	m.Prism(x, y, z, h, 0.07, 6, b.wall2)
 	m.Prism(x, y, z+h*0.82, 0.03, 0.075, 6, b.trim)
 	m.Cone(x, y, z+h, 0.12, 0.07, 6, b.wall)
@@ -1690,7 +1690,7 @@ func stpCXFO(m *Mesh, b stpCBSty, k BKind, c *SFBCtx, g, a float64) {
 	switch k {
 	case BTownCenter:
 		for _, q := range [][2]float64{{0.35, 0.35}, {0.35, 3.65}, {3.65, 3.65}} {
-			stpCPylon(m, b, q[0], q[1], 0.05, ph+0.2)
+			stpCPwrnode(m, b, q[0], q[1], 0.05, ph+0.2)
 		}
 		m.SetMat(MatCeramic)
 		m.Prism(3.3, 0.62, 0.05, 0.05, 0.42, 6, b.wall2)
@@ -1706,12 +1706,12 @@ func stpCXFO(m *Mesh, b stpCBSty, k BKind, c *SFBCtx, g, a float64) {
 		}
 		stpCCrates(m, b, 0.12, 1.25, 4, 3)
 	case BHouse:
-		stpCPylon(m, b, 1.83, 0.18, 0.05, ph*0.7)
+		stpCPwrnode(m, b, 1.83, 0.18, 0.05, ph*0.7)
 		stpCCrates(m, b, 0.13, 1.72, 2, 1)
 		stpCFin(m, b, 1.25, 1.0, 0.7*g-0.02, 0.22, 0.32)
 	case BBarracks:
-		stpCPylon(m, b, 2.85, 0.15, 0.05, ph)
-		stpCPylon(m, b, 2.85, 2.85, 0.05, ph)
+		stpCPwrnode(m, b, 2.85, 0.15, 0.05, ph)
+		stpCPwrnode(m, b, 2.85, 2.85, 0.05, ph)
 		stpCBarrierPosts(m, b, v3(2.82, 0.35, 0), v3(2.82, 0.95, 0), 3)
 		stpCBarrierPosts(m, b, v3(2.82, 2.05, 0), v3(2.82, 2.65, 0), 3)
 		for _, y := range []float64{0.6, 2.4} {
@@ -1719,7 +1719,7 @@ func stpCXFO(m *Mesh, b stpCBSty, k BKind, c *SFBCtx, g, a float64) {
 		}
 		stpCCrates(m, b, 0.06, 0.06, 2, 4)
 	case BStable:
-		stpCPylon(m, b, 2.88, 2.88, 0.05, ph)
+		stpCPwrnode(m, b, 2.88, 2.88, 0.05, ph)
 		for _, y := range []float64{0.62, 2.38} {
 			m.Glow(b.glow, v3(2.76, y-0.03, 0.1), v3(2.76, y+0.03, 0.1), v3(2.76, y+0.03, 0.95), v3(2.76, y-0.03, 0.95))
 		}
@@ -1734,7 +1734,7 @@ func stpCXFO(m *Mesh, b stpCBSty, k BKind, c *SFBCtx, g, a float64) {
 		}
 	case BSiege:
 		for _, q := range [][2]float64{{3.85, 0.15}, {3.85, 3.85}} {
-			stpCPylon(m, b, q[0], q[1], 0.05, ph+0.15)
+			stpCPwrnode(m, b, q[0], q[1], 0.05, ph+0.15)
 		}
 		zt := 1.35*g + 0.5
 		for _, y := range []float64{0.5, 2.8} {
@@ -1749,7 +1749,7 @@ func stpCXFO(m *Mesh, b stpCBSty, k BKind, c *SFBCtx, g, a float64) {
 		stpCPropTIE(m, 2.5, 1.5, 0.14, 0.95, 0.35, hexc(0x70747a), hexc(0x1c1e22))
 		m.Begin(2)
 		for _, q := range [][2]float64{{1.15, 0.2}, {3.85, 0.2}, {3.85, 2.55}} {
-			stpCPylon(m, b, q[0], q[1], 0.05, ph)
+			stpCPwrnode(m, b, q[0], q[1], 0.05, ph)
 		}
 		for _, x := range []float64{1.0, 2.6} {
 			stpCFin(m, b, x, 3.2, 1.0*g, 0.32, 0.5)
@@ -1757,7 +1757,7 @@ func stpCXFO(m *Mesh, b stpCBSty, k BKind, c *SFBCtx, g, a float64) {
 		stpCCrates(m, b, 0.15, 1.7, 3, 6)
 	case BUniversity:
 		for _, q := range [][2]float64{{2.85, 0.15}, {2.85, 2.85}} {
-			stpCPylon(m, b, q[0], q[1], 0.05, ph)
+			stpCPwrnode(m, b, q[0], q[1], 0.05, ph)
 		}
 		for i := 0; i < 3; i++ {
 			an := float64(i)*2*math.Pi/3 + 0.4
@@ -1772,7 +1772,7 @@ func stpCXFO(m *Mesh, b stpCBSty, k BKind, c *SFBCtx, g, a float64) {
 		}
 	case BCastle:
 		for _, y := range []float64{1.45, 2.55} {
-			stpCPylon(m, b, 3.88, y, 0.05, ph)
+			stpCPwrnode(m, b, 3.88, y, 0.05, ph)
 		}
 		for _, y := range []float64{0.9, 3.1} {
 			p := v3(3.55, y, 0.75*g)
@@ -1798,12 +1798,12 @@ func stpCXFO(m *Mesh, b stpCBSty, k BKind, c *SFBCtx, g, a float64) {
 		}
 	case BSpecA:
 		for _, q := range [][2]float64{{0.15, 1.6}, {0.15, 2.4}, {3.85, 1.6}, {3.85, 2.4}} {
-			stpCPylon(m, b, q[0], q[1], 0.05, ph)
+			stpCPwrnode(m, b, q[0], q[1], 0.05, ph)
 		}
 	case BDefInf, BDefVeh, BDefAir:
 		s := c.S
 		if s > 1 {
-			stpCPylon(m, b, 0.15, 0.15, 0.02, 0.55)
+			stpCPwrnode(m, b, 0.15, 0.15, 0.02, 0.55)
 			stpCCrates(m, b, 0.08, s-0.3, 1, int(k))
 		}
 	}
@@ -1814,7 +1814,7 @@ func stpCXFO(m *Mesh, b stpCBSty, k BKind, c *SFBCtx, g, a float64) {
 		m.SetMat(MatMetal)
 		m.Lathe(1.0, 1.3, 0.7*g+0.07, 0.03, [][2]float64{{0, 0.205}, {1, 0.205}}, 6, b.glow, false)
 		stpCGlowLast(m, 6)
-		stpCPylon(m, b, 0.17, 1.82, 0.05, 0.6)
+		stpCPwrnode(m, b, 0.17, 1.82, 0.05, 0.6)
 	}
 }
 
@@ -2117,7 +2117,7 @@ func stpCWonderFO(m *Mesh, b stpCBSty, c *SFBCtx, g float64) {
 	for i := 0; i < 6; i++ {
 		an := float64(i) * math.Pi / 3
 		p := v3(cx+math.Cos(an)*3.1, cy+math.Sin(an)*3.1, 0.46)
-		stpCPylon(m, b, p.X, p.Y, 0.46-0.04, 0.7)
+		stpCPwrnode(m, b, p.X, p.Y, 0.46-0.04, 0.7)
 	}
 	m.Begin(2)
 	z0 := 0.86
@@ -2346,7 +2346,7 @@ func stpCDefDetail(m *Mesh, b stpCBSty, k BKind, c *SFBCtx, g, a float64) {
 			m.Loft([]float64{0.28, 0.72}, [][][2]float64{stpCTrap(0.42, 0.26, h-0.1, 0.32), stpCTrap(0.34, 0.22, h-0.1, 0.26)}, b.wall2, true)
 			m.Glow(b.glow, v3(0.722, 0.38, h+0.04), v3(0.722, 0.62, h+0.04), v3(0.722, 0.6, h+0.09), v3(0.722, 0.4, h+0.09))
 			m.Face(b.trim, v3(0.28, 0.29, h+0.16), v3(0.72, 0.33, h+0.16), v3(0.72, 0.67, h+0.16), v3(0.28, 0.71, h+0.16))
-			stpCPylon(m, b, 0.15, 0.85, 0.02, 0.45)
+			stpCPwrnode(m, b, 0.15, 0.85, 0.02, 0.45)
 		case stpRes:
 			m.Box(0.28, 0.28, h, 0.72, 0.72, h+0.04, b.dark, hexc(0x6a5a3a))
 			for _, q := range [][2]float64{{0.3, 0.3}, {0.7, 0.3}, {0.7, 0.7}, {0.3, 0.7}} {

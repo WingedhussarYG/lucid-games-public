@@ -97,6 +97,9 @@ func configFromData(b []byte) Config {
 		c.Players = defaultConfig().Players
 	}
 	v22NormalizeConfig(&c)
+	if !modeOffered(c.Mode) {
+		c.Mode = gameModes[0].Key // a mode of an earlier release that is no longer offered
+	}
 	c.MapType = canonMapKey(c.MapType)
 	if mapDefOf(c.MapType).Key != c.MapType {
 		c.MapType = sfDefaultMap
@@ -265,6 +268,9 @@ func (a *App) Update() error {
 		}
 	}
 	u.keys = inpututil.AppendJustPressedKeys(u.keys)
+	if _, wy := ebiten.Wheel(); wy != 0 {
+		u.wheelY += wy
+	}
 	if inpututil.IsKeyJustPressed(ebiten.KeyF11) || (inpututil.IsKeyJustPressed(ebiten.KeyEnter) && ebiten.IsKeyPressed(ebiten.KeyAlt)) {
 		ebiten.SetFullscreen(!ebiten.IsFullscreen())
 		a.cfg.Fullscreen = ebiten.IsFullscreen()
@@ -353,10 +359,12 @@ func (a *App) Draw(screen *ebiten.Image) {
 		case sCampMode:
 			a.drawCampaignMode(screen)
 		}
+		a.drawModMenuBadge(screen)
 		a.drawTooltipSimple(screen)
 	}
 	u.clk.ok = false
 	u.keys = u.keys[:0]
+	u.wheelY = 0
 	if shotPath != "" {
 		a.shot(screen)
 	}
@@ -869,7 +877,7 @@ func (a *App) drawSetup(dst *ebiten.Image) {
 		modeNames = append(modeNames, m.Name)
 		modeKeys = append(modeKeys, m.Key)
 	}
-	mi := u.spinner(dst, rect{ox, oy, ow, sh}, "게임 모드", modeNames, indexOf(modeKeys, c.Mode))
+	mi := u.spinner(dst, rect{ox, oy, ow, sh}, "게임 모드", modeNames, max(0, indexOf(modeKeys, c.Mode)))
 	c.Mode = modeKeys[mi]
 	if u.hover(rect{ox, oy, ow, sh}) {
 		u.tooltip = append(u.tooltip[:0], gameModes[mi].Name, gameModes[mi].Desc)
@@ -1034,9 +1042,21 @@ func (a *App) drawCivPicker(dst *ebiten.Image) {
 		br := civPickerButton(u, i)
 		name, key := "무작위", ""
 		if i < len(civs) {
-			name, key = civs[i].Name, civs[i].Key
+			name, key = civs[i].Name, civID(civs[i])
 		}
-		if u.button(dst, br, name, true) {
+		clicked := u.button(dst, br, name, true)
+		if i < len(civs) {
+			if _, emblem := modCivDesc(civs[i]); emblem != "" { // a user mod's faction emblem (m734_mods.go)
+				if im := modPicture(emblem, 64); im != nil {
+					s := br.H - 6*u.Sc
+					op := &ebiten.DrawImageOptions{Filter: ebiten.FilterLinear}
+					op.GeoM.Scale(s/64, s/64)
+					op.GeoM.Translate(br.X+3*u.Sc, br.Y+3*u.Sc)
+					dst.DrawImage(im, op)
+				}
+			}
+		}
+		if clicked {
 			a.cfg.Players[a.civPick].CivKey = key
 			a.civPick = -1
 			return
@@ -1046,6 +1066,9 @@ func (a *App) drawCivPicker(dst *ebiten.Image) {
 			tip := []string{cv.Name + " — " + cv.Type}
 			if f := cv.SF; f != nil {
 				tip = append(tip, sfFranchiseName(f.Franchise)+" · "+f.Origin, f.Desc)
+				if desc, _ := modCivDesc(cv); desc != "" {
+					tip = append(tip, desc)
+				}
 				tip = append(tip, "진영 보너스")
 				tip = append(tip, cv.Bonuses...)
 				tip = append(tip, "팀 보너스: "+cv.Team, "자신과 상호 동맹에 적용 · 동일 진영 팀 보너스는 중복되지 않음")
@@ -1162,40 +1185,8 @@ func (a *App) nextMission() bool {
 	return true
 }
 
-var helpLines = []string{
-	"[조작] 왼쪽 클릭/끌기: 선택 · 두 번 클릭: 같은 유닛 모두 · 오른쪽 클릭: 이동/공격/채집/건설/집결지",
-	"[카메라] 화살표·화면 가장자리·가운데 버튼 끌기: 이동 · 휠: 확대/축소 · 미니맵 클릭: 이동",
-	"[명령 칸] Q W E R T / A S D F G / Z X C V B 가 명령 칸 위치와 같습니다. Shift+생산: 5개씩",
-	"[단축키] H 마을 회관 · . 노는 주민 · , 노는 군사 · Ctrl+숫자 부대 지정 · 숫자 부대 선택(두 번: 이동)",
-	"Space 공격받는 곳으로 · Del 삭제 · F1 문명 정보 · F2 통계 · F3 일시 정지 · F4 목표 · F5 저장 · F6 외교 · F10/Esc 메뉴 · F11 전체 화면",
-	"[주둔] 군사·주민을 고르고 성·탑·마을 회관 등에 Alt+오른쪽 클릭(또는 '주둔' 명령). 마을 종: 주민 모두 대피 · 수송선: 오른쪽 클릭으로 태우고 땅을 눌러 내리기",
-	"[가축] 양 근처로 유닛을 보내면 내 것이 됩니다. 주민으로 내 양을 오른쪽 클릭하면 잡아서 식량을 모읍니다.",
-	"[지형] 깊은 물은 배만, 땅은 땅 유닛만 다닙니다. 얕은 여울(밝은 청록색 물)은 걸어서 건널 수 있고 배는 지나가지 못합니다.",
-	"[저장] 게임 중 F5 또는 메뉴 → 게임 저장. 메인 메뉴 '저장한 게임 불러오기'에서 이어 합니다.",
-	"[성벽] 성벽은 누른 채 끌어 한 줄로 짓습니다. 성문은 R로 방향을 바꾸고 내 성벽 위에 놓을 수 있으며, 아군만 지나갑니다(잠그기 가능).",
-	"[대형·외교] 여러 군사 유닛을 고르면 명령 칸에서 횡대·엇갈린 대형·방진·측면 대형을 고릅니다. F6: 외교(동맹·중립·적, 공물).",
-	"[공성] 트레뷰셋은 설치해야 공격합니다(약 4초). 공성추에는 보병 5기까지 태울 수 있고 태운 수만큼 빨라집니다.",
-	"[공성] 동아시아 문명은 망고넬 대신 신기전 화차를 만듭니다. 일반 군사 건물에서도 지역 유닛(경장 투창 기병·계약 용병 보병·화창 기병 등)이 나오고, 베르베르·이탈리아·베트남의 동맹은 그 팀 보너스 유닛을 함께 씁니다.",
-	"[국왕 시해] 왕은 성 안에서 시작하고, 성이 무너지면 다른 건물로 달아나 숨습니다. [모든 기술] 일반 게임 설정에서 고르면 모든 문명이 일반 유닛·기술을 모두 씁니다.",
-	"[교역] 시장에서 교역 마차, 부두에서 교역선(봉건 시대)을 만들고 다른 플레이어(동맹·중립·적 모두)의 시장(부두)을 오른쪽 클릭하면 내 시장(부두)과 오가며 금을 나릅니다. 멀수록 한 번에 많이 법니다. 시장의 '대상' 연구로 교역 유닛이 빨라집니다.",
-	"[어획 장치] 어선을 고르고 '어획 장치'(목재 100, 부두 필요)를 물 위에 지으면 바다 농장처럼 식량 710을 냅니다. 고갈되면 남아 있으니 어선으로 오른쪽 클릭하거나 '수리'를 눌러 목재 100으로 고쳐 다시 씁니다('자동 수리' 가능).",
-	"[소리] 효과음·대사·배경음악은 모두 실행 중에 합성합니다. 메인 메뉴 또는 게임 메뉴(F10)의 '설정'에서 음량과 화면 글자 크기를 조절합니다.",
-	"[캠페인] 모든 캠페인은 실제 역사를 바탕으로 새로 쓴 시리즈입니다(같은 인물의 이야기는 한 캠페인에). 임무 소개 화면의 '공략 보기', 게임 메뉴의 '임무 공략'에서 공략을 봅니다. [시작 위치] 일반 게임 설정의 '시작 위치'에서 고정(실제 지형은 역사 속 자리, 그 밖의 지도는 고른 원형 배치)·무작위를 고릅니다. 무작위는 매 게임 새 자리에서 시작하고, 팀전이면 같은 팀이 서로 가까이 모입니다.",
-	"[전투] 군사 유닛의 '제자리 지키기'를 켜면 쫓아가지 않고 사거리 안의 적만 칩니다. [경제] 제분소·부두의 '자동 재건설'로 고갈된 농장·어획 장치를 저절로 다시 짓습니다(켜고 끌 수 있음).",
-	"[고대 문명] 일반 게임 설정의 '문명: 고대 문명 ▶'으로 고대 게임(석기·도구·청동기·철기 시대, 화약 없음)을 고릅니다. 캠페인의 '고대 문명' 탭은 대륙별 캠페인과 따로 묶은 고대 캠페인 16개입니다.",
-	"[고유 건물] 해외 상관(포르투갈)·대상 숙소(힌두스탄·페르시아)·변경 보루(불가리아)는 따로 짓고, 장원 농가(폴란드)·정착지(잉카 등)·주탑(시칠리아)·성벽 교회(아르메니아·조지아)·항구(말레이)는 일반 건물 대신 짓습니다. 짐수레는 움직이는 하차 장소입니다.",
-	"[화면] 건물 뒤에 가린 유닛은 가린 부분만 플레이어 색 실루엣으로 보입니다. 유닛은 16방향·걷기 8장으로 움직입니다. 성주 시대부터 마을 중심 건물 둘레에 돌 포장이 깔립니다.",
-	"[고유 유닛] 신기전 궁병(조선)의 화살은 반드시 맞고 3초 동안 불태웁니다. 팔라 왕실 근위 전차는 명령 단추로 근접·원거리 모드를 바꾸고(컴퓨터는 상대에 맞춰 스스로 바꿈), 차르 기마 근위대는 말이 쓰러지면 도보로 다시 일어섭니다.",
-	"[요나라 목장] 요나라는 농장 대신 목장(4×4칸, 목재 110, 가축 3마리×식량 115, 목동 2명)을 짓습니다. 제분소의 가축화·유목·계절 이동 방목으로 가축이 늘어납니다.",
-	"[치트] Enter로 채팅창을 열고 입력합니다.",
-	"grant food — 식량 +10000 · grant wood — 나무 +10000 · grant gold — 금 +10000 · grant stone — 석재 +10000",
-	"grant all — 모든 자원 +100000 · reveal map — 지도 밝히기 · lift fog — 전장의 안개 제거 · instant work — 즉시 건설·채집·생산",
-	"무적 (또는 invincible) — 내 유닛·건물 무적 · age up — 시대 발전",
-	"win now — 즉시 승리 · resign — 항복 · self destruct — 자폭 · clear enemies — 모든 적 제거 · remove player # — #번 플레이어 제거",
-	"[충돌하는 세계 치트] supply food / supply fiber / supply aether / supply ore — 자원 +10000 · instant ops — 즉시 건설·훈련·연구 · scan sector — 지도 탐색 · clear fog — 안개 제거",
-	"claim victory — 승리 · order surrender — 모든 적 파괴 · boost firepower · focus forward batteries · free energy · fast interceptors · dismiss rival # — #번 플레이어 제거",
-	"daybreak wing · silverwing trader · boundless citadel · star king citadel · sirius citadel · first light storm · azure dragon — 신성 연대기 함선·기동 요새 소환",
-}
+// helpLines: 도움말 본문. 내용은 m088_sf_cheats.go 의 init 에서 채운다(치트 목록은 helpText).
+var helpLines []string
 
 var helpScroll float64
 
@@ -1214,7 +1205,7 @@ func (a *App) drawHelp(dst *ebiten.Image) {
 	total := 0.0
 	for ; fs >= 12; fs-- {
 		lines, gaps, total = nil, nil, 0
-		for _, l := range helpLines {
+		for _, l := range helpText() {
 			wl := u.wrap(l, r.W-60*u.Sc, fs)
 			for i, x := range wl {
 				lines = append(lines, x)
@@ -1233,7 +1224,7 @@ func (a *App) drawHelp(dst *ebiten.Image) {
 		fs = 12
 	}
 	maxScroll := math.Max(0, total-(bottom-top))
-	if _, wy := ebiten.Wheel(); wy != 0 {
+	if wy := u.takeWheel(); wy != 0 {
 		helpScroll -= wy * 40 * u.Sc
 	}
 	helpScroll = math.Max(0, math.Min(maxScroll, helpScroll))
@@ -1340,7 +1331,7 @@ func (a *App) drawLoad(dst *ebiten.Image) {
 	if len(a.saves) == 0 {
 		u.text(dst, "저장한 게임이 없습니다. 게임 중 F5 또는 메뉴(F10) → 게임 저장으로 저장할 수 있습니다.", r.X+24*u.Sc, top+10*u.Sc, 15, colText, alignLeft)
 	}
-	if _, wy := ebiten.Wheel(); wy != 0 && u.mx >= r.X && u.mx < r.X+listW+24*u.Sc {
+	if wy := u.takeWheel(); wy != 0 && u.mx >= r.X && u.mx < r.X+listW+24*u.Sc {
 		if wy > 0 {
 			a.loadTop--
 		} else {

@@ -35,7 +35,7 @@ export const namedShipAppearance:Record<string,Design>={
  'harbor-twelfth-dock':{masts:1,beam:1.03,depth:.17,rig:'gaff',castle:0.07,guns:5,rows:2,oars:false,torn:false,ornament:false,wood:'#654737',sails:'#bcb680',trim:'#d2bc8d',stripe:'#397b80'},
  'legendary-copper-meridian':{masts:2,beam:1.11,depth:.17,rig:'gaff',castle:0.12,guns:6,rows:1,oars:false,torn:false,ornament:false,wood:'#654737',sails:'#a3beba',trim:'#d2bc8d',stripe:'#397b80'},
  'legendary-ivory-delta':{masts:3,beam:1.19,depth:.17,rig:'lateen',castle:0.17,guns:7,rows:2,oars:false,torn:false,ornament:false,wood:'#654737',sails:'#e4b782',trim:'#d2bc8d',stripe:'#397b80'},
- 'legendary-reed-compass':{masts:1,beam:0.79,depth:.17,rig:'junk',castle:0.02,guns:8,rows:1,oars:true,torn:false,ornament:false,wood:'#654737',sails:'#7f9ab7',trim:'#d2bc8d',stripe:'#397b80'},
+ 'legendary-queen-annes-revenge':{masts:3,beam:1.05,depth:.2,rig:'square',castle:0.12,guns:10,rows:2,oars:false,torn:false,ornament:true,wood:'#3b2c22',sails:'#d9cfb4',trim:'#b8955a',stripe:'#2b2b2b'},
  'legendary-saffron-ferry':{masts:2,beam:0.87,depth:.17,rig:'square',castle:0.07,guns:9,rows:2,oars:false,torn:false,ornament:false,wood:'#654737',sails:'#d3a0a7',trim:'#d2bc8d',stripe:'#397b80'},
  'legendary-cedar-basin':{masts:3,beam:0.95,depth:.17,rig:'gaff',castle:0.12,guns:10,rows:1,oars:false,torn:false,ornament:false,wood:'#654737',sails:'#bcb680',trim:'#d2bc8d',stripe:'#397b80'},
  'boss-teach':{masts:3,beam:1.07,depth:.22,rows:2,guns:8,castle:.18,wood:'#4c3329',stripe:'#9e7650',sails:'#c7b991'},
@@ -43,11 +43,11 @@ export const namedShipAppearance:Record<string,Design>={
  'boss-hornigold':{masts:2,beam:.84,rig:'gaff',rows:1,guns:5,castle:.09,wood:'#443b2e',stripe:'#878662'},
  'boss-bellamy':{masts:3,beam:1.15,rows:2,guns:8,castle:.15,wood:'#754728',stripe:'#dbb776',sails:'#d4c59b'},
  'boss-vane':{masts:2,beam:.78,rig:'gaff',rows:1,guns:6,castle:.08,wood:'#43332e',sails:'#b6b29c',stripe:'#a34636'},
- 'boss-cask':{masts:3,beam:1.18,rows:2,guns:10,castle:.22,wood:'#302c2a',stripe:'#9d8351',sails:'#afa483',ornament:true},
- 'boss-hale':{masts:3,beam:1.12,rows:2,guns:8,castle:.22,wood:'#3e5b4f',sails:'#a1afa0',stripe:'#576f5c',torn:true},
+ 'boss-flint':{masts:3,beam:1.18,rows:2,guns:10,castle:.22,wood:'#302c2a',stripe:'#9d8351',sails:'#afa483',ornament:true},
+ 'boss-jones':{masts:3,beam:1.12,rows:2,guns:8,castle:.22,wood:'#3e5b4f',sails:'#a1afa0',stripe:'#576f5c',torn:true},
  'boss-hayreddin':{masts:3,beam:.71,depth:.15,rig:'lateen',rows:1,guns:5,castle:.16,oars:true,wood:'#613d28',sails:'#cda45c',trim:'#cbaa58'},
  'boss-wangzhi':{masts:4,beam:1.32,depth:.25,rig:'junk',rows:2,guns:9,castle:.24,wood:'#684328',sails:'#ab8651',stripe:'#994437'},
- 'boss-baekrin':{masts:2,beam:1.35,depth:.24,rig:'junk',rows:2,guns:9,castle:.24,oars:true,wood:'#6b4929',sails:'#d3b26d',trim:'#c7a44c',stripe:'#547365',ornament:true},
+ 'boss-gildong':{masts:2,beam:1.35,depth:.24,rig:'junk',rows:2,guns:9,castle:.24,oars:true,wood:'#6b4929',sails:'#d3b26d',trim:'#c7a44c',stripe:'#547365',ornament:true},
 };
 export function shipAppearance(hull:Hull):ShipAppearance{
  const id=hullDesignId(hull.id),art=hullArt(hull),east=art.category==='east'||hull.buildRegion==='동아시아',galley=/galley|galleass|xebec/.test(id),turtle=id.includes('turtle');

@@ -10,12 +10,16 @@ import 'common.dart';
 import 'modules.dart';
 import 'host.dart';
 import 'language.dart';
+import 'mods.dart';
 
 void main(){WidgetsFlutterBinding.ensureInitialized();final theme=ThemeData(useMaterial3:true,colorScheme:ColorScheme.fromSeed(seedColor:const Color(0xff0b6b6b),surface:const Color(0xfff6f2e9)),fontFamily:'Lucid Noto Sans',fontFamilyFallback:const ['Lucid Noto Sans SC']);
  runApp(MaterialApp(title:'Lucid Games Public',theme:theme,home:const Home()));}
 class Home extends StatefulWidget{const Home({super.key});@override State<Home> createState()=>HomeState();}
 class HomeState extends State<Home>{
  Directory? root;Map<String,Map<String,dynamic>> online={};String? error,busy;double? progress;
+ Map<String,int> modCounts={};
+ ModStore get modStore=>ModStore(root!);
+ void countMods(){if(root==null)return;final counts=<String,int>{};for(final id in modGames){try{final n=modStore.list(id,installed(root!,id)).where((r)=>r.enabled&&r.valid&&r.compatible).length;if(n>0)counts[id]=n;}catch(_){}}if(mounted)setState(()=>modCounts=counts);}
  @override void initState(){super.initState();load();}
  static const hints=MethodChannel('games.lucidpublic.launcher/language');
  Future<void> load() async {
@@ -30,6 +34,7 @@ class HomeState extends State<Home>{
   }on MissingPluginException {}
   if(!mounted)return;
   setState(()=>root=r);
+  countMods();
   await refresh();
  }
  Future<void> refresh() async {
@@ -57,6 +62,8 @@ class HomeState extends State<Home>{
  Future<Map<String,dynamic>> runHost(String id,String mode,Directory base,{Map<String,dynamic>? job})async{
   final module=installed(root!,id);if(module==null)throw StateError(tr('먼저 게임을 다운로드하세요.'));
   final h=await GameHost.start(module,Directory('${base.path}/$id/$mode'),id,mode);h.transferJob=job;
+  // enabled mods are checked again now; transfer jobs (import/export) never get them
+  if(job==null){try{final prepared=modStore.prepare(id,module);h.mods=prepared?.manifest;h.modAssets=prepared?.assets??{};}catch(e){info(e.toString());}}
   try{
    if(!mounted)throw StateError('Launcher closed');
    final result=await Navigator.of(context).push<Map<String,dynamic>>(MaterialPageRoute(builder:(_)=>GameScreen(h)));
@@ -202,7 +209,7 @@ class HomeState extends State<Home>{
    final combined={for(final e in [...saved,...queued])"${e['payload']['mode']}/${e['payload']['slot']??''}":e};
    if(combined.isNotEmpty)entries[id]={'saves':combined.values.toList()};
   }
-  final data=utf8.encode(jsonEncode({'format':'lucid-public-save','edition':'public','version':1,'exportedAt':DateTime.now().toUtc().toIso8601String(),'games':entries,if(recoveryEntries(dir).isNotEmpty)'recovered':recoveryEntries(dir)}));
+  final data=utf8.encode(jsonEncode({'format':'lucid-public-save','edition':'public','version':1,'exportedAt':DateTime.now().toUtc().toIso8601String(),'games':entries,if(recoveryEntries(dir).isNotEmpty)'recovered':recoveryEntries(dir),if(modStore.enabledAll().isNotEmpty)'mods':modStore.enabledAll()}));
   if(data.length>512*1024*1024)throw FormatException(tr('512 MB 제한'));
   await FilePicker.platform.saveFile(dialogTitle:tr('통합 세이브 내보내기'),fileName:'Lucid-Public-Saves-${DateTime.now().toUtc().toIso8601String().substring(0,10)}.lpsave.json',bytes:Uint8List.fromList(data));
  }
@@ -221,6 +228,7 @@ class HomeState extends State<Home>{
   setState(()=>progress=0);
   await downloadGame(root!,game,progress:(received,total){if(mounted)setState(()=>progress=received/total);});
   info(gameName(game['id'])+' · '+tr('다운로드 완료'));
+  countMods();
  }
  Widget gameTile(String id){
   final desktopOnly=!mobileGames.containsKey(id);
@@ -233,10 +241,12 @@ class HomeState extends State<Home>{
    const SizedBox(height:8),Text(title,style:Theme.of(context).textTheme.titleMedium),
    if(desktopOnly)Text(tr('휴대폰·태블릿에서는 플레이할 수 없습니다. 키보드와 마우스가 있는 데스크톱 컴퓨터에서 플레이하세요.'),style:Theme.of(context).textTheme.bodySmall),
    if(!desktopOnly)Text(ready?tr('기기 저장됨')+' · ${saved?['version']}':game==null?tr('다운로드 연결 필요'):'${((game['bytes'] as int)/1048576).ceil()} MB',style:Theme.of(context).textTheme.bodySmall),
+   if(ready&&(modCounts[id]??0)>0)Text('${tr('모드 적용')} · ${modCounts[id]}',style:Theme.of(context).textTheme.bodySmall?.copyWith(color:const Color(0xff5b2a86),fontWeight:FontWeight.bold)),
    const SizedBox(height:8),
    if(desktopOnly)OutlinedButton(onPressed:null,child:Text(tr('이 기기에서는 플레이 불가')))
    else Wrap(spacing:4,runSpacing:4,children:[
     FilledButton(onPressed:ready?(busy==null?()=>action(title,()=>choosePlay(id)):null):canDownload?()=>action(title,()=>download(game!)):null,child:Text(ready?tr('플레이'):tr('다운로드'))),
+    if(ready&&modGames.contains(id))OutlinedButton(onPressed:busy==null?()async{await Navigator.of(context).push(MaterialPageRoute(builder:(_)=>ModsScreen(modStore,id,mod)));countMods();}:null,child:Text(tr('모드'))),
     if(ready&&game!=null&&game['sha256']!=saved?['sha256'])
      IconButton(tooltip:tr('업데이트 다운로드'),icon:const Icon(Icons.system_update_alt),onPressed:canDownload?()=>action(title,()=>download(game)):null),
    ]),
@@ -296,6 +306,58 @@ class GameScreenState extends State<GameScreen> with WidgetsBindingObserver{
   }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(e.toString())));draining=false;}
  }
  @override Widget build(BuildContext c)=>PopScope(canPop:pop,onPopInvokedWithResult:(ok,_) {if(!ok)leave();},
- child:Scaffold(appBar:AppBar(automaticallyImplyLeading:false,leading:IconButton(tooltip:tr('런처로 돌아가기'),icon:const Icon(Icons.arrow_back),onPressed:leave),title:Text(gameName(widget.host.slug))),body:Stack(children:[
+ child:Scaffold(appBar:AppBar(automaticallyImplyLeading:false,leading:IconButton(tooltip:tr('런처로 돌아가기'),icon:const Icon(Icons.arrow_back),onPressed:leave),title:Text(gameName(widget.host.slug)+(widget.host.mods==null||widget.host.transferJob!=null?'':' · ${tr('모드 적용')} (${(widget.host.mods!['mods'] as List).length})'))),body:Stack(children:[
  WebViewWidget(controller:controller),if(widget.host.transferJob!=null)const ColoredBox(color:Color(0xfff6f2e9),child:Center(child:CircularProgressIndicator()))])));
+}
+
+// Mods of one game: the rights notice, import (.zip), switch on/off, load order and remove. Changes apply at the next start.
+class ModsScreen extends StatefulWidget{
+ final ModStore store;final String game;final Directory? module;
+ const ModsScreen(this.store,this.game,this.module,{super.key});
+ @override State<ModsScreen> createState()=>ModsScreenState();
+}
+class ModsScreenState extends State<ModsScreen>{
+ List<ModRow> rows=[];bool busy=false;
+ @override void initState(){super.initState();reload();}
+ void reload(){try{rows=widget.store.list(widget.game,widget.module);}catch(e){rows=[];show(e.toString());}if(mounted)setState((){});}
+ void show(String msg){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(msg)));}
+ Future<void> run(Future<void> Function() fn)async{if(busy)return;setState(()=>busy=true);try{await fn();}catch(e){show(e.toString());}finally{if(mounted)setState(()=>busy=false);reload();}}
+ Future<void> importZip()async{
+  final picked=await FilePicker.platform.pickFiles(type:FileType.custom,allowedExtensions:['zip']);if(picked==null)return;
+  final path=picked.files.single.path;if(path==null)throw StateError(tr('선택한 파일을 열 수 없습니다.'));
+  final row=widget.store.importZip(widget.game,File(path));
+  show(tr('가져옴: {0} (꺼진 상태)').replaceAll('{0}','${row.name} ${row.version}'));
+ }
+ Future<void> remove(ModRow r)async{
+  final ok=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(content:Text(tr('이 모드를 삭제할까요? 이 기기에서 모드 파일이 지워집니다.')),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:Text(tr('취소'))),FilledButton(onPressed:()=>Navigator.pop(c,true),child:Text(tr('삭제')))]))??false;
+  if(ok)widget.store.remove(widget.game,r.id);
+ }
+ @override Widget build(BuildContext context){
+  final supported=widget.module!=null&&rows.every((r)=>!r.valid||r.supported);
+  return Scaffold(appBar:AppBar(title:Text('${tr('모드')} · ${gameName(widget.game)}')),body:SafeArea(child:ListView(padding:const EdgeInsets.all(16),children:[
+   Container(padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:const Color(0xfff3ecfa),border:const Border(left:BorderSide(color:Color(0xff7b4fa8),width:4))),
+    child:Text(tr('모드는 사용자가 만든 것입니다. Lucid Games는 모드를 검토하거나 보증하지 않습니다. 모드에는 다른 사람에게 권리가 있는 이름이나 이미지가 들어 있을 수 있으며, 무엇을 설치하고 쓸지는 사용자 책임입니다. 모드에는 데이터와 이미지만 들어갈 수 있고, 프로그램 코드가 든 파일은 거부합니다.'))),
+   const SizedBox(height:12),
+   if(widget.module==null)Text(tr('먼저 게임을 다운로드하세요.'))else if(!supported)Text(tr('이 게임의 현재 판은 아직 모드를 지원하지 않습니다.')),
+   Wrap(spacing:8,children:[FilledButton(onPressed:busy?null:()=>run(importZip),child:Text(tr('.zip 가져오기')))]),
+   const SizedBox(height:8),
+   Text(tr('변경은 다음에 게임을 시작할 때 반영됩니다. 모드는 이 순서대로 적용되며, 아래쪽 모드가 우선합니다.'),style:Theme.of(context).textTheme.bodySmall),
+   const SizedBox(height:8),
+   if(rows.isEmpty)Text(tr('이 게임에 설치된 모드가 없습니다.')),
+   for(var i=0;i<rows.length;i++)Card(child:Padding(padding:const EdgeInsets.all(8),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+    Row(children:[
+     Switch(value:rows[i].enabled&&rows[i].valid,onChanged:!rows[i].valid||busy?null:(on)=>run(()async=>widget.store.setEnabled(widget.game,rows[i].id,on))),
+     Expanded(child:Text(rows[i].valid?'${rows[i].name} ${rows[i].version}':rows[i].id,style:Theme.of(context).textTheme.titleSmall)),
+    ]),
+    if(rows[i].valid)Text('${tr('제작')} ${rows[i].author}',style:Theme.of(context).textTheme.bodySmall),
+    if(!rows[i].valid)Text('${tr('거부됨')}: ${rows[i].error}',style:const TextStyle(color:Color(0xffb3261e))),
+    if(rows[i].valid&&!rows[i].compatible)Text(tr('설치된 게임 판과 맞지 않음'),style:const TextStyle(color:Color(0xffb3261e))),
+    Wrap(spacing:4,children:[
+     IconButton(tooltip:tr('위로'),icon:const Icon(Icons.arrow_upward),onPressed:busy||i==0?null:()=>run(()async=>widget.store.move(widget.game,rows[i].id,-1))),
+     IconButton(tooltip:tr('아래로'),icon:const Icon(Icons.arrow_downward),onPressed:busy||i==rows.length-1?null:()=>run(()async=>widget.store.move(widget.game,rows[i].id,1))),
+     IconButton(tooltip:tr('삭제'),icon:const Icon(Icons.delete_outline),onPressed:busy?null:()=>run(()=>remove(rows[i]))),
+    ]),
+   ]))),
+  ])));
+ }
 }

@@ -669,7 +669,7 @@ func xduRepair(m *Mesh, c *SFBCtx) {
 	}
 }
 
-func xduStarport(m *Mesh, c *SFBCtx) {
+func xduSkyDock(m *Mesh, c *SFBCtx) {
 	b := xduNewB(m, c)
 	st := b.st
 	s := b.S

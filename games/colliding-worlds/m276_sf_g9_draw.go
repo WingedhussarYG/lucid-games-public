@@ -10,7 +10,7 @@ import (
 
 func (r *Renderer) g9Draw(dst *ebiten.Image, g *Game) {
 	w := &g.ab.g9
-	if len(w.ffs) == 0 && len(w.shrouds) == 0 && len(w.attach) == 0 && len(w.missiles) == 0 && len(w.contam) == 0 && !g9AnyConsume(g) {
+	if len(w.ffs) == 0 && len(w.shrouds) == 0 && len(w.attach) == 0 && len(w.missiles) == 0 && len(w.contam) == 0 && !g9AnySapwell(g) {
 		return
 	}
 	hp := g.P[g.Human]
@@ -118,7 +118,7 @@ func (r *Renderer) g9Draw(dst *ebiten.Image, g *Game) {
 	}
 }
 
-func g9AnyConsume(g *Game) bool {
+func g9AnySapwell(g *Game) bool {
 	for _, e := range g.Kuli {
 		if e.Ab != nil && e.Ab.ConsT > g.Time {
 			return true

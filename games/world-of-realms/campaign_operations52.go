@@ -113,7 +113,7 @@ func (g *Game) migrateCampaign52() {
 			e.Label = m.facs[e.Owner-1].Name + " 중심 회당"
 		}
 	}
-	if m.Campaign != "루아르에서 랭스까지" || m.MI != 1 || len(m.Obj) == 0 || !m.Obj[0].Done || g.Flags["joined:오를레앙"] {
+	if m.Campaign != "잔 다르크" || m.MI != 1 || len(m.Obj) == 0 || !m.Obj[0].Done || g.Flags["joined:오를레앙"] {
 		return
 	}
 	m.run(g, []ScnAct{Join("오를레앙"), Gift(600, 700, 400, 200)})

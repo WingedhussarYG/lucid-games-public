@@ -11,22 +11,42 @@ type ModeDef struct{ Key, Name, Desc string }
 
 var gameModes = []ModeDef{
 	{"random", "랜덤 맵", "기본 규칙. 모든 적을 물리치면 승리합니다. 유물은 사원에 보관하면 보너스만 줍니다."},
-	{"culture", "문화 승리", "기본 규칙에 기념물 승리를 더합니다. 기념물을 완성해 200년 동안 지키면 승리합니다. 정복으로도 이길 수 있습니다."},
-	{"relicwin", "유물 승리", "기본 규칙에 유물 승리를 더합니다. 지도의 유물(고대 성물 등)을 모두 사원(사원이 없는 진영은 요새나 본부)에 보관해 200년 동안 지키면 승리합니다. 정복으로도 이길 수 있습니다."},
-	{"regicide", "왕 시해", "모두 왕과 성 하나를 가지고 시작합니다. 왕을 잃으면 패배합니다."},
+	{"regicide", "국왕 수호전", "모두 왕과 성 하나를 가지고 시작합니다. 왕을 잃으면 패배합니다."},
 	{"deathmatch", "데스매치", "식량 20000, 나무 20000, 금 10000, 석재 5000으로 시작하는 전면전입니다."},
-	{"empirewars", "제국 전쟁", "봉건 시대, 일하는 주민 20명과 기본 경제 건물을 갖추고 시작합니다."},
 	{"sudden", "서든 데스", "마을 회관을 하나만 가질 수 있습니다. 마을 회관을 잃으면 패배합니다."},
-	{"wonderrace", "기념물 경주", "전투가 없습니다. 먼저 기념물을 완성한 플레이어가 승리합니다."},
+	{"wonderrace", "문화 승리", "전투가 없습니다. 먼저 기념물을 완성한 플레이어가 승리합니다."},
 	{"defendwonder", "기념물 지키기", "1번 팀(또는 1번 플레이어)이 기념물을 지키고, 나머지가 공격합니다. 제한 시간까지 버티면 수비 승리."},
-	{"koth", "언덕의 왕", "맵 가운데 기념비를 200년 동안 차지하면 승리합니다. 주변에 내 유닛만 있으면 차지합니다."},
-	{"relic", "유물 쟁탈", "맵 가운데 유물 하나를 수도원에 100년 동안 보관하면 승리합니다."},
-	{"turbo", "터보 랜덤 맵", "채집·건설·생산·연구가 두 배로 빠른 랜덤 맵입니다."},
+	{"relic", "성물 쟁탈", "맵 가운데 유물 하나를 수도원에 100년 동안 보관하면 승리합니다."},
 	{"battleroyale", "배틀 로얄", "군대만 가지고 시작합니다. 안전 지대가 점점 줄어들며, 마지막까지 남은 플레이어가 승리합니다."},
 	{tacMode, "전술 전투", "일꾼과 채집 없이 본부와 거점을 두고 분대 단위로 싸웁니다. 거점을 점령해 상대의 승리 점수를 0으로 만들거나 상대 본부를 파괴하면 승리합니다."},
 }
 
+// legacyModes were skirmish modes of earlier releases. They are no longer offered, but saves
+// that use them still load and play to the end under their rules (and show these names).
+var legacyModes = []ModeDef{
+	{"culture", "기념물 보유 승리", ""},
+	{"relicwin", "유물 승리", ""},
+	{"frontierwars", "개척 전쟁", ""},
+	{"koth", "고지 점령전", ""},
+	{"turbo", "쾌속 랜덤 맵", ""},
+}
+
+// modeOffered: the mode is in the skirmish setup list.
+func modeOffered(k string) bool {
+	for _, m := range gameModes {
+		if m.Key == k {
+			return true
+		}
+	}
+	return false
+}
+
 func modeName(k string) string {
+	for _, m := range legacyModes {
+		if m.Key == k {
+			return m.Name
+		}
+	}
 	for _, m := range gameModes {
 		if m.Key == k {
 			return m.Name
@@ -40,6 +60,11 @@ func modeName(k string) string {
 }
 
 func modeKnown(k string) bool {
+	for _, m := range legacyModes {
+		if m.Key == k {
+			return true
+		}
+	}
 	for _, m := range gameModes {
 		if m.Key == k {
 			return true
@@ -102,11 +127,13 @@ func NewGame(s Settings) *Game {
 	g.refreshTeamUnits()
 	g.grid = make([][]int32, n*n)
 	starts := g.genTerrain()
+	g.freezeSea()
 	resv := g.reserveBases(starts)
 	for i, p := range g.P {
 		g.placeStart(p, starts[i])
 	}
 	g.genResources(starts, resv)
+	g.dropIcedFish()
 	if g.Tac == nil {
 		g.genMegas(starts)
 	}
@@ -706,7 +733,7 @@ func (g *Game) applyModeSetup(starts []Pt) {
 		if g.Tac != nil {
 			g.tacSetup(starts)
 		}
-	case "empirewars":
+	case "frontierwars":
 		for i, p := range g.P {
 			g.quietAge(p, 1)
 			g.empireWarsBase(p, starts[i])

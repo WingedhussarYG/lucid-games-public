@@ -5,7 +5,7 @@ import (
 	"sort"
 )
 
-func pwcBurrowDeco(m *Mesh, P fwaBP) {
+func pwcDigDeco(m *Mesh, P fwaBP) {
 	age := P.age
 	cx := -.03
 	m.SetMat(MatRock)
@@ -904,7 +904,7 @@ func pwcUdMausoleum(b *fwbB, x, y, w, h float64) {
 	}
 }
 
-func pwcUdGargoyle(b *fwbB, x, y, z, s, yaw float64) {
+func pwcUdStonewing(b *fwbB, x, y, z, s, yaw float64) {
 	m := b.m
 	m.SetMat(MatCut)
 	b.box(x, y, .02, s*.9, s*.9, z-.02, .006, b.stoneD, b.stone)
@@ -1692,7 +1692,7 @@ func (b *fwwB) pw3Sty() *pw3Sty {
 	st := &pw3Sty{wall: b.wood, stone: b.stone, wood: b.wood, trim: b.gold, roof: b.roof, glow: b.glow, pc: b.pc, bone: b.bone, iron: b.iron, roofMat: MatThatch, wallMat: MatPlank, lift: 0.046}
 	switch b.fac {
 	case fwwFSk:
-		st.id, st.roofMat, st.glow = pw3Sk, MatTile, fwwWarp
+		st.id, st.roofMat, st.glow = pw3Sk, MatTile, fwwRift
 	case fwwFLz:
 		st.id, st.wall, st.roofMat = pw3Lz, b.stone, MatThatch
 	case fwwFOg:
@@ -2238,7 +2238,7 @@ func (st *pw3Sty) window(m *Mesh, sd pw3Side, s pw3Shell, d float64) {
 			pts = append(pts, P(d+math.Cos(a)*r, c+math.Sin(a)*r, 0.006))
 		}
 		m.SetMat(MatFlat)
-		m.Glow(fwwWarp, pts...)
+		m.Glow(fwwRift, pts...)
 		m.SetMat(MatMetal)
 		m.Torus(P(d, c, 0.01), sd.N, r, 0.008, 10, 3, st.iron.Mix(fwwRust, 0.4))
 		pw3WB(m, P, d-0.003, c-r, d+0.003, c+r, 0.008, 0.012, st.iron, st.iron)
@@ -2357,7 +2357,7 @@ func (st *pw3Sty) decor(m *Mesh, sd pw3Side, s pw3Shell, d float64) {
 			m.Tube(lp.Add(v3(math.Cos(a)*0.016, math.Sin(a)*0.016, 0)), lp.Add(v3(math.Cos(a)*0.016, math.Sin(a)*0.016, 0.045)), 0.003, 3, st.iron.Mix(fwwRust, 0.4))
 		}
 		m.SetMat(MatFlat)
-		m.GlowDot(fwwWarp, lp.Add(v3(0, 0, 0.022)), 0.017)
+		m.GlowDot(fwwRift, lp.Add(v3(0, 0, 0.022)), 0.017)
 	case pw3Lz:
 		m.SetMat(MatCut)
 		a := P(d, z, 0)
@@ -2493,7 +2493,7 @@ func (st *pw3Sty) emblem(m *Mesh, sd pw3Side, s pw3Shell, age int) {
 			ex([][2]float64{{c[0]*e - e*0.08, c[1]*e - e*0.2}, {c[0]*e + e*0.08, c[1]*e - e*0.2}, {c[0] * e, c[1]*e + e*0.25}}, 0.008, 0.012, st.pc, st.pc)
 		}
 		m.SetMat(MatFlat)
-		m.GlowDot(fwwWarp, F.P(0, 0, 0.012), e*0.14)
+		m.GlowDot(fwwRift, F.P(0, 0, 0.012), e*0.14)
 	case pw3Lz:
 		m.SetMat(MatCut)
 		ex(circ(e*0.95, 12), -0.004, 0.006, st.stone.Scale(0.9), st.stone)
@@ -3120,7 +3120,7 @@ func pw3Barn(m *Mesh, st *pw3Sty, x, y, hx, hy, z0 float64) {
 		fwdSkull(m, v3(x+hx+0.03, y, z0+h*0.88), 0.45, st.bone, RGB{})
 	case pw3Sk:
 		m.SetMat(MatFlat)
-		m.GlowDot(fwwWarp, v3(x+hx+0.02, y+hy*0.6, z0+h*0.8), 0.02)
+		m.GlowDot(fwwRift, v3(x+hx+0.02, y+hy*0.6, z0+h*0.8), 0.02)
 	default:
 		m.SetMat(MatFlat)
 		m.GlowDot(st.glow, v3(x+hx+0.01, y+hy*0.6, z0+h*0.6), 0.016)
@@ -3393,7 +3393,7 @@ func (k *fwdBK) pwDarkSmall(kind BKind) {
 		for _, c := range [][3]float64{{0.88, 0.2, math.Pi}, {0.2, 0.88, -math.Pi / 2}} {
 			m.SetMat(MatCut)
 			m.BevelBox(WorldFrame().At(g*c[0], g*c[1], 0.06+0.09), 0.06, 0.06, 0.09, 0.01, stone, stone.Scale(1.1))
-			k.gargoyle(g*c[0], g*c[1], 0.24, 0.9, c[2])
+			k.stonewing(g*c[0], g*c[1], 0.24, 0.9, c[2])
 		}
 	}
 	m.SetMat(MatCut)
@@ -3485,7 +3485,7 @@ func pwWildGrow(b *fwwB, k BKind) {
 	case fwwFSk:
 		cx, cy, z := b.lean(tx, ty, 0.04, s*0.07, 3, 0.32, tx*5+ty*3)
 		b.tinRoof(cx, cy, z, s*0.06, 0.2, 0.3)
-		b.warpLamp(v3(tx+s*0.09, ty-s*0.02, 0.04), 0.5)
+		b.riftLamp(v3(tx+s*0.09, ty-s*0.02, 0.04), 0.5)
 	case fwwFLz:
 		top := b.towerBody(tx, ty, s*0.07, 0.85)
 		b.shrine(top.X, top.Y, top.Z, s*0.05, 0.12)
@@ -3531,11 +3531,11 @@ func (b *fwwB) pwStall(f Frame, i int) bool {
 			y := -0.12 + 0.12*float64(k)
 			m.Groove(f.P(-0.23, y, 0.371), f.P(0.24, y, 0.475), v3(-0.2, 0, 1), 0.012, b.iron.Scale(0.6))
 		}
-		b.warpLamp(f.P(0.24, 0.16, 0), 0.42)
+		b.riftLamp(f.P(0.24, 0.16, 0), 0.42)
 		b.cage(f.P(-0.14, -0.06, 0), 0.06, 0.14)
 		m.SetMat(MatFlat)
 		for j := 0; j < 3; j++ {
-			m.GlowDot(fwwWarp.Scale(0.8+0.1*float64(j)), f.P(0.05, -0.1+0.1*float64(j), 0.22), 0.02)
+			m.GlowDot(fwwRift.Scale(0.8+0.1*float64(j)), f.P(0.05, -0.1+0.1*float64(j), 0.22), 0.02)
 		}
 	case fwwFLz:
 		m.SetMat(MatCut)
@@ -3645,7 +3645,7 @@ func (b *fwwB) pwWallSeg3(fr Frame, hl, h float64, seed int, fort bool) {
 		m.SetMat(MatMetal)
 		b.pole(fr.P(-hl, 0.18, h*0.62), fr.P(hl, 0.18, h*0.58), 0.008, b.iron)
 		if seed%2 == 1 {
-			b.warpLamp(fr.P(hl*0.5, 0.25, 0), h*0.75)
+			b.riftLamp(fr.P(hl*0.5, 0.25, 0), h*0.75)
 		}
 		b.skull(fr.P(-hl*0.5, 0.17, h*0.95), 0.035)
 	case fwwFOg:
@@ -3792,10 +3792,10 @@ func raaPowerPlant(m *Mesh, c *SFBCtx) {
 	for i, q := range [][2]float64{{1.55, 0.45}, {1.55, 1.05}, {1.55, 1.62}} {
 		h := 0.75 + 0.06*a + float64(i%2)*0.05
 		m.SetMat(MatPaint)
-		raaPrismN(m, q[0], q[1], 0.06, h, 0.27, 0.24, 8, raaWallD, raaRoof)
-		raaPrismN(m, q[0], q[1], 0.06+h*0.55, 0.05, 0.28, 0.28, 8, c.PC, c.PC)
+		raaBeamN(m, q[0], q[1], 0.06, h, 0.27, 0.24, 8, raaWallD, raaRoof)
+		raaBeamN(m, q[0], q[1], 0.06+h*0.55, 0.05, 0.28, 0.28, 8, c.PC, c.PC)
 		m.SetMat(MatGrate)
-		raaPrismN(m, q[0], q[1], 0.06+h, 0.02, 0.2, 0.2, 8, raaBlack, raaBlack)
+		raaBeamN(m, q[0], q[1], 0.06+h, 0.02, 0.2, 0.2, 8, raaBlack, raaBlack)
 		m.SetMat(MatMetal)
 		m.Tube(v3(1.2, q[1]*0.6+0.4, 0.4), v3(q[0]-0.24, q[1], 0.4), 0.04, 6, raaSteel)
 	}
@@ -3824,7 +3824,7 @@ func raaBarracks(m *Mesh, c *SFBCtx) {
 	m.SetMat(MatPaint)
 	m.BevelBox(raaFr(2.45, 1.5, 0.52), 0.22, 0.34, 0.03, 0.01, raaRoof, raaRoof)
 	for _, d := range []float64{-1, 1} {
-		raaPrismN(m, 2.6, 1.5+d*0.28, 0.06, 0.45, 0.04, 0.04, 6, raaWall, raaWall)
+		raaBeamN(m, 2.6, 1.5+d*0.28, 0.06, 0.45, 0.04, 0.04, 6, raaWall, raaWall)
 	}
 	m.SetMat(MatFlat)
 	m.Face(raaNavy, v3(2.256, 1.32, 0.06), v3(2.256, 1.68, 0.06), v3(2.256, 1.68, 0.42), v3(2.256, 1.32, 0.42))
@@ -3859,8 +3859,8 @@ func raaRefinery(m *Mesh, c *SFBCtx) {
 	for i, y := range []float64{1.3, 1.72} {
 		h := 1.05 + 0.08*a + float64(i)*0.1
 		m.SetMat(MatPaint)
-		raaPrismN(m, 1.55, y, 0.05, h, 0.2, 0.18, 8, raaWallD, raaRoof)
-		raaPrismN(m, 1.55, y, 0.05+h*0.7, 0.05, 0.205, 0.2, 8, c.PC, c.PC)
+		raaBeamN(m, 1.55, y, 0.05, h, 0.2, 0.18, 8, raaWallD, raaRoof)
+		raaBeamN(m, 1.55, y, 0.05+h*0.7, 0.05, 0.205, 0.2, 8, c.PC, c.PC)
 	}
 	m.SetMat(MatMetal)
 	f := FrameAlong(v3(1.6, 0.6, 0.1), v3(0.9, 0.6, 0.85), v3(0, 0, 1))
@@ -3905,12 +3905,12 @@ func raaAirCommand(m *Mesh, c *SFBCtx) {
 	raaWinRow(m, Frame{v3(1.5, 0, 0), v3(0, 1, 0), v3(1, 0, 0), v3(0, 0, 1)}, 0.5, 0.48, 0.2, 0.14, 9, 0.34, c.Age >= 1)
 	m.Face(c.PC, v3(1.505, 0.35, 0.62), v3(1.505, 3.65, 0.62), v3(1.505, 3.65, 0.68), v3(1.505, 0.35, 0.68))
 	m.SetMat(MatPaint)
-	raaPrismN(m, 0.55, 0.65, 0.8, 0.55+0.1*a, 0.2, 0.17, 8, raaWall, raaWall)
+	raaBeamN(m, 0.55, 0.65, 0.8, 0.55+0.1*a, 0.2, 0.17, 8, raaWall, raaWall)
 	m.SetMat(MatGlass)
 	tz := 1.35 + 0.1*a
-	raaPrismN(m, 0.55, 0.65, tz, 0.16, 0.24, 0.28, 8, raaGlass, raaRoof)
+	raaBeamN(m, 0.55, 0.65, tz, 0.16, 0.24, 0.28, 8, raaGlass, raaRoof)
 	m.SetMat(MatPaint)
-	raaPrismN(m, 0.55, 0.65, tz+0.16, 0.04, 0.3, 0.26, 8, raaRoof, raaRoof)
+	raaBeamN(m, 0.55, 0.65, tz+0.16, 0.04, 0.3, 0.26, 8, raaRoof, raaRoof)
 	m.SetMat(MatMetal)
 	m.Tube(v3(0.85, 2.4, 0.8), v3(0.85, 2.4, 1.05), 0.05, 6, raaGun)
 	raaDish(m, v3(0.85, 2.4, 1.1), v3(math.Cos(a*0.7), math.Sin(a*0.7), 0.8), 0.45, raaWall)
@@ -3920,7 +3920,7 @@ func raaAirCommand(m *Mesh, c *SFBCtx) {
 			px = 3.25
 		}
 		m.SetMat(MatPaint)
-		raaPrismN(m, px, py, 0.06, 0.05, 0.46, 0.44, 8, raaRoof.Scale(0.8), hexc(0x3c444c))
+		raaBeamN(m, px, py, 0.06, 0.05, 0.46, 0.44, 8, raaRoof.Scale(0.8), hexc(0x3c444c))
 		m.SetMat(MatFlat)
 		z := 0.112
 		m.Face(raaWhite, v3(px-0.18, py-0.14, z), v3(px+0.18, py-0.14, z), v3(px+0.18, py-0.08, z), v3(px-0.18, py-0.08, z))
@@ -3942,7 +3942,7 @@ func raaShipyard(m *Mesh, c *SFBCtx) {
 		hccHazard(m, v3(0.7, y-0.27, 0.201), v3(1, 0, 0), v3(0, 1, 0), v3(0, 0, 1), s-0.8, 0.05, 10, raaYel, raaBlack)
 		for _, x := range []float64{1.2, 2.0, 2.8} {
 			m.SetMat(MatMetal)
-			raaPrismN(m, x, y, 0.2, 0.08, 0.04, 0.035, 6, raaGun, raaGun)
+			raaBeamN(m, x, y, 0.2, 0.08, 0.04, 0.035, 6, raaGun, raaGun)
 		}
 	}
 	raaBlock(m, 0.35, 0.5, 0.2, 0.85+0.06*a, 0.25, 0.3, raaWall, raaRoof)
@@ -3966,16 +3966,16 @@ func raaServiceDepot(m *Mesh, c *SFBCtx) {
 	a := float64(c.Age)
 	raaPad(m, c, 0.05, 0.05, s-0.05, s-0.05, 0.06)
 	m.SetMat(MatPaint)
-	raaPrismN(m, s/2, s/2, 0.06, 0.1, 1.25, 1.22, 8, raaRoof.Scale(0.85), hexc(0x464c54))
+	raaBeamN(m, s/2, s/2, 0.06, 0.1, 1.25, 1.22, 8, raaRoof.Scale(0.85), hexc(0x464c54))
 	for i := 0; i < 8; i++ {
 		an := float64(i)*math.Pi/4 + math.Pi/8
 		m.GlowDot(raaLamp, v3(s/2+math.Cos(an)*1.2, s/2+math.Sin(an)*1.2, 0.17), 0.035)
 	}
 	hccHazard(m, v3(0.45, 0.6, 0.162), v3(1, 0, 0), v3(0, 1, 0), v3(0, 0, 1), 2.1, 0.06, 12, raaYel, raaBlack)
 	m.SetMat(MatPaint)
-	raaPrismN(m, s/2, s/2, 0.16, 1.0+0.05*a, 0.12, 0.1, 8, raaWallD, raaWallD)
+	raaBeamN(m, s/2, s/2, 0.16, 1.0+0.05*a, 0.12, 0.1, 8, raaWallD, raaWallD)
 	top := v3(s/2, s/2, 1.16+0.05*a)
-	raaPrismN(m, top.X, top.Y, top.Z, 0.12, 0.22, 0.18, 8, raaYel, raaYel)
+	raaBeamN(m, top.X, top.Y, top.Z, 0.12, 0.22, 0.18, 8, raaYel, raaYel)
 	for i := 0; i < 4; i++ {
 		an := float64(i)*math.Pi/2 + 0.3*a
 		tip := top.Add(v3(math.Cos(an)*0.8, math.Sin(an)*0.8, -0.25))
@@ -4006,7 +4006,7 @@ func raaBattleLab(m *Mesh, c *SFBCtx) {
 	}
 	base := v3(s/2-0.1, s/2-0.1, 0.6)
 	m.SetMat(MatPaint)
-	raaPrismN(m, base.X, base.Y, base.Z, 0.08, 0.95, 0.92, 8, raaWallD, raaWallD)
+	raaBeamN(m, base.X, base.Y, base.Z, 0.08, 0.95, 0.92, 8, raaWallD, raaWallD)
 	m.SetMat(MatGlass)
 	dome := [][2]float64{{0, 0.9}, {0.3, 0.84}, {0.62, 0.62}, {0.86, 0.32}, {1, 0.0}}
 	n0 := len(m.cur.F)
@@ -4026,9 +4026,9 @@ func raaBattleLab(m *Mesh, c *SFBCtx) {
 		m.TubePath(pts, 0.018, 0.018, 4, raaGun)
 	}
 	m.SetMat(MatPaint)
-	raaPrismN(m, s-0.5, 0.5, 0.6, 0.6+0.15*a, 0.15, 0.12, 6, raaWall, raaRoof)
+	raaBeamN(m, s-0.5, 0.5, 0.6, 0.6+0.15*a, 0.15, 0.12, 6, raaWall, raaRoof)
 	n1 := len(m.cur.F)
-	raaPrismN(m, s-0.5, 0.5, 1.22+0.15*a, 0.1, 0.1, 0.0, 6, c.Glow, c.Glow)
+	raaBeamN(m, s-0.5, 0.5, 1.22+0.15*a, 0.1, 0.1, 0.0, 6, c.Glow, c.Glow)
 	raaGlowFrom(m, n1)
 	m.SetMat(MatMetal)
 	m.Tube(v3(0.5, s-0.5, 0.6), v3(0.5, s-0.5, 1.4+0.1*a), 0.012, 4, raaBlack)
@@ -4043,13 +4043,13 @@ func raaSpySat(m *Mesh, c *SFBCtx) {
 	raaWinRow(m, Frame{v3(s/2+1.1, 0, 0), v3(0, 1, 0), v3(1, 0, 0), v3(0, 0, 1)}, 0.8, 0.3, 0.18, 0.12, 5, 0.3, true)
 	m.Face(c.PC, v3(s/2+1.105, 0.75, 0.42), v3(s/2+1.105, 2.3, 0.42), v3(s/2+1.105, 2.3, 0.46), v3(s/2+1.105, 0.75, 0.46))
 	m.SetMat(MatPaint)
-	raaPrismN(m, s/2, s/2+0.2, 0.5, 0.25, 0.4, 0.32, 8, raaWallD, raaRoof)
+	raaBeamN(m, s/2, s/2+0.2, 0.5, 0.25, 0.4, 0.32, 8, raaWallD, raaRoof)
 	m.SetMat(MatMetal)
 	m.Tube(v3(s/2, s/2+0.2, 0.75), v3(s/2, s/2+0.2, 1.0), 0.08, 6, raaGun)
 	ax := v3(0.5*math.Cos(a), 0.5*math.Sin(a)+0.2, 1).Norm()
 	raaDish(m, v3(s/2, s/2+0.2, 1.05), ax, 0.95, raaWall)
 	m.SetMat(MatPaint)
-	raaPrismN(m, 0.5, 0.45, 0.06, 1.0, 0.1, 0.06, 6, raaWallD, raaWallD)
+	raaBeamN(m, 0.5, 0.45, 0.06, 1.0, 0.1, 0.06, 6, raaWallD, raaWallD)
 	m.GlowDot(c.Glow, v3(0.5, 0.45, 1.08), 0.05)
 }
 
@@ -4061,7 +4061,7 @@ func raaPurifier(m *Mesh, c *SFBCtx) {
 	m.Face(c.PC, v3(0.955, 1.0, 0.32), v3(0.955, 1.8, 0.32), v3(0.955, 1.8, 0.37), v3(0.955, 1.0, 0.37))
 	h := 1.15 + 0.1*a
 	m.SetMat(MatPaint)
-	raaPrismN(m, 1.25, 0.8, 0.05, h, 0.42, 0.32, 8, raaWallD, raaRoof)
+	raaBeamN(m, 1.25, 0.8, 0.05, h, 0.42, 0.32, 8, raaWallD, raaRoof)
 	n0 := len(m.cur.F)
 	for i := 0; i < 3; i++ {
 		raaRingZ(m, 1.25, 0.8, 0.3+float64(i)*0.3, 0.38-float64(i)*0.03, 0.44-float64(i)*0.03, 0.05, 8, hexc(0xffc040))
@@ -4072,7 +4072,7 @@ func raaPurifier(m *Mesh, c *SFBCtx) {
 	m.Tube(v3(1.25, 0.8, 0.05+h), v3(1.25, 0.8, 0.25+h), 0.05, 6, raaGun)
 }
 
-func raaSupplyDepot(m *Mesh, c *SFBCtx) {
+func raaStoreYard(m *Mesh, c *SFBCtx) {
 	s := c.S
 	raaPad(m, c, 0.04, 0.04, s-0.04, s-0.04, 0.05)
 	m.SetMat(MatPaint)
@@ -4106,8 +4106,8 @@ func raaFarm(m *Mesh, c *SFBCtx) {
 	m.SetMat(MatFlat)
 	m.Face(hexc(0xe8e0d0), v3(2.903, 0.75, 0.03), v3(2.903, 1.05, 0.03), v3(2.903, 1.05, 0.35), v3(2.903, 0.75, 0.35))
 	m.SetMat(MatMetal)
-	raaPrismN(m, 2.55, 2.4, 0.03, 0.95, 0.22, 0.22, 8, hexc(0xb8bcc0), hexc(0xb8bcc0))
-	raaPrismN(m, 2.55, 2.4, 0.98, 0.12, 0.22, 0.04, 8, hexc(0x9aa0a6), hexc(0x9aa0a6))
+	raaBeamN(m, 2.55, 2.4, 0.03, 0.95, 0.22, 0.22, 8, hexc(0xb8bcc0), hexc(0xb8bcc0))
+	raaBeamN(m, 2.55, 2.4, 0.98, 0.12, 0.22, 0.04, 8, hexc(0x9aa0a6), hexc(0x9aa0a6))
 	raaFlag(m, v3(2.85, 1.7, 0.03), 0.5, c.PC)
 }
 

@@ -38,7 +38,7 @@ func hwuAirPad(m *Mesh, c *SFBCtx) {
 		m.LatheAxis(v3(0.15, y, 0.3), v3(1, 0, 0), 0.75, [][2]float64{{0, 0.15}, {0.08, 0.2}, {0.92, 0.2}, {1, 0.15}}, 10, hexc(0xc8c4b4), true)
 	}
 	m.Box(0.2, 2.75, 0.06, 0.85, 3.55, 0.12, hwuBDark, hwuBDark)
-	hwuParkedUnit(m, hwuHornetMesh(0), c, v3(2.2, 2.2, 0.65), 0.5)
+	hwuParkedUnit(m, hwuRotorwingMesh(0), c, v3(2.2, 2.2, 0.65), 0.5)
 	hwuBLight(m, s-0.15, 0.15, 1.0)
 	hwuBLight(m, 0.15, s-0.15, 1.0)
 }
@@ -156,7 +156,7 @@ func hwuArmory(m *Mesh, c *SFBCtx) {
 	}
 }
 
-func hwuForerunnerLab(m *Mesh, c *SFBCtx) {
+func hwuAncientLab(m *Mesh, c *SFBCtx) {
 	ag := 1 + 0.08*float64(c.Age)
 	m.Begin(0)
 	m.SetMat(MatGround)
@@ -612,7 +612,7 @@ func hwuBExtra(m *Mesh, k BKind, c *SFBCtx) {
 		}
 		hwuCrate(m, cx-r*0.9, cy+r*0.45, 0, 0.18, 0.14, 0.12, hexc(0x5e6840))
 	case BSpecA:
-		hwuParkedUnit(m, hwuMantis, c, v3(2.4, 0.75, 0.06), 0.4)
+		hwuParkedUnit(m, hwuStomper, c, v3(2.4, 0.75, 0.06), 0.4)
 		m.Begin(1)
 		hwuSandbags(m, v3(1.9, 0.15, 0.06), v3(3.4, 0.15, 0.06), 2)
 		hwuCrate(m, 1.75, 2.0, 0.06, 0.4, 0.4, 0.35, hexc(0x5e6840))
@@ -845,7 +845,7 @@ func hwuTrkMesh(kind int) func(m *Mesh, c *SFCtx) {
 	}
 }
 
-func hwuMantis(m *Mesh, c *SFCtx) {
+func hwuStomper(m *Mesh, c *SFCtx) {
 	body, dk := hwuOlive, hwuGunD
 	bz := 1.05
 	for i, d := range []float64{-1, 1} {

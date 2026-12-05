@@ -65,7 +65,7 @@ const (
 	anVobogo
 	anGedasu
 	anTabobus
-	anNerf
+	anShagbeast
 	anGupigi
 	anSadasi
 	anResobo
@@ -98,11 +98,11 @@ var sfPlanets = []*Planet{
 	{Key: "p_mupuvo", Name: "코레쉬 빛고랑", Cat: "행성 환경", Base: "blackforest", Biome: bTemperate, Forest: 0.55, Desc: "넓은 공터와 좁은 접근로가 번갈아 나타납니다.",
 		Pal:   pal(0x4a7034, 0x3a5a28, 0x5a7a38, 0x445e2a, 0x6a5a3a, 0x4a3e28, 0x8a7a50, 0x6a5a38, 0x2e4420, 0x1e3014, 0x5a8878, 0x3a6860, 0x3a6878, 0x1a4858, 0xe8ece8, 0xd0d8d0),
 		Water: [2]RGB{hexc(0x4a8878), hexc(0x1a4858)}, Plant: plRedwood, PlantA: hexc(0x2e5a28), PlantB: hexc(0x6a4228), Crystal: hexc(0x88d0ff), Ore: hexc(0x707060), Fruit: hexc(0x9040a0),
-		Herd: anNerf, Game: anSadasi, Beast: anGisipo, HerdName: "둥근뿔 가축", GameName: "들갈기 초식수", BeastName: "돌턱 포식수", PlantName: "세잎 줄기"},
+		Herd: anShagbeast, Game: anSadasi, Beast: anGisipo, HerdName: "둥근뿔 가축", GameName: "들갈기 초식수", BeastName: "돌턱 포식수", PlantName: "세잎 줄기"},
 	{Key: "p_vigila", Name: "키오레 깊은 단층", Cat: "행성 환경", Base: "yucatan", Biome: bTropical, Desc: "외곽에서 자원을 확보하고 중앙 지역의 통로를 연결할 수 있습니다.",
 		Pal:   pal(0x4a8a34, 0x2e6a20, 0x5a9a3c, 0x3a7a28, 0x8a6a40, 0x6a4a28, 0xc8b078, 0xa89058, 0x2a5418, 0x1a3c0e, 0x5a9a88, 0x3a7a70, 0x3a8a98, 0x1a6078, 0xf0f0e8, 0xd8d8d0),
 		Water: [2]RGB{hexc(0x5aa898), hexc(0x1a6078)}, Plant: plJungle, PlantA: hexc(0x2a7a2a), PlantB: hexc(0x5a4028), Crystal: hexc(0x80e0ff), Ore: hexc(0x7a7058), Fruit: hexc(0xf0a020),
-		Herd: anNerf, Game: anSadasi, Beast: anLizard, HerdName: "둥근뿔 가축", GameName: "들갈기 초식수", BeastName: "돌턱 포식수", PlantName: "세잎 줄기"},
+		Herd: anShagbeast, Game: anSadasi, Beast: anLizard, HerdName: "둥근뿔 가축", GameName: "들갈기 초식수", BeastName: "돌턱 포식수", PlantName: "세잎 줄기"},
 	{Key: "p_latusep", Name: "데시란 남쪽 기슭", Cat: "행성 환경", Base: "highland", Biome: bTropical, Forest: 0.6, Desc: "넓은 공터와 좁은 접근로가 번갈아 나타납니다.",
 		Pal:   pal(0x5a8a3a, 0x3e6a28, 0x6a9a44, 0x4a7a30, 0x7a5a38, 0x5a4026, 0xb09868, 0x907848, 0x30501e, 0x203812, 0x5a9080, 0x3a7068, 0x3a7888, 0x1a5068, 0xf0f0e8, 0xd8d8d0),
 		Water: [2]RGB{hexc(0x5a9888), hexc(0x1a5068)}, Plant: plGiant, PlantA: hexc(0x3a7030), PlantB: hexc(0x7a5a38), Crystal: hexc(0x88d8ff), Ore: hexc(0x6a6a58), Fruit: hexc(0xe06030),
@@ -110,7 +110,7 @@ var sfPlanets = []*Planet{
 	{Key: "p_tapezuk", Name: "모헤르 서녘 여울", Cat: "행성 환경", Base: "arabia", Biome: bArid, Desc: "산등성이가 엄폐물을 제공하며 골짜기에서 자원을 모을 수 있습니다.",
 		Pal:   pal(0xc87850, 0xa85a38, 0xb86a44, 0x985030, 0x9a5a3a, 0x7a3e24, 0xd89068, 0xb87048, 0x8a4a30, 0x6a3420, 0xa88070, 0x886050, 0x8a7a70, 0x6a5a50, 0xe8c8b0, 0xd0a890),
 		Water: [2]RGB{hexc(0x9a8a78), hexc(0x5a4a40)}, Plant: plFungus, PlantA: hexc(0xa06040), PlantB: hexc(0x6a3a28), Crystal: hexc(0x80c0ff), Ore: hexc(0x9a5a40), Fruit: hexc(0xd0c040),
-		Herd: anNerf, Game: anLizard, Beast: anGisipo, HerdName: "둥근뿔 가축", GameName: "들갈기 초식수", BeastName: "돌턱 포식수", PlantName: "세잎 줄기"},
+		Herd: anShagbeast, Game: anLizard, Beast: anGisipo, HerdName: "둥근뿔 가축", GameName: "들갈기 초식수", BeastName: "돌턱 포식수", PlantName: "세잎 줄기"},
 	{Key: "p_vireluk", Name: "타비스 돌담 분수령", Cat: "행성 환경", Base: "archipelago", Biome: bTemperate, Desc: "넓은 공터와 좁은 접근로가 번갈아 나타납니다.",
 		Pal:   pal(0x6a7a7e, 0x4a5a5e, 0x7a8a8e, 0x5a6a6e, 0x8a8a84, 0x6a6a64, 0xa8aca8, 0x888c88, 0x4a5a58, 0x3a4a48, 0x5a7888, 0x3a5868, 0x2a5070, 0x10304a, 0xe8ecf0, 0xd0d8e0),
 		Water: [2]RGB{hexc(0x4a7088), hexc(0x10304a)}, Plant: plScrap, PlantA: hexc(0x7a8a90), PlantB: hexc(0x4a5a60), Crystal: hexc(0x90d8ff), Ore: hexc(0x6a7078), Fruit: hexc(0x60a0c0),
@@ -118,7 +118,7 @@ var sfPlanets = []*Planet{
 	{Key: "p_divovuf", Name: "세누아 점토 평원", Cat: "행성 환경", Base: "saltmarsh", Biome: bTemperate, Forest: 0.62, Desc: "산등성이가 엄폐물을 제공하며 골짜기에서 자원을 모을 수 있습니다.",
 		Pal:   pal(0x4a5a34, 0x34442a, 0x5a6a3a, 0x445230, 0x5a4a34, 0x403424, 0x7a7050, 0x5a5038, 0x2e3a22, 0x1e2816, 0x4a6050, 0x34483c, 0x3a5040, 0x1e3024, 0xd8dcd0, 0xc0c8b8),
 		Water: [2]RGB{hexc(0x4a6048), hexc(0x1e3024)}, Plant: plSwamp, PlantA: hexc(0x3a5a2a), PlantB: hexc(0x4a3a28), Crystal: hexc(0x80e0c0), Ore: hexc(0x5a5a4a), Fruit: hexc(0xc0a040),
-		Herd: anNerf, Game: anLizard, Beast: anLizard, HerdName: "둥근뿔 가축", GameName: "들갈기 초식수", BeastName: "돌턱 포식수", PlantName: "세잎 줄기"},
+		Herd: anShagbeast, Game: anLizard, Beast: anLizard, HerdName: "둥근뿔 가축", GameName: "들갈기 초식수", BeastName: "돌턱 포식수", PlantName: "세잎 줄기"},
 	{Key: "p_ravogal", Name: "타르센 풍절 고원", Cat: "행성 환경", Base: "mirata", Biome: bTropical, Forest: 0.62, Desc: "넓은 공터와 좁은 접근로가 번갈아 나타납니다.",
 		Pal:   pal(0x8aa040, 0x6a8030, 0xa0a848, 0x7a8838, 0x9a6a5a, 0x7a4a40, 0xd0a878, 0xb08858, 0x5a4a6a, 0x3a2e4e, 0x7aa0a0, 0x5a8080, 0x5a8890, 0x2a5868, 0xf0e8f0, 0xd8d0d8),
 		Water: [2]RGB{hexc(0x7aa0a0), hexc(0x2a5868)}, Plant: plFungus, PlantA: hexc(0xe06080), PlantB: hexc(0xe8d8b0), Crystal: hexc(0xa0ffd0), Ore: hexc(0x7a6a80), Fruit: hexc(0xffa020),
@@ -130,7 +130,7 @@ var sfPlanets = []*Planet{
 	{Key: "p_dadotev", Name: "밀다움 빛고랑", Cat: "행성 환경", Base: "arena", Biome: bTemperate, Forest: 0.8, Desc: "산등성이가 엄폐물을 제공하며 골짜기에서 자원을 모을 수 있습니다.",
 		Pal:   pal(0x8a8e94, 0x6a6e74, 0x9a9ea4, 0x7a7e84, 0x7a7068, 0x5a5048, 0xa8a8a0, 0x888880, 0x5a5e64, 0x3a3e44, 0x6a8090, 0x4a6070, 0x4a6880, 0x2a4860, 0xd8dce0, 0xc0c4c8),
 		Water: [2]RGB{hexc(0x6a8090), hexc(0x2a4860)}, Plant: plScrap, PlantA: hexc(0x8a8e94), PlantB: hexc(0x4a4e54), Crystal: hexc(0x80c8ff), Ore: hexc(0x6a6e74), Fruit: hexc(0x60e0ff),
-		Herd: anNerf, Game: anLizard, Beast: anLizard, HerdName: "둥근뿔 가축", GameName: "들갈기 초식수", BeastName: "돌턱 포식수", PlantName: "세잎 줄기"},
+		Herd: anShagbeast, Game: anLizard, Beast: anLizard, HerdName: "둥근뿔 가축", GameName: "들갈기 초식수", BeastName: "돌턱 포식수", PlantName: "세잎 줄기"},
 
 	{Key: "p_bitates", Name: "에오진 깊은 단층", Cat: "행성 환경", Base: "oasis", Biome: bDesert, Desc: "산등성이가 엄폐물을 제공하며 골짜기에서 자원을 모을 수 있습니다.",
 		Pal:   pal(0xd89a5a, 0xb87a40, 0xc88a4c, 0xa86a34, 0x8a6040, 0x6a4428, 0xe8aa68, 0xc88a4c, 0x7a5a3a, 0x5a3e26, 0xb89070, 0x987050, 0x9a7050, 0x6a4a30, 0xf0d8b8, 0xd8c098),
@@ -139,7 +139,7 @@ var sfPlanets = []*Planet{
 	{Key: "p_naruvit", Name: "라쿠렌 남쪽 기슭", Cat: "행성 환경", Base: "rivers", Biome: bArid, Desc: "산등성이가 엄폐물을 제공하며 골짜기에서 자원을 모을 수 있습니다.",
 		Pal:   pal(0x8a8a58, 0x6a6a40, 0x9a9060, 0x7a7048, 0x7a6a4a, 0x5a4a34, 0xb0a070, 0x908050, 0x5a6a3a, 0x3a4a28, 0x6a8a70, 0x4a6a50, 0x4a6a70, 0x2a4a50, 0xe0e0d0, 0xc8c8b8),
 		Water: [2]RGB{hexc(0x6a8a70), hexc(0x2a4a50)}, Plant: plBroad, PlantA: hexc(0x6a7a3a), PlantB: hexc(0x5a4a34), Crystal: hexc(0x50ff60), Ore: hexc(0x6a6a5a), Fruit: hexc(0xa0c040),
-		Herd: anNerf, Game: anLizard, Beast: anLizard, HerdName: "둥근뿔 가축", GameName: "들갈기 초식수", BeastName: "돌턱 포식수", PlantName: "세잎 줄기"},
+		Herd: anShagbeast, Game: anLizard, Beast: anLizard, HerdName: "둥근뿔 가축", GameName: "들갈기 초식수", BeastName: "돌턱 포식수", PlantName: "세잎 줄기"},
 	{Key: "p_simupa", Name: "나지르 서녘 여울", Cat: "행성 환경", Base: "riverdivide", Biome: bArid, Desc: "산등성이가 엄폐물을 제공하며 골짜기에서 자원을 모을 수 있습니다.", Lava: true,
 		Pal:   pal(0x3a3438, 0x241e22, 0x4a3e40, 0x302628, 0x5a3a34, 0x3a2420, 0x4a4040, 0x302828, 0x2a2224, 0x181214, 0x7a3020, 0x4a1a10, 0xff9040, 0xff5010, 0x7a7276, 0x5a5256),
 		Water: [2]RGB{hexc(0xff9a40), hexc(0x2a1210)}, Plant: plScrap, PlantA: hexc(0x4a3a3a), PlantB: hexc(0x2a2222), Crystal: hexc(0x70b0ff), Ore: hexc(0x4a3a3a), Fruit: hexc(0xa040a0),
@@ -151,7 +151,7 @@ var sfPlanets = []*Planet{
 	{Key: "p_veronad", Name: "이오드 점토 평원", Cat: "행성 환경", Base: "steppe", Biome: bSteppe, Desc: "넓은 공터와 좁은 접근로가 번갈아 나타납니다.",
 		Pal:   pal(0xa89060, 0x887040, 0xb89a68, 0x987a48, 0x9a7a50, 0x7a5a38, 0xc8aa78, 0xa88a58, 0x6a6a3a, 0x4a4a28, 0x8a9080, 0x6a7060, 0x5a7080, 0x3a5060, 0xe8e0d0, 0xd0c8b8),
 		Water: [2]RGB{hexc(0x8a9080), hexc(0x3a5060)}, Plant: plScrub, PlantA: hexc(0x8a8a48), PlantB: hexc(0x6a5034), Crystal: hexc(0x60b0ff), Ore: hexc(0x8a7050), Fruit: hexc(0xe0a040),
-		Herd: anNerf, Game: anLizard, Beast: anLizard, HerdName: "둥근뿔 가축", GameName: "들갈기 초식수", BeastName: "돌턱 포식수", PlantName: "세잎 줄기"},
+		Herd: anShagbeast, Game: anLizard, Beast: anLizard, HerdName: "둥근뿔 가축", GameName: "들갈기 초식수", BeastName: "돌턱 포식수", PlantName: "세잎 줄기"},
 	{Key: "p_zurimad", Name: "티오라 풍절 고원", Cat: "행성 환경", Base: "highland", Biome: bTemperate, Desc: "외곽에서 자원을 확보하고 중앙 지역의 통로를 연결할 수 있습니다.",
 		Pal:   pal(0x7a7a5a, 0x5a5a40, 0x8a8460, 0x6a6448, 0x7a6a50, 0x5a4a38, 0xa09878, 0x807858, 0x4a4a34, 0x343424, 0x6a7a70, 0x4a5a50, 0x4a5a68, 0x2a3a48, 0xe0e0d8, 0xc8c8c0),
 		Water: [2]RGB{hexc(0x6a7a70), hexc(0x2a3a48)}, Plant: plConifer, PlantA: hexc(0x3a4a2a), PlantB: hexc(0x4a3a2a), Crystal: hexc(0x80c0ff), Ore: hexc(0x6a6a5a), Fruit: hexc(0xa06040),
@@ -164,7 +164,7 @@ var sfPlanets = []*Planet{
 	{Key: "e_city", Name: "솔다리 조석 분지", Cat: "행성 환경", Base: "arena", Biome: bTemperate, Forest: 0.8, Desc: "외곽에서 자원을 확보하고 중앙 지역의 통로를 연결할 수 있습니다.",
 		Pal:   pal(0x8a8c90, 0x6a6c70, 0x9a9ca0, 0x7a7c80, 0x7a7470, 0x5a5450, 0xaaa8a0, 0x8a8880, 0x5a5c60, 0x3a3c40, 0x6a8090, 0x4a6070, 0x4a6880, 0x2a4860, 0xdcdee0, 0xc4c6c8),
 		Water: [2]RGB{hexc(0x6a8090), hexc(0x2a4860)}, Plant: plScrap, PlantA: hexc(0x8a8c90), PlantB: hexc(0x4a4c50), Crystal: hexc(0x80c8ff), Ore: hexc(0x6a6c70), Fruit: hexc(0x60e0ff),
-		Herd: anNerf, Game: anLizard, Beast: anLizard, HerdName: "둥근뿔 가축", GameName: "들갈기 초식수", BeastName: "돌턱 포식수", PlantName: "세잎 줄기"},
+		Herd: anShagbeast, Game: anLizard, Beast: anLizard, HerdName: "둥근뿔 가축", GameName: "들갈기 초식수", BeastName: "돌턱 포식수", PlantName: "세잎 줄기"},
 	{Key: "e_ice", Name: "벨토라 빛고랑", Cat: "행성 환경", Base: "alpinelakes", Biome: bSnow, Desc: "외곽에서 자원을 확보하고 중앙 지역의 통로를 연결할 수 있습니다.",
 		Pal:   pal(0xdce6ee, 0xbccad8, 0xccdae6, 0xacbcca, 0x8e9aa6, 0x6e7a86, 0xe4ecf2, 0xccd6e2, 0xacbcca, 0x8c9caa, 0xaccad8, 0x8cacc0, 0x7ab2d0, 0x4a82a8, 0xf6f8fc, 0xe2ecf4),
 		Water: [2]RGB{hexc(0xaad2e2), hexc(0x5a92ba)}, Plant: plIce, PlantA: hexc(0xd0e4f0), PlantB: hexc(0x7a8a9a), Crystal: hexc(0x90e0ff), Ore: hexc(0x6a7280), Fruit: hexc(0x80c0ff),
@@ -180,7 +180,7 @@ var sfPlanets = []*Planet{
 	{Key: "e_temperate", Name: "데시란 서녘 여울", Cat: "행성 환경", Base: "rivers", Biome: bTemperate, Desc: "넓은 공터와 좁은 접근로가 번갈아 나타납니다.",
 		Pal:   pal(0x5a9a40, 0x3e7a2c, 0x6aa248, 0x4e8234, 0x8a7a50, 0x6a5a38, 0xd0c090, 0xb0a070, 0x34601e, 0x204414, 0x6aa8a0, 0x4a8890, 0x3a88b0, 0x1a6090, 0xf0f0f0, 0xd8d8e0),
 		Water: [2]RGB{hexc(0x60b0b8), hexc(0x1a6090)}, Plant: plBroad, PlantA: hexc(0x3e7a30), PlantB: hexc(0x6a4a30), Crystal: hexc(0x88c8ff), Ore: hexc(0x808078), Fruit: hexc(0xd04050),
-		Herd: anNerf, Game: anSadasi, Beast: anLizard, HerdName: "둥근뿔 가축", GameName: "들갈기 초식수", BeastName: "돌턱 포식수", PlantName: "세잎 줄기"},
+		Herd: anShagbeast, Game: anSadasi, Beast: anLizard, HerdName: "둥근뿔 가축", GameName: "들갈기 초식수", BeastName: "돌턱 포식수", PlantName: "세잎 줄기"},
 	{Key: "e_ocean", Name: "모헤르 돌담 분수령", Cat: "행성 환경", Base: "archipelago", Biome: bTropical, Desc: "산등성이가 엄폐물을 제공하며 골짜기에서 자원을 모을 수 있습니다.",
 		Pal:   pal(0x7ab050, 0x5a9038, 0x8ab858, 0x6a9840, 0xb8a070, 0x988050, 0xe8d8a8, 0xc8b888, 0x4a8030, 0x346820, 0x60c0c0, 0x40a0b0, 0x2a80b0, 0x0a4a80, 0xf0f0f0, 0xd8d8e0),
 		Water: [2]RGB{hexc(0x50c8c8), hexc(0x0a4a80)}, Plant: plPalm, PlantA: hexc(0x4a9a3a), PlantB: hexc(0x8a6a44), Crystal: hexc(0x80e8ff), Ore: hexc(0x8a8a80), Fruit: hexc(0xf0c040),
@@ -196,7 +196,7 @@ var sfPlanets = []*Planet{
 	{Key: "e_ruins", Name: "타르센 조석 분지", Cat: "행성 환경", Base: "acropolis", Biome: bArid, Desc: "산등성이가 엄폐물을 제공하며 골짜기에서 자원을 모을 수 있습니다.",
 		Pal:   pal(0xb8a07a, 0x98805a, 0xc8b088, 0xa89068, 0x9a8460, 0x7a6440, 0xd8c098, 0xb8a078, 0x7a6a4a, 0x5a4a30, 0x8aa098, 0x6a8078, 0x4a7080, 0x2a5060, 0xe8e0d0, 0xd0c8b8),
 		Water: [2]RGB{hexc(0x8aa098), hexc(0x2a5060)}, Plant: plScrub, PlantA: hexc(0x8a8a58), PlantB: hexc(0x6a5a40), Crystal: hexc(0x60ff9a), Ore: hexc(0x9a8a6a), Fruit: hexc(0xd09040),
-		Herd: anNerf, Game: anLizard, Beast: anGisipo, HerdName: "둥근뿔 가축", GameName: "들갈기 초식수", BeastName: "돌턱 포식수", PlantName: "세잎 줄기"},
+		Herd: anShagbeast, Game: anLizard, Beast: anGisipo, HerdName: "둥근뿔 가축", GameName: "들갈기 초식수", BeastName: "돌턱 포식수", PlantName: "세잎 줄기"},
 	{Key: "e_senike", Name: "루보르 빛고랑", Cat: "행성 환경", Base: "hillfort", Biome: bArid, Desc: "산등성이가 엄폐물을 제공하며 골짜기에서 자원을 모을 수 있습니다.",
 		Pal:   pal(0x5a4a5e, 0x3e3044, 0x6a5a6e, 0x4a3e52, 0x5a4458, 0x3e2c3e, 0x7a6a7a, 0x5a4a5a, 0x3a2e3e, 0x261e2a, 0x6a4a7a, 0x4a2e5a, 0x8a4ab0, 0x3a1a5a, 0xc8b8d0, 0xa898b0),
 		Water: [2]RGB{hexc(0xa060d0), hexc(0x20103a)}, Lava: true, Plant: plCrystalTree, PlantA: hexc(0x9a50c0), PlantB: hexc(0x3a2e3e), Crystal: hexc(0xc080ff), Ore: hexc(0x5a4a5e), Fruit: hexc(0xd040a0),
@@ -208,7 +208,7 @@ var sfPlanets = []*Planet{
 	{Key: "e_jungle", Name: "에오진 남쪽 기슭", Cat: "행성 환경", Base: "yucatan", Biome: bTropical, Forest: 0.62, Desc: "산등성이가 엄폐물을 제공하며 골짜기에서 자원을 모을 수 있습니다.",
 		Pal:   pal(0x4a8e34, 0x2e6e20, 0x5a9e3c, 0x3a7e28, 0x8a6a40, 0x6a4a28, 0xc8b078, 0xa89058, 0x2a5818, 0x1a400e, 0x5a9e88, 0x3a7e70, 0x3a8e98, 0x1a6478, 0xf0f0e8, 0xd8d8d0),
 		Water: [2]RGB{hexc(0x5aa898), hexc(0x1a6478)}, Plant: plJungle, PlantA: hexc(0x2a7e2a), PlantB: hexc(0x5a4028), Crystal: hexc(0x80e0ff), Ore: hexc(0x7a7058), Fruit: hexc(0xf0a020),
-		Herd: anNerf, Game: anSadasi, Beast: anLizard, HerdName: "둥근뿔 가축", GameName: "들갈기 초식수", BeastName: "돌턱 포식수", PlantName: "세잎 줄기"},
+		Herd: anShagbeast, Game: anSadasi, Beast: anLizard, HerdName: "둥근뿔 가축", GameName: "들갈기 초식수", BeastName: "돌턱 포식수", PlantName: "세잎 줄기"},
 }
 
 var sfPlanetHooks []func() []*Planet
@@ -283,7 +283,8 @@ func sfThemeUniforms(u map[string]any, g *Game) {
 			tp[i*6+j*3], tp[i*6+j*3+1], tp[i*6+j*3+2] = float32(c.R), float32(c.G), float32(c.B)
 		}
 	}
-	w0, w1 := p.Water[0], p.Water[1]
+	w := seaIceWater(p, p.Water, g != nil && g.seaIceWorld())
+	w0, w1 := w[0], w[1]
 	tp[36], tp[37], tp[38] = float32(w0.R), float32(w0.G), float32(w0.B)
 	tp[48], tp[49], tp[50] = float32(w1.R), float32(w1.G), float32(w1.B)
 	if p.Void {
@@ -374,6 +375,9 @@ func sfTreeMesh(v int) *Mesh {
 		m.Cone(0, 0, 0, .43, .20, 6, p.Crystal)
 		m.Cone(.17, .09, 0, .19, .10, 5, p.Crystal.Scale(.8))
 		return m
+	}
+	if p.Key == wolfKey {
+		return wolfTreeMesh(v)
 	}
 	return sfPlantMesh(p.Plant, p.PlantA, p.PlantB, v)
 }

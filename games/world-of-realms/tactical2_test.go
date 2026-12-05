@@ -938,7 +938,28 @@ func TestTacticalAIPhase2(t *testing.T) {
 		p.Res = [4]float64{} // 생산 없이 지키기만
 		g.Update(0.05)
 	}
-	holders, covered, possible, walls := 0, 0, 0, 0
+	// 한 순간만 보면 거점을 바꿔 걸어가는 중인 분대가 걸려 결과가 흔들린다(예전 판의 간헐 실패).
+	// 그래서 30초 더 지켜보며, 같은 거점을 20초 넘게 맡고 자리에 도착한 분대(자리 잡은 분대)만 따진다.
+	type holdSeen struct {
+		pt    int
+		since float64
+	}
+	seen := map[int]*holdSeen{}
+	for i := 0; i < 20*30; i++ {
+		p.Res = [4]float64{}
+		g.Update(0.05)
+		for _, sq := range g.tacSquadsOf(0) {
+			h := seen[sq.ID]
+			cur := -1
+			if sq.job == tacJobHold {
+				cur = sq.jobPt
+			}
+			if h == nil || h.pt != cur {
+				seen[sq.ID] = &holdSeen{cur, g.Time}
+			}
+		}
+	}
+	holders, settled, covered, possible, walls := 0, 0, 0, 0, 0
 	for _, sq := range g.tacSquadsOf(0) {
 		if sq.job != tacJobHold || sq.Hero {
 			continue
@@ -949,6 +970,10 @@ func TestTacticalAIPhase2(t *testing.T) {
 		if math.Hypot(x-pt.X, y-pt.Y) > tacCaptureRadius {
 			t.Errorf("holding squad is %.1f from its point", math.Hypot(x-pt.X, y-pt.Y))
 		}
+		if h := seen[sq.ID]; h == nil || g.Time-h.since < 20 || math.Hypot(x-sq.jobX, y-sq.jobY) > 2.5 {
+			continue
+		}
+		settled++
 		if _, _, c := g.tacCoverSpot(pt.X, pt.Y, tacAICoverRadius, 0, 0); c > tacCoverNone {
 			possible++
 			if sq.cover > tacCoverNone {
@@ -959,9 +984,9 @@ func TestTacticalAIPhase2(t *testing.T) {
 			walls++
 		}
 	}
-	t.Logf("holding: %d squads, %d at points with cover, %d of them in cover, %d shield walls", holders, possible, covered, walls)
-	if holders == 0 || possible != holders || covered != holders || walls == 0 {
-		t.Errorf("hold: holders %d, cover %d/%d, shield walls %d", holders, covered, possible, walls)
+	t.Logf("holding: %d squads, %d settled, %d at points with cover, %d of them in cover, %d shield walls", holders, settled, possible, covered, walls)
+	if settled == 0 || possible != settled || covered != settled || walls == 0 {
+		t.Errorf("hold: holders %d, settled %d, cover %d/%d, shield walls %d", holders, settled, covered, possible, walls)
 	}
 	// (2) 사기가 낮은 분대를 붕괴 전에 물린다
 	sq := tacFirstSquad(t, g, 0)
@@ -1029,7 +1054,7 @@ func TestTacticalAIPhase2(t *testing.T) {
 	if !sawFlank || maxOff < 4 || !wedge || !flanked {
 		t.Errorf("flanking: seen %v off-line %.1f wedge %v defender flanked %v", sawFlank, maxOff, wedge, flanked)
 	}
-	// (4) 본부 공격: 승리 거점에서 밀리지 않고 전력이 크게 앞서면 거점이 남아 있어도 본부를 친다
+	// (4) 본부 공격: 전력이 크게 앞서고 내 편이 모든 거점을 가졌으면 본부를 친다(4차: 거점이 남아 있으면 치지 않는다)
 	g, a = newGame(23)
 	p = g.P[0]
 	inf = tacUnitOf(t, g, p, tacMeleeInf)
@@ -1039,9 +1064,7 @@ func TestTacticalAIPhase2(t *testing.T) {
 		g.tacSpawnSquad(p, inf, hq.CX()+float64(hq.fw())/2+5+float64(i%3)*2, hq.CY()+float64(i/3)*3, false)
 	}
 	for i := range g.Tac.Points {
-		if g.Tac.Points[i].Kind == tacVictory {
-			g.Tac.Points[i].Owner = 0
-		}
+		g.Tac.Points[i].Owner = 0
 	}
 	g.tacRefreshSquads()
 	a.tacPlanT = 0
@@ -1070,12 +1093,13 @@ func TestTacticalAIPhase2(t *testing.T) {
 	a.tacOrders(g, p, hq, g.tacSquadsOf(0))
 	atHQ := 0
 	for _, s := range g.tacSquadsOf(0) {
-		if ms := s.alive(); len(ms) > 0 && s.UID == siege && s.job == tacJobAssault && s.jobPt == ehq.ID {
+		// 3차: 공격조는 먼저 집결지에 모였다가 함께 출발한다(모이는 중도 본부 공격에 붙은 것으로 센다)
+		if ms := s.alive(); len(ms) > 0 && s.UID == siege && s.job == tacJobAssault && (s.jobPt == ehq.ID || s.jobPt == tacPtStage) {
 			atHQ++
 		}
 	}
 	if atHQ < 8 {
-		t.Errorf("siege squads sent straight at the headquarters: %d", atHQ)
+		t.Errorf("siege squads committed to the headquarters assault: %d", atHQ)
 	}
 	assault := 0
 	for _, s := range g.tacSquadsOf(0) {
@@ -1083,14 +1107,8 @@ func TestTacticalAIPhase2(t *testing.T) {
 			assault++
 		}
 	}
-	neutral := 0
-	for _, pt := range g.Tac.Points {
-		if pt.Owner < 0 {
-			neutral++
-		}
-	}
-	if !a.attacking || assault < 5 || neutral == 0 {
-		t.Errorf("dominant side did not go for the headquarters: attacking %v, %d squads, %d neutral points left", a.attacking, assault, neutral)
+	if !a.attacking || assault < 5 {
+		t.Errorf("dominant side did not go for the headquarters: attacking %v, %d squads", a.attacking, assault)
 	}
 	// 승리 거점에서 밀리면 본부보다 거점이 먼저다
 	for i := range g.Tac.Points {
@@ -1102,8 +1120,9 @@ func TestTacticalAIPhase2(t *testing.T) {
 	if a.attacking {
 		t.Error("assaulting the headquarters while behind on victory points")
 	}
-	// 전력이 비슷하면 치지 않는다
+	// 전력이 비슷하면 치지 않는다(1~3차와 같은 상황: 승리 거점만 가졌고 나머지는 중립. 4차에서는 거점이 남았으므로 더더욱 치지 않는다)
 	for i := range g.Tac.Points {
+		g.Tac.Points[i].Owner = -1
 		if g.Tac.Points[i].Kind == tacVictory {
 			g.Tac.Points[i].Owner = 0
 		}

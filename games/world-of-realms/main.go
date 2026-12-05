@@ -18,6 +18,7 @@ func main() {
 	flag.IntVar(&shotAgeTo, "shotage", 3, "개발용: ageup 장면에서 올릴 시대")
 	flag.StringVar(&shotLang, "lang", "", "화면 언어(ko en es ja zh fr de)")
 	icons := flag.String("icons", "", "개발용: 아이콘 PNG들을 이 폴더에 저장하고 끝낸다")
+	modTemplatePath := flag.String("mod-template", "", "빌드용: 사용자 모드가 쓰는 기본 id 목록(JSON)을 저장하고 끝낸다")
 	flag.Parse()
 	if *icons != "" {
 		if err := writeIcons(*icons); err != nil {
@@ -26,6 +27,14 @@ func main() {
 		return
 	}
 	loadGameData()
+	if *modTemplatePath != "" {
+		if err := writeModTemplate(*modTemplatePath); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
+	// 데스크톱 런처가 넘긴 사용자 모드(웹판에는 없다). docs/MODDING.md, mods.go
+	applyMods(readModManifest())
 	if *sheet != "" {
 		ebiten.SetWindowSize(64, 64)
 		if err := ebiten.RunGame(&sheetGame{path: *sheet, kind: *sheetKind}); err != nil {

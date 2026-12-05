@@ -2683,7 +2683,7 @@ func fwaBldHorde(m *Mesh, k BKind, P fwaBP) bool {
 		if age >= 3 {
 			fwaOPole(m, P, -.3, -.3, 0, .36)
 		}
-		pwcBurrowDeco(m, P)
+		pwcDigDeco(m, P)
 	case BBarracks:
 		hx, hy, hw, hd := -.12, -.06, .5, .52
 		fwaOHall(m, P, hx, hy, hw, hd, .036, .22+.01*fa, .22, 0)

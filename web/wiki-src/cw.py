@@ -2,7 +2,7 @@
 """The Colliding Worlds pages."""
 import collections
 
-from lib import esc, table, kv, ul, h2, h3, p, TABS
+from lib import esc, table, kv, ul, h2, h3, p, TABS, cheat_section
 from texts import TX
 
 GAME = 'cw'
@@ -98,6 +98,7 @@ class Model:
         self.roles = {r['role']: r for r in d.get('roles', [])}
         self.bk = d['bk']
         self.tac = data.get('cw_tac')
+        self.cheat = data.get('cw_cheat')
         self.tc = data.get('cw_tac_consts')
         self.tnotes = data.get('cw_tac_notes') or []
         self.tmaps = set(self.tac['maps']) if self.tac else set()
@@ -202,7 +203,8 @@ def overview(ctx, M):
     b.append(table([t('level'), t('age_cost')], rows))
     sec('controls', t('controls'))
     b.append(p(esc(t('controls_note')), 'note'))
-    b.append(ul(esc(G(ctx, x)) for x in d['help']))
+    b.append(ul(esc(G(ctx, x)) for x in d['help'] if not (M.cheat and x.startswith('[치트]'))))
+    cheat_section(ctx, M.cheat, sec, b)
     sec('more', t('more_pages'))
     b.append(ul('<a href="%s.html">%s</a>' % (s, esc(t(k))) for s, k in TABS[GAME][1:]))
     ctx.page('cw', GAME, 'cw', ctx.titles[GAME], esc(t('cw_lead')), ''.join(b), toc=toc)
@@ -363,30 +365,19 @@ def mode_rules(ctx, M, key):
         return G(ctx, M.base[M.bk[k]]['base'])
     out = []
     if key == 'random':
-        out += [t('m_random_cw', culture=mname.get('culture', ''), relicwin=mname.get('relicwin', ''), relic=mname.get('relic', '')), t('m_conquest')]
-    elif key == 'culture':
-        out.append(t('m_culture', wonder=B('wonder'), years=s['wonderYears'], sec=ctx.num(s['wonderYears'] * ys)))
-    elif key == 'relicwin':
-        out.append(t('m_relicwin', mon=B('monastery'), castle=B('castle'), tc=B('tc'), years=s['relicYears'], sec=ctx.num(s['relicYears'] * ys)))
+        out += [t('m_random_cw', relic=mname.get('relic', ''), wonderrace=mname.get('wonderrace', '')), t('m_conquest')]
     elif key == 'regicide':
         out.append(t('m_regicide', castle=B('castle')))
     elif key == 'deathmatch':
         out.append(t('m_deathmatch', res='{R}'))
-    elif key == 'empirewars':
-        out.append(t('m_empirewars', age=level(ctx, M, 1), lumber=B('lumber'), mining=B('mining'), mill=B('mill'), farm=B('farm'), house=B('house'),
-                     barracks=B('barracks'), res='{S0}'))
     elif key == 'sudden':
         out.append(t('m_sudden', tc=B('tc')))
     elif key == 'wonderrace':
         out.append(t('m_wonderrace', wonder=B('wonder')))
     elif key == 'defendwonder':
         out.append(t('m_defend', age=level(ctx, M, 3), wonder=B('wonder'), dres='{D}', ares='{A}', min=ctx.num(s['defendSec'] / 60), sec=s['defendSec']))
-    elif key == 'koth':
-        out.append(t('m_koth', years=s['hillYears'], sec=ctx.num(s['hillYears'] * ys)))
     elif key == 'relic':
         out.append(t('m_relic', mon=B('monastery'), years=s['ctrYears'], sec=ctx.num(s['ctrYears'] * ys)))
-    elif key == 'turbo':
-        out.append(t('m_turbo', res='{S1}'))
     elif key == 'battleroyale':
         out.append(t('m_br', monk=G(ctx, d.get('brUnit') or ''), age=level(ctx, M, 2)))
     elif key == 'tactical':

@@ -35,19 +35,19 @@ func qfDAbilities(fac, key string) []*SFAbility {
 	switch key {
 	case "acolyte":
 		out = append(out, qfDFormAb("sacrifice", "항목", fac+"_shade"))
-	case "ghoul", "abomination":
+	case "ravener", "stitchbrute":
 		out = append(out, qfDAb(SFAbility{Key: "cannibalize", Name: "항목", Kind: AbCustom, Tgt: AtSelf, Cool: 8, Range: 4, Dmg: 100, Desc: ""}))
-		if key == "abomination" {
+		if key == "stitchbrute" {
 			out = append(out, qfDPassive("disease", "항목", ""))
 		} else {
-			out = append(out, qfDPassive("ghoul_frenzy", "항목", ""))
+			out = append(out, qfDPassive("ravener_frenzy", "항목", ""))
 		}
-	case "crypt_fiend":
+	case "vault_stalker":
 		out = append(out, qfDAb(SFAbility{Key: "web", Name: "항목", Kind: AbBolt, Tgt: AtEnemy, Cool: 12, Range: 7, Only: OnlyAir, Stun: 5, Desc: ""}))
-	case "gargoyle":
-		out = append(out, qfDFormAb("stone", "항목", fac+"_gargoyle_stone"))
-	case "gargoyle_stone":
-		out = append(out, qfDFormAb("zozipa", "항목", fac+"_gargoyle"), qfDPassive("stone_regen", "항목", ""))
+	case "stonewing":
+		out = append(out, qfDFormAb("stone", "항목", fac+"_stonewing_stone"))
+	case "stonewing_stone":
+		out = append(out, qfDFormAb("zozipa", "항목", fac+"_stonewing"), qfDPassive("stone_regen", "항목", ""))
 	case "corpse_cart":
 		out = append(out, qfDAb(SFAbility{Key: "exhume", Name: "항목", Kind: AbCustom, Tgt: AtSelf, Cool: 18, Desc: ""}), qfDPassive("disease", "항목", ""))
 	case "necromancer":
@@ -58,18 +58,18 @@ func qfDAbilities(fac, key string) []*SFAbility {
 		out = append(out, qfDPassive("frost_breath", "항목", ""))
 	case "shade":
 		out = append(out, qfDAb(SFAbility{Key: "shade_hide", Name: "항목", Kind: AbCloak, Tgt: AtSelf, Passive: true, Desc: ""}))
-	case "obsidian_statue":
+	case "basalt_idol":
 		out = append(out, qfDAb(SFAbility{Key: "essence", Name: "항목", Kind: AbHeal, Tgt: AtSelf, Cool: 8, Radius: 5, Dmg: 45}), qfDAb(SFAbility{Key: "spirit_touch", Name: "항목", Kind: AbHeal, Tgt: AtSelf, Cool: 10, Radius: 5, Drain: 30}), qfDFormAb("destroyer", "항목", fac+"_destroyer"))
 	case "destroyer":
 		out = append(out, qfDPassive("spell_resist", "항목", ""))
-		out = append(out, qfDAb(SFAbility{Key: "devour_magic", Name: "항목", Kind: AbCustom, Tgt: AtGround, Cool: 10, Range: 7, Radius: 3, Dmg: 65, Desc: ""}), qfDAb(SFAbility{Key: "absorb_mana", Name: "항목", Kind: AbCustom, Tgt: AtAlly, Cool: 5, Range: 6, Desc: ""}), qfDAb(SFAbility{Key: "orb", Name: "항목", Kind: AbBlast, Tgt: AtGround, Energy: 25, Cool: 4, Range: 6, Radius: 1.4, Dmg: 70}))
-	case "death_knight":
+		out = append(out, qfDAb(SFAbility{Key: "drink_magic", Name: "항목", Kind: AbCustom, Tgt: AtGround, Cool: 10, Range: 7, Radius: 3, Dmg: 65, Desc: ""}), qfDAb(SFAbility{Key: "absorb_mana", Name: "항목", Kind: AbCustom, Tgt: AtAlly, Cool: 5, Range: 6, Desc: ""}), qfDAb(SFAbility{Key: "orb", Name: "항목", Kind: AbBlast, Tgt: AtGround, Energy: 25, Cool: 4, Range: 6, Radius: 1.4, Dmg: 70}))
+	case "doom_rider":
 		out = append(out, qfDAb(SFAbility{Key: "death_coil", Name: "항목", Kind: AbHeal, Tgt: AtAlly, Energy: 35, Cool: 6, Range: 7, Dmg: 130}), qfDAb(SFAbility{Key: "death_coil_harm", Name: "항목", Kind: AbBolt, Tgt: AtEnemy, Energy: 35, Cool: 6, Range: 7, Dmg: 95, Only: OnlyBio}), qfDAb(SFAbility{Key: "death_pact", Name: "항목", Kind: AbCustom, Tgt: AtAlly, Energy: 20, Cool: 20, Range: 5, Desc: ""}), qfDPassive("unholy_aura", "항목", ""), qfDAb(SFAbility{Key: "animate", Name: "항목", Kind: AbCustom, Tgt: AtGround, Energy: 120, Cool: 90, Range: 7, Radius: 5, Dur: 30, Count: 6, Age: 3, Desc: ""}))
-	case "lich", "nivipuk":
+	case "frostwight", "nivipuk":
 		out = append(out, qfDAb(SFAbility{Key: "beve", Name: "항목", Kind: AbBlast, Tgt: AtGround, Energy: 45, Cool: 9, Range: 7, Radius: 2, Dmg: 95, Dur: 5, Spd: .5}), qfDAb(SFAbility{Key: "frost_armor", Name: "항목", Kind: AbBuff, Tgt: AtAlly, Energy: 25, Cool: 8, Range: 6, Dur: 18, Taken: .65}), qfDAb(SFAbility{Key: "dark_ritual", Name: "항목", Kind: AbCustom, Tgt: AtAlly, Cool: 20, Range: 5, Desc: ""}), qfDAb(SFAbility{Key: "decay", Name: "항목", Kind: AbStorm, Tgt: AtGround, Energy: 120, Cool: 85, Range: 8, Radius: 3.5, Dmg: 350, Dur: 8, Bld: true, Age: 3}))
 	case "danoruk", "bonupef":
 		out = append(out, qfDAb(SFAbility{Key: "carrion_swarm", Name: "항목", Kind: AbBlast, Tgt: AtGround, Energy: 40, Cool: 9, Range: 7, Radius: 2.2, Dmg: 100}), qfDAb(SFAbility{Key: "sleep", Name: "항목", Kind: AbBolt, Tgt: AtEnemy, Energy: 30, Cool: 12, Range: 6, Stun: 6}), qfDPassive("vampiric", "항목", ""), qfDAb(SFAbility{Key: "inferno", Name: "항목", Kind: AbCustom, Tgt: AtGround, Energy: 120, Cool: 90, Range: 8, Radius: 2.5, Dmg: 90, Dur: 45, Unit: fac + "_infernal", Age: 3, Desc: ""}))
-	case "crypt_lord":
+	case "vault_lord":
 		out = append(out, qfDAb(SFAbility{Key: "impale", Name: "항목", Kind: AbBlast, Tgt: AtGround, Energy: 45, Cool: 10, Range: 6, Radius: 2, Dmg: 85, Stun: 2.5}), qfDPassive("carapace", "항목", ""), qfDAb(SFAbility{Key: "beetles", Name: "항목", Kind: AbCustom, Tgt: AtGround, Energy: 25, Cool: 8, Range: 6, Radius: 3, Unit: fac + "_carrion_beetle", Desc: ""}), qfDAb(SFAbility{Key: "tasizi", Name: "항목", Kind: AbCustom, Tgt: AtSelf, Energy: 120, Cool: 90, Radius: 5, Dur: 12, Age: 3, Desc: ""}))
 	case "meko":
 		out = append(out, qfDAb(SFAbility{Key: "detonate", Name: "항목", Kind: AbCustom, Tgt: AtSelf, Cool: 1, Radius: 3, Desc: ""}))
@@ -116,8 +116,8 @@ func qfDAbilities(fac, key string) []*SFAbility {
 	case "pitomun", "vudobo":
 		out = append(out, qfDAb(SFAbility{Key: "scout_owl", Name: "항목", Kind: AbSummon, Tgt: AtGround, Cool: 30, Range: 9, Unit: fac + "_owl", Count: 1, Dur: 45}), qfDAb(SFAbility{Key: "searing", Name: "항목", Kind: AbBolt, Tgt: AtEnemy, Energy: 15, Cool: 3, Range: 7, Dmg: 60}), qfDPassive("keenshot", "항목", ""), qfDAb(SFAbility{Key: "dukegut", Name: "항목", Kind: AbStorm, Tgt: AtGround, Energy: 120, Cool: 90, Range: 6, Radius: 6, Dmg: 300, Dur: 10, Age: 3}))
 	case "warden":
-		out = append(out, qfDAb(SFAbility{Key: "fan", Name: "항목", Kind: AbBlast, Tgt: AtSelf, Energy: 40, Cool: 9, Radius: 3, Dmg: 90}), qfDAb(SFAbility{Key: "blink", Name: "항목", Kind: AbBlink, Tgt: AtGround, Energy: 20, Cool: 8, Range: 7}), qfDAb(SFAbility{Key: "zununag", Name: "항목", Kind: AbCustom, Tgt: AtEnemy, Energy: 35, Cool: 9, Range: 6, Dmg: 70, Dur: 10, Desc: ""}), qfDAb(SFAbility{Key: "vengeance", Name: "항목", Kind: AbSummon, Tgt: AtGround, Energy: 120, Cool: 90, Range: 5, Unit: fac + "_avatar", Count: 1, Dur: 45, Age: 3}), qfDHide())
-	case "avatar":
+		out = append(out, qfDAb(SFAbility{Key: "fan", Name: "항목", Kind: AbBlast, Tgt: AtSelf, Energy: 40, Cool: 9, Radius: 3, Dmg: 90}), qfDAb(SFAbility{Key: "blink", Name: "항목", Kind: AbBlink, Tgt: AtGround, Energy: 20, Cool: 8, Range: 7}), qfDAb(SFAbility{Key: "zununag", Name: "항목", Kind: AbCustom, Tgt: AtEnemy, Energy: 35, Cool: 9, Range: 6, Dmg: 70, Dur: 10, Desc: ""}), qfDAb(SFAbility{Key: "vengeance", Name: "항목", Kind: AbSummon, Tgt: AtGround, Energy: 120, Cool: 90, Range: 5, Unit: fac + "_effigy", Count: 1, Dur: 45, Age: 3}), qfDHide())
+	case "effigy":
 		out = append(out, qfDAb(SFAbility{Key: "vengeance_spirit", Name: "항목", Kind: AbCustom, Tgt: AtGround, Cool: 5, Range: 6, Radius: 3, Unit: fac + "_vengeance", Desc: ""}))
 	case "infernal":
 		out = append(out, qfDPassive("infernal_fire", "항목", ""), qfDPassive("hardened", "항목", ""))
@@ -126,7 +126,7 @@ func qfDAbilities(fac, key string) []*SFAbility {
 	case "nonorak", "ridifob", "nibisi":
 		out = append(out, qfDAb(SFAbility{Key: "cleave", Name: "항목", Kind: AbBlast, Tgt: AtSelf, Cool: 12, Radius: 2, Dmg: 80}))
 	case "sekanog", "somebup":
-		out = append(out, qfDAb(SFAbility{Key: "devour_mana", Name: "항목", Kind: AbBolt, Tgt: AtEnemy, Cool: 10, Range: 4, Drain: 50, PerE: 1.2}))
+		out = append(out, qfDAb(SFAbility{Key: "drink_mana", Name: "항목", Kind: AbBolt, Tgt: AtEnemy, Cool: 10, Range: 4, Drain: 50, PerE: 1.2}))
 	case "succubus":
 		out = append(out, qfDAb(SFAbility{Key: "seduce", Name: "항목", Kind: AbBolt, Tgt: AtEnemy, Energy: 35, Cool: 15, Range: 6, Stun: 6}), qfDAb(SFAbility{Key: "lash", Name: "항목", Kind: AbBolt, Tgt: AtEnemy, Energy: 15, Cool: 5, Range: 4, Dmg: 60}))
 	case "satyr":
@@ -137,8 +137,8 @@ func qfDAbilities(fac, key string) []*SFAbility {
 		out = append(out, qfDRain(), qfDAb(SFAbility{Key: "stomp", Name: "항목", Kind: AbBlast, Tgt: AtSelf, Energy: 30, Cool: 12, Radius: 2.5, Dmg: 70, Stun: 2}), qfDAb(SFAbility{Key: "abolish", Name: "항목", Kind: AbCustom, Tgt: AtGround, Energy: 25, Cool: 5, Range: 7, Radius: 2, Dmg: 100, Desc: ""}))
 	case "tunupop":
 		out = append(out, qfDAb(SFAbility{Key: "nukares", Name: "항목", Kind: AbBlast, Tgt: AtGround, Cool: 18, Range: 5, Radius: 3, Dmg: 130, Push: 1.5, Bld: true}))
-	case "observer":
-		out = append(out, qfDAb(SFAbility{Key: "devour_magic", Name: "항목", Kind: AbCustom, Tgt: AtGround, Cool: 10, Range: 7, Radius: 3, Dmg: 65, Desc: ""}))
+	case "watcher":
+		out = append(out, qfDAb(SFAbility{Key: "drink_magic", Name: "항목", Kind: AbCustom, Tgt: AtGround, Cool: 10, Range: 7, Radius: 3, Dmg: 65, Desc: ""}))
 	case "dezamig":
 		out = append(out, qfDAb(SFAbility{Key: "futofu", Name: "항목", Kind: AbHeal, Tgt: AtAlly, Energy: 25, Cool: 7, Range: 6, Dmg: 100}))
 	case "niririm":
@@ -158,7 +158,7 @@ func qfDRain() *SFAbility {
 }
 
 func init() {
-	for _, key := range []string{"sacrifice", "cannibalize", "stone", "zozipa", "exhume", "raise", "frenzy", "possess", "destroyer", "devour_magic", "absorb_mana", "death_pact", "animate", "dark_ritual", "inferno", "beetles", "tasizi", "detonate", "mount", "dismount", "abolish", "rejuvenate", "bear", "unbear", "taunt", "binusa", "eat_tree", "crow", "bolita", "mana_flare", "immolate", "metamorphosis", "tranquility", "zununag", "vengeance_spirit", "doom"} {
+	for _, key := range []string{"sacrifice", "cannibalize", "stone", "zozipa", "exhume", "raise", "frenzy", "possess", "destroyer", "drink_magic", "absorb_mana", "death_pact", "animate", "dark_ritual", "inferno", "beetles", "tasizi", "detonate", "mount", "dismount", "abolish", "rejuvenate", "bear", "unbear", "taunt", "binusa", "eat_tree", "crow", "bolita", "mana_flare", "immolate", "metamorphosis", "tranquility", "zununag", "vengeance_spirit", "doom"} {
 		sfAbCustom["wcD_"+key] = qfDCast
 		sfAbCustomAI["wcD_"+key] = qfDAI
 	}
@@ -217,7 +217,7 @@ func qfDCanAnimate(g *Game, owner int, v V17OtherGrave) bool {
 	if v.Automaton || GD.Units[v.UID] == nil || g.Time-v.T > 90 {
 		return false
 	}
-	if su := sfUnitByID[v.UID]; su != nil && (su.Role == RLeader || sc17MorphOnly[su.Key] || strings.HasPrefix(su.Key, "v21_mobile_")) {
+	if su := sfUnitByID[v.UID]; su != nil && (su.Role == RLeader || ith17MorphOnly[su.Key] || strings.HasPrefix(su.Key, "v21_mobile_")) {
 		return false
 	}
 
@@ -315,7 +315,7 @@ func qfDDispel(g *Game, e *Ent, x, y, r, dmg float64) int {
 }
 func qfDCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 	key := strings.TrimPrefix(a.Key, "wcD_")
-	s := sc17St(g, e)
+	s := ith17St(g, e)
 	switch key {
 	case "sacrifice", "stone", "zozipa", "destroyer", "bear", "unbear", "crow", "bolita":
 		return qfDForm(g, e, a.Unit)
@@ -330,14 +330,14 @@ func qfDCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 	case "exhume":
 		n := 0
 		for _, v := range g.V17Other.Graves {
-			if v.Owner == e.Owner && v.UID == sfByKey["fva_warlords"].ID("fva_warlords_ghoul") && math.Hypot(v.X-e.X, v.Y-e.Y) < 3 {
+			if v.Owner == e.Owner && v.UID == sfByKey["fva_warlords"].ID("fva_warlords_ravener") && math.Hypot(v.X-e.X, v.Y-e.Y) < 3 {
 				n++
 			}
 		}
 		if n >= 3 {
 			return false
 		}
-		g.V17Other.Graves = append(g.V17Other.Graves, V17OtherGrave{Owner: e.Owner, UID: sfByKey["fva_warlords"].ID("fva_warlords_ghoul"), X: e.X, Y: e.Y, T: g.Time})
+		g.V17Other.Graves = append(g.V17Other.Graves, V17OtherGrave{Owner: e.Owner, UID: sfByKey["fva_warlords"].ID("fva_warlords_ravener"), X: e.X, Y: e.Y, T: g.Time})
 		return true
 	case "raise", "beetles", "vengeance_spirit":
 		i := qfDGrave(g, x, y, a.Radius, -1)
@@ -359,7 +359,7 @@ func qfDCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 		if key == "raise" && g.P[e.Owner].Age >= 2 {
 			for j := len(g.Kuli) - 1; j >= 0; j-- {
 				o := g.Kuli[j]
-				if o.Owner == e.Owner && sc17Key(o) == a.Unit && o.Expire == g.Time+life {
+				if o.Owner == e.Owner && ith17Key(o) == a.Unit && o.Expire == g.Time+life {
 					qfDForm(g, o, "fva_warlords_skeletal_mage")
 					break
 				}
@@ -371,10 +371,10 @@ func qfDCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 			return false
 		}
 		g.abMods(t, a)
-		sc17St(g, t).Cool["qfD:frenzy"] = g.Time + a.Dur
+		ith17St(g, t).Cool["qfD:frenzy"] = g.Time + a.Dur
 		return true
 	case "possess":
-		if t == nil || t.Owner < 0 || !g.P[e.Owner].Enemy(t.Owner) || t.T != EUnit || abBig(t) || abMech(t) || qfDHas(t, "resistant_skin") || sc17Protected(g, t) || v20RosterControlImmune(t) {
+		if t == nil || t.Owner < 0 || !g.P[e.Owner].Enemy(t.Owner) || t.T != EUnit || abBig(t) || abMech(t) || qfDHas(t, "resistant_skin") || ith17Protected(g, t) || v20RosterControlImmune(t) {
 			return false
 		}
 		old := t.Owner
@@ -384,9 +384,9 @@ func qfDCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 		}
 		g.removeQuiet(e)
 		return true
-	case "devour_magic", "abolish":
+	case "drink_magic", "abolish":
 		n := qfDDispel(g, e, x, y, a.Radius, a.Dmg)
-		if key == "devour_magic" && n > 0 {
+		if key == "drink_magic" && n > 0 {
 			e.HP = math.Min(e.St.HP, e.HP+float64(n)*30)
 			s.Energy = math.Min(abEMax, s.Energy+float64(n)*20)
 		}
@@ -460,7 +460,7 @@ func qfDCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 		g.removeQuiet(e)
 		return true
 	case "mount":
-		if t == nil || t.Owner != e.Owner || sc17Key(t) != "fva_nightwood_zasalez" || e.In != 0 || len(t.Inside) > 0 {
+		if t == nil || t.Owner != e.Owner || ith17Key(t) != "fva_nightwood_zasalez" || e.In != 0 || len(t.Inside) > 0 {
 			return false
 		}
 		if !qfDForm(g, t, "fva_nightwood_zasalez_rider") {
@@ -470,7 +470,7 @@ func qfDCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 		e.Path = nil
 		e.Ord = OIdle
 		t.Inside = append(t.Inside, e.ID)
-		sc17St(g, t).Cool["qfD:rider"] = float64(e.ID)
+		ith17St(g, t).Cool["qfD:rider"] = float64(e.ID)
 		return true
 	case "dismount":
 		id := int(s.Cool["qfD:rider"])
@@ -492,7 +492,7 @@ func qfDCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 		if t == nil || t.Owner < 0 || !g.Allied(e.Owner, t.Owner) || t.T != EUnit {
 			return false
 		}
-		sc17St(g, t).Cool["qfD:rejuvenate"] = g.Time + a.Dur
+		ith17St(g, t).Cool["qfD:rejuvenate"] = g.Time + a.Dur
 		return true
 	case "taunt":
 		n := 0
@@ -535,7 +535,7 @@ func qfDCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 		}
 		g.abHurt(e.Owner, e.ID, t, a.Dmg)
 		if !t.Dead {
-			ts := sc17St(g, t)
+			ts := ith17St(g, t)
 			ts.Cool["qfD:poison"] = g.Time + a.Dur
 			ts.Cool["qfD:poisonDPS"] = 4
 			ts.Cool["qfD:poisonOwner"] = float64(e.Owner)
@@ -546,7 +546,7 @@ func qfDCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 		if t == nil || abBig(t) || t.T != EUnit {
 			return false
 		}
-		ts := sc17St(g, t)
+		ts := ith17St(g, t)
 		ts.Cool["qfD:doom"] = g.Time + a.Dur
 		ts.Cool["qfD:doomOwner"] = float64(e.Owner)
 		ts.Cool["qfD:doomCaster"] = float64(e.ID)
@@ -561,7 +561,7 @@ func qfDAI(ai *AI, g *Game, p *Player, e *Ent, a *SFAbility) bool {
 		return false
 	case "mount":
 		for _, o := range g.Kuli {
-			if o.Owner == e.Owner && sc17Key(o) == "fva_nightwood_zasalez" && o.Alive() && math.Hypot(o.X-e.X, o.Y-e.Y) < 2 {
+			if o.Owner == e.Owner && ith17Key(o) == "fva_nightwood_zasalez" && o.Alive() && math.Hypot(o.X-e.X, o.Y-e.Y) < 2 {
 				return g.CmdAbility(e, a.Key, o.X, o.Y, o)
 			}
 		}

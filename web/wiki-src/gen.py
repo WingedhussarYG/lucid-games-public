@@ -94,9 +94,12 @@ def export(game, work, report, use_go):
     """Return {name: data} for the game's exports, from a fresh run or from the cache."""
     os.makedirs(CACHE, exist_ok=True)
     src = os.path.join(GAMES, GAME_DIRS[game])
-    outs = {'realms': {'realms': 'WIKI_DUMP', 'realms_tac': 'WIKI_DUMP_TAC'}, 'cw': {'cw': 'WIKI_DUMP', 'cw_tac': 'WIKI_DUMP_TAC'}}[game]
-    tests = {'realms': {'realms_wikidump_test.go': 'zz_wikidump_test.go', 'realms_wikidump_tac_test.go': 'zz_wikidump_tac_test.go'},
-             'cw': {'cw_wikidump_test.go': 'zz_wikidump_test.go', 'cw_wikidump_tac_test.go': 'zz_wikidump_zztac_test.go'}}[game]
+    outs = {'realms': {'realms': 'WIKI_DUMP', 'realms_tac': 'WIKI_DUMP_TAC', 'realms_cheat': 'WIKI_DUMP_CHEAT'},
+            'cw': {'cw': 'WIKI_DUMP', 'cw_tac': 'WIKI_DUMP_TAC', 'cw_cheat': 'WIKI_DUMP_CHEAT'}}[game]
+    tests = {'realms': {'realms_wikidump_test.go': 'zz_wikidump_test.go', 'realms_wikidump_tac_test.go': 'zz_wikidump_tac_test.go',
+                        'realms_wikidump_cheat_test.go': 'zz_wikidump_zzcheat_test.go'},
+             'cw': {'cw_wikidump_test.go': 'zz_wikidump_test.go', 'cw_wikidump_tac_test.go': 'zz_wikidump_zztac_test.go',
+                    'cw_wikidump_cheat_test.go': 'zz_wikidump_zzcheat_test.go'}}[game]
     fresh = {}
     if use_go:
         t0 = time.time()
@@ -118,16 +121,16 @@ def export(game, work, report, use_go):
             env[var] = tmp[name]
         ok, msg = go_test(dst, '^TestWikiDump', env)
         if not ok:
-            # the tactical mode is being worked on: retry without its export so the rest survives
-            report['warnings'].append(game + ': export with the tactical file failed, retried without it: ' + msg[-600:])
-            for f in ('zz_wikidump_tac_test.go', 'zz_wikidump_zztac_test.go'):   # (the cw one sorts after the main export, which loads the data)
+            # the tactical mode or the cheat list is being worked on: retry without those exports so the rest survives
+            report['warnings'].append(game + ': export with the tactical/cheat files failed, retried without them: ' + msg[-600:])
+            for f in ('zz_wikidump_tac_test.go', 'zz_wikidump_zztac_test.go', 'zz_wikidump_zzcheat_test.go'):   # (the cw one sorts after the main export, which loads the data)
                 if os.path.exists(os.path.join(dst, f)):
                     os.remove(os.path.join(dst, f))
             ok, msg = go_test(dst, '^TestWikiDump$', env)
         if not ok:
             report['warnings'].append('%s: Go export failed, cached data used. %s' % (game, msg[-800:]))
         for name in outs:
-            if os.path.exists(tmp[name]) and os.path.getsize(tmp[name]) > 1000:
+            if os.path.exists(tmp[name]) and os.path.getsize(tmp[name]) > 500:
                 shutil.copy(tmp[name], os.path.join(CACHE, name + '.json'))
                 fresh[name] = True
         log('%s export: %s in %.0f s' % (game, 'ok' if ok else 'FAILED', time.time() - t0))

@@ -31,7 +31,7 @@ func init() {
 
 		Supers: []SFSuper{
 			{Key: "pactguard_fadogad", Name: "작전", Desc: "작전", Bld: BAirbase, Age: 2, Cost: Cost{F: 150, G: 200}, Cool: 240,
-				Kind: SupSummon, Delay: 1, Dur: 60, Count: 3, Unit: "pactguard_crisis", Col: hexc(0x60c0ff)},
+				Kind: SupSummon, Delay: 1, Dur: 60, Count: 3, Unit: "pactguard_assault_suit", Col: hexc(0x60c0ff)},
 			{Key: "pactguard_ion", Name: "작전", Desc: "작전", Bld: BWonder, Age: 3, Cost: Cost{G: 250}, Cool: 200,
 				Kind: SupBeam, Dmg: 500, Radius: 2.5, Delay: 2, Dur: 6, Col: hexc(0x60d0ff)},
 			{Key: "pactguard_gipizi", Name: "작전", Desc: "작전", Bld: BWonder, Age: 3, Cost: Cost{G: 300, S: 250}, Cool: 420,
@@ -55,33 +55,33 @@ func buildQwPactguard(f *SFFaction) {
 	mod := "mod"
 
 	publicRegisterUnit(f, 52309, "pactguard_builder", "")
-	publicRegisterUnit(f, 52310, "pactguard_fire_warrior", "")
+	publicRegisterUnit(f, 52310, "pactguard_line_trooper", "")
 	publicRegisterUnit(f, 52311, "pactguard_pathfinder", "")
 	publicRegisterUnit(f, 52312, "pactguard_med_drone", "")
 	publicRegisterUnit(f, 52313, "pactguard_stealth", "")
-	publicRegisterUnit(f, 52314, "pactguard_crisis", "")
-	publicRegisterUnit(f, 52315, "pactguard_broadside", "")
+	publicRegisterUnit(f, 52314, "pactguard_assault_suit", "")
+	publicRegisterUnit(f, 52315, "pactguard_heavy_suit", "")
 	publicRegisterUnit(f, 52316, "pactguard_pogako", "")
 	publicRegisterUnit(f, 52317, "pactguard_pogako_hound", "")
 	publicRegisterUnit(f, 52318, "pactguard_dopale", "")
-	publicRegisterUnit(f, 52319, "pactguard_vespid", "")
+	publicRegisterUnit(f, 52319, "pactguard_stingwing", "")
 	publicRegisterUnit(f, 52320, "pactguard_great_tufore", "")
-	publicRegisterUnit(f, 52321, "pactguard_ethereal", "")
+	publicRegisterUnit(f, 52321, "pactguard_envoy", "")
 	publicRegisterUnit(f, 52322, "pactguard_kkr_drone", "")
-	publicRegisterUnit(f, 52323, "pactguard_piranha", "")
-	f.U(SFUnit{Key: "pactguard_devilfish", Name: "항목", Role: RLightVeh, Bld: BStable, Age: 1, H: 2.7, Hover: true, Pow: 1.4, Src: "base", Desc: "",
+	publicRegisterUnit(f, 52323, "pactguard_light_skiff", "")
+	f.U(SFUnit{Key: "pactguard_carrier_skiff", Name: "항목", Role: RLightVeh, Bld: BStable, Age: 1, H: 2.7, Hover: true, Pow: 1.4, Src: "base", Desc: "",
 		Tune: func(u *UnitData) { u.Garrison = 8 }})
-	publicRegisterUnit(f, 52325, "pactguard_hammerhead", "")
+	publicRegisterUnit(f, 52325, "pactguard_gun_skiff", "")
 	publicRegisterUnit(f, 52326, "pactguard_robabo", "")
 	publicRegisterUnit(f, 52327, "pactguard_barracuda", "")
 	publicRegisterUnit(f, 52328, "pactguard_commander", "")
 
-	publicRegisterUnit(f, 52329, "pactguard_xv30", "")
-	publicRegisterUnit(f, 52330, "pactguard_xv25", "")
+	publicRegisterUnit(f, 52329, "pactguard_ks30", "")
+	publicRegisterUnit(f, 52330, "pactguard_ks25", "")
 	publicRegisterUnit(f, 52331, "pactguard_dugaki", "")
-	publicRegisterUnit(f, 52332, "pactguard_xv9", "")
+	publicRegisterUnit(f, 52332, "pactguard_ks9", "")
 	publicRegisterUnit(f, 52333, "pactguard_kigivo", "")
-	publicRegisterUnit(f, 52334, "pactguard_xv89", "")
+	publicRegisterUnit(f, 52334, "pactguard_ks89", "")
 	publicRegisterUnit(f, 52335, "pactguard_shaper", "")
 	publicRegisterUnit(f, 52336, "pactguard_tufore_rider", "")
 	publicRegisterUnit(f, 52337, "pactguard_sniper_drone", "")
@@ -93,8 +93,8 @@ func buildQwPactguard(f *SFFaction) {
 	publicRegisterUnit(f, 52343, "pactguard_eel", "")
 	publicRegisterUnit(f, 52344, "pactguard_momo", "")
 	publicRegisterUnit(f, 52345, "pactguard_mazikad", "")
-	publicRegisterUnit(f, 52346, "pactguard_riptide", "")
-	publicRegisterUnit(f, 52347, "pactguard_riptide_k", "")
+	publicRegisterUnit(f, 52346, "pactguard_great_suit", "")
+	publicRegisterUnit(f, 52347, "pactguard_great_suit_k", "")
 	publicRegisterUnit(f, 52348, "pactguard_disazo", "")
 	publicRegisterUnit(f, 52349, "pactguard_mako", "")
 	f.U(SFUnit{Key: "pactguard_manta", Name: "항목", Role: RCapital, Bld: BSpecB, Age: 3, H: 8, Pow: 1.3, NeedRelics: 1, Src: mod, Desc: "",

@@ -44,8 +44,8 @@ func qgNuke() *SFAbility {
 	a.Col = hexc(0xffd489)
 	return a
 }
-func qgLockdown() *SFAbility {
-	a := qgRay("sn_lockdown", "항목", "", 0)
+func qgDisable() *SFAbility {
+	a := qgRay("sn_disable", "항목", "", 0)
 	a.Only = OnlyMech
 	a.Stun = 8
 	a.Energy = 70
@@ -65,8 +65,8 @@ func qgMinefield() *SFAbility {
 	a.Cool = 1
 	a.Energy = 0
 	a.Desc = ""
-	sfAbCustom[a.Key] = sc17Mine
-	sfAbCustomAI[a.Key] = sc17CombatAI
+	sfAbCustom[a.Key] = ith17Mine
+	sfAbCustomAI[a.Key] = ith17CombatAI
 	return a
 }
 
@@ -77,8 +77,8 @@ func qgOverdrive() *SFAbility {
 	a.Dur = 11
 	a.Spd = 1.5
 	a.Desc = ""
-	sfAbCustom[a.Key] = sc17Stim
-	sfAbCustomAI[a.Key] = sc17CombatAI
+	sfAbCustom[a.Key] = ith17Rush
+	sfAbCustomAI[a.Key] = ith17CombatAI
 	return a
 }
 func qgRestore() *SFAbility {
@@ -112,8 +112,8 @@ func qgDecoy() *SFAbility {
 	a.Dur = 45
 	a.Count = 2
 	a.Desc = ""
-	sfAbCustom[a.Key] = sfAbCustom["hallucination"]
-	sfAbCustomAI[a.Key] = sfAbCustomAI["hallucination"]
+	sfAbCustom[a.Key] = sfAbCustom["decoy"]
+	sfAbCustomAI[a.Key] = sfAbCustomAI["decoy"]
 	return a
 }
 func qgFeedback() *SFAbility {
@@ -161,7 +161,7 @@ func qgEMP() *SFAbility {
 	return a
 }
 func qgRadiation() *SFAbility {
-	a := qgAbility("sn_irradiate", "항목", "", AbStorm, AtGround)
+	a := qgAbility("sn_taint", "항목", "", AbStorm, AtGround)
 	a.Dmg = 150
 	a.Dur = 6
 	a.Radius = 2
@@ -230,8 +230,8 @@ func qgFleetCloak() *SFAbility {
 	a.Cool = 45
 	return a
 }
-func qgStasis() *SFAbility {
-	a := qgStrike("sn_stasis", "항목", "", 0, 2)
+func qgStillness() *SFAbility {
+	a := qgStrike("sn_stillness", "항목", "", 0, 2)
 	a.Stun = 6
 	a.Energy = 85
 	a.Cool = 40
@@ -293,7 +293,7 @@ func qgParasite() *SFAbility {
 	a.Energy = 30
 	return a
 }
-func qgEnsnare() *SFAbility {
+func qgEntangle() *SFAbility {
 	a := qgAbility("sn_thruster_jam", "항목", "", AbDebuff, AtGround)
 	a.Radius = 3
 	a.Spd = 0.45
@@ -502,7 +502,7 @@ func qgTransform(f *SFFaction, base *SFUnit, key, name, model string, fly, still
 		alt.Spd = 0.001
 	}
 	a := f.U(alt)
-	sc17MorphOnly[key] = true
+	ith17MorphOnly[key] = true
 	for _, p := range [][2]*SFUnit{{base, a}, {a, base}} {
 		ab := qgAbility("sn_mode_"+p[1].Key, fmt.Sprintf("%s 전환", p[1].Name), "", AbCustom, AtSelf)
 		ab.Energy = 0
@@ -517,23 +517,23 @@ func qgTransform(f *SFFaction, base *SFUnit, key, name, model string, fly, still
 	}
 }
 func qgMorph(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
-	u := sc17MorphTarget(e, a)
-	if u == nil || u.U == nil || e.Dead || sc17State(e, sc17MorphDue) > g.Time || g.P[e.Owner].Age < u.Age {
+	u := ith17MorphTarget(e, a)
+	if u == nil || u.U == nil || e.Dead || ith17State(e, ith17MorphDue) > g.Time || g.P[e.Owner].Age < u.Age {
 		return false
 	}
 	if !u.U.Fly && !g.Map.Passable(int(e.X), int(e.Y), false) {
 		return false
 	}
-	s := sc17St(g, e)
-	s.Cool[sc17MorphUID] = float64(u.ID)
-	s.Cool[sc17MorphDue] = g.Time + 2
+	s := ith17St(g, e)
+	s.Cool[ith17MorphUID] = float64(u.ID)
+	s.Cool[ith17MorphDue] = g.Time + 2
 	e.StunT = math.Max(e.StunT, g.Time+2)
 	e.Ord, e.Tgt, e.Path, e.Moving = OIdle, 0, nil, false
 	g.abFXAdd(afxPulse, e.X, e.Y, e.X, e.Y, 1, a.Col, 2)
 	return true
 }
 func qgMorphAI(ai *AI, g *Game, p *Player, e *Ent, a *SFAbility) bool {
-	u := sc17MorphTarget(e, a)
+	u := ith17MorphTarget(e, a)
 	if u == nil || u.U == nil {
 		return false
 	}
@@ -545,7 +545,7 @@ func qgMorphAI(ai *AI, g *Game, p *Player, e *Ent, a *SFAbility) bool {
 				break
 			}
 		}
-	} else if sc17Key(e) == "sn_fed_arctank_siege" {
+	} else if ith17Key(e) == "sn_fed_arctank_siege" {
 		use = true
 		for _, o := range g.Kuli {
 			if !o.Dead && o.Owner >= 0 && p.Enemy(o.Owner) && g.VisibleTo(p, o) && !o.Flies() && math.Hypot(o.X-e.X, o.Y-e.Y) > 3 && math.Hypot(o.X-e.X, o.Y-e.Y) < 12 {

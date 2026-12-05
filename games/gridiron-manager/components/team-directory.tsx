@@ -1,4 +1,4 @@
-import crestPaths from '@/lib/public-crest-paths.json';
+import {modCrests} from '@/lib/mod-hooks';
 'use client';
 import {StandingNotices} from './standing-notices';
 import {displayNumberLocale,localiseText} from './language-provider';
@@ -15,7 +15,7 @@ type HistoryFact={name:string;firstSeason?:string;location?:string;aliases?:stri
 type Archive={asOf:string;teams:Record<string,HistoryFact>};
 let archivePromise:Promise<Archive>|undefined;
 function useHistory(){const [data,setData]=useState<Archive|null>(null),[error,setError]=useState(false);useEffect(()=>{let alive=true;archivePromise??=fetch('/data/history.json').then(r=>{if(!r.ok)throw Error('history');return r.json();});archivePromise.then(d=>{if(alive)setData(d);}).catch(()=>{archivePromise=undefined;if(alive)setError(true);});return()=>{alive=false;};},[]);return {data,error};}
-export function TeamMark({team}:{team:Team}){return team.foundation?<ClubLogo design={team.foundation.design} size={56}/>:<img className="team-mark" src={(crestPaths as Record<string,string>)[team.id]} alt={`${team.name} 엠블럼`} loading="lazy"/>;}
+export function TeamMark({team}:{team:Team}){return team.foundation?<ClubLogo design={team.foundation.design} size={56}/>:<img className="team-mark" src={modCrests()[team.id]} alt={`${team.name} 엠블럼`} loading="lazy"/>;}
 // The opponent sits inside a sentence with a date, so its catalogue name is resolved here.
 const resultText=(r:ResultRecord|null|undefined,g?:Game)=>r?`${r.for}–${r.against} · ${localiseText(g?.teams.find(t=>t.id===r.opponent)?.name??r.opponent)} (${r.date})`:'확인된 기록 없음';
 function RecordsTable({g,fact,record}:{g:Game;fact:HistoryFact|undefined;record:TeamRecords|undefined}){return <Table className="compact-table"><TableHeader><TableRow><TableHead>기록</TableHead><TableHead>역대 기록 · 게임 설정</TableHead><TableHead>내 커리어</TableHead></TableRow></TableHeader><TableBody>{[

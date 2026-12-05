@@ -230,3 +230,19 @@ def hub(ctx, R, C):
                     'if(!l){l=(navigator.language||"ko").slice(0,2).toLowerCase()}'
                     'if(["en","es","ja","zh","fr","de"].indexOf(l)>=0)location.replace(l+"/"+location.hash)}catch(e){}})()</script>')
     ctx.page('index', None, None, t('wiki'), esc(t('hub_lead')), body, extra_head=redirect)
+
+
+def cheat_section(ctx, cheat, sec, b):
+    """Cheat-code section of a game's overview page, from the game's own (already translated) help list."""
+    if not cheat or not cheat.get('cheats'):
+        return
+    items = cheat['cheats'].get(ctx.lang) or cheat['cheats'].get('en') or []
+    if not items:
+        return
+    sec('cheats', ctx.t('cheats'))
+    b.append(p(esc(ctx.t('cheats_note'))))
+    intro = (cheat.get('intro') or {}).get(ctx.lang)
+    if intro:
+        b.append(p(esc(intro), 'note'))
+    rows = [(['<code>%s</code>' % esc(c), esc(d)], 'class="it"') for c, d in items]
+    b.append(table([ctx.t('cheat_code'), ctx.t('effect')], rows))

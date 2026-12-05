@@ -71,7 +71,7 @@ func (b *fwwB) ratling(p V3, a, r float64) {
 	b.m.LatheAxis(g.P(r*0.1, 0, 0), g.X, r*0.08, [][2]float64{{0, r * 0.2}, {1, r * 0.2}}, 8, b.iron, true)
 	b.m.LatheAxis(g.P(r*0.8, 0, 0), g.X, r*0.06, [][2]float64{{0, r * 0.19}, {1, r * 0.19}}, 8, b.iron, true)
 	b.m.SetMat(MatFlat)
-	b.m.GlowDot(fwwWarp, g.P(-r*0.35, 0, r*0.26), r*0.12)
+	b.m.GlowDot(fwwRift, g.P(-r*0.35, 0, r*0.26), r*0.12)
 }
 
 func (b *fwwB) coilSpire(p V3, h float64, g RGB, col RGB) {
@@ -111,7 +111,7 @@ func (b *fwwB) defTower(k BKind) {
 					b.pole(top.Add(v3(sx*r*0.8, sy*r*0.8, 0)), top.Add(v3(sx*r*0.85, sy*r*0.85, 0.28)), 0.015, b.woodD)
 				}
 			}
-			b.warpLamp(top.Add(v3(r*0.8, 0, 0)), 0.2)
+			b.riftLamp(top.Add(v3(r*0.8, 0, 0)), 0.2)
 		case fwwFLz:
 			b.shrine(top.X, top.Y, top.Z, r*0.75, 0.35)
 		case fwwFOg:
@@ -163,7 +163,7 @@ func (b *fwwB) defTower(k BKind) {
 				b.m.Torus(top.Add(v3(0.05+float64(i)*0.09, 0, 0.18)), v3(1, 0, 0.1), 0.1, 0.014, 8, 4, b.iron)
 			}
 			b.m.SetMat(MatFlat)
-			b.m.GlowDot(fwwWarp, top.Add(v3(-0.15, 0, 0.25)), 0.08)
+			b.m.GlowDot(fwwRift, top.Add(v3(-0.15, 0, 0.25)), 0.08)
 		case fwwFLz:
 			b.m.SetMat(MatMetal)
 			b.stack(top.X, top.Y, top.Z, 8, 0, b.gold, [2]float64{0, 0.2}, [2]float64{0.1, 0.12}, [2]float64{0.3, 0.06})
@@ -179,7 +179,7 @@ func (b *fwwB) defTower(k BKind) {
 	case BDefAir:
 		switch b.fac {
 		case fwwFSk:
-			b.coilSpire(top, 0.9, fwwWarp, b.iron)
+			b.coilSpire(top, 0.9, fwwRift, b.iron)
 		case fwwFLz:
 			b.coilSpire(top, 0.7, b.glow, b.gold)
 		case fwwFOg:
@@ -374,8 +374,8 @@ func (b *fwwB) skHQ() {
 	b.pipe([]V3{v3(-s*0.2, s*0.24, 0.9), v3(-s*0.15, s*0.1, 1.1), v3(-s*0.1, 0, 1.0)}, 0.03, b.iron)
 	b.m.SetMat(MatPlank)
 	b.m.BevelBox(FrameAlong(v3(-s*0.15, -s*0.24, 1.0), v3(-s*0.1, 0, 1.25), v3(0, 0, 1)).At(0.4, 0, 0), 0.42, 0.06, 0.015, 0.008, b.wood, b.wood)
-	b.warpLamp(v3(s*0.3, s*0.3, 0.2), 0.6+0.05*A)
-	b.warpLamp(v3(s*0.3, -s*0.3, 0.2), 0.6+0.05*A)
+	b.riftLamp(v3(s*0.3, s*0.3, 0.2), 0.6+0.05*A)
+	b.riftLamp(v3(s*0.3, -s*0.3, 0.2), 0.6+0.05*A)
 	if b.age >= 2 {
 		b.hall(s*0.15, s*0.32, s*0.1, s*0.08, 0.35, 0.2)
 		b.cage(v3(s*0.2, -s*0.33, 0.2), 0.1, 0.25)
@@ -418,8 +418,8 @@ func (b *fwwB) skFort() {
 	}
 	b.pole(v3(R, -0.25, 0.48), v3(R, 0.25, 0.48), 0.015, b.iron)
 	b.ratSign(WorldFrame().At(R+0.04, 0, 0.62), 0.1)
-	b.warpLamp(v3(R*0.6, R*0.5, 0.04), 0.7)
-	b.warpLamp(v3(R*0.6, -R*0.5, 0.04), 0.7)
+	b.riftLamp(v3(R*0.6, R*0.5, 0.04), 0.7)
+	b.riftLamp(v3(R*0.6, -R*0.5, 0.04), 0.7)
 	b.banner(v3(-R*0.5, R*0.6, 0.04), 1.5, 0.3, 3)
 }
 
@@ -437,7 +437,7 @@ func (b *fwwB) skWonder() {
 		b.m.SetMat(MatFlat)
 		for _, sy := range []float64{-1, 1} {
 			p := WorldFrame().Yaw(a).P(w+0.01, sy*w*0.4, 0)
-			b.m.Face(fwwWarp.Scale(0.6), v3(p.X, p.Y-0.06, z+0.3), v3(p.X, p.Y+0.06, z+0.3), v3(p.X, p.Y+0.06, z+0.5), v3(p.X, p.Y-0.06, z+0.5))
+			b.m.Face(fwwRift.Scale(0.6), v3(p.X, p.Y-0.06, z+0.3), v3(p.X, p.Y+0.06, z+0.3), v3(p.X, p.Y+0.06, z+0.5), v3(p.X, p.Y-0.06, z+0.5))
 		}
 		b.m.SetMat(MatBark)
 		b.pole(v3(-w*1.3, -w*0.3, z+0.7), v3(w*1.3, w*0.4, z+0.7), 0.03, b.woodD)
@@ -453,12 +453,12 @@ func (b *fwwB) skWonder() {
 	b.tinRoof(0, 0, z+0.9, w*1.05, 1.1, 0.4)
 	b.bell(v3(0, 0, z+0.85), 0.32)
 	b.m.SetMat(MatFlat)
-	b.m.GlowDot(fwwWarp, v3(0, 0, z+0.3), 0.15)
+	b.m.GlowDot(fwwRift, v3(0, 0, z+0.3), 0.15)
 	for i := 0; i < 4; i++ {
 		a := float64(i)*math.Pi/2 + math.Pi/4
 		cx, cy, zz := b.lean(math.Cos(a)*s*0.36, math.Sin(a)*s*0.36, 0.04, 0.22, 5, 0.4, float64(i)*2)
 		b.tinRoof(cx, cy, zz, 0.2, 0.55, float64(i))
-		b.warpLamp(v3(cx+0.22, cy, zz-0.3), 0.3)
+		b.riftLamp(v3(cx+0.22, cy, zz-0.3), 0.3)
 	}
 	b.pipe([]V3{v3(s*0.25, s*0.25, 1.6), v3(s*0.1, s*0.12, 2.3), v3(0, 0, 2.0)}, 0.05, b.iron)
 	b.banner(v3(s*0.38, 0, 0.04), 2.0, 0.4, 3)
@@ -720,7 +720,7 @@ func (b *fwwB) skHallV(f Frame, hx, hy, exu float64) float64 {
 		b.m.SetMat(MatScrap)
 		b.m.BevelBox(sh.At(0, 0, 0.04+exu*0.66).Roll(0.3), hx*0.5, hy*0.68, 0.015, 0.006, b.iron.Mix(fwwRust, 0.5), b.iron)
 		b.door(f.At(math.Min(hx, hy)*0.85, 0, 0.04), 0.1, exu*0.4)
-		b.warpLamp(f.P(hx*0.7, hy*0.7, 0.04), exu*0.7)
+		b.riftLamp(f.P(hx*0.7, hy*0.7, 0.04), exu*0.7)
 		return z + exu*0.8
 	case 2:
 		b.m.SetMat(MatRock)
@@ -733,8 +733,8 @@ func (b *fwwB) skHallV(f Frame, hx, hy, exu float64) float64 {
 		b.door(f.At(hx*0.79, 0, 0.04), hy*0.22, exu*0.45)
 		b.pipe([]V3{f.P(-hx*0.2, hy*0.3, exu*0.7), f.P(-hx*0.25, hy*0.35, exu*1.2), f.P(-hx*0.1, hy*0.3, exu*1.45)}, 0.03, b.iron)
 		b.m.SetMat(MatFlat)
-		b.m.GlowDot(fwwWarp, f.P(-hx*0.1, hy*0.3, exu*1.5), 0.05)
-		b.warpLamp(f.P(hx*0.95, hy*0.65, 0.04), exu*0.6)
+		b.m.GlowDot(fwwRift, f.P(-hx*0.1, hy*0.3, exu*1.5), 0.05)
+		b.riftLamp(f.P(hx*0.95, hy*0.65, 0.04), exu*0.6)
 		return exu * 1.45
 	case 3:
 		b.m.SetMat(MatStone)
@@ -749,7 +749,7 @@ func (b *fwwB) skHallV(f Frame, hx, hy, exu float64) float64 {
 		b.m.SetMat(MatStone)
 		b.stack(f.O.X-hx*0.6+f.Y.X*hy*0.5, f.O.Y-hx*0.6*f.X.Y+f.Y.Y*hy*0.5, 0.04, 6, 0, b.stoneD, [2]float64{0, 0.1}, [2]float64{exu * 1.5, 0.07}, [2]float64{exu*1.5 + 0.06, 0.09})
 		b.m.SetMat(MatFlat)
-		b.m.GlowDot(fwwWarp.Scale(0.9), v3(f.O.X-hx*0.6*f.X.X+f.Y.X*hy*0.5, f.O.Y-hx*0.6*f.X.Y+f.Y.Y*hy*0.5, 0.04+exu*1.62), 0.07)
+		b.m.GlowDot(fwwRift.Scale(0.9), v3(f.O.X-hx*0.6*f.X.X+f.Y.X*hy*0.5, f.O.Y-hx*0.6*f.X.Y+f.Y.Y*hy*0.5, 0.04+exu*1.62), 0.07)
 		b.door(f.At(hx, 0, 0.04), hy*0.3, exu*0.55)
 		b.ratSign(f.At(hx*1.01, hy*0.6, 0.04+exu*0.6), 0.07)
 		return 0.04 + exu*1.25
@@ -1013,7 +1013,7 @@ func (b *fwwB) wallSeg(fr Frame, hl, h float64, seed int, fort bool) {
 		}
 		if seed%2 == 0 {
 			b.m.SetMat(MatFlat)
-			b.m.GlowDot(fwwWarp, fr.P(-hl*0.3, 0.18, h*0.55), 0.03)
+			b.m.GlowDot(fwwRift, fr.P(-hl*0.3, 0.18, h*0.55), 0.03)
 		}
 	case fwwFOg:
 		b.m.SetMat(MatRock)
@@ -1083,7 +1083,7 @@ func (b *fwwB) gateAt(fr Frame, L, h float64, open bool) {
 		case fwwFSk:
 			cx, cy, z := b.lean(p.X, p.Y, 0, 0.3, 3, h/3+0.08, x)
 			b.tinRoof(cx, cy, z, 0.28, 0.45, x*0.3)
-			b.warpLamp(tf.P(0, 0.35, 0), h*0.7)
+			b.riftLamp(tf.P(0, 0.35, 0), h*0.7)
 		case fwwFOg:
 			b.m.SetMat(MatRock)
 			b.m.BevelBox(tf.At(0, 0, h*0.3), 0.38, 0.38, h*0.3, 0.06, b.stone, b.stone)
@@ -3847,7 +3847,7 @@ func hwuDuct(m *Mesh, c *SFCtx, p V3, r, l float64, body RGB) {
 	m.GlowDot(c.Glow, p.Add(v3(-l*0.5, 0, 0)), r*0.45)
 }
 
-func hwuHornetMesh(kind int) func(m *Mesh, c *SFCtx) {
+func hwuRotorwingMesh(kind int) func(m *Mesh, c *SFCtx) {
 	return func(m *Mesh, c *SFCtx) {
 		body := hwuOlive
 		if kind == 1 {
@@ -4157,7 +4157,7 @@ func hwuBld(m *Mesh, k BKind, c *SFBCtx) bool {
 	case BCastle:
 		hwuArmory(m, c)
 	case BMonastery:
-		hwuForerunnerLab(m, c)
+		hwuAncientLab(m, c)
 	case BMarket:
 		hwuSpaceport(m, c)
 	case BTower:

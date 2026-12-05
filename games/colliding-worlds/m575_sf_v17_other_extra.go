@@ -6,7 +6,7 @@ import (
 )
 
 func init() {
-	a := v17OtherAbility("v17_air_stasis", "항목", "", AbBolt, AtEnemy, 30, 8)
+	a := v17OtherAbility("v17_air_stillness", "항목", "", AbBolt, AtEnemy, 30, 8)
 	a.Stun, a.Only = 7, OnlyAir
 	v17OtherAdd("has_vampire hxf_vampire", a)
 	a = v17OtherAbility("v17_ion_storm", "항목", "", AbStorm, AtSelf, 45, 0)

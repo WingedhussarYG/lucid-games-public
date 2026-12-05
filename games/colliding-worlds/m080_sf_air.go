@@ -179,5 +179,5 @@ func sfHovers(e *Ent) bool {
 			return true
 		}
 	}
-	return su != nil && (su.Hover || su.Role == RTrader && su.Bld == BMarket && !r24tFantasySF(su.f))
+	return su != nil && (su.Hover || sfLandTrader(su))
 }

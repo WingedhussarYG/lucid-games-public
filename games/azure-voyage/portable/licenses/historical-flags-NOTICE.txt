@@ -1,0 +1,28 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 AND CC-BY-SA-3.0 AND CC0-1.0 AND LicenseRef-Public-Domain
+Historical flag images in games/azure-voyage/public/images (used unchanged, shown with these credits in the game:
+Nation & Diplomacy tab -> historical flags and standards). Sources are pages on Wikimedia Commons.
+
+v28/flags/venice.png - Facquis, based on Oliviero Murru's reconstruction - CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+  https://commons.wikimedia.org/wiki/File:Flag_of_Republic_of_Venice_%281659-1675%29.svg
+v28/flags/france.svg - Sodacan - CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/)
+  https://commons.wikimedia.org/wiki/File:Royal_Standard_of_the_King_of_France.svg
+v28/flags/spain.svg - Ningyou and Wikimedia Commons contributors - public domain dedication (also GFDL / CC BY-SA 3.0)
+  https://commons.wikimedia.org/wiki/File:Flag_of_Cross_of_Burgundy.svg
+v28/flags/portugal.svg - Tonyjeff - public domain (PD-self)
+  https://commons.wikimedia.org/wiki/File:Flag_of_Portugal_%281707%29.svg
+v28/flags/england.svg - traditional design; vector by Nicholas Shanks - public domain (simple geometry)
+  https://commons.wikimedia.org/wiki/File:Flag_of_England.svg
+v31/flags/netherlands.svg - Miyamaki, Oren neu dag, Artem Karimov, Golradir - public domain (PD-self)
+  https://commons.wikimedia.org/wiki/File:Prinsenvlag.svg
+v37/flags/ottoman-1517-1793.svg - Kurmanbek - CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)
+  https://commons.wikimedia.org/w/index.php?title=File:Flag_of_Ottoman_Empire_(1517-1793).svg&oldid=1155193109
+v37/flags/china-qing.svg - Qing government; vector by Sodacan - public domain
+  https://commons.wikimedia.org/wiki/File:Flag_of_China_(1889%E2%80%931912).svg
+v28/flags/joseon.svg - historic author unknown (Kyujanggak manuscript) - public domain (PD-old / PD-South Korea)
+  https://commons.wikimedia.org/wiki/File:Flag_of_the_king_of_Joseon.svg
+v31/flags/japan.svg - various; revision by Zscout370 - public domain (PD-Japan-exempt)
+  https://commons.wikimedia.org/wiki/File:Flag_of_Japan.svg
+v28/flags/pirates.png - Oren neu dag - CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/)
+  https://commons.wikimedia.org/wiki/File:Pirate_Flag.svg
+
+The CC BY-SA images keep their licences; the rest of Lucid Games Public content is not relicensed by their use.

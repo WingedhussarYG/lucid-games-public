@@ -9,5 +9,5 @@ var (
 	hscZEye    = hexc(0xffa020)
 	hscZMem    = hexc(0x9a3478)
 	hscZAcid   = hexc(0xa0e040)
-	hscZCreep  = hexc(0x4a2644)
+	hscZBiomat = hexc(0x4a2644)
 )

@@ -45,7 +45,7 @@ func v20RypImpact(g *Game, p *Projectile) {
 		key = u.Key
 	} else if p.SrcUnit == 0 {
 
-		key = sc17Key(g.byID[p.Src])
+		key = ith17Key(g.byID[p.Src])
 	}
 	if key == "vel_pebudu" {
 
@@ -62,7 +62,7 @@ func v20RypImpact(g *Game, p *Projectile) {
 	}
 	if key == "cap_stp_ranger" && !p.Miss {
 		if t := g.E(p.Tgt); t != nil && math.Hypot(t.CX()-p.TX, t.CY()-p.TY) < .8 {
-			sc17St(g, t).Cool["_v20_suppressed"] = g.Time + 4
+			ith17St(g, t).Cool["_v20_suppressed"] = g.Time + 4
 		}
 	}
 	if key == "cap_sniper" && !p.Miss {
@@ -85,12 +85,12 @@ func v20RypIgnite(g *Game, x, y, rad float64) bool {
 }
 
 func v20RypFire(g *Game, e, t *Ent) bool {
-	key := sc17Key(e)
-	if sc17State(e, "_v20_march") > g.Time || key == "evx_artillery_drone" && (e.V17Other == nil || !e.V17Other.Deployed) {
+	key := ith17Key(e)
+	if ith17State(e, "_v20_march") > g.Time || key == "evx_artillery_drone" && (e.V17Other == nil || !e.V17Other.Deployed) {
 		return true
 	}
 	if key == "cap_nipemu" || key == "vel_gunship" {
-		s := sc17St(g, e)
+		s := ith17St(g, e)
 		if s.Cool["_v20_ammo_init"] == 0 {
 			s.Cool["_v20_ammo_init"], s.Cool["_v20_ammo"] = 1, 4
 		}
@@ -156,7 +156,7 @@ func v20RypHealAllowed(e, t *Ent) bool {
 	if v21SkyframeUnit(e.U) {
 		return t.T == EUnit && abMech(t)
 	}
-	switch sc17Key(e) {
+	switch ith17Key(e) {
 	case "cap_repair":
 		return t.T == EUnit && !t.Flies() && !v20RypBio(t)
 	case "evx_suk", "vel_drugger":
@@ -176,7 +176,7 @@ func v20RypNearby(g *Game, e *Ent, radius float64, fn func(*Ent)) {
 func v20RypHasLeader(g *Game, e *Ent, key string, radius float64) bool {
 	found := false
 	g.near(e.X, e.Y, radius, func(o *Ent) bool {
-		if !o.Dead && o.In == 0 && sc17Key(o) == key && g.Allied(e.Owner, o.Owner) && math.Hypot(e.X-o.X, e.Y-o.Y) <= radius {
+		if !o.Dead && o.In == 0 && ith17Key(o) == key && g.Allied(e.Owner, o.Owner) && math.Hypot(e.X-o.X, e.Y-o.Y) <= radius {
 			found = true
 		}
 		return found
@@ -188,16 +188,16 @@ func v20RypDamageMul(g *Game, src int, t *Ent) float64 {
 	m := 1.0
 	e := g.byID[src]
 	if e != nil {
-		if sc17State(e, "_v20_march") > g.Time {
+		if ith17State(e, "_v20_march") > g.Time {
 			return 0
 		}
-		if sc17State(e, "_v20_suppressed") > g.Time {
+		if ith17State(e, "_v20_suppressed") > g.Time {
 			m *= .9
 		}
-		if sc17State(e, "_v20_drugs") > g.Time {
+		if ith17State(e, "_v20_drugs") > g.Time {
 			m *= 1.5
 		}
-		key := sc17Key(e)
+		key := ith17Key(e)
 		if key == "cap_sniper" && !v20RypBio(t) {
 			m *= .1
 		}
@@ -220,17 +220,17 @@ func v20RypDamageMul(g *Game, src int, t *Ent) float64 {
 		if e.St != nil && e.St.Rng >= 1.5 && v20RypHasLeader(g, e, "cap_gurney", 5) {
 			m *= 1.1
 		}
-		if sc17Key(t) == "cap_stp_hawk" && !e.Flies() {
+		if ith17Key(t) == "cap_stp_hawk" && !e.Flies() {
 			m *= .7
 		}
 	}
-	if sc17Key(t) == "cap_stp_kraken" {
+	if ith17Key(t) == "cap_stp_kraken" {
 		m *= 1 - .03*math.Min(10, float64(len(t.Inside)))
 	}
-	if sc17Key(t) == "evx_banefep" {
+	if ith17Key(t) == "evx_banefep" {
 		shielded := false
 		v20RypNearby(g, t, 3, func(o *Ent) {
-			shielded = shielded || strings.HasPrefix(sc17Key(o), "evx_repufuf_")
+			shielded = shielded || strings.HasPrefix(ith17Key(o), "evx_repufuf_")
 		})
 		if shielded {
 			m *= .8
@@ -240,18 +240,18 @@ func v20RypDamageMul(g *Game, src int, t *Ent) float64 {
 }
 
 func v20RypPreventDeath(g *Game, e *Ent) bool {
-	if sc17Key(e) == v20RypWorm {
+	if ith17Key(e) == v20RypWorm {
 		return v20RypDismount(g, e, true)
 	}
-	if e.HP > 0 || !v20RypGround(e) || e.T != EUnit || !v20RypBio(e) || abBig(e) || sc17State(e, "_v20_recovered") > g.Time {
+	if e.HP > 0 || !v20RypGround(e) || e.T != EUnit || !v20RypBio(e) || abBig(e) || ith17State(e, "_v20_recovered") > g.Time {
 		return false
 	}
 	for _, drone := range g.Kuli {
-		if drone.Dead || drone.In != 0 || drone.StunT > g.Time || sc17Key(drone) != "cap_stp_drone" || drone.Owner != e.Owner || len(drone.Inside) >= 2 || math.Hypot(drone.X-e.X, drone.Y-e.Y) > 3 {
+		if drone.Dead || drone.In != 0 || drone.StunT > g.Time || ith17Key(drone) != "cap_stp_drone" || drone.Owner != e.Owner || len(drone.Inside) >= 2 || math.Hypot(drone.X-e.X, drone.Y-e.Y) > 3 {
 			continue
 		}
 		e.HP = 1
-		sc17St(g, e).Cool["_v20_recovered"] = g.Time + 30
+		ith17St(g, e).Cool["_v20_recovered"] = g.Time + 30
 		g.enter(e, drone)
 		g.abFXAdd(afxPulse, drone.X, drone.Y, drone.X, drone.Y, 1.2, abcHeal, .6)
 		return true
@@ -260,7 +260,7 @@ func v20RypPreventDeath(g *Game, e *Ent) bool {
 }
 
 func v20RypCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
-	s := sc17St(g, e)
+	s := ith17St(g, e)
 	switch a.Key {
 	case "v20_sufino_cut":
 		changed := false
@@ -309,7 +309,7 @@ func v20RypCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 			if o.Flies() || o.IsShip() {
 				return
 			}
-			sc17St(g, o).Cool["_v20_march"] = g.Time + 8
+			ith17St(g, o).Cool["_v20_march"] = g.Time + 8
 			g.abMods(o, &SFAbility{Dur: 8, Spd: 1.3, Taken: .8})
 		})
 		return true
@@ -319,14 +319,14 @@ func v20RypCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 				return
 			}
 			o.HP = math.Max(1, o.HP-o.St.HP*.15)
-			sc17St(g, o).Cool["_v20_drugs"] = g.Time + 10
+			ith17St(g, o).Cool["_v20_drugs"] = g.Time + 10
 			g.abMods(o, &SFAbility{Dur: 10, Spd: 1.2})
 		})
 		return true
 	case "v20_reinforcements":
 		changed := false
 		v20RypNearby(g, e, a.Radius, func(o *Ent) {
-			if strings.HasPrefix(sc17Key(o), "evx_repufuf_") && o.HP < o.St.HP {
+			if strings.HasPrefix(ith17Key(o), "evx_repufuf_") && o.HP < o.St.HP {
 				o.HP = math.Min(o.St.HP, o.HP+o.St.HP*.5)
 				changed = true
 			}
@@ -343,7 +343,7 @@ func v20RypCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 }
 
 func v20RypStats(g *Game, e *Ent) {
-	key := sc17Key(e)
+	key := ith17Key(e)
 	if key != "evx_artillery_drone" && key != "cap_suruso" {
 		return
 	}
@@ -356,7 +356,7 @@ func v20RypStats(g *Game, e *Ent) {
 			e.St.Atk, e.St.Attacks = 0, nil
 		}
 	}
-	if key == "cap_suruso" && sc17State(e, "_v20_last_stand") > g.Time {
+	if key == "cap_suruso" && ith17State(e, "_v20_last_stand") > g.Time {
 		e.St.Reload *= .5
 	}
 }
@@ -387,9 +387,9 @@ func v20RypTick(g *Game, dt float64) {
 		if e.Dead || e.T != EUnit || e.U == nil || e.St == nil || e.Owner < 0 {
 			continue
 		}
-		key := sc17Key(e)
+		key := ith17Key(e)
 		if e.In != 0 {
-			if carrier := g.E(e.In); carrier != nil && sc17Key(carrier) == "cap_stp_drone" {
+			if carrier := g.E(e.In); carrier != nil && ith17Key(carrier) == "cap_stp_drone" {
 				e.HP = math.Min(e.St.HP, e.HP+e.St.HP*.05*dt)
 			}
 			continue
@@ -416,7 +416,7 @@ func v20RypTick(g *Game, dt float64) {
 				}
 			})
 		}
-		if sc17State(e, "_v20_last_stand") > g.Time {
+		if ith17State(e, "_v20_last_stand") > g.Time {
 			for _, o := range g.Kuli {
 				if v20RypGround(o) && o.T == EUnit && g.P[e.Owner].Enemy(o.Owner) && edgeDist(e, o) <= 2 {
 					g.abMods(o, &SFAbility{Dur: .3, Spd: .5})
@@ -470,7 +470,7 @@ func v20RypAI(ai *AI, g *Game, p *Player, e *Ent, a *SFAbility) bool {
 	}
 	if a.Key == "v20_reinforcements" {
 		for _, o := range g.Kuli {
-			if !o.Dead && o.In == 0 && o.Owner == e.Owner && strings.HasPrefix(sc17Key(o), "evx_repufuf_") && o.HP < o.St.HP*.6 && math.Hypot(e.X-o.X, e.Y-o.Y) <= 5 {
+			if !o.Dead && o.In == 0 && o.Owner == e.Owner && strings.HasPrefix(ith17Key(o), "evx_repufuf_") && o.HP < o.St.HP*.6 && math.Hypot(e.X-o.X, e.Y-o.Y) <= 5 {
 				return g.CmdAbility(e, a.Key, e.X, e.Y, nil)
 			}
 		}
@@ -503,7 +503,7 @@ func v20RypAI(ai *AI, g *Game, p *Player, e *Ent, a *SFAbility) bool {
 }
 
 func v20RypRearmTick(g *Game, e *Ent) {
-	s := sc17St(g, e)
+	s := ith17St(g, e)
 	if s.Cool["_v20_ammo_init"] == 0 || s.Cool["_v20_ammo"] > 0 {
 		return
 	}
@@ -544,7 +544,7 @@ func v20RypFlame(g *Game, e, t *Ent) {
 		return
 	}
 	n := 1
-	if sc17Key(e) == "vel_mesilib" {
+	if ith17Key(e) == "vel_mesilib" {
 		n = 2
 	}
 	for stream := 0; stream < n; stream++ {

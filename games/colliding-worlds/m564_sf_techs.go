@@ -74,7 +74,7 @@ var sfTechSpecs = []sfTechSpec{
 	{id: 70063, bld: BAirbase, age: 3, name: "공대공 유도탄", desc: "공중 유닛의 공중 공격 +4.", cost: Cost{W: 250, G: 300}, time: 60, apply: eco(func(p *Player) { p.mod(selSFAir, "vs40", 4) })},
 
 	{id: 70070, bld: BBarracks, age: 2, name: "강습 훈련", desc: "보병 이동 속도 +10%.", cost: Cost{F: 175, G: 50}, time: 40, apply: eco(func(p *Player) { p.mul(selSFFoot, "spd", 1.1) })},
-	{id: 70071, bld: BBarracks, age: 3, name: "전투 자극제", desc: "보병 체력 +10.", cost: Cost{F: 300, G: 200}, time: 60, apply: eco(func(p *Player) { p.mod(selSFFoot, "hp", 10) })},
+	{id: 70071, bld: BBarracks, age: 3, name: "결전 훈령", desc: "보병 체력 +10.", cost: Cost{F: 300, G: 200}, time: 60, apply: eco(func(p *Player) { p.mod(selSFFoot, "hp", 10) })},
 	{id: 70072, bld: BStable, age: 2, name: "강화 동력원", desc: "기승·차량 이동 속도 +10%.", cost: Cost{F: 150, W: 100}, time: 50, apply: eco(func(p *Player) { p.mul(selSFMount, "spd", 1.1) })},
 	{id: 70073, bld: BStable, age: 3, name: "복합 장갑판", desc: "기승·차량 체력 +15%.", cost: Cost{W: 250, G: 200}, time: 60, apply: eco(func(p *Player) { p.mul(selSFMount, "hp", 1.15) })},
 	{id: 70074, bld: BSiege, age: 3, name: "포병 사거리 연장", desc: "포병 사거리 +1, 건물 피해 +10.", cost: Cost{W: 300, G: 250}, time: 60,

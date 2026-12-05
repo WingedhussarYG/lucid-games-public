@@ -78,7 +78,7 @@ func reseAdd(f *SFFaction, rows []reseRow) {
 			u.Note = ""
 		}
 		if r.bld == NumBKinds {
-			sc17MorphOnly[key] = true
+			ith17MorphOnly[key] = true
 			u.Cost = &Cost{}
 			u.Time = 1
 			u.Note = ""
@@ -135,7 +135,7 @@ func reseAdd(f *SFFaction, rows []reseRow) {
 			if role == RMounted || shape == "zoturu" || shape == "fufalu" || shape == "dadeke" {
 				d.Cat = "cavalry"
 			}
-			if shape == "battlewagon" || shape == "demolisher" {
+			if shape == "warcart" || shape == "demolisher" {
 				d.Cat = "vehicle"
 			}
 		}
@@ -154,7 +154,7 @@ func reseUnitDesc(role Role) string {
 	case RHero:
 		return "고유 능력을 사용하는 영웅입니다. 생존 개체는 하나이며 사망 후 다시 생산할 수 있습니다."
 	case RLeader:
-		return "국왕 시해 대전에서 보호해야 하는 진영 지도자입니다."
+		return "국왕 수호전에서 보호해야 하는 진영 지도자입니다."
 	case RMounted:
 		return "빠른 이동으로 적의 원거리 병력과 측면을 공격합니다."
 	case RAntiArmor:
@@ -257,8 +257,8 @@ func reseDwarves(f *SFFaction) {
 		{"guardian", "항목", "dwarf_axe", RMelee, BBarracks, 0, .82, 175, 18, .75, "base"},
 		{"phalanx", "항목", "dwarf_pike", RAntiArmor, BBarracks, 1, .84, 190, 24, 1, "base"},
 		{"axethrower", "항목", "dwarf_throw", RAntiAir, BArchery, 0, .81, 135, 19, 4.8, "base"},
-		{"dale_archer", "항목", "dale_bow", RSniper, BArchery, 2, 1, 145, 28, 6.5, "base"},
-		{"battlewagon", "항목", "battlewagon", RTank, BStable, 1, 1.8, 390, 30, 3, "base"},
+		{"vale_archer", "항목", "vale_bow", RSniper, BArchery, 2, 1, 145, 28, 6.5, "base"},
+		{"warcart", "항목", "warcart", RTank, BStable, 1, 1.8, 390, 30, 3, "base"},
 		{"demolisher", "항목", "demolisher", RAssault, BSiege, 1, 1.8, 620, 48, .8, "base"},
 		{"catapult", "항목", "catapult", RArtillery, BSiege, 2, 1.8, 300, 64, 10, "base"},
 		{"bavuvo", "항목", "bavuvo", RElite, BBarracks, 3, .94, 340, 39, .8, "expansion"},

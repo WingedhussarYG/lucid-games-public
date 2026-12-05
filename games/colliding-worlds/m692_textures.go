@@ -309,9 +309,9 @@ func buildTexture(m Mat) *image.RGBA {
 				if math.Abs(math.Sin(fx*0.06+nz(fx, fy)*10)) < 0.04 || math.Abs(math.Sin(fy*0.09+nz(fy, fx)*8)) < 0.03 {
 					v -= 0.3
 				}
-				lich := mid(fx+90, fy)
+				frostwight := mid(fx+90, fy)
 				tint := noTint
-				if lich > 0.72 {
+				if frostwight > 0.72 {
 					tint = [3]float64{0.95, 1.05, 0.9}
 				}
 				t.set(x, y, v, tint)

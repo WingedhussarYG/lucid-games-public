@@ -2,7 +2,7 @@ package main
 
 func publicStaffFortress(f *SFFaction) {
 	for _, unit := range f.Units {
-		if unit.Bld == BCastle && publicFortressUnit(unit) && unit.Role != RLeader && unit.Role != RHerd && !zraV17MorphOnly(unit.Key) && !sc17MorphOnly[unit.Key] {
+		if unit.Bld == BCastle && publicFortressUnit(unit) && unit.Role != RLeader && unit.Role != RHerd && !zraV17MorphOnly(unit.Key) && !ith17MorphOnly[unit.Key] {
 			return
 		}
 	}

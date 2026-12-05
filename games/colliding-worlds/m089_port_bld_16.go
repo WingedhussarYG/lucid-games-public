@@ -75,7 +75,7 @@ func xwmBPlasmaGen(m *Mesh, c *SFBCtx) {
 	r := s * 0.2
 	core := hexc(0x4a4a4c)
 	if p.Krs {
-		core = hwiGKSilver.Scale(0.85)
+		core = hwiAshSilver.Scale(0.85)
 	}
 	m.SetMat(MatMetal)
 	m.LatheAxis(v3(cx, cy, z0), v3(0, 0, 1), H, [][2]float64{{0, r * 1.18}, {0.07, r * 1.18}, {0.09, r}, {0.91, r}, {0.93, r * 1.14}, {1, r * 1.14}}, 16, core, true)
@@ -147,7 +147,7 @@ func xwmBListen(m *Mesh, c *SFBCtx, v int) {
 		gf := WorldFrame().At(gp.X, gp.Y, gp.Z+0.12).Yaw(math.Pi / 4)
 		m.SetMat(MatPaint)
 		m.BevelBox(gf.At(-0.02, 0, 0), 0.08, 0.09, 0.05, 0.015, p.Wall, p.Wall.Scale(1.05))
-		hwiHeavyBolter(m, xwmBDummy(p), gf.At(0.08, 0, 0), 1.0, c.Age >= 2)
+		hwiHeavyAutogun(m, xwmBDummy(p), gf.At(0.08, 0, 0), 1.0, c.Age >= 2)
 	}
 	q := v3(s*0.82, s*0.32, 0.08)
 	q2 := v3(s*0.3, s*0.84, 0.08)
@@ -294,7 +294,7 @@ func xwmBDropPod(m *Mesh, p xwmBP, base V3, h float64, open bool) {
 	old := m.SetMat(MatPaint)
 	col := p.Roof
 	if p.Krs {
-		col = hwiGKSilver
+		col = hwiAshSilver
 	}
 	r := h * 0.36
 	m.LatheAxis(base, v3(0, 0, 1), h, [][2]float64{{0, r * 0.5}, {0.55, r * 0.45}, {0.6, r * 0.75}, {0.75, r * 0.7}, {1, r * 0.2}}, 8, col, true)
@@ -421,7 +421,7 @@ func xwmBFactory(m *Mesh, c *SFBCtx, heavy bool) {
 	hf := WorldFrame().At(cx, gy, 0.1)
 	col := p.Roof
 	if p.Krs {
-		col = hwiGKSilver
+		col = hwiAshSilver
 	}
 	m.SetMat(MatPaint)
 	for _, d := range []float64{-1, 1} {
@@ -493,7 +493,7 @@ func xwmBTurret(m *Mesh, c *SFBCtx, w int) {
 	gf := WorldFrame().At(top.X, top.Y, top.Z+0.06).Yaw(math.Pi / 4)
 	col := p.Roof
 	if p.Krs {
-		col = hwiGKSilver
+		col = hwiAshSilver
 	}
 	ith := s * 0.5
 	if s < 1.5 {
@@ -507,7 +507,7 @@ func xwmBTurret(m *Mesh, c *SFBCtx, w int) {
 		m.SetMat(MatMetal)
 		m.BevelBox(gf.At(0.05*k, 0, 0.245*k), 0.06*k, 0.06*k, 0.02*k, 0.006, hwiGun, hwiGun.Scale(1.2))
 		for _, y := range []float64{-0.09, 0.09} {
-			hwiHeavyBolter(m, xwmBDummy(p), gf.At(0.2*k, y*k, 0.12*k), 1.5*k, false)
+			hwiHeavyAutogun(m, xwmBDummy(p), gf.At(0.2*k, y*k, 0.12*k), 1.5*k, false)
 		}
 		m.SetMat(MatPaint)
 		for _, d := range []float64{-1, 1} {
@@ -578,7 +578,7 @@ func xwmBld2(m *Mesh, k BKind, c *SFBCtx) bool {
 	case BNursery:
 		xwmBPen(m, c)
 	case BSpecB:
-		xwmBTitanForge(m, c)
+		xwmBGiantForge(m, c)
 	case BBarracks:
 		if !krs {
 			return false
@@ -986,14 +986,14 @@ func xwmBVault(m *Mesh, c *SFBCtx) {
 	xwmBBox(m, p, cx, cy, 0.12, w, w, H, true)
 	m.SetMat(MatMetal)
 	rf := WorldFrame().At(cx, cy, 0.12+H+0.02).Pitch(math.Pi / 2)
-	m.LoftF(rf, []float64{0, 0.35, 0.42}, [][][2]float64{secOctC(w+0.06, w+0.06, 0.1), secOctC(w*0.5, w*0.5, 0.08), secOctC(w*0.46, w*0.46, 0.07)}, hwiGKSilver.Scale(0.8), true)
+	m.LoftF(rf, []float64{0, 0.35, 0.42}, [][][2]float64{secOctC(w+0.06, w+0.06, 0.1), secOctC(w*0.5, w*0.5, 0.08), secOctC(w*0.46, w*0.46, 0.07)}, hwiAshSilver.Scale(0.8), true)
 	for side := 0; side < 2; side++ {
 		fr, _ := xwmBWall(cx, cy, w, w, side)
 		fr.O.Z = 0.12
 		if side == 0 {
 			o := fr.P(0, 0.02, 0.42)
 			m.SetMat(MatMetal)
-			m.LatheAxis(o, fr.Y, 0.05, [][2]float64{{0, 0.36}, {0.4, 0.34}, {1, 0.3}}, 20, hwiGKSilver.Scale(0.9), true)
+			m.LatheAxis(o, fr.Y, 0.05, [][2]float64{{0, 0.36}, {0.4, 0.34}, {1, 0.3}}, 20, hwiAshSilver.Scale(0.9), true)
 			m.Torus(o.Add(fr.Y.Mul(0.05)), fr.Y, 0.25, 0.025, 20, 4, p.Gold)
 			for i := 0; i < 6; i++ {
 				a := float64(i) / 6 * math.Pi
@@ -1021,7 +1021,7 @@ func xwmBVault(m *Mesh, c *SFBCtx) {
 		m.SetMat(MatCut)
 		m.BevelBox(WorldFrame().At(b.X, b.Y, b.Z+0.06), 0.09, 0.09, 0.06, 0.015, p.Stone, p.Stone)
 		m.SetMat(MatMetal)
-		m.LatheAxis(b.Add(v3(0, 0, 0.12)), v3(0, 0, 1), ph, [][2]float64{{0, 0.05}, {0.8, 0.04}, {0.85, 0.07}, {1, 0.06}}, 6, hwiGKSilver.Scale(0.85), true)
+		m.LatheAxis(b.Add(v3(0, 0, 0.12)), v3(0, 0, 1), ph, [][2]float64{{0, 0.05}, {0.8, 0.04}, {0.85, 0.07}, {1, 0.06}}, 6, hwiAshSilver.Scale(0.85), true)
 		m.SetMat(MatCrystal)
 		m.LatheAxis(b.Add(v3(0, 0, 0.12+ph)), v3(0, 0, 1), 0.22, [][2]float64{{0, 0.02}, {0.4, 0.06}, {1, 0}}, 6, hwiPsy, true)
 		m.SetMat(MatFlat)
@@ -1046,7 +1046,7 @@ func xwmBWatch(m *Mesh, c *SFBCtx) {
 	gf := W.At(0.05, 0.05, 0.2).Yaw(math.Pi / 4)
 	m.SetMat(MatPaint)
 	m.BevelBox(gf.At(-0.05, 0, 0), 0.1, 0.09, 0.06, 0.015, p.Roof, p.Roof)
-	hwiHeavyBolter(m, xwmBDummy(p), gf.At(0.06, 0, 0.0), 1.2, c.Age >= 2)
+	hwiHeavyAutogun(m, xwmBDummy(p), gf.At(0.06, 0, 0.0), 1.2, c.Age >= 2)
 	b := W.P(-0.25, -0.25, 0.05)
 	m.SetMat(MatMetal)
 	m.Tube(b, b.Add(v3(0, 0, 0.55)), 0.012, 5, hwiGun)
@@ -1079,7 +1079,7 @@ func xwmBIcon(m *Mesh, c *SFBCtx) {
 		m.SetMat(MatPaint)
 		m.BevelBox(Frame{fr.P(0, 0.0, ph*0.86), fr.X, fr.Y, fr.Z}, pw*0.36, 0.012, 0.025, 0.005, p.Trim, p.Trim)
 	}
-	xwmBStatue(m, p, v3(cx, cy, 0.4+ph), 0.62, math.Pi/4, hwiGKSilver, p.Gold, true)
+	xwmBStatue(m, p, v3(cx, cy, 0.4+ph), 0.62, math.Pi/4, hwiAshSilver, p.Gold, true)
 	xwmBBrazier(m, p, v3(cx+s*0.36, cy-s*0.3, 0.08), 0.32, hwiPsy)
 	xwmBBrazier(m, p, v3(cx-s*0.3, cy+s*0.36, 0.08), 0.32, hwiPsy)
 }
@@ -1159,7 +1159,7 @@ func xwmBPen(m *Mesh, c *SFBCtx) {
 	m.Torus(q.Add(v3(0, 0, 0.35)), v3(0, 0, 1), 0.153, 0.015, 10, 3, p.Roof)
 }
 
-func xwmBTitanForge(m *Mesh, c *SFBCtx) {
+func xwmBGiantForge(m *Mesh, c *SFBCtx) {
 	m.ZBuf = true
 	p := xwmBPal(c)
 	s := c.S
@@ -1201,7 +1201,7 @@ func xwmBTitanForge(m *Mesh, c *SFBCtx) {
 	}
 	col := p.Roof
 	if p.Krs {
-		col = hwiGKSilver
+		col = hwiAshSilver
 	}
 	cx, cy := s/2, s/2
 	dk := hexc(0x3a3a3c)
@@ -1577,7 +1577,7 @@ func xwmBEmperor(m *Mesh, c *SFBCtx) {
 
 const (
 	xwNone = iota
-	xwBolter
+	xwAutogun
 	xwPistol
 	xwChain
 	xwSword
@@ -1595,7 +1595,7 @@ const (
 	xwShield
 	xwFist
 	xwOmni
-	xwHBolter
+	xwHAutogun
 	xwLasCan
 	xwPlasma
 )
@@ -1634,7 +1634,7 @@ type xwmPAOpt struct {
 
 func xwmTwoHand(w int) bool {
 	switch w {
-	case xwBolter, xwHammer, xwStaff, xwSniper, xwShotgun, xwHalberd, xwPsycan, xwIncin, xwOmni, xwHBolter, xwPlasma, xwMissile, xwLasCan:
+	case xwAutogun, xwHammer, xwStaff, xwSniper, xwShotgun, xwHalberd, xwPsycan, xwIncin, xwOmni, xwHAutogun, xwPlasma, xwMissile, xwLasCan:
 		return true
 	}
 	return false
@@ -1661,7 +1661,7 @@ func xwmPA(m *Mesh, c *SFCtx, o xwmPAOpt) {
 	}
 	gold := hwiGold
 	if o.Emblem == 1 {
-		gold = hwiGKGold
+		gold = hwiAshGold
 	}
 	W := WorldFrame()
 	m.SetMat(MatPaint)
@@ -1904,10 +1904,10 @@ func xwmPAArms(m *Mesh, c *SFCtx, o xwmPAOpt, ak, gold RGB) {
 	var R, L arm
 	two := xwmTwoHand(o.R)
 	switch {
-	case o.R == xwBolter || o.R == xwShotgun || o.R == xwSniper || o.R == xwPlasma:
+	case o.R == xwAutogun || o.R == xwShotgun || o.R == xwSniper || o.R == xwPlasma:
 		R = arm{v3(0.03, -0.175, 0.58), v3(0.15, -0.06, 0.6)}
 		L = arm{v3(0.08, 0.17, 0.62), v3(0.26, 0.045, 0.632)}
-	case o.R == xwPsycan || o.R == xwIncin || o.R == xwHBolter:
+	case o.R == xwPsycan || o.R == xwIncin || o.R == xwHAutogun:
 		R = arm{v3(-0.02, -0.19, 0.58), v3(0.08, -0.1, 0.5)}
 		L = arm{v3(0.08, 0.18, 0.57), v3(0.22, 0.03, 0.53)}
 	case o.R == xwMissile || o.R == xwLasCan:
@@ -1957,20 +1957,20 @@ func xwmPAArms(m *Mesh, c *SFCtx, o xwmPAOpt, ak, gold RGB) {
 	W := WorldFrame()
 	if two {
 		switch o.R {
-		case xwBolter:
-			xwmBolter(m, c, W.At(0.11, -0.01, 0.6), 1, o.Seals)
+		case xwAutogun:
+			xwmAutogun(m, c, W.At(0.11, -0.01, 0.6), 1, o.Seals)
 		case xwShotgun:
-			xwmBolter(m, c, W.At(0.11, -0.01, 0.6), 0.85, false)
+			xwmAutogun(m, c, W.At(0.11, -0.01, 0.6), 0.85, false)
 		case xwSniper:
 			xwmSniper(m, c, W.At(0.11, -0.01, 0.61))
 		case xwPlasma:
-			xwmPlasmaGun(m, c, W.At(0.11, -0.01, 0.6))
+			xwmArcGun(m, c, W.At(0.11, -0.01, 0.6))
 		case xwPsycan:
 			xwmPsycannon(m, c, W.At(0.1, -0.03, 0.5), gold)
 		case xwIncin:
 			hwiFlamer(m, c, W.At(0.16, -0.03, 0.5), 1.25)
-		case xwHBolter:
-			hwiHeavyBolter(m, c, W.At(0.13, -0.03, 0.5), 1.1, false)
+		case xwHAutogun:
+			hwiHeavyAutogun(m, c, W.At(0.13, -0.03, 0.5), 1.1, false)
 		case xwMissile, xwLasCan:
 			xwmLauncher(m, c, W.At(0.0, -0.2, 0.84), o.R == xwLasCan)
 		case xwHalberd, xwStaff, xwHammer, xwOmni:
@@ -2023,7 +2023,7 @@ func xwmPAArms(m *Mesh, c *SFCtx, o xwmPAOpt, ak, gold RGB) {
 		}
 	}
 	if o.Wrist {
-		hwiStormBolter(m, c, Frame{lerp3(L.el, L.hd, 0.55).Add(v3(0, 0, 0.05)), v3(1, 0, 0), v3(0, 1, 0), v3(0, 0, 1)}, 0.75)
+		hwiStormAutogun(m, c, Frame{lerp3(L.el, L.hd, 0.55).Add(v3(0, 0, 0.05)), v3(1, 0, 0), v3(0, 1, 0), v3(0, 0, 1)}, 0.75)
 	}
 }
 
@@ -2082,7 +2082,7 @@ func xwmPAPack(m *Mesh, c *SFCtx, o xwmPAOpt, ak, gold RGB) {
 	}
 }
 
-func xwmBolter(m *Mesh, c *SFCtx, bf Frame, s float64, seal bool) {
+func xwmAutogun(m *Mesh, c *SFCtx, bf Frame, s float64, seal bool) {
 	gun := hexc(0x26241f)
 	old := m.SetMat(MatMetal)
 	S := func(x float64) float64 {
@@ -2123,7 +2123,7 @@ func xwmSniper(m *Mesh, c *SFCtx, bf Frame) {
 	m.SetMat(old)
 }
 
-func xwmPlasmaGun(m *Mesh, c *SFCtx, bf Frame) {
+func xwmArcGun(m *Mesh, c *SFCtx, bf Frame) {
 	gun := hexc(0x26241f)
 	old := m.SetMat(MatMetal)
 	m.BevelBox(bf.At(0.06, 0, 0), 0.09, 0.026, 0.04, 0.01, gun, gun.Scale(1.2))
@@ -2424,11 +2424,11 @@ func xwmServoArms(m *Mesh, c *SFCtx, base V3, n int) {
 }
 
 var (
-	xwmRed   = hexc(0x8a1c1c)
-	xwmCream = hexc(0xc9b98a)
-	xwmSil   = hexc(0xa8b0b8)
-	xwmGKGld = hexc(0xd8c070)
-	xwmGKRed = hexc(0xa01820)
+	xwmRed    = hexc(0x8a1c1c)
+	xwmCream  = hexc(0xc9b98a)
+	xwmSil    = hexc(0xa8b0b8)
+	xwmAshGld = hexc(0xd8c070)
+	xwmAshRed = hexc(0xa01820)
 )
 
 func xwmLasTwin(m *Mesh, c *SFCtx, f Frame, s float64, n int) {
@@ -2485,7 +2485,7 @@ func xwmFlamestorm(m *Mesh, c *SFCtx, f Frame, s float64) {
 
 func xwmHurricane(m *Mesh, c *SFCtx, f Frame, s float64) {
 	for _, z := range []float64{-0.05, 0, 0.05} {
-		hwiStormBolter(m, c, f.At(0, 0, z*s), s*0.9)
+		hwiStormAutogun(m, c, f.At(0, 0, z*s), s*0.9)
 	}
 }
 
@@ -2519,7 +2519,7 @@ func xwmMissileBox(m *Mesh, c *SFCtx, f Frame, col, trim RGB, s, el float64) {
 	m.SetMat(MatPaint)
 }
 
-func xwmLandRaider(m *Mesh, c *SFCtx, L float64, col, trim RGB, v int) {
+func xwmHeavytrack(m *Mesh, c *SFCtx, L float64, col, trim RGB, v int) {
 	m.ZBuf = true
 	W := WorldFrame()
 	paint, dk := col, col.Scale(0.7)
@@ -2600,7 +2600,7 @@ func xwmLandRaider(m *Mesh, c *SFCtx, L float64, col, trim RGB, v int) {
 		case 2:
 			xwmFlamestorm(m, c, gf, 0.75)
 		case 4:
-			hwiHeavyBolter(m, c, gf.At(0.03, 0, 0), 0.6, true)
+			hwiHeavyAutogun(m, c, gf.At(0.03, 0, 0), 0.6, true)
 		case 6:
 			xwmLasTwin(m, c, gf, 0.75, 3)
 		default:
@@ -2617,17 +2617,17 @@ func xwmLandRaider(m *Mesh, c *SFCtx, L float64, col, trim RGB, v int) {
 		xwmAssaultCannon(m, c, tf.At(0.05, 0, 0), 0.6, true)
 	case 3:
 		xwmMissileBox(m, c, W.At(-0.1, 0, 0.45), paint, trim, 1.0, 0.5)
-		hwiHeavyBolter(m, c, tf, 0.5, true)
+		hwiHeavyAutogun(m, c, tf, 0.5, true)
 	case 4:
-		hwiHeavyBolter(m, c, tf, 0.6, true)
-		hwiHeavyBolter(m, c, Frame{v3(-0.15, 0.12, 0.55), v3(1, 0, 0), v3(0, 1, 0), v3(0, 0, 1)}, 0.5, true)
+		hwiHeavyAutogun(m, c, tf, 0.6, true)
+		hwiHeavyAutogun(m, c, Frame{v3(-0.15, 0.12, 0.55), v3(1, 0, 0), v3(0, 1, 0), v3(0, 0, 1)}, 0.5, true)
 		m.SetMat(MatMetal)
 		for _, q := range [][2]float64{{-0.4, -0.15}, {-0.4, 0.15}, {-0.2, -0.17}} {
 			m.Tube(v3(q[0], q[1], 0.52), v3(q[0]-0.04, q[1], 1.0), 0.005, 4, hwiGun)
 		}
 		m.LatheAxis(v3(-0.18, -0.08, 0.52), v3(0.3, 0, 1).Norm(), 0.03, [][2]float64{{0, 0.01}, {0.4, 0.05}, {1, 0.08}}, 12, trim, false)
 	case 5:
-		hwiHeavyBolter(m, c, tf, 0.6, true)
+		hwiHeavyAutogun(m, c, tf, 0.6, true)
 		m.SetMat(MatPaint)
 		m.BevelBox(W.At(0.47, 0, 0.3), 0.07, 0.14, 0.1, 0.02, paint, paint)
 		m.SetMat(MatMetal)
@@ -2648,7 +2648,7 @@ func xwmLandRaider(m *Mesh, c *SFCtx, L float64, col, trim RGB, v int) {
 			xwmLasTwin(m, c, Frame{v3(0.48, d*0.12, 0.25), v3(1, 0, 0), v3(0, 1, 0), v3(0, 0, 1)}, 0.55, 1)
 		}
 	default:
-		hwiHeavyBolter(m, c, tf, 0.6, true)
+		hwiHeavyAutogun(m, c, tf, 0.6, true)
 	}
 	m.SetMat(MatPaint)
 	m.Transform(func(p V3) V3 {
@@ -2668,7 +2668,7 @@ const (
 	xwdLascan
 )
 
-type xwmDreadOpt struct {
+type xwmIronhulkOpt struct {
 	Armor, Trim, Dark RGB
 	R, L              int
 	Ironclad          bool
@@ -2679,12 +2679,12 @@ type xwmDreadOpt struct {
 	Eye               RGB
 }
 
-func xwmDread(m *Mesh, c *SFCtx, H float64, o xwmDreadOpt) {
+func xwmIronhulk(m *Mesh, c *SFCtx, H float64, o xwmIronhulkOpt) {
 	m.ZBuf = true
 	W := WorldFrame()
 	ak, gold := o.Armor, hwiGold
 	if o.GK {
-		gold = hwiGKGold
+		gold = hwiAshGold
 	}
 	dk := o.Dark
 	if dk == (RGB{}) {
@@ -2809,14 +2809,14 @@ func xwmDread(m *Mesh, c *SFCtx, H float64, o xwmDreadOpt) {
 		if d > 0 {
 			w = o.L
 		}
-		xwmDreadArm(m, c, ab, w, ak, dk, gold, lift)
+		xwmIronhulkArm(m, c, ab, w, ak, dk, gold, lift)
 	}
 	m.Transform(func(p V3) V3 {
 		return p.Mul(H)
 	})
 }
 
-func xwmDreadArm(m *Mesh, c *SFCtx, ab V3, w int, ak, dk, gold RGB, lift float64) {
+func xwmIronhulkArm(m *Mesh, c *SFCtx, ab V3, w int, ak, dk, gold RGB, lift float64) {
 	W := WorldFrame()
 	fire := c.Fight && c.Atk > 0.5
 	switch w {
@@ -2843,7 +2843,7 @@ func xwmDreadArm(m *Mesh, c *SFCtx, ab V3, w int, ak, dk, gold RGB, lift float64
 		m.BevelBox(fp.At(0.05, -0.085, -0.03), 0.04, 0.016, 0.03, 0.008, dk, dk.Scale(1.3))
 		m.SetMat(MatPaint)
 		m.BevelBox(fp.At(0.0, 0, 0.09), 0.07, 0.07, 0.012, 0.008, gold, gold)
-		hwiStormBolter(m, c, Frame{fp.P(0.02, 0, 0.12), v3(1, 0, 0), v3(0, 1, 0), v3(0, 0, 1)}, 0.9)
+		hwiStormAutogun(m, c, Frame{fp.P(0.02, 0, 0.12), v3(1, 0, 0), v3(0, 1, 0), v3(0, 0, 1)}, 0.9)
 		if c.Fight && c.Atk > 0.3 {
 			col := hexc(0x80c8ff)
 			if w == xwdDoom {
@@ -2917,7 +2917,7 @@ func xwmWallMesh(f *SFFaction, pc RGB, mask int, fort bool) *Mesh {
 	cx, cy := 0.5, 0.5
 	band := p.Roof
 	if p.Krs {
-		band = hwiGKSilver
+		band = hwiAshSilver
 	}
 	for d := 0; d < 8; d++ {
 		if mask&(1<<d) == 0 {

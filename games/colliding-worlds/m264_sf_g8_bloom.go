@@ -28,8 +28,8 @@ func g8NoPopK(c *CivData, k BKind) bool {
 	return k == BHouse && c != nil && c.SF != nil && c.SF.Key == "kabilavanguard"
 }
 
-func (a *AI) g8CreepColonyAI(g *Game, p *Player, s *aiState) {
-	if !sfCreepFac(p) || s.tc == nil || p.Age < 1 || a.tick%45 != 17 || len(s.vils) < 16 {
+func (a *AI) g8BiomatColonyAI(g *Game, p *Player, s *aiState) {
+	if !sfBiomatFac(p) || s.tc == nil || p.Age < 1 || a.tick%45 != 17 || len(s.vils) < 16 {
 		return
 	}
 	if len(s.bld[BHouse]) >= min(1+p.Age, 4) || !p.CanAfford(p.BldCost(BHouse)) {
@@ -43,14 +43,14 @@ func (a *AI) g8CreepColonyAI(g *Game, p *Player, s *aiState) {
 	if ok, _ := g.CanBuildKind(p, BHouse); !ok {
 		return
 	}
-	tx, ty := g.g8CreepTarget(p, s)
+	tx, ty := g.g8BiomatTarget(p, s)
 	if b := a.place(g, p, BHouse, int(tx)-1, int(ty)-1, 0, 4, a.oneVil(s, tx, ty)); b != nil {
 		s.unbuilt = append(s.unbuilt, b)
 		s.bld[BHouse] = append(s.bld[BHouse], b)
 	}
 }
 
-func (g *Game) g8CreepTarget(p *Player, s *aiState) (float64, float64) {
+func (g *Game) g8BiomatTarget(p *Player, s *aiState) (float64, float64) {
 	cx, cy := s.tc.CX(), s.tc.CY()
 	n := float64(g.Map.W)
 	tx, ty := n/2, n/2
@@ -60,12 +60,12 @@ func (g *Game) g8CreepTarget(p *Player, s *aiState) (float64, float64) {
 			continue
 		}
 		d := math.Hypot(e.X-cx, e.Y-cy)
-		if d < creepTC+4 || d > 45 || g.onCreep(int(e.X), int(e.Y), 1) || !g.walkOK(p, int(e.X), int(e.Y), 1, 1) {
+		if d < biomatTC+4 || d > 45 || g.onBiomat(int(e.X), int(e.Y), 1) || !g.walkOK(p, int(e.X), int(e.Y), 1, 1) {
 			continue
 		}
 		near := false
 		for _, b := range s.bld[BHouse] {
-			if math.Hypot(b.CX()-e.X, b.CY()-e.Y) < creepTC {
+			if math.Hypot(b.CX()-e.X, b.CY()-e.Y) < biomatTC {
 				near = true
 				break
 			}
@@ -76,6 +76,6 @@ func (g *Game) g8CreepTarget(p *Player, s *aiState) (float64, float64) {
 	}
 	dx, dy := tx-cx, ty-cy
 	l := math.Max(1, math.Hypot(dx, dy))
-	r := math.Min(l, creepTC+3+float64(len(s.bld[BHouse]))*2)
+	r := math.Min(l, biomatTC+3+float64(len(s.bld[BHouse]))*2)
 	return cx + dx/l*r, cy + dy/l*r
 }

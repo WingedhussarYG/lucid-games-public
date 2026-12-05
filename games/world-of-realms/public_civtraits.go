@@ -168,7 +168,7 @@ var civTraits = map[string]civTrait{
 		{"화약 유닛 원거리 방어 +1", func(p *Player) { p.mod(selGun, "pa", 1) }},
 		{"건물 체력 +6%", func(p *Player) { p.Eco.BldHP += 0.06 }},
 	}, Team: traitEffect{"화약 유닛 시야 +1", func(p *Player) { p.mod(selGun, "los", 1) }}},
-	"poland": {Type: "강점: 날개 창기병·장원 농업", Personal: []traitEffect{
+	"poland": {Type: "강점: 윙드 후사르·장원 농업", Personal: []traitEffect{
 		{"기병 체력 +5%", func(p *Player) { p.mul(selCav, "hp", 1.05) }},
 		{"주민 체력 +10%", func(p *Player) { p.mul(selVil, "hp", 1.1) }},
 	}, Team: traitEffect{"기마 훈련장 생산 속도 +4%", func(p *Player) { p.Eco.TrainSpeed[BStable] = teamMul58(p.Eco.TrainSpeed[BStable]) * 1.04 }}},

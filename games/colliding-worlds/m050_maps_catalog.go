@@ -112,6 +112,7 @@ var mapCatalog = []mapEntry{
 	{key: "p_fepesep", cat: mcCity},
 	{key: "p_kolari", cat: mcCity},
 	{key: "p_podugap", cat: mcCity},
+	{key: wolfKey, cat: mcCity},
 
 	{key: "megarandom", cat: mcMisc, name: "뒤섞인 지형"},
 	{key: "nomad", cat: mcMisc, name: "떠돌이 정착 · 해안"},

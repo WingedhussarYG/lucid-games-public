@@ -3,25 +3,25 @@ package main
 import "math"
 
 var (
-	sofiGrey   = hexc(0x86909a)
-	sofiSteel  = hexc(0x6c7884)
-	sofiBlue   = hexc(0x2f5fae)
-	sofiNavy   = hexc(0x1e2e4a)
-	sofiWhite  = hexc(0xdfe4ea)
-	sofiGun    = hexc(0x34383e)
-	sofiBlack  = hexc(0x15171a)
-	sofiTrack  = hexc(0x2a2b2d)
-	sofiRubber = hexc(0x1c1d1f)
-	sofiConc   = hexc(0xb4b2aa)
-	sofiConcD  = hexc(0x8a8880)
-	sofiGlass  = hexc(0x4a7ea8)
-	sofiPrism  = hexc(0x9ae4ff)
-	sofiDapina = hexc(0x70c8ff)
-	sofiCryo   = hexc(0xb0f0ff)
-	sofiLamp   = hexc(0xfff0b8)
-	sofiOlive  = hexc(0x5a6650)
-	sofiKhaki  = hexc(0x8a8466)
-	sofiSkin   = hexc(0xd2a080)
+	sofiGrey     = hexc(0x86909a)
+	sofiSteel    = hexc(0x6c7884)
+	sofiBlue     = hexc(0x2f5fae)
+	sofiNavy     = hexc(0x1e2e4a)
+	sofiWhite    = hexc(0xdfe4ea)
+	sofiGun      = hexc(0x34383e)
+	sofiBlack    = hexc(0x15171a)
+	sofiTrack    = hexc(0x2a2b2d)
+	sofiRubber   = hexc(0x1c1d1f)
+	sofiConc     = hexc(0xb4b2aa)
+	sofiConcD    = hexc(0x8a8880)
+	sofiGlass    = hexc(0x4a7ea8)
+	sofiBeamtank = hexc(0x9ae4ff)
+	sofiDapina   = hexc(0x70c8ff)
+	sofiCryo     = hexc(0xb0f0ff)
+	sofiLamp     = hexc(0xfff0b8)
+	sofiOlive    = hexc(0x5a6650)
+	sofiKhaki    = hexc(0x8a8466)
+	sofiSkin     = hexc(0xd2a080)
 )
 
 func sofiFr(x, y, z float64) Frame { return WorldFrame().At(x, y, z) }
@@ -38,7 +38,7 @@ func sofiAlphaFrom(m *Mesh, from int, a float64) {
 	}
 }
 
-func sofiPrismN(m *Mesh, cx, cy, z0, h, r0, r1 float64, n int, side, top RGB) {
+func sofiBeamtankN(m *Mesh, cx, cy, z0, h, r0, r1 float64, n int, side, top RGB) {
 	ph := math.Pi / float64(n)
 	for i := 0; i < n; i++ {
 		a0 := float64(i)*2*math.Pi/float64(n) + ph

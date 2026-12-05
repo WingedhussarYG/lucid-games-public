@@ -25,7 +25,7 @@ type g9Missile struct {
 var (
 	g9Restore = SFAbility{Key: "restoration", Name: "항목", Kind: AbCustom, Tgt: AtAlly, Energy: 50, Cool: 1, Range: 6,
 		Col: hexc(0x90ffd0)}
-	g9Seeker = SFAbility{Key: "seeker_missile", Name: "항목", Kind: AbCustom, Tgt: AtEnemy, Energy: 125, Cool: 1, Range: 9, Radius: 2, Dmg: 100, Dur: 15,
+	g9Homing = SFAbility{Key: "homing_dart", Name: "항목", Kind: AbCustom, Tgt: AtEnemy, Energy: 125, Cool: 1, Range: 9, Radius: 2, Dmg: 100, Dur: 15,
 		Col: hexc(0xffb040)}
 	g9Contam = SFAbility{Key: "contaminate", Name: "항목", Kind: AbCustom, Tgt: AtGround, Energy: 125, Cool: 1, Range: 3, Dur: 30,
 		Col: hexc(0x9ad040)}
@@ -36,7 +36,7 @@ func g9MoreFor(su *SFUnit) []SFAbility {
 	case "subu_medic":
 		return []SFAbility{g9Restore}
 	case "subu_kapide":
-		return []SFAbility{g9Seeker}
+		return []SFAbility{g9Homing}
 	case "kvg_tomogeg", "kvg_mecha_tomogeg":
 		return []SFAbility{g9Contam}
 	}
@@ -45,10 +45,7 @@ func g9MoreFor(su *SFUnit) []SFAbility {
 
 func g9Rework(a *SFAbility) {
 	switch a.Key {
-	case "irradiate":
-		a.Kind, a.Tgt = AbCustom, AtEnemy
-		a.Orig = "세계관"
-	case "parasitic_bomb":
+	case "taint":
 		a.Kind, a.Tgt = AbCustom, AtEnemy
 		a.Orig = "세계관"
 	}
@@ -65,8 +62,7 @@ func init() {
 		g.snd(sPlasma, t.X, t.Y, e.Owner)
 		return true
 	}
-	sfAbCustom["irradiate"] = attach
-	sfAbCustom["parasitic_bomb"] = attach
+	sfAbCustom["taint"] = attach
 	sfAbCustom["restoration"] = func(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 		if t == nil || !g9HasAilment(g, t) {
 			if e.Owner == g.Human {
@@ -80,7 +76,7 @@ func init() {
 		g.snd(sChime, t.X, t.Y, e.Owner)
 		return true
 	}
-	sfAbCustom["seeker_missile"] = func(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
+	sfAbCustom["homing_dart"] = func(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 		if t == nil {
 			return false
 		}
@@ -125,16 +121,14 @@ func init() {
 
 func g9MoreDesc(a *SFAbility) []string {
 	switch a.Key {
-	case "irradiate":
-		return []string{fmt.Sprintf("적 하나에 붙어 %.0f초 동안 둘레 %.1f칸 생체 적에게 피해 %.0f", a.Dur, a.Radius, a.Dmg)}
-	case "parasitic_bomb":
-		return []string{fmt.Sprintf("공중 적 하나에 붙어 %.0f초 동안 둘레 %.1f칸 공중 적에게 피해 %.0f", a.Dur, a.Radius, a.Dmg)}
+	case "taint":
+		return []string{fmt.Sprintf("적 하나에 부식 포자를 심어 %.0f초 동안 둘레 %.1f칸 적에게 피해 %.0f", a.Dur, a.Radius, a.Dmg)}
 	case "restoration":
 		return []string{""}
-	case "seeker_missile":
-		return []string{fmt.Sprintf("적 하나를 %.0f초까지 쫓아가 반경 %.1f칸에 피해 %.0f", a.Dur, a.Radius, a.Dmg)}
+	case "homing_dart":
+		return []string{fmt.Sprintf("유도 다트가 적 하나를 최대 %.0f초 동안 따라가 터지며 반경 %.1f칸에 피해 %.0f", a.Dur, a.Radius, a.Dmg)}
 	case "contaminate":
-		return []string{fmt.Sprintf("적 건물 하나의 생산·연구를 %.0f초 동안 멈춤", a.Dur)}
+		return []string{fmt.Sprintf("적 건물 하나에 오염 포자를 퍼뜨려 %.0f초 동안 생산·연구를 멈춤", a.Dur)}
 	}
 	return nil
 }
@@ -145,7 +139,7 @@ func g9HasAilment(g *Game, t *Ent) bool {
 			return true
 		}
 	}
-	if t.StunT > g.Time && !g9InStasis(g, t) {
+	if t.StunT > g.Time && !g9InStillness(g, t) {
 		return true
 	}
 	for _, a := range g.ab.g9.attach {
@@ -156,7 +150,7 @@ func g9HasAilment(g *Game, t *Ent) bool {
 	return false
 }
 
-func g9InStasis(g *Game, t *Ent) bool {
+func g9InStillness(g *Game, t *Ent) bool {
 	return t.Ab != nil && t.Ab.TakenT > g.Time && t.Ab.TakenMul < 0.2
 }
 
@@ -172,7 +166,7 @@ func (g *Game) g9Cleanse(t *Ent) {
 			s.TakenT = 0
 		}
 	}
-	if !g9InStasis(g, t) {
+	if !g9InStillness(g, t) {
 		t.StunT = 0
 	}
 	for _, a := range g.ab.g9.attach {

@@ -18,7 +18,7 @@ func v20CombatBind(keys string, a SFAbility) {
 }
 
 func init() {
-	a := v20CombatAbility("v20_phoenix", "항목", "항목", AbCustom, AtGround, 45, 10)
+	a := v20CombatAbility("v20_flamebird", "항목", "항목", AbCustom, AtGround, 45, 10)
 	a.Dmg, a.Radius, a.Dur, a.Bld = 280, 2.5, 1.2, true
 	a.Desc = ""
 	v20CombatBind("cfw_tipilo", a)
@@ -36,7 +36,7 @@ func init() {
 	v20CombatBind("cfw_cyclops cfw_mileres", a)
 	a = v20CombatAbility("v20_elephant_lineman", "항목", "항목", AbCustom, AtSelf, 1, 0)
 	a.Desc = ""
-	v20CombatBind("cfw_elephant", a)
+	v20CombatBind("cfw_crawlbase", a)
 	a = v20CombatAbility("v20_cryo_weapon", "항목", "항목", AbCustom, AtSelf, 0, 0)
 	a.Passive = true
 	a.Desc = ""
@@ -63,7 +63,7 @@ func init() {
 	a = v20CombatAbility("v20_sugasa", "항목", "항목", AbCustom, AtSelf, 0, 0)
 	a.Passive, a.Radius = true, 5
 	a.Desc = ""
-	v20CombatBind("mut_abomination", a)
+	v20CombatBind("mut_stitchbrute", a)
 	a = v20CombatAbility("v20_ffr_infusion", "항목", "항목", AbStorm, AtGround, 30, 6)
 	a.Dmg, a.Dur, a.Radius, a.Spd = 120, 15, 3, .65
 	a.Desc = ""
@@ -107,7 +107,7 @@ func init() {
 func v20CombatFfrSetup(f *SFFaction) {
 	for _, u := range f.Units {
 		switch u.Key {
-		case "cfw_elephant":
+		case "cfw_crawlbase":
 			u.Note = strings.ReplaceAll(u.Note, "생산 기능 생략", "해병 현장 생산 구현")
 		case "cfw_condor":
 			u.Desc = ""
@@ -135,7 +135,7 @@ func v20CombatInfectOK(e, t *Ent) bool {
 	if t == nil || t.T != EUnit || t.Dead || t.In != 0 || abBig(t) {
 		return false
 	}
-	switch sc17Key(e) {
+	switch ith17Key(e) {
 	case "mut_pod_infector":
 		return abOnlyOK(OnlyBio, t)
 	case "mut_infester":
@@ -147,9 +147,9 @@ func v20CombatInfectOK(e, t *Ent) bool {
 }
 
 func v20CombatCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
-	s := sc17St(g, e)
+	s := ith17St(g, e)
 	switch a.Key {
-	case "v20_phoenix", "v20_condor_mac", "v20_demolition", "v20_sitoti_laser":
+	case "v20_flamebird", "v20_condor_mac", "v20_demolition", "v20_sitoti_laser":
 		if s.Cool["_v20_cast_due"] > 0 {
 			return false
 		}
@@ -187,9 +187,9 @@ func v20CombatCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 	case "v20_seismic":
 		for _, o := range g.abEnemiesIn(g.P[e.Owner], x, y, a.Radius, OnlyAll, false) {
 			dmg := a.Dmg
-			if end := sc17State(o, "_v20_frozen"); end > g.Time {
+			if end := ith17State(o, "_v20_frozen"); end > g.Time {
 				dmg += o.St.HP * .4
-				delete(sc17St(g, o).Cool, "_v20_frozen")
+				delete(ith17St(g, o).Cool, "_v20_frozen")
 				if o.StunT == end {
 					o.StunT = g.Time
 				}
@@ -228,7 +228,7 @@ func v20CombatCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 		v17OtherState(t).RevealUntil = math.Max(v17OtherState(t).RevealUntil, g.Time+a.Dur)
 		g.ab.detT = 0
 	case "v20_attach":
-		if t == nil || t == e || t.Owner != e.Owner || t.In != 0 || t.U == nil || t.IsVillager() || t.IsHerd() || sc17Key(t) == "hxf_pedotil" || !t.IsMilitary() {
+		if t == nil || t == e || t.Owner != e.Owner || t.In != 0 || t.U == nil || t.IsVillager() || t.IsHerd() || ith17Key(t) == "hxf_pedotil" || !t.IsMilitary() {
 			return false
 		}
 		capN := 2
@@ -237,7 +237,7 @@ func v20CombatCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 		}
 		n := 0
 		for _, o := range g.Kuli {
-			if !o.Dead && o.In == t.ID && sc17State(o, "_v20_attached") > 0 {
+			if !o.Dead && o.In == t.ID && ith17State(o, "_v20_attached") > 0 {
 				n++
 			}
 		}
@@ -251,7 +251,7 @@ func v20CombatCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 	case "v20_taunt":
 		for _, o := range g.abEnemiesIn(g.P[e.Owner], e.X, e.Y, a.Radius, OnlyAll, false) {
 			if o.St.Atk > 0 && canHit(o, e) {
-				os := sc17St(g, o)
+				os := ith17St(g, o)
 				os.Cool["_v20_taunt_until"], os.Cool["_v20_taunt_by"] = g.Time+a.Dur, float64(e.ID)
 				o.Ord, o.Tgt, o.Path = OAttack, e.ID, nil
 			}
@@ -288,10 +288,10 @@ func v20CombatSpawn(g *Game, e *Ent, key string, count int, x, y, life float64) 
 }
 
 func v20CombatChill(g *Game, t *Ent, amount float64) {
-	if t == nil || t.Dead || t.T != EUnit || t.HP <= 0 || sc17Protected(g, t) {
+	if t == nil || t.Dead || t.T != EUnit || t.HP <= 0 || ith17Protected(g, t) {
 		return
 	}
-	s := sc17St(g, t)
+	s := ith17St(g, t)
 	if s.Cool["_v20_thaw_immunity"] > g.Time {
 		return
 	}
@@ -313,17 +313,17 @@ func (g *Game) v20CombatAfterDamage(src int, t *Ent, dmg float64) {
 	if e == nil || e.Dead || e.U == nil || e.Ab != nil && e.Ab.Illu || dmg <= 0 || t == nil || t.Owner < 0 || !g.P[e.Owner].Enemy(t.Owner) {
 		return
 	}
-	if sc17State(e, "_v20_damage_guard") > 0 {
+	if ith17State(e, "_v20_damage_guard") > 0 {
 		return
 	}
 	if abFind(e, "v20_cryo_weapon") != nil {
 		v20CombatChill(g, t, 1)
 	}
-	if abFind(e, "v20_siphon") != nil || sc17Key(e) == "kvg_rokubog" {
+	if abFind(e, "v20_siphon") != nil || ith17Key(e) == "kvg_rokubog" {
 		e.HP = math.Min(e.St.HP, e.HP+dmg*.25)
 	}
-	if abFind(e, "v20_infusion_weapon") != nil && sc17State(e, "_v20_pool_ready") <= g.Time {
-		sc17St(g, e).Cool["_v20_pool_ready"] = g.Time + 3
+	if abFind(e, "v20_infusion_weapon") != nil && ith17State(e, "_v20_pool_ready") <= g.Time {
+		ith17St(g, e).Cool["_v20_pool_ready"] = g.Time + 3
 		g.ab.fields = append(g.ab.fields, &abField{Owner: e.Owner, Caster: 0, Key: "v20_ffr_infusion", X: t.X, Y: t.Y, Rad: 1.5, DPS: 8, Spd: .65, T0: g.Time, T1: g.Time + 6, Col: abcKabilavanguard})
 	}
 	v20CombatVefeHit(g, e, t, dmg)
@@ -333,14 +333,14 @@ func (g *Game) v20CombatAfterDamage(src int, t *Ent, dmg float64) {
 
 func (g *Game) v20CombatWeaponHit(src int, t *Ent, dmg, impact float64) {
 	e := g.E(src)
-	if e == nil || e.Dead || e.U == nil || e.Ab != nil && e.Ab.Illu || impact <= 0 || t == nil || t.Owner < 0 || !g.P[e.Owner].Enemy(t.Owner) || sc17State(e, "_v20_damage_guard") > 0 {
+	if e == nil || e.Dead || e.U == nil || e.Ab != nil && e.Ab.Illu || impact <= 0 || t == nil || t.Owner < 0 || !g.P[e.Owner].Enemy(t.Owner) || ith17State(e, "_v20_damage_guard") > 0 {
 		return
 	}
 	if dmg > 0 {
 		v20CombatEvolutionHit(g, e, t, dmg)
 	}
 	if v20CombatVefe(e) {
-		s := sc17St(g, e)
+		s := ith17St(g, e)
 		if last, seen := s.Cool["_v20_vefe_hit"]; seen && last == g.Time {
 			return
 		}
@@ -350,10 +350,10 @@ func (g *Game) v20CombatWeaponHit(src int, t *Ent, dmg, impact float64) {
 }
 
 func (g *Game) v20CombatOnDeath(e *Ent) {
-	if e == nil || sc17State(e, "_v20_death_done") > 0 {
+	if e == nil || ith17State(e, "_v20_death_done") > 0 {
 		return
 	}
-	sc17St(g, e).Cool["_v20_death_done"] = 1
+	ith17St(g, e).Cool["_v20_death_done"] = 1
 	v20CombatChampionMemory(g, e)
 	if e.U == nil {
 		return
@@ -363,15 +363,15 @@ func (g *Game) v20CombatOnDeath(e *Ent) {
 	v20CombatVefeDeath(g, e)
 	v20CombatVellenDeath(g, e)
 	for _, o := range g.Kuli {
-		if !o.Dead && o.In == e.ID && sc17State(o, "_v20_attached") > 0 {
+		if !o.Dead && o.In == e.ID && ith17State(o, "_v20_attached") > 0 {
 			g.removeQuiet(o)
 		}
 	}
-	if sc17Key(e) == "mut_burster" {
+	if ith17Key(e) == "mut_burster" {
 		v20CombatSpawn(g, e, "mut_pod_infector", 2, e.X, e.Y, 35)
 		v20CombatSpawn(g, e, "mut_infester", 1, e.X, e.Y, 35)
 	}
-	if sc17Key(e) == "hxf_nidoson" {
+	if ith17Key(e) == "hxf_nidoson" {
 		g.ab.fields = append(g.ab.fields, &abField{Owner: e.Owner, Key: "v20_ffr_infusion", X: e.X, Y: e.Y, Rad: 2, DPS: 8, Spd: .65, T0: g.Time, T1: g.Time + 8, Col: abcKabilavanguard})
 	}
 }
@@ -402,7 +402,7 @@ func v20CombatTick(g *Game, dt float64) {
 		if e.Dead || e.U == nil || e.Owner < 0 || e.Ab != nil && e.Ab.Illu {
 			continue
 		}
-		s, key := e.Ab, sc17Key(e)
+		s, key := e.Ab, ith17Key(e)
 		if s != nil && s.Cool != nil {
 			if due := s.Cool["_v20_cast_due"]; due > 0 && due <= g.Time {
 				delete(s.Cool, "_v20_cast_due")
@@ -443,11 +443,11 @@ func v20CombatTick(g *Game, dt float64) {
 			}
 		}
 		if e.In != 0 {
-			if sc17State(e, "_v20_attached") > 0 {
+			if ith17State(e, "_v20_attached") > 0 {
 				if host := g.E(e.In); host != nil && !host.Dead && host.Owner == e.Owner {
 					n := 0
 					for _, o := range g.Kuli {
-						if !o.Dead && o.In == host.ID && sc17State(o, "_v20_attached") > 0 {
+						if !o.Dead && o.In == host.ID && ith17State(o, "_v20_attached") > 0 {
 							n++
 						}
 					}
@@ -459,7 +459,7 @@ func v20CombatTick(g *Game, dt float64) {
 		if e.StunT > g.Time {
 			continue
 		}
-		if key == "mut_abomination" || key == "hxf_vatopap" {
+		if key == "mut_stitchbrute" || key == "hxf_vatopap" {
 			r := 5.0
 			if key == "hxf_vatopap" {
 				r = 4
@@ -468,8 +468,8 @@ func v20CombatTick(g *Game, dt float64) {
 				if o.Dead || o.U == nil || math.Hypot(e.X-o.X, e.Y-o.Y) > r {
 					continue
 				}
-				okey := sc17Key(o)
-				if key == "mut_abomination" && strings.HasPrefix(okey, "mut_") {
+				okey := ith17Key(o)
+				if key == "mut_stitchbrute" && strings.HasPrefix(okey, "mut_") {
 					v20CombatAura(g, e, o, 1.25, 0, .85)
 				}
 				if key == "hxf_vatopap" && (strings.Contains(okey, "grunt") || okey == "hxf_goblin" || okey == "hxf_depubu") {

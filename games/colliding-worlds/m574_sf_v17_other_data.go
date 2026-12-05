@@ -34,15 +34,15 @@ func init() {
 	passive := func(key, name, desc string) SFAbility {
 		return SFAbility{Key: key, Name: name, Orig: desc, Desc: desc, Kind: AbCustom, Tgt: AtSelf, Passive: true, Col: abcGold}
 	}
-	add("iloin_zone iloin_pobeta iloin_commando irc_assault irc_vanguard kax_raptor barbarian_storm elt_sasokim pactguard_crisis pactguard_commander pactguard_xv89 pactguard_dugaki pactguard_xv9 het_corsair het_revenant krs_gk_strike krs_gk_interceptor irc_gagifod kax_lord_heavy fhr_instigator hxf_gagutul hxf_nenavu", ability("v17_jump", "항목", "항목", AbBlink, AtGround, 25, 9))
+	add("iloin_zone iloin_pobeta iloin_commando irc_assault irc_vanguard kax_raptor barbarian_storm elt_sasokim pactguard_assault_suit pactguard_commander pactguard_ks89 pactguard_dugaki pactguard_ks9 het_corsair het_longstrider krs_ash_strike krs_ash_interceptor irc_gagifod kax_lord_heavy fhr_instigator hxf_gagutul hxf_nenavu", ability("v17_jump", "항목", "항목", AbBlink, AtGround, 25, 9))
 	add("khv_shock2", ability("v17_blink_pack", "항목", "항목", AbBlink, AtGround, 20, 10))
 	add("ibrebel_shadow", cloak("shadow_stealth", "항목"))
 	add("ibrebel_stealth ibrebel_specter ibrebel_gereka ibrebel_harvester ibrebel_commando", cloak("v17_ibrebel_stealth", "항목"))
-	add("pactguard_stealth pactguard_xv25", cloak("stealth_field", "항목"))
-	add("pactguard_devilfish pactguard_remora barbarian_takitib kmn_nemiko", cloak("v17_infiltrate", "항목"))
+	add("pactguard_stealth pactguard_ks25", cloak("stealth_field", "항목"))
+	add("pactguard_carrier_skiff pactguard_remora barbarian_takitib kmn_nemiko", cloak("v17_infiltrate", "항목"))
 	add("fhr_rusitet", cloak("rusitet_shadow", "항목"))
 	add("cap_muzobi cap_begomak", cloak("muzobi_camo", "항목"))
-	add("cap_apc vel_scout vel_stp_probe khv_pipari", cloak("v17_stationary_cloak", "항목"))
+	add("cap_apc vel_scout vel_stp_surveyor khv_pipari", cloak("v17_stationary_cloak", "항목"))
 	a := custom("v17_etr_coil", "항목", "항목", AtSelf, 30, 0)
 	a.Radius, a.Dur = 3.5, 7
 	a.Desc = ""
@@ -50,7 +50,7 @@ func init() {
 	a = custom("v17_etr_grenade", "항목", "항목", AtGround, 30, 7)
 	a.Radius, a.Dur = 2.2, 6
 	a.Desc = ""
-	add("ibrebel_awakened ibrebel_enlightened pactguard_stealth pactguard_xv25", a)
+	add("ibrebel_awakened ibrebel_enlightened pactguard_stealth pactguard_ks25", a)
 	a = custom("v17_capture", "항목", "항목", AtGround, 1, 1.2)
 	a.Bld = true
 	a.Desc = ""
@@ -60,11 +60,11 @@ func init() {
 	add("iloin_commando ibrebel_commando ibrebel_shadow", a)
 	a = custom("v17_deploy", "항목", "항목", AtSelf, 2, 0)
 	a.Desc = ""
-	add("iloin_rig ibrebel_reckoner pactguard_broadside pactguard_kigivo cfw_cobra cfw_mizuzi cfw_neroku", a)
+	add("iloin_rig ibrebel_reckoner pactguard_heavy_suit pactguard_kigivo cfw_cobra cfw_mizuzi cfw_neroku", a)
 	a = custom("v17_commandeer", "항목", "항목", AtAlly, 2, 2)
 	a.Only = OnlyMech
 	a.Desc = ""
-	add("ibrebel_avatar", a)
+	add("ibrebel_effigy", a)
 	a = custom("v17_overload", "항목", "항목", AtEnemy, 25, 8)
 	a.Dmg, a.Radius = 200, 1.5
 	a.Desc = ""
@@ -125,7 +125,7 @@ func init() {
 	a.Only = OnlyMech
 	a.Desc = ""
 	add("sac_destroyer_lord", a)
-	a = ability("v17_automaton_stasis", "항목", "항목", AbBlast, AtGround, 35, 8)
+	a = ability("v17_automaton_stillness", "항목", "항목", AbBlast, AtGround, 35, 8)
 	a.Radius, a.Stun = 2, 7
 	add("sac_destroyer_lord", a)
 	a = custom("v17_scarabs", "항목", "항목", AtSelf, 30, 0)
@@ -134,20 +134,20 @@ func init() {
 	a = custom("v17_summoning", "항목", "항목", AtGround, 45, 999)
 	a.Desc = ""
 	add("sac_warrior sac_semata", a)
-	add("pactguard_ethereal", passive("greater_good", "항목", "항목"))
+	add("pactguard_envoy", passive("greater_good", "항목", "항목"))
 	a = custom("v17_holo", "항목", "항목", AtAlly, 40, 7)
 	a.Dur, a.Count = 30, 1
 	a.Desc = ""
-	add("pactguard_ethereal", a)
+	add("pactguard_envoy", a)
 	a = ability("v17_bodyguard", "항목", "항목", AbSummon, AtGround, 90, 5)
-	a.Count, a.Unit, a.Dur = 3, "pactguard_fire_warrior", 60
-	add("pactguard_ethereal", a)
+	a.Count, a.Unit, a.Dur = 3, "pactguard_line_trooper", 60
+	add("pactguard_envoy", a)
 	a = ability("v17_air_strike", "항목", "항목", AbBlast, AtGround, 90, 20)
 	a.Radius, a.Dmg, a.Bld = 3, 240, true
-	add("pactguard_ethereal", a)
+	add("pactguard_envoy", a)
 	a = ability("v17_photon", "항목", "항목", AbBlast, AtGround, 30, 6)
 	a.Radius, a.Dmg, a.Push, a.Only = 2, 65, 1.5, OnlyBio
-	add("pactguard_fire_warrior", a)
+	add("pactguard_line_trooper", a)
 	a = ability("v17_gidaram", "항목", "항목", AbBolt, AtEnemy, 20, 10)
 	a.Dur, a.Taken = 15, 1.4
 	add("pactguard_pathfinder", a)
@@ -163,7 +163,7 @@ func init() {
 	a = custom("v17_cannibalise", "항목", "항목", AtGround, 8, 2)
 	a.Desc = ""
 	add("pactguard_pogako", a)
-	sfAddBurrower("pactguard_kkr_drone", SFBurrow{Down: 1, Up: .5, Cast: true, Name: "항목"})
+	sfAddBurrower("pactguard_kkr_drone", SFDig{Down: 1, Up: .5, Cast: true, Name: "항목"})
 	a = custom("lodage_jack", "항목", "항목", AtEnemy, 60, 1.5)
 	a.Only = OnlyMech
 	a.Desc = ""

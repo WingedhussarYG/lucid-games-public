@@ -61,7 +61,7 @@ func TestThreeKingdomsCivs60(t *testing.T) {
 		t.Error("백제 병선이 선착장에서 나오지 않음")
 	}
 	if b, ok := lineAt(playerCiv(GD.CivByKey["shuhan"], false, true), "armrepeater"); !ok || b != BArchery {
-		t.Error("중갑 연발 쇠뇌병이 궁술 훈련장에서 나오지 않음")
+		t.Error("중갑 연노병이 궁술 훈련장에서 나오지 않음")
 	}
 }
 
@@ -74,13 +74,13 @@ func TestThreeKingdomsStats60(t *testing.T) {
 		t.Errorf("노당 체력은 궁병보다 -10%%: %v", nd.HP)
 	}
 	if !(rp.HP > bow.HP && rp.PA > bow.PA && rp.Atk < nd.Atk && rp.Acc < 100) {
-		t.Error("중갑 연발 쇠뇌병: 한 발은 약하고 빗나갈 수 있으며 궁병보다 튼튼해야 함")
+		t.Error("중갑 연노병: 한 발은 약하고 빗나갈 수 있으며 궁병보다 튼튼해야 함")
 	}
 	g := NewGame(Settings{Mode: "random", MapType: "aruen_plain", MapSize: 96, Seed: 3, Ancient: true,
 		Players: []PlayerSetup{{CivKey: "silla", Human: true}, {CivKey: "shuhan", Color: 1}}})
 	p := g.P[0]
 	if s := p.Stats(rp); s == nil || g.P[1].Stats(rp).ExtraProj != 2 {
-		t.Error("중갑 연발 쇠뇌병은 한 번에 세 발")
+		t.Error("중갑 연노병은 한 번에 세 발")
 	}
 	base := p.Stats(nd)
 	utEffects[utCheonbo60](g, p)
@@ -124,7 +124,7 @@ func TestChronicleCivsAncient60(t *testing.T) {
 	for _, id := range []int{1258, 422} {
 		keep[id] = true
 	}
-	// 그 문명 전용 지역 유닛은 남긴다(흑칠갑 기병·다층 누각선·로마 군단 보병·화염 분사선)
+	// 그 문명 전용 지역 유닛은 남긴다(흑칠갑 기병·누선·로마 군단 보병·드로몬)
 	for _, l := range genericLines {
 		if inString57(l.Key, keepRegional60...) {
 			for _, tier := range l.Tiers {

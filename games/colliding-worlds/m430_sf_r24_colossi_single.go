@@ -1,9 +1,9 @@
 package main
 
-var r24TitanSingleKeys = []string{
+var r24GiantSingleKeys = []string{
 	"kmn_nobumap",
 	"pactguard_mako",
-	"het_revenant", "het_phantom",
+	"het_longstrider", "het_spectre_giant",
 	"fhr_tormentor", "fhr_instigator", "fhr_agony",
 	"kax_feral", "kax_donoze",
 	"barbarian_naleme", "barbarian_befedav",
@@ -12,7 +12,7 @@ var r24TitanSingleKeys = []string{
 }
 
 func init() {
-	for _, k := range r24TitanSingleKeys {
+	for _, k := range r24GiantSingleKeys {
 		g8SingleKeys[k] = true
 	}
 }

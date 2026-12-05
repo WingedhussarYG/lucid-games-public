@@ -1959,9 +1959,9 @@ func v22FvaBodyParts(m *Mesh, c *SFCtx, race, kind string, o HumOpt, centaur boo
 		key = c.U.Key
 	}
 	hero := c.U != nil && c.U.Hero
-	naked := race == "orc" || race == "maghar" || race == "tauren" || race == "highmountain" || race == "troll" || race == "zandalari" || kind == "ghoul" || kind == "abomination" || kind == "demonhunter" || kind == "archimonde" || kind == "imp" || kind == "pitlord"
+	naked := race == "orc" || race == "tuskclan" || race == "hornfolk" || race == "crestmoor" || race == "troll" || race == "goldtusk" || kind == "ravener" || kind == "stitchbrute" || kind == "fiendhunter" || kind == "archfiend" || kind == "imp" || kind == "pitlord"
 	worker := kind == "worker" || kind == "tool" || kind == "ganarg" || kind == "crew"
-	plate := kind == "shield" || kind == "knight" || kind == "warden" || kind == "avatar" || kind == "felguard" || kind == "doomguard" || kind == "dreadlord" || kind == "hammer" || strings.Contains(key, "spellbreaker")
+	plate := kind == "shield" || kind == "knight" || kind == "warden" || kind == "effigy" || kind == "pitguard" || kind == "ruinguard" || kind == "nightlord" || kind == "hammer" || strings.Contains(key, "nullblade")
 	bow := kind == "bow" || kind == "archer"
 	pose := 3
 	if o.Gun == GkRifle || o.Gun == GkLauncher {
@@ -1985,7 +1985,7 @@ func v22FvaBodyParts(m *Mesh, c *SFCtx, race, kind string, o HumOpt, centaur boo
 	if o.Gun == GkStaff {
 		r.ElR, r.HandR = v3(.08, -.24*b, .64), v3(.24, -.25*b, .64)
 	}
-	if kind == "ghoul" {
+	if kind == "ravener" {
 		r.Head.X += .13
 		r.Head.Z -= .05
 		r.Chest.X += .06
@@ -2007,13 +2007,13 @@ func v22FvaBodyParts(m *Mesh, c *SFCtx, race, kind string, o HumOpt, centaur boo
 		body = hexc(0x465c57)
 		arm = hexc(0x667d6a)
 	}
-	if kind == "demonhunter" {
+	if kind == "fiendhunter" {
 		arm = hexc(0x434b42)
 	}
 	if !centaur {
 		for _, lg := range [][3]V3{{r.HipL, r.KneeL, r.AnkL}, {r.HipR, r.KneeR, r.AnkR}} {
 			col := leather
-			if naked && kind != "abomination" {
+			if naked && kind != "stitchbrute" {
 				col = o.Skin.Scale(.88)
 			}
 			if o.Thin {
@@ -2036,7 +2036,7 @@ func v22FvaBodyParts(m *Mesh, c *SFCtx, race, kind string, o HumOpt, centaur boo
 			if o.Thin {
 				footCol = o.Skin
 			}
-			if race == "tauren" || race == "highmountain" || race == "draenei" || race == "lightforged" || race == "demon" {
+			if race == "hornfolk" || race == "crestmoor" || race == "starexile" || race == "dawnforged" || race == "demon" {
 				footCol = hexc(0x39332e)
 			}
 			m.BevelBox(W.At(lg[2].X+.045, lg[2].Y, lg[2].Z-.009), .105*b, .059*b, .041, .015, footCol, footCol.Scale(1.18))
@@ -2102,7 +2102,7 @@ func v22FvaBodyParts(m *Mesh, c *SFCtx, race, kind string, o HumOpt, centaur boo
 		m.HDLimb(a[0], a[1], v3(0, 0, 1), w, w, w*1.14, w, w*.75, w*.72, .025, col)
 		m.HDLimb(a[1], a[2], v3(0, 0, 1), w*.8, w*.85, w*.95, w*.85, w*.55, w*.55, .02, ternRGB(plate, arm, col))
 		m.Ellipsoid(a[2].Add(v3(0, 0, -.025)), a[2].Add(v3(.035, 0, .015)), .043*b, 8, ternRGB(plate, arm, o.Skin))
-		if plate || hero && kind != "abomination" && kind != "ghoul" || naked && j == 0 && !worker && kind != "abomination" && kind != "ghoul" && race != "troll" && race != "zandalari" {
+		if plate || hero && kind != "stitchbrute" && kind != "ravener" || naked && j == 0 && !worker && kind != "stitchbrute" && kind != "ravener" && race != "troll" && race != "goldtusk" {
 			p := a[0].Add(v3(-.01, 0, .025))
 			m.BevelBox(W.At(p.X, p.Y, p.Z), .115*b, .112*b, .072, .027, arm, arm.Scale(1.2))
 			m.Rod(p.Add(v3(.106*b, -.08*b, -.025)), p.Add(v3(.106*b, .08*b, -.025)), .012, .012, 5, trim)
@@ -2119,7 +2119,7 @@ func v22FvaBodyParts(m *Mesh, c *SFCtx, race, kind string, o HumOpt, centaur boo
 	}
 	m.Rod(r.Neck.Add(v3(0, 0, -.025)), r.Head, .053*b, .058, 10, o.Skin)
 	hp := r.Head
-	if o.Thin || o.H == HkSkull && kind != "ghoul" {
+	if o.Thin || o.H == HkSkull && kind != "ravener" {
 		fvaDSkull(m, hp, .086, o.Skin, c.Glow)
 		for i := 0; i < 4; i++ {
 			m.Box(hp.X+.066, hp.Y-.04+float64(i)*.025, hp.Z-.072, hp.X+.099, hp.Y-.028+float64(i)*.025, hp.Z-.047, o.Skin, o.Skin)
@@ -2130,7 +2130,7 @@ func v22FvaBodyParts(m *Mesh, c *SFCtx, race, kind string, o HumOpt, centaur boo
 		m.Rod(hp.Add(v3(.075, 0, .005)), hp.Add(v3(.12, 0, -.028)), .024, .017, 6, o.Skin)
 		for _, s := range []float64{-1, 1} {
 			m.BevelBox(W.At(hp.X+.075, hp.Y+s*.05, hp.Z+.017), .02, .032, .013, .006, o.Skin.Scale(.72), o.Skin)
-			m.GlowDot(ternRGB(race == "nightelf" || race == "demon", c.Glow, hexc(0xe6d6b7)), hp.Add(v3(.091, s*.043, .004)), .01)
+			m.GlowDot(ternRGB(race == "duskelf" || race == "demon", c.Glow, hexc(0xe6d6b7)), hp.Add(v3(.091, s*.043, .004)), .01)
 		}
 	}
 	if o.H == HkClosed || o.H == HkFin || plate && !naked && kind != "hammer" {
@@ -2145,9 +2145,9 @@ func v22FvaBodyParts(m *Mesh, c *SFCtx, race, kind string, o HumOpt, centaur boo
 		m.LatheAxis(hp.Add(v3(-.025, 0, -.055)), v3(-.05, 0, 1), .21, [][2]float64{{0, .105}, {.55, .1}, {1, .017}}, 10, o.Helm, true)
 		m.Face(hexc(0x24282a), hp.Add(v3(.088, -.066, -.045)), hp.Add(v3(.088, .066, -.045)), hp.Add(v3(.09, .055, .04)), hp.Add(v3(.09, 0, .075)), hp.Add(v3(.09, -.055, .04)))
 		m.BevelBox(W.At(hp.X+.095, 0, hp.Z-.025), .015, .045, .039, .01, o.Skin, o.Skin)
-	} else if !o.Thin && kind != "abomination" && kind != "ghoul" {
+	} else if !o.Thin && kind != "stitchbrute" && kind != "ravener" {
 		hair := hexc(0x47382c)
-		if race == "nightelf" {
+		if race == "duskelf" {
 			hair = hexc(0x263e46)
 		}
 		if kind == "staff" || kind == "mage" || kind == "hammer" {
@@ -2157,13 +2157,13 @@ func v22FvaBodyParts(m *Mesh, c *SFCtx, race, kind string, o HumOpt, centaur boo
 			hair = hexc(0xdbbd6b)
 		}
 		m.Dome(hp.X-.015, hp.Y, hp.Z+.018, .092, .088, 10, hair)
-		if race == "nightelf" || kind == "demonhunter" || strings.Contains(key, "sorceress") {
+		if race == "duskelf" || kind == "fiendhunter" || strings.Contains(key, "sorceress") {
 			for _, s := range []float64{-1, 1} {
 				m.TubePath([]V3{hp.Add(v3(-.02, s*.07, .05)), hp.Add(v3(-.08, s*.1, -.08)), hp.Add(v3(-.15, s*.1, -.25))}, .035, .016, 7, hair)
 			}
 		}
 	}
-	if race == "tauren" || race == "highmountain" {
+	if race == "hornfolk" || race == "crestmoor" {
 		m.Ellipsoid(v3(-.1, 0, .72), v3(-.07, 0, .95), .18, 12, o.Skin.Scale(.5))
 		m.Ellipsoid(hp.Add(v3(.04, 0, -.02)), hp.Add(v3(.2, 0, -.08)), .105, 10, o.Skin.Scale(.75))
 		m.Torus(hp.Add(v3(.25, 0, -.085)), v3(1, 0, 0), .035, .008, 10, 4, trim)
@@ -2171,14 +2171,14 @@ func v22FvaBodyParts(m *Mesh, c *SFCtx, race, kind string, o HumOpt, centaur boo
 			m.TubePath([]V3{hp.Add(v3(-.025, s*.09, .03)), hp.Add(v3(-.04, s*.27, .07)), hp.Add(v3(.06, s*.3, .22))}, .047, .003, 7, hexc(0xe0cc9a))
 		}
 	}
-	if race == "orc" || race == "maghar" {
+	if race == "orc" || race == "tuskclan" {
 		m.BevelBox(W.At(hp.X+.105, 0, hp.Z-.055), .05, .085, .042, .014, o.Skin, o.Skin)
 		for _, s := range []float64{-1, 1} {
 			m.Rod(hp.Add(v3(.14, s*.06, -.06)), hp.Add(v3(.15, s*.068, .025)), .019, .002, 6, hexc(0xe9dcc0))
 		}
 		m.TubePath([]V3{hp.Add(v3(-.025, 0, .08)), hp.Add(v3(-.07, 0, .2)), hp.Add(v3(-.15, 0, .22))}, .038, .016, 7, hexc(0x29282b))
 	}
-	if race == "troll" || race == "zandalari" {
+	if race == "troll" || race == "goldtusk" {
 		for _, s := range []float64{-1, 1} {
 			m.Face(o.Skin, hp.Add(v3(-.02, s*.06, .04)), hp.Add(v3(-.1, s*.23, .12)), hp.Add(v3(.01, s*.09, -.04)))
 			m.TubePath([]V3{hp.Add(v3(.1, s*.05, -.06)), hp.Add(v3(.19, s*.07, .025)), hp.Add(v3(.2, s*.08, .13))}, .023, .002, 7, hexc(0xe5d7a7))
@@ -2188,7 +2188,7 @@ func v22FvaBodyParts(m *Mesh, c *SFCtx, race, kind string, o HumOpt, centaur boo
 			m.Face(hexc(0xb84426), v3(x, -.018, hp.Z+.075), v3(x, .018, hp.Z+.075), v3(x-.045, 0, hp.Z+.26))
 		}
 	}
-	if kind == "demonhunter" {
+	if kind == "fiendhunter" {
 		m.Rod(hp.Add(v3(.093, -.075, .01)), hp.Add(v3(.093, .075, .01)), .023, .023, 6, hexc(0x24282b))
 		for _, s := range []float64{-1, 1} {
 			m.TubePath([]V3{v3(.13, s*.14, .79), v3(.16, s*.08, .73), v3(.132, s*.1, .65)}, .012, .007, 5, hexc(0x5ce66a))
@@ -2250,7 +2250,7 @@ func v22FvaWeapon(m *Mesh, c *SFCtx, r HDRig, race, kind string, o HumOpt) {
 		}
 		return
 	}
-	if kind == "hammer" || kind == "axe" || o.Gun == GkTool || o.Gun == GkBlade && kind != "demonhunter" && kind != "warden" {
+	if kind == "hammer" || kind == "axe" || o.Gun == GkTool || o.Gun == GkBlade && kind != "fiendhunter" && kind != "warden" {
 		m.Rod(h.Add(axis.Mul(-.12)), end, .025, .023, 8, wood)
 		if kind == "hammer" {
 			m.BevelBox(FrameAlong(end, end.Add(v3(0, 1, 0)), axis), .18, .075, .1, .025, steel, gold)
@@ -2279,7 +2279,7 @@ func v22FvaWeapon(m *Mesh, c *SFCtx, r HDRig, race, kind string, o HumOpt) {
 		m.Rod(p.Add(v3(.033, 0, -.22)), p.Add(v3(.033, 0, .16)), .018, .018, 6, gold)
 		m.Rod(p.Add(v3(.033, -.12, .07)), p.Add(v3(.033, .12, .07)), .018, .018, 6, gold)
 	}
-	if kind == "demonhunter" || kind == "warden" {
+	if kind == "fiendhunter" || kind == "warden" {
 		for _, hand := range []V3{r.HandL, r.HandR} {
 			m.Rod(hand.Add(v3(0, -.065, 0)), hand.Add(v3(0, .065, 0)), .025, .025, 7, wood)
 			for _, s := range []float64{-1, 1} {
@@ -2562,7 +2562,7 @@ func fvaAHFigure(m *Mesh, c *SFCtx, race, kind string) {
 		skin = hexc(0x678753)
 		bulk = 1.25
 		hunch = .13
-	case "maghar":
+	case "tuskclan":
 		skin = hexc(0x965f42)
 		bulk = 1.25
 		hunch = .13
@@ -2578,38 +2578,38 @@ func fvaAHFigure(m *Mesh, c *SFCtx, race, kind string) {
 			armor = hexc(0xa88e56)
 			glow = hexc(0x7de6f2)
 		}
-	case "gnome", "mechagnome", "goblin", "vulpera":
+	case "gnome", "clockgnome", "goblin", "foxkin":
 		bulk = .95
 		skin = hexc(0xd3b092)
 		if race == "goblin" {
 			skin = hexc(0x6f9a42)
 		}
-		if race == "vulpera" {
+		if race == "foxkin" {
 			skin = hexc(0xbf925b)
 		}
-		if race == "mechagnome" {
+		if race == "clockgnome" {
 			armor = hexc(0xc8a86a)
 		}
-	case "tauren", "highmountain":
+	case "hornfolk", "crestmoor":
 		skin = hexc(0x836246)
 		bulk = 1.5
 		hunch = .15
-	case "troll", "zandalari":
+	case "troll", "goldtusk":
 		skin = hexc(0x6c9b9d)
 		bulk = 1.05
 		hunch = .2
-		if race == "zandalari" {
+		if race == "goldtusk" {
 			skin = hexc(0x698e80)
 			hunch = 0
 		}
-	case "highelf", "bloodelf", "voidelf", "nightborne", "undeadelf":
+	case "highelf", "sunelf", "shadeelf", "moonborne", "undeadelf":
 		skin = hexc(0xdac1a2)
 		bulk = .88
-		if race == "voidelf" {
+		if race == "shadeelf" {
 			skin = hexc(0xa195bf)
 			glow = hexc(0xc292fa)
 		}
-		if race == "nightborne" {
+		if race == "moonborne" {
 			skin = hexc(0x8583b3)
 			glow = hexc(0xa4caff)
 		}
@@ -2617,19 +2617,19 @@ func fvaAHFigure(m *Mesh, c *SFCtx, race, kind string) {
 			skin = hexc(0xa7a9ae)
 			glow = hexc(0xd75e53)
 		}
-	case "draenei", "lightforged":
+	case "starexile", "dawnforged":
 		skin = hexc(0x93a2c9)
 		bulk = 1.15
-		if race == "lightforged" {
+		if race == "dawnforged" {
 			skin = hexc(0xb7b7c0)
 			armor = hexc(0xe0c575)
 			glow = hexc(0xffe6a4)
 		}
-	case "worgen":
+	case "wolfkin":
 		skin = hexc(0x6f737a)
 		bulk = 1.2
 		hunch = .23
-	case "pandaren":
+	case "bearfolk":
 		skin = hexc(0xe0ddcc)
 		bulk = 1.5
 	case "dracthyr":
@@ -2685,7 +2685,7 @@ func fvaAHFigure(m *Mesh, c *SFCtx, race, kind string) {
 	if kind == "shield" || kind == "knight" {
 		h = HkClosed
 	}
-	if race == "voidelf" || race == "undeadelf" {
+	if race == "shadeelf" || race == "undeadelf" {
 		h = HkHood
 	}
 	if race == "dwarf" && kind == "rifle" {
@@ -2698,11 +2698,11 @@ func fvaAHFigure(m *Mesh, c *SFCtx, race, kind string) {
 		cloth, robe, cape, armor = hexc(0x5d7394), hexc(0x4b6589), hexc(0x849db7), hexc(0xd4be82)
 		bulk = .82
 	}
-	if (race == "tauren" || race == "highmountain") && kind == "staff" {
+	if (race == "hornfolk" || race == "crestmoor") && kind == "staff" {
 		skin = hexc(0xc4c2ac)
 	}
 	sub := NewMesh()
-	v22FvaBody(sub, c, race, kind, HumOpt{Body: cloth, Armor: armor, Helm: armor, Skin: skin, H: h, Gun: gun, GunCol: hexc(0x6c5742), Blade: armor, Bulk: bulk, Hunch: hunch, Pads: ternF(c.U.Hero, .9, .3), Cape: cape, Skirt: robe, Tail: race == "dracthyr", Horns: race == "demon", Legs: ternRGB(race == "mechagnome", armor, RGB{})})
+	v22FvaBody(sub, c, race, kind, HumOpt{Body: cloth, Armor: armor, Helm: armor, Skin: skin, H: h, Gun: gun, GunCol: hexc(0x6c5742), Blade: armor, Bulk: bulk, Hunch: hunch, Pads: ternF(c.U.Hero, .9, .3), Cape: cape, Skirt: robe, Tail: race == "dracthyr", Horns: race == "demon", Legs: ternRGB(race == "clockgnome", armor, RGB{})})
 	if race == "naga" {
 		sub.Transform(func(p V3) V3 {
 			if p.Z < .42 {
@@ -2717,9 +2717,9 @@ func fvaAHFigure(m *Mesh, c *SFCtx, race, kind string) {
 		}
 	}
 	m.Append(sub)
-	if race == "pandaren" || race == "worgen" || race == "vulpera" {
+	if race == "bearfolk" || race == "wolfkin" || race == "foxkin" {
 		col := skin.Scale(.7)
-		if race == "pandaren" {
+		if race == "bearfolk" {
 			col = hexc(0x343537)
 		}
 		for _, s := range []float64{-1, 1} {
@@ -2727,23 +2727,23 @@ func fvaAHFigure(m *Mesh, c *SFCtx, race, kind string) {
 			m.Sphere(.09, s*.06, .92, .045, 8, col)
 		}
 		m.Ellipsoid(v3(.08, 0, .86), v3(.21, 0, .87), .085, 8, skin)
-		if race == "vulpera" || race == "worgen" {
+		if race == "foxkin" || race == "wolfkin" {
 			for _, s := range []float64{-1, 1} {
 				m.Cone(-.02, s*.1, 1, .2, .065, 6, skin)
 			}
 			m.Rod(v3(-.08, 0, .4), v3(-.4, 0, .25), .075, .12, 8, skin)
 		}
 	}
-	if race == "draenei" || race == "lightforged" {
+	if race == "starexile" || race == "dawnforged" {
 		for _, s := range []float64{-1, 1} {
 			m.Rod(v3(-.02, s*.1, 1), v3(-.06, s*.25, 1.03), .045, .026, 7, hexc(0xd9cdae))
 			m.Rod(v3(-.06, s*.25, 1.03), v3(.02, s*.28, 1.18), .026, .002, 6, hexc(0xd9cdae))
-			if race == "highmountain" {
+			if race == "crestmoor" {
 				m.Rod(v3(-.06, s*.22, 1.04), v3(-.2, s*.3, 1.24), .022, .004, 5, hexc(0xd9cdae))
 			}
 		}
 	}
-	if strings.Contains(race, "elf") || race == "nightborne" || race == "haranir" || race == "goblin" {
+	if strings.Contains(race, "elf") || race == "moonborne" || race == "haranir" || race == "goblin" {
 		for _, s := range []float64{-1, 1} {
 			m.Face(skin, v3(-.02, s*.08, .96), v3(-.08, s*.27, 1.04), v3(.05, s*.09, .87))
 			if race == "haranir" {
@@ -2767,7 +2767,7 @@ func fvaAHFigure(m *Mesh, c *SFCtx, race, kind string) {
 		fvaAHWings(m, v3(-.06, 0, .7), .85, hexc(0x454e56), skin, .05)
 		m.Rod(v3(-.1, 0, .43), v3(-.65, 0, .2), .06, .01, 7, skin)
 	}
-	if race == "gnome" || race == "mechagnome" || race == "goblin" {
+	if race == "gnome" || race == "clockgnome" || race == "goblin" {
 		for _, s := range []float64{-1, 1} {
 			m.Cylinder(.11, s*.055, .89, .07, .05, 8, c.Acc)
 			m.GlowDot(glow, v3(.15, s*.055, .94), .035)
@@ -3942,7 +3942,7 @@ func exuIMarBld(m *Mesh, k BKind, c *SFBCtx, st exuIBS, ag float64) bool {
 		exuIBannerY(m, v3(cx, s-0.4, 0.75*ag), 0.12, 0.4, pc, st.Orn)
 		return true
 	case BSpecB:
-		return exuITitanYard(m, c, st, ag)
+		return exuIGiantYard(m, c, st, ag)
 	}
 	return false
 }
@@ -3956,7 +3956,7 @@ func exuICog(m *Mesh, p V3, r float64, col RGB) {
 	m.Sphere(p.X, p.Y+0.07, p.Z, r*0.35, 8, exuIBone)
 }
 
-func exuITitanYard(m *Mesh, c *SFBCtx, st exuIBS, ag float64) bool {
+func exuIGiantYard(m *Mesh, c *SFBCtx, st exuIBS, ag float64) bool {
 	s := c.S
 	m.Begin(1)
 	m.Box(0.15, 0.15, 0.05, s-0.15, s-0.15, 0.2, st.Stone.Scale(0.8), st.Stone.Scale(0.9))
@@ -4169,7 +4169,7 @@ func exuIGuardBld(m *Mesh, k BKind, c *SFBCtx, st exuIBS, ag float64) bool {
 		}
 		return true
 	case BSpecB:
-		return exuITitanYard(m, c, st, ag)
+		return exuIGiantYard(m, c, st, ag)
 	}
 	return false
 }
@@ -4444,7 +4444,7 @@ func exuIKrsBld(m *Mesh, k BKind, c *SFBCtx, st exuIBS, ag float64) bool {
 		m.LatheAxis(v3(s-0.2, 0.5, 0.15), v3(0, 1, 0), 0.5, [][2]float64{{0, 0.08}, {1, 0.08}}, 8, exuIPaper, true)
 		return true
 	case BSpecB:
-		return exuITitanYard(m, c, st, ag)
+		return exuIGiantYard(m, c, st, ag)
 	}
 	return false
 }

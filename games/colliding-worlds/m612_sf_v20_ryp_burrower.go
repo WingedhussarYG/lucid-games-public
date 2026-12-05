@@ -10,8 +10,8 @@ func v20RypSand(g *Game, x, y float64) bool {
 }
 
 func v20RypWormTick(g *Game, e *Ent) {
-	s := sc17St(g, e)
-	if sc17Key(e) == "cap_begomak" {
+	s := ith17St(g, e)
+	if ith17Key(e) == "cap_begomak" {
 		due := s.Cool["_v20_sorula"]
 		if due == 0 || g.Time < due {
 			return
@@ -49,9 +49,9 @@ func v20RypWormTick(g *Game, e *Ent) {
 }
 
 func v20RypDismount(g *Game, e *Ent, drivenAway bool) bool {
-	s := sc17St(g, e)
+	s := ith17St(g, e)
 	uid := int(s.Cool["_v20_rider_uid"])
-	if sc17Key(e) != v20RypWorm || uid == 0 || GD.Units[uid] == nil {
+	if ith17Key(e) != v20RypWorm || uid == 0 || GD.Units[uid] == nil {
 		return false
 	}
 	e.U = GD.Units[uid]
@@ -68,7 +68,7 @@ func v20RypDismount(g *Game, e *Ent, drivenAway bool) bool {
 }
 
 func v20RypMove(g *Game, e *Ent, dt float64) (handled, done bool) {
-	if sc17Key(e) != v20RypWorm {
+	if ith17Key(e) != v20RypWorm {
 		return false, false
 	}
 	e.Moving = false
@@ -76,7 +76,7 @@ func v20RypMove(g *Game, e *Ent, dt float64) (handled, done bool) {
 		e.Path = nil
 		return true, true
 	}
-	s := sc17St(g, e)
+	s := ith17St(g, e)
 	repath := s.Cool["_v20_path_x"] != e.GoalX || s.Cool["_v20_path_y"] != e.GoalY || e.Path == nil
 	if !repath {
 		for _, p := range e.Path[e.PathI:] {
@@ -160,11 +160,11 @@ func v20RypSandPath(m *Map, sx, sy, tx, ty int) []Pt {
 }
 
 func v20RypHarvesterTick(g *Game, e *Ent, dt float64) {
-	key := sc17Key(e)
+	key := ith17Key(e)
 	if key != "cap_harvester" && key != "vel_harvester" && key != "evx_harvester" {
 		return
 	}
-	s := sc17St(g, e)
+	s := ith17St(g, e)
 	if due := s.Cool["_v20_worm_due"]; due > 0 {
 		if g.Time < due {
 			return
@@ -173,7 +173,7 @@ func v20RypHarvesterTick(g *Game, e *Ent, dt float64) {
 		x, y := s.Cool["_v20_worm_x"], s.Cool["_v20_worm_y"]
 		g.abFXAdd(afxBeve, x, y, x, y, 2, hexc(0xc5a76b), 1)
 		for _, o := range g.Kuli {
-			if v20RypGround(o) && o.T == EUnit && sc17Key(o) != v20RypWorm && v20RypSand(g, o.X, o.Y) && math.Hypot(o.X-x, o.Y-y) < 1.6 {
+			if v20RypGround(o) && o.T == EUnit && ith17Key(o) != v20RypWorm && v20RypSand(g, o.X, o.Y) && math.Hypot(o.X-x, o.Y-y) < 1.6 {
 				damage := o.HP + o.Shield + 1000
 				if abBig(o) {
 					damage = o.St.HP * .3
@@ -200,7 +200,7 @@ func v20RypHarvesterTick(g *Game, e *Ent, dt float64) {
 	var best *Ent
 	distance := 10.0
 	for _, c := range g.Kuli {
-		if c.Dead || c.Owner != e.Owner || c.In != 0 || !strings.Contains(sc17Key(c), "netikel") || c.StunT > g.Time || len(c.Inside) >= g.garrisonCap(c) || sc17State(c, "_v20_rescue_target") > 0 || c.Ord != OIdle {
+		if c.Dead || c.Owner != e.Owner || c.In != 0 || !strings.Contains(ith17Key(c), "netikel") || c.StunT > g.Time || len(c.Inside) >= g.garrisonCap(c) || ith17State(c, "_v20_rescue_target") > 0 || c.Ord != OIdle {
 			continue
 		}
 		if d := math.Hypot(c.X-e.X, c.Y-e.Y); d < distance {
@@ -208,16 +208,16 @@ func v20RypHarvesterTick(g *Game, e *Ent, dt float64) {
 		}
 	}
 	if best != nil {
-		sc17St(g, best).Cool["_v20_rescue_target"] = float64(e.ID)
+		ith17St(g, best).Cool["_v20_rescue_target"] = float64(e.ID)
 		g.CmdMove(best, e.X, e.Y)
 	}
 }
 
 func v20RypNetikelTick(g *Game, e *Ent) {
-	if !strings.Contains(sc17Key(e), "netikel") {
+	if !strings.Contains(ith17Key(e), "netikel") {
 		return
 	}
-	s := sc17St(g, e)
+	s := ith17St(g, e)
 	if id := int(s.Cool["_v20_rescue_target"]); id > 0 {
 		t := g.E(id)
 		if t == nil || t.In != 0 || t.Owner != e.Owner {
@@ -242,7 +242,7 @@ func v20RypNetikelTick(g *Game, e *Ent) {
 		if t := g.E(id); t == nil || t.In != e.ID || g.eject(e, id) > 0 {
 			s.Cool["_v20_rescue_unload"], s.Cool["_v20_rescued_id"] = 0, 0
 			if t != nil {
-				sc17St(g, t).Cool["_v20_worm_due"] = 0
+				ith17St(g, t).Cool["_v20_worm_due"] = 0
 			}
 		}
 	}

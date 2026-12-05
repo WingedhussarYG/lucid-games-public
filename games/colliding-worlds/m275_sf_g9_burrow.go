@@ -6,12 +6,12 @@ import (
 	"strings"
 )
 
-type SFBurrow struct {
+type SFDig struct {
 	Tech       int
 	MustAttack bool
 	Attack     bool
 	Move       bool
-	MoveTech   int
+	MoveAge    int // >0: moves underground once the owner reaches this age (tech level MoveAge+1)
 	Cast       bool
 	Speed      float64
 	RegenHP    float64
@@ -24,11 +24,11 @@ type SFBurrow struct {
 	Add        bool
 }
 
-var sfBurrowers = map[string]SFBurrow{}
+var sfBurrowers = map[string]SFDig{}
 
-func sfAddBurrower(key string, b SFBurrow) { sfBurrowers[key] = b }
+func sfAddBurrower(key string, b SFDig) { sfBurrowers[key] = b }
 
-var g9BurUID = map[int]*SFBurrow{}
+var g9BurUID = map[int]*SFDig{}
 
 const (
 	burUp int8 = iota
@@ -37,51 +37,34 @@ const (
 	burRising
 )
 
-const (
-	g9BurrowTech = 79191
-	g9TunnelTech = 79190
-)
-
 const g9BurSpd = 0.9
 
 func init() {
-	zg := SFBurrow{Tech: g9BurrowTech}
-	for _, k := range strings.Fields("kvg_drone kvg_mecha_drone kvg_queen kvg_swarm_queen kvg_kavilastrider kvg_kavilastrider2 kvg_vavosuk kvg_raptor kvg_mecha_fise " +
+	// Digging in needs no research: the dig and tunnel researches these units once used were
+	// dropped with the faction's research list, so tying the ability to them left it locked.
+	zg := SFDig{}
+	for _, k := range strings.Fields("kvg_drone kvg_mecha_drone kvg_matron kvg_swarm_matron kvg_kavilastrider kvg_kavilastrider2 kvg_vavosuk kvg_raptor kvg_mecha_fise " +
 		"kvg_vigaboz kvg_hunter_bane kvg_splitter kvg_mecha_bane kvg_donoze kvg_barbstrider kvg_mecha_mafedo kvg_armourback kvg_noxious_boferi kvg_mecha_boferi kvg_kubogem") {
 		sfAddBurrower(k, zg)
 	}
-	sfAddBurrower("kvg_brood_bearer", SFBurrow{Tech: g9BurrowTech, Attack: true})
+	sfAddBurrower("kvg_brood_bearer", SFDig{Attack: true})
 	for _, k := range []string{"kvg_ribike", "kvg_vile_ribike", "kvg_dedonu_ribike"} {
 
-		sfAddBurrower(k, SFBurrow{Tech: g9BurrowTech, MoveTech: g9TunnelTech, Speed: 0.89, RegenHP: 7})
+		sfAddBurrower(k, SFDig{MoveAge: 1, Speed: 0.89, RegenHP: 7})
 	}
 	for _, k := range []string{"kvg_luguri", "kvg_mecha_luguri", "kvg_impaler"} {
-		sfAddBurrower(k, SFBurrow{MustAttack: true})
+		sfAddBurrower(k, SFDig{MustAttack: true})
 	}
 	for _, k := range []string{"kvg_rumemon", "kvg_mecha_rumemon"} {
-		sfAddBurrower(k, SFBurrow{Tech: g9BurrowTech, Move: true, Cast: true})
+		sfAddBurrower(k, SFDig{Move: true, Cast: true})
 	}
-	sfAddBurrower("subu_roposem", SFBurrow{Mine: &g9TapikeMine, Down: 1.07, Name: "항목"})
-	sfAbCustom["burrow"] = func(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool { return g.g9ToggleBurrow(e) }
+	sfAddBurrower("subu_roposem", SFDig{Mine: &g9TapikeMine, Down: 1.07})
+	sfAbCustom["dig"] = func(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool { return g.g9ToggleDig(e) }
 
-	sfExtraUnits["kabilavanguard"] = append(sfExtraUnits["kabilavanguard"], func(f *SFFaction) {
-		have := map[int]bool{}
-		for _, t := range f.Techs {
-			have[t.ID] = true
-		}
-		if !have[g9BurrowTech] {
-			f.Techs = append(f.Techs, SFTech{ID: g9BurrowTech, Bld: BTownCenter, Age: 0, Name: "항목", Cost: Cost{F: 100, G: 100}, Time: 71,
-				Desc: ""})
-		}
-		if !have[g9TunnelTech] {
-			f.Techs = append(f.Techs, SFTech{ID: g9TunnelTech, Bld: BArchery, Age: 1, Req: g9BurrowTech, Name: "항목", Cost: Cost{F: 100, G: 100}, Time: 110,
-				Desc: ""})
-		}
-	})
 }
 
-func g9BurrowAb(su *SFUnit, b *SFBurrow) SFAbility {
-	a := SFAbility{Key: "burrow", Name: "항목", Kind: AbCustom, Tgt: AtSelf, Cool: 0.5, Age: b.Age, Unit: su.Key, Col: hexc(0x9a8060),
+func g9DigAb(su *SFUnit, b *SFDig) SFAbility {
+	a := SFAbility{Key: "dig", Name: "땅속 은신", Kind: AbCustom, Tgt: AtSelf, Cool: 0.5, Age: b.Age, Unit: su.Key, Col: hexc(0x9a8060),
 		Est: b.Est, Add: b.Add}
 	if b.Name != "" {
 		a.Name = b.Name
@@ -92,8 +75,8 @@ func g9BurrowAb(su *SFUnit, b *SFBurrow) SFAbility {
 	return a
 }
 
-func g9BurrowAssign(su *SFUnit) []SFAbility {
-	b := su.Burrow
+func g9DigAssign(su *SFUnit) []SFAbility {
+	b := su.Dig
 	if b == nil {
 		r, ok := sfBurrowers[su.Key]
 		if !ok {
@@ -105,7 +88,7 @@ func g9BurrowAssign(su *SFUnit) []SFAbility {
 		return nil
 	}
 	g9BurUID[su.ID] = b
-	out := []SFAbility{g9BurrowAb(su, b)}
+	out := []SFAbility{g9DigAb(su, b)}
 	if g9KeyIn(su.Key, "kvg_vigaboz kvg_hunter_bane kvg_splitter kvg_mecha_bane") {
 		out = append(out, g9Explode)
 	}
@@ -121,47 +104,47 @@ func g9KeyIn(k string, list string) bool {
 	return false
 }
 
-func g9BurDef(key string) *SFBurrow {
-	if su := abUnitDef(key); su != nil && su.Burrow != nil {
-		return su.Burrow
+func g9BurDef(key string) *SFDig {
+	if su := abUnitDef(key); su != nil && su.Dig != nil {
+		return su.Dig
 	}
 	if b, ok := sfBurrowers[key]; ok {
 		return &b
 	}
-	return &SFBurrow{}
+	return &SFDig{}
 }
 
-func g9BurrowDesc(a *SFAbility) []string {
+func g9DigDesc(a *SFAbility) []string {
 	b := g9BurDef(a.Unit)
 	var out []string
 	if b.Mine != nil {
 		m := b.Mine
 		return []string{fmt.Sprintf("땅에 파고들어 무장(%.1f초) · 사거리 %.0f칸 안 첫 적을 %.2f초 겨눠 미사일: 피해 %.0f(보호막 +%.0f), 둘레 %.2f칸 피해 %.0f(보호막 +%.0f, 아군도 맞음)",
 			abOr(b.Down, 1), m.Range, m.Lock, m.Dmg, m.DmgSh, m.Splash, m.SplashDmg, m.SplashSh),
-			fmt.Sprintf("다시 쏘기까지 %.0f초 — 그동안 적에게 드러남 · 잠복 중 못 움직임", m.Cool)}
+			fmt.Sprintf("다시 쏘기까지 %.0f초 — 그동안 적에게 드러남 · 땅속 은신 중 못 움직임", m.Cool)}
 	}
-	out = append(out, "")
+	out = append(out, "땅속에 숨어 적에게 보이지 않음(탐지 유닛에는 드러남)")
 	switch {
 	case b.MustAttack:
-		out = append(out, "항목")
+		out = append(out, "땅속에 숨어 있을 때만 공격함")
 	case b.Attack:
-		out = append(out, "항목")
+		out = append(out, "땅속에 숨은 채 공격할 수 있음")
 	default:
-		out = append(out, "항목")
+		out = append(out, "땅속 은신 중 공격하지 못함")
 	}
 	switch {
 	case b.Move:
-		out = append(out, fmt.Sprintf("잠복한 채 움직임(속도 %d%%)", int(math.Round(abOr(b.Speed, g9BurSpd)*100))))
-	case b.MoveTech != 0:
-		out = append(out, fmt.Sprintf("잠복 중 못 움직임(%s 연구 뒤 잠복 이동)", g9TechName(b.MoveTech)))
+		out = append(out, fmt.Sprintf("땅속에 숨은 채 움직임(속도 %d%%)", int(math.Round(abOr(b.Speed, g9BurSpd)*100))))
+	case b.MoveAge > 0:
+		out = append(out, fmt.Sprintf("땅속 은신 중 못 움직임(기술 레벨 %d부터 땅속 이동, 속도 %d%%)", b.MoveAge+1, int(math.Round(abOr(b.Speed, g9BurSpd)*100))))
 	default:
-		out = append(out, "항목")
+		out = append(out, "땅속 은신 중 못 움직임")
 	}
 	if b.Cast {
-		out = append(out, "항목")
+		out = append(out, "땅속에 숨은 채 능력을 쓸 수 있음")
 	}
 	if b.RegenHP > 0 {
-		out = append(out, fmt.Sprintf("잠복하면 초당 체력 %.0f 회복", b.RegenHP))
+		out = append(out, fmt.Sprintf("땅속에 숨으면 초당 체력 %.0f 회복", b.RegenHP))
 	}
 	if b.Tech != 0 {
 		out = append(out, fmt.Sprintf("%s 연구 필요", g9TechName(b.Tech)))
@@ -169,14 +152,15 @@ func g9BurrowDesc(a *SFAbility) []string {
 	return out
 }
 
+// g9TechName names a research; burrowers only point at researches that exist (TestDigUsable).
 func g9TechName(id int) string {
 	if t := GD.Techs[id]; t != nil {
 		return t.Name
 	}
-	return "연구"
+	return "?"
 }
 
-func g9Bur(e *Ent) *SFBurrow {
+func g9Bur(e *Ent) *SFDig {
 	if e.U == nil {
 		return nil
 	}
@@ -205,7 +189,7 @@ func (g *Game) g9BurHidden(e *Ent) bool {
 	return !(s.MineT > g.Time && g9Bur(e) != nil && g9Bur(e).Mine != nil)
 }
 
-func (g *Game) g9ToggleBurrow(e *Ent) bool {
+func (g *Game) g9ToggleDig(e *Ent) bool {
 	if e.Flies() || e.IsShip() || e.In != 0 || g9Bur(e) == nil {
 		return false
 	}
@@ -228,7 +212,7 @@ func (g *Game) g9ToggleBurrow(e *Ent) bool {
 
 func (g *Game) g9Block(e *Ent, a *SFAbility) string {
 	s := e.Ab
-	if a.Key == "burrow" {
+	if a.Key == "dig" {
 		if b := g9Bur(e); b != nil && b.Tech != 0 && (s == nil || s.Bur == burUp) && !g.P[e.Owner].Techs[b.Tech] {
 			return fmt.Sprintf("%s 연구 필요", g9TechName(b.Tech))
 		}
@@ -237,9 +221,9 @@ func (g *Game) g9Block(e *Ent, a *SFAbility) string {
 		return ""
 	}
 	switch a.Key {
-	case "burrow":
+	case "dig":
 		if s.Bur == burGoing || s.Bur == burRising {
-			return "잠복하는 중"
+			return "땅속으로 숨는 중"
 		}
 		return ""
 	case "explode":
@@ -248,12 +232,12 @@ func (g *Game) g9Block(e *Ent, a *SFAbility) string {
 	if b := g9Bur(e); s.Bur == burDown && b != nil && b.Cast {
 		return ""
 	}
-	return "잠복 중"
+	return "땅속 은신 중"
 }
 
 func g9Label(c *Ent, a *SFAbility, label string) string {
-	if a.Key == "burrow" && c.Ab != nil && (c.Ab.Bur == burDown || c.Ab.Bur == burGoing) {
-		return "잠복 해제"
+	if a.Key == "dig" && c.Ab != nil && (c.Ab.Bur == burDown || c.Ab.Bur == burGoing) {
+		return "땅 위로 나오기"
 	}
 	return label
 }
@@ -261,19 +245,19 @@ func g9Label(c *Ent, a *SFAbility, label string) string {
 func g9Slot(abs []*SFAbility, i int) int {
 	has := false
 	for _, a := range abs {
-		if a.Key == "burrow" {
+		if a.Key == "dig" {
 			has = true
 		}
 	}
 	if !has {
 		return i
 	}
-	if abs[i].Key == "burrow" {
+	if abs[i].Key == "dig" {
 		return 3
 	}
 	n := 0
 	for j := 0; j < i; j++ {
-		if abs[j].Key != "burrow" {
+		if abs[j].Key != "dig" {
 			n++
 		}
 	}
@@ -284,7 +268,7 @@ func g9Slot(abs []*SFAbility, i int) int {
 }
 
 func (g *Game) g9PressAll(a *SFAbility, cs []*Ent) {
-	if a.Key != "burrow" {
+	if a.Key != "dig" {
 		for _, c := range cs {
 			if !c.Dead {
 				g.CmdAbility(c, a.Key, c.X, c.Y, nil)
@@ -312,7 +296,7 @@ func (g *Game) g9PressAll(a *SFAbility, cs []*Ent) {
 	}
 	if n == 0 {
 		if why == "" {
-			why = "항목"
+			why = "여기서는 땅속에 숨을 수 없음"
 		}
 		g.msg(why, hexc(0xff9070))
 	}
@@ -342,7 +326,7 @@ func (g *Game) g9Rooted(e *Ent) bool {
 	if b == nil {
 		return false
 	}
-	return !(b.Move || b.MoveTech != 0 && g.P[e.Owner].Techs[b.MoveTech])
+	return !(b.Move || b.MoveAge > 0 && g.P[e.Owner].Age >= b.MoveAge)
 }
 
 func (g *Game) g9BurSpeed(e *Ent) float64 {
@@ -355,7 +339,7 @@ func (g *Game) g9BurSpeed(e *Ent) float64 {
 	return 1
 }
 
-func (g *Game) g9BurrowStep(e *Ent, s *AbState, dt float64) {
+func (g *Game) g9DigStep(e *Ent, s *AbState, dt float64) {
 	switch s.Bur {
 	case burGoing:
 		if g.Time >= s.BurT {

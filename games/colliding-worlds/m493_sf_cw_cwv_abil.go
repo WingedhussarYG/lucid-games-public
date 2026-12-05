@@ -30,7 +30,7 @@ func init() {
 		}
 		return prevG(g, u, b)
 	}
-	supSkyMesh["cwv_dominator"] = rayDomSky
+	supSkyMesh["cwv_overseer"] = rayDomSky
 	supSkyMesh["cwv_patote"] = rayMutSky
 }
 
@@ -84,7 +84,7 @@ func rayAbCapture(g *Game, e *Ent, a *SFAbility, x, y float64, _ *Ent) bool {
 		}
 		return false
 	}
-	rayTakeBuilding(g, b, e.Owner, rayPsi, "항목")
+	rayTakeBuilding(g, b, e.Owner, rayMind, "항목")
 	g.removeQuiet(e)
 	return true
 }
@@ -108,8 +108,8 @@ func rayAbBldControl(g *Game, e *Ent, a *SFAbility, x, y float64, _ *Ent) bool {
 		}
 	}
 	from := b.Owner
-	g.abFXAdd(afxBeam, e.X, e.Y, b.CX(), b.CY(), 0, rayPsi, 0.8)
-	rayTakeBuilding(g, b, e.Owner, rayPsi, "항목")
+	g.abFXAdd(afxBeam, e.X, e.Y, b.CX(), b.CY(), 0, rayMind, 0.8)
+	rayTakeBuilding(g, b, e.Owner, rayMind, "항목")
 	zraV17St(g, b).Controller, zraV17St(g, b).ControlFrom = e.ID, from
 	ctl[e.ID] = []rayCtl{{b.ID, from}}
 	return true
@@ -294,7 +294,7 @@ func rayDeploy(g *Game, e *Ent, k BKind) *Ent {
 			x, y := bx+d[0], by+d[1]
 			g.removeQuiet(e)
 			b := g.PlaceBuilding(e.Owner, k, x, y, true)
-			g.FX = append(g.FX, &FX{X: b.CX(), Y: b.CY(), Dur: 0.9, Kind: 5, Col: rayPsi})
+			g.FX = append(g.FX, &FX{X: b.CX(), Y: b.CY(), Dur: 0.9, Kind: 5, Col: rayMind})
 			g.snd(sChime, b.CX(), b.CY(), e.Owner)
 			return b
 		}
@@ -446,7 +446,7 @@ func rayTick(g *Game, dt float64) {
 func raySuperTick(g *Game) {
 	live := map[*SupFX]bool{}
 	for _, f := range g.Sup {
-		if f.Kind != SupSky || (f.Sky != "cwv_reveal" && f.Sky != "cwv_patote" && f.Sky != "cwv_dominator") {
+		if f.Kind != SupSky || (f.Sky != "cwv_reveal" && f.Sky != "cwv_patote" && f.Sky != "cwv_overseer") {
 			continue
 		}
 		live[f] = true
@@ -476,7 +476,7 @@ func raySuperTick(g *Game) {
 			g.snd(sChime, f.X, f.Y, f.Owner)
 		case "cwv_patote":
 			rayMutate(g, f.Owner, f.X, f.Y, s.Radius, s.Col)
-		case "cwv_dominator":
+		case "cwv_overseer":
 			rayDominate(g, f.Owner, f.X, f.Y, s.Radius, s.Col)
 		}
 	}
@@ -661,8 +661,8 @@ func rayControlTick(g *Game, dt float64) {
 		}
 		s.Cool["cwv_tower"] = g.Time + 4
 		from := best.Owner
-		g.abFXAdd(afxBeam, b.CX(), b.CY(), best.X, best.Y, 0, rayPsi, 0.7)
-		g.abTakeOver(b, best, 0, rayPsi)
+		g.abFXAdd(afxBeam, b.CX(), b.CY(), best.X, best.Y, 0, rayMind, 0.7)
+		g.abTakeOver(b, best, 0, rayMind)
 		zraV17St(g, best).Controller, zraV17St(g, best).ControlFrom = b.ID, from
 		ctl[b.ID] = append(l, rayCtl{best.ID, from})
 	}

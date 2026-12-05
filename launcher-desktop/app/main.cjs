@@ -6,6 +6,7 @@ const {fileURLToPath}=require('node:url');
 const {games,ORIGIN,CATALOG,validateItem,writeAtomic,jsonFile,install,compareRelease}=require('./modules.cjs');
 const {Profiles}=require('./profiles.cjs');
 const {openGame,WIKI}=require('./game.cjs');
+const {ModStore}=require('./mods.cjs');
 app.setName('Lucid Games Public');
 app.setAppUserModelId('games.lucidpublic.launcher');
 app.setPath('userData',path.join(app.getPath('appData'),'Lucid Games Public','shell'));
@@ -17,7 +18,12 @@ async function start(){
   const home=path.join(__dirname,'index.html'),connection=session.fromPartition('persist:lgp-downloads');
   const installed=id=>{const rec=jsonFile(path.join(modules,id,'installed.json'),null);return rec?validateItem(rec):null;};
   const moduleRoot=id=>{const rec=installed(id);return rec?path.join(modules,id,rec.sha256):null;};
-  const profiles=new Profiles(base,legacy,moduleRoot);
+  // User mods live next to the saves: <base>/mods/<game>/<mod id>/mod.json (+ assets/). See mods.cjs and docs/MODDING.md.
+  const modStore=new ModStore(base);
+  // a static module (World of Realms) has a config.json too from 6.0.2-public.10 on: modApi:1 turns its mods on
+  const moduleInfo=id=>{const rec=installed(id),root=rec&&moduleRoot(id);if(!rec)return null;if(!root)return {version:rec.version,config:{}};return {version:rec.version,config:jsonFile(path.join(root,'config.json'),{})};};
+  const enabledMods=id=>{try{return modStore.summary(id,moduleInfo(id)).filter(r=>r.enabled&&r.compatible).length;}catch{return 0;}};
+  const profiles=new Profiles(base,legacy,moduleRoot,()=>modStore.enabledAll());
   let game=null,activeId=null,busy=false,offline=false;
   const cache=path.join(base,'catalog.json');
   const allowed=new Set(['ko','en','es','ja','zh','de','fr']);
@@ -53,7 +59,7 @@ async function start(){
     writeAtomic(cache,JSON.stringify(data));available=cacheable;offline=false;notify();
   }
   handle('state',()=>({offline,hasBundle,busy,activeId,items:Object.entries(games).map(([id,title])=>{
-    const release=available.get(id),local=installed(id);return {id,title,latest:release?.version,bytes:release?.bytes,installed:local?.version,update:!!local&&!!release&&compareRelease(release,local)>=0&&local.sha256!==release.sha256,kind:release?.kind||local?.kind,requires:release?.requires||local?.requires};
+    const release=available.get(id),local=installed(id);return {id,title,latest:release?.version,bytes:release?.bytes,installed:local?.version,mods:local?enabledMods(id):0,modApi:!!local&&!!moduleInfo(id)?.config?.modApi,update:!!local&&!!release&&compareRelease(release,local)>=0&&local.sha256!==release.sha256,kind:release?.kind||local?.kind,requires:release?.requires||local?.requires};
   })}));
   handle('refresh',async()=>{try{await refresh();}catch(e){offline=true;notify();throw e;}});
   handle('download',id=>exclusive(async()=>{
@@ -75,11 +81,43 @@ async function start(){
     activeId=id;
     try{
       const saveRoot=await profiles.archive().activate(id);
-      game=await openGame(installed(id),moduleRoot(id),saveRoot,mode,()=>{game=null;activeId=null;if(!win.isDestroyed()){win.show();win.focus();notify();}},labels);
+      // the enabled mods, checked again now; the game reads them from this manifest (null: none)
+      const mods=modStore.prepare(id,moduleInfo(id));
+      game=await openGame(installed(id),moduleRoot(id),saveRoot,mode,()=>{game=null;activeId=null;if(!win.isDestroyed()){win.show();win.focus();notify();}},labels,()=>profiles.archive().careers(),mods);
       win.hide();
     }catch(e){activeId=null;throw e;}
   }));
   function needIdle(){if(activeId)throw Error('Close the game before transferring saves');}
+  // Mods: per game. Changes are refused while that game runs and take effect at its next start.
+  const modGame=id=>{if(!Object.hasOwn(games,id))throw Error('Unknown game');return id;};
+  const modIdle=id=>{if(activeId===modGame(id))throw Error('Close the game before changing its mods');return id;};
+  handle('mods',id=>({supported:!!moduleInfo(modGame(id))?.config?.modApi,installed:!!installed(id),items:modStore.summary(id,moduleInfo(id))}));
+  handle('modImport',id=>exclusive(async()=>{
+    modIdle(id);const result=await dialog.showOpenDialog(win,{properties:['openFile'],filters:[{name:'Lucid Games mod',extensions:['zip']}]});
+    if(result.canceled)return null;return modStore.importZip(id,result.filePaths[0]);
+  }));
+  handle('modEnable',(id,mod,on)=>{modIdle(id);modStore.setEnabled(id,String(mod),!!on);notify();});
+  handle('modMove',(id,mod,delta)=>{modIdle(id);modStore.move(id,String(mod),Number(delta)<0?-1:1);notify();});
+  handle('modRemove',(id,mod)=>{modIdle(id);modStore.remove(id,String(mod));notify();});
+  handle('modFolder',async id=>{const dir=modStore.dir(modGame(id));fs.mkdirSync(dir,{recursive:true});const failed=await shell.openPath(dir);if(failed)throw Error(failed);return dir;});
+  // "Export mod template": the installed game's ids with their public names and crests, and an empty mod to start from.
+  handle('modTemplate',id=>exclusive(async()=>{
+    const root=moduleRoot(modGame(id)),file=root&&path.join(root,'mod-template.json');
+    if(!file||!fs.existsSync(file))throw Error('This game version has no mod template');
+    const result=await dialog.showOpenDialog(win,{properties:['openDirectory','createDirectory']});
+    if(result.canceled)return null;
+    const template=jsonFile(file),dir=result.filePaths[0],folder=path.join(dir,id+'-mod-template');
+    // a strategy game's template lists factions/units/buildings/abilities; a sports game's clubs and people
+    const rts=Array.isArray(template.units);
+    const skeleton={format:'lucid-mod',schema:1,id:'my-'+id.replace(/-manager$/,'')+'-mod',name:'My mod',version:'1.0.0',author:'Your name',description:'',priority:0,
+      permissions:rts?['names','images','text','rts-factions','rts-units','rts-buildings','rts-abilities']:['names','images','text'],
+      games:{[id]:rts?{minVersion:template.gameVersion,factions:[],units:[],buildings:[],abilities:[],text:{}}:{minVersion:template.gameVersion,clubs:{},people:{},text:{}}}};
+    fs.mkdirSync(path.join(folder,'assets'),{recursive:true});
+    if(fs.existsSync(path.join(folder,'mod.json')))throw Error(folder+' already exists');
+    writeAtomic(path.join(folder,'mod.json'),JSON.stringify(skeleton,null,2)+'\n');
+    writeAtomic(path.join(dir,id+'-ids.json'),JSON.stringify(template,null,1)+'\n');
+    return folder;
+  }));
   handle('export',()=>exclusive(async()=>{
     needIdle();const result=await dialog.showSaveDialog(win,{defaultPath:path.join(app.getPath('downloads'),'Lucid-Public-Saves-'+new Date().toISOString().slice(0,10)+'.lpsave.json'),filters:[{name:'Lucid Games Public',extensions:['json']}]});
     if(result.canceled)return null;return profiles.archive().export(result.filePath);

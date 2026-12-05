@@ -62,7 +62,7 @@ func buildVelokia(f *SFFaction) {
 	publicRegisterUnit(f, 50226, "vel_stp_trooper", "")
 	publicRegisterUnit(f, 50227, "vel_stp_gunner", "")
 	publicRegisterUnit(f, 50228, "vel_stp_refizop", "")
-	publicRegisterUnit(f, 50229, "vel_stp_probe", "")
+	publicRegisterUnit(f, 50229, "vel_stp_surveyor", "")
 	publicRegisterUnit(f, 50230, "vel_stp_executioner", "")
 	publicRegisterUnit(f, 50231, "vel_stp_harpy", "")
 	publicRegisterUnit(f, 50232, "vel_stp_nipemu", "")

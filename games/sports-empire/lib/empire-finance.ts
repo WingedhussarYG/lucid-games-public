@@ -3,11 +3,12 @@ import {enterpriseValue,linkedOwnership} from './enterprise';
 import {holdingValue,distributionRate} from './empire-sandbox';
 
 import {footballAssetShare} from './football-rules';
+import {supportValue} from './parent-support';
 export const FINANCE_RULES={liquidityWeeks:4,insolvencyWeeks:8,lossWeeks:12,distressDebtRatio:.85,loanStep:20e6,maxCredit:500e6};
 export type Finance={version:1;liquidityWeeks:number;insolvencyWeeks:number;lossWeeks:number;lastInterest:number;gameOver?:{week:number;reason:string;assets:number;liabilities:number;equity:number}};
 export function ensureFinance(s:State):Finance{return s.finance??={version:1,liquidityWeeks:0,insolvencyWeeks:0,lossWeeks:0,lastInterest:0};}
 export function financeSnapshot(s:State){
- const native=s.clubs.filter(c=>!linkedOwnership(s,c)),investments=enterpriseValue(s)+native.reduce((n,c)=>n+holdingValue(c),0);
+ const native=s.clubs.filter(c=>!linkedOwnership(s,c)),investments=enterpriseValue(s)+native.reduce((n,c)=>n+holdingValue(c),0)+supportValue(s);
  const clubCash=native.reduce((n,c)=>n+Math.max(0,c.treasury??0)*footballAssetShare(c),0);
  const clubShortfall=native.reduce((n,c)=>n+Math.max(0,-(c.treasury??0))*(c.acquisition?.kind==='management'?0:c.acquisition?.kind==='foundation'?1:distributionRate(c)),0);
  const pending=s.pending.reduce((n,p)=>n+p.cost,0),assets=Math.max(0,s.cash)+investments+clubCash+pending;

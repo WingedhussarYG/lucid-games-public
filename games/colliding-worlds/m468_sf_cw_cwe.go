@@ -14,7 +14,7 @@ var (
 	kabuSteel  = hexc(0x6c727e)
 	kabuDark   = hexc(0x262931)
 	kabuGlowC  = hexc(0x5ad6ff)
-	kabuPsi    = hexc(0xd070ff)
+	kabuMind   = hexc(0xd070ff)
 )
 
 func init() {
@@ -137,9 +137,9 @@ func buildZRAEmpire(f *SFFaction) {
 	publicRegisterUnit(f, 50516, "kabu_cargo", "")
 
 	kabuAb(publicRegisterUnit(f, 50517, "kabu_mapugu", ""),
-		SFAbility{Key: "kabu_teloned", Name: "항목", Kind: AbBlast, Tgt: AtSelf, Cool: 30, Radius: 4, Dmg: 400, Only: OnlyBio, Col: kabuPsi},
-		SFAbility{Key: "kabu_lufozod", Name: "항목", Kind: AbBolt, Tgt: AtEnemy, Cool: 12, Range: 8, Dmg: 180, Stun: 3, Only: OnlyMech, Col: kabuPsi, Est: true},
-		SFAbility{Key: "kabu_tavemon", Name: "항목", Kind: AbBuff, Tgt: AtSelf, Cool: 40, Dur: 10, Taken: 0.3, Col: kabuPsi, Est: true})
+		SFAbility{Key: "kabu_teloned", Name: "항목", Kind: AbBlast, Tgt: AtSelf, Cool: 30, Radius: 4, Dmg: 400, Only: OnlyBio, Col: kabuMind},
+		SFAbility{Key: "kabu_lufozod", Name: "항목", Kind: AbBolt, Tgt: AtEnemy, Cool: 12, Range: 8, Dmg: 180, Stun: 3, Only: OnlyMech, Col: kabuMind, Est: true},
+		SFAbility{Key: "kabu_tavemon", Name: "항목", Kind: AbBuff, Tgt: AtSelf, Cool: 40, Dur: 10, Taken: 0.3, Col: kabuMind, Est: true})
 	publicRegisterUnit(f, 50518, "kabu_gigoko", "")
 	kabuAb(publicRegisterUnit(f, 50519, "kabu_executioner", ""),
 		SFAbility{Key: "kabu_omega_shock", Name: "항목", Kind: AbBlast, Tgt: AtSelf, Cool: 30, Radius: 4.5, Dmg: 320, Stun: 2, Bld: true, Col: hexc(0x9ad8ff)})

@@ -51,25 +51,25 @@ func init() {
 
 func buildIrkein(f *SFFaction) {
 
-	publicRegisterUnit(f, 50590, "irk_probe", "")
+	publicRegisterUnit(f, 50590, "irk_drudge", "")
 	publicRegisterUnit(f, 50591, "irk_bavuvo", "")
 	publicRegisterUnit(f, 50592, "irk_ruvobe", "")
-	publicRegisterUnit(f, 50593, "irk_sentry", "")
+	publicRegisterUnit(f, 50593, "irk_warder", "")
 	publicRegisterUnit(f, 50594, "irk_bapabi", "")
 	publicRegisterUnit(f, 50595, "irk_bazaler", "")
 	publicRegisterUnit(f, 50596, "irk_sage_warden", "")
 	publicRegisterUnit(f, 50597, "irk_shade_warden", "")
 	publicRegisterUnit(f, 50598, "irk_bavoru", "")
-	publicRegisterUnit(f, 50599, "irk_observer", "")
+	publicRegisterUnit(f, 50599, "irk_watcher", "")
 	publicRegisterUnit(f, 50600, "irk_phase_relay", "")
 	publicRegisterUnit(f, 50601, "irk_undying", "")
-	publicRegisterUnit(f, 50602, "irk_disruptor", "")
+	publicRegisterUnit(f, 50602, "irk_shatterer", "")
 	publicRegisterUnit(f, 50603, "irk_labudur", "")
-	publicRegisterUnit(f, 50604, "irk_phoenix", "")
-	publicRegisterUnit(f, 50605, "irk_oracle", "")
+	publicRegisterUnit(f, 50604, "irk_flamebird", "")
+	publicRegisterUnit(f, 50605, "irk_seer", "")
 	publicRegisterUnit(f, 50606, "irk_null_lance", "")
 	publicRegisterUnit(f, 50607, "irk_interceptor", "")
-	publicRegisterUnit(f, 50608, "irk_tempest", "")
+	publicRegisterUnit(f, 50608, "irk_squall", "")
 	publicRegisterUnit(f, 50609, "irk_carrier", "")
 	publicRegisterUnit(f, 50610, "irk_semavir", "")
 	publicRegisterUnit(f, 50611, "irk_torain", "")
@@ -92,7 +92,7 @@ func buildIrkein(f *SFFaction) {
 			if su.Role == RCapital {
 				u.HP = math.Round(u.HP * 1.1)
 			}
-			if su.Role == RWorker && su.Key == "irk_probe" {
+			if su.Role == RWorker && su.Key == "irk_drudge" {
 				u.Time = math.Round(u.Time * 0.85)
 			}
 			if old != nil {
@@ -136,7 +136,7 @@ func scpCampaign(f *SFFaction) {
 		Desc: ""})
 	c(SFUnit{Key: "irk_venupud", Name: "항목", Role: RHeavyInf, Bld: BMonastery, Age: 2, Pow: 1.4, Blast: 1.0, Proj: 9, ProjCol: hexc(0xff4030), Note: "",
 		Desc: ""})
-	c(SFUnit{Key: "irk_avenger", Name: "항목", Role: RDuelist, Bld: BArchery, Age: 2, Pow: 1.3, Note: "",
+	c(SFUnit{Key: "irk_vindicator", Name: "항목", Role: RDuelist, Bld: BArchery, Age: 2, Pow: 1.3, Note: "",
 		Desc: ""})
 	c(SFUnit{Key: "irk_blood_hunter", Name: "항목", Role: RDuelist, Bld: BArchery, Age: 2, Pow: 1.35, Note: "",
 		Desc: ""})
@@ -152,7 +152,7 @@ func scpCampaign(f *SFFaction) {
 		Desc: ""})
 	c(SFUnit{Key: "irk_corsair", Name: "항목", Role: RFighter, Bld: BAirbase, Age: 2, AA: 2, H: 1.25, Blast: 0.4, Note: "",
 		Desc: ""})
-	c(SFUnit{Key: "irk_mirage", Name: "항목", Role: RFighter, Bld: BAirbase, Age: 2, AA: 1, H: 1.4, Spd: 2.5, ProjCol: hexc(0xffa040), Note: "",
+	c(SFUnit{Key: "irk_shimmer", Name: "항목", Role: RFighter, Bld: BAirbase, Age: 2, AA: 1, H: 1.4, Spd: 2.5, ProjCol: hexc(0xffa040), Note: "",
 		Desc: ""})
 	c(SFUnit{Key: "irk_destroyer", Name: "항목", Role: RGunship, Bld: BAirbase, Age: 2, AA: 1, H: 1.8, Pow: 1.25, Proj: 9, ProjCol: hexc(0xff3030), Bonus: [][2]int{{clsHeavy, 8}}, Note: "",
 		Desc: ""})
@@ -160,7 +160,7 @@ func scpCampaign(f *SFFaction) {
 		Desc: ""})
 	c(SFUnit{Key: "irk_tarulu", Name: "항목", Role: RGunship, Bld: BAirbase, Age: 3, AA: 1, H: 2.0, Pow: 1.3, Note: "",
 		Desc: ""})
-	c(SFUnit{Key: "irk_nigufut_tempest", Name: "항목", Role: RCapital, Bld: BAirbase, Age: 3, H: 3.0, Pow: 0.85, Rng: 10, Proj: 11, ProjCol: hexc(0xffa040), Note: "",
+	c(SFUnit{Key: "irk_nigufut_squall", Name: "항목", Role: RCapital, Bld: BAirbase, Age: 3, H: 3.0, Pow: 0.85, Rng: 10, Proj: 11, ProjCol: hexc(0xffa040), Note: "",
 		Desc: ""})
 	c(SFUnit{Key: "irk_merakov", Name: "항목", Role: RHero, Age: 2, Hero: true, H: 1.05, Pow: 1.2, AA: 1, Note: "",
 		Desc: ""})

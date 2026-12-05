@@ -85,7 +85,7 @@ func buildExilefleet(f *SFFaction) {
 	publicRegisterUnit(f, 50259, "hxf_dufope", "")
 	publicRegisterUnit(f, 50260, "hxf_vampire", "")
 	publicRegisterUnit(f, 50261, "hxf_gofegak", "")
-	publicRegisterUnit(f, 50262, "hxf_spirit", "")
+	publicRegisterUnit(f, 50262, "hxf_lifter", "")
 	publicRegisterUnit(f, 50263, "hxf_cruiser", "")
 
 	publicRegisterUnit(f, 50264, "hxf_vipora", "")
@@ -113,8 +113,8 @@ func buildExilefleet(f *SFFaction) {
 	publicRegisterUnit(f, 50284, "hxf_fuduzeb", "")
 	publicRegisterUnit(f, 50285, "hxf_mizilin", "")
 	publicRegisterUnit(f, 50286, "hxf_polasa", "")
-	publicRegisterUnit(f, 50287, "hxf_phantom", "")
-	publicRegisterUnit(f, 50288, "hxf_lich", "")
+	publicRegisterUnit(f, 50287, "hxf_dropbarge", "")
+	publicRegisterUnit(f, 50288, "hxf_frostwight", "")
 
 	publicRegisterUnit(f, 50289, "hxf_bogale", "")
 	publicRegisterUnit(f, 50290, "hxf_tizorak", "")
@@ -145,9 +145,9 @@ func exilefleetSupers(f *SFFaction) {
 			Col: hexc(0x9ad0ff), Desc: ""},
 		SFSuper{Key: "kika_lifipim", Name: "항목", Bld: BAirbase, Age: 3, Cool: 300, Kind: SupBeam, Dmg: 90, Radius: 1.4, Delay: 2, Dur: 8,
 			Col: hexc(0xff5a20), Desc: ""},
-		SFSuper{Key: "kika_lich", Name: "항목", Bld: BAirbase, Age: 3, Cool: 360, Kind: SupSummon, Unit: "hxf_lich", Count: 1, Dur: 45, Delay: 2,
+		SFSuper{Key: "kika_frostwight", Name: "항목", Bld: BAirbase, Age: 3, Cool: 360, Kind: SupSummon, Unit: "hxf_frostwight", Count: 1, Dur: 45, Delay: 2,
 			Col: hexc(0xff8a40), Desc: ""},
-		SFSuper{Key: "kika_phantom", Name: "항목", Bld: BAirbase, Age: 2, Cool: 200, Kind: SupSummon, Unit: "hxf_phantom", Count: 1, Dur: 40, Delay: 1.5,
+		SFSuper{Key: "kika_phantom", Name: "항목", Bld: BAirbase, Age: 2, Cool: 200, Kind: SupSummon, Unit: "hxf_dropbarge", Count: 1, Dur: 40, Delay: 1.5,
 			Col: hexc(0xc080ff), Desc: ""},
 		SFSuper{Key: "kika_eradication", Name: "항목", Bld: BCastle, Age: 3, Cost: Cost{G: 150, S: 100}, Cool: 360, Kind: SupStrike, Dmg: 900, Radius: 4.5, Delay: 4, Count: 1,
 			Col: hexc(0xff4020), Desc: ""},
@@ -157,7 +157,7 @@ func exilefleetSupers(f *SFFaction) {
 			Col: hexc(0xffb040), Desc: ""},
 		SFSuper{Key: "kika_cataclysm", Name: "항목", Bld: BTech, Age: 3, Cool: 300, Kind: SupStrike, Dmg: 120, Radius: 4, Delay: 2.5, Count: 10,
 			Col: kikaGreenG, Desc: ""},
-		SFSuper{Key: "kika_mass_stasis", Name: "항목", Bld: BTech, Age: 3, Cool: 300, Kind: SupStun, Radius: 6, Dur: 8,
+		SFSuper{Key: "kika_mass_stillness", Name: "항목", Bld: BTech, Age: 3, Cool: 300, Kind: SupStun, Radius: 6, Dur: 8,
 			Col: hexc(0x60c0ff), Desc: ""},
 		SFSuper{Key: "kika_rain_of_fire", Name: "항목", Bld: BDefVeh, Age: 2, Cool: 180, Kind: SupStrike, Dmg: 80, Radius: 3.5, Delay: 3, Count: 8,
 			Col: hexc(0xff7020), Desc: ""},

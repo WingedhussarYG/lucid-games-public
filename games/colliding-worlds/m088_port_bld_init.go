@@ -1050,7 +1050,7 @@ func pvTables01() {
 	xduBlds[BSiege] = arcRypAnnex
 	xduBlds[BAirbase] = arcCapHangar
 	xduBlds[BBlacksmith] = xduRepair
-	xduBlds[BMarket] = xduStarport
+	xduBlds[BMarket] = xduSkyDock
 	xduBlds[BUniversity] = xduResearch
 	xduBlds[BCastle] = arcCapPalace
 	xduBlds[BTower] = xduOutpost
@@ -1094,15 +1094,15 @@ func pvTables01() {
 	raaBld[BTech] = raaBattleLab
 	raaBld[BUniversity] = raaSpySat
 	raaBld[BLumber] = raaPurifier
-	raaBld[BMill] = raaSupplyDepot
+	raaBld[BMill] = raaStoreYard
 	raaBld[BFarm] = raaFarm
 	raaBld[BNursery] = raaPen
 	raaBld[BTower] = raaGapGen
 	raaBld[BDefInf] = raaPillbox
-	raaBld[BDefVeh] = raaPrismTower
+	raaBld[BDefVeh] = raaBeamTower
 	raaBld[BDefAir] = raaPatriot
 	raaBld[BCastle] = raaGrandCannon
-	raaBld[BSpecA] = raaChronosphere
+	raaBld[BSpecA] = raaTimegate
 	raaBld[BSpecB] = raaWeatherCtrl
 	raaBld[BMarket] = raaRobotCtrl
 	raaBld[BArchery] = raaBootCamp
@@ -1147,7 +1147,7 @@ func pvTables01() {
 	rasBldFns[BDefAir] = rasFlakCannon
 	rasBldFns[BTech] = rasRadar
 	rasBldFns[BTower] = rasBunker
-	rasBldFns[BSpecA] = rasIronCurtain
+	rasBldFns[BSpecA] = rasNullShield
 	rasBldFns[BSpecB] = rasSilo
 	rasBldFns[BUniversity] = rasBattleLab
 	rasBldFns[BBlacksmith] = rasDepot

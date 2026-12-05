@@ -12,37 +12,37 @@ func init() {
 		{"kvg_shalewing irk_destroyer", "항목", ""},
 		{"subu_dumono", "항목", ""},
 	} {
-		sc17Set(d.keys, SFAbility{Key: "sc17_passive", Name: d.name, Kind: AbCustom, Tgt: AtSelf, Passive: true, Col: abcKabilavanguard, Desc: d.desc, Est: true})
+		ith17Set(d.keys, SFAbility{Key: "ith17_passive", Name: d.name, Kind: AbCustom, Tgt: AtSelf, Passive: true, Col: abcKabilavanguard, Desc: d.desc, Est: true})
 	}
-	sc17Set("irk_oracle", SFAbility{Key: "stasis_ward", Name: "항목", Kind: AbCustom, Tgt: AtGround, Energy: 50, Cool: 3, Range: 6, Radius: 1.5, Dur: 10, Col: abcStasis, Desc: ""})
-	sfAbCustom["stasis_ward"] = sc17Ward
-	sfAbCustomAI["stasis_ward"] = sc17CombatAI
+	ith17Set("irk_seer", SFAbility{Key: "still_totem", Name: "항목", Kind: AbCustom, Tgt: AtGround, Energy: 50, Cool: 3, Range: 6, Radius: 1.5, Dur: 10, Col: abcStillness, Desc: ""})
+	sfAbCustom["still_totem"] = ith17Ward
+	sfAbCustomAI["still_totem"] = ith17CombatAI
 	sfAddUnits("irkein", func(f *SFFaction) {
-		f.U(SFUnit{Key: "irk_stasis_ward", Name: "항목", Role: RScout, Bld: NumBKinds, H: .5, HP: 30, Cost: &Cost{}, Tune: sc17Still, Src: "base", Desc: ""})
-		sc17MorphOnly["irk_stasis_ward"] = true
+		f.U(SFUnit{Key: "irk_still_totem", Name: "항목", Role: RScout, Bld: NumBKinds, H: .5, HP: 30, Cost: &Cost{}, Tune: ith17Still, Src: "base", Desc: ""})
+		ith17MorphOnly["irk_still_totem"] = true
 	})
-	sc17Set("irk_stasis_ward", SFAbility{Key: "perma_cloak", Name: "항목", Kind: AbCloak, Tgt: AtSelf, Passive: true, Col: abcPsi})
-	sfTickHooks = append(sfTickHooks, sc17PassiveTick)
+	ith17Set("irk_still_totem", SFAbility{Key: "perma_cloak", Name: "항목", Kind: AbCloak, Tgt: AtSelf, Passive: true, Col: abcMind})
+	sfTickHooks = append(sfTickHooks, ith17PassiveTick)
 }
-func sc17Ward(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
+func ith17Ward(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 	if !g.Map.Passable(int(x), int(y), false) {
 		return false
 	}
-	w := g.SpawnUnit(e.Owner, sfByKey["irkein"].ID("irk_stasis_ward"), x, y)
+	w := g.SpawnUnit(e.Owner, sfByKey["irkein"].ID("irk_still_totem"), x, y)
 	if w == nil {
 		return false
 	}
-	s := sc17St(g, w)
-	s.Cool["_sc17_ward_ready"] = g.Time + 3
+	s := ith17St(g, w)
+	s.Cool["_ith17_ward_ready"] = g.Time + 3
 	w.Expire = g.Time + 120
 	return true
 }
 
-func sc17Fire(g *Game, e, t *Ent) bool {
+func ith17Fire(g *Game, e, t *Ent) bool {
 	if e == nil || e.U == nil || e.Ab != nil && e.Ab.Illu {
 		return false
 	}
-	key := sc17Key(e)
+	key := ith17Key(e)
 	unit := ""
 	count, capN := 2, 8
 	life, cool := 18.0, 5.0
@@ -63,14 +63,14 @@ func sc17Fire(g *Game, e, t *Ent) bool {
 	default:
 		return false
 	}
-	s := sc17St(g, e)
-	if s.Cool["_sc17_spawn_attack"] > g.Time {
+	s := ith17St(g, e)
+	if s.Cool["_ith17_spawn_attack"] > g.Time {
 		return true
 	}
-	s.Cool["_sc17_spawn_attack"] = g.Time + cool
+	s.Cool["_ith17_spawn_attack"] = g.Time + cool
 	n := 0
 	for _, o := range g.Kuli {
-		if !o.Dead && int(sc17State(o, "_sc17_spawn_parent")) == e.ID {
+		if !o.Dead && int(ith17State(o, "_ith17_spawn_parent")) == e.ID {
 			n++
 		}
 	}
@@ -85,26 +85,26 @@ func sc17Fire(g *Game, e, t *Ent) bool {
 		}
 		o.Expire = g.Time + life
 		o.Ord, o.Tgt = OAttack, t.ID
-		sc17St(g, o).Cool["_sc17_spawn_parent"] = float64(e.ID)
+		ith17St(g, o).Cool["_ith17_spawn_parent"] = float64(e.ID)
 	}
 	return true
 }
-func sc17Hit(g *Game, src int, t *Ent, dmg float64) {
+func ith17Hit(g *Game, src int, t *Ent, dmg float64) {
 	e := g.E(src)
 	if e == nil || e.Dead || e.U == nil || dmg <= 0 || e.Ab != nil && e.Ab.Illu {
 		return
 	}
-	switch sc17Key(e) {
+	switch ith17Key(e) {
 	case "kvg_vile_ribike":
-		s := sc17St(g, t)
+		s := ith17St(g, t)
 		s.SpdT, s.SpdMul = g.Time+3, .5
 	case "kvg_dedonu_ribike":
-		if t.HP <= 0 && t.T == EUnit && !t.Flies() && sc17Bio(g, t) && !g9InStasis(g, t) {
+		if t.HP <= 0 && t.T == EUnit && !t.Flies() && ith17Bio(g, t) && !g9InStillness(g, t) {
 			for i := 0; i < 2; i++ {
 				o := g.SpawnUnit(e.Owner, sfByKey["kabilavanguard"].ID("kvg_gezafom"), t.X+.3*float64(i), t.Y)
 				if o != nil {
 					o.Expire = g.Time + 12
-					sc17St(g, o).Cool["_sc17_spawn_parent"] = float64(e.ID)
+					ith17St(g, o).Cool["_ith17_spawn_parent"] = float64(e.ID)
 				}
 			}
 		}
@@ -135,34 +135,34 @@ func sc17Hit(g *Game, src int, t *Ent, dmg float64) {
 	}
 }
 
-func sc17PreventDeath(g *Game, e *Ent) bool {
+func ith17PreventDeath(g *Game, e *Ent) bool {
 	if e.T != EUnit || e.U == nil || e.Ab != nil && e.Ab.Illu {
 		return false
 	}
-	key := sc17Key(e)
-	if (key == "kvg_splitter" || key == "kvg_aberration") && sc17State(e, "_sc17_split_done") == 0 {
-		sc17St(g, e).Cool["_sc17_split_done"] = 1
+	key := ith17Key(e)
+	if (key == "kvg_splitter" || key == "kvg_aberration") && ith17State(e, "_ith17_split_done") == 0 {
+		ith17St(g, e).Cool["_ith17_split_done"] = 1
 		for i := 0; i < 2; i++ {
 			o := g.SpawnUnit(e.Owner, sfByKey["kabilavanguard"].ID("kvg_vigaboz"), e.X+float64(i)*.4, e.Y)
 			if o != nil {
 				o.HP = o.St.HP * .5
 				o.Expire = g.Time + 20
-				sc17St(g, o).Cool["_sc17_spawn_parent"] = float64(e.ID)
+				ith17St(g, o).Cool["_ith17_spawn_parent"] = float64(e.ID)
 			}
 		}
 	}
 	if key != "irk_sentinel" && key != "kvg_kubogem" {
 		return false
 	}
-	s := sc17St(g, e)
-	if s.Cool["_sc17_rebirth_cool"] > g.Time {
+	s := ith17St(g, e)
+	if s.Cool["_ith17_rebirth_cool"] > g.Time {
 		return false
 	}
 	delay, cool := 10.0, 120.0
 	if key == "kvg_kubogem" {
 		cool = 60
 	}
-	s.Cool["_sc17_rebirth_due"], s.Cool["_sc17_rebirth_cool"] = g.Time+delay, g.Time+cool
+	s.Cool["_ith17_rebirth_due"], s.Cool["_ith17_rebirth_cool"] = g.Time+delay, g.Time+cool
 	e.HP = math.Max(1, e.St.HP*.1)
 	e.Shield = 0
 	e.Ord, e.Tgt, e.Path, e.Moving = OIdle, 0, nil, false
@@ -171,18 +171,18 @@ func sc17PreventDeath(g *Game, e *Ent) bool {
 	g.abFXAdd(afxPulse, e.X, e.Y, e.X, e.Y, 1, abcKabilavanguard, delay)
 	return true
 }
-func sc17PassiveTick(g *Game, dt float64) {
+func ith17PassiveTick(g *Game, dt float64) {
 	for _, e := range g.Kuli {
 		if e.Dead || e.Ab == nil {
 			continue
 		}
 		s := e.Ab
-		if due := s.Cool["_sc17_rebirth_due"]; due > 0 && due <= g.Time {
-			delete(s.Cool, "_sc17_rebirth_due")
+		if due := s.Cool["_ith17_rebirth_due"]; due > 0 && due <= g.Time {
+			delete(s.Cool, "_ith17_rebirth_due")
 			e.HP = e.St.HP
 			e.Shield = e.St.Shield
 		}
-		if sc17Key(e) == "irk_stasis_ward" && s.Cool["_sc17_ward_ready"] <= g.Time {
+		if ith17Key(e) == "irk_still_totem" && s.Cool["_ith17_ward_ready"] <= g.Time {
 			trigger := false
 			for _, o := range g.Kuli {
 				if !o.Dead && o.T == EUnit && o.Owner >= 0 && g.P[e.Owner].Enemy(o.Owner) && !o.Flies() && o.In == 0 && math.Hypot(o.X-e.X, o.Y-e.Y) <= 1.5 {
@@ -196,11 +196,11 @@ func sc17PassiveTick(g *Game, dt float64) {
 						continue
 					}
 					o.StunT = g.Time + 10
-					os := sc17St(g, o)
+					os := ith17St(g, o)
 					os.TakenT, os.TakenMul = g.Time+10, 0
-					os.Cool["_sc17_stasis_until"] = g.Time + 10
+					os.Cool["_ith17_stillness_until"] = g.Time + 10
 				}
-				g.abFXAdd(afxBeve, e.X, e.Y, e.X, e.Y, 2, abcStasis, .8)
+				g.abFXAdd(afxBeve, e.X, e.Y, e.X, e.Y, 2, abcStillness, .8)
 				g.removeQuiet(e)
 			}
 		}

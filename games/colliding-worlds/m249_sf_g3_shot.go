@@ -59,7 +59,7 @@ func (a *App) shotG3() {
 		a.r.CenterOn(float64(x)+s/2, float64(y)+s/2-2)
 	}
 	switch sc {
-	case "creep":
+	case "biomat":
 		a.r.CenterOn(tc.CX(), tc.CY()+1)
 		selOnly()
 	case "place", "pefegoz":

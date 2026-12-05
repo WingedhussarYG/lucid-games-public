@@ -222,8 +222,8 @@ func (h *HUD) drawTacScore(dst *ebiten.Image, u *UI) {
 			}
 		}
 		if iso && u.hover(rect{x, r.Y + 34*u.Sc, bw, 14 * u.Sc}) {
-			u.tooltip = append(u.tooltip[:0], "본부 고립", fmt.Sprintf("승리 거점을 하나도 갖지 못해 본부가 받는 피해 ×%.2f(평소 ×%.2f), 본부 방어탑이 받는 피해 +%d%%.",
-				tacHQIsolatedMul, tacHQDamageMul, int(math.Round((tacTowerIsolatedMul-1)*100))))
+			u.tooltip = append(u.tooltip[:0], "본부 고립", fmt.Sprintf("승리 거점을 하나도 갖지 못해 본부가 받는 피해 ×%.2f(평소 ×%.2f), 본부 방어탑이 받는 피해 +%d%%, 본부와 방어탑의 사격 -%d%%.",
+				tacHQIsolatedMul, tacHQDamageMul, int(math.Round((tacTowerIsolatedMul-1)*100)), int(math.Round((1-tacIsolatedFireMul)*100))))
 		}
 		name := p.Name
 		if p.Team > 0 {
@@ -969,7 +969,8 @@ func (a *App) drawTacSetupNote(dst *ebiten.Image, r rect) {
 		"일꾼과 채집이 없습니다. 지상 유닛으로 거점을 점령하면 보급 물자·전략 물자·지휘력이 들어옵니다.",
 		"유닛은 분대로 생산합니다. 다친 분대는 퇴각시키고 본부 근처에서 보충하세요.",
 		"집중 사격을 받은 분대는 제압되어 스스로 물러납니다. 엄폐물 곁에서는 원거리 피해를 덜 받고, 옆이나 뒤에서 맞으면 더 큰 피해를 받습니다.",
-		"승리 거점을 모두 잃으면 본부가 고립되어 더 쉽게 부서집니다.",
+		"승리 거점을 모두 잃으면 본부가 고립되어 더 쉽게 부서지고 반격도 약해집니다.",
+		"포대·공성 무기는 본부와 본부 방어탑에 두 배 피해를 줍니다.",
 	}
 	// 번역문 길이에 맞춰 글자 크기를 고른다(제목은 자리가 남을 때만)
 	var lines []string

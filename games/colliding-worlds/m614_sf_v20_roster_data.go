@@ -60,7 +60,7 @@ func init() {
 	project("kmn_pazadet", a, "sf_exu_kabilafleet.go")
 	a = v20RosterAbility("v20_tunnel", "항목", AbBlink, AtGround, 35, 12, "")
 	project("kmn_kifiza", a, "sf_exu_kabilafleet.go")
-	sfAddBurrower("kmn_nifati", SFBurrow{Move: true, Speed: .9, Name: "항목", Est: true, Add: true})
+	sfAddBurrower("kmn_nifati", SFDig{Move: true, Speed: .9, Name: "항목", Est: true, Add: true})
 
 	a = v20RosterAbility("v20_mesiteb", "항목", AbCustom, AtSelf, 35, 0, "")
 	a.Unit, a.Count, a.Age = "kmf_panilog", 2, 2
@@ -93,7 +93,7 @@ func init() {
 	a = v20RosterAbility("v20_fonagi", "항목", AbBlast, AtSelf, 35, 0, "")
 	a.Radius, a.Stun, a.Dur, a.Mul, a.Only = 3, 2, 6, .8, OnlyBio
 	project("het_dufope kax_raptor", a, "sf_exu_hetebozan.go; sf_exu_kdaux.go")
-	project("het_night_spinner", passive("v20_monofilament", "항목", "항목"), "sf_exu_hetebozan.go")
+	project("het_dusk_weaver", passive("v20_monofilament", "항목", "항목"), "sf_exu_hetebozan.go")
 	for _, keys := range []string{"irc_scout irc_scout_sniper", "het_ranger", "krs_death_cult"} {
 		a = passive("v20_infiltrate", "항목", "항목")
 		a.Kind = AbCloak
@@ -102,11 +102,11 @@ func init() {
 	a = passive("v20_kinesi_cloak", "항목", "항목")
 	a.Age = 2
 	author("enf_kinesi", a, overview)
-	project("bronzex_tizuro bronzex_tizuro_veteran krs_gk_nigufut", passive("v20_detector", "항목", "항목"), "sf_stp_bronzex.go; sf_exu_krasia.go")
+	project("bronzex_tizuro bronzex_tizuro_veteran krs_ash_nigufut", passive("v20_detector", "항목", "항목"), "sf_stp_bronzex.go; sf_exu_krasia.go")
 	author("bronzex_nusure", passive("v20_detector", "항목", "항목"), "EF-FORCES-OF-CORRUPTION")
 	author("bronzex_nusure", passive("v20_force_hunter", "항목", "항목"), "EF-1.1-RELEASE; EF-1.5.4-CHANGELOG")
 	project("marchleague_fanafad bronzex_fanafad", passive("v20_native_shield", "항목", "항목"), "sf_stp_marchleague.go; sf_stp_bronzex.go")
-	project("het_wave_serpent krs_scholars", passive("v20_native_shield", "항목", "항목"), "sf_exu_hetebozan.go; sf_exu_krasia.go")
+	project("het_tide_skiff krs_scholars", passive("v20_native_shield", "항목", "항목"), "sf_exu_hetebozan.go; sf_exu_krasia.go")
 	const oldUA = "UA-1.85-CHANGELOG"
 	a = v20RosterAbility("v20_saint_guard", "항목", AbBuff, AtSelf, 90, 0, "")
 	a.Radius, a.Dur, a.Taken = 4, 8, .15
@@ -119,10 +119,10 @@ func init() {
 	author("elt_makagaf", a, oldUA)
 	a = v20RosterAbility("v20_commander_barrage", "항목", AbBlast, AtGround, 55, 10, "")
 	a.Radius, a.Dmg, a.Bld = 2.5, 160, true
-	author("pactguard_commander pactguard_xv89", a, oldUA)
+	author("pactguard_commander pactguard_ks89", a, oldUA)
 	a = passive("v20_ethereal_shield", "항목", "항목")
 	a.Age = 3
-	author("pactguard_ethereal", a, oldUA)
+	author("pactguard_envoy", a, oldUA)
 	author("barbarian_kiladub", passive("v20_detector", "항목", "항목"), oldUA)
 	a = v20RosterAbility("v20_gukufu_grenade", "항목", AbBlast, AtGround, 25, 6, "")
 	a.Radius, a.Dmg = 1.5, 55

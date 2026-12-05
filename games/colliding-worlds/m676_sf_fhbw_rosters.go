@@ -61,7 +61,7 @@ func vupoDeepcult(f *SFFaction) {
 		{"luragis", "항목", "rat_runner", RScout, BArchery, 0, .85, .9, "base"},
 		{"godulel", "항목", "rat_thrower", RTrooper, BArchery, 1, .9, 1.1, "base"},
 		{"torarab", "항목", "rat_assassin", RElite, BArchery, 2, .95, 1.45, "base"},
-		{"plague_monk", "항목", "rat_monk", RMelee, BBarracks, 1, 1, 1.2, "base"},
+		{"rot_friar", "항목", "rat_monk", RMelee, BBarracks, 1, 1, 1.2, "base"},
 		{"censer", "항목", "rat_censer", RElite, BMonastery, 2, 1.05, 1.45, "base"},
 		{"luguton", "항목", "rat_globe", RHeavyInf, BArchery, 1, 1, 1.1, "base"},
 		{"flamer", "항목", "rat_riftflamer", RHeavyInf, BSiege, 1, 1.1, 1.25, "base"},
@@ -70,12 +70,12 @@ func vupoDeepcult(f *SFFaction) {
 		{"grinder", "항목", "cart_riftgrinder", RLightVeh, BSiege, 1, 1.5, 1.2, "base"},
 		{"mortar", "항목", "cart_riftmortar", RArtillery, BSiege, 2, 1.5, 1.2, "base"},
 		{"catapult", "항목", "cart_plaguecatapult", RArtillery, BSiege, 1, 1.6, 1.1, "base"},
-		{"lightning_cannon", "항목", "cart_riftcannon", RArtillery, BSiege, 2, 1.8, 1.5, "base"},
+		{"arc_cannon", "항목", "cart_riftcannon", RArtillery, BSiege, 2, 1.8, 1.5, "base"},
 		{"nufavip", "항목", "cart_nufavip", RTank, BSiege, 2, 2, 1.5, "base"},
 		{"rukotil", "항목", "cart_rukotil", RLightVeh, BSiege, 2, 1.3, 1.2, "base"},
-		{"ratbrute", "항목", "monster_ratbrute", RBeast, BStable, 1, 1.9, 1.5, "base"},
+		{"gnawbrute", "항목", "monster_gnawbrute", RBeast, BStable, 1, 1.9, 1.5, "base"},
 		{"zakosoz", "항목", "beast_zakosoz", RBeast, BStable, 2, 2.2, 1.9, "base"},
-		{"abomination", "항목", "monster_abomination", RBeast, BSpecB, 3, 3, 3.8, "base"},
+		{"stitchbrute", "항목", "monster_stitchbrute", RBeast, BSpecB, 3, 3, 3.8, "base"},
 		{"wolf_rat", "항목", "beast_bomako", RBeast, BStable, 0, 1, 1, "base"},
 		{"ratavan", "항목", "rat_ratavan", RCaster, BMonastery, 1, 1.1, 1.1, "base"},
 		{"priest", "항목", "rat_priest", RCaster, BMonastery, 1, 1.05, 1.1, "base"},
@@ -95,12 +95,12 @@ func vupoDeepcult(f *SFFaction) {
 }
 
 func vupoOrius(f *SFFaction) {
-	f.ScoutKey = f.Key + "_skink_scout"
+	f.ScoutKey = f.Key + "_scaleling_scout"
 	vupoAdd(f, []vupoRow{
 		{"worker", "항목", "lizard_tool", RWorker, BTownCenter, 0, .8, 1, "game"},
 		{"leader", "항목", "lizard_geropuf", RLeader, BCastle, 0, 1.35, 1, "base"},
-		{"skink", "항목", "lizard_javelin", RTrooper, BArchery, 0, .85, .9, "base"},
-		{"skink_scout", "항목", "lizard_chameleon", RScout, BArchery, 0, .8, 1, "base"},
+		{"scaleling", "항목", "lizard_javelin", RTrooper, BArchery, 0, .85, .9, "base"},
+		{"scaleling_scout", "항목", "lizard_chameleon", RScout, BArchery, 0, .8, 1, "base"},
 		{"matebu", "항목", "lizard_club", RMelee, BBarracks, 0, 1.25, 1.25, "base"},
 		{"spear", "항목", "lizard_spear", RMelee, BBarracks, 1, 1.25, 1.3, "base"},
 		{"guard", "항목", "lizard_guard", RElite, BBarracks, 2, 1.4, 1.65, "base"},
@@ -109,7 +109,7 @@ func vupoOrius(f *SFFaction) {
 		{"sacred_nazoduk", "항목", "monster_gemenap", RBeast, BStable, 2, 2, 1.9, "base"},
 		{"tarafa", "항목", "dinosaur_tarafa", RMounted, BStable, 1, 1.75, 1.3, "base"},
 		{"ditorum", "항목", "dinosaur_ditorum", RMounted, BStable, 2, 1.9, 1.65, "base"},
-		{"salamander", "항목", "dinosaur_salamander", RHeavyInf, BStable, 1, 1.6, 1.3, "base"},
+		{"fire_newt", "항목", "dinosaur_fire_newt", RHeavyInf, BStable, 1, 1.6, 1.3, "base"},
 		{"mebopoz", "항목", "dinosaur_mebopoz", RAntiAir, BStable, 1, 1.6, 1.2, "base"},
 		{"kopudov", "항목", "dinosaur_kopudov", RBeast, BStable, 2, 2.7, 2.7, "base"},
 		{"ancient_kopudov", "항목", "dinosaur_ancient", RHeavyInf, BSpecB, 3, 3, 2.6, "base"},
@@ -144,7 +144,7 @@ func vupoFrostkin(f *SFFaction) {
 		{"trapper", "항목", "goblin_bow", RTrooper, BArchery, 0, .7, .75, "base"},
 		{"thane", "항목", "frostkin_club", RMelee, BBarracks, 0, 1.7, 1.5, "base"},
 		{"nanali", "항목", "frostkin_bobakun", RElite, BBarracks, 1, 1.85, 1.9, "base"},
-		{"komefov", "항목", "frostkin_reaver", RElite, BSpecA, 1, 1.85, 1.85, "base"},
+		{"komefov", "항목", "frostkin_harrier", RElite, BSpecA, 1, 1.85, 1.85, "base"},
 		{"pistol", "항목", "frostkin_javelin", RAntiAir, BArchery, 1, 1.85, 1.65, "base"},
 		{"matozen", "항목", "frostkin_boulder", RHeavyInf, BArchery, 1, 1.9, 1.65, "base"},
 		{"zabusun", "항목", "beast_sabre", RScout, BStable, 0, 1.15, 1, "base"},

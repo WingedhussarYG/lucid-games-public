@@ -128,7 +128,7 @@ func LinesFor(c *CivData) []Line {
 		}
 		out = append(out, lineRules55(c, l))
 	}
-	return publicProductionLines(c, out)
+	return modLines(c, publicProductionLines(c, out))
 }
 
 func inInts(xs []int, v int) bool {
@@ -500,7 +500,7 @@ func (g *Game) researchDone(p *Player, q QItem) {
 						}
 					}
 					if x, ok := sideUpgrade[e.U.ID]; ok && x[0] == uid && GD.Units[x[1]] != nil {
-						e.U = GD.Units[x[1]] // 다른 모드(라타 근접·도보 차르 근위대)도 함께
+						e.U = GD.Units[x[1]] // 다른 모드(라타 근접·도보 콘니크)도 함께
 					}
 				}
 			}

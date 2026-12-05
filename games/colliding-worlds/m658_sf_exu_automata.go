@@ -64,7 +64,7 @@ func buildQwAutomata(f *SFFaction) {
 	publicRegisterUnit(f, 52142, "sac_tomogeg", "")
 	publicRegisterUnit(f, 52143, "sac_death_lord", "")
 	publicRegisterUnit(f, 52144, "sac_bovotig", "")
-	publicRegisterUnit(f, 52145, "sac_crypt_walker", "")
+	publicRegisterUnit(f, 52145, "sac_vault_walker", "")
 	publicRegisterUnit(f, 52146, "sac_barge", "")
 	f.U(SFUnit{Key: "sac_spirit_barge", Name: "항목", Role: RLightVeh, Bld: BSiege, Age: 2, H: 3.0, Hover: true, Pow: 1.4, Src: mod, Desc: "",
 		Tune: func(u *UnitData) { u.Garrison = 10 }})

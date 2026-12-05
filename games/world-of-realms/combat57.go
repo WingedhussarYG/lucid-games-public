@@ -6,7 +6,8 @@ func unitID57(e *Ent, ids ...int) bool {
 	if e == nil || e.U == nil {
 		return false
 	}
-	return inInts(ids, e.U.ID)
+	// a unit can also have one of these rules from a user mod (mods.go: abilities)
+	return inInts(ids, e.U.ID) || modCarrier(e.U, ids)
 }
 func chargeUnit57(e *Ent) bool { return unitID57(e, 232, 534, 9278, 9279, 9280, 9281) }
 func infantry57(e *Ent) bool {
@@ -77,7 +78,7 @@ func (g *Game) attack57(e *Ent, s *Stats) *Stats {
 		bonus += s.Atk * .15
 	}
 	if chargeUnit57(e) && !e.ChargeUsed57 {
-		bonus += s.Atk * .5
+		bonus += s.Atk * (abilP(e, "charge").Damage / 100) // 50%
 	}
 	if isGaema60(e.U) && !e.ChargeUsed57 {
 		bonus += s.Atk * .2
@@ -107,8 +108,8 @@ func (g *Game) defence57(e *Ent) *Stats {
 		}
 	}
 	if unitID57(e, 1751, 1753) && e.ShieldMode57 {
-		ma += 10
-		pa += 10
+		ma += abilP(e, "shield-mode").Damage // 10
+		pa += abilP(e, "shield-mode").Damage
 	}
 	if unitID57(e, 9294, 9295) && g.allyNear57(e, 2, func(o *Ent) bool {
 		return o.T == EBuilding && o.BK == BCastle && o.Built || o.U != nil && o.U.Cat == "archer"
@@ -198,22 +199,24 @@ func (g *Game) hit57(a, t *Ent, owner, uid int) {
 			a.GuardHits57 = 0
 		}
 		a.GuardHits57 = min(6, a.GuardHits57+1)
-		a.GuardUntil57 = g.Time + 8
+		a.GuardUntil57 = g.Time + abilP(a, "battle-rhythm").Duration // 8
 	}
 	if t.T != EUnit {
 		return
 	}
 	if unitID57(a, 1701, 1703) && !t.Dead {
+		ab := abilP(a, "armor-break") // 1 per hit, 30 s
 		if t.ArmorUntil57 <= g.Time {
 			t.ArmorLoss57 = 0
 		}
-		t.ArmorLoss57++
-		t.ArmorUntil57 = g.Time + 30
+		t.ArmorLoss57 += ab.Damage
+		t.ArmorUntil57 = g.Time + ab.Duration
 	}
 	if unitID57(t, 2562, 2564) {
-		g.near(t.X, t.Y, 3, func(o *Ent) bool {
-			if o.Alive() && o.In == 0 && o.T == EUnit && o.IsMilitary() && g.Allied(t.Owner, o.Owner) && math.Hypot(o.X-t.X, o.Y-t.Y) <= 3 {
-				o.RallyUntil57 = g.Time + 8
+		ab := abilP(t, "rally-cry") // radius 3, 8 s
+		g.near(t.X, t.Y, ab.Radius, func(o *Ent) bool {
+			if o.Alive() && o.In == 0 && o.T == EUnit && o.IsMilitary() && g.Allied(t.Owner, o.Owner) && math.Hypot(o.X-t.X, o.Y-t.Y) <= ab.Radius {
+				o.RallyUntil57 = g.Time + ab.Duration
 			}
 			return false
 		})
@@ -238,17 +241,18 @@ func (g *Game) tick57(e *Ent, dt float64) {
 		e.HP = math.Min(e.St.HP, e.HP+.5*dt)
 	}
 	if unitID57(e, 755, 757, 886, 887) && e.FearNext57 <= g.Time {
+		ab := abilP(e, "terror") // radius 1, 5 s, every 12 s
 		hit := false
-		g.near(e.X, e.Y, 1.5, func(o *Ent) bool {
-			if o.Alive() && o.In == 0 && o.T == EUnit && g.P[e.Owner].Enemy(o.Owner) && math.Hypot(o.X-e.X, o.Y-e.Y) <= 1 && o.FearImmuneUntil57 <= g.Time {
-				o.FearUntil57 = g.Time + 5
-				o.FearImmuneUntil57 = g.Time + 12
+		g.near(e.X, e.Y, ab.Radius+.5, func(o *Ent) bool {
+			if o.Alive() && o.In == 0 && o.T == EUnit && g.P[e.Owner].Enemy(o.Owner) && math.Hypot(o.X-e.X, o.Y-e.Y) <= ab.Radius && o.FearImmuneUntil57 <= g.Time {
+				o.FearUntil57 = g.Time + ab.Duration
+				o.FearImmuneUntil57 = g.Time + ab.Cooldown
 				hit = true
 			}
 			return false
 		})
 		if hit {
-			e.FearNext57 = g.Time + 12
+			e.FearNext57 = g.Time + ab.Cooldown
 		}
 	}
 }
@@ -259,7 +263,7 @@ func (g *Game) attackRate57(e *Ent) float64 {
 		f += .1
 	}
 	if unitID57(e, 2586, 2587) && e.GuardUntil57 > g.Time {
-		f += float64(e.GuardHits57) * .05
+		f += float64(e.GuardHits57) * (abilP(e, "battle-rhythm").Damage / 100) // 5% per hit
 	}
 	if unitID57(e, 2586, 2587) {
 		f = math.Min(f, 1.3)
@@ -276,7 +280,7 @@ func (g *Game) speed57(e *Ent) float64 {
 		f *= 1.2
 	}
 	if chargeUnit57(e) && !e.ChargeUsed57 && (e.Ord == OAttack || e.Ord == OAttackMove) {
-		if t := g.E(e.Tgt); t != nil && edgeDist(e, t) <= 2.5 {
+		if t := g.E(e.Tgt); t != nil && edgeDist(e, t) <= abilP(e, "charge").Range { // 2.5
 			f *= 2.5
 		}
 	}
@@ -288,7 +292,7 @@ func (g *Game) switchShield57(e *Ent, defend bool) {
 		return
 	}
 	e.ShieldMode57 = defend
-	e.Cool = math.Max(e.Cool, 1.5)
+	e.Cool = math.Max(e.Cool, abilP(e, "shield-mode").Cooldown) // 1.5
 	if defend {
 		e.Tgt = 0
 		if e.Ord == OAttack || e.Ord == OAttackMove {

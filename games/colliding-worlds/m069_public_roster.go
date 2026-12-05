@@ -218,7 +218,11 @@ func publicRosterTitles(f *SFFaction) {
 			title = special
 		}
 		u.Name = title
-		u.U.Int = "unit-" + strconv.Itoa(u.ID)
+		// 역할 표지(어선·교역·수송선·가축 등)는 규칙과 AI 가 알아보는 공통 이름이라 그대로 둔다.
+		// 2.5.2-public.9 이전에는 이것까지 덮어써서 어선이 고기를 못 잡고, 교역이 안 되고, AI 가 수송선을 못 알아봤다.
+		if !publicRoleInt[u.U.Int] {
+			u.U.Int = "unit-" + strconv.Itoa(u.ID)
+		}
 		u.U.Name = title
 		u.U.Desc = f.Name + " · " + publicRoleTitles[u.Role]
 		if d := publicRoleDescs[u.Role]; d != "" {
@@ -229,6 +233,10 @@ func publicRosterTitles(f *SFFaction) {
 		u.Src = f.Origin
 		lanes[group] = entry
 	}
+}
+
+var publicRoleInt = map[string]bool{
+	"h_fishing_skiff": true, "h_merchant_sailer": true, "h_trade_wagon": true, "h_troop_ferry": true, "h_supply_cart": true, "SHEEP": true,
 }
 
 // publicRoleDescs: one short line per role, appended to unit descriptions.

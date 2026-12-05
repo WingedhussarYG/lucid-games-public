@@ -31,26 +31,30 @@ const (
 	tacPointCommand   = 0.03 // 거점 하나(종류 무관)
 
 	// 본부(기념물)와 본부 방어탑
-	tacHQHPMul        = 5.0  // 기념물 기본 체력 배율
-	tacHQArmor        = 10.0 // 근접·원거리 방어 추가
-	tacHQDamageMul    = 0.45 // 본부가 받는 모든 피해 배율
-	tacHQAtk          = 14.0
-	tacHQRange        = 9.0
-	tacHQArrows       = 4
-	tacHQTowers       = 4
-	tacTowerHPMul     = 3.0
-	tacTowerAtkMul    = 1.8
-	tacTowerRangeAdd  = 2.0
-	tacTowerArrows    = 2
-	tacTowerArmor     = 4.0
-	tacBuildRadiusHQ  = 18.0 // 본부 둘레에 건물을 지을 수 있는 거리
-	tacBuildRadiusPt  = 9.0  // 점령한 거점 둘레에 지을 수 있는 거리
-	tacBuildSec       = 25.0 // 생산 건물 건설 시간
-	tacTowerBuildSec  = 20.0
-	tacFwdBuildSec    = 40.0
-	tacMaxPerBuilding = 2 // 생산 건물 종류별 최대 수
-	tacMaxTowers      = 6 // 직접 짓는 방어탑 최대 수
-	tacMaxFwdBases    = 2
+	tacHQHPMul     = 5.0  // 기념물 기본 체력 배율
+	tacHQArmor     = 10.0 // 근접·원거리 방어 추가
+	tacHQDamageMul = 0.45 // 본부가 받는 모든 피해 배율
+	// 3차: 고립된 본부(내 편 승리 거점 0, 상대 편 1 이상)
+	tacHQIsolatedMul    = 1.6 // 고립된 본부가 받는 피해 배율(평소 tacHQDamageMul)
+	tacTowerIsolatedMul = 1.5 // 고립된 본부의 방어탑이 받는 피해 배율(평소 1)
+	tacIsolatedFireMul  = 0.1 // 고립된 본부와 그 방어탑의 사격 피해 배율
+	tacHQAtk            = 14.0
+	tacHQRange          = 9.0
+	tacHQArrows         = 4
+	tacHQTowers         = 4
+	tacTowerHPMul       = 3.0
+	tacTowerAtkMul      = 1.8
+	tacTowerRangeAdd    = 2.0
+	tacTowerArrows      = 2
+	tacTowerArmor       = 4.0
+	tacBuildRadiusHQ    = 18.0 // 본부 둘레에 건물을 지을 수 있는 거리
+	tacBuildRadiusPt    = 9.0  // 점령한 거점 둘레에 지을 수 있는 거리
+	tacBuildSec         = 25.0 // 생산 건물 건설 시간
+	tacTowerBuildSec    = 20.0
+	tacFwdBuildSec      = 40.0
+	tacMaxPerBuilding   = 2 // 생산 건물 종류별 최대 수
+	tacMaxTowers        = 6 // 직접 짓는 방어탑 최대 수
+	tacMaxFwdBases      = 2
 
 	// 분대
 	tacSquadBudget    = 260.0 // 분대 크기 = 이 값 / 유닛 한 기 비용(역할별 범위로 자름)
@@ -146,17 +150,35 @@ const (
 	tacComebackReinforce = 0.25  // 최대 보정일 때 보충 비용이 줄어드는 비율
 
 	// ---- 2차: 컴퓨터 지휘 ----
-	tacAIAssaultRatio  = 1.6   // 내 전력이 상대의 이 배 이상이면 거점이 남아 있어도 본부를 친다
+	tacAIAssaultRatio  = 1.6   // 내 전력이 상대의 이 배 이상이면 본부를 친다(4차: 내 편이 모든 거점을 가졌을 때만)
 	tacAIAssaultKeep   = 1.1   // 치던 중에는 이 배 이상이면 계속한다
 	tacAIAssaultHQLow  = 0.5   // 상대 본부 체력이 이 비율 아래면 조금만 우세해도(계속 기준) 끝내러 간다
 	tacAIAssaultMaxSec = 600.0 // 지금 병력으로 본부를 부수는 데 이보다 오래 걸리면(또는 점수로 이기는 것보다 느리면) 치지 않는다
 	tacAISiegeDPS      = 2.5   // 본부에 초당 이만큼 피해를 주는 분대를 공성 분대로 센다
 	tacAIAssaultEff    = 0.4   // 본부 공격의 실제 화력 비율(다친 분대가 물러났다 돌아오는 몫을 뺀 어림값)
-	tacAISiegeGoal     = 8     // 본부를 칠 만할 때 모으는 공성 분대 수
+	tacAISiegeGoal     = 10    // 본부를 칠 만할 때 모으는 공성 분대 수
 	tacAISiegeKeepSec  = 150.0 // 한 번 모으기로 하면 이 시간 동안은 계속 모은다
 	tacAIFlankSide     = 8.0   // 우회 분대가 거점 옆으로 돌아가는 거리(칸)
 	tacAICoverRadius   = 4.0   // 거점을 지킬 때 엄폐 자리를 찾는 반경(칸)
 	tacAIMoraleRetreat = 32.0  // 컴퓨터(보통 이상)는 사기가 이 아래로 내려가면 붕괴 전에 물린다
+
+	// ---- 3차: 컴퓨터가 이긴 판을 본부 파괴로 끝내기 ----
+	tacAIFinishMinSec    = 300.0 // 이보다 이른 때는 끝내기에 들어가지 않는다(초반에 본부로 달려들지 않게)
+	tacAIFinishRatio     = 1.5   // 내 전력이 상대의 이 배 이상이고
+	tacAIFinishLead      = 80.0  // 승리 거점이 더 많거나 승리 점수가 이만큼 앞서면 끝내기에 들어간다
+	tacAIFinishKeepSec   = 180.0 // 한 번 들어가면 이 시간 동안은(우세가 이어지는 한) 끝내기를 이어 간다
+	tacAIFinishMaxSec    = 600.0 // 끝내기에서는 본부를 부수는 어림 시간이 이 안이면 점수 소진과 상관없이 친다
+	tacAIPrepSiege       = 4     // 앞서 가기 시작하면 끝내기에 대비해 미리 갖추는 공성 분대 수
+	tacAIPrepRatio       = 1.15  // 미리 갖추기: 내 전력이 상대의 이 배 이상일 때
+	tacAIPrepLeadSec     = 120.0 // 미리 갖추기는 끝내기에 들어갈 수 있는 때보다 이만큼 일찍 시작할 수 있다
+	tacAIFinishRetreatHP = 0.15  // 끝내기에서 들이친 분대는 체력이 이 비율 아래일 때만 물린다
+	tacAIFinishSiegeMin  = 3     // 끝내기에서 본부를 치기 시작했으면 공성 분대가 이만큼 남아 있는 한 계속 친다
+	tacAIStageDist       = 16.0  // 본부 공격 집결지: 본부 가장자리에서 이만큼 떨어진 곳(본부·방어탑 사거리 밖)
+	tacAIStageRadius     = 7.0   // 집결지에서 이 거리 안이면 모인 것으로 본다
+	tacAIStageShare      = 0.7   // 공격조의 이 비율이 모이면 출발한다
+	tacAIStageMaxSec     = 75.0  // 이만큼 기다리면 절반만 모여도 출발한다
+	tacAIRegroupSec      = 45.0  // 출발하고 이만큼 지났는데
+	tacAIRegroupShare    = 0.3   // 본부 앞에서 싸우는 분대가 공격조의 이 비율보다 적으면 다시 집결지로 모인다
 )
 
 // 진형을 쓸 수 있는 분대 종류

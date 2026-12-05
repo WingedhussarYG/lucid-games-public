@@ -109,7 +109,7 @@ func sofiShotTick(g *Game, dt float64) {
 			mine("sofi_gesupo", 1, 3)
 			mine("sofi_spy", 3, -3)
 			mine("sofi_gi", -3, 2)
-			mine("sofi_mirage", -4, -3)
+			mine("sofi_shimmer", -4, -3)
 			mine("sofi_vufa", -1, 4.5)
 			mine("sofi_sniper", -1, 5)
 			sofiShot.foe = append(sofiShot.foe, put(foe, tank, 2.5, -1), put(foe, inf, 4, 1.5), put(foe, inf, 4.6, 2.2))
@@ -132,7 +132,7 @@ func sofiShotTick(g *Game, dt float64) {
 				sofiShot.foe = append(sofiShot.foe, put(foe, uid, 4+float64(i%3)*1.0, -2+float64(i/3)*1.0))
 			}
 			for i := 0; i < 4; i++ {
-				e := put(p.ID, f.ID(sofiTernS(i%2 == 0, "sofi_grizzly", "sofi_prism")), -14+float64(i)*1.2, 6)
+				e := put(p.ID, f.ID(sofiTernS(i%2 == 0, "sofi_bruin", "sofi_beamtank")), -14+float64(i)*1.2, 6)
 				if e != nil {
 					e.Sel = true
 				}

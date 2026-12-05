@@ -273,7 +273,7 @@ HMS 빅토리|HMS Victory
 아우렐리안 성약회|Aurelian Covenant
 제로 합의체|Zero Consensus
 붉은 송곳니 군벌|Red Fang Warlords
-엘다 유산 연합|ELTHA Legacy Union
+엘다 유산 연합|ELTHA Heritage Union
 카빌라 군체|Kabila Hive
 야민 부족 연맹|Yamin Tribal Confederation
 테라 변경 공화국|Terran Frontier Republic

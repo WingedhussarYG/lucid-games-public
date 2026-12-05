@@ -30,25 +30,25 @@ var sfV17SizeExplicit = map[string]float64{
 	"cap_stp_kraken": .5, "vel_stp_nabofez": .5, "evx_buzano": .5,
 	"iloin_valo": .7, "ibrebel_redeemer": .7, "khv_hexapod": .7,
 
-	"khv_annihilator": .7, "khv_dumono": .7, "ibrebel_avatar": .7, "ibrebel_nigufut": .7,
+	"khv_annihilator": .7, "khv_dumono": .7, "ibrebel_effigy": .7, "ibrebel_nigufut": .7,
 }
 
 var sfV17CapitalKeys = map[string]bool{
 	"khv_pac": true, "khv_gosakav": true,
-	"irk_tempest": true, "irk_nigufut_tempest": true,
+	"irk_squall": true, "irk_nigufut_squall": true,
 	"kvg_firozan": true, "kvg_mecha_lamabi": true,
 	"cfw_fekazaf": true, "cfw_frigate": true,
 	"has_lize": true, "has_zogu": true,
-	"hxf_cruiser": true, "hxf_lich": true, "hxf_conviction": true, "mut_zogu": true,
+	"hxf_cruiser": true, "hxf_frostwight": true, "hxf_conviction": true, "mut_zogu": true,
 	"het_vampire": true, "sac_eon_orb": true, "pactguard_manta": true,
 	"kabu_giga_air": true,
 }
 
 var sfV17GroundKeys = map[string]bool{
 	"cfw_retriever": true, "cfw_fadebe": true, "has_bogale": true,
-	"hxf_bogale": true, "hxf_tizorak": true, "mut_abomination": true,
+	"hxf_bogale": true, "hxf_tizorak": true, "mut_stitchbrute": true,
 	"sofi_sovizog": true, "kabu_executioner": true,
-	"irk_hybrid_behemoth": true, "irk_gibu": true, "kvg_ruputi": true,
+	"irk_fused_behemoth": true, "irk_gibu": true, "kvg_ruputi": true,
 }
 
 const (
@@ -206,7 +206,7 @@ func init() {
 		sfAddUnits(fac, func(f *SFFaction) {
 			for _, su := range f.Units {
 				switch su.Key {
-				case "khv_annihilator", "khv_dumono", "ibrebel_avatar", "ibrebel_nigufut":
+				case "khv_annihilator", "khv_dumono", "ibrebel_effigy", "ibrebel_nigufut":
 					oldTune := su.Tune
 					fixedRadius := su.R != 0
 					su.Tune = func(u *UnitData) {
@@ -225,7 +225,7 @@ func init() {
 
 func sfV21CollisionSize(su *SFUnit) float64 {
 	switch su.Key {
-	case "khv_annihilator", "khv_dumono", "ibrebel_avatar", "ibrebel_nigufut":
+	case "khv_annihilator", "khv_dumono", "ibrebel_effigy", "ibrebel_nigufut":
 		return sfSizeBase(su) * g8NavalSizeMul(su)
 	}
 	if sfR24Infantry(su) {

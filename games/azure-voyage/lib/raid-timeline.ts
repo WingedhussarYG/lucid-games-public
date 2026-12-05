@@ -8,7 +8,7 @@ export const RAID_RESET_GUARD_MS=90_000;
 export type RaidRun=NonNullable<Game['raid']>;
 export type RaidShip=RaidRun['initial'][number];
 export type RaidAttack='broadside'|'tentacles'|'serpent'|'ram'|'autocannon';
-export const raidAttack=(id:string):RaidAttack=>id==='kraken'?'tentacles':id==='serpent'?'serpent':id==='whitecrest'?'ram':id==='eltha'?'autocannon':'broadside';
+export const raidAttack=(id:string):RaidAttack=>id==='kraken'?'tentacles':id==='serpent'?'serpent':id==='mocha'?'ram':id==='eltha'?'autocannon':'broadside';
 export const raidAttackLabel=(id:string)=>({broadside:'측면 일제 포격',tentacles:'촉수 휘두르기',serpent:'몸을 비틀며 돌진',ram:'몸통 돌진 · 꼬리 내려치기',autocannon:'잔존 자동 함포 사격'}[raidAttack(id)]);
 
 // Only the presentation is interpolated. Saved round outcomes, damage and rewards

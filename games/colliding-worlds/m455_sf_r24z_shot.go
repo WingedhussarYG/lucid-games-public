@@ -31,14 +31,14 @@ func (a *App) r24zShotFrame() {
 			if e == nil {
 				return nil
 			}
-			pre := "sc17_evolve_"
-			if key == sc17Larva {
-				pre = "sc17_larva_"
+			pre := "ith17_evolve_"
+			if key == ith17Grub {
+				pre = "ith17_grub_"
 			}
 			if ab := abFind(e, pre+to); ab != nil {
-				sc17MorphStart(g, e, ab, false)
-				if key == sc17Larva {
-					e.Ab.Cool[sc17MorphDue] = g.Time + 17
+				ith17MorphStart(g, e, ab, false)
+				if key == ith17Grub {
+					e.Ab.Cool[ith17MorphDue] = g.Time + 17
 					e.StunT = g.Time + 17
 				}
 			}
@@ -48,14 +48,14 @@ func (a *App) r24zShotFrame() {
 			return e
 		}
 
-		morph("kvg_shalewing", "kvg_guardian", 3.4, -2.6, 60)
+		morph("kvg_shalewing", "kvg_bombardwing", 3.4, -2.6, 60)
 		morph("kvg_meranez", "kvg_dekudom", 0.4, -3.0, 60)
 		morph("kvg_nabofez", "kvg_tomogeg", -3.0, -2.4, 40)
 		morph("kvg_barbstrider", "kvg_luguri", 2.6, 1.2, 40)
 		ribike := morph("kvg_ribike", "kvg_donoze", 0.6, 1.6, 20)
 		morph("kvg_kavilastrider", "kvg_vigaboz", -1.2, 1.4, 20)
 		morph("kvg_kavilastrider", "kvg_vigaboz", -1.9, 2.0, 30)
-		morph(sc17Larva, "kvg_kavilastrider", -3.2, 1.0, 20)
+		morph(ith17Grub, "kvg_kavilastrider", -3.2, 1.0, 20)
 		spawn("kvg_kavilastrider", -0.4, 2.8)
 		spawn("kvg_vigaboz", 0.5, 2.9)
 		spawn("kvg_shalewing", 4.6, -0.6)

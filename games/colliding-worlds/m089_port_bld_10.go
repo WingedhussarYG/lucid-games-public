@@ -503,7 +503,7 @@ func ardWRegiment(m *Mesh, c *SFBCtx) {
 		hwiBanner(m, Frame{b.Add(v3(0, 0, 0.98+0.08*p.A)), v3(0, 1, 0), v3(1, 0, 0), v3(0, 0, 1)}, 0.14, 0.38, ternRGB(i == 1, p.Roof, p.PC), p.Gold)
 	}
 	ardSub(m, func(sm *Mesh) {
-		hwiChimera(sm, &SFCtx{PC: c.PC, F: c.F}, 1)
+		hwiTrooptrack(sm, &SFCtx{PC: c.PC, F: c.F}, 1)
 	}, v3(s*0.84, s*0.52, 0.08), math.Pi*0.55, s*0.3)
 	m.SetMat(MatCloth)
 	for i := 0; i < 7; i++ {
@@ -1316,7 +1316,7 @@ func ardWForgeTemple(m *Mesh, c *SFBCtx) {
 	m.BevelBox(WorldFrame().At(cx, cy, z+0.05), s*0.1, s*0.1, 0.05, 0.01, p.Stone, p.Stone)
 	cogCol := hwiBrass
 	if krs {
-		cogCol = hwiGKSilver
+		cogCol = hwiAshSilver
 	}
 	xwmBCog(m, tf, 0, 0.32+0.03*p.A, 0.26+0.02*p.A, 10, cogCol, hwiBone)
 	if krs {
@@ -1330,12 +1330,12 @@ func ardWForgeTemple(m *Mesh, c *SFBCtx) {
 	ardWGantry(m, dp.Add(v3(0.28, -0.26, 0)), dp.Add(v3(0.28, 0.26, 0)), 1.2+0.05*p.A, hexc(0xc8a020), false)
 	m.SetMat(MatMetal)
 	m.BevelBox(WorldFrame().At(dp.X, dp.Y, 0.1), 0.24, 0.24, 0.02, 0.006, hwiGun, hwiSteel)
-	opt := xwmDreadOpt{Armor: xwmRed, Trim: xwmCream, R: xwdAssault, L: xwdFist}
+	opt := xwmIronhulkOpt{Armor: xwmRed, Trim: xwmCream, R: xwdAssault, L: xwdFist}
 	if krs {
-		opt = xwmDreadOpt{Armor: xwmSil, Trim: xwmGKGld, R: xwdAssault, L: xwdFist}
+		opt = xwmIronhulkOpt{Armor: xwmSil, Trim: xwmAshGld, R: xwdAssault, L: xwdFist}
 	}
 	ardSub(m, func(sm *Mesh) {
-		xwmDread(sm, &SFCtx{PC: c.PC, F: c.F}, 1, opt)
+		xwmIronhulk(sm, &SFCtx{PC: c.PC, F: c.F}, 1, opt)
 	}, dp.Add(v3(0, 0, 0.12)), math.Pi*0.75, 0.88)
 	xwmBPipes(m, []V3{dp.Add(v3(-0.2, -0.1, 1.0)), dp.Add(v3(-0.05, -0.05, 0.75)), dp.Add(v3(-0.02, 0, 0.55))}, v3(0, 1, 0), 0.015, 3, hwiGun)
 	xwmBCrates(m, p, v3(s*0.86, s*0.2, 0.08), 0.12, 3)
@@ -1414,7 +1414,7 @@ func ardWHeavyCult(m *Mesh, c *SFBCtx) {
 		m.Face(ternRGB(i%2 == 0, hexc(0xe0b020), hexc(0x1a1a1a)), v3(ap.X+s*0.28+0.002, y0, 0.09), v3(ap.X+s*0.28+0.002, y0+s*0.04, 0.09), v3(ap.X+s*0.28+0.002, y0+s*0.04, 0.155), v3(ap.X+s*0.28+0.002, y0, 0.155))
 	}
 	ardSub(m, func(sm *Mesh) {
-		xwmLandRaider(sm, &SFCtx{PC: c.PC, F: c.F}, 1, xwmRed, xwmCream, 0)
+		xwmHeavytrack(sm, &SFCtx{PC: c.PC, F: c.F}, 1, xwmRed, xwmCream, 0)
 	}, ap.Add(v3(0, 0, 0.08)), 0, s*0.42)
 	ardWGantry(m, v3(ap.X+s*0.06, s*0.08, 0.08), v3(ap.X+s*0.06, s*0.92, 0.08), 1.25+0.06*p.A, hexc(0xc8a020), true)
 	m.SetMat(MatPaint)
@@ -1555,7 +1555,7 @@ func ardWSManufactorum(m *Mesh, c *SFBCtx) {
 	m.Tube(kp.Add(v3(0, 0, 0.9+0.05*p.A)), tip, 0.025, 6, hexc(0xc8a020))
 	m.Tube(tip, tip.Add(v3(0, 0, -0.35)), 0.006, 4, hwiGun)
 	ardSub(m, func(sm *Mesh) {
-		xwgSobRhino(sm, &SFCtx{PC: c.PC, F: c.F}, 1, true)
+		xwgVowBoxtrack(sm, &SFCtx{PC: c.PC, F: c.F}, 1, true)
 	}, v3(s*0.8, s*0.42, 0.08), math.Pi*0.1, s*0.32)
 	for i := 0; i < 2; i++ {
 		b := v3(s*0.88, s*0.9-float64(i)*0.12, 0.08)

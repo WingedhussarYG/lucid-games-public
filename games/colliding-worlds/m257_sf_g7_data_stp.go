@@ -4,7 +4,7 @@ func g7QS(add func(string, ...SFAbility)) {
 
 	push := abDef{Key: "force_push", Name: "항목", Kind: AbBlast, Tgt: AtGround, Cool: 25, Range: 6, Radius: 2, Dmg: 30, Push: 3, Stun: 1.5, Col: abcForce, Add: true}
 	protect := abDef{Key: "force_protect", Name: "항목", Kind: AbBuff, Tgt: AtSelf, Cool: 40, Radius: 3.5, Dur: 10, Taken: 0.6, Col: abcForce, Add: true}
-	lightning := abDef{Key: "force_lightning", Name: "항목", Kind: AbBolt, Tgt: AtEnemy, Cool: 18, Range: 7, Dmg: 120, Stun: 1, Col: abcOracleguard, Add: true}
+	lightning := abDef{Key: "arc_lash", Name: "항목", Kind: AbBolt, Tgt: AtEnemy, Cool: 18, Range: 7, Dmg: 120, Stun: 1, Col: abcOracleguard, Add: true}
 	wave := abDef{Key: "force_wave", Name: "항목", Kind: AbBlast, Tgt: AtSelf, Cool: 30, Radius: 3, Dmg: 50, Push: 3, Stun: 1, Col: hexc(0xff4060), Add: true}
 
 	pushK := push

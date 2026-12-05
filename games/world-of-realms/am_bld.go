@@ -34,7 +34,7 @@ func sbAmAztec(m *Mesh, k BKind, st *ArtStyle, pc RGB) bool {
 		m.Begin(2)
 		eaRoof(m, &eaRoofP{form: eaHip, o: 0.1, pitch: 0.7, sag: 0.2, roof: hexc(0xb89a5a), eave: hexc(0x8a6a3a), ridgeH: 0.03, mat: MatThatch}, 0.5, 0.5, 1.5, 1.4, 0.4)
 	case BBarracks:
-		// 깃털 전사의 집: 기단 위 홀 + 벽 아래 전사 행렬 띠 + 깃털 전사상
+		// 독수리 전사의 집: 기단 위 홀 + 벽 아래 전사 행렬 띠 + 독수리 전사상
 		pave(m, 0.15, 0.15, 2.85, 2.85, hexc(0xd0c8b0))
 		m.Begin(1)
 		m.SetMat(MatCut)

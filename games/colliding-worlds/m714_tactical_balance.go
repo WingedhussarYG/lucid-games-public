@@ -169,7 +169,7 @@ const (
 	tacAIAssaultKeep   = 1.1   // 치던 중에는 이 배 이상이면 계속한다
 	tacAIAssaultHQLow  = 0.5   // 상대 본부 체력이 이 비율 아래면 조금만 우세해도(계속 기준) 끝내러 간다
 	tacAIAssaultMaxSec = 600.0 // 지금 병력으로 본부를 부수는 데 이보다 오래 걸리면(또는 점수로 이기는 것보다 느리면) 치지 않는다
-	tacAISiegeDPS      = 2.5   // 본부에 초당 이만큼 피해를 주는 분대를 공성 분대로 센다
+	tacAISiegeDPS      = 4.0   // 본부에 초당 이만큼 피해를 주는 분대를 공성 분대로 센다(3차: 2.5 → 4, 중장 보병을 공성 분대로 세어 포대를 뽑지 않았다)
 	tacAIAssaultEff    = 0.4   // 본부 공격의 실제 화력 비율(다친 분대가 물러났다 돌아오는 몫을 뺀 어림값)
 	tacAISiegeGoal     = 8     // 본부를 칠 만할 때 모으는 공성 분대 수
 	tacAISiegeKeepSec  = 150.0 // 한 번 모으기로 하면 이 시간 동안은 계속 모은다
@@ -183,6 +183,26 @@ const (
 	// (1차·2차 컴퓨터 대전에서 본부 파괴로 끝난 판이 80판에 1~2판뿐이어서, 크게 이긴 쪽이 판을 끝낼 길을 조금 넓힌다.)
 	tacHQIsolatedMul    = 0.65 // 고립된 본부가 받는 피해 배율(평소 tacHQDamageMul)
 	tacTowerIsolatedMul = 1.3  // 고립된 본부 방어탑이 받는 피해 배율(평소 1)
+	tacIsolatedFireMul  = 0.1  // 3차: 고립된 본부와 그 방어탑의 사격 피해 배율
+	tacSiegeHQMul       = 2.0  // 3차: 포대·공성 무기가 본부와 본부 방어탑에 주는 피해 배율
+
+	// ---- 3차: 컴퓨터가 이긴 판을 본부 파괴로 끝내기 ----
+	tacAIFinishMinSec    = 300.0 // 이보다 이른 때는 끝내기에 들어가지 않는다(초반에 본부로 달려들지 않게)
+	tacAIFinishRatio     = 1.5   // 내 전력이 상대의 이 배 이상이고
+	tacAIFinishLead      = 80.0  // 승리 거점이 더 많거나 승리 점수가 이만큼 앞서면 끝내기에 들어간다
+	tacAIFinishKeepSec   = 180.0 // 한 번 들어가면 이 시간 동안은(우세가 이어지는 한) 끝내기를 이어 간다
+	tacAIFinishMaxSec    = 600.0 // 끝내기에서는 본부를 부수는 어림 시간이 이 안이면 점수 소진과 상관없이 친다
+	tacAIPrepSiege       = 4     // 앞서 가기 시작하면 끝내기에 대비해 미리 갖추는 공성 분대 수
+	tacAIPrepRatio       = 1.15  // 미리 갖추기: 내 전력이 상대의 이 배 이상일 때
+	tacAIPrepLeadSec     = 120.0 // 미리 갖추기는 끝내기에 들어갈 수 있는 때보다 이만큼 일찍 시작할 수 있다
+	tacAIFinishRetreatHP = 0.15  // 끝내기에서 들이친 분대는 체력이 이 비율 아래일 때만 물린다
+	tacAIFinishSiegeMin  = 3     // 끝내기에서 본부를 치기 시작했으면 공성 분대가 이만큼 남아 있는 한 계속 친다
+	tacAIStageDist       = 16.0  // 본부 공격 집결지: 본부 가장자리에서 이만큼 떨어진 곳(본부·방어탑 사거리 밖)
+	tacAIStageRadius     = 7.0   // 집결지에서 이 거리 안이면 모인 것으로 본다
+	tacAIStageShare      = 0.7   // 공격조의 이 비율이 모이면 출발한다
+	tacAIStageMaxSec     = 75.0  // 이만큼 기다리면 절반만 모여도 출발한다
+	tacAIRegroupSec      = 45.0  // 출발하고 이만큼 지났는데
+	tacAIRegroupShare    = 0.3   // 본부 앞에서 싸우는 분대가 공격조의 이 비율보다 적으면 다시 집결지로 모인다
 )
 
 // 컴퓨터가 거점 종류를 얼마나 값지게 보는지(보급, 전략, 승리, 관측소, 야전 구호소)

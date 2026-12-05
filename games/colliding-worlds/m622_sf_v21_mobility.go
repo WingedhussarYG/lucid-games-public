@@ -37,7 +37,7 @@ func init() {
 				for age := 0; age <= 3; age++ {
 					k, age := k, age
 					key := v21MobileKey(fac, k, age)
-					sc17MorphOnly[key] = true
+					ith17MorphOnly[key] = true
 					v21MobileForms[key] = v21MobileForm{fac, k, age, fly}
 					action, name, orig := "v21_root", "항목", ""
 					desc := ""
@@ -80,7 +80,7 @@ func v21MobileStats(p *Player, e *Ent) *Stats {
 	if e.U == nil {
 		return nil
 	}
-	form, ok := v21MobileForms[sc17Key(e)]
+	form, ok := v21MobileForms[ith17Key(e)]
 	if !ok {
 		return nil
 	}
@@ -312,7 +312,7 @@ func (g *Game) v21DeployLORU(e *Ent, x, y int, near bool) bool {
 	}
 	p := g.P[e.Owner]
 	key := v21LORUKey(p)
-	if key == "" || sc17Key(e) != key {
+	if key == "" || ith17Key(e) != key {
 		return false
 	}
 	r := 0

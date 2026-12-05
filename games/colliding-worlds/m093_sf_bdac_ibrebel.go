@@ -66,7 +66,7 @@ func buildBdacIbrebel(f *SFFaction) {
 	publicRegisterUnit(f, 50068, "ibrebel_reckoner", "")
 	publicRegisterUnit(f, 50069, "ibrebel_beam", "")
 	publicRegisterUnit(f, 50070, "ibrebel_specter", "")
-	publicRegisterUnit(f, 50071, "ibrebel_avatar", "")
+	publicRegisterUnit(f, 50071, "ibrebel_effigy", "")
 	publicRegisterUnit(f, 50072, "ibrebel_venom", "")
 	publicRegisterUnit(f, 50073, "ibrebel_gereka", "")
 	publicRegisterUnit(f, 50074, "ibrebel_voma", "")
@@ -78,7 +78,7 @@ func buildBdacIbrebel(f *SFFaction) {
 	publicRegisterUnit(f, 50079, "ibrebel_awakened", "")
 	publicRegisterUnit(f, 50080, "ibrebel_ludirin", "")
 	publicRegisterUnit(f, 50081, "ibrebel_enlightened", "")
-	publicRegisterUnit(f, 50082, "ibrebel_mantis", "")
+	publicRegisterUnit(f, 50082, "ibrebel_stomper", "")
 	publicRegisterUnit(f, 50083, "ibrebel_nigufut", "")
 
 	publicRegisterUnit(f, 50084, "ibrebel_redeemer", "")

@@ -6,6 +6,7 @@ import type {CloudSlot} from './cloud-types';
 import {HttpError,requestJson} from './http-json';
 import {unpackGame} from './save-wire';
 import {validateGame} from './saves';
+import {modDatabase} from './mod-hooks';
 
 export type CareerAccount={displayName:string;isDeveloper:boolean};
 export type StartStage='account'|'database'|'career';
@@ -26,7 +27,7 @@ export async function loadCareerStart(signal:AbortSignal,onStage:(stage:StartSta
  // Login works even if the larger football asset is slow or temporarily unavailable.
  const source=await requestJson<Database>('/data/football.json',{signal,cache:'default'},1,{timeoutMs:20_000});
  if(!Array.isArray(source.leagues)||!source.rosters||typeof source.rosters!=='object')throw Error('선수단 데이터를 불러오지 못했습니다.');
- const db=thamesDatabase(source);
+ const db=modDatabase(thamesDatabase(source));
  if(!Array.isArray(db.leagues)||!db.rosters||typeof db.rosters!=='object')throw Error('선수단 데이터를 불러오지 못했습니다.');
  const base={authRequired:false as const,db,...result};
 const eligible=result.slots.filter(acceptsSlotMode);

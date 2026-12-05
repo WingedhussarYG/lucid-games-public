@@ -1,10 +1,5 @@
 package main
 
-func r24tGroundCart(id int) bool {
-	su := sfUnitByID[id]
-	return su != nil && su.Role == RTrader && su.Bld == BMarket && r24tFantasySF(su.f)
-}
-
 func r24tShipTune(u *UnitData) {
 	u.Cat = "ship"
 	u.Fly = false

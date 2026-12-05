@@ -1554,7 +1554,7 @@ func (b *fwwB) groundDetail(r float64) {
 		m.SetMat(MatFlat)
 		for i := 0; i < 2; i++ {
 			p := v3(r*(0.7-0.25*float64(i)), r*(0.62-1.2*float64(i)), z+0.002)
-			b.flat(p, 0.09, 0.06, 8, float64(i), fwwWarp.Scale(0.55))
+			b.flat(p, 0.09, 0.06, 8, float64(i), fwwRift.Scale(0.55))
 		}
 	case fwwFLz:
 		z = 0.072
@@ -1600,7 +1600,7 @@ func (b *fwwB) torch(p V3, h float64) {
 	b.stack(p.X, p.Y, p.Z+h, 6, 0, b.iron.Scale(0.8), [2]float64{0, 0.018}, [2]float64{0.04, 0.034})
 	fire := hexc(0xffa030)
 	if b.fac == fwwFSk {
-		fire = fwwWarp
+		fire = fwwRift
 	} else if b.fac == fwwFLz {
 		fire = b.glow
 	}
@@ -1961,7 +1961,7 @@ func (b *fwwB) roofDetail(f Frame, hx, hy, h, ov float64, n int, col RGB, mat Ma
 			xpcSpike(m, p, p.Add(v3(0.02*sx, 0, 0.2)), 0.018, b.iron)
 			if sx > 0 {
 				m.SetMat(MatFlat)
-				m.GlowDot(fwwWarp, p.Add(v3(0, 0, 0.1)), 0.025)
+				m.GlowDot(fwwRift, p.Add(v3(0, 0, 0.1)), 0.025)
 			}
 		case fwwFLz:
 			m.SetMat(MatMetal)
@@ -2069,7 +2069,7 @@ func (b *fwwB) workshop2() {
 		m.SetMat(MatMetal)
 		b.pipe([]V3{v3(cx+0.05, cy, z+0.05), v3(cx+0.07, cy, z+0.3)}, 0.03, b.iron)
 		m.SetMat(MatFlat)
-		m.GlowDot(fwwWarp, v3(cx+0.07, cy, z+0.34), 0.04)
+		m.GlowDot(fwwRift, v3(cx+0.07, cy, z+0.34), 0.04)
 		g := v3(-s*0.08, -s*0.06-s*0.22-0.03, 0.42)
 		m.SetMat(MatMetal)
 		m.Torus(g, v3(0, 1, 0), 0.11, 0.016, 12, 4, fwwBrass)
@@ -2296,13 +2296,13 @@ func (b *fwwB) mine2(x, y, r float64) {
 			m.SetMat(MatCrystal)
 			for j := 0; j < 3; j++ {
 				dd := d.Add(v3(0.3*float64(j-1), 0.2*float64(j%2), 0)).Norm()
-				m.LatheAxis(p, dd, 0.09+0.04*float64(j%2), [][2]float64{{0, 0.022}, {0.6, 0.02}, {1, 0}}, 5, fwwWarp.Scale(0.85), true)
+				m.LatheAxis(p, dd, 0.09+0.04*float64(j%2), [][2]float64{{0, 0.022}, {0.6, 0.02}, {1, 0}}, 5, fwwRift.Scale(0.85), true)
 			}
 			m.SetMat(MatFlat)
-			m.GlowDot(fwwWarp, p.Add(d.Mul(0.06)), 0.035)
+			m.GlowDot(fwwRift, p.Add(d.Mul(0.06)), 0.035)
 		}
 		b.cart(f.P(r*0.9, -0.0, 0), 0.22, 0)
-		b.ore(f.P(r*0.9, 0, 0.12), 0.05, fwwWarp.Scale(0.6), fwwWarp)
+		b.ore(f.P(r*0.9, 0, 0.12), 0.05, fwwRift.Scale(0.6), fwwRift)
 	case fwwFLz:
 		m.SetMat(MatCut)
 		for _, s := range []float64{-1, 1} {
@@ -2391,7 +2391,7 @@ func (b *fwwB) tower2(r, h float64, top V3) {
 			p := top.Add(v3(r*1.12, -r*0.4, -0.03-0.035*float64(j)))
 			m.Torus(p, v3(float64(j%2), float64(1-j%2), 0), 0.012, 0.004, 6, 3, b.iron)
 		}
-		b.warpLamp(v3(r*1.5, r*1.2, 0.04), 0.4)
+		b.riftLamp(v3(r*1.5, r*1.2, 0.04), 0.4)
 	case fwwFLz:
 		b.brazier(v3(r*1.55, r*1.55, 0.04), 0.045)
 		b.brazier(v3(r*1.55, -r*1.55, 0.04), 0.045)
@@ -2451,8 +2451,8 @@ func (b *fwwB) moundDetail(cx, cy, r, h float64) {
 		p := surf(a, h*(0.3+0.15*float64(i)), 0.005)
 		q := surf(a+0.15, h*(0.35+0.15*float64(i)), 0.005)
 		m.SetMat(MatFlat)
-		m.Groove(p, q, v3(math.Cos(a), math.Sin(a), 0.3).Norm(), 0.014, fwwWarp.Scale(0.8))
-		m.GlowDot(fwwWarp, lerp3(p, q, 0.5), 0.022)
+		m.Groove(p, q, v3(math.Cos(a), math.Sin(a), 0.3).Norm(), 0.014, fwwRift.Scale(0.8))
+		m.GlowDot(fwwRift, lerp3(p, q, 0.5), 0.022)
 	}
 	m.SetMat(MatSkin)
 	for i := 0; i < 3; i++ {
@@ -2490,7 +2490,7 @@ func (b *fwwB) roofAge(f Frame, hx, hy, h, ov float64, col RGB, mat Mat) {
 		m.BevelBox(f.At(xd, ys-d/2+0.01, zs+dh/2), w, d/2+0.01, dh/2, 0.004, fva, fva.Scale(1.08))
 		m.SetMat(MatFlat)
 		fy := ys + 0.012
-		gl := ternRGB(b.fac == fwwFSk, fwwWarp.Scale(0.7), hexc(0xd88a38))
+		gl := ternRGB(b.fac == fwwFSk, fwwRift.Scale(0.7), hexc(0xd88a38))
 		m.Face(gl, f.P(xd-w*0.55, fy, zs+dh*0.2), f.P(xd+w*0.55, fy, zs+dh*0.2), f.P(xd+w*0.55, fy, zs+dh*0.8), f.P(xd-w*0.55, fy, zs+dh*0.8))
 		m.Groove(f.P(xd, fy+0.002, zs+dh*0.2), f.P(xd, fy+0.002, zs+dh*0.8), f.Y, 0.008, b.woodD)
 		m.Groove(f.P(xd-w*0.55, fy+0.002, zs+dh*0.5), f.P(xd+w*0.55, fy+0.002, zs+dh*0.5), f.Y, 0.008, b.woodD)
@@ -2511,7 +2511,7 @@ func (b *fwwB) roofAge(f Frame, hx, hy, h, ov float64, col RGB, mat Mat) {
 			m.SetMat(MatMetal)
 			m.LatheAxis(v3(p.X, p.Y, f.O.Z+z0), v3(0, 0, 1), h*0.45+0.28, [][2]float64{{0, 0.035}, {0.85, 0.035}, {0.9, 0.05}, {1, 0.045}}, 10, b.iron, true)
 			m.SetMat(MatFlat)
-			m.GlowDot(fwwWarp, v3(p.X, p.Y, f.O.Z+h+0.3), 0.04)
+			m.GlowDot(fwwRift, v3(p.X, p.Y, f.O.Z+h+0.3), 0.04)
 		} else {
 			m.SetMat(MatStone)
 			b.stack(p.X, p.Y, f.O.Z+z0, 4, 0.3, b.stone, [2]float64{0, 0.065}, [2]float64{h*0.45 + 0.2, 0.055}, [2]float64{h*0.45 + 0.21, 0.07}, [2]float64{h*0.45 + 0.26, 0.07})
@@ -2596,8 +2596,8 @@ func dwhwGlyph(m *Mesh, f Frame, s float64, fac int, col RGB) {
 }
 
 const (
-	fleIsen = iota
-	fleMord
+	fleIronvale = iota
+	fleAshland
 	_
 	_
 )
@@ -2618,7 +2618,7 @@ func fleStyle(c *SFBCtx) *fleBS {
 	b := &fleBS{Age: c.Age, S: c.S, PC: c.PC, C: c, Shadow: hexc(0x0e0c0b)}
 	switch c.F.Key {
 	case "fwc_atlantica":
-		b.Fac = fleMord
+		b.Fac = fleAshland
 		b.Stone, b.Stone2, b.Roof = hexc(0x3c3431), hexc(0x4d4039), hexc(0x2c2829)
 		b.Wood, b.Iron, b.Trim = hexc(0x4a3524), hexc(0x302d2e), hexc(0x6e3c24)
 		b.Glow, b.Cloth, b.Mark, b.Win = hexc(0xff6a22), hexc(0x1e1817), hexc(0xd8321e), hexc(0xff7a30)
@@ -2636,7 +2636,7 @@ func fleStyle(c *SFBCtx) *fleBS {
 		b.Glow, b.Cloth, b.Mark, b.Win = hexc(0x9ed7e8), hexc(0x252e40), hexc(0xc8d8e2), hexc(0x9ed7e8)
 		b.SM, b.RM = MatCut, MatSlate
 	default:
-		b.Fac = fleIsen
+		b.Fac = fleIronvale
 		b.Stone, b.Stone2, b.Roof = hexc(0x3d403f), hexc(0x56534c), hexc(0x30343a)
 		b.Wood, b.Iron, b.Trim = hexc(0x5a4430), hexc(0x3c3f42), hexc(0x8c9190)
 		b.Glow, b.Cloth, b.Mark, b.Win = hexc(0xf08a30), hexc(0x1b1b1c), hexc(0xece8dc), hexc(0xf0a050)
@@ -2732,7 +2732,7 @@ func (b *fleBS) door(m *Mesh, p V3, ax int, w, h float64) {
 		top := h * (0.62 + 0.38*s)
 		return []V3{P(-hw, 0, o), P(hw, 0, o), P(hw, top*0.72, o), P(hw*0.62, top*0.93, o), P(0, top, o), P(-hw*0.62, top*0.93, o), P(-hw, top*0.72, o)}
 	}
-	if b.Fac == fleMord {
+	if b.Fac == fleAshland {
 		arch = func(s, o float64) []V3 {
 			hw := w / 2 * s
 			top := h * (0.62 + 0.38*s)
@@ -2768,7 +2768,7 @@ func (b *fleBS) win(m *Mesh, p V3, ax int, w, h float64, lit bool) {
 	}
 	m.SetMat(MatFlat)
 	pts := []V3{P(-w/2, 0, 0.014), P(w/2, 0, 0.014), P(w/2, h*0.8, 0.014), P(0, h, 0.014), P(-w/2, h*0.8, 0.014)}
-	if b.Fac == fleAng || b.Fac == fleIsen {
+	if b.Fac == fleAng || b.Fac == fleIronvale {
 		pts = []V3{P(-w/2, 0, 0.014), P(w/2, 0, 0.014), P(w/2, h*0.75, 0.014), P(w*0.25, h*0.95, 0.014), P(0, h, 0.014), P(-w*0.25, h*0.95, 0.014), P(-w/2, h*0.75, 0.014)}
 	}
 	if lit {
@@ -2783,7 +2783,7 @@ func (b *fleBS) win(m *Mesh, p V3, ax int, w, h float64, lit bool) {
 	} else {
 		fleBox(m, c.X, c.Y, c.Z, w*0.75, 0.016, 0.012, b.Stone2.Scale(1.1), b.Stone2.Scale(1.2))
 	}
-	if b.Fac == fleMord {
+	if b.Fac == fleAshland {
 		m.SetMat(MatMetal)
 		xpcSpike(m, P(-w*0.4, h*1.02, 0.01), P(-w*0.7, h*1.35, 0.06), 0.012, b.Iron)
 		xpcSpike(m, P(w*0.4, h*1.02, 0.01), P(w*0.7, h*1.35, 0.06), 0.012, b.Iron)
@@ -2804,7 +2804,7 @@ type fleHO struct {
 func (b *fleBS) hall(m *Mesh, cx, cy, w, d, h float64, o fleHO) float64 {
 	z0 := 0.06
 	tp := o.Taper
-	if tp == 0 && b.Fac == fleMord {
+	if tp == 0 && b.Fac == fleAshland {
 		tp = 0.07
 	}
 	m.SetMat(MatCut)
@@ -2902,7 +2902,7 @@ func (b *fleBS) parapet(m *Mesh, cx, cy, w, d, z float64) {
 			default:
 				x, y = cx-w/2+t/2, cy+u
 			}
-			if b.Fac == fleMord {
+			if b.Fac == fleAshland {
 				m.SetMat(MatMetal)
 				xpcSpike(m, v3(x, y, z+0.05), v3(x, y, z+0.16), 0.02, b.Iron)
 				continue
@@ -2927,7 +2927,7 @@ func (b *fleBS) roof(m *Mesh, cx, cy, w, d, z, rh float64) float64 {
 		switch b.Fac {
 		case fleAng:
 			rh = A * 0.85
-		case fleMord:
+		case fleAshland:
 			rh = A * 0.62
 		case fleGob:
 			rh = A * 0.5
@@ -2942,18 +2942,18 @@ func (b *fleBS) roof(m *Mesh, cx, cy, w, d, z, rh float64) float64 {
 	prof := [][2]float64{{-half, -ov * 0.5}, {0, rh}, {half, -ov * 0.5}, {half - th, -ov*0.5 - th*0.2}, {0, rh - th*1.6}, {-half + th, -ov*0.5 - th*0.2}}
 	m.SetMat(b.RM)
 	rc := b.Roof
-	if b.Fac == fleMord && b.Age < 1 || b.Fac == fleGob {
+	if b.Fac == fleAshland && b.Age < 1 || b.Fac == fleGob {
 		m.SetMat(MatFur)
 		rc = b.Roof
-		if b.Fac == fleMord {
+		if b.Fac == fleAshland {
 			rc = hexc(0x5a4636)
 		}
 	}
 	m.Extrude(f, prof, -L/2-ov, L/2+ov, 0.006, rc, rc.Scale(0.85))
 	if !dlteOff {
-		b.roofSkin(m, f, half, L, ov, rh, b.Fac == fleMord && b.Age < 1 || b.Fac == fleGob)
+		b.roofSkin(m, f, half, L, ov, rh, b.Fac == fleAshland && b.Age < 1 || b.Fac == fleGob)
 	}
-	if b.Fac == fleMord && b.Age >= 1 || b.Fac == fleIsen && b.Age >= 2 {
+	if b.Fac == fleAshland && b.Age >= 1 || b.Fac == fleIronvale && b.Age >= 2 {
 		m.SetMat(MatMetal)
 		n := int(L/0.22) + 1
 		for i := 0; i <= n; i++ {
@@ -2974,14 +2974,14 @@ func (b *fleBS) roof(m *Mesh, cx, cy, w, d, z, rh float64) float64 {
 	m.SetMat(MatMetal)
 	ridge0, ridge1 := f.P(0, -L/2-ov, rh+0.005), f.P(0, L/2+ov, rh+0.005)
 	switch b.Fac {
-	case fleIsen:
+	case fleIronvale:
 		m.Rod(ridge0, ridge1, 0.022, 0.022, 4, b.Iron)
 		if b.Age >= 1 {
 			for _, p := range []V3{ridge0, ridge1} {
 				xpcSpike(m, p, p.Add(v3(0, 0, 0.16+0.03*float64(b.Age))), 0.025, b.Iron)
 			}
 		}
-	case fleMord:
+	case fleAshland:
 		m.Rod(ridge0, ridge1, 0.025, 0.025, 4, b.Iron)
 		n := int(L/0.18) + 1
 		for i := 0; i <= n; i++ {
@@ -3010,7 +3010,7 @@ func (b *fleBS) roof(m *Mesh, cx, cy, w, d, z, rh float64) float64 {
 			m.Rod(p.Add(across.Mul(0.1)).Add(v3(0, 0, -0.06)), p.Add(across.Mul(-0.08)).Add(v3(0, 0, 0.12)), 0.018, 0.014, 5, b.Wood)
 		}
 	}
-	if b.Fac != fleMord || b.Age >= 1 {
+	if b.Fac != fleAshland || b.Age >= 1 {
 		m.SetMat(MatPlank)
 		n := int(L / 0.2)
 		for i := 0; i <= n; i++ {
@@ -3051,7 +3051,7 @@ func (b *fleBS) roof(m *Mesh, cx, cy, w, d, z, rh float64) float64 {
 func (b *fleBS) tower(m *Mesh, x, y, r, h float64) float64 {
 	z0 := 0.05
 	n := 8
-	if b.Fac == fleMord {
+	if b.Fac == fleAshland {
 		n = 6
 	}
 	switch b.Fac {
@@ -3080,7 +3080,7 @@ func (b *fleBS) tower(m *Mesh, x, y, r, h float64) float64 {
 	}
 	m.SetMat(b.SM)
 	rb := r * 1.22
-	if b.Fac == fleMord {
+	if b.Fac == fleAshland {
 		rb = r * 1.35
 	}
 	zs := []float64{z0, z0 + h*0.18, z0 + h*0.85, z0 + h}
@@ -3117,7 +3117,7 @@ func (b *fleBS) tower(m *Mesh, x, y, r, h float64) float64 {
 	zt += 0.1
 	rt := r * 1.15
 	switch b.Fac {
-	case fleIsen:
+	case fleIronvale:
 		m.SetMat(b.SM)
 		for i := 0; i < 8; i += 2 {
 			a := 2 * math.Pi * float64(i) / 8
@@ -3135,7 +3135,7 @@ func (b *fleBS) tower(m *Mesh, x, y, r, h float64) float64 {
 			b.brazier(m, v3(x, y, zt), 0.07)
 		}
 		return zt + h*0.32
-	case fleMord:
+	case fleAshland:
 		m.SetMat(MatMetal)
 		k := 6
 		for i := 0; i < k; i++ {
@@ -3174,7 +3174,7 @@ func (b *fleBS) tower(m *Mesh, x, y, r, h float64) float64 {
 func (b *fleBS) banner(m *Mesh, p V3, h float64, face int) {
 	m.SetMat(MatBark)
 	pole := b.Wood.Scale(0.75)
-	if b.Fac == fleMord || b.Fac == fleIsen {
+	if b.Fac == fleAshland || b.Fac == fleIronvale {
 		m.SetMat(MatMetal)
 		pole = b.Iron
 	}
@@ -3189,13 +3189,13 @@ func (b *fleBS) banner(m *Mesh, p V3, h float64, face int) {
 	bl := h * 0.42
 	cb := top.Add(v3(0, 0, -0.03)).Add(nrm.Mul(0.025))
 	m.Rod(cb.Add(t.Mul(-bw*0.6)), cb.Add(t.Mul(bw*0.6)), 0.01, 0.01, 4, pole)
-	if b.Fac == fleMord {
+	if b.Fac == fleAshland {
 		xpcSpike(m, cb.Add(t.Mul(bw*0.6)), cb.Add(t.Mul(bw*0.8)).Add(v3(0, 0, 0.04)), 0.01, b.Iron)
 		xpcSpike(m, cb.Add(t.Mul(-bw*0.6)), cb.Add(t.Mul(-bw*0.8)).Add(v3(0, 0, 0.04)), 0.01, b.Iron)
 	}
 	if b.Fac == fleGob {
 		b.skull(m, top.Add(v3(0, 0, 0.02)), 0.035)
-	} else if b.Fac == fleIsen || b.Fac == fleAng {
+	} else if b.Fac == fleIronvale || b.Fac == fleAng {
 		m.SetMat(MatMetal)
 		xpcSpike(m, top, top.Add(v3(0, 0, 0.06)), 0.012, b.Trim)
 	}
@@ -3227,7 +3227,7 @@ func (b *fleBS) emblem(m *Mesh, f Frame, s float64) {
 		return f.P(x*s, 0, z*s)
 	}
 	switch b.Fac {
-	case fleIsen:
+	case fleIronvale:
 		m.Face(b.Mark, P(-0.28, -0.42), P(0.28, -0.42), P(0.3, 0.05), P(-0.3, 0.05))
 		for i := 0; i < 4; i++ {
 			x := -0.25 + float64(i)*0.165
@@ -3235,7 +3235,7 @@ func (b *fleBS) emblem(m *Mesh, f Frame, s float64) {
 			m.Face(b.Mark, P(x-0.06, 0.05), P(x+0.06, 0.05), P(x+0.05, 0.05+l), P(x-0.05, 0.05+l))
 		}
 		m.Face(b.Mark, P(-0.28, -0.25), P(-0.3, -0.05), P(-0.55, 0.18), P(-0.6, 0.1))
-	case fleMord:
+	case fleAshland:
 		m.Face(b.Mark, P(-0.5, 0), P(0, 0.28), P(0.5, 0), P(0, -0.28))
 		m.Face(hexc(0xffb040), P(-0.3, 0), P(0, 0.16), P(0.3, 0), P(0, -0.16))
 		m.Face(hexc(0x100808), P(-0.04, 0), P(0, 0.22), P(0.04, 0), P(0, -0.22))
@@ -3330,7 +3330,7 @@ func (b *fleBS) scaffold(m *Mesh, x0, y0, x1, y1, z1 float64, lv int) {
 
 func (b *fleBS) chimney(m *Mesh, x, y, z0, r, h float64) {
 	m.SetMat(MatBrick)
-	if b.Fac != fleIsen {
+	if b.Fac != fleIronvale {
 		m.SetMat(b.SM)
 	}
 	fleRingZ(m, x, y, []float64{z0, z0 + h*0.85, z0 + h}, []float64{r, r * 0.82, r * 0.95}, 8, 0, b.Stone.Mix(hexc(0x5a3a2a), 0.25), false)
@@ -3353,7 +3353,7 @@ func fleRingTop(x, y, z, r float64, n int) []V3 {
 
 func (b *fleBS) furnace(m *Mesh, x, y, r, h float64) {
 	m.SetMat(MatBrick)
-	if b.Fac != fleIsen {
+	if b.Fac != fleIronvale {
 		m.SetMat(b.SM)
 	}
 	col := b.Stone.Mix(hexc(0x5a3a2a), 0.3)
@@ -3584,7 +3584,7 @@ func (b *fleBS) statue(m *Mesh, x, y, h float64) {
 			p := v3(x+math.Cos(a)*h*0.05, y+math.Sin(a)*h*0.05, z+h*0.68)
 			m.Rod(p, p.Add(v3(0, 0, h*0.1)), h*0.012, 0.002, 4, col)
 		}
-	case fleMord:
+	case fleAshland:
 		m.Sphere(x, y, z+h*0.64, h*0.06, 6, col)
 		for _, s := range []float64{-1, 1} {
 			xpcSpike(m, v3(x, y+s*h*0.05, z+h*0.66), v3(x+h*0.03, y+s*h*0.12, z+h*0.8), h*0.02, col)
@@ -3776,7 +3776,7 @@ func (b *fleBS) keep(m *Mesh, hw float64, castle bool) {
 		kw, kd, kh, kx = hw*0.75, hw*0.9, 1.15+0.08*a, -hw*0.2
 	}
 	ho := fleHO{Door: true, Win: true, Buttress: true, DoorW: 0.42}
-	if b.Fac == fleMord {
+	if b.Fac == fleAshland {
 		ho.Taper = 0.1
 		ho.Flat = b.Age >= 2
 	}
@@ -3812,14 +3812,14 @@ func (b *fleBS) keep(m *Mesh, hw float64, castle bool) {
 		b.banner(m, v3(hw*0.3, hw*0.86, 0.06), 1.2, 1)
 	}
 	switch b.Fac {
-	case fleIsen:
+	case fleIronvale:
 		if b.Age == 0 && !castle {
 			b.scaffold(m, kx-kw*0.2, kd/2+0.02, kx+kw*0.3, kd/2+0.3, kh*0.9, 2)
 		}
 		if !castle {
 			b.furnace(m, -hw*0.78, -hw*0.72, 0.28, 0.75+0.1*a)
 		}
-	case fleMord:
+	case fleAshland:
 		b.spikes(m, v3(hw*0.95, -hw*0.95, 0.05), v3(hw*0.95, -0.55, 0.05), v3(1, 0, 0), 4, 0.3, false)
 		b.spikes(m, v3(hw*0.95, 0.55, 0.05), v3(hw*0.95, hw*0.95, 0.05), v3(1, 0, 0), 4, 0.3, false)
 	case fleAng:
@@ -3844,7 +3844,7 @@ func (b *fleBS) curtain(m *Mesh, x0, y0, x1, y1, h float64) {
 			if d > w {
 				x, y = cx, cy+u
 			}
-			if b.Fac == fleMord {
+			if b.Fac == fleAshland {
 				m.SetMat(MatMetal)
 				xpcSpike(m, v3(x, y, h), v3(x, y, h+0.12), 0.02, b.Iron)
 			} else if i%2 == 0 {
@@ -3875,7 +3875,7 @@ func (b *fleBS) house(m *Mesh, hw float64) {
 		m.SetMat(MatBark)
 		m.Rod(v3(hw*0.9, -0.55, 0.05), v3(hw*0.9, -0.55, 0.6), 0.02, 0.015, 5, b.Wood.Scale(0.8))
 		b.skull(m, v3(hw*0.9, -0.55, 0.64), 0.04)
-	case fleMord:
+	case fleAshland:
 		if a < 2 {
 			b.tent(m, -0.2, 0.25, 0.42, 0.75)
 			b.tent(m, 0.35, -0.35, 0.34, 0.6)
@@ -3889,7 +3889,7 @@ func (b *fleBS) house(m *Mesh, hw float64) {
 			b.tent(m, 0.55, 0.5, 0.25, 0.45)
 		}
 		b.spikes(m, v3(hw*0.95, -hw*0.95, 0.05), v3(hw*0.95, hw*0.95, 0.05), v3(1, 0, 0), 5, 0.25, true)
-	case fleIsen:
+	case fleIronvale:
 		if a == 0 {
 			b.tent(m, -0.15, 0.1, 0.45, 0.8)
 			b.barrels(m, 0.45, -0.6, 3)
@@ -3923,7 +3923,7 @@ func (b *fleBS) tent(m *Mesh, x, y, r, h float64) {
 	}
 	m.SetMat(MatFur)
 	col := hexc(0x6a5440)
-	if b.Fac == fleMord {
+	if b.Fac == fleAshland {
 		col = hexc(0x4e3c30)
 	}
 	fleRingZ(m, x, y, []float64{0.05, h * 0.3, h}, []float64{r, r * 0.75, 0.02}, 6, 0.2, col, false)
@@ -3964,7 +3964,7 @@ func (b *fleBS) lumber(m *Mesh, hw float64) {
 	m.SetMat(MatMetal)
 	m.Rod(v3(0.5, 0.5, 0.19), v3(0.42, 0.56, 0.4), 0.01, 0.01, 4, b.Wood.Scale(0.7))
 	xpcSpike(m, v3(0.5, 0.5, 0.2), v3(0.58, 0.48, 0.24), 0.03, b.Iron.Scale(1.3))
-	if b.Fac == fleIsen && b.Age >= 1 {
+	if b.Fac == fleIronvale && b.Age >= 1 {
 		for i := 0; i < 3; i++ {
 			m.SetMat(MatBark)
 			m.LatheAxis(v3(-0.75+float64(i)*0.2, -0.75, 0.05), v3(0, 0, 1), 0.12, [][2]float64{{0, 0.07}, {1, 0.06}}, 7, b.Wood, true)
@@ -3981,7 +3981,7 @@ func (b *fleBS) lumber(m *Mesh, hw float64) {
 func (b *fleBS) mine(m *Mesh, hw float64) {
 	a := float64(b.Age)
 	switch b.Fac {
-	case fleIsen:
+	case fleIronvale:
 		b.furnace(m, -0.2, 0.05, 0.5, 0.9+0.08*a)
 		b.rocks(m, 0.55, -0.55, 0.3, 3, 2)
 		if b.Age >= 1 {
@@ -4055,7 +4055,7 @@ func (b *fleBS) larder(m *Mesh, hw float64) {
 func (b *fleBS) farm(m *Mesh, hw float64) {
 	soil := hexc(0x4a3e2e)
 	crop := hexc(0x6c7040)
-	if b.Fac == fleMord {
+	if b.Fac == fleAshland {
 		soil, crop = hexc(0x3a3028), hexc(0x5a5a38)
 	}
 	if b.Fac == fleAng {
@@ -4084,7 +4084,7 @@ func (b *fleBS) farm(m *Mesh, hw float64) {
 	m.SetMat(MatBark)
 	m.Rod(v3(0.2, 0.1, 0.05), v3(0.2, 0.1, 0.6), 0.015, 0.012, 4, b.Wood)
 	m.Rod(v3(0.2, -0.05, 0.48), v3(0.2, 0.25, 0.48), 0.01, 0.01, 4, b.Wood)
-	if b.Fac == fleGob || b.Fac == fleMord {
+	if b.Fac == fleGob || b.Fac == fleAshland {
 		b.skull(m, v3(0.2, 0.1, 0.63), 0.04)
 	} else {
 		m.SetMat(MatCloth)
@@ -4125,14 +4125,14 @@ func (b *fleBS) dock(m *Mesh, hw float64) {
 func (b *fleBS) barracks(m *Mesh, hw float64) {
 	a := float64(b.Age)
 	switch b.Fac {
-	case fleMord:
+	case fleAshland:
 		b.mass(m, -hw*0.5, 0, 1.1, 1.7, 0.75+0.08*a, fleHO{Door: true, Win: true, DoorW: 0.3})
 		b.drillYard(m, hw*0.02, -hw*0.85, hw*0.92, hw*0.85)
 		b.tower(m, -hw*0.8, hw*0.8, 0.18, 1.0+0.12*a)
-	case fleIsen:
+	case fleIronvale:
 		b.pit(m, hw*0.2, 0, 0.62)
 		b.mass(m, -hw*0.66, 0, 0.62, 1.5, 0.6+0.05*a, fleHO{Door: true, Win: true, DoorW: 0.26})
-		if b.Fac == fleIsen {
+		if b.Fac == fleIronvale {
 			b.crane(m, v3(hw*0.25, hw*0.75, 0.05), v3(0, -1, 0), 1.1)
 			b.wheel(m, v3(hw*0.75, -hw*0.7, 0.35), v3(1, 0, 0), 0.3)
 			m.SetMat(MatBark)
@@ -4174,7 +4174,7 @@ func (b *fleBS) barracks(m *Mesh, hw float64) {
 func (b *fleBS) archery(m *Mesh, hw float64) {
 	a := float64(b.Age)
 	switch b.Fac {
-	case fleIsen:
+	case fleIronvale:
 		old := b.RM
 		b.RM = MatThatch
 		roofC := b.Roof
@@ -4199,7 +4199,7 @@ func (b *fleBS) archery(m *Mesh, hw float64) {
 		if b.Age >= 2 {
 			b.tent(m, -1.0, 0.95, 0.3, 0.55)
 		}
-	case fleMord:
+	case fleAshland:
 		sand := hexc(0xb8976a)
 		old := b.Stone
 		b.Stone = sand
@@ -4273,12 +4273,12 @@ func (b *fleBS) pen(m *Mesh, hw float64, herd bool) {
 		return
 	}
 	switch b.Fac {
-	case fleIsen:
+	case fleIronvale:
 		b.pit(m, hw*0.25, 0, 0.55)
 		b.fence(m, hw*0.92, hw*0.92, 0.35+0.03*a, 0.0)
 		b.mass(m, -hw*0.6, 0, 0.6, 1.3, 0.5, fleHO{Door: true, DoorW: 0.32, Win: b.Age >= 2})
 		b.bones(m, hw*0.6, hw*0.6)
-	case fleMord:
+	case fleAshland:
 		b.cage(m, hw*0.25, 0, 0.55, 0.6, 0.8+0.05*a)
 		b.mass(m, -hw*0.62, 0, 0.6, 1.4, 0.65, fleHO{Door: true, Win: true, DoorW: 0.3})
 		m.SetMat(MatMetal)
@@ -4457,7 +4457,7 @@ func (b *fleBS) sanctum(m *Mesh, hw float64, k BKind) {
 		return
 	}
 	glow := b.Glow
-	if b.Fac == fleMord && k == BMonastery {
+	if b.Fac == fleAshland && k == BMonastery {
 		b.Glow, b.Win = hexc(0x9aff70), hexc(0xa8ff80)
 	}
 	b.mass(m, -hw*0.2, -hw*0.15, 1.1, 1.3, 0.75+0.05*a, fleHO{Door: true, Win: true, Buttress: true, DoorW: 0.3, Lit: true})
@@ -4539,7 +4539,7 @@ func (b *fleBS) catapult(m *Mesh, p V3, s float64) {
 	m.SetMat(MatMetal)
 	m.Rod(p.Add(v3(0, -0.15*s, 0.48*s)), p.Add(v3(0, 0.15*s, 0.48*s)), 0.02*s, 0.02*s, 5, b.Iron)
 	fleRock(m, p.Add(v3(-0.36*s, 0, 0.84*s)), 0.06*s, b.Stone2, 1)
-	if b.Fac == fleMord {
+	if b.Fac == fleAshland {
 		m.SetMat(MatMetal)
 		fleBox(m, p.X+0.3*s, p.Y, p.Z+0.24*s, 0.07*s, 0.1*s, 0.07*s, b.Iron, b.Iron)
 	}
@@ -4565,7 +4565,7 @@ func (b *fleBS) nest(m *Mesh, hw float64) {
 	h := 1.5 + 0.15*a
 	var top float64
 	switch b.Fac {
-	case fleMord, fleAng:
+	case fleAshland, fleAng:
 		b.tower(m, hw*0.55, -hw*0.55, 0.22, h*0.8)
 		fallthrough
 	default:
@@ -4591,7 +4591,7 @@ func (b *fleBS) nest(m *Mesh, hw float64) {
 	m.SetMat(MatBark)
 	m.Rod(c.Add(v3(0.2, 0, 0.0)), c.Add(v3(0.95, 0, 0.12)), 0.035, 0.025, 5, b.Wood)
 	b.bones(m, hw*0.55, hw*0.55)
-	if b.Fac == fleIsen {
+	if b.Fac == fleIronvale {
 		m.SetMat(MatBark)
 		t := v3(hw*0.6, -hw*0.6, 0.05)
 		m.Rod(t, t.Add(v3(0, 0, 1.0)), 0.04, 0.02, 5, b.Wood.Scale(0.7))
@@ -4609,7 +4609,7 @@ func (b *fleBS) nest(m *Mesh, hw float64) {
 func (b *fleBS) specA(m *Mesh, hw float64) {
 	a := float64(b.Age)
 	switch b.Fac {
-	case fleIsen:
+	case fleIronvale:
 		old, oc := b.RM, b.Roof
 		b.RM, b.Roof = MatThatch, hexc(0x7a6a48)
 		b.hall(m, -hw*0.3, 0, 1.4, 2.3, 0.7, fleHO{Door: true, TimberWall: true, DoorW: 0.4, RoofH: 0.95})
@@ -4619,7 +4619,7 @@ func (b *fleBS) specA(m *Mesh, hw float64) {
 		m.SetMat(MatFlat)
 		m.Glow(b.Glow, v3(hw*0.55, 0, 0.06), v3(hw*0.7, 0, 0.06), v3(hw*0.62, 0, 0.32))
 		b.spikes(m, v3(-hw*0.95, -hw*0.95, 0.05), v3(-hw*0.95, hw*0.95, 0.05), v3(-1, 0, 0), 9, 0.4, true)
-	case fleMord:
+	case fleAshland:
 		b.fence(m, hw*0.92, hw*0.92, 0.75+0.05*a, 0.7)
 		m.SetMat(MatFlat)
 		for _, s := range []float64{-1, 1} {
@@ -4689,7 +4689,7 @@ func (b *fleBS) altar(m *Mesh, hw float64) {
 	}
 	zt := 0.42
 	switch b.Fac {
-	case fleIsen:
+	case fleIronvale:
 		for _, q := range [][2]float64{{1, 1}, {1, -1}, {-1, 1}, {-1, -1}} {
 			b.obelisk(m, q[0]*hw*0.42, q[1]*hw*0.42, 0.13, 1.9+0.15*a, true)
 		}
@@ -4703,7 +4703,7 @@ func (b *fleBS) altar(m *Mesh, hw float64) {
 		m.SetMat(MatFlat)
 		m.Sphere(0, 0, zt+0.85, 0.22, 10, hexc(0x2a2236))
 		m.GlowDot(hexc(0xff8040), v3(0.12, 0, zt+0.88), 0.1)
-	case fleMord:
+	case fleAshland:
 		for _, s := range []float64{-1, 1} {
 			m.SetMat(b.SM)
 			p0 := v3(-0.1, s*0.35, zt)
@@ -4776,18 +4776,18 @@ func (b *fleBS) stones(m *Mesh, hw float64) {
 
 func (b *fleBS) wonder(m *Mesh, hw float64) {
 	switch b.Fac {
-	case fleIsen:
-		b.orthanc(m, hw)
-	case fleMord:
-		b.baradDur(m, hw)
+	case fleIronvale:
+		b.spirekeep(m, hw)
+	case fleAshland:
+		b.blackspire(m, hw)
 	case fleGob:
-		b.gundabad(m, hw)
+		b.greyhold(m, hw)
 	default:
-		b.carnDum(m, hw)
+		b.frostkeep(m, hw)
 	}
 }
 
-func (b *fleBS) orthanc(m *Mesh, hw float64) {
+func (b *fleBS) spirekeep(m *Mesh, hw float64) {
 	black := hexc(0x26292b)
 	m.SetMat(MatCut)
 	fleRingZ(m, 0, 0, []float64{0.04, 0.12}, []float64{hw * 0.95, hw * 0.93}, 24, 0, b.Stone2.Scale(0.9), true)
@@ -4846,11 +4846,11 @@ func (b *fleBS) orthanc(m *Mesh, hw float64) {
 		b.banner(m, v3(hw*0.15, hw*0.8, 0.12), 1.6, 1)
 	}
 	if !dlteOff {
-		b.dlteOrthanc(m, hw)
+		b.dlteSpirekeep(m, hw)
 	}
 }
 
-func (b *fleBS) baradDur(m *Mesh, hw float64) {
+func (b *fleBS) blackspire(m *Mesh, hw float64) {
 	black := hexc(0x262122)
 	m.SetMat(MatStone)
 	for i := 0; i < 3; i++ {
@@ -4908,11 +4908,11 @@ func (b *fleBS) baradDur(m *Mesh, hw float64) {
 		b.brazier(m, v3(hw*0.95, -0.6, 0.05), 0.09)
 	}
 	if !dlteOff {
-		b.dlteBarad(m, hw)
+		b.dlteBlackspire(m, hw)
 	}
 }
 
-func (b *fleBS) gundabad(m *Mesh, hw float64) {
+func (b *fleBS) greyhold(m *Mesh, hw float64) {
 	m.SetMat(MatRock)
 	fleCrag(m, -hw*0.25, 0, []float64{0.05, 1.2, 2.6, 4.0, 5.2}, []float64{hw * 0.8, hw * 0.7, hw * 0.52, hw * 0.3, hw * 0.1}, 13, 11, b.Stone)
 	for i := 0; i < 7; i++ {
@@ -4950,7 +4950,7 @@ func (b *fleBS) gundabad(m *Mesh, hw float64) {
 	}
 }
 
-func (b *fleBS) carnDum(m *Mesh, hw float64) {
+func (b *fleBS) frostkeep(m *Mesh, hw float64) {
 	m.SetMat(MatRock)
 	fleCrag(m, -hw*0.1, 0, []float64{0.05, 0.9, 1.38}, []float64{hw * 0.92, hw * 0.78, hw * 0.66}, 14, 4, b.Stone2.Scale(0.85))
 	for i := 0; i < 6; i++ {

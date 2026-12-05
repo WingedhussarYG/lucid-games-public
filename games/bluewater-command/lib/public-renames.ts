@@ -2,8 +2,8 @@
 // before the rename shows the current names once it is loaded.
 // Display names are replaced in saved text; bare ids only in id-shaped values and keys (boss ids, record keys,
 // image paths). Names players typed themselves change only when the whole name is an earlier display name.
-const NAMES:Record<string,string>={"14df3fae3f5b362c": "엘다 연합", "e90faffad92c6124": "ELTHA Alliance", "c6839952f69cc218": "엘다", "bbf357dd72cacf23": "ELTHA", "9ea8663de178b243": "Eltha", "d3b96f65d31c1417": "헤일의 해저 금고", "1942636ac704c470": "코윈 헤일", "db63b698da2c43f2": "Corwin Hale"};
-const IDS:Record<string,string>={"6f65a51d278dbf63": "eltha", "70312dd3ae7777c1": "eltha", "a9850c0ce9383dd6": "hale"};
+const NAMES:Record<string,string>={"14df3fae3f5b362c": "엘다 연합", "e90faffad92c6124": "ELTHA Alliance", "c6839952f69cc218": "엘다", "bbf357dd72cacf23": "ELTHA", "9ea8663de178b243": "Eltha", "e0e17bf8a30f297a": "데비 존스 로커", "615cf37f8eab72d5": "데비 존스", "db45ee5db9a301cb": "Davy Jones", "0136a239a59a9bd3": "데비 존스의 유령 함대"};
+const IDS:Record<string,string>={"6f65a51d278dbf63": "eltha", "70312dd3ae7777c1": "eltha", "d9becd5d1634f6bb": "jones"};
 const USER=new Set<string>(["*.title"]);
 function fnv(s:string,seed:number){let h=seed>>>0;for(const b of new TextEncoder().encode(s)){h^=b;h=Math.imul(h,0x01000193)>>>0;}return h;}
 const nameHash=(s:string)=>fnv(s,0x811c9dc5).toString(16).padStart(8,'0')+fnv(s,0x2f1a7c3b).toString(16).padStart(8,'0');

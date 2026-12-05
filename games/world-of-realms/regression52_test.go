@@ -8,7 +8,7 @@ import (
 func TestOrleansTransfer52(t *testing.T) {
 	ci := -1
 	for i, c := range campData {
-		if c.Name == "루아르에서 랭스까지" {
+		if c.Name == "잔 다르크" {
 			ci = i
 			break
 		}

@@ -19,7 +19,7 @@ var xgState struct {
 	key  string
 	img  *ebiten.Image
 	done chan []byte
-	warp float32
+	rift float32
 }
 
 func xteGround() (*ebiten.Image, float32) {
@@ -30,9 +30,9 @@ func xteGround() (*ebiten.Image, float32) {
 	if xgState.key != p.Key {
 		xgState.key = p.Key
 		fx := curPlanetFX()
-		xgState.warp = 0.18
+		xgState.rift = 0.18
 		if fx.Detail == dtDeck {
-			xgState.warp = 0
+			xgState.rift = 0
 		}
 		ch := make(chan []byte, 1)
 		xgState.done = ch
@@ -54,7 +54,7 @@ func xteGround() (*ebiten.Image, float32) {
 			return nil, 0
 		}
 	}
-	return xgState.img, xgState.warp
+	return xgState.img, xgState.rift
 }
 
 type xgB struct {
@@ -244,7 +244,7 @@ func xgStyle(p *Planet, fx planetFX, t int) int {
 			return xgsBasalt
 		case snowy:
 			return xgsFrozen
-		case fx.Detail == dtCreep && !green:
+		case fx.Detail == dtBiomat && !green:
 			return xgsOrganic
 		case fx.Detail == dtRubble:
 			return xgsGravel
@@ -256,7 +256,7 @@ func xgStyle(p *Planet, fx planetFX, t int) int {
 			return xgsBasalt
 		case snowy:
 			return xgsNeedles
-		case fx.Detail == dtCreep && !green:
+		case fx.Detail == dtBiomat && !green:
 			return xgsOrganic
 		case p.Plant == plConifer || p.Plant == plRedwood:
 			return xgsNeedles
@@ -274,9 +274,9 @@ func xgStyle(p *Planet, fx planetFX, t int) int {
 		return xgsIce
 	case snowy:
 		return xgsSnow
-	case fx.Detail == dtCreep && !green:
+	case fx.Detail == dtBiomat && !green:
 		return xgsOrganic
-	case fx.Detail == dtCreep:
+	case fx.Detail == dtBiomat:
 		return xgsMoss
 	case green && t == 1:
 		return xgsDryGrass

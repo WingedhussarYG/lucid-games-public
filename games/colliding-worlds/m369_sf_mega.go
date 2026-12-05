@@ -599,6 +599,10 @@ func (r *Renderer) visibleSpiresMega(g *Game, hp *Player) []spireDraw {
 		hw := (fp*isoHX*1.2 + 10) * r.S
 		top := sy - (megaHeight(o)*isoZ+fp*isoHY*0.8+30)*r.S
 		bot := sy + (fp*isoHY*0.8+10)*r.S
+		if o.K == mkWolfKeep { // 요새 정문 다리는 발자국 밖 해자까지 내려온다
+			bot = sy + (fp*isoHY*1.7+10)*r.S
+			hw *= 1.2
+		}
 		if sx+hw < x0 || sx-hw > x1 || top > y1 || bot < y0 {
 			continue
 		}

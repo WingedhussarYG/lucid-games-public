@@ -132,7 +132,7 @@ try{
   const move=await send(reloaded.revision,{type:'sectorOrder',target,operation,round:1,key:'move',sector:1,army:0});assert.equal(move.status,200);const moved=await move.json();const battle=moved.state.surface.operation.battle;assert.ok(battle.log.some(l=>l.kind==='move'&&l.army===0&&l.from===0&&l.sector===1));if(battle.armies[0].sector!==1)assert.ok(battle.log.some(l=>l.kind==='counter'&&l.sector===1&&!l.won));assert.equal((await send(moved.revision,{type:'sectorRetreat',target,operation,round:2})).status,200);
  });
  await test('normal API permits tier 20 ships and fortresses while enforcing megastructure research gates',async()=>{
-  identify('captain@example.com');let d=await (await api.GET()).json();assert.equal((await post(d.revision,{type:'megaBuild',target:0,key:'sunshell'})).status,400);
+  identify('captain@example.com');let d=await (await api.GET()).json();assert.equal((await post(d.revision,{type:'megaBuild',target:0,key:'dyson'})).status,400);
   const C=await import(pathToFileURL(join(temp,'ships.mjs')));const ids=['warship','fortress'].map(category=>C.hulls.findIndex(h=>h.tier===20&&h.category===category));
   assert.equal((await post(d.revision,{type:'buildShip',target:ids[0]})).status,400);
   d.state.tech.nav=d.state.tech.arms=4;d.state.rank=4;d.state.credits=d.state.alloy=1e8;d.state.paused=true;
@@ -142,7 +142,7 @@ try{
  });
  await test('ordinary authenticated API unlocks and preserves megastructures after all requirements are met',async()=>{
   identify('captain@example.com');let d=await (await api.GET()).json();d.state.tech={nav:4,arms:4,industry:4,society:4,physics:4};d.state.rank=4;d.state.credits=d.state.alloy=d.state.science=1e8;for(const w of d.state.worlds.slice(0,3))w.owner=0;d.state.paused=true;sql.prepare('UPDATE campaigns SET state=? WHERE user_id=?').run(JSON.stringify(d.state),key);
-  const response=await post(d.revision,{type:'megaBuild',key:'sunshell',target:0});assert.equal(response.status,200,(await response.clone().json()).error);d=await response.json();assert.equal(d.state.megastructures.length,1);assert.equal(d.state.sandbox,false);assert.equal((await (await api.GET()).json()).state.megastructures.length,1);
+  const response=await post(d.revision,{type:'megaBuild',key:'dyson',target:0});assert.equal(response.status,200,(await response.clone().json()).error);d=await response.json();assert.equal(d.state.megastructures.length,1);assert.equal(d.state.sandbox,false);assert.equal((await (await api.GET()).json()).state.megastructures.length,1);
  });
  await test('API rejects forced monster hire, uncaptured mental control and hostile peace without changing the save',async()=>{
   identify('captain@example.com');let d=await (await api.GET()).json();

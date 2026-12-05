@@ -28,11 +28,11 @@ func init() {
 			BCastle:     "",
 			BWonder:     "",
 		},
-		Build: buildFirstOrder,
+		Build: buildCrownOrder,
 	})
 }
 
-func buildFirstOrder(f *SFFaction) {
+func buildCrownOrder(f *SFFaction) {
 	L := qsCLooks[qsFO]
 	publicRegisterUnit(f, 51062, "ecs_worker", "")
 	publicRegisterUnit(f, 51063, "ecs_medic", "")

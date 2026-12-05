@@ -169,7 +169,7 @@ func qfAHResurrect(g *Game, e *Ent, x, y, r float64, n int, miberi bool) int {
 	for _, v := range g.V17Other.Graves {
 		u := sfUnitByID[v.UID]
 		ownerOK := v.Owner >= 0 && v.Owner < len(g.P)
-		eligible := count < n && u != nil && ownerOK && !productionLimited(g.P[v.Owner], v.UID) && u.Role != RLeader && !sc17MorphOnly[u.Key] && !strings.HasPrefix(u.Key, "v21_mobile_") && g.Allied(e.Owner, v.Owner) && g.Time-v.T <= 90 && math.Hypot(v.X-x, v.Y-y) <= r
+		eligible := count < n && u != nil && ownerOK && !productionLimited(g.P[v.Owner], v.UID) && u.Role != RLeader && !ith17MorphOnly[u.Key] && !strings.HasPrefix(u.Key, "v21_mobile_") && g.Allied(e.Owner, v.Owner) && g.Time-v.T <= 90 && math.Hypot(v.X-x, v.Y-y) <= r
 		if miberi && u != nil {
 			look := qfAHLooks[u.Key]
 			eligible = eligible && (look.Race == "miberi" || look.Race == "nitugez")
@@ -217,18 +217,11 @@ func qfAHCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 		if t == nil {
 			return false
 		}
-		if g.Allied(e.Owner, t.Owner) {
-			if t.HP >= t.St.HP {
-				return false
-			}
-			t.HP = math.Min(t.St.HP, t.HP+a.Dmg)
-		} else {
-			l := qfAHLooks[sc17Key(t)]
-			if l.Race != "undead" && l.Race != "undeadelf" && l.Race != "skeleton" && !strings.Contains(sc17Key(t), "undead") {
-				return false
-			}
-			g.abHurt(e.Owner, e.ID, t, a.Dmg*.5)
+		// heals allies only (2.5.2-public.10: no damage mode)
+		if !g.Allied(e.Owner, t.Owner) || t.HP >= t.St.HP {
+			return false
 		}
+		t.HP = math.Min(t.St.HP, t.HP+a.Dmg)
 	case "invulnerable":
 		qfAHInvulnerable(g, e, a.Dur)
 	case "resurrect", "ancestral":
@@ -260,7 +253,7 @@ func qfAHCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 	case "nobubut":
 		f := sfUnitByID[e.U.ID].f
 		to := "tavern_nobubut"
-		if strings.HasSuffix(sc17Key(e), "_nobubut") {
+		if strings.HasSuffix(ith17Key(e), "_nobubut") {
 			to = "tavern_bodeza"
 		}
 		return qfAHForm(g, e, f.Key+"_"+to)
@@ -328,7 +321,7 @@ func qfAHCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 		qfAHMute(g, t, g.Time+a.Dur)
 		t.Ord = OIdle
 		t.Tgt = 0
-	case "slow", "banish", "haze", "howl", "purge", "roots", "ensnare", "shackle":
+	case "slow", "banish", "haze", "howl", "purge", "roots", "entangle", "shackle":
 		targets := []*Ent{t}
 		if op == "haze" || op == "howl" {
 			targets = qfAHNearby(g, e.Owner, x, y, a.Radius, false)
@@ -352,7 +345,7 @@ func qfAHCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 				if o.Expire > g.Time {
 					g.abHurt(e.Owner, e.ID, o, a.Dmg)
 				}
-			case "roots", "ensnare":
+			case "roots", "entangle":
 				b.Spd = .001
 				qfAHMark(g, o, "roots", g.Time+a.Dur)
 				if op == "roots" {
@@ -430,7 +423,7 @@ func qfAHCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 		qfAHMark(g, e, "windBonus", a.Dmg)
 		qfAHMark(g, e, "windEnd", g.Time+a.Dur)
 	case "wolves":
-		suffix := "spirit_wolf"
+		suffix := "ghost_hound"
 		if p.Age >= 2 {
 			suffix = "dire_wolf"
 		}
@@ -444,13 +437,13 @@ func qfAHCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 				o.Y = y
 			}
 		}
-	case "phoenix":
-		o := qfAHSpawn(g, e, "phoenix", a.Dur)
+	case "flamebird":
+		o := qfAHSpawn(g, e, "flamebird", a.Dur)
 		if o == nil {
 			return false
 		}
 		o.X, o.Y = x, y
-		qfAHMark(g, o, "phoenixEnd", g.Time+a.Dur)
+		qfAHMark(g, o, "flamebirdEnd", g.Time+a.Dur)
 	case "chain", "rivozir", "fork":
 		return qfAHChain(g, e, a, t, op)
 	case "riluzat":
@@ -544,8 +537,11 @@ func qfAHCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 		if t == nil || qfAHHero(t) || t.T != EUnit {
 			return false
 		}
-		g.kill(t, e.Owner)
-		p.Res[RGold] += math.Min(a.Dmg, t.U.Cost.G+t.U.Cost.F*.5+t.U.Cost.W*.5+20)
+		// 2.5.2-public.10: heavy damage instead of an instant kill; gold only when it kills
+		g.abHurt(e.Owner, e.ID, t, t.St.HP*.6)
+		if !t.Alive() {
+			p.Res[RGold] += math.Min(a.Dmg, t.U.Cost.G+t.U.Cost.F*.5+t.U.Cost.W*.5+20)
+		}
 	case "split":
 		return qfAHSplit(g, e, a.Dur)
 	case "taunt":
@@ -575,14 +571,14 @@ func qfAHCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 		case "dogevef":
 			b.Mul = 1.15
 			b.Taken = .8
-		case "avatar":
+		case "effigy":
 			b.Mul = 1.5
 			b.Taken = .55
 		case "berserk":
 			b.Mul = 1.6
 			b.Taken = 1.35
 			b.Spd = 1.2
-		case "bloodlust":
+		case "battlerage":
 			b.Mul = 1.5
 			b.Spd = 1.3
 		case "ethereal":
@@ -687,7 +683,7 @@ func qfAHAI(ai *AI, g *Game, p *Player, e *Ent, a *SFAbility) bool {
 		}
 		return false
 	}
-	if op == "nobubut" && strings.HasSuffix(sc17Key(e), "_nobubut") {
+	if op == "nobubut" && strings.HasSuffix(ith17Key(e), "_nobubut") {
 		return false
 	}
 	if op == "nodugal" && qfAHValue(e, "manaShield") > 0 {

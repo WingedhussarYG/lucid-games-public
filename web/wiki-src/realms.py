@@ -2,7 +2,7 @@
 """World of Realms pages."""
 import collections
 
-from lib import esc, table, kv, ul, h2, h3, p, median, TABS
+from lib import esc, table, kv, ul, h2, h3, p, median, TABS, cheat_section
 from texts import TX
 
 GAME = 'realms'
@@ -24,7 +24,6 @@ FACTS = [
     ('modes.go', r'3000, 3000, 2000, 5000', 'defend-the-wonder defender resources'),
     ('modes.go', r'5000, 5000, 4000, 1000', 'defend-the-wonder attacker resources'),
     ('modes.go', r'd := 8 \+ g\.rng\.Float64\(\)\*4', 'wonder placed 8-12 tiles away'),
-    ('modes.go', r'g\.near\(h\.X, h\.Y, 4\.5,', 'king-of-the-hill radius 4.5'),
     ('modes.go', r'n\*0\.72-g\.Time\*n\*0\.0009', 'battle royale zone shrink'),
     ('modes.go', r'minR := n \* 0\.08', 'battle royale final zone 8%'),
     ('modes.go', r'e\.HP -= 6 \* dt', 'battle royale 6 HP/s'),
@@ -53,6 +52,7 @@ class Model:
     def __init__(self, data, report):
         d = self.d = data['realms']
         self.tac = data.get('realms_tac')
+        self.cheat = data.get('realms_cheat')
         self.tc = data.get('tac_consts')
         self.tnotes = data.get('tac_notes') or []
         self.U = {int(k): v for k, v in d['units'].items()}
@@ -187,6 +187,7 @@ def overview(ctx, M):
     sec('controls', t('controls'))
     b.append(p(esc(t('controls_note')), 'note'))
     b.append(ul(esc(G(ctx, x)) for x in d['help']))
+    cheat_section(ctx, M.cheat, sec, b)
     sec('research', t('research'))
     b.append(p(esc(t('studies_note'))))
     prim, seco = collections.Counter(c['fields'][0] for c in M.civs), collections.Counter(c['fields'][1] for c in M.civs)
@@ -336,21 +337,14 @@ def mode_rules(ctx, M, key):
         out.append(t('m_regicide', castle=B('castle')))
     elif key == 'deathmatch':
         out.append(t('m_deathmatch', res='{R}'))
-    elif key == 'empirewars':
-        out.append(t('m_empirewars', age=age2(ctx, M, 1), lumber=B('lumber'), mining=B('mining'), mill=B('mill'), farm=B('farm'), house=B('house'),
-                     barracks=B('barracks'), res='{S0}'))
     elif key == 'sudden':
         out.append(t('m_sudden', tc=B('tc')))
     elif key == 'wonderrace':
         out.append(t('m_wonderrace', wonder=B('wonder')))
     elif key == 'defendwonder':
         out.append(t('m_defend', age=age2(ctx, M, 3), wonder=B('wonder'), dres='{D}', ares='{A}', min=ctx.num(s['defendSec'] / 60), sec=s['defendSec']))
-    elif key == 'koth':
-        out.append(t('m_koth', years=s['hillYears'], sec=ctx.num(s['hillYears'] * ys)))
     elif key == 'relic':
         out.append(t('m_relic', mon=B('monastery'), years=s['ctrYears'], sec=ctx.num(s['ctrYears'] * ys)))
-    elif key == 'turbo':
-        out.append(t('m_turbo', res='{S1}'))
     elif key == 'battleroyale':
         out.append(t('m_br', monk=G(ctx, d.get('brUnit') or ''), age=age2(ctx, M, 2)))
     elif key == 'tactical':

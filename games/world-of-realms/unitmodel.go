@@ -546,7 +546,7 @@ func humanMesh(m *Mesh, st *ArtStyle, l Look, pc RGB, base V3, pose humanPose) {
 	if l.Sashi {
 		sashimono(m, neck, s, pc)
 	}
-	// 날개 장식(날개 창기병)
+	// 날개 장식(윙드 후사르)
 	if l.Wings {
 		m.Begin(1)
 		m.SetMat(MatFlat)

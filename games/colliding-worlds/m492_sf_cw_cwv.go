@@ -8,7 +8,7 @@ var (
 	rayMagenta = hexc(0xd23cc8)
 	rayGrey    = hexc(0x8a8696)
 	rayGreyD   = hexc(0x4a4652)
-	rayPsi     = hexc(0xff6af0)
+	rayMind    = hexc(0xff6af0)
 	rayGreen   = hexc(0x7ae04a)
 	rayBlack   = hexc(0x1c1820)
 )
@@ -18,7 +18,7 @@ func init() {
 	sfDefine(&SFFaction{Key: "cw_vampires", Name: "진영", NameEn: "Faction", Franchise: "cw", Origin: rayOrigin,
 		Type: "진영", Desc: "",
 		Bonuses: []string{"항목", ""},
-		Pal:     SFPal{Main: rayPurple, Sec: rayGreyD, Acc: rayMagenta, Metal: rayGrey, Glow: rayPsi, Dark: rayBlack},
+		Pal:     SFPal{Main: rayPurple, Sec: rayGreyD, Acc: rayMagenta, Metal: rayGrey, Glow: rayMind, Dark: rayBlack},
 		ProjCol: hexc(0xff70f0), Style: "cw_vampires",
 		Voice:  SFVoice{Lang: "en_vampcorps", FX: 5, Pitch: 0.92},
 		NoBld:  map[BKind]bool{BAirbase: true, BSiege: true},
@@ -80,10 +80,10 @@ func buildZraVampcorps(f *SFFaction) {
 	yr, zra2, add := "base", "base", "base"
 	_ = add
 	mc := func(rng, cool float64) *SFAbility {
-		return rayAb(SFAbility{Key: "cwv_mc", Name: "항목", Kind: AbCustom, Tgt: AtEnemy, Cool: cool, Range: rng, Count: 1, Col: rayPsi})
+		return rayAb(SFAbility{Key: "cwv_mc", Name: "항목", Kind: AbCustom, Tgt: AtEnemy, Cool: cool, Range: rng, Count: 1, Col: rayMind})
 	}
 	wave := func(rad, dmg float64) *SFAbility {
-		return rayAb(SFAbility{Key: "cwv_wave", Name: "항목", Kind: AbBlast, Tgt: AtSelf, Cool: 25, Radius: rad, Dmg: dmg, Col: rayPsi})
+		return rayAb(SFAbility{Key: "cwv_wave", Name: "항목", Kind: AbBlast, Tgt: AtSelf, Cool: 25, Radius: rad, Dmg: dmg, Col: rayMind})
 	}
 
 	publicRegisterUnit(f, 50568, "cwv_slave", "")
@@ -92,7 +92,7 @@ func buildZraVampcorps(f *SFFaction) {
 		Desc: "",
 		Note: "",
 		Abilities: []*SFAbility{
-			rayAb(SFAbility{Key: "cwv_capture", Name: "항목", Kind: AbCustom, Tgt: AtGround, Cool: 45, Range: 1.6, Radius: 1, Col: rayPsi}),
+			rayAb(SFAbility{Key: "cwv_capture", Name: "항목", Kind: AbCustom, Tgt: AtGround, Cool: 45, Range: 1.6, Radius: 1, Col: rayMind}),
 			rayAb(SFAbility{Key: "cwv_repair", Name: "항목", Kind: AbCustom, Tgt: AtGround, Cool: 20, Range: 1.6, Radius: 1, Dmg: 0.5, Col: abcHeal}),
 		}})
 	publicRegisterUnit(f, 50571, "cwv_medic", "")
@@ -101,13 +101,13 @@ func buildZraVampcorps(f *SFFaction) {
 		Desc: "",
 		Abilities: []*SFAbility{rayAb(SFAbility{Key: "cwv_toxin", Name: "항목", Kind: AbCustom, Tgt: AtEnemy, Cool: 12, Range: 9, Dmg: 90, Radius: 1.4,
 			Only: OnlyBio, Col: rayGreen, Est: true})}})
-	f.U(SFUnit{Key: "cwv_clone", Name: "항목", Role: RCaster, Bld: BBarracks, Age: 2, Src: yr,
+	f.U(SFUnit{Key: "cwv_replica", Name: "항목", Role: RCaster, Bld: BBarracks, Age: 2, Src: yr,
 		Desc:      "",
 		Abilities: []*SFAbility{mc(7, 3), wave(2.6, 90)}})
 
 	f.U(SFUnit{Key: "cwv_vuvesed", Name: "항목", Role: RHarvester, Bld: BStable, Age: 1, H: 3.1, Pow: 1.4, Src: yr,
 		Cost: &Cost{W: 200, G: 200}, Desc: "",
-		Abilities: []*SFAbility{rayAb(SFAbility{Key: "cwv_deploy_miner", Name: "항목", Kind: AbCustom, Tgt: AtSelf, Cool: 2, Count: 5, Col: rayPsi})}})
+		Abilities: []*SFAbility{rayAb(SFAbility{Key: "cwv_deploy_miner", Name: "항목", Kind: AbCustom, Tgt: AtSelf, Cool: 2, Count: 5, Col: rayMind})}})
 	publicRegisterUnit(f, 50576, "cwv_tusuta", "")
 	publicRegisterUnit(f, 50577, "cwv_kusodom", "")
 	f.U(SFUnit{Key: "cwv_kdaux", Name: "항목", Role: RLightVeh, Bld: BStable, Age: 2, H: 1.7, Atk: 2, Rng: 2, Src: yr,
@@ -121,7 +121,7 @@ func buildZraVampcorps(f *SFFaction) {
 	f.U(SFUnit{Key: "cwv_bodigek", Name: "항목", Role: RCaster, Bld: BStable, Age: 3, H: 3.0, HP: 700, Spd: 0.7, Arm: [2]float64{4, 7},
 		Cost: &Cost{W: 250, G: 300, S: 100}, NeedTech: true, Src: yr,
 		Desc:      "",
-		Abilities: []*SFAbility{rayAb(SFAbility{Key: "cwv_mm_control", Name: "항목", Kind: AbCustom, Tgt: AtEnemy, Cool: 3, Range: 7, Count: 3, Col: rayPsi})}})
+		Abilities: []*SFAbility{rayAb(SFAbility{Key: "cwv_mm_control", Name: "항목", Kind: AbCustom, Tgt: AtEnemy, Cool: 3, Range: 7, Count: 3, Col: rayMind})}})
 	f.U(SFUnit{Key: "cwv_disc", Name: "항목", Role: RGunship, Bld: BStable, Age: 3, H: 2.6, AA: 1, NeedTech: true, Proj: 9, ProjCol: hexc(0xff60f0), Src: yr,
 		Desc: "",
 		Abilities: []*SFAbility{
@@ -130,7 +130,7 @@ func buildZraVampcorps(f *SFFaction) {
 		}})
 	f.U(SFUnit{Key: "cwv_loru", Name: "항목", Role: RWorker, Bld: BStable, Age: 1, H: 3.6, Pow: 3, Src: yr,
 		Desc:      "",
-		Abilities: []*SFAbility{rayAb(SFAbility{Key: "cwv_deploy_loru", Name: "항목", Kind: AbCustom, Tgt: AtSelf, Cool: 2, Col: rayPsi})}})
+		Abilities: []*SFAbility{rayAb(SFAbility{Key: "cwv_deploy_loru", Name: "항목", Kind: AbCustom, Tgt: AtSelf, Cool: 2, Col: rayMind})}})
 
 	f.U(SFUnit{Key: "cwv_foleve", Name: "항목", Role: RNaval, Bld: BDock, Age: 2, H: 3.6, Pow: 1.5, NeedTech: true, Src: yr,
 		Desc: "",
@@ -147,22 +147,22 @@ func buildZraVampcorps(f *SFFaction) {
 		Desc: "",
 		Note: "",
 		Abilities: []*SFAbility{mc(8, 2.5),
-			rayAb(SFAbility{Key: "cwv_bld_control", Name: "항목", Kind: AbCustom, Tgt: AtGround, Cool: 40, Range: 7, Radius: 1.2, Col: rayPsi}),
+			rayAb(SFAbility{Key: "cwv_bld_control", Name: "항목", Kind: AbCustom, Tgt: AtGround, Cool: 40, Range: 7, Radius: 1.2, Col: rayMind}),
 			wave(3.2, 140)}})
 	f.U(SFUnit{Key: "cwv_vampcorps", Name: "항목", Role: RLeader, Bld: BCastle, H: 1.05, Src: zra2,
 		Desc:      "",
 		Note:      "",
 		Abilities: []*SFAbility{mc(8, 3), wave(3, 120)}})
-	publicRegisterUnit(f, 50589, "cwv_mbrute", "")
+	publicRegisterUnit(f, 50589, "cwv_hulk", "")
 }
 
 func raySupers() []SFSuper {
 	return []SFSuper{
 		{Key: "cwv_reveal", Name: "작전", Desc: "작전",
-			Bld: BBlacksmith, Age: 1, Cost: Cost{G: 50}, Cool: 120, Kind: SupSky, Radius: 9, Dur: 25, Sky: "cwv_reveal", Col: rayPsi},
+			Bld: BBlacksmith, Age: 1, Cost: Cost{G: 50}, Cool: 120, Kind: SupSky, Radius: 9, Dur: 25, Sky: "cwv_reveal", Col: rayMind},
 		{Key: "cwv_patote", Name: "작전", Desc: "작전",
 			Bld: BSpecB, Age: 2, Cost: Cost{G: 200}, Cool: 300, Kind: SupSky, Radius: 3.2, Delay: 3, Sky: "cwv_patote", Col: rayGreen},
-		{Key: "cwv_dominator", Name: "작전", Desc: "작전",
-			Bld: BWonder, Age: 3, Cost: Cost{G: 300, S: 300}, Cool: 420, Kind: SupSky, Radius: 5, Delay: 5, Sky: "cwv_dominator", Col: hexc(0xc050ff)},
+		{Key: "cwv_overseer", Name: "작전", Desc: "작전",
+			Bld: BWonder, Age: 3, Cost: Cost{G: 300, S: 300}, Cool: 420, Kind: SupSky, Radius: 5, Delay: 5, Sky: "cwv_overseer", Col: hexc(0xc050ff)},
 	}
 }

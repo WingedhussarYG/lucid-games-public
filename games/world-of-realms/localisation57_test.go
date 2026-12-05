@@ -14,7 +14,7 @@ func TestRuntimeLocalisation57(t *testing.T) {
 		t.Run(lang.Code, func(t *testing.T) {
 			setLang(lang.Code)
 			missLog = map[string]bool{}
-			for _, line := range helpLines {
+			for _, line := range helpText() {
 				T(line)
 			}
 			for _, c := range GD.Civs {

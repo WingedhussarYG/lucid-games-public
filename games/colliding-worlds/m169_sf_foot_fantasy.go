@@ -54,9 +54,9 @@ func fantasyFootUnit(su *SFUnit) bool {
 		return su.Key == "fhb_deep_wolf_rat" || su.Key == "fhb_giants_zabusun"
 	}
 	switch su.Key {
-	case "fva_warlords_death_knight", "fva_warlords_dufope", "fva_warlords_shade", "fva_warlords_obsidian_statue",
-		"fva_warlords_lich", "fva_warlords_nivipuk", "fva_warlords_gargoyle_stone",
-		"fva_nightwood_pitomun", "fva_nightwood_vudobo", "fva_nightwood_meko", "fva_nightwood_avatar", "fva_nightwood_vengeance",
+	case "fva_warlords_doom_rider", "fva_warlords_dufope", "fva_warlords_shade", "fva_warlords_basalt_idol",
+		"fva_warlords_frostwight", "fva_warlords_nivipuk", "fva_warlords_stonewing_stone",
+		"fva_nightwood_pitomun", "fva_nightwood_vudobo", "fva_nightwood_meko", "fva_nightwood_effigy", "fva_nightwood_vengeance",
 		"fhb_wasteland_mangler", "fhb_orius_donini", "fhb_orius_vifepe",
 		"fhb_giants_rafepon", "fhb_giants_kediriz":
 		return false

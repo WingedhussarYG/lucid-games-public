@@ -4,6 +4,7 @@ import {TeamName,InsideControl,isTeamIdentity,useTeamIdentity} from './team-link
 import {Fragment, isValidElement, cloneElement, createElement, useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type ElementType} from 'react';
 import {localisePersonName,localiseNamedText,personSearchText} from '@/lib/person-localisation';
 import {translateWithCatalog, translateIdentity, type Catalog} from '@/lib/i18n-core';
+import {modText} from '@/lib/lucid-mods';
 export const LANGUAGES=[['ko-KR','한국어'],['en-GB','English (UK)'],['es-ES','Español (España)'],['ja-JP','日本語'],['zh-CN','简体中文'],['de-DE','Deutsch'],['fr-FR','Français']] as const;
 export type Locale=typeof LANGUAGES[number][0];
 const key='sports-suite-language-v1',listeners=new Set<()=>void>(),catalogs=new Map<string,Catalog>();
@@ -35,9 +36,10 @@ export async function setLanguage(locale:Locale,persist=true){
  listeners.forEach(fn=>fn());
 }
 export function localiseText(value:unknown):string{
+ const modded=typeof value==='string'||typeof value==='number'?modText(String(value),selected):undefined;if(modded!==undefined)return modded;
  const text=String(value??''),catalog=catalogs.get(selected),key=text.replace(/\s+/g,' ').trim();const source=selected!=='ko-KR'&&catalog&&Object.hasOwn(catalog.messages,key)?translateWithCatalog(text,catalog):text;return isTeamIdentity(text)?(selected==='ko-KR'?text:translateIdentity(text,catalogs.get(selected))):localiseNamedText(source,selected,value=>selected==='ko-KR'?value:translateWithCatalog(value,catalogs.get(selected)));
 }
-export function ProtectedText({value,person=false,handle=false}:{value:ReactNode;person?:boolean;handle?:boolean}){useLanguage();const team=useTeamIdentity(value);const display=handle?value:typeof value==='string'?!team&&localisePersonName(value,selected)!==value?localisePersonName(value,selected):selected!=='ko-KR'?translateIdentity(value,catalogs.get(selected),person):value:value;return <TeamName value={value} display={display}/>;}
+export function ProtectedText({value,person=false,handle=false}:{value:ReactNode;person?:boolean;handle?:boolean}){useLanguage();const team=useTeamIdentity(value);const display=typeof value==='string'&&modText(value,selected)!==undefined?modText(value,selected)!:handle?value:typeof value==='string'?!team&&localisePersonName(value,selected)!==value?localisePersonName(value,selected):selected!=='ko-KR'?translateIdentity(value,catalogs.get(selected),person):value:value;return <TeamName value={value} display={display}/>;}
 export function LocalisedFragment({children}:{children:ReactNode}){useLanguage();return <>{localiseChildren(children)}</>;}
 function localiseChildren(children:ReactNode):ReactNode{
  if(typeof children==='string')return localiseText(children);

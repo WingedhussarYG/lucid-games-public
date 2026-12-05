@@ -570,7 +570,7 @@ const (
 	_
 	DtGntR
 	_
-	DtDaemonR
+	DtFiendR
 )
 
 func dtRace(o DtHead) dtRaceDef {
@@ -632,7 +632,7 @@ func dtHeadAt(m *Mesh, f Frame, hr float64, o DtHead) *DtSurf {
 			dtBlob(m, f.At(0.7*hr, sd*0.6*hr*d.wide, -0.22*hr).Yaw(sd*0.7), 0.22*hr, 0.28*hr, 0.2*hr, 8, skin)
 		}
 		eye := o.Eye
-		glow := o.EyeGlow || o.Race == DtDaemonR
+		glow := o.EyeGlow || o.Race == DtFiendR
 		if !dtHas(eye) {
 			eye = hexc(0xe6e2d6)
 			if glow {
@@ -2330,7 +2330,7 @@ func (b *fleBS) wallSkin(m *Mesh, cx, cy, w0, d0, w1, d1, z0, z1 float64, timber
 	}
 	line := b.Stone.Scale(0.58)
 	switch b.Fac {
-	case fleMord:
+	case fleAshland:
 		b.joints(m, cx, cy, w0, d0, w1, d1, z0, z1, 0.11, 0.2, line)
 		old := m.SetMat(MatMetal)
 		for ax := 0; ax < 2; ax++ {
@@ -2342,7 +2342,7 @@ func (b *fleBS) wallSkin(m *Mesh, cx, cy, w0, d0, w1, d1, z0, z1 float64, timber
 			}
 		}
 		m.SetMat(old)
-	case fleIsen:
+	case fleIronvale:
 		b.joints(m, cx, cy, w0, d0, w1, d1, z0, z1, 0.09, 0.19, line)
 		b.quoins(m, cx, cy, w0, d0, w1, d1, z0, z1, 0.09, b.Stone2)
 		old := m.SetMat(MatMetal)
@@ -2394,7 +2394,7 @@ func (b *fleBS) wallSkin(m *Mesh, cx, cy, w0, d0, w1, d1, z0, z1 float64, timber
 func (b *fleBS) dlteArch(w, h, k float64) [][2]float64 {
 	a, t := w/2*k, h*(1+(k-1)*0.45)
 	switch b.Fac {
-	case fleMord:
+	case fleAshland:
 		return [][2]float64{{-a, -0.001}, {a, -0.001}, {a, t * 0.58}, {a * 0.45, t * 0.86}, {0, t}, {-a * 0.45, t * 0.86}, {-a, t * 0.58}}
 	case fleAng:
 		return [][2]float64{{-a, -0.001}, {a, -0.001}, {a, t * 0.68}, {a * 0.55, t * 0.9}, {0, t}, {-a * 0.55, t * 0.9}, {-a, t * 0.68}}
@@ -2443,7 +2443,7 @@ func (b *fleBS) winD(m *Mesh, p V3, ax int, w, h float64, lit bool) {
 	dtBBox(m, f, -w*0.5, w*0.5, 0.021, 0.027, h*0.5-0.005, h*0.5+0.005, 0, bar)
 	m.SetMat(MatCut)
 	dtBBox(m, f, -w*0.8, w*0.8, -0.004, 0.034, -0.026, -0.002, 0, fc.Scale(1.06))
-	if b.Fac == fleMord {
+	if b.Fac == fleAshland {
 		m.SetMat(MatMetal)
 		for _, s := range []float64{-1, 1} {
 			dtTaper(m, f.P(s*w*0.5, 0.01, h*1.05), f.P(s*w*0.9, 0.06, h*1.42), V3{}, 0.012, 0.001, 4, b.Iron)
@@ -2490,7 +2490,7 @@ func (b *fleBS) doorD(m *Mesh, p V3, ax int, w, h float64) {
 	m.SetMat(MatCut)
 	dtBBox(m, f, -0.035, 0.035, -0.004, 0.05, h*1.0, h*1.0+0.07, 0.006, fc.Scale(1.1))
 	switch b.Fac {
-	case fleMord:
+	case fleAshland:
 		m.SetMat(MatMetal)
 		for _, s := range []float64{-1, 0, 1} {
 			dtTaper(m, f.P(s*w*0.45, 0.03, h*1.08), f.P(s*w*0.6, 0.07, h*1.08+0.14-0.03*math.Abs(s)), V3{}, 0.016, 0.001, 4, b.Iron)
@@ -2544,7 +2544,7 @@ func (b *fleBS) roofSkin(m *Mesh, f Frame, half, L, ov, rh float64, hide bool) {
 	tw := 0.14
 	rc := b.Roof
 	m.SetMat(b.RM)
-	if b.Fac == fleMord || b.Fac == fleIsen {
+	if b.Fac == fleAshland || b.Fac == fleIronvale {
 		tw = 0.2
 	}
 	for _, s := range []float64{-1, 1} {
@@ -2563,7 +2563,7 @@ func (b *fleBS) roofSkin(m *Mesh, f Frame, half, L, ov, rh float64, hide bool) {
 					continue
 				}
 				m.Face(rc.Scale(0.55), f.P(v0, u-0.004, z0+lift+0.002), f.P(v0, u+0.004, z0+lift+0.002), f.P(v1, u+0.004, z1+0.006), f.P(v1, u-0.004, z1+0.006))
-				if (b.Fac == fleIsen || b.Fac == fleMord) && j%2 == 0 {
+				if (b.Fac == fleIronvale || b.Fac == fleAshland) && j%2 == 0 {
 					nr := f.X.Mul(s * rh).Add(f.Z.Mul(half)).Norm()
 					m.Stud(f.P((v0*0.8+v1*0.2), u+tw*0.25, z0*0.8+z1*0.2+lift), nr, 0.007, 0.004, b.Iron.Scale(1.5))
 				}
@@ -2609,7 +2609,7 @@ func (b *fleBS) roofSkin(m *Mesh, f Frame, half, L, ov, rh float64, hide bool) {
 		c := f.P(-half*0.45, -L*0.25, 0)
 		zc := (rh - zb) * 0.55
 		switch b.Fac {
-		case fleIsen:
+		case fleIronvale:
 			m.SetMat(MatMetal)
 			m.Lathe(c.X, c.Y, c.Z+zc*0.6, zc*0.7+0.22, [][2]float64{{0, 0.045}, {0.75, 0.035}, {0.78, 0.048}, {0.86, 0.048}, {0.88, 0.036}, {1, 0.04}}, 8, b.Iron, false)
 			m.SetMat(MatFlat)
@@ -2620,7 +2620,7 @@ func (b *fleBS) roofSkin(m *Mesh, f Frame, half, L, ov, rh float64, hide bool) {
 			dtBBox(m, WorldFrame(), c.X-0.062, c.X+0.062, c.Y-0.062, c.Y+0.062, c.Z+zc+0.2, c.Z+zc+0.235, 0, b.Stone2.Scale(1.1))
 			m.SetMat(MatPlaster)
 			dtBBox(m, WorldFrame(), c.X-0.055, c.X+0.055, c.Y-0.055, c.Y+0.055, c.Z+zc+0.235, c.Z+zc+0.25, 0, hexc(0xe4ecf0))
-		case fleMord:
+		case fleAshland:
 			m.SetMat(MatMetal)
 			m.Lathe(c.X, c.Y, c.Z+zc*0.7, zc*0.5+0.1, [][2]float64{{0, 0.06}, {1, 0.045}}, 6, b.Iron, false)
 			m.SetMat(MatFlat)
@@ -2708,7 +2708,7 @@ func (b *fleBS) paving(m *Mesh, hw float64) {
 			dtBlobAt(m, v3(math.Cos(a)*hw*0.86, math.Sin(a)*hw*0.86, z-0.01), 0.13+0.05*dtHash(i, 4), 0.1+0.05*dtHash(i, 6), 0.05, 10, hexc(0xdce6ec))
 		}
 	}
-	if b.Fac == fleMord && b.Age >= 2 {
+	if b.Fac == fleAshland && b.Age >= 2 {
 		m.SetMat(MatFlat)
 		for i := 0; i < 3; i++ {
 			a := float64(i)*2.2 + 1.1
@@ -3107,7 +3107,7 @@ func dlteWallSeg(m *Mesh, b *fleBS, f Frame, x0, l, h, t, tp float64) {
 		}
 	}
 	switch b.Fac {
-	case fleMord:
+	case fleAshland:
 		m.SetMat(MatMetal)
 		for _, s := range []float64{-1, 1} {
 			for i, xx := range []float64{0.25, 0.75} {
@@ -3123,7 +3123,7 @@ func dlteWallSeg(m *Mesh, b *fleBS, f Frame, x0, l, h, t, tp float64) {
 		for _, s := range []float64{-1, 1} {
 			m.Face(hexc(0x1a1414), P(x0, s, 0.14, 0.004), P(l, s, 0.14, 0.004), P(l, s, 0.26, 0.004), P(x0, s, 0.22, 0.004))
 		}
-	case fleIsen:
+	case fleIronvale:
 		m.SetMat(MatMetal)
 		for _, s := range []float64{-1, 1} {
 			for x := x0 + 0.06; x < l; x += 0.12 {
@@ -3148,7 +3148,7 @@ func dlteWallSeg(m *Mesh, b *fleBS, f Frame, x0, l, h, t, tp float64) {
 
 func dlteWallPillar(m *Mesh, b *fleBS, cx, cy, h, r float64) {
 	b.ringJoints(m, cx, cy, 0.14, h+0.05, r, r*0.92, 8, 0.1)
-	if b.Fac == fleIsen || b.Fac == fleMord {
+	if b.Fac == fleIronvale || b.Fac == fleAshland {
 		old := m.SetMat(MatMetal)
 		fleRingZ(m, cx, cy, []float64{h * 0.55, h * 0.6}, []float64{r*0.96 + 0.006, r*0.96 + 0.006}, 8, 0, b.Iron.Scale(1.2), false)
 		m.SetMat(old)
@@ -3192,7 +3192,7 @@ func (b *fleBS) dlteFarm(m *Mesh, hw float64) {
 	old := m.M
 	stalk, head := hexc(0x7a7a44), hexc(0xb8a050)
 	switch b.Fac {
-	case fleMord:
+	case fleAshland:
 		stalk, head = hexc(0x55553a), hexc(0x7a5a3a)
 	case fleAng:
 		stalk, head = hexc(0x5c6a50), hexc(0x8c9a78)
@@ -3226,7 +3226,7 @@ func (b *fleBS) dlteFarm(m *Mesh, hw float64) {
 		m.Torus(v3(x, y, 0.13), v3(0, 0, 1), 0.098, 0.006, 9, 3, stalk.Scale(0.7))
 		m.SetMat(MatFur)
 	}
-	if b.Fac == fleIsen || b.Fac == fleAng {
+	if b.Fac == fleIronvale || b.Fac == fleAng {
 		m.SetMat(MatCloth)
 		dtBlobAt(m, v3(0.2, 0.1, 0.64), 0.04, 0.035, 0.045, 6, hexc(0xb09a70))
 		m.SetMat(MatFur)
@@ -3486,7 +3486,7 @@ func (b *fleBS) dlteStones(m *Mesh, hw float64) {
 	m.SetMat(old)
 }
 
-func (b *fleBS) dlteBarad(m *Mesh, hw float64) {
+func (b *fleBS) dlteBlackspire(m *Mesh, hw float64) {
 	for i := 0; i < 3; i++ {
 		r := hw * (0.85 - 0.18*float64(i))
 		z := 0.05 + float64(i)*0.9
@@ -3513,7 +3513,7 @@ func (b *fleBS) dlteBarad(m *Mesh, hw float64) {
 	m.SetMat(old)
 }
 
-func (b *fleBS) dlteOrthanc(m *Mesh, hw float64) {
+func (b *fleBS) dlteSpirekeep(m *Mesh, hw float64) {
 	z0, H := 0.45, 8.3
 	b.ringJoints(m, 0, 0, z0, z0+H*0.5, 0.85, 0.7, 8, 0.28)
 	b.ringJoints(m, 0, 0, 0.12, 0.35, hw*0.95, hw*0.92, 24, 0.08)
@@ -3671,7 +3671,7 @@ func (b *fleBS) dlteMumakPen(m *Mesh, hw float64) {
 func (b *fleBS) dlteTowerYard(m *Mesh, hw, r float64) {
 	old := m.M
 	rb := r * 1.22
-	if b.Fac == fleMord {
+	if b.Fac == fleAshland {
 		rb = r * 1.35
 	}
 	if b.Fac != fleGob {
@@ -3683,7 +3683,7 @@ func (b *fleBS) dlteTowerYard(m *Mesh, hw, r float64) {
 		}
 		m.SetMat(b.RM)
 		rc := b.Roof
-		if b.Fac == fleIsen {
+		if b.Fac == fleIronvale {
 			rc = b.Iron.Scale(1.2)
 		}
 		m.Face(rc, v3(rb-0.03, -0.16, dh+0.16), v3(rb-0.03, 0.16, dh+0.16), v3(rb+0.17, 0.16, dh+0.07), v3(rb+0.17, -0.16, dh+0.07))

@@ -4,7 +4,7 @@ func g7QW(add func(string, ...SFAbility)) {
 
 	smite := abDef{Key: "smite", Name: "항목", Kind: AbBolt, Tgt: AtEnemy, Cool: 20, Range: 8, Dmg: 110, Col: abcBuluna, Est: true}
 	add("irc_tobomok", smite,
-		abDef{Key: "word_emperor", Name: "항목", Kind: AbBlast, Tgt: AtGround, Cool: 45, Range: 8, Radius: 2.5, Stun: 4, Col: abcGold, Est: true},
+		abDef{Key: "oath_word", Name: "항목", Kind: AbBlast, Tgt: AtGround, Cool: 45, Range: 8, Radius: 2.5, Stun: 4, Col: abcGold, Est: true},
 		abDef{Key: "force_barrier", Name: "항목", Kind: AbBuff, Tgt: AtSelf, Cool: 50, Radius: 3, Dur: 10, Taken: 0.5, Col: abcBuluna, Est: true})
 	add("irc_rigevib krs_rigevib_term",
 		abDef{Key: "litany_hate", Name: "항목", Kind: AbBuff, Tgt: AtSelf, Cool: 45, Radius: 4, Dur: 15, Mul: 1.35, Col: abcGold, Est: true})
@@ -24,11 +24,11 @@ func g7QW(add func(string, ...SFAbility)) {
 		abDef{Key: "summary_exec", Name: "항목", Kind: AbBuff, Tgt: AtSelf, Cool: 45, Radius: 4.5, Dur: 15, Mul: 1.3, Spd: 1.1, Col: abcRed, Est: true})
 
 	add("kax_sorcerer",
-		abDef{Key: "silarop", Name: "항목", Kind: AbBolt, Tgt: AtEnemy, Cool: 20, Range: 8, Dmg: 120, Col: abcWarp, Est: true},
-		abDef{Key: "wings_fear", Name: "항목", Kind: AbDebuff, Tgt: AtGround, Cool: 40, Range: 8, Radius: 2.5, Dur: 10, Mul: 0.6, Spd: 0.7, Col: abcWarp, Est: true},
-		abDef{Key: "corruption", Name: "항목", Kind: AbControl, Tgt: AtEnemy, Cool: 60, Range: 7, Dur: 15, Only: OnlyBio, Col: abcWarp, Est: true})
+		abDef{Key: "silarop", Name: "항목", Kind: AbBolt, Tgt: AtEnemy, Cool: 20, Range: 8, Dmg: 120, Col: abcRift, Est: true},
+		abDef{Key: "wings_fear", Name: "항목", Kind: AbDebuff, Tgt: AtGround, Cool: 40, Range: 8, Radius: 2.5, Dur: 10, Mul: 0.6, Spd: 0.7, Col: abcRift, Est: true},
+		abDef{Key: "corruption", Name: "항목", Kind: AbControl, Tgt: AtEnemy, Cool: 60, Range: 7, Dur: 15, Only: OnlyBio, Col: abcRift, Est: true})
 	add("kax_foloso",
-		abDef{Key: "warp_fire", Name: "항목", Kind: AbStorm, Tgt: AtGround, Cool: 35, Range: 8, Radius: 1.6, Dmg: 80, Dur: 4, Col: abcBuluna, Est: true})
+		abDef{Key: "rift_fire", Name: "항목", Kind: AbStorm, Tgt: AtGround, Cool: 35, Range: 8, Radius: 1.6, Dmg: 80, Dur: 4, Col: abcBuluna, Est: true})
 	add("kax_sorc_lord",
 		abDef{Key: "bolt_change", Name: "항목", Kind: AbBolt, Tgt: AtEnemy, Cool: 18, Range: 9, Dmg: 170, Col: abcBuluna, Est: true},
 		abDef{Key: "fipifut_storm", Name: "항목", Kind: AbStorm, Tgt: AtGround, Cool: 45, Range: 9, Radius: 2.2, Dmg: 130, Dur: 5, Col: abcBuluna, Est: true})
@@ -40,7 +40,7 @@ func g7QW(add func(string, ...SFAbility)) {
 	fortune := abDef{Key: "fortune", Name: "항목", Kind: AbBuff, Tgt: AtSelf, Cool: 45, Radius: 3.5, Dur: 12, Taken: 0.55, Col: abcBuluna, Est: true}
 	add("het_dosire", storm, mindwar, fortune)
 	add("het_seer_council", mindwar, fortune)
-	add("het_warlock",
+	add("het_seer_adept",
 		abDef{Key: "destructor", Name: "항목", Kind: AbBlast, Tgt: AtGround, Cool: 25, Range: 5, Radius: 1.8, Dmg: 70, Col: abcBuluna, Est: true},
 		abDef{Key: "conceal", Name: "항목", Kind: AbCloak, Tgt: AtSelf, Cool: 50, Radius: 3, Dur: 15, Col: abcCloak, Est: true})
 	add("het_mulodap",
@@ -48,8 +48,8 @@ func g7QW(add func(string, ...SFAbility)) {
 		abDef{Key: "hallucinogen_e", Name: "항목", Kind: AbControl, Tgt: AtGround, Cool: 45, Range: 7, Radius: 2, Dur: 8, Only: OnlyBio, Col: hexc(0xe070ff), Est: true})
 	add("het_harlequin",
 		abDef{Key: "holo_suit", Name: "항목", Kind: AbBuff, Tgt: AtSelf, Cool: 30, Dur: 8, Taken: 0.5, Spd: 1.3, Col: hexc(0xe070ff), Est: true})
-	add("het_warp_spider",
-		abDef{Key: "warp_jump", Name: "항목", Kind: AbBlink, Tgt: AtGround, Cool: 12, Range: 8, Col: abcWarp, Est: true})
+	add("het_phase_mite",
+		abDef{Key: "rift_jump", Name: "항목", Kind: AbBlink, Tgt: AtGround, Cool: 12, Range: 8, Col: abcRift, Est: true})
 
 	orb := abDef{Key: "dfs_orb", Name: "항목", Kind: AbHeal, Tgt: AtSelf, Cool: 60, Radius: 4, Dmg: 150, Col: abcDuva, Est: true}
 	veil := abDef{Key: "veil_dark", Name: "항목", Kind: AbBlink, Tgt: AtGround, Cool: 40, Range: 16, Col: abcDuva, Est: true}
@@ -59,8 +59,8 @@ func g7QW(add func(string, ...SFAbility)) {
 		abDef{Key: "deceive", Name: "항목", Kind: AbControl, Tgt: AtGround, Cool: 60, Range: 8, Radius: 2.5, Dur: 12, Col: abcGold, Est: true})
 
 	add("kmn_kosuler",
-		abDef{Key: "warp_blast", Name: "항목", Kind: AbBolt, Tgt: AtEnemy, Cool: 15, Range: 9, Dmg: 220, Only: OnlyMech, Col: hexc(0x60e0ff), Est: true},
-		abDef{Key: "warp_field", Name: "항목", Kind: AbBuff, Tgt: AtSelf, Cool: 35, Dur: 10, Taken: 0.45, Col: hexc(0x60e0ff), Est: true})
+		abDef{Key: "rift_blast", Name: "항목", Kind: AbBolt, Tgt: AtEnemy, Cool: 15, Range: 9, Dmg: 220, Only: OnlyMech, Col: hexc(0x60e0ff), Est: true},
+		abDef{Key: "rift_field", Name: "항목", Kind: AbBuff, Tgt: AtSelf, Cool: 35, Dur: 10, Taken: 0.45, Col: hexc(0x60e0ff), Est: true})
 	add("kmn_tyrant kmn_gidopus",
 		abDef{Key: "psychic_scream", Name: "항목", Kind: AbBlast, Tgt: AtSelf, Cool: 45, Radius: 4, Dmg: 60, Stun: 2, Col: hexc(0xd060ff), Est: true})
 	add("barbarian_kiladub",
@@ -78,10 +78,10 @@ func g7QW(add func(string, ...SFAbility)) {
 	add("elt_vozamiz",
 		abDef{Key: "tuvamab", Name: "항목", Kind: AbCloak, Tgt: AtSelf, Cool: 45, Dur: 20, Col: abcCloak, Est: true},
 		abDef{Key: "neural_shredder", Name: "항목", Kind: AbBlast, Tgt: AtGround, Cool: 30, Range: 5, Radius: 1.8, Dmg: 60, Stun: 3, Only: OnlyBio, Col: hexc(0xd060ff), Est: true})
-	add("pactguard_ethereal",
+	add("pactguard_envoy",
 		abDef{Key: "greater_good", Name: "항목", Kind: AbBuff, Tgt: AtSelf, Cool: 45, Radius: 4.5, Dur: 15, Mul: 1.25, Taken: 0.85, Col: hexc(0x70d0ff), Est: true},
 		abDef{Key: "ethereal_calm", Name: "항목", Kind: AbDebuff, Tgt: AtGround, Cool: 45, Range: 8, Radius: 2.5, Dur: 10, Mul: 0.6, Col: hexc(0x70d0ff), Est: true})
-	add("pactguard_stealth pactguard_xv25",
+	add("pactguard_stealth pactguard_ks25",
 		abDef{Key: "stealth_field", Name: "항목", Kind: AbCloak, Tgt: AtSelf, Energy: 25, Cool: 1, Drain: 0.8, Col: abcCloak, Est: true})
 	add("fhr_rusitet",
 		abDef{Key: "rusitet_shadow", Name: "항목", Kind: AbCloak, Tgt: AtSelf, Cool: 40, Dur: 20, Col: abcCloak, Est: true})

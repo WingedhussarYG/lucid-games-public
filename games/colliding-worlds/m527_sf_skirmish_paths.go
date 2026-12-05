@@ -81,7 +81,7 @@ func (c *mapCtx) namedStarts() {
 }
 func (c *mapCtx) clearTile() Terrain {
 	switch c.m.Kind {
-	case "p_podugap":
+	case "p_podugap", wolfKey:
 		return TSnow
 	case "p_kolari", "p_tegokeb":
 		return TGrass2

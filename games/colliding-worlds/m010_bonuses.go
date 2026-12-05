@@ -85,7 +85,7 @@ func applyCivBonuses(g *Game, p *Player) {
 		e.PopBonus += 5
 		e.BldCost[BCastle] = 0.85
 		p.mul(selMil, "costf", 0.8)
-	case "Hindustanis":
+	case "Hindustan":
 		p.mul(selVil, "cost", 0.85)
 		p.mul(selCamel, "reload", 0.8)
 		p.mod(selGun, "ma", 1)

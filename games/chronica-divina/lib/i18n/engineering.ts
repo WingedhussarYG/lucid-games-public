@@ -36,7 +36,7 @@ export const engineering=String.raw`
 함재기 지원으로 함대 화력 +8% (최대 +24%).|Carrier support grants fleet firepower +8% (up to +24%).|El apoyo embarcado da +8 % de potencia a la flota (máximo +24 %).|艦載機支援で艦隊火力+8%（最大+24%）。|舰载机支援使舰队火力+8%（最高+24%）。|Trägerunterstützung gibt +8 % Flottenfeuerkraft (maximal +24 %).|Le soutien aérien donne +8 % de puissance à la flotte (maximum +24 %).
 해군 함종을 계승한 성간 전투 주력.|The backbone of interstellar warfare, descended from naval ship classes.|Base de la guerra interestelar, heredera de las clases navales.|海軍艦種を継承する星間戦闘の主力。|继承海军舰种的星际战斗主力。|Das Rückgrat interstellarer Kriegsführung, nach Marineklassen gestaltet.|Pilier du combat interstellaire, héritier des classes navales.
 {0}급 {1}|{0}-class {1}|{1} de clase {0}|{0}級{1}|{0}级{1}|{1} der {0}-Klasse|{1} de classe {0}
-항성 집광각|Starlight Harvest Shell|Coraza Cosechadora Estelar|恒星集光殻|恒星集光壳|Sternenlicht-Sammelschale|Coque collectrice stellaire
+다이슨 스피어|Dyson Sphere|Esfera de Dyson|ダイソンスフィア|戴森球|Dyson-Sphäre|Sphère de Dyson
 궤도 생태환|Orbital Biosphere Band|Banda Biosférica Orbital|軌道生態環|轨道生态环|Orbitales Biosphärenband|Bande biosphère orbitale
 만학 연산원|Grand Research Lattice|Retícula de Investigación Magna|万学演算院|万学演算院|Großes Forschungsgitter|Grand réseau de recherche
 천리 관측망|Farsight Observatory Net|Red Observatorio Lejano|千里観測網|千里观测网|Fernblick-Observatoriumsnetz|Réseau d’observation lointaine

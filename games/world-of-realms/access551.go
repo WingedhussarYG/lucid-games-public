@@ -7,10 +7,13 @@ var productionAliases551 = map[int]int{
 	1225: 1254, 1227: 1255, 41: 759, 555: 761, 755: 886, 757: 887,
 }
 
-// 생산 시대는 건물별로 다를 수 있다. 축성 보병은 주탑에서 봉건, 성에서 성주부터다.
+// 생산 시대는 건물별로 다를 수 있다. 사전트는 주탑에서 봉건, 성에서 성주부터다.
 func productionAge551(c *CivData, l Line, tier int, k BKind) (int, bool) {
 	if tier < 0 || tier >= len(l.Tiers) {
 		return 0, false
+	}
+	if isModLine(l) { // a user mod's production line (mods.go): its own building and age
+		return l.Ages[tier], k == l.Bld
 	}
 	uid := l.Tiers[tier][0]
 	if uid == publicCommanders[c.Key] {

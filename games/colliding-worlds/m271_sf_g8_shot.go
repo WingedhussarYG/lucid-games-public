@@ -48,7 +48,7 @@ func (a *App) shotG8() {
 	switch sc {
 	case "colony":
 		x, y, ok := ring(15, 26, func(x, y int) bool {
-			return g.CanPlace(p, BHouse, x, y) && !g.onCreep(x, y, 2) && g.canPlaceFree(x-2, y-2, 6)
+			return g.CanPlace(p, BHouse, x, y) && !g.onBiomat(x, y, 2) && g.canPlaceFree(x-2, y-2, 6)
 		})
 		if !ok {
 			return
@@ -57,7 +57,7 @@ func (a *App) shotG8() {
 		for i := 0; i < 6; i++ {
 			g.Update(0.3)
 		}
-		if c := g.sfx.creep; c != nil {
+		if c := g.sfx.biomat; c != nil {
 			if s := c.srcs[b.ID]; s != nil {
 				s.r = s.max
 				c.rebuild(g)

@@ -1,7 +1,7 @@
 package main
 
 func (g *Game) v19RepairStartingWard(e *Ent) {
-	if e.Dead || sc17Key(e) != "irk_stasis_ward" || e.Expire != 0 || sc17State(e, "_sc17_ward_ready") != 0 {
+	if e.Dead || ith17Key(e) != "irk_still_totem" || e.Expire != 0 || ith17State(e, "_ith17_ward_ready") != 0 {
 		return
 	}
 	f := sfOf(g.P[e.Owner].Civ)

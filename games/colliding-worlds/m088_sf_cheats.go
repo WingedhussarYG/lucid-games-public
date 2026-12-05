@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"math"
 	"sort"
 	"strconv"
@@ -24,7 +25,7 @@ func init() {
 
 		sfCheatUnits[def.unit.Key] = &def.unit
 		sfCheatSpawns[def.code] = def.unit.Key
-		sfCheatHelp = append(sfCheatHelp, struct{ Code, Desc string }{def.code, def.unit.Name})
+		sfCheatHelp = append(sfCheatHelp, struct{ Code, Desc string }{def.code, fmt.Sprintf(cheatSummonDesc, def.unit.Name)})
 	}
 }
 
@@ -177,22 +178,50 @@ func sfCheatBldTweak(p *Player, k BKind, s *Stats) {
 	}
 }
 
+// sfCheatHelp: 도움말·치트 목록(F7)에 싣는 모든 치트. 설명은 Cheat·sfCheat 처리기가 실제로 하는 일이다
+// (처리기를 고치면 함께 고친다). 같은 일을 하는 코드는 한 줄에 묶는다. 소환 코드는 init에서 덧붙인다.
 var sfCheatHelp = []struct{ Code, Desc string }{
-	{"supply food / supply fiber / supply aether / supply ore", "식량·섬유·에테르·광석 +10000"},
+	{"supply food / grant food", "식량 +10000"},
+	{"supply fiber / grant wood", "섬유 +10000"},
+	{"supply aether / grant gold", "에테르 +10000"},
+	{"supply ore / grant stone", "광석 +10000"},
 	{"grant all", "모든 자원 +100000"},
-	{"invincible", "무적 켜기/끄기"},
-	{"instant ops", "즉시 건설·훈련·연구"},
-	{"scan sector", "지도 탐색"},
-	{"clear fog", "전장의 안개 제거"},
-	{"claim victory", "즉시 승리"},
-	{"order surrender", "모든 적 파괴"},
-	{"dismiss rival1~8", "그 번호 플레이어 파괴"},
-	{"boost firepower", "건물·유닛 공격력 강화"},
-	{"focus forward batteries", "포탑·요새·지상 유닛 화력 강화"},
-	{"fast interceptors", "항공기 속도"},
-	{"extend command", "전술 지휘관 전향 범위"},
-	{"train duelists", "결투병 강화"},
-	{"free energy", "능력자 기술 에너지 소모 없음(켜기/끄기, 재사용 대기는 그대로)"},
+	{"instant ops / instant work", "건설·채집·훈련·연구가 거의 즉시 끝납니다(켜기/끄기)"},
+	{"scan sector / reveal map", "지도 전체를 밝힙니다(다시 입력하면 끄고 탐색 기록도 지웁니다)"},
+	{"clear fog / lift fog", "전장의 안개를 없앱니다(켜기/끄기)"},
+	{"invincible / 무적", "내 유닛과 건물이 피해를 받지 않습니다(켜기/끄기)"},
+	{"age up / 시대 발전", "다음 시대로 바로 넘어갑니다(전술 전투: 다음 기술 단계)"},
+	{"claim victory / win now", "내 편이 즉시 승리합니다"},
+	{"resign", "항복하여 패배합니다"},
+	{"self destruct", "스스로 무너져 패배합니다(항복과 같음)"},
+	{"order surrender / clear enemies", "모든 적 플레이어를 패배시킵니다"},
+	{"dismiss rival N / remove player N", "N번 플레이어를 패배시킵니다(자신은 안 됨)"},
+	{"boost firepower", "켤 때마다 모든 유닛 공격력 ×1.5(쌓임), 켜 둔 동안 공격 건물 공격력 ×1.5"},
+	{"focus forward batteries", "켤 때마다 지상 유닛 공격력 ×1.2(쌓임), 켜 둔 동안 포탑·요새·사령부 공격력 ×1.5"},
+	{"fast interceptors", "항공기 이동 속도 ×1.5(입력할 때마다 쌓임)"},
+	{"extend command", "전술 지휘관 사거리 +4(입력할 때마다 쌓임)"},
+	{"train duelists", "결투병·전술 지휘관 이동 속도 ×1.3, 체력 ×1.5, 공격력 +6(입력할 때마다 쌓임)"},
+	{"free energy", "능력 기술이 에너지를 쓰지 않습니다(켜기/끄기, 재사용 대기는 그대로)"},
+}
+
+// cheatSummonDesc: 소환 치트 설명. %s 자리에 유닛 이름이 들어간다(번역은 서식 그대로 찾는다).
+const cheatSummonDesc = "%s 1대를 내 기지 옆에 불러옵니다"
+
+// sfCheatCode: 고른 언어에서 보일 코드. '무적'·'시대 발전'은 한국어로 입력하는 코드라 다른 언어에서는 영어 코드만 보인다.
+func sfCheatCode(code string) string {
+	if curLang != "ko" {
+		code = strings.TrimSuffix(strings.TrimSuffix(code, " / 무적"), " / 시대 발전")
+	}
+	return code
+}
+
+// helpText: 도움말 화면의 모든 줄. 치트는 한 줄에 하나씩 '코드 — 설명'(설명은 고른 언어로).
+func helpText() []string {
+	out := append([]string(nil), helpLines...)
+	for _, c := range sfCheatHelp {
+		out = append(out, sfCheatCode(c.Code)+" — "+tr(c.Desc))
+	}
+	return out
 }
 
 func init() {
@@ -208,38 +237,37 @@ func init() {
 		"[초병기·지원 호출] 일부 진영은 건물 명령 칸에서 궤도 폭격·광선·소환 같은 초병기를 씁니다. 단추를 누르고 지도를 찍으면 되고, 다시 쓰려면 충전을 기다립니다.",
 		"[샌드박스] 일반 게임 설정에서 켜면 컴퓨터가 없고, 위쪽 '진영 전환' 단추나 Tab으로 모든 진영을 번갈아 조종합니다.",
 		"[은하 전쟁] 성계도에서 행성을 고르고 표면 구역을 공격하면 그 행성 환경에서 전투가 벌어집니다. 모든 수도를 차지하거나 은하의 70%를 가지면 승리.",
-		"[치트] Enter로 채팅창을 열고 입력합니다. 게임 중 F7로 목록을 봅니다.",
-	}
-	line := ""
-	for i, c := range sfCheatHelp {
-		if line != "" {
-			line += " · "
-		}
-		line += c.Code + ": " + c.Desc
-		if (i+1)%4 == 0 || i == len(sfCheatHelp)-1 {
-			helpLines = append(helpLines, line)
-			line = ""
-		}
+		"[치트] Enter로 채팅창을 열고 입력합니다. 대소문자는 가리지 않습니다. 게임 중 F7로 목록을 봅니다.",
 	}
 }
 
+// cheatScroll: F7 치트 목록의 스크롤 위치.
+var cheatScroll float64
+
 func (h *HUD) drawCheats(dst *ebiten.Image, u *UI) {
-	r := h.centerPanel(dst, u, 900, 620)
+	r := h.centerPanel(dst, u, 1100, 700)
 	u.textB(dst, "치트키 (Enter로 채팅창을 열고 입력)", r.X+24*u.Sc, r.Y+18*u.Sc, 20, colGold, alignLeft)
-	n := len(sfCheatHelp)
-	cols := 1
-	if float64(n)*19 > r.H/u.Sc-90 {
-		cols = 2
+	// 한 줄에 하나: 코드(왼쪽)와 하는 일(오른쪽). 넘치면 마우스 휠로 스크롤한다.
+	top, bottom := r.Y+62*u.Sc, r.Y+r.H-20*u.Sc
+	lh, fs := 22*u.Sc, 13.0
+	total := float64(len(sfCheatHelp)) * lh
+	maxScroll := math.Max(0, total-(bottom-top))
+	if wy := u.takeWheel(); wy != 0 {
+		cheatScroll -= wy * 40 * u.Sc
 	}
-	rows := (n + cols - 1) / cols
-	lh := math.Min(24, (r.H/u.Sc-90)/float64(rows))
-	fs := math.Min(13, lh*0.62)
-	colW := (r.W - 48*u.Sc) / float64(cols)
+	cheatScroll = math.Max(0, math.Min(maxScroll, cheatScroll))
+	codeW := (r.W - 48*u.Sc) * 0.34
+	descW := (r.W - 48*u.Sc) - codeW - 12*u.Sc
 	for i, c := range sfCheatHelp {
-		x := r.X + 24*u.Sc + float64(i/rows)*colW
-		y := r.Y + 62*u.Sc + float64(i%rows)*lh*u.Sc
-		u.textB(dst, u.clip(c.Code, colW*0.4, fs, true), x, y, fs, colGold, alignLeft)
-		u.text(dst, u.clip(c.Desc, colW*0.58, fs, false), x+colW*0.42, y, fs, colText, alignLeft)
+		y := top + float64(i)*lh - cheatScroll
+		if y < top-1 || y+lh > bottom+1 {
+			continue
+		}
+		u.textB(dst, u.clip(sfCheatCode(c.Code), codeW, fs, true), r.X+24*u.Sc, y, fs, colGold, alignLeft)
+		u.text(dst, u.clip(c.Desc, descW, fs, false), r.X+24*u.Sc+codeW+12*u.Sc, y, fs, colText, alignLeft)
+	}
+	if maxScroll > 0 {
+		u.text(dst, "마우스 휠로 스크롤", r.X+r.W-150*u.Sc, r.Y+24*u.Sc, 12, colTextDim, alignRight)
 	}
 	if u.button(dst, rect{r.X + r.W - 130*u.Sc, r.Y + 14*u.Sc, 110 * u.Sc, 34 * u.Sc}, "닫기", true) {
 		h.cheatOn = false

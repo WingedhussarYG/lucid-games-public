@@ -105,7 +105,7 @@ func gaviDragonForms(f *SFFaction) {
 	} {
 		base := f.byKey[f.Key+"_"+d.key]
 		key := base.Key + "_dragon"
-		sc17MorphOnly[key] = true
+		ith17MorphOnly[key] = true
 		gaviLooks[key] = gaviRow{key: d.key + "_dragon", name: d.name, race: "seonhwan", shape: "ratagal", role: RHero, h: 3.4, skill: d.skill}
 		form := *base
 		form.Key = key

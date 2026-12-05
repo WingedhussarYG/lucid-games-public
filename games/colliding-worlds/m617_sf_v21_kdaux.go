@@ -71,19 +71,19 @@ func init() {
 	a.Radius, a.Dur, a.Spd, a.Taken = 5, 15, 1.35, .7
 	add("kmf_radafe", a)
 
-	a = spell("v21_keeper_lash", "항목", "", AbBlast, AtGround, 25, 5, abcWarp,
+	a = spell("v21_keeper_lash", "항목", "", AbBlast, AtGround, 25, 5, abcRift,
 		"항목")
 	a.Radius, a.Dmg, a.Dur, a.Mul, a.Spd = 2.5, 140, 7, .75, .6
 	add("kmf_kos", a)
-	a = spell("v21_keeper_dance", "항목", "", AbBuff, AtSelf, 38, 0, abcWarp,
+	a = spell("v21_keeper_dance", "항목", "", AbBuff, AtSelf, 38, 0, abcRift,
 		"항목")
 	a.Dur, a.Mul, a.Spd, a.Taken = 12, 1.35, 1.5, .8
 	add("kmf_kos", a)
-	a = spell("v21_zanogi_lash", "항목", "", AbBlast, AtGround, 28, 7, abcWarp,
+	a = spell("v21_zanogi_lash", "항목", "", AbBlast, AtGround, 28, 7, abcRift,
 		"항목")
 	a.Radius, a.Dmg, a.Dur, a.Mul, a.Spd = 3.5, 280, 10, .65, .5
 	add("kmf_zanogi", a)
-	a = spell("v21_zanogi_dance", "항목", "", AbBuff, AtSelf, 45, 0, abcWarp,
+	a = spell("v21_zanogi_dance", "항목", "", AbBuff, AtSelf, 45, 0, abcRift,
 		"항목")
 	a.Radius, a.Dur, a.Mul, a.Spd, a.Taken = 5, 15, 1.45, 1.55, .75
 	add("kmf_zanogi", a)
@@ -128,10 +128,10 @@ func init() {
 
 			twin.Note = ""
 			g7Abil[twin.Key] = append([]SFAbility(nil), g7Abil[original.Key]...)
-			sc17MorphOnly[twin.Key] = true
+			ith17MorphOnly[twin.Key] = true
 
 			f.U(twin)
-			a := spell(d.Summon, original.Name+" 소환", "", AbSummon, AtGround, 150, 5, abcWarp,
+			a := spell(d.Summon, original.Name+" 소환", "", AbSummon, AtGround, 150, 5, abcRift,
 				"항목")
 			a.Unit, a.Count, a.Dur = twin.Key, 1, 45
 			add(d.Key, a)

@@ -65,7 +65,7 @@ func (h *HUD) abCmds(add func(Cmd)) {
 			slot = g9Slot(abList(c), i)
 		}
 
-		add(Cmd{Name: a.Name, Label: label, OK: ok, Why: why, Badge: badge, Desc: abDesc(a), Pos: slot, Do: func() { h.abPress(a) }})
+		add(Cmd{Icon: modAbilityPicture(a, 96), Name: a.Name, Label: label, OK: ok, Why: why, Badge: badge, Desc: abDesc(a), Pos: slot, Do: func() { h.abPress(a) }})
 	}
 }
 

@@ -38,7 +38,7 @@ func megaMesh(p *Planet, o megaObj) *Mesh {
 	}
 
 	m.Transform(func(q V3) V3 {
-		if q.Z < 0 {
+		if q.Z < 0 && o.K != mkWolfKeep { // 겨울 늑대 요새의 비탈길·다리는 언덕 아래 해자까지 내려간다
 			q.Z = 0
 		}
 		return q

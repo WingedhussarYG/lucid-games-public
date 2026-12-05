@@ -9,8 +9,9 @@ var skirmishWorlds = []skirmishWorld{
 	{"p_gabosil", "풍혈 계곡", "넓은 공터와 좁은 접근로가 번갈아 나타납니다.", "p_naruvit"},
 	{"p_buturov", "물결문 항구", "넓은 공터와 좁은 접근로가 번갈아 나타납니다.", "e_temperate"},
 	{"p_fepesep", "적갈빛 연안", "외곽에서 자원을 확보하고 중앙 지역의 통로를 연결할 수 있습니다.", "p_veronad"},
-	{"p_kolari", "돌빛 도성", "외곽에서 자원을 확보하고 중앙 지역의 통로를 연결할 수 있습니다.", "e_temperate"},
+	{"p_kolari", "서울 시가지", "외곽에서 자원을 확보하고 중앙 지역의 통로를 연결할 수 있습니다.", "e_temperate"},
 	{"p_podugap", "눈매듭 고개", "외곽에서 자원을 확보하고 중앙 지역의 통로를 연결할 수 있습니다.", "e_ice"},
+	{wolfKey, "겨울 늑대들의 도시", "반쯤 언 강줄기가 그물처럼 땅을 나누고, 가운데 언덕의 석조 요새를 해자가 두릅니다. 동쪽은 열린 바다입니다.", "e_ice"},
 }
 
 func skirmishPlanets(base []*Planet) []*Planet {
@@ -47,6 +48,8 @@ func skirmishPlanets(base []*Planet) []*Planet {
 				p.Pal[TGrass2] = [2]RGB{hexc(0x959fae), hexc(0x697887)}
 				p.Pal[TDirt] = [2]RGB{hexc(0x778694), hexc(0x586573)}
 				frostwardPalette251(&p)
+			case wolfKey:
+				wolfPalette(&p)
 			}
 			out = append(out, &p)
 			break

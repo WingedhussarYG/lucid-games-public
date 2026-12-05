@@ -8,13 +8,13 @@ import (
 func raaGapGen(m *Mesh, c *SFBCtx) {
 	a := float64(c.Age)
 	m.SetMat(MatPaint)
-	raaPrismN(m, 0.5, 0.5, 0, 0.12, 0.45, 0.42, 8, raaWallD, raaWall)
-	raaPrismN(m, 0.5, 0.5, 0.12, 1.1+0.08*a, 0.16, 0.09, 8, raaWall, raaWall)
-	raaPrismN(m, 0.5, 0.5, 0.5, 0.06, 0.17, 0.17, 8, c.PC, c.PC)
+	raaBeamN(m, 0.5, 0.5, 0, 0.12, 0.45, 0.42, 8, raaWallD, raaWall)
+	raaBeamN(m, 0.5, 0.5, 0.12, 1.1+0.08*a, 0.16, 0.09, 8, raaWall, raaWall)
+	raaBeamN(m, 0.5, 0.5, 0.5, 0.06, 0.17, 0.17, 8, c.PC, c.PC)
 	top := 1.22 + 0.08*a
-	raaPrismN(m, 0.5, 0.5, top, 0.06, 0.12, 0.42, 8, raaRoof, raaRoof)
+	raaBeamN(m, 0.5, 0.5, top, 0.06, 0.12, 0.42, 8, raaRoof, raaRoof)
 	m.SetMat(MatFlat)
-	raaPrismN(m, 0.5, 0.5, top+0.06, 0.005, 0.25, 0.25, 8, raaBlack, raaBlack)
+	raaBeamN(m, 0.5, 0.5, top+0.06, 0.005, 0.25, 0.25, 8, raaBlack, raaBlack)
 	n0 := len(m.cur.F)
 	raaRingZ(m, 0.5, 0.5, top+0.06, 0.3, 0.38, 0.012, 8, c.Glow)
 	raaGlowFrom(m, n0)
@@ -25,8 +25,8 @@ func raaGapGen(m *Mesh, c *SFBCtx) {
 
 func raaPillbox(m *Mesh, c *SFBCtx) {
 	m.SetMat(MatFerro)
-	raaPrismN(m, 0.5, 0.5, 0, 0.3, 0.46, 0.36, 8, raaConcD, raaConc)
-	raaPrismN(m, 0.5, 0.5, 0.3, 0.06, 0.36, 0.3, 8, raaConcD, raaConc)
+	raaBeamN(m, 0.5, 0.5, 0, 0.3, 0.46, 0.36, 8, raaConcD, raaConc)
+	raaBeamN(m, 0.5, 0.5, 0.3, 0.06, 0.36, 0.3, 8, raaConcD, raaConc)
 	m.SetMat(MatFlat)
 	for i := 0; i < 3; i++ {
 		an := float64(i-1) * math.Pi / 4
@@ -38,15 +38,15 @@ func raaPillbox(m *Mesh, c *SFBCtx) {
 	m.Face(c.PC, v3(0.47, 0.5-0.22, 0.362), v3(0.53, 0.5-0.22, 0.362), v3(0.53, 0.5+0.22, 0.362), v3(0.47, 0.5+0.22, 0.362))
 }
 
-func raaPrismTower(m *Mesh, c *SFBCtx) {
+func raaBeamTower(m *Mesh, c *SFBCtx) {
 	s := c.S
 	a := float64(c.Age)
 	cx, cy := s/2, s/2
 	raaPad(m, c, 0.2, 0.2, s-0.2, s-0.2, 0.06)
 	m.SetMat(MatPaint)
-	raaPrismN(m, cx, cy, 0.06, 0.3, 0.6, 0.45, 8, raaWallD, raaWall)
-	raaPrismN(m, cx, cy, 0.36, 1.5+0.1*a, 0.26, 0.12, 6, raaWall, raaWall)
-	raaPrismN(m, cx, cy, 0.7, 0.06, 0.24, 0.23, 6, c.PC, c.PC)
+	raaBeamN(m, cx, cy, 0.06, 0.3, 0.6, 0.45, 8, raaWallD, raaWall)
+	raaBeamN(m, cx, cy, 0.36, 1.5+0.1*a, 0.26, 0.12, 6, raaWall, raaWall)
+	raaBeamN(m, cx, cy, 0.7, 0.06, 0.24, 0.23, 6, c.PC, c.PC)
 	for i := 0; i < 3; i++ {
 		an := float64(i) * 2 * math.Pi / 3
 		d := v3(math.Cos(an), math.Sin(an), 0)
@@ -60,7 +60,7 @@ func raaPrismTower(m *Mesh, c *SFBCtx) {
 		m.SetMat(MatMetal)
 		m.Tube(v3(cx, cy, top-0.1), v3(cx+math.Cos(an)*0.22, cy+math.Sin(an)*0.22, top+0.2), 0.02, 4, raaGun)
 	}
-	glow := raaPrism
+	glow := raaBeam
 	m.SetMat(MatCrystal)
 	n0 := len(m.cur.F)
 	m.LatheAxis(v3(cx, cy, top), v3(0, 0, 1), 0.55, [][2]float64{{0, 0.04}, {0.4, 0.24}, {0.62, 0.22}, {1, 0.0}}, 8, glow, true)
@@ -74,8 +74,8 @@ func raaPatriot(m *Mesh, c *SFBCtx) {
 	cx, cy := s/2, s/2
 	raaPad(m, c, 0.12, 0.12, s-0.12, s-0.12, 0.06)
 	m.SetMat(MatPaint)
-	raaPrismN(m, cx, cy, 0.06, 0.2, 0.55, 0.5, 8, raaWallD, raaRoof)
-	raaPrismN(m, cx, cy, 0.26, 0.15, 0.3, 0.26, 8, raaWall, raaWall)
+	raaBeamN(m, cx, cy, 0.06, 0.2, 0.55, 0.5, 8, raaWallD, raaRoof)
+	raaBeamN(m, cx, cy, 0.26, 0.15, 0.3, 0.26, 8, raaWall, raaWall)
 	yaw := 0.6 + 0.3*a
 	tf := WorldFrame().At(cx, cy, 0.55).Yaw(yaw)
 	m.BevelBox(tf, 0.2, 0.22, 0.12, 0.03, raaWall, raaWall)
@@ -100,8 +100,8 @@ func raaGrandCannon(m *Mesh, c *SFBCtx) {
 	cx, cy := s/2, s/2
 	raaPad(m, c, 0.05, 0.05, s-0.05, s-0.05, 0.08)
 	m.SetMat(MatFerro)
-	raaPrismN(m, cx, cy, 0.08, 0.55, 1.85, 1.55, 8, raaConcD, raaConc)
-	raaPrismN(m, cx, cy, 0.63, 0.12, 1.55, 1.45, 8, raaConcD, raaConc)
+	raaBeamN(m, cx, cy, 0.08, 0.55, 1.85, 1.55, 8, raaConcD, raaConc)
+	raaBeamN(m, cx, cy, 0.63, 0.12, 1.55, 1.45, 8, raaConcD, raaConc)
 	m.SetMat(MatFlat)
 	for i := 0; i < 8; i++ {
 		an := float64(i)*math.Pi/4 + math.Pi/8
@@ -124,14 +124,14 @@ func raaGrandCannon(m *Mesh, c *SFBCtx) {
 	raaFlag(m, v3(0.35, 0.35, 0.08), 1.0, c.PC)
 }
 
-func raaChronosphere(m *Mesh, c *SFBCtx) {
+func raaTimegate(m *Mesh, c *SFBCtx) {
 	s := c.S
 	a := float64(c.Age)
 	cx, cy := s/2, s/2
 	raaPad(m, c, 0.05, 0.05, s-0.05, s-0.05, 0.06)
 	m.SetMat(MatPaint)
-	raaPrismN(m, cx, cy, 0.06, 0.3, 1.8, 1.6, 8, raaWallD, raaWall)
-	raaPrismN(m, cx, cy, 0.36, 0.08, 1.2, 1.1, 8, raaRoof, raaRoof)
+	raaBeamN(m, cx, cy, 0.06, 0.3, 1.8, 1.6, 8, raaWallD, raaWall)
+	raaBeamN(m, cx, cy, 0.36, 0.08, 1.2, 1.1, 8, raaRoof, raaRoof)
 	for i := 0; i < 4; i++ {
 		an := float64(i) * math.Pi / 2
 		d := v3(math.Cos(an), math.Sin(an), 0)
@@ -142,8 +142,8 @@ func raaChronosphere(m *Mesh, c *SFBCtx) {
 		an := float64(i)*math.Pi/2 + math.Pi/4
 		x, y := cx+math.Cos(an)*1.35, cy+math.Sin(an)*1.35
 		m.SetMat(MatPaint)
-		raaPrismN(m, x, y, 0.36, 1.2+0.1*a, 0.14, 0.09, 6, raaWall, raaRoof)
-		raaPrismN(m, x, y, 0.9, 0.05, 0.13, 0.12, 6, c.PC, c.PC)
+		raaBeamN(m, x, y, 0.36, 1.2+0.1*a, 0.14, 0.09, 6, raaWall, raaRoof)
+		raaBeamN(m, x, y, 0.9, 0.05, 0.13, 0.12, 6, c.PC, c.PC)
 		m.GlowDot(raaPhase, v3(x, y, 1.6+0.1*a), 0.08)
 	}
 	ctr := v3(cx, cy, 1.55+0.05*a)
@@ -172,9 +172,9 @@ func raaWeatherCtrl(m *Mesh, c *SFBCtx) {
 	cx, cy := s/2, s/2
 	raaPad(m, c, 0.05, 0.05, s-0.05, s-0.05, 0.06)
 	m.SetMat(MatPaint)
-	raaPrismN(m, cx, cy, 0.06, 0.5, 1.7, 1.5, 8, raaWallD, raaWall)
-	raaPrismN(m, cx, cy, 0.56, 0.9, 0.85, 0.7, 8, raaWall, raaRoof)
-	raaPrismN(m, cx, cy, 1.0, 0.07, 0.83, 0.8, 8, c.PC, c.PC)
+	raaBeamN(m, cx, cy, 0.06, 0.5, 1.7, 1.5, 8, raaWallD, raaWall)
+	raaBeamN(m, cx, cy, 0.56, 0.9, 0.85, 0.7, 8, raaWall, raaRoof)
+	raaBeamN(m, cx, cy, 1.0, 0.07, 0.83, 0.8, 8, c.PC, c.PC)
 	raaWinRow(m, Frame{v3(cx+1.55, 0, 0), v3(0, 1, 0), v3(1, 0, 0), v3(0, 0, 1)}, cy-0.7, 0.3, 0.2, 0.14, 4, 0.38, true)
 	top := v3(cx, cy, 2.6+0.12*a)
 	for i := 0; i < 4; i++ {
@@ -198,7 +198,7 @@ func raaWeatherCtrl(m *Mesh, c *SFBCtx) {
 	for i := 0; i < 5; i++ {
 		an := float64(i) * 1.3
 		p := top.Add(v3(math.Cos(an)*0.35, math.Sin(an)*0.35, 0.3+float64(i%2)*0.1))
-		raaPrismN(m, p.X, p.Y, p.Z, 0.12, 0.35+0.05*a, 0.25, 6, hexc(0x4a5060), hexc(0x5a6070))
+		raaBeamN(m, p.X, p.Y, p.Z, 0.12, 0.35+0.05*a, 0.25, 6, hexc(0x4a5060), hexc(0x5a6070))
 	}
 	raaAlphaFrom(m, n1, 0.75)
 	if c.Age >= 2 {
@@ -232,7 +232,7 @@ func raaRobotCtrl(m *Mesh, c *SFBCtx) {
 	}
 	b := v3(3.4, 0.7, 0.06)
 	m.SetMat(MatPaint)
-	raaPrismN(m, b.X, b.Y, b.Z, 0.15, 0.2, 0.18, 6, raaYel, raaYel)
+	raaBeamN(m, b.X, b.Y, b.Z, 0.15, 0.2, 0.18, 6, raaYel, raaYel)
 	e := b.Add(v3(-0.1, 0.2, 0.9))
 	t := e.Add(v3(0.3, 0.5, -0.3))
 	m.HDLimb(b.Add(v3(0, 0, 0.15)), e, v3(1, 0, 0), 0.12, 0.12, 0.1, 0.1, 0.09, 0.09, 0.03, raaYel)
@@ -362,7 +362,7 @@ var (
 	raaConc   = hexc(0xb4b2aa)
 	raaConcD  = hexc(0x8a8880)
 	raaGlass  = hexc(0x4a7ea8)
-	raaPrism  = hexc(0x9ae4ff)
+	raaBeam   = hexc(0x9ae4ff)
 	raaPhase  = hexc(0x70c8ff)
 	raaCryo   = hexc(0xb0f0ff)
 	raaLamp   = hexc(0xfff0b8)
@@ -387,7 +387,7 @@ func raaAlphaFrom(m *Mesh, from int, a float64) {
 	}
 }
 
-func raaPrismN(m *Mesh, cx, cy, z0, h, r0, r1 float64, n int, side, top RGB) {
+func raaBeamN(m *Mesh, cx, cy, z0, h, r0, r1 float64, n int, side, top RGB) {
 	ph := math.Pi / float64(n)
 	for i := 0; i < n; i++ {
 		a0 := float64(i)*2*math.Pi/float64(n) + ph
@@ -563,7 +563,7 @@ func raaHull(m *Mesh, f Frame, ss []raaHS, col RGB) {
 
 func raaHatch(m *Mesh, p V3, r float64, col RGB) {
 	m.SetMat(MatPaint)
-	raaPrismN(m, p.X, p.Y, p.Z, r*0.35, r, r*0.9, 8, col.Scale(0.9), col)
+	raaBeamN(m, p.X, p.Y, p.Z, r*0.35, r, r*0.9, 8, col.Scale(0.9), col)
 	m.SetMat(MatMetal)
 	m.BevelBox(raaFr(p.X, p.Y, p.Z+r*0.4), r*0.5, r*0.08, r*0.08, 0.002, raaGun, raaGun)
 }
@@ -578,7 +578,7 @@ func raaWallMesh(f *SFFaction, pc RGB, mask int, fort bool) *Mesh {
 		h = 1.0
 	}
 	m.SetMat(MatFerro)
-	raaPrismN(m, 0.5, 0.5, 0, h+0.08, 0.2, 0.17, 8, raaConcD, raaConc)
+	raaBeamN(m, 0.5, 0.5, 0, h+0.08, 0.2, 0.17, 8, raaConcD, raaConc)
 	for d := 0; d < 8; d++ {
 		if mask&(1<<d) == 0 {
 			continue
@@ -641,7 +641,7 @@ var (
 	raeSteel  = hexc(0x6c727e)
 	raeDark   = hexc(0x262931)
 	raeGlowC  = hexc(0x5ad6ff)
-	raePsi    = hexc(0xd070ff)
+	raeMind   = hexc(0xd070ff)
 )
 
 var (
@@ -1544,7 +1544,7 @@ func raeDecimator(m *Mesh, c *SFBCtx) {
 	for k := 0; k < 8; k += 2 {
 		t := float64(k)/8*2*math.Pi + math.Pi/8 + math.Pi/8
 		n := v3(math.Cos(t), math.Sin(t), 0)
-		raeGlowBar(m, v3(cx, cy, 0.5).Add(n.Mul(0.555)), v3(cx, cy, H-0.3).Add(n.Mul(0.28)), n, 0.05, raePsi)
+		raeGlowBar(m, v3(cx, cy, 0.5).Add(n.Mul(0.555)), v3(cx, cy, H-0.3).Add(n.Mul(0.28)), n, 0.05, raeMind)
 	}
 	m.SetMat(MatPaint)
 	for k := 0; k < 4; k++ {
@@ -1556,7 +1556,7 @@ func raeDecimator(m *Mesh, c *SFBCtx) {
 		m.HDLimb(b, el, d, 0.26, 0.2, 0.2, 0.16, 0.16, 0.12, 0.04, raeSilver)
 		m.HDLimb(el, tip, d, 0.18, 0.14, 0.14, 0.11, 0.1, 0.08, 0.03, raeSilver)
 		m.SetMat(MatFlat)
-		m.GlowDot(raePsi, tip, 0.08)
+		m.GlowDot(raeMind, tip, 0.08)
 		m.SetMat(MatPaint)
 		raeBox(m, Frame{b.Add(v3(0, 0, 0.05)), d, v3(-d.Y, d.X, 0), v3(0, 0, 1)}, 0.22, 0.18, 0.08, ternRGB(k == 0, c.PC, raeWhite))
 	}
@@ -1567,8 +1567,8 @@ func raeDecimator(m *Mesh, c *SFBCtx) {
 	m.SetMat(MatFlat)
 	for k := 0; k < 4; k++ {
 		j := (k + 1) % 4
-		m.Glow(raePsi.Scale(1-0.1*float64(k%2)), pts[k], pts[j], up)
-		m.Glow(raePsi.Scale(0.85-0.1*float64(k%2)), pts[j], pts[k], dn)
+		m.Glow(raeMind.Scale(1-0.1*float64(k%2)), pts[k], pts[j], up)
+		m.Glow(raeMind.Scale(0.85-0.1*float64(k%2)), pts[j], pts[k], dn)
 	}
 	m.SetMat(MatMetal)
 	m.Torus(o, v3(0, 0, 1), 0.62, 0.035, 12, 4, raeSilver)
@@ -2684,7 +2684,7 @@ func rasBunker(m *Mesh, c *SFBCtx) {
 	rasSandbags(m, []V3{v3(0.92, 0.2, 0), v3(0.92, 0.8, 0)}, 1)
 }
 
-func rasIronCurtain(m *Mesh, c *SFBCtx) {
+func rasNullShield(m *Mesh, c *SFBCtx) {
 	m.ZBuf = true
 	a := float64(c.Age)
 	g := 1 + 0.05*a
@@ -3977,7 +3977,7 @@ func (b *gdmB) eObservatory(x, y, z, s float64) {
 	b.m.GlowDot(b.glow, v3(x+r*0.92, y, z+0.077*s+r*0.5), 0.006*s)
 }
 
-func (b *gdmB) ePylon(x, y, z, s float64) {
+func (b *gdmB) ePwrnode(x, y, z, s float64) {
 	n := 8
 	if !b.fed() && !b.duv() {
 		n = 6
@@ -4095,9 +4095,9 @@ func gdmBExtra(b *gdmB, k BKind) {
 			b.eObservatory(x, y, z, s)
 		})
 	}
-	pylon := func() {
+	pwrnode := func() {
 		b.put(0.04, true, func(x, y, z, s float64) {
-			b.ePylon(x, y, z, s)
+			b.ePwrnode(x, y, z, s)
 		})
 	}
 	pad := func() {
@@ -4172,7 +4172,7 @@ func gdmBExtra(b *gdmB, k BKind) {
 		cont()
 		hut()
 	case BMonastery:
-		pylon()
+		pwrnode()
 		obs()
 		radar()
 		trans()
@@ -4203,12 +4203,12 @@ func gdmBExtra(b *gdmB, k BKind) {
 		hut()
 		cont()
 	case BTech:
-		pylon()
+		pwrnode()
 		trans()
 		cool()
 	case BShieldGen:
-		pylon()
-		pylon()
+		pwrnode()
+		pwrnode()
 		trans()
 	case BPowerGen:
 		cool()
@@ -4229,7 +4229,7 @@ func gdmWonderGrow(b *gdmB) {
 			b.eTransformer(x, y, z, s)
 		})
 		b.put(0.04, false, func(x, y, z, s float64) {
-			b.ePylon(x, y, z, s)
+			b.ePwrnode(x, y, z, s)
 		})
 	}
 	if b.age >= 2 {
@@ -4240,7 +4240,7 @@ func gdmWonderGrow(b *gdmB) {
 			b.eTruck(x, y, z, s, 0.4)
 		})
 		b.put(0.04, false, func(x, y, z, s float64) {
-			b.ePylon(x, y, z, s)
+			b.ePwrnode(x, y, z, s)
 		})
 	}
 	if b.age >= 3 {
@@ -4332,7 +4332,7 @@ func gdmBHand(b *gdmB, k BKind) {
 	case BMonastery:
 		if fac == "sn_rebels" {
 			for _, p := range [][2]float64{{0.27, -0.27}, {-0.27, 0.27}} {
-				b.ePylon(p[0], p[1], 0.11, 1.3)
+				b.ePwrnode(p[0], p[1], 0.11, 1.3)
 			}
 			b.genPod(0.27, 0.0, 0.11)
 		}

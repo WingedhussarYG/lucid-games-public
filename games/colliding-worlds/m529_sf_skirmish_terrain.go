@@ -68,6 +68,8 @@ func skirmishGround(key string, x, y float64) (z float64, t Terrain) {
 		}
 	case "p_podugap":
 		return frostwardGround251(x, y)
+	case wolfKey:
+		return wolfGround(x, y)
 	}
 	return math.Max(0, z), t
 }
@@ -84,6 +86,9 @@ func (c *mapCtx) buildNamedSkirmish() {
 		return
 	case "p_podugap":
 		c.buildFrostward251()
+		return
+	case wolfKey:
+		c.buildWolfCity()
 		return
 	}
 	m, n, key := c.m, c.n, c.m.Kind

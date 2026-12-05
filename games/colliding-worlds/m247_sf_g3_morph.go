@@ -65,7 +65,7 @@ func sfMorphKind(p *Player, k BKind) bool {
 	if isFieldK(k) || wallFam(k) != 0 {
 		return false
 	}
-	return !(k == BTower && sfCreepFac(p))
+	return !(k == BTower && sfBiomatFac(p))
 }
 
 func (g *Game) morphBld(b *Ent) bool {
@@ -198,8 +198,8 @@ func (a *AI) sfSupply(g *Game, p *Player, s *aiState) bool {
 	return true
 }
 
-func (a *AI) sfCreepAI(g *Game, p *Player, s *aiState) {
-	if !sfCreepFac(p) || s.tc == nil || p.Age < 1 || a.tick%30 != 0 {
+func (a *AI) sfBiomatAI(g *Game, p *Player, s *aiState) {
+	if !sfBiomatFac(p) || s.tc == nil || p.Age < 1 || a.tick%30 != 0 {
 		return
 	}
 	if len(s.bld[BTower]) >= 1+p.Age+a.Diff/2 || !p.CanAfford(p.BldCost(BTower)) {
@@ -214,7 +214,7 @@ func (a *AI) sfCreepAI(g *Game, p *Player, s *aiState) {
 		return
 	}
 	cx, cy := int(s.tc.CX()), int(s.tc.CY())
-	if b := a.place(g, p, BTower, cx, cy, creepTC-3.5, creepTC+1, a.oneVil(s, float64(cx), float64(cy))); b != nil {
+	if b := a.place(g, p, BTower, cx, cy, biomatTC-3.5, biomatTC+1, a.oneVil(s, float64(cx), float64(cy))); b != nil {
 		s.unbuilt = append(s.unbuilt, b)
 		s.bld[BTower] = append(s.bld[BTower], b)
 	}

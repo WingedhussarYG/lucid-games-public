@@ -61,20 +61,20 @@ func syncCiv57(c *CivData) {
 }
 
 func addRevision57() {
-	nameUnits57([]int{2711, 2712}, "왕실 도끼 수행병")
+	nameUnits57([]int{2711, 2712}, "욤스비킹")
 	nameUnits57([]int{232, 534}, "갈로글러")
-	nameUnits57([]int{879, 881}, "와카이차크")
+	nameUnits57([]int{879, 881}, "카마유크")
 	nameUnits57([]int{281, 531}, "프랑시스카 전사")
 	nameUnits57([]int{1751, 1753}, "프라티하라 정예 기병")
 	nameUnits57([]int{1811}, "말하즈얀 연대")
 	nameUnits57([]int{1974}, "단양정병")
-	nameUnits57([]int{1013, 1015}, "만데 소파")
-	nameUnits57([]int{1790, 1792}, "방패 백부장")
-	nameUnits57([]int{755, 757, 886, 887}, "초원 약탈 기병")
-	nameUnits57([]int{41, 555, 759, 761}, "방패벽 전위대")
-	nameUnits57([]int{2708, 2709}, "고트 귀족 기병대")
+	nameUnits57([]int{1013, 1015}, "그베토")
+	nameUnits57([]int{1790, 1792}, "첸투리온")
+	nameUnits57([]int{755, 757, 886, 887}, "타칸")
+	nameUnits57([]int{41, 555, 759, 761}, "허스칼")
+	nameUnits57([]int{2708, 2709}, "야를")
 	for _, ids := range [][]int{{1738, 1740}, {1759, 1761}} {
-		nameUnits57(ids, "팔라 왕실 근위 전차")
+		nameUnits57(ids, "라타 전차")
 	}
 	for _, id := range []int{1738, 1740, 1759, 1761} {
 		u := GD.Units[id]
@@ -90,7 +90,7 @@ func addRevision57() {
 		u := GD.Units[id]
 		u.Cat = "cavalry"
 		u.Armors = [][2]int{{4, int(u.MA)}, {3, int(u.PA)}, {8, 0}, {19, 0}, {31, 0}}
-		u.Desc = "군마를 탄 충격 기병. 가까운 적은 근접 공격, 먼 적은 원거리 공격합니다. 기병 추가 피해를 주지만 궁정 낙타 창병끼리는 적용하지 않으며, 낙타의 추가 피해를 받지 않습니다."
+		u.Desc = "군마를 탄 충격 기병. 가까운 적은 근접 공격, 먼 적은 원거리 공격합니다. 기병 추가 피해를 주지만 맘루크끼리는 적용하지 않으며, 낙타의 추가 피해를 받지 않습니다."
 	}
 	for _, id := range []int{1751, 1753} {
 		u := GD.Units[id]
@@ -105,7 +105,7 @@ func addRevision57() {
 		u := GD.Units[id]
 		u.Cat, u.Spd = "infantry", .9
 		u.Armors = [][2]int{{1, 0}, {4, int(u.MA)}, {3, int(u.PA)}, {19, 0}, {31, 0}}
-		u.Desc = "중무장 보병 지휘관. 반경 2칸 내 다른 아군 보병의 근접·원거리 방어 +5. 여러 방패 백부장의 효과는 중첩되지 않습니다."
+		u.Desc = "중무장 보병 지휘관. 반경 2칸 내 다른 아군 보병의 근접·원거리 방어 +5. 여러 첸투리온의 효과는 중첩되지 않습니다."
 	}
 	GD.Units[1811].Desc = "아르메니아 왕의 근위 연대에서 이름을 딴 중보병 지휘대. 보병 훈련장에서 생산합니다. 반경 3칸 내 다른 아군 보병의 기본 공격력·근접 방어·원거리 방어 +10%. 중첩되지 않습니다."
 	for _, id := range []int{2562, 2564} {
@@ -133,8 +133,8 @@ func addRevision57() {
 		gc.unitSet[id] = true
 	}
 	vc.unitSet[41], vc.unitSet[555] = true, true
-	gc.UU = []CivUU{{ID: 2708, Elite: 2709, Name: "고트 귀족 기병대", Kind: "기병"}}
-	vc.UU = []CivUU{{ID: 41, Elite: 555, Name: "방패벽 전위대", Kind: "보병"}}
+	gc.UU = []CivUU{{ID: 2708, Elite: 2709, Name: "야를", Kind: "기병"}}
+	vc.UU = []CivUU{{ID: 41, Elite: 555, Name: "허스칼", Kind: "보병"}}
 	for _, id := range []int{2708, 2709} {
 		u := GD.Units[id]
 		u.Rng, u.LOS = 0, 5
@@ -145,11 +145,11 @@ func addRevision57() {
 	}
 	for i := range gc.UT {
 		if gc.UT[i].ID == 16 {
-			gc.UT[i].Effect = "기마 훈련장에서도 고트 귀족 기병대를 생산합니다."
+			gc.UT[i].Effect = "기마 훈련장에서도 야를을 생산합니다."
 		}
 	}
 	if t := GD.Techs[16]; t != nil {
-		t.Desc = "기마 훈련장에서도 고트 귀족 기병대를 생산합니다."
+		t.Desc = "기마 훈련장에서도 야를을 생산합니다."
 	}
 	// 선박·중기병의 최종 단계는 다른 문명의 공통 유닛을 바꾸지 않는다.
 	u := cloneUnit57(panokseon57, 442, "판옥선", "PANOKSEON")
@@ -162,7 +162,7 @@ func addRevision57() {
 			u.Armors[i][1]++
 		}
 	}
-	u.Desc = "조선 경노선 계열의 최종 단계. 갤리온선보다 체력 +5%, 근접·원거리 방어 +1, 추가 투사체 1발."
+	u.Desc = "조선 갤리선 계열의 최종 단계. 갤리온선보다 체력 +5%, 근접·원거리 방어 +1, 추가 투사체 1발."
 	up := *GD.Upgrades[442]
 	GD.Upgrades[panokseon57] = &up
 	kc := GD.CivByKey["haedong"]
@@ -170,14 +170,14 @@ func addRevision57() {
 	kc.unitSet[panokseon57] = true
 	kc.UU = append(kc.UU, CivUU{ID: panokseon57, Name: "판옥선", Kind: "전투선"})
 	integratedUU[panokseon57] = true
-	u = cloneUnit57(sipahi57, 569, "봉토 중기병", "SIPAHI")
-	u.Desc = "근위 기사와 같은 기본 능력치를 가진 튀르크 중기병. 낙타의 추가 피해를 받지 않습니다. 반경 2칸 안에 다른 아군 봉토 중기병이 있으면 초당 체력 0.5 회복."
+	u = cloneUnit57(sipahi57, 569, "시파히", "SIPAHI")
+	u.Desc = "근위 기사와 같은 기본 능력치를 가진 튀르크 중기병. 낙타의 추가 피해를 받지 않습니다. 반경 2칸 안에 다른 아군 시파히가 있으면 초당 체력 0.5 회복."
 	up = *GD.Upgrades[569]
 	GD.Upgrades[sipahi57] = &up
 	tc := GD.CivByKey["osman"]
 	tc.unitSet[sipahi57] = true
 	delete(tc.unitSet, 569)
-	tc.UU = append(tc.UU, CivUU{ID: sipahi57, Name: "봉토 중기병", Kind: "기병"})
+	tc.UU = append(tc.UU, CivUU{ID: sipahi57, Name: "시파히", Kind: "기병"})
 	integratedUU[sipahi57] = true
 	for i := range genericLines {
 		l := &genericLines[i]
@@ -191,10 +191,10 @@ func addRevision57() {
 	for i := range tc.UT {
 		if tc.UT[i].ID == 491 {
 			tc.UT[i].Name = "소년 징집제"
-			tc.UT[i].Effect = "봉토 중기병·술탄 화승총대 생산 비용 -15%."
+			tc.UT[i].Effect = "시파히·예니체리 생산 비용 -15%."
 		}
 	}
-	GD.Techs[491].Name, GD.Techs[491].Desc = "소년 징집제", "봉토 중기병·술탄 화승총대 생산 비용 -15%."
+	GD.Techs[491].Name, GD.Techs[491].Desc = "소년 징집제", "시파히·예니체리 생산 비용 -15%."
 	utEffects[491] = func(g *Game, p *Player) {
 		p.mul(func(u *UnitData) bool { return u.ID == sipahi57 || u.ID == 46 || u.ID == 557 }, "cost", .85)
 	}

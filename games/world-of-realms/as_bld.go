@@ -172,7 +172,7 @@ func sbMeSaracen(m *Mesh, k BKind, st *ArtStyle, pc RGB) bool {
 	return true
 }
 
-// carvedDome: 겉면에 지그재그 무늬를 깎은 돌 돔(궁정 낙타 창병)
+// carvedDome: 겉면에 지그재그 무늬를 깎은 돌 돔(맘루크)
 func carvedDome(m *Mesh, cx, cy, z, r float64, c RGB) {
 	top := domeP(m, cx, cy, z, r, r*0.5, 1, c, c, false)
 	_ = top

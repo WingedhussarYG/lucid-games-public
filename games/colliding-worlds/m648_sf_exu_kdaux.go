@@ -78,7 +78,7 @@ func buildQwKdaux(f *SFFaction) {
 	publicRegisterUnit(f, 51765, "kax_tidurar", "")
 	publicRegisterUnit(f, 51766, "kax_zatifum", "")
 	publicRegisterUnit(f, 51767, "kax_bike", "")
-	publicRegisterUnit(f, 51768, "kax_dread", "")
+	publicRegisterUnit(f, 51768, "kax_ironhulk", "")
 	publicRegisterUnit(f, 51769, "kax_bekisaz", "")
 	publicRegisterUnit(f, 51770, "kax_pinisas", "")
 	publicRegisterUnit(f, 51771, "kax_heavy_carrier", "")

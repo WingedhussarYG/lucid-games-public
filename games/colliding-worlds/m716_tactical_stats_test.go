@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 )
@@ -266,10 +267,9 @@ func TestClassicStateHash(t *testing.T) {
 		return fmt.Sprintf("%016x ents=%d over=%v", h, len(g.Kuli), g.Over)
 	}
 	for f := range tacFamilies() {
-		for i, m := range gameModes {
-			if m.Key == tacMode {
-				continue
-			}
+		// the order of the modes before public.10 (the modes since retired still run for old saves)
+		for i, k := range strings.Fields("random culture relicwin regicide deathmatch frontierwars sudden wonderrace defendwonder koth relic turbo battleroyale") {
+			m := ModeDef{Key: k}
 			g := NewGame(Settings{Mode: m.Key, MapType: tmap(i), MapSize: 120, Seed: int64(500 + i + 50*f), Difficulty: 2,
 				Players: []PlayerSetup{{CivKey: tcv(f, i)}, {CivKey: tcv(f, i+3), Color: 1}, {CivKey: tcv(f, i+6), Color: 2}}})
 			for g.Time < 360 && !g.Over {

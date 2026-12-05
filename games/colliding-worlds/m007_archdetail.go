@@ -113,10 +113,10 @@ var civArts = map[string]civArt{
 	"Malay":      {f: FHornRoof, wall: hexc(0x9a7a50), roof: hexc(0x3a3028), roofM: MatThatch, trim: hexc(0x6a4a2a), accent: hexc(0xc8a040), helm: hk(HelmCap)},
 	"Vietnamese": {f: FRidgeOrn | FPodium, upturn: 1.6, roofK: int(RoofCurved) + 1, roofM: MatTile, wall: hexc(0xdab45e), wallM: MatPlaster, trim: hexc(0x9a2a1a), stone: hexc(0x9a9082), pitch: 0.72, roof: hexc(0x8a4a2e), roof2: hexc(0xc8a040), accent: hexc(0xc8a040), helm: hk(HelmStraw)},
 
-	"Hindustanis": {wall: hexc(0xb8604a), stone: hexc(0xb8604a), roof: hexc(0xf2eee4), accent: hexc(0xf2eee4), helm: hk(HelmTurban)},
-	"Bengalis":    {f: FBangla | FBrick, stone: hexc(0xb8603a), wall: hexc(0xc87a54), roof: hexc(0xa85a3a), roofM: MatTile, accent: hexc(0xd8b040), helm: hk(HelmTurban)},
-	"Dravidians":  {f: FGopuram, roofK: int(RoofTerra) + 1, roof: hexc(0xb0583a), roofM: MatTile, pitch: 0.7, stone: hexc(0xc8a888), roof2: hexc(0xd8b040), accent: hexc(0x3a8a6a), helm: hk(HelmCap)},
-	"Gurjaras":    {f: FShikhara, stone: hexc(0xdacaa8), wall: hexc(0xd8b890), accent: hexc(0xa8583a), helm: hk(HelmTurban)},
+	"Hindustan":  {wall: hexc(0xb8604a), stone: hexc(0xb8604a), roof: hexc(0xf2eee4), accent: hexc(0xf2eee4), helm: hk(HelmTurban)},
+	"Bengalis":   {f: FBangla | FBrick, stone: hexc(0xb8603a), wall: hexc(0xc87a54), roof: hexc(0xa85a3a), roofM: MatTile, accent: hexc(0xd8b040), helm: hk(HelmTurban)},
+	"Dravidians": {f: FGopuram, roofK: int(RoofTerra) + 1, roof: hexc(0xb0583a), roofM: MatTile, pitch: 0.7, stone: hexc(0xc8a888), roof2: hexc(0xd8b040), accent: hexc(0x3a8a6a), helm: hk(HelmCap)},
+	"Gurjaras":   {f: FShikhara, stone: hexc(0xdacaa8), wall: hexc(0xd8b890), accent: hexc(0xa8583a), helm: hk(HelmTurban)},
 
 	"Aztecs": {wall: hexc(0xeee6d0), trim: hexc(0xb8442a), roof2: hexc(0x2a6aa8), accent: hexc(0x2a6aa8)},
 	"Mayans": {f: FRoofComb, wall: hexc(0xd8b890), stone: hexc(0xc8c0a8), trim: hexc(0xa83a2a), accent: hexc(0xa83a2a)},

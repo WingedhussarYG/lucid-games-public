@@ -74,6 +74,7 @@ func setLang(code string) {
 						}
 					}
 				}
+				modLangAdd(code, d) // the game's strings for user mods (m734_mods.go)
 				trDict, curLang = d, code
 				trTmpls = buildTmpls(d)
 				trFrag = buildFrag(d)
@@ -217,8 +218,13 @@ func hasHangul(s string) bool {
 }
 
 func tr(s string) string {
+	if modRT != nil { // user mods' names and text tables (m734_mods.go)
+		if v, ok := modT(s); ok {
+			return v
+		}
+	}
 	if curLang == "ko" || trDict == nil || !hasHangul(s) {
-		return s
+		return modTOut(s)
 	}
 	trMu.Lock()
 	defer trMu.Unlock()
@@ -229,6 +235,7 @@ func tr(s string) string {
 	if !ok && trMiss != nil {
 		trMiss[s] = true
 	}
+	t = modTOut(t)
 	if len(trCache) > 30000 {
 		trCache = map[string]string{}
 	}
@@ -237,6 +244,9 @@ func tr(s string) string {
 }
 
 func trFind(s string, depth int) (string, bool) {
+	if v, ok := modT(s); ok {
+		return v, true
+	}
 	if !hasHangul(s) {
 		return s, true
 	}

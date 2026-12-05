@@ -33,13 +33,13 @@ func revision57UnitLook(u *UnitData, l *Look, st *ArtStyle) {
 		l.Mount, l.Weapon, l.Offhand, l.Shield = MFoot, WAxe, WAxe, 0
 		l.Helm, l.Armor, l.Bare, l.HasPnt, l.Cape = HelmNasal, .52, false, false, true
 		l.WLen = 1.12
-	case 282, 556: // 궁정 낙타 창병: 말 위의 중장 돌격병
+	case 282, 556: // 맘루크: 말 위의 중장 돌격병
 		l.Mount, l.Weapon, l.Shield, l.Helm = MHorse, WScimitar, 1, HelmTurban
 		l.Armor, l.Barding, l.Bare, l.Robe = .78, true, false, false
 	case 1751, 1753: // 프라티하라: 마갑과 큰 방패를 갖춘 중기병
 		l.Mount, l.Weapon, l.Shield, l.Helm = MHorse, WScimitar, 3, HelmTurban
 		l.Armor, l.Barding, l.Bare, l.Robe = .86, true, false, false
-	case 1790, 1792: // 방패 백부장: 기마가 아닌 방패 보병
+	case 1790, 1792: // 첸투리온: 기마가 아닌 방패 보병
 		l.Mount, l.Weapon, l.Shield, l.Helm = MFoot, WSword, 3, HelmRoman
 		l.Armor, l.Plume, l.Cape, l.Barding = .88, true, true, false
 	case 755, 757, 886, 887: // 훈족 철퇴 기병(성/기마 훈련장 별칭 모두)

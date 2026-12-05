@@ -18,11 +18,11 @@ func init() {
 	a := v20CombatAbility("v20_ffr_detector", "항목", "항목", AbCustom, AtSelf, 0, 0)
 	a.Passive, a.Radius = true, 8
 	a.Desc = ""
-	v20CombatBind("cfw_wolverine cfw_nightingale", a)
+	v20CombatBind("cfw_brawler cfw_nightingale", a)
 	a = v20CombatAbility("v20_grizzly_missiles", "항목", "항목", AbCustom, AtGround, 35, 9)
 	a.Dmg, a.Radius = 160, 2.5
 	a.Desc = ""
-	v20CombatBind("cfw_grizzly", a)
+	v20CombatBind("cfw_bruin", a)
 	sfAbCustom[a.Key] = func(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 		for _, o := range g.abEnemiesIn(g.P[e.Owner], x, y, a.Radius, OnlyAll, true) {
 			if !o.Flies() {
@@ -56,7 +56,7 @@ func init() {
 }
 
 func v20FfrUpgrade(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
-	s := sc17St(g, e)
+	s := ith17St(g, e)
 	flag := "_v20_jack_frag"
 	cost := Cost{W: 100, G: 50}
 	if a.Key == "v20_jack_drone" {
@@ -74,17 +74,17 @@ func v20FfrUpgrade(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 }
 
 func v20FfrSupportUnit(g *Game, e *Ent, dt float64) {
-	switch sc17Key(e) {
-	case "cfw_wolverine", "cfw_nightingale":
+	switch ith17Key(e) {
+	case "cfw_brawler", "cfw_nightingale":
 		v17OtherState(e).Scanner = true
 	case "cfw_jackrabbit":
 		base := *entStats(g.P[e.Owner], e)
 		e.St = &base
-		if sc17State(e, "_v20_jack_frag") > 0 {
+		if ith17State(e, "_v20_jack_frag") > 0 {
 			e.St.Atk, e.St.Rng = 12, 5
 			e.St.Attacks = map[int]float64{clsPierce: 12}
 		}
-		if sc17State(e, "_v20_jack_drone") > 0 {
+		if ith17State(e, "_v20_jack_drone") > 0 {
 			v17OtherState(e).Scanner = true
 			e.St.LOS += 3
 			if e.In == 0 && e.StunT <= g.Time {

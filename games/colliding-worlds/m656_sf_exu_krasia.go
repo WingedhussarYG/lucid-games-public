@@ -19,7 +19,7 @@ func init() {
 			{Key: "krs_orbital", Name: "작전", Desc: "작전", Bld: BCastle, Age: 2, Cost: Cost{G: 100}, Cool: 180,
 				Kind: SupStrike, Dmg: 180, Radius: 4, Delay: 3, Count: 8, Col: hexc(0xffa040)},
 			{Key: "krs_teleport", Name: "작전", Desc: "작전", Bld: BArchery, Age: 2, Cost: Cost{F: 150, G: 200}, Cool: 240,
-				Kind: SupSummon, Delay: 1, Dur: 60, Count: 3, Unit: "krs_gk_strike", Col: hexc(0x90c0ff)},
+				Kind: SupSummon, Delay: 1, Dur: 60, Count: 3, Unit: "krs_ash_strike", Col: hexc(0x90c0ff)},
 		},
 
 		Build: buildQWKrasia,
@@ -40,15 +40,15 @@ func buildQWKrasia(f *SFFaction) {
 	publicRegisterUnit(f, 52013, "krs_tasadat", "")
 	publicRegisterUnit(f, 52014, "krs_servo_skull", "")
 
-	publicRegisterUnit(f, 52015, "krs_gk_strike", "")
-	publicRegisterUnit(f, 52016, "krs_gk_interceptor", "")
-	publicRegisterUnit(f, 52017, "krs_gk_vukurov", "")
-	publicRegisterUnit(f, 52018, "krs_gk_nigufut", "")
+	publicRegisterUnit(f, 52015, "krs_ash_strike", "")
+	publicRegisterUnit(f, 52016, "krs_ash_interceptor", "")
+	publicRegisterUnit(f, 52017, "krs_ash_vukurov", "")
+	publicRegisterUnit(f, 52018, "krs_ash_nigufut", "")
 	publicRegisterUnit(f, 52019, "krs_champion", "")
 	publicRegisterUnit(f, 52020, "krs_rigevib_term", "")
 
-	publicRegisterUnit(f, 52021, "krs_gk_gagifod", "")
-	publicRegisterUnit(f, 52022, "krs_gk_paladin", "")
+	publicRegisterUnit(f, 52021, "krs_ash_gagifod", "")
+	publicRegisterUnit(f, 52022, "krs_ash_paladin", "")
 	publicRegisterUnit(f, 52023, "krs_grand_master", "")
 
 	f.U(SFUnit{Key: "krs_neroku", Name: "항목", Role: RLightVeh, Bld: BStable, Age: 1, H: 2.2, Pow: 1.2, Src: "mod", Desc: "",
@@ -60,8 +60,8 @@ func buildQWKrasia(f *SFFaction) {
 	})
 	publicRegisterUnit(f, 52027, "krs_punigal", "")
 	publicRegisterUnit(f, 52028, "krs_negagel", "")
-	publicRegisterUnit(f, 52029, "krs_dread_purgation", "")
-	publicRegisterUnit(f, 52030, "krs_dread_venerable", "")
+	publicRegisterUnit(f, 52029, "krs_ironhulk_purgation", "")
+	publicRegisterUnit(f, 52030, "krs_ironhulk_venerable", "")
 	publicRegisterUnit(f, 52031, "krs_gekelam", "")
 	lr := []struct {
 		k, n, d string
@@ -81,6 +81,6 @@ func buildQWKrasia(f *SFFaction) {
 	publicRegisterUnit(f, 52038, "krs_tempest", "")
 
 	publicRegisterUnit(f, 52039, "krs_vefozaf", "")
-	publicRegisterUnit(f, 52040, "krs_emperor_titan", "")
+	publicRegisterUnit(f, 52040, "krs_sovereign_giant", "")
 	qwIEcoUnits(f, "dh", hexc(0x5a6068), red, hexc(0xc8c0a8))
 }

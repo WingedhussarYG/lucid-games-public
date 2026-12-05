@@ -29,7 +29,7 @@ func TestRegionalAndTeamUnits(t *testing.T) {
 			t.Error("genitour still at castle")
 		}
 	}
-	// 팀 보너스: 베르베르와 동맹인 프랑크는 경장 투창 기병, 적이면 없음
+	// 팀 보너스: 베르베르와 동맹인 프랑크는 히네테, 적이면 없음
 	g := NewGame(Settings{Mode: "random", MapType: "aruen_plain", MapSize: 96, Seed: 5,
 		Players: []PlayerSetup{{CivKey: "francia", Human: true, Team: 1}, {CivKey: "maghreb", Team: 1, Color: 1}, {CivKey: "comuni", Team: 2, Color: 2}}})
 	fr := g.P[0]

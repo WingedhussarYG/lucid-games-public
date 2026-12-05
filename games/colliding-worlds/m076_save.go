@@ -79,6 +79,7 @@ type SaveGame struct {
 	MapT                   []Terrain
 	MapRelief              []uint8
 	MapOcc                 []int32
+	MapIce                 []bool // 얼어붙은 바다(없으면 nil; 예전 저장도 nil = 모두 열린 바다)
 	MapKind                string
 	Kuli                   []SaveEnt
 	Players                []SavePlayer
@@ -95,15 +96,20 @@ type SaveGame struct {
 	Flags                  map[string]bool
 	AlertT, AlertX, AlertY float64
 	Tac                    *TacState // 전술 전투 상태(기존 모드에서는 nil 이라 저장되지 않는다)
+	// 사용자 모드(m734_mods.go): 켜져 있던 모드와 모드가 더한 유닛·진영의 바탕. 모드 없이 만든 저장에는 없다
+	Mods     []SaveMod
+	ModUnits []SaveModUnit
+	ModCivs  []SaveModCiv
 }
 
 func SaveGameTo(g *Game) (string, error) {
-	sg := SaveGame{TreeStumps: g.TreeStumps, V17Other: g.V17Other, S: g.S, W: g.Map.W, H: g.Map.H, MapT: g.Map.T, MapRelief: g.Map.Relief, MapOcc: g.Map.Occ, MapKind: g.Map.Kind,
+	sg := SaveGame{TreeStumps: g.TreeStumps, V17Other: g.V17Other, S: g.S, W: g.Map.W, H: g.Map.H, MapT: g.Map.T, MapRelief: g.Map.Relief, MapOcc: g.Map.Occ, MapIce: g.Map.Ice, MapKind: g.Map.Kind,
 		Time: g.Time, NextID: g.nextID, Human: g.Human, Over: g.Over, Winner: g.Winner, WinText: g.WinText,
 		HillOwner: g.HillOwner, Relics: g.relics, Megas: g.megas, Storm: g.storm, Msgs: g.Msgs, Flags: g.Flags,
 		AlertT: g.alertT, AlertX: g.AlertX, AlertY: g.AlertY}
 	sg.AbilityFields, sg.AbilityReveals = g.ab.fields, g.ab.reveals
 	sg.Tac = g.Tac
+	sg.Mods, sg.ModUnits, sg.ModCivs = saveModRecords()
 	sg.S.Campaign = nil
 	if m := g.S.Campaign; m != nil {
 		sg.HasCamp, sg.CI, sg.MI, sg.Said = true, m.CI, m.MI, m.said
@@ -128,7 +134,7 @@ func SaveGameTo(g *Game) (string, error) {
 		sg.Kuli = append(sg.Kuli, se)
 	}
 	for _, p := range g.P {
-		sp := SavePlayer{Name: p.Name, CivKey: p.Civ.Key, ColorIdx: p.ColorIdx, Team: p.Team, Human: p.Human, IsAI: p.AI != nil,
+		sp := SavePlayer{Name: p.Name, CivKey: civID(p.Civ), ColorIdx: p.ColorIdx, Team: p.Team, Human: p.Human, IsAI: p.AI != nil,
 			Res: p.Res, Age: p.Age, PopMax: p.PopMax, Techs: p.Techs, Tier: p.Tier, HeroMade: p.HeroMade, Defeated: p.Defeated,
 			Explored: p.Explored, Kills: p.Kills, Lost: p.Lost, Gathered: p.Gathered, TradeGold: p.TradeGold, NoFarmRe: p.NoFarmRe, NoTrapRe: p.NoTrapRe, ChurchRelic: p.ChurchRelic, WonderT: p.WonderT, RelicT: p.RelicT, HillT: p.HillT,
 			Diplomacy: p.Diplomacy, Price: p.Price, RevealAll: p.RevealAll, NoFog: p.NoFog, Instant: p.Eco.Instant, Invinc: p.Eco.Invincible,
@@ -223,6 +229,8 @@ func LoadGameFrom(file string) (*Game, error) {
 	if private {
 		migLastDropped = dropped
 	}
+	// 모드가 더한 유닛·진영: 그 모드가 지금 켜져 있으면 그대로, 아니면 바탕이 된 기본 유닛·진영으로(이름 정리 뒤, 옛 저장 파일은 그대로)
+	missingMods := modLoadFix(&sg)
 	var savedPlayers []PlayerSetup
 	for _, sp := range sg.Players {
 		savedPlayers = append(savedPlayers, PlayerSetup{CivKey: sp.CivKey, Human: sp.Human})
@@ -241,7 +249,7 @@ func LoadGameFrom(file string) (*Game, error) {
 	if g.Flags == nil {
 		g.Flags = map[string]bool{}
 	}
-	g.Map = &Map{W: sg.W, H: sg.H, T: sg.MapT, Relief: sg.MapRelief, Occ: sg.MapOcc, Kind: sg.MapKind, Biome: max(0, mapDefOf(sg.MapKind).Biome),
+	g.Map = &Map{W: sg.W, H: sg.H, T: sg.MapT, Relief: sg.MapRelief, Occ: sg.MapOcc, Ice: sg.MapIce, Kind: sg.MapKind, Biome: max(0, mapDefOf(sg.MapKind).Biome),
 		Gate: make([]int8, sg.W*sg.H), Who: -1}
 	setPlanet(sg.MapKind)
 	g.Map.Friend = g.Allied
@@ -385,5 +393,9 @@ func LoadGameFrom(file string) (*Game, error) {
 	g.updatePop()
 	g.updateVisibility()
 	g.msg("저장한 게임을 불러왔습니다.", hexc(0xc0e0a0))
+	if len(missingMods) > 0 {
+		g.ModNotice = modMissingText(missingMods)
+		g.msg(g.ModNotice, hexc(0xf0d070))
+	}
 	return g, nil
 }

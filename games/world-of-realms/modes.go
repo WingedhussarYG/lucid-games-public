@@ -14,19 +14,33 @@ var gameModes = []ModeDef{
 	{"random", "랜덤 맵", "기본 규칙. 정복하거나 모든 유물을 200년 동안 보유하면 승리합니다."},
 	{"regicide", "왕 시해", "모두 왕과 성 하나를 가지고 시작합니다. 왕을 잃으면 패배합니다."},
 	{"deathmatch", "데스매치", "식량 20000, 나무 20000, 금 10000, 석재 5000으로 시작하는 전면전입니다."},
-	{"empirewars", "제국 전쟁", "도시 성장기, 일하는 주민 20명과 기본 경제 건물을 갖추고 시작합니다."},
 	{"sudden", "서든 데스", "중심 회당을 하나만 가질 수 있습니다. 중심 회당을 잃으면 패배합니다."},
 	{"wonderrace", "문화 승리", "전투가 없습니다. 먼저 대기념물을 완성한 플레이어가 승리합니다."},
 	{"defendwonder", "대기념물 지키기", "1번 팀(또는 1번 플레이어)이 대기념물을 지키고, 나머지가 공격합니다. 제한 시간까지 버티면 수비 승리."},
-	{"koth", "언덕의 왕", "맵 가운데 기념비를 200년 동안 차지하면 승리합니다. 주변에 내 유닛만 있으면 차지합니다."},
 	{"relic", "유물 쟁탈", "맵 가운데 유물 하나를 수도원에 100년 동안 보관하면 승리합니다."},
-	{"turbo", "터보 랜덤 맵", "채집·건설·생산·연구가 두 배로 빠른 랜덤 맵입니다."},
 	{"battleroyale", "배틀 로얄", "군대만 가지고 시작합니다. 안전 지대가 점점 줄어들며, 마지막까지 남은 플레이어가 승리합니다."},
 	{tacMode, "전술 전투", "주민과 채집 없이 본부와 거점을 두고 분대로 싸웁니다. 상대의 승리 점수를 0으로 만들거나 상대 본부를 파괴하면 승리합니다."},
 }
 
-func modeName(k string) string {
+// retiredModes: modes the public setup no longer offers (6.0.2-public.10). Old saves that use one still
+// load and finish: their rules below stay, and the name is still shown for them. Never listed in the setup.
+var retiredModes = []ModeDef{
+	{"empirewars", "제국 전쟁", ""},
+	{"koth", "언덕의 왕", ""},
+	{"turbo", "터보 랜덤 맵", ""},
+}
+
+func offeredMode(k string) bool {
 	for _, m := range gameModes {
+		if m.Key == k {
+			return true
+		}
+	}
+	return false
+}
+
+func modeName(k string) string {
+	for _, m := range append(gameModes[:len(gameModes):len(gameModes)], retiredModes...) {
 		if m.Key == k {
 			return m.Name
 		}

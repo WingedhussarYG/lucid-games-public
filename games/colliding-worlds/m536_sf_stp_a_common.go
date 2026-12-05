@@ -50,7 +50,7 @@ func qsABldDesc(temple, wonder string) map[BKind]string {
 		BDefInf:     "시설",
 		BDefVeh:     "시설",
 		BDefAir:     "시설",
-		BWonder:     fmt.Sprintf("%s. 문화 승리 모드에서 완성 후 200년 지키면 승리합니다.", wonder),
+		BWonder:     fmt.Sprintf("%s. 문화 승리 모드에서는 가장 먼저 완성한 플레이어가 승리합니다.", wonder),
 		BSpecA:      "시설",
 	}
 }

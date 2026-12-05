@@ -7,7 +7,7 @@ const (
 )
 
 var v19BDACCapacities = map[string]int{
-	"iloin_apc": 1, "iloin_hammerhead": 1, "iloin_behemoth": 1,
+	"iloin_apc": 1, "iloin_gunship": 1, "iloin_behemoth": 1,
 	"iloin_maka": 1, "iloin_timeza": 1, "ibrebel_reckoner": 2,
 	"iloin_valo": 4, "ibrebel_redeemer": 2, "khv_hexapod": 3,
 }
@@ -55,7 +55,7 @@ func init() {
 	}
 	a = v17OtherAbility("v17_deploy", "항목", "", AbCustom, AtSelf, 2, 0)
 	a.Desc = ""
-	sc17Set("ibrebel_reckoner", a)
+	ith17Set("ibrebel_reckoner", a)
 }
 
 func v19BDACCapacity(e *Ent) int {

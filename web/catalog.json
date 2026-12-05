@@ -36,7 +36,7 @@
       "en": "Sports Empire",
       "langKey": "sports-suite-language-v1",
       "status": "ready",
-      "approvedSha256": "10d960d69d170990e143550ecaf6431569d40f67a8e144fcc04ee1585d9de811"
+      "approvedSha256": "b24c84863ad4a0bc01a3a76b866774dcee0ff0ad30faade15c625243d8499b74"
     },
     "touchline-manager": {
       "kind": "portable",
@@ -44,7 +44,7 @@
       "en": "Touchline Manager",
       "langKey": "sports-suite-language-v1",
       "status": "ready",
-      "approvedSha256": "c36af282a0500fcca07172be8d8fe0fcda24c78eb7533cadb0f06c4e536b8ce0"
+      "approvedSha256": "e0e7beb5c6625b81c1ac36c3bdb6dce9c17f63afa72a9f1f6a9465edfb206dfa"
     },
     "dugout-manager": {
       "kind": "portable",
@@ -52,7 +52,7 @@
       "en": "Dugout Manager",
       "langKey": "sports-suite-language-v1",
       "status": "ready",
-      "approvedSha256": "df33d3cd3ca279381ef6821a3175cf7087d172bd2188ce213508424eb88ecd86"
+      "approvedSha256": "1f3a8c03e407c89a8bb803366017d67164754deab225e757fc0fc82dde5f68e6"
     },
     "gridiron-manager": {
       "kind": "portable",
@@ -61,7 +61,7 @@
       "langKey": "sports-suite-language-v1",
       "english": "en-US",
       "status": "ready",
-      "approvedSha256": "6d01af1eeb95332da4b2ced315e7ddcb31fb6f43019bd4b7b6eaab3b4e4282c7"
+      "approvedSha256": "3ba17f41e44c6999548930e4142ebcdc352a2ee1fdff54c23677321dc5f3c5e3"
     },
     "pit-manager": {
       "kind": "portable",
@@ -69,7 +69,7 @@
       "en": "Pit Manager",
       "langKey": "sports-suite-language-v1",
       "status": "ready",
-      "approvedSha256": "d618c4322e0ee4b3b99d179b40495df6733c7c3bd84e8b0ff256b4185ff7c251"
+      "approvedSha256": "e9f3ad6d118eb1b4d30f21f31e49a000ee3f0c9bc6fb167a5f271719a029abbb"
     },
     "e-champion-manager": {
       "kind": "portable",
@@ -77,7 +77,7 @@
       "en": "e-Champion Manager",
       "langKey": "sports-suite-language-v1",
       "status": "ready",
-      "approvedSha256": "97181aed4df74a4ef6cbdb0321b7c6da8067c84adc440b7be34d2a38b7aca7e6"
+      "approvedSha256": "82a2ac1d5fdd2aef1375614b48f2c1a32dd9ffb8aabfa4beb49c52adbdf1b9bc"
     },
     "azure-voyage": {
       "kind": "portable",
@@ -85,7 +85,7 @@
       "en": "Azure Voyage",
       "langKey": "azure-voyage:ui-locale:v1",
       "status": "ready",
-      "approvedSha256": "8d538e321b22cbb7b05eec53d9ee4501d48c21db9385f76435fc436ee433e169"
+      "approvedSha256": "c76d407e043fb40110bbcea45539279a6b094830095b62efc12067d0cd0b250c"
     },
     "bluewater-command": {
       "kind": "portable",
@@ -93,7 +93,7 @@
       "en": "Bluewater Command",
       "langKey": "bluewater-language",
       "status": "ready",
-      "approvedSha256": "dcd9676190378f8c38b080073efbea1dc811303ca0b9e55c7ce7e556b2272a6b"
+      "approvedSha256": "ad6d00e9c6c787be54cb92032499a5968015d38f9208435b471a8b41f4a76d74"
     },
     "chronica-divina": {
       "kind": "portable",
@@ -107,7 +107,7 @@
         "fr"
       ],
       "status": "ready",
-      "approvedSha256": "016e2ebbe833895bb2b8a6f3e40dd5da85ab845a3199c2a7bc72df5698e81c8a"
+      "approvedSha256": "f5417feabe6c522e33af4eebb129953212e834e2420947d5047139c2aa5e8793"
     },
     "world-of-realms": {
       "kind": "static",
@@ -115,7 +115,7 @@
       "ko": "왕국의 세계",
       "en": "World of Realms",
       "status": "ready",
-      "approvedSha256": "9c670105832588262639e962edaa14deed70afdc98db9711723096e1e565cd96"
+      "approvedSha256": "8170bb9d6261b72fe70318d2a2229f4a8c492975e1b96f4c8d425f6057e362ec"
     },
     "colliding-worlds": {
       "kind": "static",
@@ -123,7 +123,7 @@
       "ko": "충돌하는 세계",
       "en": "The Colliding Worlds",
       "status": "ready",
-      "approvedSha256": "6000279e986078e6dbabc749418b7b1bb69c233faa24716bfef1f9543bfe4a38"
+      "approvedSha256": "7dc1b33b6ab682ae87d716bc651bd651e2c71096348b740cd7f6f5a4f7a2601f"
     }
   },
   "downloads": [

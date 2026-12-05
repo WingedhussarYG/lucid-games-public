@@ -28,7 +28,7 @@ var (
 	fwwHide  = hexc(0x94734f)
 	fwwBrass = hexc(0xb08a3a)
 	fwwGold  = hexc(0xdcb444)
-	fwwWarp  = hexc(0x7dff3a)
+	fwwRift  = hexc(0x7dff3a)
 	fwwBlk   = hexc(0x1c1a18)
 )
 

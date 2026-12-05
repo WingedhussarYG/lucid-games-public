@@ -11,9 +11,9 @@ const v21RepairRange = .6
 var v21RepairMachines = map[string]bool{
 	"kmf_engine": true, "kmf_gitarod": true, "kmf_scorpion": true,
 	"mut_ganimu": true, "mut_ghost": true, "mut_scorpion": true, "mut_reromi": true,
-	"irk_probe": true, "irk_sentry": true, "irk_disruptor": true,
+	"irk_drudge": true, "irk_warder": true, "irk_shatterer": true,
 	"fva_valentine_mortar": true, "fva_valentine_siege_ram": true, "fva_tribes_demolisher": true,
-	"fva_warlords_corpse_cart": true, "fva_warlords_obsidian_statue": true,
+	"fva_warlords_corpse_cart": true, "fva_warlords_basalt_idol": true,
 	"fva_nightwood_ferape_thrower": true, "fva_infernal_tunupop": true, "fva_infernal_siege_ram": true,
 	"fva_warlords_trader": true, "fva_nightwood_trader": true, "fva_infernal_trader": true,
 }

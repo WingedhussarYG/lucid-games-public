@@ -21,7 +21,7 @@ func init() {
 	a = v17OtherAbility("v19_adaptive", "항목", "", AbCustom, AtSelf, 40, 0)
 	a.ReqTech, a.Dur = v19AdaptiveResearch, 15
 	a.Desc = ""
-	v17OtherAdd("iloin_titan iloin_fadebe iloin_fadebe2", a)
+	v17OtherAdd("iloin_giant iloin_fadebe iloin_fadebe2", a)
 	sfAbCustom[a.Key] = func(g *Game, e *Ent, a *SFAbility, x, y float64, target *Ent) bool {
 		v17OtherState(e).AdaptiveEnd = g.Time + a.Dur
 		g.v17OtherStats(e)
@@ -47,7 +47,7 @@ func init() {
 	sfAbCustom[a.Key] = v19BDACBombard
 	a.Key, a.Name, a.Orig = "v19_sniper_bombard", "항목", "세계관"
 	a.Desc = ""
-	v17OtherAdd("iloin_jugg", a)
+	v17OtherAdd("iloin_bulwark", a)
 	sfAbCustom[a.Key] = v19BDACBombard
 	a = v17OtherAbility("v19_disruption_pod", "항목", "", AbCustom, AtGround, 30, 7)
 	a.Radius, a.Dur, a.ReqTech = 5, 60, v19PodResearch

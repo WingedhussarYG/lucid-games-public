@@ -109,7 +109,7 @@ func buildRemnant(f *SFFaction) {
 	publicRegisterUnit(f, 51431, "emg_air_transport", "")
 	publicRegisterUnit(f, 51432, "emg_trawler", "")
 	qsCNavy(f, "ir", L, "항목")
-	publicRegisterUnit(f, 51443, "emg_at_at_swimmer", "")
+	publicRegisterUnit(f, 51443, "emg_stilt_swimmer", "")
 	publicRegisterUnit(f, 51444, "emg_bounty_hunter", "")
 	publicRegisterUnit(f, 51445, "emg_cannon", "")
 	publicRegisterUnit(f, 51446, "emg_air_cruiser", "")

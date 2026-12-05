@@ -117,7 +117,7 @@ func TestAncientIdentity56(t *testing.T) {
 	if len(want) != 0 {
 		t.Fatal(want)
 	}
-	for _, name := range []string{"다키아 전쟁과 동방 원정", "서고트의 로마 진군", "훈 제국의 서진", "촉한 건국기", "위의 패업", "강동의 3대"} {
+	for _, name := range []string{"트라야누스", "알라리크", "아틸라", "유비", "조조", "손씨 가문"} {
 		found := false
 		for _, c := range campData {
 			if c.Name == name {

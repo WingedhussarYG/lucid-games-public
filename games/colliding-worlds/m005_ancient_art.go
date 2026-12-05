@@ -1035,7 +1035,7 @@ func ancientLook(u *UnitData, l *Look, st *ArtStyle) {
 		l.Tier = map[string]int{"A_SSHIP": 0, "A_WGAL": 1, "A_TRIR": 2}[u.Int]
 	case "A_CTRI":
 		l.Ship, l.Tier = "cattrireme", 1
-	case "A_JUGG":
+	case "A_BULWARK":
 		l.Ship, l.Tier = "juggernaut", 2
 	case "A_FGAL", "A_FGAL2":
 		l.Ship, l.Tier = "fire", ternI(u.Int == "A_FGAL2", 1, 0)

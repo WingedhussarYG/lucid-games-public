@@ -9,6 +9,7 @@ import type { Database, Game } from './game';
 import type { CloudSlot, SaveStatus } from './cloud-types';
 import { encodeGame, validateGame } from './saves';
 import {applyGameDelta,type GameDelta} from './game-delta';
+import {modGame,modDatabase} from './mod-hooks';
 
 class CloudError extends HttpError {}
 async function api<T>(path='',init:RequestInit={}):Promise<T>{
@@ -35,7 +36,7 @@ export function useCloudCareers() {
   const setStatus = useCallback((next: SaveStatus) => { statusRef.current = next; stateStatus(next); }, []);
   const remember = useCallback((slot: CloudSlot) => setSlots(old => [...old.filter(s => s.slot !== slot.slot), slot].sort((a, b) => a.slot - b.slot)), []);
   const activate = useCallback((game: Game, slot: CloudSlot) => {
-    assureSlotMode(slot);
+    assureSlotMode(slot);game=modGame(game);
     syncMedia(game);
     retryWrite.current=null;clockDerived.current=false;gameRef.current = savedRef.current = game; activeRef.current = slot;
     stateGame(game); setActive(slot); setStatus('saved'); setProblem(''); remember(slot);
@@ -61,7 +62,7 @@ export function useCloudCareers() {
           api<{ slots: CloudSlot[]; account: Account }>().catch(e => { if (e instanceof CloudError && e.status === 401) return null; throw e; }),
         ]);
         if (cancelled) return;
-        setDb(data);
+        setDb(modDatabase(data));
         if (!result) { setAuthRequired(true); setReady(true); return; }
         setSlots(result.slots); setAccount(result.account);
         const requestedSlot=Number(new URLSearchParams(window.location.search).get('empireSlot'));
@@ -127,6 +128,7 @@ const eligible=result.slots.filter(acceptsSlotMode);
   const create = useCallback((game: Game, preserveCurrent = true, preferredSlot?: number) => exclusive(async () => {
     if (preserveCurrent) await save(); else await writes.current.catch(() => {});
     try {
+      game=modGame(game);
       const result = await api<{ slot: CloudSlot }>(preferredSlot ? `?slot=${preferredSlot}` : '', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: encodeGame(game) });
       activate(game, result.slot); return result.slot;
     } catch (e) { await refresh().catch(() => {}); throw e; }

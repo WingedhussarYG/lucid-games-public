@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 
 GAME = 'world-of-realms'
-VERSION = '6.0.2-public.7'
+VERSION = '6.0.2-public.11'
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -31,6 +31,20 @@ def make_module(output, wasm):
             subprocess.run([go, 'build', '-trimpath', '-p=1', '-mod=vendor', '-buildvcs=false',
                             '-gcflags=realms=-c 1', '-ldflags=-s -w -buildid=', '-o', str(wasm), '.'],
                            cwd=ROOT, env=env, check=True)
+        # desktop launcher only (the website build leaves both out): config.json turns user mods on (modApi:1),
+        # mod-template.json lists the stock ids a mod refers to (docs/MODDING.md section 6), from the native build
+        config = json.loads((web / 'config.json').read_text('utf-8'))
+        if config.get('releaseTag') != VERSION or config.get('version') != VERSION or config.get('modApi') != 1:
+            raise SystemExit('web/config.json does not match ' + VERSION)
+        native = temp / 'realms-native'
+        env = dict(os.environ, GOTOOLCHAIN='local', GOPROXY='off')
+        for key in ('GOOS', 'GOARCH'):
+            env.pop(key, None)
+        subprocess.run([go, 'build', '-trimpath', '-mod=vendor', '-buildvcs=false', '-o', str(native), '.'], cwd=ROOT, env=env, check=True)
+        subprocess.run([str(native), '-mod-template', str(temp / 'ids.json')], cwd=ROOT, env=env, check=True)
+        ids = json.loads((temp / 'ids.json').read_text('utf-8'))
+        template = {'format': 'lucid-mod-template', 'schema': 1, 'game': GAME, 'gameVersion': VERSION, **ids}
+        (web / 'mod-template.json').write_text(json.dumps(template, ensure_ascii=False, separators=(',', ':')), 'utf-8')
         inner = web / 'game'
         shutil.copy2(goroot / 'lib/wasm/wasm_exec.js', inner / 'wasm_exec.js')
         with wasm.open('rb') as f:

@@ -11,7 +11,7 @@ func qfAHPreventDeath(g *Game, e *Ent) bool {
 	if e == nil || e.T != EUnit || e.U == nil || e.St == nil || e.Ab != nil && e.Ab.Illu {
 		return false
 	}
-	if qfAHHas(e, "passive:reincarnation") != nil && qfAHValue(e, "reincarnateReady") <= g.Time {
+	if qfAHHas(e, "passive:rebirth") != nil && qfAHValue(e, "reincarnateReady") <= g.Time {
 		qfAHMark(g, e, "reincarnateReady", g.Time+120)
 		e.HP = e.St.HP
 		e.StunT = g.Time + 7
@@ -20,9 +20,9 @@ func qfAHPreventDeath(g *Game, e *Ent) bool {
 		e.Tgt = 0
 		return true
 	}
-	if qfAHHas(e, "passive:phoenix") != nil && qfAHValue(e, "phoenixEnd") > g.Time {
+	if qfAHHas(e, "passive:flamebird") != nil && qfAHValue(e, "flamebirdEnd") > g.Time {
 		f := sfUnitByID[e.U.ID].f
-		if qfAHForm(g, e, f.Key+"_phoenix_egg") {
+		if qfAHForm(g, e, f.Key+"_flamebird_egg") {
 			e.HP = e.St.HP
 			qfAHMark(g, e, "hatch", g.Time+8)
 			return true
@@ -229,7 +229,7 @@ func qfAHTick(g *Game, dt float64) {
 		}
 		if end := qfAHValue(e, "hatch"); end > 0 && end <= g.Time {
 			f := sfUnitByID[e.U.ID].f
-			if qfAHForm(g, e, f.Key+"_phoenix") {
+			if qfAHForm(g, e, f.Key+"_flamebird") {
 				e.HP = e.St.HP
 			}
 			qfAHMark(g, e, "hatch", 0)
@@ -336,14 +336,14 @@ func qfAHTick(g *Game, dt float64) {
 					}
 					g.kill(e, e.Owner)
 				}
-			case "passive:phoenix", "passive:immolation", "passive:tornado":
+			case "passive:flamebird", "passive:immolation", "passive:tornado":
 				for _, o := range g.abEnemiesIn(g.P[e.Owner], e.X, e.Y, a.Radius, OnlyAll, op == "passive:tornado") {
 					g.abHurt(e.Owner, e.ID, o, a.Dmg*delta)
 					if op == "passive:tornado" && o.T == EUnit {
 						g.abMods(o, &SFAbility{Spd: .4, Dur: .5})
 					}
 				}
-				if op == "passive:phoenix" {
+				if op == "passive:flamebird" {
 					e.HP -= 2 * delta
 					if e.HP <= 0 {
 						g.kill(e, e.Owner)

@@ -7,7 +7,7 @@ func mofiMonumentSupports(key string) []SFSuper {
 			Key: "mofi_black_pyramid_call", Name: "작전",
 			Desc: "작전",
 			Bld:  BWonder, Age: 3, Cost: Cost{F: 150, G: 250}, Cool: 240,
-			Kind: SupSummon, Unit: "fhb_sect_grave_guard", Count: 6, Dur: 60, Col: hexc(0x6be6c3),
+			Kind: SupSummon, Unit: "fhb_sect_mound_guard", Count: 6, Dur: 60, Col: hexc(0x6be6c3),
 		}}
 	case "fhb_cults":
 		return []SFSuper{{

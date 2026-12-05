@@ -156,12 +156,12 @@ func (a *App) shotG7Frame() {
 	case "storm":
 		if shotFrames == 37 {
 			cx, cy := center()
-			cast(cs[0], "psi_storm", cx, cy, nil)
+			cast(cs[0], "nerve_squall", cx, cy, nil)
 		}
 	case "aim":
 		if shotFrames == 6 {
 			cx, cy := center()
-			h.cmdMode, h.abKey = 5, "psi_storm"
+			h.cmdMode, h.abKey = 5, "nerve_squall"
 			shotMouse = &[2]float64{cx, cy}
 		}
 	case "mc":
@@ -172,14 +172,14 @@ func (a *App) shotG7Frame() {
 		if shotFrames == 38 {
 			for _, e := range g7Shot.enemy {
 				if r, ok := sfRoleOf(e.U); ok && r == RArtillery || e.U.Cat == "vehicle" {
-					cast(cs[0], "mind_control", 0, 0, e)
+					cast(cs[0], "will_seize", 0, 0, e)
 				}
 			}
 		}
 	case "force":
 		if shotFrames == 39 {
 			if len(g7Shot.enemy) > 1 {
-				cast(cs[0], "force_lightning", 0, 0, g7Shot.enemy[0])
+				cast(cs[0], "arc_lash", 0, 0, g7Shot.enemy[0])
 				if len(cs) > 1 {
 					cast(cs[1], "force_choke", 0, 0, g7Shot.enemy[len(g7Shot.enemy)-1])
 				}

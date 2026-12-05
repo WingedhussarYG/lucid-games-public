@@ -103,7 +103,7 @@ func minaretSquare(m *Mesh, x, y, h, w float64, c, trim RGB) float64 {
 	return top + 0.18
 }
 
-// minaret3: 궁정 낙타 창병 3단 미너렛(네모 → 팔각 → 원통, 꼭대기 맙카라)
+// minaret3: 맘루크 3단 미너렛(네모 → 팔각 → 원통, 꼭대기 맙카라)
 func minaret3(m *Mesh, x, y, h, w float64, c RGB) float64 {
 	old := m.SetMat(MatCut)
 	defer m.SetMat(old)

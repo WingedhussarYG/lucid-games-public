@@ -29,6 +29,9 @@ func skirmishLandmarkHeight(o megaObj) float64 {
 	if o.K == mkPlaguehostGate {
 		return float64(o.FP) * .60
 	}
+	if o.K == mkWolfKeep {
+		return float64(o.FP) * .8
+	}
 	return float64(o.FP) * 1.55
 }
 func skirmishLandmarkMesh(m *Mesh, o megaObj) {
@@ -41,6 +44,8 @@ func skirmishLandmarkMesh(m *Mesh, o megaObj) {
 		seoulPalace(m)
 	case mkSeoulBlock:
 		seoulCityBlock(m, v)
+	case mkWolfKeep:
+		wolfKeepMesh(m)
 	default:
 		publicMapLandmark(m, o)
 	}

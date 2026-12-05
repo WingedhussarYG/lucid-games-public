@@ -61,7 +61,7 @@ func playerCiv(c *CivData, allTech, ancient bool) *CivData {
 			}
 		}
 		ancientTrim(&n)
-		// 동아시아는 투석차 대신 신기전 화차, 그 밖의 나라는 신기전 화차 없음
+		// 동아시아는 망고넬 투석기 대신 신기전 화차, 그 밖의 나라는 신기전 화차 없음
 		if isEastAsian(c) {
 			for _, id := range []int{280, 550, 588} {
 				delete(n.unitSet, id)

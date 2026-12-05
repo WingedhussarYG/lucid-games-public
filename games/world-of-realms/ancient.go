@@ -107,9 +107,9 @@ var ancUnitDefs = []ancUnitDef{
 	{id: aShortSword, base: 77, name: "청동 단검병", int_: "A_bronze_shortblade", hp: 60, atk: 8, ma: 1, pa: 1, desc: "청동 단검과 방패를 든 보병. 건물을 잘 부숩니다."},
 	{id: aLongSword, base: 473, name: "철검 보병", int_: "A_iron_blade_footman", hp: 70, atk: 11, ma: 2, pa: 1, desc: "철검을 든 보병."},
 	{id: aLegion, base: 567, name: "중장 군단 보병", int_: "A_heavy_cohort_footman", hp: 85, atk: 13, ma: 2, pa: 2, desc: "철기 제국기 최강의 단양정병."},
-	{id: aHoplite, base: 77, name: "청동 방패 창병", int_: "A_bronze_shield_spearman", hp: 90, atk: 7, ma: 3, pa: 1, spd: 0.85, cost: Cost{F: 60, G: 40}, bonus: [][2]int{{8, 6}, {30, 4}, {5, 6}}, armor: [][2]int{{27, 0}}, desc: "큰 둥근 방패와 창을 든 중장 보병. 근접전과 기병에 강하고 활에 약합니다."},
-	{id: aPhalanx, base: 77, name: "밀집 방진 창병", int_: "A_close_order_spearman", hp: 120, atk: 9, ma: 4, pa: 1, spd: 0.85, cost: Cost{F: 60, G: 40}, bonus: [][2]int{{8, 8}, {30, 6}, {5, 8}}, armor: [][2]int{{27, 0}}, desc: "밀집 대형으로 싸우는 장창 보병."},
-	{id: aCenturion, base: 77, name: "근위 방진 창병", int_: "A_guard_close_order_spearman", hp: 160, atk: 11, ma: 5, pa: 2, spd: 0.85, cost: Cost{F: 60, G: 40}, bonus: [][2]int{{8, 9}, {30, 7}, {5, 9}}, armor: [][2]int{{27, 0}}, desc: "철기 제국기의 정예 중장 보병."},
+	{id: aHoplite, base: 77, name: "호플리테스", int_: "A_bronze_shield_spearman", hp: 90, atk: 7, ma: 3, pa: 1, spd: 0.85, cost: Cost{F: 60, G: 40}, bonus: [][2]int{{8, 6}, {30, 4}, {5, 6}}, armor: [][2]int{{27, 0}}, desc: "큰 둥근 방패와 창을 든 중장 보병. 근접전과 기병에 강하고 활에 약합니다."},
+	{id: aPhalanx, base: 77, name: "팔랑크스", int_: "A_close_order_spearman", hp: 120, atk: 9, ma: 4, pa: 1, spd: 0.85, cost: Cost{F: 60, G: 40}, bonus: [][2]int{{8, 8}, {30, 6}, {5, 8}}, armor: [][2]int{{27, 0}}, desc: "밀집 대형으로 싸우는 장창 보병."},
+	{id: aCenturion, base: 77, name: "백인대장", int_: "A_guard_close_order_spearman", hp: 160, atk: 11, ma: 5, pa: 2, spd: 0.85, cost: Cost{F: 60, G: 40}, bonus: [][2]int{{8, 9}, {30, 7}, {5, 9}}, armor: [][2]int{{27, 0}}, desc: "철기 제국기의 정예 중장 보병."},
 	{id: aSlinger, base: 7, name: "물매병", int_: "A_sling_thrower", atk: 3, cost: Cost{F: 40, S: 10}, bonus: [][2]int{{15, 3}, {21, 1}}, desc: "돌팔매로 싸웁니다. 궁수에 강하고 건물도 조금 부숩니다."},
 	{id: aSlinger2, base: 6, name: "숙련 물매병", int_: "A_sling_thrower_v", atk: 4, cost: Cost{F: 40, S: 10}, bonus: [][2]int{{15, 4}, {21, 2}}, desc: "가죽끈을 늘려 더 멀리, 세게 던집니다."},
 	{id: aBowman, base: 4, name: "단궁 사수", int_: "A_short_bow_shooter", atk: 3, desc: "짧은 나무활을 쏘는 궁수."},
@@ -122,7 +122,7 @@ var ancUnitDefs = []ancUnitDef{
 	{id: aScout, base: 448, name: "척후 기병", int_: "A_outrider", desc: "빠른 말을 탄 정찰병."},
 	{id: aCavalry, base: 38, name: "창 기수", int_: "A_spear_horseman", hp: 90, atk: 9, desc: "창과 방패를 든 기병."},
 	{id: aHeavyCavalry, base: 283, name: "중장 창 기수", int_: "A_armoured_spear_horseman", hp: 115, atk: 11, desc: "청동 갑옷을 두른 기병."},
-	{id: aCataphract, base: 569, name: "비늘갑 창 기수", int_: "A_scale_clad_spear_horseman", hp: 150, atk: 13, desc: "사람과 말 모두 비늘 갑옷을 두른 중장 기병."},
+	{id: aCataphract, base: 569, name: "카타프락트", int_: "A_scale_clad_spear_horseman", hp: 150, atk: 13, desc: "사람과 말 모두 비늘 갑옷을 두른 중장 기병."},
 	{id: aCamel, base: 329, name: "낙타병", int_: "A_camel_trooper", desc: "기병에 강한 낙타병."},
 	{id: aCamel2, base: 330, name: "중장 낙타병", int_: "A_armoured_camel_trooper", desc: "갑옷을 두른 낙타병."},
 	{id: aWarEle, base: 1132, name: "전상병", int_: "A_battle_tusker", desc: "적진을 짓밟는 코끼리."},
@@ -133,20 +133,20 @@ var ancUnitDefs = []ancUnitDef{
 	{id: aStoneThrower, base: 280, name: "돌 던지개", int_: "A_rock_hurler", desc: "돌을 던지는 비틀림 투석기."},
 	{id: aCatapult, base: 550, name: "큰 돌 던지개", int_: "A_great_rock_hurler", desc: "더 큰 돌을 더 멀리 던집니다."},
 	{id: aHeavyCatapult, base: 588, name: "공성 돌 던지개", int_: "A_siege_rock_hurler", desc: "철기 제국기의 거대한 투석기."},
-	{id: aBallista, base: 279, name: "대형 쇠뇌포", int_: "A_great_bolt_bow", desc: "커다란 화살을 쏘는 쇠뇌. 줄지어 선 적을 꿰뚫습니다."},
-	{id: aHelepolis, base: 542, name: "연발 쇠뇌포", int_: "A_rapid_bolt_bow", rng: 8, desc: "여러 층의 탑 위에서 쇠뇌를 쏘는 공성 탑."},
+	{id: aBallista, base: 279, name: "발리스타", int_: "A_great_bolt_bow", desc: "커다란 화살을 쏘는 쇠뇌. 줄지어 선 적을 꿰뚫습니다."},
+	{id: aHelepolis, base: 542, name: "헬레폴리스", int_: "A_rapid_bolt_bow", rng: 8, desc: "여러 층의 탑 위에서 쇠뇌를 쏘는 공성 탑."},
 	{id: aPriest, base: 125, name: "사제", int_: "A_priest", desc: "신전의 사제. 적을 개종시키고 아군을 치료합니다."},
 	{id: aScoutShip, base: 539, name: "척후선", int_: "A_lookout_boat", desc: "노를 젓는 가벼운 전투선."},
-	{id: aWarGalley, base: 21, name: "전투 노배", int_: "A_war_oarboat", desc: "궁수를 태운 두 줄 노 경노선."},
-	{id: aTrireme, base: 442, name: "삼층 노선", int_: "A_three_bank_oarship", desc: "노를 세 줄로 젓는 빠른 전투선. 충각을 달았습니다."},
-	{id: aCatTrireme, base: 420, name: "투석 삼층 노선", int_: "A_stone_engine_three_banker", rng: 10, desc: "갑판에 투석기를 실은 삼층 노선. 해안 건물을 부숩니다."},
+	{id: aWarGalley, base: 21, name: "전투 갤리", int_: "A_war_oarboat", desc: "궁수를 태운 두 줄 노 갤리선."},
+	{id: aTrireme, base: 442, name: "삼단노선", int_: "A_three_bank_oarship", desc: "노를 세 줄로 젓는 빠른 전투선. 충각을 달았습니다."},
+	{id: aCatTrireme, base: 420, name: "투석 삼단노선", int_: "A_stone_engine_three_banker", rng: 10, desc: "갑판에 투석기를 실은 삼단노선. 해안 건물을 부숩니다."},
 	{id: aJuggernaut, base: 691, name: "거대 투석함", int_: "A_colossus_stone_ship", rng: 11, desc: "거대한 투석기를 실은 대형 전투선."},
-	{id: aFireGalley, base: 1103, name: "불 노배", int_: "A_flame_oarboat", desc: "불붙은 기름 항아리를 던지는 경노선."},
-	{id: aFireGalley2, base: 529, name: "중장 불 노배", int_: "A_armoured_flame_oarboat", desc: "더 큰 불항아리를 싣습니다."},
+	{id: aFireGalley, base: 1103, name: "화공 갤리", int_: "A_flame_oarboat", desc: "불붙은 기름 항아리를 던지는 갤리선."},
+	{id: aFireGalley2, base: 529, name: "중장 화공 갤리", int_: "A_armoured_flame_oarboat", desc: "더 큰 불항아리를 싣습니다."},
 	// 연대기 문명 고유 유닛
 	{id: aImmortal, base: 77, name: "불사 부대", int_: "A_the_immortals", hp: 75, atk: 8, ma: 2, pa: 3, cost: Cost{F: 60, G: 45}, bonus: [][2]int{{8, 3}}, desc: "아케메네스 왕의 친위대. 1만 명이 늘 채워져 '불사'라 불렸습니다. 활에도 잘 버팁니다."},
 	{id: aImmortalE, base: 77, name: "숙련 불사 부대", int_: "A_the_immortals_v", hp: 90, atk: 10, ma: 2, pa: 4, cost: Cost{F: 60, G: 45}, bonus: [][2]int{{8, 4}}, desc: "숙련 불사 부대."},
-	{id: aEpibatai, base: 77, name: "에피바타이", int_: "A_epibatai", hp: 80, atk: 9, ma: 3, pa: 2, cost: Cost{F: 55, G: 40}, bonus: [][2]int{{16, 6}, {8, 3}}, desc: "아테네 삼층 노선에 타는 해병 중장 보병. 배와 해안 싸움에 강합니다."},
+	{id: aEpibatai, base: 77, name: "에피바타이", int_: "A_epibatai", hp: 80, atk: 9, ma: 3, pa: 2, cost: Cost{F: 55, G: 40}, bonus: [][2]int{{16, 6}, {8, 3}}, desc: "아테네 삼단노선에 타는 해병 중장 보병. 배와 해안 싸움에 강합니다."},
 	{id: aEpibataiE, base: 77, name: "숙련 에피바타이", int_: "A_epibatai_v", hp: 95, atk: 11, ma: 3, pa: 3, cost: Cost{F: 55, G: 40}, bonus: [][2]int{{16, 8}, {8, 4}}, desc: "숙련 에피바타이."},
 	{id: aSpartan, base: 77, name: "스파르타 방패 창병", int_: "A_spartan_shield_spearman", hp: 110, atk: 10, ma: 4, pa: 2, spd: 0.9, cost: Cost{F: 60, G: 50}, bonus: [][2]int{{8, 6}, {1, 2}}, armor: [][2]int{{27, 0}}, desc: "어려서부터 아고게에서 길러진 스파르타의 중장 보병."},
 	{id: aSpartanE, base: 77, name: "숙련 스파르타 방패 창병", int_: "A_spartan_shield_spearman_v", hp: 135, atk: 12, ma: 5, pa: 3, spd: 0.9, cost: Cost{F: 60, G: 50}, bonus: [][2]int{{8, 8}, {1, 3}}, armor: [][2]int{{27, 0}}, desc: "숙련 스파르타 방패 창병."},
@@ -218,7 +218,7 @@ func addAncientUnits() {
 		}
 		u.Armors = nil
 		for _, a := range b.Armors {
-			// 함포 범선에서 복제한 투석선은 화약 병종에 속하지 않는다.
+			// 대포 갤리온선에서 복제한 투석선은 화약 병종에 속하지 않는다.
 			if a[0] != 23 {
 				u.Armors = append(u.Armors, a)
 			}
@@ -338,7 +338,7 @@ var ancCivDefs = []ancCivDef{
 	{key: "makedon", name: "마케도니아 왕국", art: "hellenic", typ: "기병 및 공성 문명", mode: AncientBoth,
 		lines: map[string]int{"levy": 3, "spear": 3, "archer": 2, "javelin": 1, "mountedbow": 1, "scout": 1, "knight": 3, "stonecart": 3, "boltcart": 2, "galley": 2},
 		uu:    [2]int{aHetairoi, aHetairoiE}, uuName: "헤타이로이", wonder: "아이가이 궁전", recipe: "aigai",
-		bonuses: []string{"공성 무기 비용 -25%", "장창 보병(청동 방패 창병 계열) 근접 방어 +1", "기병 시야 +2"}, team: "공성 공방 작업 속도 +20%"},
+		bonuses: []string{"공성 무기 비용 -25%", "장창 보병(호플리테스 계열) 근접 방어 +1", "기병 시야 +2"}, team: "공성 공방 작업 속도 +20%"},
 	{key: "thracia", name: "트라키아 부족", art: "thrace", typ: "보병 및 척후 문명", mode: AncientBoth,
 		lines: map[string]int{"levy": 3, "spear": 1, "archer": 2, "javelin": 2, "mountedbow": 1, "scout": 1, "knight": 2, "stonecart": 1, "galley": 1},
 		uu:    [2]int{aRhomphaia, aRhomphaiaE}, uuName: "롬파이아 전사", wonder: "카잔락 고분", recipe: "tumulus",
@@ -359,7 +359,7 @@ var ancCivDefs = []ancCivDef{
 	{key: "carthage", name: "카르타고 공화국", art: "levant_anc", typ: "코끼리 및 해군 문명", mode: AncientOnly,
 		lines:  map[string]int{"levy": 3, "spear": 3, "archer": 2, "javelin": 2, "elearcher": 2, "scout": 1, "knight": 2, "camel": 1, "battleele": 2, "stonecart": 2, "boltcart": 1, "galley": 3, "cannonsailer": 2, "fire": 2},
 		wonder: "카르타고 코톤 군항", recipe: "cothon",
-		bonuses: []string{"코끼리·청동 방패 창병 계열 체력 +25%", "불 노배 공격력 +25%", "수송선 속도 +30%"}, team: "선착장 작업 속도 +10%"},
+		bonuses: []string{"코끼리·호플리테스 계열 체력 +25%", "화공 갤리 공격력 +25%", "수송선 속도 +30%"}, team: "선착장 작업 속도 +10%"},
 	{key: "gojoseon", name: "고조선", art: "eastasia_anc", typ: "보병 및 탑 문명", mode: AncientOnly,
 		lines:  map[string]int{"levy": 5, "spear": 2, "archer": 2, "javelin": 1, "mountedbow": 1, "scout": 1, "knight": 1, "chariot": 1, "stonecart": 2, "boltcart": 2, "galley": 2},
 		wonder: "고인돌 제단", recipe: "dolmen",
@@ -371,7 +371,7 @@ var ancCivDefs = []ancCivDef{
 	{key: "hellas", name: "헬라스 동맹", art: "hellenic", typ: "보병 및 해군 문명", mode: AncientOnly,
 		lines:  map[string]int{"levy": 4, "spear": 3, "archer": 2, "javelin": 1, "scout": 1, "knight": 3, "stonecart": 2, "boltcart": 2, "galley": 3, "cannonsailer": 2},
 		wonder: "제우스 신전", recipe: "greek_temple",
-		bonuses: []string{"청동 방패 창병 계열 이동 속도 +30%", "전투선 이동 속도 +30%"}, team: "아카데미 작업 속도 +10%"},
+		bonuses: []string{"호플리테스 계열 이동 속도 +30%", "전투선 이동 속도 +30%"}, team: "아카데미 작업 속도 +10%"},
 	{key: "hatti", name: "하티 왕국", art: "anatolia_anc", typ: "궁병 및 공성 문명", mode: AncientOnly,
 		lines:  map[string]int{"levy": 3, "spear": 1, "archer": 3, "javelin": 1, "mountedbow": 2, "chariotarcher": 1, "scout": 1, "knight": 2, "chariot": 2, "stonecart": 3, "boltcart": 2, "galley": 2},
 		wonder: "하투샤 사자문", recipe: "lion_gate",
@@ -391,11 +391,11 @@ var ancCivDefs = []ancCivDef{
 	{key: "AncPersians", name: "고대 페르시아", art: "persia_anc", typ: "코끼리 및 기병 문명", mode: AncientOnly,
 		lines:  map[string]int{"levy": 3, "spear": 1, "archer": 2, "javelin": 1, "mountedbow": 2, "elearcher": 2, "chariotarcher": 1, "scout": 1, "knight": 2, "camel": 1, "battleele": 2, "stonecart": 2, "galley": 3},
 		wonder: "파사르가대의 키루스 무덤", recipe: "cyrus_tomb",
-		bonuses: []string{"사냥 +60%", "코끼리 이동 속도 +30%", "삼층 노선 공격 속도 +25%"}, team: "기마 훈련장 작업 속도 +10%"},
+		bonuses: []string{"사냥 +60%", "코끼리 이동 속도 +30%", "삼단노선 공격 속도 +25%"}, team: "기마 훈련장 작업 속도 +10%"},
 	{key: "phoenicia", name: "페니키아 도시 동맹", art: "levant_anc", typ: "해군 및 코끼리 문명", mode: AncientOnly,
 		lines:  map[string]int{"levy": 3, "spear": 1, "archer": 2, "javelin": 2, "elearcher": 1, "scout": 1, "knight": 1, "battleele": 2, "stonecart": 2, "boltcart": 1, "galley": 3, "cannonsailer": 2, "fire": 2},
 		wonder: "멜카르트 신전", recipe: "phoenician_temple",
-		bonuses: []string{"나무 채집 +20%", "코끼리 비용 -25%", "투석 삼층 노선 계열 공격 속도 +40%"}, team: "교역 수입 +10%"},
+		bonuses: []string{"나무 채집 +20%", "코끼리 비용 -25%", "투석 삼단노선 계열 공격 속도 +40%"}, team: "교역 수입 +10%"},
 	{key: "yinshang", name: "상 왕조", art: "eastasia_anc", typ: "주민 및 성벽 문명", mode: AncientOnly,
 		lines:  map[string]int{"levy": 4, "spear": 1, "archer": 2, "javelin": 1, "mountedbow": 1, "chariotarcher": 1, "scout": 1, "knight": 1, "chariot": 2, "stonecart": 2, "boltcart": 2, "galley": 2},
 		wonder: "은허 궁전", recipe: "ding_palace",
@@ -498,7 +498,7 @@ func ancientTrim(n *CivData) {
 			delete(n.unitSet, id)
 		}
 	}
-	for _, id := range []int{5, 36, 1709, 331, 440, hwachaID, heavyHwachaID} { // 핸드캐논·사석포·평형추 투석기·화차
+	for _, id := range []int{5, 36, 1709, 331, 440, hwachaID, heavyHwachaID} { // 핸드캐논·사석포·트레뷰셋 투석기·화차
 		delete(n.unitSet, id)
 	}
 	for id := range ancNoTech {
@@ -624,6 +624,11 @@ func techNameFor(p *Player, id int) string {
 
 // bldNameFor: 플레이어가 부르는 건물 이름
 func bldNameFor(p *Player, k BKind) string {
+	if p != nil && modRT != nil {
+		if n := modBldName(p.Civ, k); n != "" {
+			return n
+		}
+	}
 	if p != nil && p.Civ != nil && p.Civ.Ancient != AncientNone {
 		if n, ok := ancBldNames[k]; ok {
 			return n

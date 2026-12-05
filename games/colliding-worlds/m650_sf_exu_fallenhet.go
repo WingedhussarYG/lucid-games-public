@@ -52,7 +52,7 @@ func buildQwFallenhet(f *SFFaction) {
 	publicRegisterUnit(f, 51840, "fhr_fomapo", "")
 	publicRegisterUnit(f, 51841, "fhr_plaguehost", "")
 	publicRegisterUnit(f, 51842, "fhr_kevo", "")
-	publicRegisterUnit(f, 51843, "fhr_warp_beast", "")
+	publicRegisterUnit(f, 51843, "fhr_rift_beast", "")
 	publicRegisterUnit(f, 51844, "fhr_pefele", "")
 	f.U(SFUnit{Key: "fhr_raider", Name: "항목", Role: RLightVeh, Bld: BStable, Age: 1, H: 2.8, Hover: true, Pow: 1.3, Spd: 1.5, Src: "expansion", Desc: "",
 		Tune: func(u *UnitData) { u.Garrison = 10 }})

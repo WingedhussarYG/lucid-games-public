@@ -3,11 +3,11 @@ package main
 import "math"
 
 func init() {
-	sfAbCustomAI["force_field"] = func(a *AI, g *Game, p *Player, e *Ent, ab *SFAbility) bool {
+	sfAbCustomAI["grav_snare"] = func(a *AI, g *Game, p *Player, e *Ent, ab *SFAbility) bool {
 		x, y, ok := g.g9AIFFSpot(p, e, ab)
 		return ok && g.CmdAbility(e, ab.Key, x, y, nil)
 	}
-	sfAbCustomAI["hallucination"] = func(a *AI, g *Game, p *Player, e *Ent, ab *SFAbility) bool {
+	sfAbCustomAI["decoy"] = func(a *AI, g *Game, p *Player, e *Ent, ab *SFAbility) bool {
 		if g.aiEnemiesNear(p, e.X, e.Y, 10) < 2 {
 			return false
 		}
@@ -30,7 +30,7 @@ func init() {
 		}
 		return g.CmdAbility(e, ab.Key, best.X, best.Y, best)
 	}
-	sfAbCustomAI["burrow"] = func(a *AI, g *Game, p *Player, e *Ent, ab *SFAbility) bool {
+	sfAbCustomAI["dig"] = func(a *AI, g *Game, p *Player, e *Ent, ab *SFAbility) bool {
 		s := g.abSt(e)
 		b := g9Bur(e)
 		if b == nil {
@@ -79,7 +79,7 @@ func init() {
 		}
 		return false
 	}
-	sfAbCustomAI["microbial_shroud"] = func(a *AI, g *Game, p *Player, e *Ent, ab *SFAbility) bool {
+	sfAbCustomAI["spore_veil"] = func(a *AI, g *Game, p *Player, e *Ent, ab *SFAbility) bool {
 		best, bx, by := 0, 0.0, 0.0
 		g.near(e.X, e.Y, ab.Range+3, func(o *Ent) bool {
 			if o.T != EUnit || o.Dead || o.Owner != p.ID || o.Flies() || o.In != 0 {
@@ -112,30 +112,28 @@ func init() {
 		}
 		return false
 	}
-	sfAbCustomAI["consume"] = func(a *AI, g *Game, p *Player, e *Ent, ab *SFAbility) bool {
+	sfAbCustomAI["sapwell"] = func(a *AI, g *Game, p *Player, e *Ent, ab *SFAbility) bool {
 		s := g.abSt(e)
 		if s.Energy >= 75 || s.ConsT > g.Time || g.aiEnemiesNear(p, e.X, e.Y, 10) > 0 {
 			return false
 		}
 		var best *Ent
 		bd := 14.0
-		for _, b := range g.Kuli {
-			if b.T != EBuilding || b.Dead || !b.Built || b.Owner != p.ID || isFieldK(b.BK) || wallFam(b.BK) != 0 || b.HP < b.St.HP*0.6 || b.HP < ab.Dmg*2 {
-				continue
+		g.near(e.X, e.Y, bd, func(b *Ent) bool {
+			if !g9SapwellSource(b) || b.Amount < ab.Dmg {
+				return false
 			}
-			if d := math.Hypot(b.CX()-e.X, b.CY()-e.Y); d < bd {
+			if d := math.Hypot(b.X-e.X, b.Y-e.Y); d < bd {
 				best, bd = b, d
 			}
-		}
-		return best != nil && g.CmdAbility(e, ab.Key, best.CX(), best.CY(), nil)
+			return false
+		})
+		return best != nil && g.CmdAbility(e, ab.Key, best.X, best.Y, nil)
 	}
-	sfAbCustomAI["irradiate"] = func(a *AI, g *Game, p *Player, e *Ent, ab *SFAbility) bool {
+	sfAbCustomAI["taint"] = func(a *AI, g *Game, p *Player, e *Ent, ab *SFAbility) bool {
 		return g.g9AICastOnCluster(p, e, ab, 3)
 	}
-	sfAbCustomAI["parasitic_bomb"] = func(a *AI, g *Game, p *Player, e *Ent, ab *SFAbility) bool {
-		return g.g9AICastOnCluster(p, e, ab, 2)
-	}
-	sfAbCustomAI["seeker_missile"] = func(a *AI, g *Game, p *Player, e *Ent, ab *SFAbility) bool {
+	sfAbCustomAI["homing_dart"] = func(a *AI, g *Game, p *Player, e *Ent, ab *SFAbility) bool {
 		return g.g9AICastOnCluster(p, e, ab, 3)
 	}
 	sfAbCustomAI["restoration"] = func(a *AI, g *Game, p *Player, e *Ent, ab *SFAbility) bool {
@@ -279,7 +277,7 @@ func (g *Game) g9AIFFSpot(p *Player, e *Ent, ab *SFAbility) (float64, float64, b
 	if d < 1.5 {
 		return 0, 0, false
 	}
-	x, y := fx+(fx-ax)/d*0.8, fy+(fy-ay)/d*0.8
+	x, y := fx, fy // a slowing field goes on the enemy group
 	if math.Hypot(x-e.X, y-e.Y) > ab.Range+2 || !g.Map.In(int(x), int(y)) {
 		return 0, 0, false
 	}

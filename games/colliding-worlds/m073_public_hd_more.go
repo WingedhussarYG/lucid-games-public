@@ -313,7 +313,7 @@ func phCrawler(m *Mesh, c *SFCtx, flesh, chitin, glow RGB, legs int, big float64
 	m.Glow(glow, body.P(.5, DtRight-.15, .005), body.P(.7, DtRight-.15, .005), body.P(.7, DtRight, .005), body.P(.5, DtRight, .005))
 }
 
-// phBird: large bird mount (eagle, phoenix) returning the saddle point.
+// phBird: large bird mount (eagle, flamebird) returning the saddle point.
 func phBird(m *Mesh, c *SFCtx, feather, belly, beak RGB, fire bool) V3 {
 	m.dtBegin(1, DtOrganic)
 	body := dtLoft(m, []V3{v3(-.5, 0, .55), v3(0, 0, .62), v3(.32, 0, .72), v3(.42, 0, .86)}, V3{0, 0, 1}, []DtK{

@@ -85,7 +85,7 @@ func buildFfrBlightform(f *SFFaction) {
 	publicRegisterUnit(f, 50362, "mut_spawner", "")
 	publicRegisterUnit(f, 50363, "mut_burster", "")
 
-	publicRegisterUnit(f, 50364, "mut_abomination", "")
+	publicRegisterUnit(f, 50364, "mut_stitchbrute", "")
 	publicRegisterUnit(f, 50365, "mut_zogu", "")
 
 	publicRegisterUnit(f, 50366, "mut_proto_tefures", "")
@@ -111,7 +111,7 @@ func hwfSupers(f *SFFaction) {
 			Col: hexc(0xffb050), Desc: ""},
 		SFSuper{Key: "mut_spore_fog", Name: "항목", Bld: BTech, Age: 2, Cool: 200, Kind: SupStun, Radius: 5, Dur: 6,
 			Col: hexc(0xa8c060), Desc: ""},
-		SFSuper{Key: "mut_abomination_rise", Name: "항목", Bld: BSpecB, Age: 3, Cool: 420, Kind: SupSummon, Unit: "mut_abomination", Count: 1, Dur: 60, Delay: 2,
+		SFSuper{Key: "mut_stitchbrute_rise", Name: "항목", Bld: BSpecB, Age: 3, Cool: 420, Kind: SupSummon, Unit: "mut_stitchbrute", Count: 1, Dur: 60, Delay: 2,
 			Col: hexc(0xc8a060), Desc: ""},
 		SFSuper{Key: "mut_ship_fall", Name: "항목", Bld: BSpecB, Age: 3, Cool: 600, Kind: SupSummon, Unit: "mut_zogu", Count: 1, Dur: 60, Delay: 2,
 			Col: hexc(0xa8e070), Desc: ""},

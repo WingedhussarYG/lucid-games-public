@@ -261,7 +261,7 @@ func (g *Game) waterComps() ([]int32, []int) {
 	size := []int{0}
 	var st []int
 	for i := range m.T {
-		if m.T[i] != TWater || comp[i] != 0 {
+		if !m.OpenSea(i) || comp[i] != 0 {
 			continue
 		}
 		id := int32(len(size))
@@ -277,7 +277,7 @@ func (g *Game) waterComps() ([]int32, []int) {
 				nx, ny := x+d[0], y+d[1]
 				if m.In(nx, ny) {
 					k := m.I(nx, ny)
-					if m.T[k] == TWater && comp[k] == 0 {
+					if m.OpenSea(k) && comp[k] == 0 {
 						comp[k] = id
 						st = append(st, k)
 					}

@@ -323,7 +323,7 @@ func (g *Game) updateUnit(e *Ent, dt float64) {
 func (g *Game) idleUnit(e *Ent, dt float64) {
 	p := g.P[e.Owner]
 	if isTreb(e) {
-		// 설치·해체 단추로 시작한 작업을 마저 한다. 해체한 평형추 투석기는 스스로 공격하지 않는다.
+		// 설치·해체 단추로 시작한 작업을 마저 한다. 해체한 트레뷰셋 투석기는 스스로 공격하지 않는다.
 		if e.PackDir != 0 {
 			g.trebStep(e, dt, e.PackDir < 0)
 			return
@@ -412,10 +412,10 @@ func isTreb(e *Ent) bool {
 	return e.T == EUnit && e.U != nil && (e.U.Int == "counterweight_engine_2" || e.U.Int == "counterweight_engine")
 }
 
-// 평형추 투석기 설치·해체에 걸리는 시간(초)
+// 트레뷰셋 투석기 설치·해체에 걸리는 시간(초)
 const trebPackTime = 4.0
 
-// trebStep: 평형추 투석기를 원하는 형태(packed=이동 형태)로 바꾼다. 이미 그 형태면 true.
+// trebStep: 트레뷰셋 투석기를 원하는 형태(packed=이동 형태)로 바꾼다. 이미 그 형태면 true.
 func (g *Game) trebStep(e *Ent, dt float64, packed bool) bool {
 	if e.Packed == packed {
 		e.PackDir, e.PackT = 0, 0
@@ -820,7 +820,7 @@ func (g *Game) attackStep(e *Ent, t *Ent, dt float64, amove bool) {
 		return
 	}
 	if d > rng+0.05 {
-		// 평형추 투석기는 해체해야 움직인다
+		// 트레뷰셋 투석기는 해체해야 움직인다
 		if isTreb(e) && !g.trebStep(e, dt, true) {
 			return
 		}
@@ -836,7 +836,7 @@ func (g *Game) attackStep(e *Ent, t *Ent, dt float64, amove bool) {
 		}
 		return
 	}
-	// 평형추 투석기는 설치해야 쏜다
+	// 트레뷰셋 투석기는 설치해야 쏜다
 	if isTreb(e) && !g.trebStep(e, dt, false) {
 		e.Path = nil
 		g.face(e, t)
@@ -913,7 +913,7 @@ func projKind(u *UnitData) int {
 		}
 		return 0
 	case u.Int == "armoured_tortoise_ship" || u.Int == "armoured_tortoise_ship_v":
-		return 6 // 철갑 귀선: 쇠 포탄
+		return 6 // 거북선: 쇠 포탄
 	case u.ID == elephantGunID || u.ID == elephantGunEliteID:
 		return 2
 	case u.Cat == "gunner" || u.Int == "matchlock_soldier" || u.Int == "expedition_mounted_gunner" || u.Int == "expedition_mounted_gunner_v":

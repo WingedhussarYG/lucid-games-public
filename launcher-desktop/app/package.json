@@ -1,7 +1,7 @@
 {
   "name": "lucid-games-public",
   "productName": "Lucid Games Public",
-  "version": "1.4.2",
+  "version": "1.5.0",
   "main": "main.cjs",
   "private": true,
   "license": "MIT"

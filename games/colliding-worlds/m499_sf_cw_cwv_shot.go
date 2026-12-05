@@ -108,7 +108,7 @@ func rayShotTick(g *Game) {
 		os.Setenv("SHOT_AT", fmt.Sprintf("%.4f,%.4f", (cx+2)/float64(g.Map.W), (cy+1)/float64(g.Map.H)))
 		switch sc {
 		case "mc":
-			mine("cwv_clone", -2, 0)
+			mine("cwv_replica", -2, 0)
 			mine("cwv_bodigek", -3, 3)
 			mine("cwv_kdaux", 1, 5)
 			for i := 0; i < 2; i++ {
@@ -180,7 +180,7 @@ func rayShotTick(g *Game) {
 		}
 		switch sc {
 		case "mc":
-			if c := es["cwv_clone"]; c != nil && fo(0) != nil {
+			if c := es["cwv_replica"]; c != nil && fo(0) != nil {
 				g.CmdAbility(c, "cwv_mc", 0, 0, fo(0))
 			}
 			if m := es["cwv_bodigek"]; m != nil {
@@ -195,7 +195,7 @@ func rayShotTick(g *Game) {
 				g.CmdAbility(d, "cwv_kdaux_gas", 0, 0, nil)
 			}
 		case "memu":
-			g.FireSuper(p, "cwv_dominator", rayShot.x+4, rayShot.y+2)
+			g.FireSuper(p, "cwv_overseer", rayShot.x+4, rayShot.y+2)
 		case "mut":
 			g.FireSuper(p, "cwv_patote", rayShot.x+4.2, rayShot.y+2)
 		case "abil":

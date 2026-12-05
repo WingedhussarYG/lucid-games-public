@@ -6,16 +6,16 @@ import (
 	"strings"
 )
 
-func v20RosterControlImmune(e *Ent) bool { return sc17Key(e) == "bronzex_nusure" }
+func v20RosterControlImmune(e *Ent) bool { return ith17Key(e) == "bronzex_nusure" }
 
 func v20RosterNativeShield(e *Ent) float64 {
-	switch sc17Key(e) {
+	switch ith17Key(e) {
 	case "marchleague_fanafad", "bronzex_fanafad":
 		return .5
-	case "het_wave_serpent", "krs_scholars":
+	case "het_tide_skiff", "krs_scholars":
 		return .3
-	case "pactguard_ethereal":
-		if sc17State(e, "_v20_ethereal_shield") > 0 {
+	case "pactguard_envoy":
+		if ith17State(e, "_v20_ethereal_shield") > 0 {
 			return .3
 		}
 	}
@@ -23,13 +23,13 @@ func v20RosterNativeShield(e *Ent) float64 {
 }
 
 func v20RosterTakenMul(g *Game, e *Ent) float64 {
-	if sc17State(e, "_v20_rebirth_due") > g.Time {
+	if ith17State(e, "_v20_rebirth_due") > g.Time {
 		return 0
 	}
 	m := 1.0
 	for _, key := range []string{"synapse", "muba", "guard"} {
-		if sc17State(e, "_v20_"+key+"_until") > g.Time {
-			m = math.Min(m, sc17State(e, "_v20_"+key+"_taken"))
+		if ith17State(e, "_v20_"+key+"_until") > g.Time {
+			m = math.Min(m, ith17State(e, "_v20_"+key+"_taken"))
 		}
 	}
 	return m
@@ -39,30 +39,30 @@ func v20RosterDamageMul(g *Game, src int, target *Ent) float64 {
 	e := g.byID[src]
 	m := 1.0
 	for _, key := range []string{"icon", "naleme", "brood", "mob"} {
-		if sc17State(e, "_v20_"+key+"_until") > g.Time {
-			m = math.Max(m, sc17State(e, "_v20_"+key+"_attack"))
+		if ith17State(e, "_v20_"+key+"_until") > g.Time {
+			m = math.Max(m, ith17State(e, "_v20_"+key+"_attack"))
 		}
 	}
-	if sc17State(e, "_v20_dread_until") > g.Time && sc17State(e, "_v20_synapse_until") <= g.Time && sc17State(e, "_v20_icon_until") <= g.Time && sc17State(e, "_v20_naleme_until") <= g.Time {
+	if ith17State(e, "_v20_dread_until") > g.Time && ith17State(e, "_v20_synapse_until") <= g.Time && ith17State(e, "_v20_icon_until") <= g.Time && ith17State(e, "_v20_naleme_until") <= g.Time {
 		m *= .85
 	}
-	if sc17Key(e) == "bronzex_nusure" && target != nil && target.U != nil && abHasArmor(target, clsCaster) {
+	if ith17Key(e) == "bronzex_nusure" && target != nil && target.U != nil && abHasArmor(target, clsCaster) {
 		m *= 1.5
 	}
-	if sc17State(e, "_v201_miasma_until") > g.Time {
+	if ith17State(e, "_v201_miasma_until") > g.Time {
 		m *= .85
 	}
 	return m
 }
 
 func v20RosterProtect(g *Game, e *Ent, key string, taken float64) {
-	s := sc17St(g, e)
+	s := ith17St(g, e)
 	s.Cool["_v20_"+key+"_until"] = g.Time + .8
 	s.Cool["_v20_"+key+"_taken"] = taken
 }
 
 func v20RosterInspire(g *Game, e *Ent, key string, mul float64) {
-	s := sc17St(g, e)
+	s := ith17St(g, e)
 	s.Cool["_v20_"+key+"_until"] = g.Time + .8
 	s.Cool["_v20_"+key+"_attack"] = mul
 }
@@ -118,7 +118,7 @@ func v20RosterCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 			capN = 8
 		}
 		for _, o := range g.Kuli {
-			if !o.Dead && int(sc17State(o, "_v20_brood_parent")) == e.ID {
+			if !o.Dead && int(ith17State(o, "_v20_brood_parent")) == e.ID {
 				n++
 			}
 		}
@@ -131,14 +131,14 @@ func v20RosterCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 			}
 			o := g.SpawnUnit(e.Owner, g.abUnitID(e, a.Unit), float64(sx)+.5, float64(sy)+.5)
 			if o != nil {
-				sc17St(g, o).Cool["_v20_brood_parent"] = float64(e.ID)
+				ith17St(g, o).Cool["_v20_brood_parent"] = float64(e.ID)
 				spawned++
 				p.Pop++
 			}
 		}
 		return spawned > 0
 	case "v20_salavi_mend":
-		sc17St(g, e).Cool["_v20_mend_until"] = g.Time + a.Dur
+		ith17St(g, e).Cool["_v20_mend_until"] = g.Time + a.Dur
 		g.abFXAdd(afxBeve, e.X, e.Y, e.X, e.Y, a.Radius, abcKabilavanguard, .8)
 		return true
 	case "v20_nuclear_bomb":
@@ -224,7 +224,7 @@ func v20RosterPreventDeath(g *Game, e *Ent) bool {
 	if !angel && abFind(e, "v20_saint_rebirth") == nil {
 		return false
 	}
-	s := sc17St(g, e)
+	s := ith17St(g, e)
 	if s.Cool["_v20_rebirth_ready"] > g.Time {
 		return false
 	}
@@ -241,10 +241,10 @@ func v20RosterPreventDeath(g *Game, e *Ent) bool {
 }
 
 func v20RosterOnDeath(g *Game, e *Ent, by int) {
-	if e == nil || e.U == nil || e.Owner < 0 || e.Owner >= len(g.P) || !e.Dead || e.Ab != nil && e.Ab.Illu || sc17Key(e) != "kax_brass_scorpion" || sc17State(e, "_v20_death_done") != 0 {
+	if e == nil || e.U == nil || e.Owner < 0 || e.Owner >= len(g.P) || !e.Dead || e.Ab != nil && e.Ab.Illu || ith17Key(e) != "kax_brass_scorpion" || ith17State(e, "_v20_death_done") != 0 {
 		return
 	}
-	sc17St(g, e).Cool["_v20_death_done"] = 1
+	ith17St(g, e).Cool["_v20_death_done"] = 1
 	x, y := e.X, e.Y
 	if host := g.byID[e.In]; host != nil {
 		x, y = host.CX(), host.CY()
@@ -266,7 +266,7 @@ func v20RosterAfterDamage(g *Game, src int, t *Ent, damage float64) {
 		e.HP = math.Min(e.St.HP, e.HP+math.Min(damage, math.Max(0, t.HP+damage))*.3)
 	}
 	if t.HP > 0 && abFind(e, "v20_poison") != nil && abOnlyOK(OnlyBio, t) {
-		s := sc17St(g, t)
+		s := ith17St(g, t)
 		s.Cool["_v20_poison_until"], s.Cool["_v20_poison_src"], s.Cool["_v20_poison_owner"] = g.Time+4, float64(e.ID), float64(e.Owner)
 	}
 	if t.HP > 0 && abFind(e, "v20_monofilament") != nil && t.T == EUnit && !t.Flies() {
@@ -298,7 +298,7 @@ func v20RosterTick(g *Game, dt float64) {
 		if e.Dead || e.Owner < 0 || e.Owner >= len(g.P) || e.St == nil {
 			continue
 		}
-		if due := sc17State(e, "_v20_rebirth_due"); due > 0 && due <= g.Time {
+		if due := ith17State(e, "_v20_rebirth_due"); due > 0 && due <= g.Time {
 			fraction := .67
 			if abFind(e, "v20_angel_rebirth") != nil {
 				fraction = 1
@@ -306,9 +306,9 @@ func v20RosterTick(g *Game, dt float64) {
 			e.HP = e.St.HP * fraction
 			delete(e.Ab.Cool, "_v20_rebirth_due")
 		}
-		if until := sc17State(e, "_v20_poison_until"); until > g.Time-dt {
+		if until := ith17State(e, "_v20_poison_until"); until > g.Time-dt {
 			step := math.Min(dt, until-(g.Time-dt))
-			g.abHurt(int(sc17State(e, "_v20_poison_owner")), int(sc17State(e, "_v20_poison_src")), e, 6*step)
+			g.abHurt(int(ith17State(e, "_v20_poison_owner")), int(ith17State(e, "_v20_poison_src")), e, 6*step)
 			if e.Dead {
 				continue
 			}
@@ -317,20 +317,20 @@ func v20RosterTick(g *Game, dt float64) {
 			continue
 		}
 		v201RosterMiasmaTick(g, e)
-		if sc17State(e, "_v20_mend_until") > g.Time-dt && e.In == 0 {
-			step := math.Min(dt, sc17State(e, "_v20_mend_until")-(g.Time-dt))
+		if ith17State(e, "_v20_mend_until") > g.Time-dt && e.In == 0 {
+			step := math.Min(dt, ith17State(e, "_v20_mend_until")-(g.Time-dt))
 			v20RosterAllies(g, e, 5, func(o *Ent) {
 				if abOnlyOK(OnlyBio, o) {
 					o.HP = math.Min(o.St.HP, o.HP+10*step)
 				}
 			})
 		}
-		key := sc17Key(e)
+		key := ith17Key(e)
 		buildingSynapse := e.T == EBuilding && e.Built && e.BK == BTownCenter && g.P[e.Owner].Civ.SF != nil && g.P[e.Owner].Civ.SF.Key == "kabilafleet"
 		if !buildingSynapse && (e.T != EUnit || e.In != 0 || !v20RosterAuraUnit(key)) {
 			continue
 		}
-		s := sc17St(g, e)
+		s := ith17St(g, e)
 		if s.Cool["_v20_aura_next"] > g.Time {
 			continue
 		}
@@ -342,7 +342,7 @@ func v20RosterTick(g *Game, dt float64) {
 		if key == "enf_kinesi" && g.P[e.Owner].Age >= 2 {
 			s.HideT = math.Max(s.HideT, g.Time+.8)
 		}
-		if key == "pactguard_ethereal" && g.P[e.Owner].Age >= 3 && s.Cool["_v20_ethereal_shield"] == 0 {
+		if key == "pactguard_envoy" && g.P[e.Owner].Age >= 3 && s.Cool["_v20_ethereal_shield"] == 0 {
 			s.Cool["_v20_ethereal_shield"] = 1
 			g.v17OtherStats(e)
 		}
@@ -357,13 +357,13 @@ func v20RosterTick(g *Game, dt float64) {
 		switch key {
 		case "sac_pariah":
 			for _, o := range g.abEnemiesIn(g.P[e.Owner], e.X, e.Y, 4, OnlyBio, false) {
-				sc17St(g, o).Cool["_v20_dread_until"] = g.Time + .8
+				ith17St(g, o).Cool["_v20_dread_until"] = g.Time + .8
 			}
 		case "barbarian_kuriri":
 			v20RosterAllies(g, e, 4, func(o *Ent) { v20RosterProtect(g, o, "muba", .75) })
 		case "kmn_fenuvi":
 			v20RosterAllies(g, e, 3, func(o *Ent) {
-				if k := sc17Key(o); k == "kmn_tyrant" || k == "kmn_gidopus" {
+				if k := ith17Key(o); k == "kmn_tyrant" || k == "kmn_gidopus" {
 					v20RosterProtect(g, o, "guard", .65)
 				}
 			})
@@ -410,7 +410,7 @@ func v20RosterTick(g *Game, dt float64) {
 
 var v20RosterAuraUnits = func() map[string]bool {
 	r := map[string]bool{}
-	for _, key := range strings.Fields("kmn_tyrant kmn_dekudom kmn_warrior kmn_kosuler kmn_gidopus kmn_nobumap kmn_fenuvi kmn_temorop barbarian_kuriri barbarian_komalo barbarian_befedav kax_icon sac_spirit_barge sac_pariah bronzex_nusure bronzex_tizuro bronzex_tizuro_veteran krs_gk_nigufut enf_kinesi barbarian_kiladub pactguard_ethereal") {
+	for _, key := range strings.Fields("kmn_tyrant kmn_dekudom kmn_warrior kmn_kosuler kmn_gidopus kmn_nobumap kmn_fenuvi kmn_temorop barbarian_kuriri barbarian_komalo barbarian_befedav kax_icon sac_spirit_barge sac_pariah bronzex_nusure bronzex_tizuro bronzex_tizuro_veteran krs_ash_nigufut enf_kinesi barbarian_kiladub pactguard_envoy") {
 		r[key] = true
 	}
 	return r

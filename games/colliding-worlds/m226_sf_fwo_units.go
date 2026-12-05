@@ -12,14 +12,14 @@ func init() {
 	art(D+"cannon", 3)
 	art(D+"flame_cannon", 4)
 	art(D+"magma_cannon", 5)
-	art(D+"organ_gun", 6)
+	art(D+"volley_gun", 6)
 	art(D+"fifafek", 10)
 
 	lion := func(key string, col, mane RGB) {
 
 	}
-	lion(C+"celestial_lion", hexc(0xe8e0d0), hexc(0xd8b04a))
-	lion(C+"jade_lion", hexc(0x4f9a80), hexc(0xd8b04a))
+	lion(C+"heaven_lion", hexc(0xe8e0d0), hexc(0xd8b04a))
+	lion(C+"verdant_lion", hexc(0x4f9a80), hexc(0xd8b04a))
 	lion(C+"jet_lion", hexc(0x34383f), hexc(0xb8443a))
 
 	centaur := func(key string, iron bool) {

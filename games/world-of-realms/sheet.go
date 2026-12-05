@@ -471,7 +471,7 @@ func (s *sheetGame) Draw(screen *ebiten.Image) {
 		fmt.Printf("bakebench %d sprites, %.2f ms/sprite, %d faces/sprite, raster %.2f ms/sprite\n", np, float64(time.Since(tb).Microseconds())/1000/float64(np), nf/np, float64(swSpent.Microseconds())/1000/float64(np))
 		cells = append(cells, &Sprite{Img: ebiten.NewImage(8, 8), W: 8, H: 8})
 	case "civships":
-		// 문명마다 전투 노배 하나(돛 색·무늬·선체 띠 검수)
+		// 문명마다 전투 갤리 하나(돛 색·무늬·선체 띠 검수)
 		for _, c := range GD.Civs {
 			u := GD.Units[unitID(c, "waroar")]
 			if u == nil || u.Cat != "ship" {
@@ -523,7 +523,7 @@ func (s *sheetGame) Draw(screen *ebiten.Image) {
 			cells = append(cells, RenderMesh(unitMesh(GD.Units[id], c, playerColors[0], 0.6, 0, 0), 1.6, true, 0.3))
 		}
 	case "eashipbig":
-		// 동북아 큰 배 검수: 판옥선·철갑 귀선 / 정크 / 아타케부네
+		// 동북아 큰 배 검수: 판옥선·거북선 / 정크 / 아타케부네
 		for _, it := range []struct {
 			civ, key string
 			dir      float64

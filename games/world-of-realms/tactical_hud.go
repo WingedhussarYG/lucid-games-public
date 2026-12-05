@@ -204,7 +204,12 @@ func (h *HUD) drawTacScore(dst *ebiten.Image, u *UI) {
 		sc := t.Score[rw.team]
 		col := rgba(p.Color.Mix(RGB{1, 1, 1}, 0.25), 255)
 		bw := cw - 12*u.Sc
-		vector.FillRect(dst, float32(x), float32(r.Y+38*u.Sc), float32(bw), float32(6*u.Sc), color.NRGBA{8, 14, 18, 255}, false)
+		bg := color.NRGBA{8, 14, 18, 255}
+		iso := !p.Defeated && g.tacIsolated(rw.rep)
+		if iso {
+			bg = color.NRGBA{120, 28, 22, 255} // 3차: 본부 고립이면 점수 막대 바탕을 붉게
+		}
+		vector.FillRect(dst, float32(x), float32(r.Y+38*u.Sc), float32(bw), float32(6*u.Sc), bg, false)
 		vector.FillRect(dst, float32(x), float32(r.Y+38*u.Sc), float32(bw*clamp01(sc/tacScoreStart)), float32(6*u.Sc), col, false)
 		label := itoa(int(math.Ceil(sc)))
 		if d := g.tacDrain(rw.team); d > 0 && !p.Defeated {
@@ -222,6 +227,10 @@ func (h *HUD) drawTacScore(dst *ebiten.Image, u *UI) {
 				u.tooltip = append(u.tooltip[:0], "열세 보정", Tf("승리 점수가 크게 뒤져 점수 감소 -%d%%, 보충 비용 -%d%%.",
 					int(math.Round(tacComebackDrain*f*100)), int(math.Round(tacComebackReinforce*f*100))))
 			}
+		}
+		if iso && u.hover(rect{x, r.Y + 34*u.Sc, bw, 14 * u.Sc}) {
+			u.tooltip = append(u.tooltip[:0], "본부 고립", Tf("승리 거점을 하나도 갖지 못해 본부가 받는 피해 ×%.2f(평소 ×%.2f), 방어탑이 받는 피해 +%d%%, 본부와 방어탑의 사격 -%d%%.",
+				tacHQIsolatedMul, tacHQDamageMul, int(math.Round((tacTowerIsolatedMul-1)*100)), int(math.Round((1-tacIsolatedFireMul)*100))))
 		}
 		name := T(p.Name)
 		if p.Team > 0 {
@@ -897,6 +906,7 @@ func (a *App) drawTacSetupNote(dst *ebiten.Image, r rect) {
 		"주민과 채집이 없습니다. 거점을 점령하면 보급·전략 물자·지휘력이 들어옵니다.",
 		"유닛은 분대로 생산합니다. 다친 분대는 퇴각시키고 본부 근처에서 보충하세요.",
 		"사기가 꺾인 분대는 스스로 물러납니다. 엄폐물 곁에서는 원거리 피해를 덜 받고, 옆이나 뒤에서 맞으면 더 큰 피해를 받습니다.",
+		"승리 거점을 모두 잃으면 본부가 고립되어 더 쉽게 부서지고 반격도 약해집니다.",
 	}
 	// 번역문 길이에 맞춰 글자 크기를 고른다(제목은 자리가 남을 때만)
 	var lines []string

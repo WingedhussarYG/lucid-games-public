@@ -103,7 +103,7 @@ type SFUnit struct {
 
 	Tune      func(u *UnitData)
 	Abilities []*SFAbility
-	Burrow    *SFBurrow
+	Dig       *SFDig
 	ID        int
 	U         *UnitData
 	f         *SFFaction
@@ -321,6 +321,8 @@ func addSFFactions() {
 	stvSyncAlt()
 	sfG7Assign()
 	sfG9Assign()
+	sfUnifyTraders()
+	publicBossSummons()
 	r24aKdauxHellspawnStats()
 	publicAbilityTitles()
 }
@@ -368,7 +370,7 @@ func sfBuildFaction(f *SFFaction) {
 				f.Trans = ud.ID
 			}
 		}
-		if zraV17MorphOnly(su.Key) || sc17MorphOnly[su.Key] {
+		if zraV17MorphOnly(su.Key) || ith17MorphOnly[su.Key] {
 			continue
 		}
 		key := su.Line
@@ -565,7 +567,7 @@ func sfStartingScoutOK(su *SFUnit) bool {
 	}
 	return su != nil && su.U != nil && su.U.Spd > 0 && !su.U.Fly && su.U.Cat != "ship" &&
 		su.Age == 0 && !su.Hero && su.Role != RHero && su.Role != RLeader &&
-		su.Bld >= 0 && su.Bld < NumBKinds && !sc17MorphOnly[su.Key] && !zraV17MorphOnly(su.Key)
+		su.Bld >= 0 && su.Bld < NumBKinds && !ith17MorphOnly[su.Key] && !zraV17MorphOnly(su.Key)
 }
 
 func sfStartingScout(f *SFFaction) int {
@@ -598,7 +600,7 @@ func sfCivs() []*CivData {
 			}
 		}
 	}
-	return out
+	return append(out, modAddedCivs()...) // factions user mods added (m734_mods.go)
 }
 
 func sfFranchiseName(k string) string {

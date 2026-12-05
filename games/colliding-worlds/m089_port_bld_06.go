@@ -15,7 +15,7 @@ func lgHorns(b *fwbB, x, y, z, ang, s float64, col RGB) {
 	}
 }
 
-func lgPylon(b *fwbB, x, y, z, w, h, yaw float64, crystal bool) {
+func lgPwrnode(b *fwbB, x, y, z, w, h, yaw float64, crystal bool) {
 	m := b.m
 	m.SetMat(MatRock)
 	b.tier(x, y, yaw, [][4]float64{{z, w * 1.25, w * 1.25, w * 0.2}, {z + h*0.1, w, w, w * 0.18}, {z + h*0.86, w * 0.6, w * 0.6, w * 0.12}, {z + h, w * 0.74, w * 0.74, w * 0.14}}, b.stone)
@@ -393,7 +393,7 @@ func fwbWallPost(b *fwbB, fac int, x, y, h, k float64) {
 			b.banner(fwbWF(x, y+0.11*k, h*0.75, math.Pi/2), 0, 0, 0.09*k, 0.2*k)
 		}
 	default:
-		lgPylon(b, x, y, 0, 0.26*k, h+0.22*k, math.Pi/4, true)
+		lgPwrnode(b, x, y, 0, 0.26*k, h+0.22*k, math.Pi/4, true)
 		for a := 0; a < 4; a++ {
 			an := float64(a)*math.Pi/2 + math.Pi/4
 			p := v3(x+math.Cos(an)*0.12*k, y+math.Sin(an)*0.12*k, h*0.5)
@@ -1296,7 +1296,7 @@ func (k *fwdBK) lamp(x, y, h float64, col RGB) {
 	m.GlowDot(col, v3(x+0.07, y, 0.06+h-0.055), 0.03)
 }
 
-func (k *fwdBK) gargoyle(x, y, z, s float64, face float64) {
+func (k *fwdBK) stonewing(x, y, z, s float64, face float64) {
 	m := k.m
 	f := WorldFrame().At(x, y, z).Yaw(face)
 	m.SetMat(MatCut)
@@ -1353,7 +1353,7 @@ func (k *fwdBK) ageDecor(kind BKind) {
 				k.grave(x, y, 0.06, 1.1, 1)
 				k.grave(x-0.12, y+0.06, 0.06, 0.9, 0)
 			default:
-				k.gargoyle(x, y, 0.06, 1.1, math.Pi/4)
+				k.stonewing(x, y, 0.06, 1.1, math.Pi/4)
 			}
 		}
 	}
@@ -2948,7 +2948,7 @@ func fwdUDBld(m *Mesh, k BKind, c *SFBCtx) bool {
 		graves([2]float64{g * 0.82, g * 0.55}, [2]float64{g * 0.82, g * 0.8}, [2]float64{g * 0.55, g * 0.86}, [2]float64{-g * 0.6, g * 0.6})
 		b.roseWin(0, g*0.6+0.02, -g*0.16, 0.95*hk+0.28, 0.17)
 		if ag >= 1 {
-			b.gargoyle(g*0.62+g*0.12, -g*0.62, 0.06+1.3*hk-0.02, 0.8, 0)
+			b.stonewing(g*0.62+g*0.12, -g*0.62, 0.06+1.3*hk-0.02, 0.8, 0)
 		}
 		if ag >= 2 {
 			b.deadTree(-g*0.7, g*0.78, 0.06, 0.7, hexc(0x2e2a28))
@@ -3327,7 +3327,7 @@ func fwdUDBld(m *Mesh, k BKind, c *SFBCtx) bool {
 		}
 		if ag >= 2 {
 			for _, p := range [][2]float64{{0.72, -0.72}, {0.72, 0.72}} {
-				b.gargoyle(g*p[0]+g*0.16, g*p[1], 0.75*hk, 0.9, 0)
+				b.stonewing(g*p[0]+g*0.16, g*p[1], 0.75*hk, 0.9, 0)
 			}
 		}
 	case BSpecA:

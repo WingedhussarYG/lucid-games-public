@@ -83,6 +83,8 @@ for (const file of walk(www)) {
  fs.mkdirSync(path.dirname(dest), {recursive:true});
  fs.writeFileSync(dest, packed);
 }
+// Mod template (ids → public names and crests of this build) for the launcher's "export mod template"; see docs/MODDING.md.
+if(fs.existsSync(path.join(here,'mod-template.mjs'))){const {modTemplate}=await import(pathToFileURL(path.join(here,'mod-template.mjs')).href);fs.writeFileSync(path.join(out,'mod-template.json'),JSON.stringify({format:'lucid-mod-template',schema:1,game:config.slug,gameVersion:config.releaseTag,...(await modTemplate({root,www}))}));}
 fs.mkdirSync(path.join(out,'desktop'),{recursive:true});for(const name of ['main.cjs','native-preload.cjs','electron-lock.json'])fs.copyFileSync(path.join(here,'desktop',name),path.join(out,'desktop',name));
 fs.writeFileSync(path.join(out,'package.json'),JSON.stringify({name:config.slug,productName:config.title,version:'1.0.0',main:'desktop/main.cjs',private:true}));
 if(desktopSource(root).fingerprint!==source.fingerprint)throw Error('Source changed during desktop compilation; rebuild before packaging.');

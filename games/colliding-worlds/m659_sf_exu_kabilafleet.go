@@ -42,7 +42,7 @@ func buildQwKabilafleet(f *SFFaction) {
 	publicRegisterUnit(f, 52172, "kmn_momimuf", "")
 	publicRegisterUnit(f, 52173, "kmn_biomorph", "")
 	publicRegisterUnit(f, 52174, "kmn_spore", "")
-	publicRegisterUnit(f, 52175, "kmn_gargoyle", "")
+	publicRegisterUnit(f, 52175, "kmn_stonewing", "")
 	publicRegisterUnit(f, 52176, "kmn_harpy", "")
 	publicRegisterUnit(f, 52177, "kmn_warrior", "")
 	publicRegisterUnit(f, 52178, "kmn_nemiko", "")

@@ -11,13 +11,13 @@ type r24t2Line struct {
 var r24t2Lines = []r24t2Line{
 
 	{"pactguard_gv_zasekus", "enf_zasekus", "항목", "",
-		"pactguard_gv_zobe", "pactguard_fire_warrior"},
+		"pactguard_gv_zobe", "pactguard_line_trooper"},
 	{"pactguard_gv_veteran", "enf_zasekus_vet", "항목", "",
-		"pactguard_gv_zobe", "pactguard_fire_warrior"},
+		"pactguard_gv_zobe", "pactguard_line_trooper"},
 	{"pactguard_gv_repufuf", "enf_repufuf", "항목", "",
-		"", "pactguard_fire_warrior"},
+		"", "pactguard_line_trooper"},
 	{"pactguard_gv_vox", "enf_vox", "항목", "",
-		"", "pactguard_fire_warrior"},
+		"", "pactguard_line_trooper"},
 	{"pactguard_gv_medic", "enf_medic", "항목", "",
 		"", ""},
 	{"pactguard_gv_misa", "enf_misa", "항목", "",
@@ -25,7 +25,7 @@ var r24t2Lines = []r24t2Line{
 	{"pactguard_gv_special", "enf_support_weapons", "항목", "",
 		"", "pactguard_pathfinder"},
 	{"pactguard_gv_captain", "enf_lieutenant", "항목", "",
-		"", "pactguard_fire_warrior"},
+		"", "pactguard_line_trooper"},
 
 	{"pactguard_gv_sentinel", "enf_sentinel", "항목", "", "", ""},
 	{"pactguard_gv_zidugo", "enf_zidugo", "항목", "", "", ""},
@@ -76,7 +76,7 @@ func r24t2AddPoluba(f *SFFaction) {
 		n.Bld, n.Line = BTech, q.line
 		n.Src, n.Note = "game", ""
 
-		n.Abilities, n.Burrow = nil, nil
+		n.Abilities, n.Dig = nil, nil
 		n.Size = 0
 		if n.ProjCol == (RGB{}) {
 			n.ProjCol = ig.ProjCol

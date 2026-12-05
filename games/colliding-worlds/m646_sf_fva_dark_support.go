@@ -8,7 +8,7 @@ func init() {
 		{"fva_warlords", "", SFSuper{
 			Key: "wcD_plaguehost_march", Name: "항목", Desc: "",
 			Bld: BWonder, Age: 3, Cost: Cost{F: 150, G: 200}, Cool: 240,
-			Kind: SupSummon, Unit: "fva_warlords_ghoul", Count: 6, Dur: 60, Col: hexc(0x55e9ae),
+			Kind: SupSummon, Unit: "fva_warlords_ravener", Count: 6, Dur: 60, Col: hexc(0x55e9ae),
 		}},
 		{"fva_nightwood", "", SFSuper{
 			Key: "wcD_zikikar_guard", Name: "항목", Desc: "",

@@ -40,7 +40,7 @@ func (g *Game) pylons(owner int) []*Ent {
 }
 
 func (g *Game) powerAt(owner int, x, y float64) bool {
-	if sc17PowerAt(g, owner, x, y) {
+	if ith17PowerAt(g, owner, x, y) {
 		return true
 	}
 	for _, e := range g.pylons(owner) {

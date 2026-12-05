@@ -98,7 +98,7 @@ func buildZRAAllies(f *SFFaction) {
 
 	U(SFUnit{Key: "sofi_gesupo", Name: "항목", Role: RHero, Bld: BCastle, Age: 2, Hero: true, Rng: 4, Proj: 6,
 		Desc: "", Note: sofiZRA2 + ""})
-	U(SFUnit{Key: "sofi_seal", Name: "항목", Role: RElite, Bld: BCastle, Age: 2, Src: camp,
+	U(SFUnit{Key: "sofi_frogman", Name: "항목", Role: RElite, Bld: BCastle, Age: 2, Src: camp,
 		Desc: "", Note: sofiZRA2 + ""})
 	U(SFUnit{Key: "sofi_samuto", Name: "항목", Role: RLeader, Bld: BCastle, H: 1.02, Src: "mod",
 		Desc: "", Note: ""})
@@ -112,22 +112,22 @@ func buildZRAAllies(f *SFFaction) {
 	U(SFUnit{Key: "sofi_mezogi", Name: "항목", Role: RElite, Bld: BSpecB, Age: 3, AA: 1, Proj: 9, ProjCol: hexc(0xb0f0ff), Src: exp,
 		Desc: "", Note: sofiUp + ""})
 
-	U(SFUnit{Key: "sofi_grizzly", Name: "항목", Role: RTank, Bld: BStable, Age: 1, H: 2.2, Pow: 0.9,
+	U(SFUnit{Key: "sofi_bruin", Name: "항목", Role: RTank, Bld: BStable, Age: 1, H: 2.2, Pow: 0.9,
 		Desc: "", Note: sofiZRA2})
 	U(SFUnit{Key: "sofi_vufa", Name: "항목", Role: RMobileAA, Bld: BStable, Age: 1, H: 2.2, AA: 1,
 		Desc: "", Note: sofiZRA2 + ""})
-	U(SFUnit{Key: "sofi_mirage", Name: "항목", Role: RTank, Bld: BStable, Age: 2, H: 2.3, Pow: 1.05, Proj: 9, ProjCol: hexc(0xc8ffb0),
+	U(SFUnit{Key: "sofi_shimmer", Name: "항목", Role: RTank, Bld: BStable, Age: 2, H: 2.3, Pow: 1.05, Proj: 9, ProjCol: hexc(0xc8ffb0),
 		Desc: "", Note: sofiZRA2})
 	U(SFUnit{Key: "sofi_td", Name: "항목", Role: RTank, Bld: BStable, Age: 2, H: 2.4, Pow: 1.05, Bonus: [][2]int{{clsHeavy, 14}},
 		Desc: "", Note: sofiZRA2 + "항목"})
 	U(SFUnit{Key: "sofi_robot", Name: "항목", Role: RLightVeh, Bld: BStable, Age: 2, H: 2.0, Hover: true, Pow: 1.2, Src: exp,
 		Desc: "", Note: sofiYR})
-	U(SFUnit{Key: "sofi_prism", Name: "항목", Role: RTank, Bld: BStable, Age: 2, H: 2.4, NeedTech: true, Rng: 8, Blast: 0.9, Proj: 9, ProjCol: hexc(0x9ae4ff),
+	U(SFUnit{Key: "sofi_beamtank", Name: "항목", Role: RTank, Bld: BStable, Age: 2, H: 2.4, NeedTech: true, Rng: 8, Blast: 0.9, Proj: 9, ProjCol: hexc(0x9ae4ff),
 		Desc: "", Note: sofiZRA2})
 	U(SFUnit{Key: "sofi_fortress", Name: "항목", Role: RAssault, Bld: BStable, Age: 3, H: 3.6, NeedTech: true, Src: exp,
 		Desc: "", Note: sofiYR})
 
-	U(SFUnit{Key: "sofi_riptide", Name: "항목", Role: RLightVeh, Bld: BSiege, Age: 2, H: 2.4, Hover: true, AA: 0,
+	U(SFUnit{Key: "sofi_great_suit", Name: "항목", Role: RLightVeh, Bld: BSiege, Age: 2, H: 2.4, Hover: true, AA: 0,
 		Desc: "", Note: sofiZRA3})
 	U(SFUnit{Key: "sofi_vozake", Name: "항목", Role: RTank, Bld: BSiege, Age: 2, H: 2.5,
 		Desc: "", Note: sofiZRA3})
@@ -138,7 +138,7 @@ func buildZRAAllies(f *SFFaction) {
 	U(SFUnit{Key: "sofi_sovizog", Name: "항목", Role: RSuper, Bld: BSiege, Age: 3, H: 4.0, NeedTech: true, Hero: true, Pow: 0.75, Proj: 9, ProjCol: hexc(0x9ae4ff), Src: exp,
 		Desc: "", Note: sofiUp + ""})
 
-	U(SFUnit{Key: "sofi_harrier", Name: "항목", Role: RBomber, Bld: BAirbase, Age: 1, H: 2.0, Proj: 7,
+	U(SFUnit{Key: "sofi_strikejet", Name: "항목", Role: RBomber, Bld: BAirbase, Age: 1, H: 2.0, Proj: 7,
 		Desc: "", Note: sofiZRA2})
 	U(SFUnit{Key: "sofi_rizapof", Name: "항목", Role: RBomber, Bld: BAirbase, Age: 2, H: 2.2, Pow: 1.3, Proj: 7,
 		Desc: "", Note: sofiZRA2 + "항목"})
@@ -146,7 +146,7 @@ func buildZRAAllies(f *SFFaction) {
 		Desc: "", Note: sofiZRA2})
 	U(SFUnit{Key: "sofi_bekisaz", Name: "항목", Role: RBomber, Bld: BAirbase, Age: 1, H: 2.0, Pow: 0.9,
 		Desc: "", Note: sofiZRA3})
-	U(SFUnit{Key: "sofi_apollo", Name: "항목", Role: RFighter, Bld: BAirbase, Age: 1, H: 2.0, AA: 2,
+	U(SFUnit{Key: "sofi_sunjet", Name: "항목", Role: RFighter, Bld: BAirbase, Age: 1, H: 2.0, AA: 2,
 		Desc: "", Note: sofiZRA3})
 	U(SFUnit{Key: "sofi_fefevos", Name: "항목", Role: RGunship, Bld: BAirbase, Age: 2, H: 2.2, Pow: 0.8, Proj: 9, ProjCol: hexc(0xb0f0ff),
 		Desc: "", Note: sofiZRA3})
@@ -163,7 +163,7 @@ func buildZRAAllies(f *SFFaction) {
 		Desc: "", Note: sofiZRA2 + ""})
 	U(SFUnit{Key: "sofi_destroyer", Name: "항목", Role: RNaval, Bld: BDock, Age: 1, H: 1.5,
 		Desc: "", Note: sofiZRA2})
-	U(SFUnit{Key: "sofi_aegis", Name: "항목", Role: RNavalAA, Bld: BDock, Age: 1, H: 1.5, Pow: 1.2,
+	U(SFUnit{Key: "sofi_bastion", Name: "항목", Role: RNavalAA, Bld: BDock, Age: 1, H: 1.5, Pow: 1.2,
 		Desc: "", Note: sofiZRA2})
 	U(SFUnit{Key: "sofi_hydrofoil", Name: "항목", Role: RNavalAA, Bld: BDock, Age: 1, H: 1.2, Pow: 0.8,
 		Desc: "", Note: sofiZRA3})

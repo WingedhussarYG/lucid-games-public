@@ -26,7 +26,7 @@ func rk(k RoofKind) int { return int(k) + 1 }
 const (
 	HelmBascinet  HelmKind = iota + 120 // 열린 바시넷: 둥글고 뾰족한 두개모 + 사슬 목가리개(14세기 잉글랜드)
 	HelmHounskull                       // 개주둥이 면갑 바시넷(14세기 프랑스)
-	HelmBork                            // 술탄 화승총대 뵈르크: 높은 흰 펠트 모자와 뒤로 늘어진 자락
+	HelmBork                            // 예니체리 뵈르크: 높은 흰 펠트 모자와 뒤로 늘어진 자락
 	HelmLitham                          // 리탐: 터번과 얼굴 아래를 가린 쪽빛 천(알모라비드)
 	HelmAlopekis                        // 알로페키스: 귀 달린 여우 가죽 모자(트라키아, 헤로도토스 7.75)
 )
@@ -75,7 +75,7 @@ var civTune = map[string]civTuneT{
 	"reich": {trim: hexc(0x7a3a22), featOff: FHalfTimber, cloth: hexc(0xf0ece0), tunic: hexc(0x222222), sail: hexc(0xf0ece0), sailEm: 7, band: hexc(0x5a3a22), chargeC: hexc(0x222222)},
 	// 보헤미아: 흰 회벽과 어두운 첨탑 다발(틴 성당), 붉은 바탕 흰 성배·흰 사자(빨강·흰)
 	"bohemia": {wall: hexc(0xf0e8d8), roof2: hexc(0x3a3a40), accent: hexc(0x3a3a3a), cloth: hexc(0xf0ece0), tunic: hexc(0xb82a24), sail: hexc(0xb82a24), band: hexc(0xf0ece0), chargeC: hexc(0xf0ece0)},
-	// 바이킹: 잔디 벽 장옥(보르그), 기에르문부 안경 투구, 빨강·노랑 줄무늬 양모 돛(로스킬레 용머리 장선 박물관)
+	// 바이킹: 잔디 벽 장옥(보르그), 기에르문부 안경 투구, 빨강·노랑 줄무늬 양모 돛(로스킬레 바이킹선 박물관)
 	"norse": {wall: hexc(0x6a5a3a), roof2: hexc(0x4a5a3a), helm: hk(HelmSpectacle), sail: hexc(0xd8a838), band: hexc(0x2a2a2a)},
 	// 데인: 흰 회칠 교회와 벽돌 계단 박공, 코가리개 투구, 빨강·흰 줄무늬 돛
 	"denmark": {wall: hexc(0xf2eee4), stone: hexc(0xf2eee4), trim: hexc(0xa85a3e), featOff: FBrick, helm: hk(HelmNasal), tunic: hexc(0xa82a2a), sail: hexc(0xf0ece0), band: hexc(0xa82a2a)},
@@ -92,7 +92,7 @@ var civTune = map[string]civTuneT{
 	"sicily": {wall: hexc(0xd8b888), accent: hexc(0x2a7a6a), featOff: FStriped, cloth: hexc(0xe8dcc0), tunic: hexc(0x8a2a3a), sail: hexc(0xd8b040), band: hexc(0xd8b040), chargeC: hexc(0xd8b040)},
 
 	// ---- 동유럽·비잔티움·캅카스 ----
-	// 비잔티움: 돌·벽돌을 번갈아 쌓은 벽(오푸스 믹스툼), 납판 돔, 자주·금, 화염 분사선
+	// 비잔티움: 돌·벽돌을 번갈아 쌓은 벽(오푸스 믹스툼), 납판 돔, 자주·금, 드로몬
 	"eastrome": {wall: hexc(0xe4ceb0), roof: hexc(0xa8502c), roof2: hexc(0x7a8590), accent: hexc(0xa8402a), cloth: hexc(0x6a2a4a), tunic: hexc(0xd8b040), sail: hexc(0xe8dcc0), band: hexc(0x6a2a4a)},
 	// 로마: 테굴라·임브렉스 기와, 트래버틴, 붉은 튜닉과 황동, 타르 칠한 리부르나
 	"roma": {stone: hexc(0xe6dcc6), trim: hexc(0xd8ccb0), accent: hexc(0xa8482e), cloth: hexc(0x9a2a24), tunic: hexc(0xc9a040), sail: hexc(0xf0ece0), band: hexc(0x2a2420)},
@@ -120,9 +120,9 @@ var civTune = map[string]civTuneT{
 	// ---- 중동·아프리카·서부 초원 ----
 	// 페르시아: 흙벽돌과 청록 타일·돔, 쿨라 쿠드(진홍 깃털), 시라프의 꿰맨 다우
 	"eranshahr": {wall: hexc(0xd8c09a), roof2: hexc(0x2a8ab0), accent: hexc(0x2a8ab0), tunic: hexc(0x2a8a9a), sail: hexc(0xe8dcc0), band: hexc(0x3a2a1a)},
-	// 사라센(궁정 낙타 창병): 흑백 아블라크 석조, 노란 칼라우타·술탄 깃발, 파티마 갤리(시니)
+	// 사라센(맘루크): 흑백 아블라크 석조, 노란 칼라우타·술탄 깃발, 파티마 갤리(시니)
 	"caliphate": {wall: hexc(0xe6d4b0), stone: hexc(0xe8d6aa), trim: hexc(0x8a6a48), accent: hexc(0x3a3430), cloth: hexc(0xe8dcc4), tunic: hexc(0xd8b040), sail: hexc(0xf0e8d8), band: hexc(0xd8b040)},
-	// 튀르크: 납판 돔과 연필 미너렛(시난), 술탄 화승총대의 흰 뵈르크, 카디르가와 붉은 깃발
+	// 튀르크: 납판 돔과 연필 미너렛(시난), 예니체리의 흰 뵈르크, 카디르가와 붉은 깃발
 	"osman": {wall: hexc(0xe8dcc8), roof2: hexc(0x7a828a), accent: hexc(0xa82a2a), feat: FPencil | FDomes, cloth: hexc(0xe8e0d0), tunic: hexc(0xa82a2a), pants: hexc(0x2a3a6a),
 		helm: hk(HelmBork), sail: hexc(0xf0ece0), band: hexc(0xa82a2a)},
 	// 베르베르: 다진 흙 카스바와 초록 유약 기와(쿠르무드), 얼굴 가린 리탐(알모라비드), 하트형 아다르가
@@ -181,7 +181,7 @@ var civTune = map[string]civTuneT{
 	// 고대 페르시아(메디아·엘람): 흙벽돌과 녹청 유약(초가 잔빌), 승마복과 칸디스, 둥근 방패
 	"AncPersians": {wall: hexc(0xc4a47a), stone: hexc(0xb08a60), roof: hexc(0xc4a47a), trim: hexc(0x8a6a40), accent: hexc(0x3a7a6a), featOff: FColumns,
 		cloth: hexc(0x8a5a2a), tunic: hexc(0xa8402a), shield: 1, sail: hexc(0xc8a878), band: hexc(0x8a5a2a)},
-	// 아테네: 파르테논 처마의 이집트 청, 아마 흉갑(리노토락스), 흰·청 눈을 그린 삼층 노선
+	// 아테네: 파르테논 처마의 이집트 청, 아마 흉갑(리노토락스), 흰·청 눈을 그린 삼단노선
 	"athens": {accent: hexc(0x2a5aa8), cloth: hexc(0xe8e0cc), tunic: hexc(0x2a4a8a), sail: hexc(0xf0ece0), band: hexc(0x2a2a30)},
 	// 스파르타: 대리석 대신 회색 석회암과 라코니아 기와, 붉은 망토, 필로스 투구
 	"lakedaimon": {wall: hexc(0xd8c8a8), stone: hexc(0xc4baa4), roof: hexc(0x9a4a2a), trim: hexc(0x6a3a22), featOff: FPortico, tunic: hexc(0x7a1a14),

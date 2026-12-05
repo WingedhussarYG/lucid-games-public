@@ -45,7 +45,7 @@ func qfDTick(g *Game, e *Ent, dt float64) {
 	if qfDHas(e, "resistant_skin") && e.StunT > g.Time+2 {
 		e.StunT = g.Time + 2
 	}
-	s := sc17St(g, e)
+	s := ith17St(g, e)
 	if s.Cool["qfD:pulse"] > g.Time {
 		return
 	}
@@ -70,7 +70,7 @@ func qfDTick(g *Game, e *Ent, dt float64) {
 	if taken < 1 && (s.TakenT <= g.Time || s.TakenMul > taken) {
 		g.abMods(e, &SFAbility{Taken: taken, Dur: .75})
 	}
-	if qfDHas(e, "ghoul_frenzy") && g.P[e.Owner].Age >= 2 {
+	if qfDHas(e, "ravener_frenzy") && g.P[e.Owner].Age >= 2 {
 		if s.AtkT <= g.Time || s.AtkMul >= 1 && s.AtkMul < 1.2 {
 			g.abMods(e, &SFAbility{Mul: 1.2, Dur: .75})
 		}
@@ -95,7 +95,7 @@ func qfDTick(g *Game, e *Ent, dt float64) {
 		}
 		if g.Allied(e.Owner, o.Owner) {
 			if unholy || vamp || thorns || shot {
-				os := sc17St(g, o)
+				os := ith17St(g, o)
 				if unholy {
 					o.HP = math.Min(o.St.HP, o.HP+.5)
 					if os.SpdT <= g.Time || os.SpdMul < 1.15 && os.SpdMul >= 1 {
@@ -152,10 +152,10 @@ func qfDAfterDamage(g *Game, src int, target *Ent, damage float64) {
 	if attacker == nil || attacker.T != EUnit || attacker.Owner < 0 || target.Owner < 0 || target.St == nil || damage <= 0 || !g.P[attacker.Owner].Enemy(target.Owner) {
 		return
 	}
-	if sc17State(attacker, "qfD:damageBusy") > 0 || sc17State(target, "qfD:damageBusy") > 0 {
+	if ith17State(attacker, "qfD:damageBusy") > 0 || ith17State(target, "qfD:damageBusy") > 0 {
 		return
 	}
-	as := sc17St(g, attacker)
+	as := ith17St(g, attacker)
 	as.Cool["qfD:damageBusy"] = 1
 	defer delete(as.Cool, "qfD:damageBusy")
 	if !attacker.Dead && attacker.St.Rng <= 1.5 && as.Cool["qfD:vampiricAura"] > g.Time {
@@ -165,7 +165,7 @@ func qfDAfterDamage(g *Game, src int, target *Ent, damage float64) {
 		reflect := 0.0
 		if qfDHas(target, "carapace") {
 			reflect = .25
-		} else if sc17State(target, "qfD:thornsAura") > g.Time {
+		} else if ith17State(target, "qfD:thornsAura") > g.Time {
 			reflect = .15
 		}
 		if reflect > 0 && !attacker.Dead {
@@ -180,7 +180,7 @@ func qfDAfterDamage(g *Game, src int, target *Ent, damage float64) {
 			}
 		}
 		if qfDHas(attacker, "slow_poison") && target.T == EUnit {
-			s := sc17St(g, target)
+			s := ith17St(g, target)
 			s.Cool["qfD:poison"] = g.Time + 4
 			s.Cool["qfD:poisonDPS"] = 2
 			s.Cool["qfD:poisonOwner"] = float64(attacker.Owner)
@@ -217,10 +217,10 @@ func qfDAfterDamage(g *Game, src int, target *Ent, damage float64) {
 }
 
 func qfDOnDeath(g *Game, e *Ent, by int) {
-	if sc17State(e, "qfD:doom") <= g.Time {
+	if ith17State(e, "qfD:doom") <= g.Time {
 		return
 	}
-	owner := int(sc17State(e, "qfD:doomOwner"))
+	owner := int(ith17State(e, "qfD:doomOwner"))
 	delete(e.Ab.Cool, "qfD:doom")
 	if owner < 0 || owner >= len(g.P) {
 		return
@@ -247,7 +247,7 @@ func qfDWorldTick(g *Game, dt float64) {
 			if g.P[b.Owner].Age >= 2 {
 				for _, k := range v21AncientBuildings {
 					if b.BK == k {
-						s := sc17St(g, b)
+						s := ith17St(g, b)
 						if s.TakenT <= g.Time || s.TakenMul > .85 {
 							g.abMods(b, &SFAbility{Taken: .85, Dur: 1.1})
 						}
@@ -257,7 +257,7 @@ func qfDWorldTick(g *Game, dt float64) {
 			}
 			continue
 		}
-		s := sc17St(g, b)
+		s := ith17St(g, b)
 		if s.Cool["qfD:well"] > g.Time {
 			continue
 		}

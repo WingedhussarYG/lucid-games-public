@@ -116,7 +116,7 @@ func buildLeonard(f *SFFaction) {
 	outlaw("subu_blaze", "항목", RHeavyInf, 1.4, terInfOpt{Armor: hexc(0xa04a24), Under: hexc(0x3a241c), Trim: hexc(0xa04a24), Helm: hexc(0x8a3e20), Visor: hexc(0xffa020), S: 1.35, W: 1.45, Pad: 1.3, Head: thBucket, Gun: tgArmFlame, Big: true, Pack: tpTanks3}, "항목", "항목", 0)
 	outlaw("subu_rattlesnake", "항목", RElite, 1.3, terInfOpt{Armor: hexc(0x3a5a34), Under: hexc(0x1c2218), Trim: hexc(0x3a5a34), Helm: hexc(0x2e4a2a), Visor: hexc(0x90ff60), S: 1.25, W: 1.2, Pad: 0.9, Head: thLineman, Gun: tgRifle, Pack: tpMedic}, "항목", "항목", 1)
 	outlaw("subu_cannonball", "항목", RElite, 1.6, terInfOpt{Armor: hexc(0x6a6e74), Under: hexc(0x2a2a2e), Trim: hexc(0xc89030), Helm: hexc(0x6a6e74), Visor: hexc(0xffb040), S: 1.5, W: 1.55, Pad: 1.5, Head: thDome, Gun: tgArmCannon, Pack: tpGrapple}, "항목", "항목", 0)
-	outlaw("subu_paku", "항목", RCaster, 1.0, terInfOpt{Armor: hexc(0x7a2424), Under: hexc(0x1a1416), Trim: hexc(0x7a2424), Skin: hexc(0xe8c0a0), Hair: hexc(0x1a1414), Line: hexc(0xc060ff), S: 0.98, W: 0.78, Pad: 0.4, Head: thFemale, Gun: tgPsi, Pack: tpCloak, Slim: true}, "항목", "항목", 1)
+	outlaw("subu_paku", "항목", RCaster, 1.0, terInfOpt{Armor: hexc(0x7a2424), Under: hexc(0x1a1416), Trim: hexc(0x7a2424), Skin: hexc(0xe8c0a0), Hair: hexc(0x1a1414), Line: hexc(0xc060ff), S: 0.98, W: 0.78, Pad: 0.4, Head: thFemale, Gun: tgMind, Pack: tpCloak, Slim: true}, "항목", "항목", 1)
 	outlaw("subu_ridu", "항목", RHeavyInf, 1.3, terInfOpt{Armor: hexc(0x5a4c3e), Under: hexc(0x282420), Trim: hexc(0x5a4c3e), Helm: hexc(0x4a3e34), Visor: hexc(0xa0ff80), S: 1.22, W: 1.2, Pad: 0.9, Head: thLineman, Gun: tgRifle, GunCol: hexc(0x4a5a3a), Pack: tpSpeakers}, "항목", "항목", 0)
 	publicRegisterUnit(f, 50745, "subu_bemari", "")
 	publicRegisterUnit(f, 50746, "subu_bagurig", "")
@@ -178,7 +178,7 @@ const (
 	tgShieldGun
 	tgArmCannon
 	tgLMG
-	tgPsi
+	tgMind
 )
 
 const (

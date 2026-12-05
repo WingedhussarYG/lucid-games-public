@@ -176,10 +176,16 @@ var (
 
 // trComp: 목록에 통째로 없는 글을 틀(trPatterns)이나 조각으로 번역한다(결과는 기억해 둔다).
 func trComp(s string, depth int) trRes {
+	if v, ok := modT(s); ok { // user mods' names and text (mods.go)
+		return trRes{s: v}
+	}
 	if !hasHangul(s) {
 		return trRes{s: s}
 	}
 	if v, ok := trMap[s]; ok {
+		return trRes{s: v}
+	}
+	if v, ok := modUIT(s); ok {
 		return trRes{s: v}
 	}
 	if r, ok := trPatMemo[s]; ok {
@@ -258,10 +264,19 @@ func trComp(s string, depth int) trRes {
 
 // T는 한국어 원문 s를 고른 언어로 바꾼다. 없으면 s 그대로.
 func T(s string) string {
-	if trMap == nil || s == "" {
+	if s == "" {
 		return s
 	}
+	if v, ok := modT(s); ok { // user mods' names and text tables (mods.go)
+		return v
+	}
+	if trMap == nil {
+		return modTOut(s)
+	}
 	if v, ok := trMap[s]; ok {
+		return modTOut(v)
+	}
+	if v, ok := modUIT(s); ok {
 		return v
 	}
 	r := trComp(s, 0)
@@ -274,13 +289,13 @@ func T(s string) string {
 		}
 		missMu.Unlock()
 	}
-	return r.s
+	return modTOut(r.s)
 }
 
 // Tf는 서식 문자열과 문자열 인자를 모두 번역해 Sprintf 한다.
 // 번역문은 %[2]s 처럼 순서를 바꿔 쓸 수 있다.
 func Tf(format string, a ...any) string {
-	if trMap == nil {
+	if trMap == nil && modRT == nil {
 		return fmt.Sprintf(format, a...)
 	}
 	b := make([]any, len(a))

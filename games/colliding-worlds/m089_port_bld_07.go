@@ -2699,7 +2699,7 @@ func (b *fwwB) window(f Frame, w, h float64) {
 	b.m.SetMat(MatFlat)
 	glow := hexc(0xc87a30).Scale(0.7 + 0.1*float64(b.age))
 	if b.fac == fwwFSk {
-		glow = fwwWarp.Scale(0.6)
+		glow = fwwRift.Scale(0.6)
 	}
 	b.m.Face(glow, f.P(0.008, -w, -h), f.P(0.008, w, -h), f.P(0.008, w, h), f.P(0.008, -w, h))
 	switch b.fac {
@@ -2977,7 +2977,7 @@ func (b *fwwB) tinRoof(x, y, z, w, h, a float64) {
 	}
 	b.m.SetMat(MatMetal)
 	b.pole(v3(x, y, z+h*0.9), v3(x+0.02, y, z+h*1.35), 0.012, b.iron)
-	b.m.Face(fwwWarp.Scale(0.7), v3(x+0.02, y, z+h*1.32), v3(x+0.02, y+0.08, z+h*1.28), v3(x+0.02, y, z+h*1.22))
+	b.m.Face(fwwRift.Scale(0.7), v3(x+0.02, y, z+h*1.32), v3(x+0.02, y+0.08, z+h*1.28), v3(x+0.02, y, z+h*1.22))
 }
 
 func (b *fwwB) hall(x, y, hx, hy, exu, a float64) float64 {
@@ -3012,7 +3012,7 @@ func (b *fwwB) dress(f Frame, hx, hy, exu, top float64) {
 		}
 	case fwwFSk:
 		if A >= 1 {
-			b.warpLamp(f.P(hx*1.2, hy*1.1, 0.04), exu*0.7)
+			b.riftLamp(f.P(hx*1.2, hy*1.1, 0.04), exu*0.7)
 		}
 		if boxy && A >= 2 {
 			p := f.P(-hx*0.6, hy*0.5, 0)
@@ -3020,7 +3020,7 @@ func (b *fwwB) dress(f Frame, hx, hy, exu, top float64) {
 			b.tinRoof(cx, cy, z, math.Min(hx, hy)*0.22, 0.22, 0.3)
 		}
 		if A >= 3 {
-			b.coilSpire(front, 0.6, fwwWarp, b.iron)
+			b.coilSpire(front, 0.6, fwwRift, b.iron)
 		}
 	case fwwFLz:
 		if boxy && A >= 1 {
@@ -3218,7 +3218,7 @@ func (b *fwwB) brazier(p V3, r float64) {
 	b.stack(p.X, p.Y, p.Z+r*1.8, 6, 0, b.iron.Scale(0.8), [2]float64{0, r * 0.5}, [2]float64{r * 0.6, r})
 	fire := hexc(0xff9030)
 	if b.fac == fwwFSk {
-		fire = fwwWarp
+		fire = fwwRift
 	} else if b.fac == fwwFLz {
 		fire = b.glow
 	}
@@ -3387,15 +3387,15 @@ func (b *fwwB) ribArch(x, y, w, h, a float64) {
 	}
 }
 
-func (b *fwwB) warpLamp(p V3, h float64) {
+func (b *fwwB) riftLamp(p V3, h float64) {
 	b.m.SetMat(MatMetal)
 	b.pole(p, p.Add(v3(0, 0, h)), 0.018, b.iron)
 	b.pole(p.Add(v3(0, 0, h)), p.Add(v3(0.1, 0, h+0.02)), 0.014, b.iron)
 	b.m.SetMat(MatCrystal)
 	q := p.Add(v3(0.1, 0, h-0.1))
-	b.m.LatheAxis(q, v3(0, 0, 1), 0.12, [][2]float64{{0, 0.005}, {0.4, 0.04}, {1, 0.005}}, 5, fwwWarp, true)
+	b.m.LatheAxis(q, v3(0, 0, 1), 0.12, [][2]float64{{0, 0.005}, {0.4, 0.04}, {1, 0.005}}, 5, fwwRift, true)
 	b.m.SetMat(MatFlat)
-	b.m.GlowDot(fwwWarp, q.Add(v3(0, 0, 0.05)), 0.05)
+	b.m.GlowDot(fwwRift, q.Add(v3(0, 0, 0.05)), 0.05)
 }
 
 func (b *fwwB) pipe(pts []V3, r float64, col RGB) {
@@ -3485,7 +3485,7 @@ func (b *fwwB) ratSign(f Frame, r float64) {
 	for i := 0; i < 3; i++ {
 		a := float64(i)*2*math.Pi/3 + math.Pi/2
 		c, s := math.Cos(a), math.Sin(a)
-		b.m.Face(fwwWarp.Scale(0.8), f.P(0.012, c*r*0.2, s*r*0.2), f.P(0.012, c*r*0.85-s*r*0.25, s*r*0.85+c*r*0.25), f.P(0.012, c*r*0.85+s*r*0.25, s*r*0.85-c*r*0.25))
+		b.m.Face(fwwRift.Scale(0.8), f.P(0.012, c*r*0.2, s*r*0.2), f.P(0.012, c*r*0.85-s*r*0.25, s*r*0.85+c*r*0.25), f.P(0.012, c*r*0.85+s*r*0.25, s*r*0.85-c*r*0.25))
 	}
 }
 
@@ -3535,10 +3535,10 @@ func (b *fwwB) hallBase(x, y, hx, hy, exu, a float64) float64 {
 		b.gableR(f.O.X, f.O.Y, 0.04+exu, hx*1.05, hy*1.1, rh, a+0.05, b.roof, MatTile)
 		b.door(f.At(hx, 0, 0.04), math.Min(hy*0.3, 0.14), exu*0.38)
 		b.ratSign(f.At(hx*1.09, 0, 0.04+exu*0.72), math.Min(0.1, hy*0.3))
-		b.warpLamp(f.P(hx+0.06, hy*0.6, 0.04), exu*0.6)
+		b.riftLamp(f.P(hx+0.06, hy*0.6, 0.04), exu*0.6)
 		b.pipe([]V3{f.P(-hx*0.5, -hy*1.08, 0.2), f.P(-hx*0.5, -hy*1.25, exu*0.6), f.P(-hx*0.6, -hy*1.2, exu+rh*0.9)}, 0.03, b.iron)
 		b.m.SetMat(MatFlat)
-		b.m.GlowDot(fwwWarp, f.P(-hx*0.6, -hy*1.2, exu+rh*0.95), 0.05)
+		b.m.GlowDot(fwwRift, f.P(-hx*0.6, -hy*1.2, exu+rh*0.95), 0.05)
 		return 0.04 + exu + rh
 	case fwwFLz:
 		b.m.SetMat(MatCut)
@@ -3726,7 +3726,7 @@ func fwwBldGen(b *fwwB, k BKind) bool {
 		}
 	case BMining:
 		b.mineMouth(-s*0.15, 0, s*0.28)
-		b.ore(v3(s*0.22, s*0.2, 0.04), 0.14, b.stone, ternRGB(b.fac == fwwFSk, fwwWarp, b.acc))
+		b.ore(v3(s*0.22, s*0.2, 0.04), 0.14, b.stone, ternRGB(b.fac == fwwFSk, fwwRift, b.acc))
 		b.ore(v3(s*0.25, -s*0.2, 0.04), 0.1, b.stone, b.acc)
 		b.cart(v3(s*0.12, 0, 0.04), 0.18, 0.2)
 		if b.age >= 2 {
@@ -3843,7 +3843,7 @@ func (b *fwwB) mineMouth(x, y, r float64) {
 	b.pole(f.P(0.04, -r*0.42, r*0.6), f.P(0.04, r*0.42, r*0.6), 0.04, b.woodD)
 	switch b.fac {
 	case fwwFSk:
-		b.warpLamp(f.P(0.1, r*0.45, 0), 0.45)
+		b.riftLamp(f.P(0.1, r*0.45, 0), 0.45)
 		b.ratSign(f.At(0.06, 0, r*0.75), 0.08)
 	case fwwFLz:
 		b.glyph(f.P(0.06, 0, r*0.72), v3(1, 0, 0), 0.07)
@@ -3977,7 +3977,7 @@ func (b *fwwB) farm() {
 				b.stack(p.X, p.Y, p.Z+0.09, 6, 0, hexc(0x6a8a4a), [2]float64{0, 0.07}, [2]float64{0.04, 0.05}, [2]float64{0.06, 0.01})
 				if (i+j)%3 == 0 {
 					b.m.SetMat(MatFlat)
-					b.m.GlowDot(fwwWarp.Scale(0.8), p.Add(v3(0, 0, 0.14)), 0.025)
+					b.m.GlowDot(fwwRift.Scale(0.8), p.Add(v3(0, 0, 0.14)), 0.025)
 				}
 			case fwwFLz:
 				b.m.SetMat(MatLeaf)
@@ -4060,7 +4060,7 @@ func (b *fwwB) dock() {
 		b.flagTop(v3(-s*0.3, -s*0.15, top), 0.25)
 	}
 	if b.fac == fwwFSk {
-		b.warpLamp(v3(s*0.4, s*0.3, 0.17), 0.4)
+		b.riftLamp(v3(s*0.4, s*0.3, 0.17), 0.4)
 	} else {
 		b.brazier(v3(s*0.4, s*0.3, 0.17), 0.05)
 	}
@@ -4087,7 +4087,7 @@ func (b *fwwB) market() {
 	case fwwFOg:
 		b.cauldron(v3(s*0.05, s*0.05, 0.04), 0.15)
 	case fwwFSk:
-		b.warpLamp(v3(s*0.05, s*0.04, 0.04), 0.7)
+		b.riftLamp(v3(s*0.05, s*0.04, 0.04), 0.7)
 		b.cage(v3(s*0.32, s*0.02, 0.04), 0.08, 0.2)
 	default:
 		b.totem(v3(s*0.05, s*0.04, 0.04), 0.9)
@@ -4210,9 +4210,9 @@ func (b *fwwB) lore() {
 		b.m.SetMat(MatMetal)
 		b.stack(cx, cy, z, 8, 0, b.iron, [2]float64{0, 0.14}, [2]float64{0.1, 0.12}, [2]float64{0.18, 0.05})
 		b.m.SetMat(MatCrystal)
-		b.m.LatheAxis(v3(cx, cy, z+0.18), v3(0, 0, 1), 0.3, [][2]float64{{0, 0.06}, {0.5, 0.04}, {1, 0}}, 5, fwwWarp, true)
+		b.m.LatheAxis(v3(cx, cy, z+0.18), v3(0, 0, 1), 0.3, [][2]float64{{0, 0.06}, {0.5, 0.04}, {1, 0}}, 5, fwwRift, true)
 		b.m.SetMat(MatFlat)
-		b.m.GlowDot(fwwWarp, v3(cx, cy, z+0.28), 0.1)
+		b.m.GlowDot(fwwRift, v3(cx, cy, z+0.28), 0.1)
 		b.pipe([]V3{v3(-s*0.05, -s*0.1, 0.4), v3(s*0.1, s*0.05, 0.6), v3(cx, cy, z*0.7)}, 0.025, fwwBrass)
 		b.barrel(v3(s*0.3, -s*0.3, 0.04), 0.07, 0.16)
 	case fwwFOg:
@@ -4265,7 +4265,7 @@ func (b *fwwB) workshop() {
 	b.anvil(v3(s*0.25, s*0.02, 0.04), 1)
 	switch b.fac {
 	case fwwFSk:
-		b.warpLamp(v3(s*0.4, s*0.05, 0.04), 0.5)
+		b.riftLamp(v3(s*0.4, s*0.05, 0.04), 0.5)
 		b.pipe([]V3{v3(-s*0.38, s*0.2, 0.1), v3(-s*0.4, s*0.25, 0.8), v3(-s*0.35, s*0.2, 1.15)}, 0.035, b.iron)
 	case fwwFLz:
 		b.m.SetMat(MatCrystal)
@@ -4292,7 +4292,7 @@ func (b *fwwB) nest() {
 			a := float64(i) * math.Pi / 2
 			b.m.Tube(v3(cx+math.Cos(a)*0.3, cy+math.Sin(a)*0.3, z+0.06), v3(cx+math.Cos(a)*0.24, cy+math.Sin(a)*0.24, z+0.5), 0.005, 4, b.iron)
 		}
-		b.warpLamp(v3(s*0.3, s*0.3, 0.04), 0.6)
+		b.riftLamp(v3(s*0.3, s*0.3, 0.04), 0.6)
 		b.hall(s*0.25, -s*0.2, s*0.14, s*0.12, 0.4, 0)
 		return
 	}
@@ -4350,7 +4350,7 @@ func (b *fwwB) monsterPit() {
 		b.serpent(v3(-s*0.42, 0, 0.1), v3(-1, 0, 0), 0.1)
 	case fwwFSk:
 		b.cage(v3(-s*0.33, -s*0.3, 0.04), 0.14, 0.4)
-		b.warpLamp(v3(s*0.38, -s*0.32, 0.04), 0.7)
+		b.riftLamp(v3(s*0.38, -s*0.32, 0.04), 0.7)
 		b.pipe([]V3{v3(-s*0.4, s*0.35, 0.05), v3(-s*0.2, s*0.25, 0.45), v3(0, 0, 0.3)}, 0.035, b.iron)
 	default:
 		b.ribArch(s*0.42, 0, 0.3, 1.1+0.1*A, 0)
@@ -4384,9 +4384,9 @@ func (b *fwwB) arcane(tall bool) {
 			b.hall(-s*0.1, 0, s*0.26, s*0.22, 0.55, 0)
 			cx, cy, z := b.lean(s*0.25, -s*0.25, 0.04, 0.1, 3, 0.4, 3.1)
 			b.m.SetMat(MatCrystal)
-			b.m.LatheAxis(v3(cx, cy, z), v3(0, 0, 1), 0.4, [][2]float64{{0, 0.08}, {0.4, 0.06}, {1, 0}}, 5, fwwWarp, true)
+			b.m.LatheAxis(v3(cx, cy, z), v3(0, 0, 1), 0.4, [][2]float64{{0, 0.08}, {0.4, 0.06}, {1, 0}}, 5, fwwRift, true)
 			b.m.SetMat(MatFlat)
-			b.m.GlowDot(fwwWarp, v3(cx, cy, z+0.15), 0.12)
+			b.m.GlowDot(fwwRift, v3(cx, cy, z+0.15), 0.12)
 		case fwwFOg:
 			b.hall(-s*0.05, 0, s*0.3, s*0.26, 0.55, 0)
 			b.cauldron(v3(s*0.32, s*0.3, 0.04), 0.14)
@@ -4403,7 +4403,7 @@ func (b *fwwB) arcane(tall bool) {
 	top := b.towerBody(0, 0, s*0.14, 0.9+0.1*A)
 	g := b.glow
 	if b.fac == fwwFSk {
-		g = fwwWarp
+		g = fwwRift
 	}
 	b.m.SetMat(MatCrystal)
 	b.m.LatheAxis(top, v3(0, 0, 1), 0.5, [][2]float64{{0, 0.06}, {0.35, 0.11}, {1, 0}}, 6, g, true)
@@ -4412,7 +4412,7 @@ func (b *fwwB) arcane(tall bool) {
 	if b.fac == fwwFSk {
 		b.pipe([]V3{v3(s*0.3, s*0.2, 0.05), v3(s*0.15, s*0.1, 0.5), top.Add(v3(0.05, 0, -0.1))}, 0.025, fwwBrass)
 		b.barrel(v3(s*0.3, -s*0.3, 0.04), 0.07, 0.16)
-		b.warpLamp(v3(-s*0.32, s*0.3, 0.04), 0.5)
+		b.riftLamp(v3(-s*0.32, s*0.3, 0.04), 0.5)
 	}
 	for i := 0; i < 3; i++ {
 		a := float64(i) * 2 * math.Pi / 3
@@ -4428,7 +4428,7 @@ func (b *fwwB) ward() {
 	s := b.s
 	g := b.glow
 	if b.fac == fwwFSk {
-		g = fwwWarp
+		g = fwwRift
 	}
 	switch b.fac {
 	case fwwFLz:
@@ -4449,7 +4449,7 @@ func (b *fwwB) ward() {
 			case fwwFOg:
 				b.tusk(p, v3(-math.Cos(a)*0.4, -math.Sin(a)*0.4, 1), 0.6, 0.05)
 			case fwwFSk:
-				b.warpLamp(p, 0.5)
+				b.riftLamp(p, 0.5)
 			default:
 				b.m.SetMat(MatRock)
 				b.m.BevelBox(WorldFrame().At(p.X, p.Y, 0.04+0.22).Yaw(a), 0.05, 0.04, 0.22, 0.02, b.stone, b.stone)

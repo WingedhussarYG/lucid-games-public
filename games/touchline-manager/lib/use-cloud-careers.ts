@@ -10,6 +10,7 @@ import type { Database, Game } from './game';
 import type { CloudSlot, SaveStatus } from './cloud-types';
 import { validateGame } from './saves';
 import {loadCareerStart,type CareerAccount,type StartStage} from './career-start';
+import {modGame} from './mod-hooks';
 
 class CloudError extends HttpError {}
 async function api<T>(path='',init:RequestInit={}):Promise<T>{
@@ -39,7 +40,7 @@ export function useCloudCareers() {
   const setStatus = useCallback((next: SaveStatus) => { statusRef.current = next; stateStatus(next); }, []);
   const remember = useCallback((slot: CloudSlot) => setSlots(old => [...old.filter(s => s.slot !== slot.slot), slot].sort((a, b) => a.slot - b.slot)), []);
   const activate = useCallback((game: Game, slot: CloudSlot) => {
-    assureSlotMode(slot);
+    assureSlotMode(slot);game=modGame(game);
     retryWrite.current=null;clockDerived.current=false;gameRef.current = savedRef.current = game; activeRef.current = slot;
     stateGame(game); setActive(slot); setStatus('saved'); setProblem(''); setStartWarning(''); remember(slot);
   }, [remember, setStatus]);
@@ -128,7 +129,7 @@ export function useCloudCareers() {
   const create = useCallback((game: Game, preserveCurrent = true, preferredSlot?: number) => exclusive(async () => {
     if (preserveCurrent) await save(); else await writes.current.catch(() => {});
     try {
-      const payload=await saveBody(game);
+      game=modGame(game);const payload=await saveBody(game);
       const result = await api<{ slot: CloudSlot }>(preferredSlot ? `?slot=${preferredSlot}` : '', { method: 'POST', ...payload });
       activate(syncMedia(game), result.slot); return result.slot;
     } catch (e) { await refresh().catch(() => {}); throw e; }

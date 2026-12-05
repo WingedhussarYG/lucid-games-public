@@ -27,6 +27,34 @@ async function body(req,limit=30*1024*1024){const chunks=[];let size=0;for await
 const escape=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function chooser(){return `<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(config.title)} · Desktop</title><link rel="stylesheet" href="/fonts/lucid.css"><style>body{margin:0;background:#0c141b;color:#e9eef3;font:16px/1.7 "Lucid Noto Sans", "Lucid Noto Sans SC", "Lucid Noto Sports", sans-serif}main{max-width:900px;margin:7vh auto;padding:32px}h1{font-size:36px}small{color:#8ba0b3}section{background:#142330;border:1px solid #2d4354;border-radius:16px;padding:28px;margin:20px 0}h2{margin:0 0 14px}button,a{color:inherit}button{border:0;background:#aada83;color:#12220e;padding:14px 24px;font:bold 16px "Lucid Noto Sans", "Lucid Noto Sans SC", "Lucid Noto Sports", sans-serif;border-radius:8px;cursor:pointer}p,li{max-width:76ch}.mode-normal{background:#97c9ed}.path{overflow-wrap:anywhere;color:#a2b4c4;font-size:13px}a{margin-right:20px}#notice{border:2px solid #deb871}label{display:block;margin:20px 0}</style><main><small>LUCID GAMES · DESKTOP EDITION · ${escape(config.version)}</small><h1>${escape(config.title)}</h1><p>플레이 모드를 선택하세요. 각 모드의 세이브는 이 컴퓨터에 따로 저장됩니다.</p><section><h2>일반 플레이</h2><p>현재 웹버전의 일반 규칙과 성장·자원 제한을 적용합니다.</p><button class="mode-normal" onclick="location.href='/play?mode=player'">일반 플레이 시작 / 이어하기</button></section><section><h2>개발자 샌드박스</h2><p>개발·실험용 자원과 특수 기능을 사용합니다. 실제 변경 사항을 확인한 뒤 시작하세요.</p><button onclick="document.getElementById('notice').hidden=false;document.getElementById('notice').scrollIntoView({behavior:'smooth'})">샌드박스 차이 확인</button></section><section id="notice" hidden><h2>샌드박스 시작 안내</h2><ul>${config.sandboxNotice.map(x=>'<li>'+escape(x)+'</li>').join('')}</ul><p><strong>일반 세이브와 분리됩니다.</strong> 샌드박스 상태를 일반 세이브에 덮어쓰지 않습니다.</p><label><input id="ack" type="checkbox" onchange="document.getElementById('begin').disabled=!this.checked"> 위 차이를 확인했습니다.</label><button id="begin" disabled onclick="location.href='/play?mode=sandbox'">샌드박스 시작 / 이어하기</button></section>${importSection}<section><h2>로컬 저장</h2><p class="path">${escape(saveRoot)}<br>player/saves.sqlite · sandbox/saves.sqlite · objects/</p><p>저장 데이터는 프로그램 폴더와 분리되어 업데이트 시에도 유지됩니다. 게임 종료 후 위 폴더 전체를 복사하면 백업할 수 있습니다.</p><p>이 패키지는 인터넷 없이 내장 실행 환경과 게임 전용 창으로 실행됩니다. 온라인 PvP, Google Drive, 웹사이트 진행과의 자동 연동은 별도 온라인 서비스이므로 이 로컬판에서는 사용할 수 없습니다.</p><button onclick="fetch('/__portable/shutdown',{method:'POST'}).then(()=>document.body.innerHTML='<main><h1>게임을 종료했습니다.</h1><p>이 창을 닫으세요.</p></main>')">프로그램 종료</button></section></main></html>`;}
 function localHeaders(req,mode){const h=new Headers();for(const [key,value]of Object.entries(req.headers))if(value!==undefined&&!key.toLowerCase().startsWith('x-lucid-player-'))h.set(key,Array.isArray(value)?value.join(','):value);h.set('x-lucid-player-id','portable-'+mode);h.set('x-lucid-player-email',mode==='sandbox'?'sandbox@portable.local':'player@portable.local');h.set('x-lucid-player-full-name',encodeURIComponent('로컬 플레이어'));h.set('x-lucid-player-full-name-encoding','percent-encoded-utf-8');return h;}
+// User mods, desktop launcher only: the launcher checks the enabled mods and passes them as a manifest file.
+// It is served read-only (window.__PORTABLE__.mods, /api/mods) with the mods' images under /__lucid_mods/<id>/assets/.
+// A standalone package or the website never has mods.
+const mods=(()=>{
+ const file=process.env.LUCID_MODS_MANIFEST,dir=process.env.LUCID_MODS_DIR;
+ if(!process.parentPort||process.env.LUCID_DESKTOP!=='1'||!config.modApi||!file||!dir)return null;
+ try{
+  const manifest=JSON.parse(fs.readFileSync(file,'utf8')),assets=new Map();
+  if(manifest?.schema!==1||manifest.game!==config.slug||!Array.isArray(manifest.mods)||manifest.mods.length>64)throw Error('Invalid manifest');
+  for(const mod of manifest.mods){
+   if(!/^[a-z0-9][a-z0-9-]{1,46}[a-z0-9]$/.test(mod?.id)||!Array.isArray(mod.assets))throw Error('Invalid mod');
+   const prefix='/__lucid_mods/'+mod.id+'/',base=path.resolve(dir,mod.id);
+   for(const url of mod.assets){
+    if(typeof url!=='string'||!url.startsWith(prefix+'assets/')||!/^[A-Za-z0-9._/-]+\.(?:png|webp|jpe?g)$/i.test(url)||url.split('/').some(p=>p==='..'||p==='.'))throw Error('Invalid asset');
+    const target=path.resolve(base,url.slice(prefix.length));if(!target.startsWith(base+path.sep))throw Error('Invalid asset');
+    assets.set(url,target);
+   }
+  }
+  return manifest.mods.length?{manifest,assets}:null;
+ }catch(error){console.error('mods: '+error.message);return null;}
+})();
+function serveMod(u,res){
+ const file=mods?.assets.get(u.pathname),st=file&&fs.lstatSync(file,{throwIfNoEntry:false});
+ if(!st?.isFile()||st.size>4*1024*1024)return json(res,{error:'File not found'},404);
+ const ext=path.extname(file).toLowerCase();
+ res.writeHead(200,{'Content-Type':ext==='.png'?'image/png':ext==='.webp'?'image/webp':'image/jpeg','Content-Length':st.size,'Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; sandbox"});
+ fs.createReadStream(file).pipe(res);
+}
 let origin='',closing=false,importing=false,activeRequests=0;
 const server=http.createServer(async(req,res)=>{
  try{
@@ -47,6 +75,8 @@ const server=http.createServer(async(req,res)=>{
     return json(res,await importSave(data,storage(data.mode),api));
    }finally{importing=false;}
   }
+  if(u.pathname==='/api/mods'){if(req.method!=='GET')return json(res,{error:'GET required'},405);return json(res,mods?mods.manifest:{schema:1,game:config.slug,mods:[]});}
+  if(u.pathname.startsWith('/__lucid_mods/')){if(!['GET','HEAD'].includes(req.method))return json(res,{error:'GET required'},405);return serveMod(u,res);}
   if(u.pathname==='/__portable/shutdown'&&req.method==='POST'){json(res,{ok:true});if(process.parentPort)process.parentPort.postMessage({type:'lucid-exit-request'});else setTimeout(shutdown,100);return;}
   if(u.pathname==='/'||['/signin','/signout','/callback'].includes(u.pathname)){
    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});return res.end(chooser());
@@ -55,7 +85,7 @@ const server=http.createServer(async(req,res)=>{
   if(u.pathname==='/play'){
    if(!['player','sandbox'].includes(mode)){res.writeHead(303,{Location:'/'});return res.end();}
    const store=storage(mode),prefs=readPreferences(store);
-   const boot={mode,slug:config.slug,title:config.title,saveDirectory:store.directory,prefs};
+   const boot={mode,slug:config.slug,title:config.title,saveDirectory:store.directory,prefs,...(mods?{mods:mods.manifest}:{})};
    let html=fs.readFileSync(path.join(root,'www/index.html'),'utf8').replace('/*PORTABLE_BOOT*/','window.__PORTABLE__='+JSON.stringify(boot).replaceAll('<','\\u003c')+';');
    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});return res.end(html);
   }

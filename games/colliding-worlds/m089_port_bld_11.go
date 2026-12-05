@@ -2624,7 +2624,7 @@ func hwiSkull(m *Mesh, p, n V3, r float64, bone RGB) {
 	}
 }
 
-func hwiStormBolter(m *Mesh, c *SFCtx, f Frame, s float64) {
+func hwiStormAutogun(m *Mesh, c *SFCtx, f Frame, s float64) {
 	gun := hwiGun
 	old := m.SetMat(MatMetal)
 	m.BevelBox(f.At(0.02*s, 0, 0), 0.075*s, 0.03*s, 0.04*s, 0.008*s, gun, gun.Scale(1.2))
@@ -2640,7 +2640,7 @@ func hwiStormBolter(m *Mesh, c *SFCtx, f Frame, s float64) {
 	m.SetMat(old)
 }
 
-func hwiHeavyBolter(m *Mesh, c *SFCtx, f Frame, s float64, twin bool) {
+func hwiHeavyAutogun(m *Mesh, c *SFCtx, f Frame, s float64, twin bool) {
 	old := m.SetMat(MatMetal)
 	m.BevelBox(f.At(0, 0, 0), 0.08*s, 0.045*s, 0.045*s, 0.012*s, hwiGun, hwiGun.Scale(1.2))
 	ys := []float64{0}
@@ -2722,7 +2722,7 @@ func hwiLegPA(m *Mesh, hp V3, a, th, sh, w float64, ak, joint RGB) V3 {
 
 type hwiHull struct{ Top, Front, Rear, HalfW float64 }
 
-func hwiRhinoHull(m *Mesh, c *SFCtx, col, trim RGB, door bool) hwiHull {
+func hwiBoxtrackHull(m *Mesh, c *SFCtx, col, trim RGB, door bool) hwiHull {
 	W := WorldFrame()
 	paint, dk := col, col.Scale(0.7)
 	m.SetMat(MatPaint)
@@ -2834,16 +2834,16 @@ func hwiHatch(m *Mesh, p V3, r float64, col RGB) {
 	m.SetMat(old)
 }
 
-func hwiChimera(m *Mesh, c *SFCtx, L float64) {
+func hwiTrooptrack(m *Mesh, c *SFCtx, L float64) {
 	m.ZBuf = true
-	top := hwiChimeraHull(m, c, hwiIGVeh, hwiIGCream, true)
-	hwiChimeraTurret(m, c, hwiIGVeh, top)
+	top := hwiTrooptrackHull(m, c, hwiIGVeh, hwiIGCream, true)
+	hwiTrooptrackTurret(m, c, hwiIGVeh, top)
 	m.Transform(func(p V3) V3 {
 		return p.Mul(L)
 	})
 }
 
-func hwiChimeraHull(m *Mesh, c *SFCtx, col, trim RGB, deck bool) float64 {
+func hwiTrooptrackHull(m *Mesh, c *SFCtx, col, trim RGB, deck bool) float64 {
 	W := WorldFrame()
 	paint, dk := col, col.Scale(0.7)
 	m.SetMat(MatPaint)
@@ -2889,7 +2889,7 @@ func hwiChimeraHull(m *Mesh, c *SFCtx, col, trim RGB, deck bool) float64 {
 	m.SetMat(MatPaint)
 	bm := gl.P(0.24, -0.13, 0.01)
 	m.LatheAxis(bm, gl.Z, 0.03, [][2]float64{{0, 0.04}, {1, 0.028}}, 12, dk, true)
-	hwiHeavyBolter(m, c, Frame{bm.Add(gl.Z.Mul(0.02)), v3(1, 0, 0), v3(0, 1, 0), v3(0, 0, 1)}, 0.55, false)
+	hwiHeavyAutogun(m, c, Frame{bm.Add(gl.Z.Mul(0.02)), v3(1, 0, 0), v3(0, 1, 0), v3(0, 0, 1)}, 0.55, false)
 	for _, d := range []float64{-1, 1} {
 		lp := v3(0.49, d*0.25, 0.235)
 		m.SetMat(MatMetal)
@@ -2938,7 +2938,7 @@ func hwiChimeraHull(m *Mesh, c *SFCtx, col, trim RGB, deck bool) float64 {
 	return top
 }
 
-func hwiChimeraTurret(m *Mesh, c *SFCtx, col RGB, top float64) {
+func hwiTrooptrackTurret(m *Mesh, c *SFCtx, col RGB, top float64) {
 	W := WorldFrame()
 	paint, dk := col, col.Scale(0.7)
 	tf := W.At(0.08, 0, top)
@@ -3132,7 +3132,7 @@ func hwiInfantryCommand(m *Mesh, c *SFBCtx) {
 	if c.Age >= 1 {
 		ep := v3(s*0.9, s*0.74, 0.08)
 		m.LatheAxis(ep, v3(0, 0, 1), 0.1, [][2]float64{{0, 0.18}, {1, 0.16}}, 12, hexc(0x9a8a62), true)
-		hwiHeavyBolterPost(m, ep.Add(v3(0, 0, 0.1)))
+		hwiHeavyAutogunPost(m, ep.Add(v3(0, 0, 0.1)))
 	}
 	if c.Age >= 2 {
 		m.SetMat(MatMetal)
@@ -3147,21 +3147,21 @@ func hwiInfantryCommand(m *Mesh, c *SFBCtx) {
 	}
 }
 
-func hwiHeavyBolterPost(m *Mesh, p V3) {
+func hwiHeavyAutogunPost(m *Mesh, p V3) {
 	old := m.SetMat(MatMetal)
 	for _, a := range []float64{0, 2.1, 4.2} {
 		m.Tube(p, p.Add(v3(math.Cos(a)*0.08, math.Sin(a)*0.08, -0.1)), 0.008, 4, hwiGun)
 	}
 	m.Tube(p, p.Add(v3(0, 0, 0.05)), 0.01, 6, hwiGun)
 	m.SetMat(old)
-	hwiHeavyBolter(m, &SFCtx{}, Frame{p.Add(v3(0, 0, 0.08)), v3(1, 0, 0), v3(0, 1, 0), v3(0, 0, 1)}, 0.9, false)
+	hwiHeavyAutogun(m, &SFCtx{}, Frame{p.Add(v3(0, 0, 0.08)), v3(1, 0, 0), v3(0, 1, 0), v3(0, 0, 1)}, 0.9, false)
 }
 
 var (
-	hwiGKSilver = hexc(0xa8b0b8)
-	hwiGKGold   = hexc(0xd8c070)
-	hwiGKRed    = hexc(0xa01820)
-	hwiGKStone  = hexc(0x5c6068)
+	hwiAshSilver = hexc(0xa8b0b8)
+	hwiAshGold   = hexc(0xd8c070)
+	hwiAshRed    = hexc(0xa01820)
+	hwiAshStone  = hexc(0x5c6068)
 )
 
 func hwiKrsI(m *Mesh, fr Frame, s, th float64, col RGB) {
@@ -3198,9 +3198,9 @@ func hwiMalleusTower(m *Mesh, c *SFBCtx) {
 	s := c.S
 	age := float64(c.Age)
 	W := WorldFrame()
-	sil := hwiGKSilver
-	stone := hwiGKStone
-	gold, red := hwiGKGold, hwiGKRed
+	sil := hwiAshSilver
+	stone := hwiAshStone
+	gold, red := hwiAshGold, hwiAshRed
 	glow := hexc(0x80c8ff)
 	dk := hexc(0x2c3036)
 	cx, cy := s/2, s/2
@@ -3324,8 +3324,8 @@ func hwiTeleportarium(m *Mesh, c *SFBCtx) {
 	s := c.S
 	age := float64(c.Age)
 	W := WorldFrame()
-	sil, gold := hwiGKSilver, hwiGKGold
-	stone := hwiGKStone
+	sil, gold := hwiAshSilver, hwiAshGold
+	stone := hwiAshStone
 	glow := hexc(0x80c8ff)
 	dk := hexc(0x2c3036)
 	cx, cy := s*0.5, s*0.5
@@ -3782,14 +3782,14 @@ func hwiExorcistK(m *Mesh, c *SFCtx, L float64, big int) {
 	col := hexc(0x2a2a30)
 	trim := hwiSoBGold
 	red := hwiSoBRed
-	h := hwiRhinoHull(m, c, col, trim, true)
+	h := hwiBoxtrackHull(m, c, col, trim, true)
 	W := WorldFrame()
 	gl := FrameAlong(v3(0.43, 0, 0.34), v3(0.3, 0, 0.44), v3(0, 0, 1))
 	hwiFleur(m, Frame{gl.P(0.07, 0, 0.012), v3(0, -1, 0), gl.Z, gl.X.Mul(-1)}, 0.06, 0.008, trim)
 	bm := gl.P(0.05, -0.2, 0.012)
 	m.SetMat(MatPaint)
 	m.LatheAxis(bm, gl.Z, 0.025, [][2]float64{{0, 0.035}, {1, 0.025}}, 10, col.Scale(0.8), true)
-	hwiHeavyBolter(m, c, Frame{bm.Add(gl.Z.Mul(0.015)), v3(1, 0, 0), v3(0, 1, 0), v3(0, 0, 1)}, 0.5, false)
+	hwiHeavyAutogun(m, c, Frame{bm.Add(gl.Z.Mul(0.015)), v3(1, 0, 0), v3(0, 1, 0), v3(0, 0, 1)}, 0.5, false)
 	ob := W.At(-0.12, 0, h.Top)
 	m.SetMat(MatPaint)
 	m.LatheAxis(ob.P(0, 0, 0), v3(0, 0, 1), 0.015, [][2]float64{{0, 0.2}, {1, 0.195}}, 16, col.Scale(0.75), true)

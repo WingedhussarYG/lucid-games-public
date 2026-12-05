@@ -7,37 +7,37 @@ import (
 )
 
 const (
-	creepTC    = 11.5
-	creepTumor = 8.0
-	creepGrow  = 0.4
-	creepShrnk = 0.5
+	biomatTC    = 11.5
+	biomatBud   = 8.0
+	biomatGrow  = 0.4
+	biomatShrnk = 0.5
 )
 
 type sfGameExt struct {
-	creep *sfCreep
-	pyl   map[int][]*Ent
-	pylT  float64
-	pylN  int
-	pylOK bool
+	biomat *sfBiomat
+	pyl    map[int][]*Ent
+	pylT   float64
+	pylN   int
+	pylOK  bool
 }
 
-type creepSrc struct {
+type biomatSrc struct {
 	x, y, r, max float64
 	mark         int
 }
 
-type sfCreep struct {
+type sfBiomat struct {
 	w, h int
 	sive []float32
 	jit  []float32
-	srcs map[int]*creepSrc
-	gone []*creepSrc
+	srcs map[int]*biomatSrc
+	gone []*biomatSrc
 	ver  int
 	gen  int
 	t    float64
 }
 
-func creepFreeK(k BKind) bool {
+func biomatFreeK(k BKind) bool {
 	switch k {
 	case BTownCenter, BMill, BLumber, BMining, BDock, BFishTrap, BHouse:
 		return true
@@ -45,33 +45,33 @@ func creepFreeK(k BKind) bool {
 	return wallFam(k) != 0
 }
 
-func sfCreepFac(p *Player) bool {
+func sfBiomatFac(p *Player) bool {
 	return p != nil && p.Civ.SF != nil && p.Civ.SF.Key == "kabilavanguard"
 }
 
-func (g *Game) creepRadius(e *Ent) float64 {
-	if sc17CreepSource(e) {
-		return creepTumor
+func (g *Game) biomatRadius(e *Ent) float64 {
+	if ith17BiomatSource(e) {
+		return biomatBud
 	}
-	if e.Owner < 0 || e.Owner >= len(g.P) || !sfCreepFac(g.P[e.Owner]) {
+	if e.Owner < 0 || e.Owner >= len(g.P) || !sfBiomatFac(g.P[e.Owner]) {
 		return 0
 	}
 	switch {
 	case e.BK == BTownCenter:
-		return creepTC
+		return biomatTC
 	case e.BK == BTower:
-		return creepTumor
+		return biomatBud
 	case e.BK == BHouse:
-		return creepTC
-	case isFieldK(e.BK) || creepFreeK(e.BK):
+		return biomatTC
+	case isFieldK(e.BK) || biomatFreeK(e.BK):
 		return 0
 	}
 	return float64(e.Size)/2 + 2.5
 }
 
-func newCreep(g *Game) *sfCreep {
+func newBiomat(g *Game) *sfBiomat {
 	w, h := g.Map.W, g.Map.H
-	c := &sfCreep{w: w, h: h, sive: make([]float32, w*h), jit: make([]float32, w*h), srcs: map[int]*creepSrc{}}
+	c := &sfBiomat{w: w, h: h, sive: make([]float32, w*h), jit: make([]float32, w*h), srcs: map[int]*biomatSrc{}}
 
 	cell := func(i, j int) float64 {
 		v := uint32(i*73856093) ^ uint32(j*19349663) ^ 0x9e3779b9
@@ -93,9 +93,9 @@ func newCreep(g *Game) *sfCreep {
 	}
 
 	for _, e := range g.Kuli {
-		if !e.Dead && (e.T == EBuilding && e.Built || sc17CreepSource(e)) {
-			if r := g.creepRadius(e); r > 0 {
-				c.srcs[e.ID] = &creepSrc{x: e.CX(), y: e.CY(), r: r, max: r}
+		if !e.Dead && (e.T == EBuilding && e.Built || ith17BiomatSource(e)) {
+			if r := g.biomatRadius(e); r > 0 {
+				c.srcs[e.ID] = &biomatSrc{x: e.CX(), y: e.CY(), r: r, max: r}
 			}
 		}
 	}
@@ -103,19 +103,19 @@ func newCreep(g *Game) *sfCreep {
 	return c
 }
 
-func (g *Game) updateCreep(dt float64) {
-	c := g.sfx.creep
+func (g *Game) updateBiomat(dt float64) {
+	c := g.sfx.biomat
 	if c == nil || c.w != g.Map.W || c.h != g.Map.H {
 		has := false
 		for _, p := range g.P {
-			if sfCreepFac(p) {
+			if sfBiomatFac(p) {
 				has = true
 			}
 		}
 		if !has {
 			return
 		}
-		g.sfx.creep = newCreep(g)
+		g.sfx.biomat = newBiomat(g)
 		return
 	}
 	c.t += dt
@@ -127,22 +127,22 @@ func (g *Game) updateCreep(dt float64) {
 	c.gen++
 	changed := false
 	for _, e := range g.Kuli {
-		if e.Dead || !(e.T == EBuilding && e.Built || sc17CreepSource(e)) {
+		if e.Dead || !(e.T == EBuilding && e.Built || ith17BiomatSource(e)) {
 			continue
 		}
-		max := g.creepRadius(e)
+		max := g.biomatRadius(e)
 		if max <= 0 {
 			continue
 		}
 		s := c.srcs[e.ID]
 		if s == nil {
-			s = &creepSrc{x: e.CX(), y: e.CY(), r: math.Min(max, float64(e.Size)/2+0.8)}
+			s = &biomatSrc{x: e.CX(), y: e.CY(), r: math.Min(max, float64(e.Size)/2+0.8)}
 			c.srcs[e.ID] = s
 			changed = true
 		}
 		s.max, s.mark = max, c.gen
 		if s.r < s.max {
-			s.r = math.Min(s.max, s.r+creepGrow*step)
+			s.r = math.Min(s.max, s.r+biomatGrow*step)
 			changed = true
 		} else if s.r > s.max {
 			s.r = s.max
@@ -157,7 +157,7 @@ func (g *Game) updateCreep(dt float64) {
 	}
 	k := 0
 	for _, s := range c.gone {
-		s.r -= creepShrnk * step
+		s.r -= biomatShrnk * step
 		changed = true
 		if s.r > 0 {
 			c.gone[k] = s
@@ -170,11 +170,11 @@ func (g *Game) updateCreep(dt float64) {
 	}
 }
 
-func (c *sfCreep) rebuild(g *Game) {
+func (c *sfBiomat) rebuild(g *Game) {
 	for i := range c.sive {
 		c.sive[i] = 0
 	}
-	stamp := func(s *creepSrc) {
+	stamp := func(s *biomatSrc) {
 		if s.r <= 0 {
 			return
 		}
@@ -204,8 +204,8 @@ func (c *sfCreep) rebuild(g *Game) {
 	c.ver++
 }
 
-func (g *Game) onCreep(x, y, s int) bool {
-	c := g.sfx.creep
+func (g *Game) onBiomat(x, y, s int) bool {
+	c := g.sfx.biomat
 	if c == nil {
 		return false
 	}
@@ -220,7 +220,7 @@ func (g *Game) onCreep(x, y, s int) bool {
 }
 
 func (g *Game) sfPlaceOK(p *Player, k BKind, x, y, s int) bool {
-	if sfCreepFac(p) && !creepFreeK(k) && !g.onCreep(x, y, s) {
+	if sfBiomatFac(p) && !biomatFreeK(k) && !g.onBiomat(x, y, s) {
 		return false
 	}
 	if sfPowerFac(p) && powerNeedK(k) && !g.powerAt(p.ID, float64(x)+float64(s)/2, float64(y)+float64(s)/2) {
@@ -231,8 +231,11 @@ func (g *Game) sfPlaceOK(p *Player, k BKind, x, y, s int) bool {
 
 func (g *Game) sfPlaceWhy(p *Player, k BKind, x, y int) string {
 	s := bldSize(p.Civ, k)
-	if sfCreepFac(p) && !creepFreeK(k) && !bdefs[k].Water && !g.onCreep(x, y, s) {
-		return "점막 위에만 지을 수 있습니다."
+	if g.iceUnder(k, x, y, s) {
+		return seaIceWhy
+	}
+	if sfBiomatFac(p) && !biomatFreeK(k) && !bdefs[k].Water && !g.onBiomat(x, y, s) {
+		return "군락 살막 위에만 지을 수 있습니다."
 	}
 	if sfPowerFac(p) && powerNeedK(k) && !bdefs[k].Water && !g.powerAt(p.ID, float64(x)+float64(s)/2, float64(y)+float64(s)/2) {
 		return "동력탑 동력장 안에만 지을 수 있습니다."
@@ -243,12 +246,12 @@ func (g *Game) sfPlaceWhy(p *Player, k BKind, x, y int) string {
 type sfRenderExt struct {
 	tex *ebiten.Image
 	pix []byte
-	src *sfCreep
+	src *sfBiomat
 	ver int
 }
 
-func (r *Renderer) creepImage(g *Game) *ebiten.Image {
-	c := g.sfx.creep
+func (r *Renderer) biomatImage(g *Game) *ebiten.Image {
+	c := g.sfx.biomat
 	if c == nil || c.w != r.mapW || c.h != r.mapW {
 		return nil
 	}

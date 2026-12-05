@@ -19,7 +19,7 @@ function summarize(g: Game): SaveSummary {
   const team = g.teams.find(t => t.id === g.teamId)!;
   const c=careerOf(g);const description=c.clubJob?team.name:c.nationalJob?nationName(c.nationalJob)+' 국가대표':'미취임';
   return { title: g.title, manager: g.manager, teamId: g.teamId, teamName: description, mode: c.mode, sandbox: c.sandbox, nationalName: c.nationalJob?nationName(c.nationalJob):null, clubJob:c.clubJob,
-    leagueName: g.leagues.find(l => l.id === team.league)!.name, year: g.year,
+    leagueName: g.leagues.find(l => l.id === team.league)!.name, year: g.year, ...(team.foundation?{founded:true}:{}),
     day: g.day, round: g.round, matchMinute: g.match?.minute ?? c.national?.match?.minute ?? null };
 }
 

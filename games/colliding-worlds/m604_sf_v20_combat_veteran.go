@@ -36,13 +36,13 @@ func v20CombatChampionHost(g *Game, owner int, champion string, x, y float64) *E
 		if o.Dead || o.Owner != owner || o.T != EUnit || o.Ab != nil && o.Ab.Illu {
 			continue
 		}
-		if sc17Key(o) == champion {
+		if ith17Key(o) == champion {
 			return nil
 		}
 		if o.In != 0 || o.Expire > 0 || o.StunT > g.Time {
 			continue
 		}
-		if sc17Key(o) == v20ChampionShells[champion] && !o.Hero {
+		if ith17Key(o) == v20ChampionShells[champion] && !o.Hero {
 			if d := math.Hypot(o.X-x, o.Y-y); d < best {
 				host, best = o, d
 			}
@@ -61,7 +61,7 @@ func v20CombatChampionTransfer(g *Game, host *Ent, champion string, previous *En
 	host.U, host.Hero = su.U, true
 	host.St = entStats(g.P[host.Owner], host)
 	host.HP, host.Shield = host.St.HP*ratio, host.St.Shield*shield
-	s := sc17St(g, host)
+	s := ith17St(g, host)
 	if previous != nil {
 		host.Sel = host.Sel || previous.Sel
 		if previous.Ab != nil {
@@ -81,7 +81,7 @@ func v20CombatChampionTransfer(g *Game, host *Ent, champion string, previous *En
 }
 
 func v20CombatChampionDeath(g *Game, e *Ent) {
-	key := sc17Key(e)
+	key := ith17Key(e)
 	if v20ChampionShells[key] == "" || e.Owner < 0 || e.Ab != nil && e.Ab.Illu {
 		return
 	}
@@ -94,7 +94,7 @@ func v20CombatChampionDeath(g *Game, e *Ent) {
 		if o.Dead || o.Owner != e.Owner || o == e || o.Expire > 0 || o.In != 0 || o.Ab != nil && o.Ab.Illu {
 			continue
 		}
-		if sc17Key(o) == key {
+		if ith17Key(o) == key {
 			return
 		}
 		if carrier == nil || o.T == EBuilding && carrier.T != EBuilding {
@@ -102,7 +102,7 @@ func v20CombatChampionDeath(g *Game, e *Ent) {
 		}
 	}
 	if carrier != nil {
-		sc17St(g, carrier).Cool["_v20_ai_pending_"+strconv.Itoa(e.Owner)+"_"+strconv.Itoa(e.U.ID)] = g.Time + 2
+		ith17St(g, carrier).Cool["_v20_ai_pending_"+strconv.Itoa(e.Owner)+"_"+strconv.Itoa(e.U.ID)] = g.Time + 2
 	}
 }
 
@@ -172,6 +172,6 @@ func v20CombatRehomeAI(g *Game, old *Ent, owner int, key string, due float64) {
 		}
 	}
 	if carrier != nil {
-		sc17St(g, carrier).Cool[key] = due
+		ith17St(g, carrier).Cool[key] = due
 	}
 }

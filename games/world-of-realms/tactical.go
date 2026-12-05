@@ -993,13 +993,21 @@ func tacBldName(e *Ent) string {
 // tacDamage: 본부는 피해를 덜 받고, 퇴각 중인 분대도 덜 받는다. 준 피해는 분대 경험치가 된다.
 // 2차: 엄폐·방패벽·측후방·쐐기 돌격과 사기(tacCombatMods). st 는 공격 능력치(날아온 공격인지 가린다).
 func (g *Game) tacDamage(src int, t *Ent, dmg float64, st *Stats) float64 {
-	if t.TacRole == tacRoleHQ {
-		dmg *= tacHQDamageMul
+	switch t.TacRole {
+	case tacRoleHQ:
+		dmg *= g.tacHQMul(t)
+	case tacRoleHQTower:
+		if g.tacIsolated(t.Owner) {
+			dmg *= tacTowerIsolatedMul
+		}
 	}
 	if t.tacRet {
 		dmg *= tacRetreatDamage
 	}
 	a := g.byID[src]
+	if a != nil && (a.TacRole == tacRoleHQ || a.TacRole == tacRoleHQTower) && g.tacIsolated(a.Owner) {
+		dmg *= tacIsolatedFireMul // 고립된 본부와 그 방어탑은 사격도 약해진다
+	}
 	dmg = g.tacCombatMods(a, t, dmg, st)
 	if a != nil && a.Squad != 0 && a.Owner != t.Owner {
 		if sq := g.Tac.Squads[a.Squad]; sq != nil {
@@ -1100,4 +1108,34 @@ func (g *Game) tacLoadDone() {
 	if g.Tac != nil {
 		g.tacRefreshSquads()
 	}
+}
+
+// tacIsolated: 3차 — 플레이어 편이 승리 거점을 하나도 갖지 못했는데 상대 편은 하나 이상 가졌는가(본부가 고립되었는가).
+// 고립된 본부는 피해를 더 받고, 그 방어탑도 더 잘 무너지며, 둘 다 사격이 약해진다(이긴 판을 본부 파괴로 끝낼 수 있게).
+func (g *Game) tacIsolated(pid int) bool {
+	if g.Tac == nil || pid < 0 || pid >= len(g.P) {
+		return false
+	}
+	team := teamOf(g.P[pid])
+	mine, foe := 0, 0
+	for i := range g.Tac.Points {
+		pt := &g.Tac.Points[i]
+		if pt.Kind != tacVictory || pt.Owner < 0 {
+			continue
+		}
+		if teamOf(g.P[pt.Owner]) == team {
+			mine++
+		} else {
+			foe++
+		}
+	}
+	return mine == 0 && foe > 0
+}
+
+// tacHQMul: 본부가 받는 피해 배율(고립되면 더 크다).
+func (g *Game) tacHQMul(hq *Ent) float64 {
+	if g.tacIsolated(hq.Owner) {
+		return tacHQIsolatedMul
+	}
+	return tacHQDamageMul
 }

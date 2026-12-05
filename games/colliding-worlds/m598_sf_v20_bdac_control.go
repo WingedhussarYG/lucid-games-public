@@ -9,7 +9,7 @@ func v20BDACControlAllowed(g *Game, caster, target *Ent, buildings bool) bool {
 	if target.T == EBuilding {
 		return buildings && target.Built && target.BK != BWall && target.BK != BGate
 	}
-	return target.T == EUnit && (buildings || !target.Flies()) && !abBig(target) && !sc17Protected(g, target)
+	return target.T == EUnit && (buildings || !target.Flies()) && !abBig(target) && !ith17Protected(g, target)
 }
 
 func v20BDACControl(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
@@ -43,7 +43,7 @@ func v20BDACControl(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 	}
 	v20BDACBind(g, e, t, 0, false)
 	if a.Key == "kabilareap_mc" || a.Key == "bdac20_structure_mc" {
-		s := sc17St(g, e)
+		s := ith17St(g, e)
 		s.Cool["kabilareap_mc"], s.Cool["bdac20_structure_mc"] = g.Time+20, g.Time+20
 	}
 	return true

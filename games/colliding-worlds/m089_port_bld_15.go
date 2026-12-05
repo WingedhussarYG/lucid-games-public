@@ -526,7 +526,7 @@ func xwgGMechCmd(m *Mesh, c *SFBCtx) {
 		ep := v3(s*0.12, s*0.12, 0.08)
 		m.SetMat(MatPaint)
 		m.LatheAxis(ep, v3(0, 0, 1), 0.1, [][2]float64{{0, 0.16}, {1, 0.14}}, 12, hexc(0x9a8a62), true)
-		hwiHeavyBolterPost(m, ep.Add(v3(0, 0, 0.1)))
+		hwiHeavyAutogunPost(m, ep.Add(v3(0, 0, 0.1)))
 	}
 }
 
@@ -671,7 +671,7 @@ func xwgGRegHQ(m *Mesh, c *SFBCtx) {
 		for _, q := range [][2]float64{{0.5, -0.5}, {-0.5, 0.5}} {
 			p := v3(cx+q[0]*L1*0.9, cy+q[1]*L1*0.9, H1+0.05)
 			exuHDSandbags(m, p.Add(v3(-0.12, -0.12, 0)), p.Add(v3(0.12, 0.12, 0)), 2, hexc(0x9a8a62))
-			hwiHeavyBolterPost(m, p.Add(v3(0, 0, 0.12)))
+			hwiHeavyAutogunPost(m, p.Add(v3(0, 0, 0.12)))
 		}
 	}
 	xwgFlag(m, v3(s*0.95, s*0.08, 0.08), 1.0, c.PC, hwiIGCream)
@@ -716,7 +716,7 @@ func xwgTrackSeg(m *Mesh, p V3, l float64) {
 	m.SetMat(old)
 }
 
-func xwgGTitanBunker(m *Mesh, c *SFBCtx) {
+func xwgGGiantBunker(m *Mesh, c *SFBCtx) {
 	m.ZBuf = true
 	s := c.S
 	st := xwgSty(c, false)
@@ -1423,7 +1423,7 @@ const (
 	xwgTwHB = iota
 	xwgTwInferno
 	xwgTwLas
-	xwgTwMelta
+	xwgTwFusion
 	xwgTwAA
 )
 
@@ -1443,7 +1443,7 @@ func xwgTurret(m *Mesh, c *SFBCtx, sis bool, wpn int) {
 		fx := xwgWX(cx, cy, bw*0.9)
 		m.SetMat(MatFlat)
 		m.BevelBox(xwgFr(fx, 0, -0.01, 0.3), bw*0.3, 0.04, 0.04, 0.01, hexc(0x141414), hexc(0x141414))
-		hwiHeavyBolter(m, ck, Frame{v3(cx+bw*0.4, cy, 0.3), v3(1, 0, 0), v3(0, 1, 0), v3(0, 0, 1)}, 0.9, false)
+		hwiHeavyAutogun(m, ck, Frame{v3(cx+bw*0.4, cy, 0.3), v3(1, 0, 0), v3(0, 1, 0), v3(0, 0, 1)}, 0.9, false)
 		exuHDSandbags(m, v3(cx+bw*0.55, cy-bw*0.5, 0.08), v3(cx+bw*0.55, cy-bw*0.12, 0.08), 2, hexc(0x9a8a62))
 		exuHDSandbags(m, v3(cx+bw*0.55, cy+bw*0.12, 0.08), v3(cx+bw*0.55, cy+bw*0.5, 0.08), 2, hexc(0x9a8a62))
 		m.SetMat(MatMetal)
@@ -1490,7 +1490,7 @@ func xwgTurret(m *Mesh, c *SFBCtx, sis bool, wpn int) {
 		}
 		m.SetMat(MatFlat)
 		m.Glow(hexc(0x60c0ff), tf.P(0.2, -0.08, 0.18), tf.P(0.2, 0.08, 0.18), tf.P(0.14, 0.08, 0.235), tf.P(0.14, -0.08, 0.235))
-	case xwgTwLas, xwgTwMelta:
+	case xwgTwLas, xwgTwFusion:
 		m.Extrude(tf, [][2]float64{{-0.2, 0}, {0.14, 0}, {0.2, 0.08}, {0.12, 0.2}, {-0.2, 0.2}}, -0.13, 0.13, 0.02, tc, tc.Scale(1.06))
 		m.Face(c.PC, tf.P(-0.18, 0.131, 0.07), tf.P(0.12, 0.131, 0.07), tf.P(0.12, 0.131, 0.12), tf.P(-0.18, 0.131, 0.12))
 		m.SetMat(MatMetal)
@@ -1524,7 +1524,7 @@ func xwgTurret(m *Mesh, c *SFBCtx, sis bool, wpn int) {
 			m.LatheAxis(tf.P(-0.12, 0, 0.08), tf.Y, 0.14, [][2]float64{{0, 0.06}, {1, 0.06}}, 10, hwiBrass, true)
 			m.Tube(tf.P(-0.12, 0.07, 0.08), tf.P(0.14, 0.03, 0.12), 0.012, 5, hwiGun)
 		} else {
-			hwiHeavyBolter(m, ck, Frame{tf.P(0.16, 0, 0.12), tf.X, tf.Y, tf.Z}, 1.2, true)
+			hwiHeavyAutogun(m, ck, Frame{tf.P(0.16, 0, 0.12), tf.X, tf.Y, tf.Z}, 1.2, true)
 		}
 		if sis {
 			m.SetMat(MatMetal)
@@ -1553,7 +1553,7 @@ func xwgWatch(m *Mesh, c *SFBCtx, sis bool) {
 	exuHDSandbags(m, v3(cx+s*0.42, cy-s*0.42, 0.08), v3(cx+s*0.42, cy+s*0.38, 0.08), 2, hexc(0x9a8a62))
 	th := 2.2 + 0.15*float64(c.Age)
 	xwgGTower(m, cx, cy, 0.08, s*0.42, th, st, c.Age)
-	hwiHeavyBolter(m, &SFCtx{PC: c.PC}, Frame{v3(cx+s*0.32, cy+s*0.1, th+0.06), v3(1, 0, 0), v3(0, 1, 0), v3(0, 0, 1)}, 0.8, false)
+	hwiHeavyAutogun(m, &SFCtx{PC: c.PC}, Frame{v3(cx+s*0.32, cy+s*0.1, th+0.06), v3(1, 0, 0), v3(0, 1, 0), v3(0, 0, 1)}, 0.8, false)
 	m.SetMat(MatPaint)
 	hwiBanner(m, xwgFr(xwgWX(cx, cy, s*0.42), 0, 0.03, th-0.4), 0.12, 0.36, c.PC, hwiIGCream)
 }
@@ -2295,7 +2295,7 @@ func xwgGuardBld(m *Mesh, k BKind, c *SFBCtx) bool {
 	case BSpecA:
 		xwgGMars(m, c)
 	case BSpecB:
-		xwgGTitanBunker(m, c)
+		xwgGGiantBunker(m, c)
 	case BDock:
 		xwgDock(m, c, false)
 	case BHouse:
@@ -2353,7 +2353,7 @@ func xwgSisBld(m *Mesh, k BKind, c *SFBCtx) bool {
 	case BDefInf:
 		xwgTurret(m, c, true, xwgTwInferno)
 	case BDefVeh:
-		xwgTurret(m, c, true, xwgTwMelta)
+		xwgTurret(m, c, true, xwgTwFusion)
 	case BDefAir:
 		xwgTurret(m, c, true, xwgTwAA)
 	case BTower:
@@ -2568,7 +2568,7 @@ func xwgSSanctuary(m *Mesh, c *SFBCtx) {
 		p := v3(s*0.88, hy+d*0.4, 0.08)
 		m.SetMat(MatMarble)
 		m.BevelBox(WorldFrame().At(p.X, p.Y, 0.2), 0.08, 0.12, 0.12, 0.015, st.Wall.Scale(0.9), st.Wall)
-		hwiStormBolter(m, &SFCtx{PC: c.PC}, Frame{p.Add(v3(0, 0, 0.36)), v3(0, 1, 0), v3(-1, 0, 0), v3(0, 0, 1)}, 0.7)
+		hwiStormAutogun(m, &SFCtx{PC: c.PC}, Frame{p.Add(v3(0, 0, 0.36)), v3(0, 1, 0), v3(-1, 0, 0), v3(0, 0, 1)}, 0.7)
 		hwiPurity(m, p.Add(v3(0.081, 0, 0.22)), v3(1, 0, 0), 0.15)
 	}
 	xwgBrazier(m, v3(s*0.9, s*0.86, 0.08), 0.3, st.Trim)
@@ -3028,7 +3028,7 @@ func xwgRuss(m *Mesh, c *SFCtx, L float64, wpn, spon int) {
 		m.LatheAxis(ball.Add(v3(-0.03, 0, 0)), v3(1, 0, 0), 0.06, [][2]float64{{0, 0.035}, {0.5, 0.045}, {1, 0.03}}, 10, dk, true)
 		m.SetMat(MatMetal)
 		if wpn == xwgRInferno || wpn == xwgRPunish || wpn == xwgRExterm {
-			hwiHeavyBolter(m, c, Frame{ball.Add(v3(0.02, 0, 0)), v3(1, 0, 0), v3(0, 1, 0), v3(0, 0, 1)}, 0.5, false)
+			hwiHeavyAutogun(m, c, Frame{ball.Add(v3(0.02, 0, 0)), v3(1, 0, 0), v3(0, 1, 0), v3(0, 0, 1)}, 0.5, false)
 		} else {
 			m.Tube(ball, ball.Add(v3(0.16, 0, 0)), 0.012, 8, gunc)
 			for i := 0; i < 3; i++ {
@@ -3087,7 +3087,7 @@ func xwgRuss(m *Mesh, c *SFCtx, L float64, wpn, spon int) {
 		m.LatheAxis(cp.Add(v3(0, 0, 0.03)), v3(0, 0, 1), 0.012, [][2]float64{{0, 0.045}, {1, 0.04}}, 14, paint, true)
 		m.SetMat(MatMetal)
 		if wpn == xwgRConq {
-			hwiStormBolter(m, c, Frame{cp.Add(v3(0.03, 0.0, 0.07)), v3(1, 0, 0), v3(0, 1, 0), v3(0, 0, 1)}, 0.8)
+			hwiStormAutogun(m, c, Frame{cp.Add(v3(0.03, 0.0, 0.07)), v3(1, 0, 0), v3(0, 1, 0), v3(0, 0, 1)}, 0.8)
 		} else {
 			m.Tube(cp.Add(v3(0.03, 0.03, 0.03)), cp.Add(v3(0.03, 0.03, 0.08)), 0.006, 6, gunc)
 			m.Tube(cp.Add(v3(0.0, 0.03, 0.085)), cp.Add(v3(0.12, 0.03, 0.085)), 0.008, 6, gunc)
@@ -3338,10 +3338,10 @@ func xwgSentinel(m *Mesh, c *SFCtx, col, trim RGB, armored bool) {
 	m.GlowDot(exuHDLamp, sl.Add(v3(0.052, 0, -0.005)), 0.022)
 }
 
-func xwgSobRhino(m *Mesh, c *SFCtx, L float64, immo bool) {
+func xwgVowBoxtrack(m *Mesh, c *SFCtx, L float64, immo bool) {
 	m.ZBuf = true
 	col, trim, red := hexc(0x2a2a30), hwiSoBGold, hwiSoBRed
-	h := hwiRhinoHull(m, c, col, trim, true)
+	h := hwiBoxtrackHull(m, c, col, trim, true)
 	W := WorldFrame()
 	gl := FrameAlong(v3(0.43, 0, 0.34), v3(0.3, 0, 0.44), v3(0, 0, 1))
 	hwiFleur(m, Frame{gl.P(0.07, 0, 0.012), v3(0, -1, 0), gl.Z, gl.X.Mul(-1)}, 0.06, 0.008, trim)
@@ -3367,7 +3367,7 @@ func xwgSobRhino(m *Mesh, c *SFCtx, L float64, immo bool) {
 		}
 	} else {
 		hwiHatch(m, v3(0.08, 0, h.Top), 0.06, col)
-		hwiStormBolter(m, c, Frame{v3(0.1, 0, h.Top+0.06), v3(1, 0, 0), v3(0, 1, 0), v3(0, 0, 1)}, 0.7)
+		hwiStormAutogun(m, c, Frame{v3(0.1, 0, h.Top+0.06), v3(1, 0, 0), v3(0, 1, 0), v3(0, 0, 1)}, 0.7)
 		hwiHatch(m, v3(-0.25, 0, h.Top), 0.07, col)
 		m.SetMat(MatMetal)
 		for _, d := range []float64{-1, 1} {
@@ -3598,7 +3598,7 @@ func xwmBPal(c *SFBCtx) xwmBP {
 	if c.F != nil && c.F.Key == "krasia" {
 		p.Krs = true
 		p.Stone, p.Wall, p.Dark = hexc(0x50545c), hexc(0x868c94), hexc(0x2a2e34)
-		p.Roof, p.Trim, p.Gold = hexc(0x3a3e46), hwiGKRed, hwiGKGold
+		p.Roof, p.Trim, p.Gold = hexc(0x3a3e46), hwiAshRed, hwiAshGold
 		p.Win, p.Glow = hexc(0x8ad0ff), hwiPsy
 	} else {
 		p.Stone, p.Wall, p.Dark = hexc(0x8a8a86), hexc(0x7c7e80), hexc(0x3c3c40)
@@ -3673,7 +3673,7 @@ func xwmBBox(m *Mesh, p xwmBP, cx, cy, z0, w, d, h float64, band bool) {
 			m.BevelBox(Frame{fr.P(0, 0.012, h-0.11), fr.X, fr.Y, fr.Z}, hl-0.04, 0.012, 0.035, 0.006, col, col)
 			if p.Krs {
 				m.SetMat(MatMetal)
-				m.BevelBox(Frame{fr.P(0, 0.01, 0.2), fr.X, fr.Y, fr.Z}, hl-0.02, 0.01, 0.05, 0.008, hwiGKSilver, hwiGKSilver)
+				m.BevelBox(Frame{fr.P(0, 0.01, 0.2), fr.X, fr.Y, fr.Z}, hl-0.02, 0.01, 0.05, 0.008, hwiAshSilver, hwiAshSilver)
 			}
 		}
 	}

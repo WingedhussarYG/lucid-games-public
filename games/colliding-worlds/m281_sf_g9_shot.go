@@ -134,7 +134,7 @@ func (a *App) shotG9Abil(sc string, spawn func(pid int, fac, key string, x, y, d
 	p.AI, g.P[foe].AI = nil, nil
 	switch sc {
 	case "ff":
-		se := full(spawn(p.ID, "irkein", "irk_sentry", x-3.5, y, 0))
+		se := full(spawn(p.ID, "irkein", "irk_warder", x-3.5, y, 0))
 		for i := 0; i < 4; i++ {
 			stand(spawn(p.ID, "irkein", "irk_bavuvo", x-1.6, y-1.5+float64(i), 0))
 		}
@@ -145,19 +145,19 @@ func (a *App) shotG9Abil(sc string, spawn func(pid int, fac, key string, x, y, d
 		a.r.CenterOn(x+0.5, y+0.5)
 		a.ui.hud.zoom = 1.3
 	case "zuvere":
-		se := full(spawn(p.ID, "irkein", "irk_sentry", x-2, y-1, 0))
+		se := full(spawn(p.ID, "irkein", "irk_warder", x-2, y-1, 0))
 		st := spawn(p.ID, "irkein", "irk_bapabi", x, y-1, 0.4)
 		ht := full(spawn(p.ID, "irkein", "irk_sage_warden", x-2, y+1.5, 0))
 		tk := spawn(foe, "leonard", "subu_tank", x+5, y+1.5, math.Pi)
 		stand(st, tk)
 		g.rebuildGrid()
-		g.CmdAbility(se, "hallucination", st.X, st.Y, st)
-		g.CmdAbility(ht, "hallucination", tk.X, tk.Y, tk)
+		g.CmdAbility(se, "decoy", st.X, st.Y, st)
+		g.CmdAbility(ht, "decoy", tk.X, tk.Y, tk)
 		sel(se)
 		a.r.CenterOn(x+1, y+0.5)
 		a.ui.hud.zoom = 1.3
-	case "burrow":
-		p.Techs[g9BurrowTech] = true
+	case "dig":
+		p.Age = max(p.Age, 1)
 		var rs []*Ent
 		for i := 0; i < 3; i++ {
 			rs = append(rs, full(spawn(p.ID, "kabilavanguard", "kvg_ribike", x-2+float64(i)*0.9, y-1.5, 0.3)))
@@ -171,7 +171,7 @@ func (a *App) shotG9Abil(sc string, spawn func(pid int, fac, key string, x, y, d
 		}
 		g.rebuildGrid()
 		for _, e := range append(rs, lu) {
-			g.CmdAbility(e, "burrow", e.X, e.Y, nil)
+			g.CmdAbility(e, "dig", e.X, e.Y, nil)
 		}
 		for k := 0; k < 30; k++ {
 			g.Update(0.05)
@@ -185,7 +185,7 @@ func (a *App) shotG9Abil(sc string, spawn func(pid int, fac, key string, x, y, d
 			ws = append(ws, spawn(p.ID, "leonard", "subu_roposem", x-2+float64(i)*1.6, y-1+float64(i%2), 0))
 		}
 		for _, e := range ws {
-			g.CmdAbility(e, "burrow", e.X, e.Y, nil)
+			g.CmdAbility(e, "dig", e.X, e.Y, nil)
 		}
 		for k := 0; k < 25; k++ {
 			g.Update(0.05)
@@ -209,19 +209,19 @@ func (a *App) shotG9Abil(sc string, spawn func(pid int, fac, key string, x, y, d
 			}
 		}
 		g.rebuildGrid()
-		g.CmdAbility(inf, "microbial_shroud", x+0.2, y, nil)
+		g.CmdAbility(inf, "spore_veil", x+0.2, y, nil)
 		sel(inf)
 		a.r.CenterOn(x+0.5, y-0.5)
 		a.ui.hud.zoom = 1.2
-	case "consume":
-		vp := spawn(p.ID, "kabilavanguard", "kvg_viper", x-1, y-2, 0.5)
+	case "sapwell":
+		vp := spawn(p.ID, "kabilavanguard", "kvg_lasher", x-1, y-2, 0.5)
 		if vp != nil {
 			g.abSt(vp).Energy, g.abSt(vp).aiT = 30, 1e9
 		}
 		b := g.PlaceBuilding(p.ID, BMonastery, int(x)+1, int(y)-1, true)
 		g.rebuildGrid()
 		if vp != nil && b != nil {
-			g.CmdAbility(vp, "consume", b.CX(), b.CY(), nil)
+			g.CmdAbility(vp, "sapwell", b.CX(), b.CY(), nil)
 		}
 		sel(vp)
 		a.r.CenterOn(x+1, y-0.5)
@@ -258,11 +258,11 @@ func (a *App) shotG9Late(sc string) {
 			if e.Owner != g.Human || len(zs) < 2 {
 				continue
 			}
-			if abFind(e, "irradiate") != nil {
-				g.CmdAbility(e, "irradiate", zs[1].X, zs[1].Y, zs[1])
+			if abFind(e, "taint") != nil {
+				g.CmdAbility(e, "taint", zs[1].X, zs[1].Y, zs[1])
 			}
-			if abFind(e, "seeker_missile") != nil {
-				g.CmdAbility(e, "seeker_missile", zs[len(zs)-1].X, zs[len(zs)-1].Y, zs[len(zs)-1])
+			if abFind(e, "homing_dart") != nil {
+				g.CmdAbility(e, "homing_dart", zs[len(zs)-1].X, zs[len(zs)-1].Y, zs[len(zs)-1])
 			}
 		}
 		return
@@ -271,10 +271,10 @@ func (a *App) shotG9Late(sc string) {
 		return
 	}
 	for _, e := range g9Shot.es {
-		if e.Owner == g.Human && e.U != nil && abFind(e, "force_field") != nil {
+		if e.Owner == g.Human && e.U != nil && abFind(e, "grav_snare") != nil {
 			g.abSt(e).Energy = abEMax
 			g.rebuildGrid()
-			g.CmdAbility(e, "force_field", g9Shot.x+1.5, g9Shot.y+0.4, nil)
+			g.CmdAbility(e, "grav_snare", g9Shot.x+1.5, g9Shot.y+0.4, nil)
 		}
 	}
 }

@@ -291,15 +291,20 @@ func migDecodeSave(file string, data []byte) (meta SaveMeta, sg SaveGame, privat
 		return
 	}
 	private = renamed || strings.HasPrefix(file, migMark) || migUnknownCiv(&sg)
+	// modes renamed in this edition must be known before the mode check below
+	pubRename(&meta.Mode)
+	pubRename(&sg.S.Mode)
 	if private {
 		dropped = migConvertSave(&meta, &sg)
 	}
+	pubRenameSave(&meta, &sg)
 	return
 }
 
 func migUnknownCiv(sg *SaveGame) bool {
+	mods := modSaveKeys(sg)
 	for _, p := range sg.Players {
-		if GD.CivByKey[p.CivKey] == nil {
+		if GD.CivByKey[p.CivKey] == nil && !mods[p.CivKey] {
 			if _, ok := migLookup("civ", p.CivKey); ok {
 				return true
 			}
@@ -430,6 +435,7 @@ func migConvertSave(meta *SaveMeta, sg *SaveGame) int {
 
 // migMeta converts the list-screen strings of a previous-release save.
 func migMeta(file string, m *SaveMeta) {
+	pubRename(&m.Mode)
 	if !strings.HasPrefix(file, migMark) {
 		if _, ok := migLookup("civname", m.Civ); !ok {
 			return

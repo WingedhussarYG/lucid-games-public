@@ -17,7 +17,7 @@ const (
 	wxSpore
 	wxRain
 	wxSmog
-	wxWarp
+	wxRift
 	wxDust
 )
 
@@ -27,7 +27,7 @@ const (
 	dtSnow
 	dtDeck
 	dtVolcano
-	dtCreep
+	dtBiomat
 	dtIce
 	dtRubble
 )
@@ -43,15 +43,15 @@ var planetFXs = map[string]planetFX{
 	"p_podugap": {wxSnow, dtIce, .46, RGB{}},
 	"p_pakobar": {wxSand, dtSand, 0.25, RGB{}}, "p_razosa": {wxNone, dtNone, 0.6, RGB{}}, "p_tosime": {wxSnow, dtSnow, 0.4, RGB{}},
 	"p_mupuvo": {wxSpore, dtNone, 0.5, RGB{}}, "p_vigila": {wxSpore, dtNone, 0.5, RGB{}}, "p_latusep": {wxSpore, dtNone, 0.55, RGB{}},
-	"p_tapezuk": {wxDust, dtRubble, 0.2, RGB{0.55, 0.3, 0.15}}, "p_vireluk": {wxRain, dtDeck, 0.8, RGB{0.35, 0.45, 0.55}}, "p_divovuf": {wxSpore, dtCreep, 0.7, RGB{0.25, 0.35, 0.2}},
-	"p_ravogal": {wxSpore, dtCreep, 0.5, RGB{}}, "p_ludipar": {wxAsh, dtVolcano, 0.3, RGB{0.5, 0.15, 0.05}}, "p_dadotev": {wxSmog, dtDeck, 0.3, RGB{0.45, 0.4, 0.3}},
+	"p_tapezuk": {wxDust, dtRubble, 0.2, RGB{0.55, 0.3, 0.15}}, "p_vireluk": {wxRain, dtDeck, 0.8, RGB{0.35, 0.45, 0.55}}, "p_divovuf": {wxSpore, dtBiomat, 0.7, RGB{0.25, 0.35, 0.2}},
+	"p_ravogal": {wxSpore, dtBiomat, 0.5, RGB{}}, "p_ludipar": {wxAsh, dtVolcano, 0.3, RGB{0.5, 0.15, 0.05}}, "p_dadotev": {wxSmog, dtDeck, 0.3, RGB{0.45, 0.4, 0.3}},
 	"p_bitates": {wxSand, dtSand, 0.15, RGB{0.6, 0.4, 0.2}}, "p_naruvit": {wxSpore, dtRubble, 0.35, RGB{0.2, 0.45, 0.15}}, "p_simupa": {wxAsh, dtVolcano, 0.35, RGB{0.45, 0.12, 0.05}},
 	"p_zikafe": {wxNone, dtNone, 0.5, RGB{}}, "p_veronad": {wxDust, dtRubble, 0.3, RGB{}}, "p_zurimad": {wxDust, dtRubble, 0.4, RGB{}},
 	"e_forge": {wxAsh, dtDeck, 0.4, RGB{0.45, 0.25, 0.1}}, "e_city": {wxSmog, dtDeck, 0.35, RGB{0.4, 0.38, 0.32}}, "e_ice": {wxSnow, dtIce, 0.45, RGB{}},
 	"e_desert": {wxSand, dtSand, 0.15, RGB{}}, "e_agri": {wxNone, dtNone, 0.6, RGB{}}, "e_temperate": {wxNone, dtNone, 0.6, RGB{}},
 	"e_ocean": {wxRain, dtNone, 0.7, RGB{}}, "e_hulk": {wxNone, dtDeck, 0, RGB{0.15, 0.2, 0.3}}, "e_mining": {wxDust, dtRubble, 0.3, RGB{}},
-	"e_ruins": {wxDust, dtRubble, 0.45, RGB{}}, "e_senike": {wxWarp, dtVolcano, 0.5, RGB{0.35, 0.1, 0.4}}, "e_zikikar": {wxSpore, dtNone, 0.65, RGB{}},
-	"e_jungle": {wxSpore, dtCreep, 0.6, RGB{0.2, 0.35, 0.15}},
+	"e_ruins": {wxDust, dtRubble, 0.45, RGB{}}, "e_senike": {wxRift, dtVolcano, 0.5, RGB{0.35, 0.1, 0.4}}, "e_zikikar": {wxSpore, dtNone, 0.65, RGB{}},
+	"e_jungle": {wxSpore, dtBiomat, 0.6, RGB{0.2, 0.35, 0.15}},
 }
 
 func curPlanetFX() planetFX {
@@ -191,7 +191,7 @@ func (r *Renderer) drawWeather(dst *ebiten.Image, g *Game) {
 		case wxSmog:
 			c, a = RGB{0.7, 0.68, 0.6}, 0.18
 			op.GeoM.Scale(p.s/8*3, p.s/8*3)
-		case wxWarp:
+		case wxRift:
 			c, a = RGB{0.8, 0.4, 1}, 0.5+0.3*math.Sin(p.ph*3+float64(i))
 			op.Blend = ebiten.BlendLighter
 			op.GeoM.Scale(p.s/8, p.s/8)
@@ -225,7 +225,7 @@ func wxSpawn(kind int, x, y float64, i int) wxPart {
 		p.vx, p.vy, p.s = -6+h(2)*12, -8-h(3)*8, 1.8+h(4)*2.2
 	case wxSmog:
 		p.vx, p.vy, p.s = 6+h(2)*6, -2+h(3)*4, 6+h(4)*6
-	case wxWarp:
+	case wxRift:
 		p.vx, p.vy, p.s = -10+h(2)*20, -14-h(3)*10, 1.5+h(4)*2.5
 	}
 	return p

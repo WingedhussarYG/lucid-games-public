@@ -72,7 +72,7 @@ func gaviAdd(f *SFFaction, rows []gaviRow) {
 		case "bow", "crossbow", "crane", "handgun", "hailgun", "flamegun", "dogiro", "kalelu", "dotuni", "dwarfgun":
 			su.AA = 1
 		}
-		if r.shape == "dragon" || r.shape == "phoenix" || r.shape == "pegasus" || r.shape == "zasalez" || r.shape == "fefepu" || r.shape == "relarat" || r.shape == "posagiz" || r.shape == "prosecutor" || r.shape == "katare" || r.shape == "poduduk" || r.shape == "sutepog" || r.shape == "airship" || r.shape == "fepofi" || r.shape == "segegiv" {
+		if r.shape == "dragon" || r.shape == "flamebird" || r.shape == "pegasus" || r.shape == "zasalez" || r.shape == "fefepu" || r.shape == "relarat" || r.shape == "posagiz" || r.shape == "prosecutor" || r.shape == "katare" || r.shape == "poduduk" || r.shape == "sutepog" || r.shape == "airship" || r.shape == "fepofi" || r.shape == "segegiv" {
 			su.Fly = true
 			su.AA = 1
 		}
@@ -130,7 +130,7 @@ func gaviAdd(f *SFFaction, rows []gaviRow) {
 				u.Proj = 12
 			case "cannon", "mortar", "rocket", "organ", "steam", "vugagaz", "kezosir", "compass", "trebuchet", "dezedun":
 				u.Cat = "siege"
-			case "dragon", "phoenix", "pegasus", "zasalez", "fefepu", "relarat", "posagiz", "prosecutor", "katare":
+			case "dragon", "flamebird", "pegasus", "zasalez", "fefepu", "relarat", "posagiz", "prosecutor", "katare":
 				u.Cat = "air"
 			default:
 				if u.Cat == "vehicle" && rCopy.role != RTank && rCopy.role != RAssault {
@@ -146,7 +146,7 @@ func gaviRoleDescription(r gaviRow) string {
 	case RWorker:
 		return "자원을 채집하고 건물을 건설하며 아군 건물과 기계를 수리합니다."
 	case RLeader:
-		return "국왕 시해에서 지켜야 하는 통합 진영의 지도자입니다."
+		return "국왕 수호전에서 지켜야 하는 통합 진영의 지도자입니다."
 	case RMedic:
 		return "아군 생체 병력을 치료하고 마법으로 지원합니다."
 	case RCaster:
@@ -200,15 +200,15 @@ func gaviHuman(f *SFFaction) {
 		{"mortar", "항목", "empire", "mortar", RArtillery, BSiege, 1, 1.25, .85, ""},
 		{"great_cannon", "항목", "empire", "cannon", RArtillery, BSiege, 2, 1.45, 1.2, ""},
 		{"mufofel", "항목", "empire", "rocket", RArtillery, BSiege, 3, 1.7, 1.55, ""},
-		{"steam_tank", "항목", "empire", "steam", RTank, BSiege, 3, 2.2, 1.8, "steam"},
+		{"boiler_wagon", "항목", "empire", "steam", RTank, BSiege, 3, 2.2, 1.8, "steam"},
 		{"bibekub", "항목", "empire", "kezosir", RArtillery, BSiege, 3, 1.9, 1.3, "light"},
-		{"warrior_priest", "항목", "empire", "hammer", RDuelist, BMonastery, 1, 1.1, 1.25, "faith"},
-		{"bright_wizard", "항목", "empire", "mage", RCaster, BMonastery, 2, 1.1, 1.1, "fire"},
+		{"battle_cleric", "항목", "empire", "hammer", RDuelist, BMonastery, 1, 1.1, 1.25, "faith"},
+		{"flame_magister", "항목", "empire", "mage", RCaster, BMonastery, 2, 1.1, 1.1, "fire"},
 		{"nuvadof", "항목", "porokuv", "spear", RMelee, BBarracks, 0, 1, .9, ""},
 		{"peasant_archer", "항목", "porokuv", "bow", RAntiAir, BArchery, 0, 1, .9, ""},
-		{"questing_knight", "항목", "porokuv", "horse", RMounted, BStable, 1, 1.7, 1.5, "charge"},
-		{"grail_knight", "항목", "porokuv", "gavapat", RMounted, BStable, 3, 1.8, 2.1, "blessing"},
-		{"pegasus_knight", "항목", "porokuv", "pegasus", RGunship, BAirbase, 2, 2, 1.2, "charge"},
+		{"errant_knight", "항목", "porokuv", "horse", RMounted, BStable, 1, 1.7, 1.5, "charge"},
+		{"relic_knight", "항목", "porokuv", "gavapat", RMounted, BStable, 3, 1.8, 2.1, "blessing"},
+		{"winged_knight", "항목", "porokuv", "pegasus", RGunship, BAirbase, 2, 2, 1.2, "charge"},
 		{"zasalez", "항목", "porokuv", "zasalez", RGunship, BAirbase, 3, 2.5, 1.8, "charge"},
 		{"trebuchet", "항목", "porokuv", "trebuchet", RArtillery, BSiege, 1, 1.8, 1, ""},
 		{"gokito", "항목", "fazeba", "bow", RAntiAir, BArchery, 0, 1, 1.15, ""},
@@ -216,9 +216,9 @@ func gaviHuman(f *SFFaction) {
 		{"kivolug", "항목", "fazeba", "handgun", RAntiAir, BArchery, 2, 1.1, 1.6, ""},
 		{"ice_guard", "항목", "fazeba", "kalelu", RAntiAir, BArchery, 3, 1.1, 1.8, "ice"},
 		{"winged_lancer", "항목", "fazeba", "horse", RMounted, BStable, 1, 1.8, 1.5, "charge"},
-		{"war_bear_rider", "항목", "fazeba", "mugimer", RBeast, BStable, 2, 2, 2.3, "charge"},
+		{"bear_lancer", "항목", "fazeba", "mugimer", RBeast, BStable, 2, 2, 2.3, "charge"},
 		{"elemental_bear", "항목", "fazeba", "bear", RBeast, BSpecB, 3, 3.3, 5, "ice"},
-		{"ice_witch", "항목", "fazeba", "mage", RCaster, BMonastery, 2, 1.1, 1.2, "ice"},
+		{"frost_seer", "항목", "fazeba", "mage", RCaster, BMonastery, 2, 1.1, 1.2, "ice"},
 		{"fokuniv", "항목", "bafo_city", "sword", RMelee, BSpecA, 1, 1, 1.3, ""},
 		{"fusilier", "항목", "bafo_city", "hailgun", RAntiAir, BSpecA, 2, 1, 1.5, ""},
 		{"cavalier", "항목", "bafo_city", "horse", RMounted, BSpecA, 2, 1.8, 1.6, "charge"},
@@ -236,18 +236,18 @@ func gaviSeonhwan(f *SFFaction) {
 	gaviAdd(f, []gaviRow{
 		{"peasant_spear", "항목", "seonhwan", "spear", RMelee, BBarracks, 0, 1, .9, ""},
 		{"peasant_archer", "항목", "seonhwan", "bow", RAntiAir, BArchery, 0, 1, .9, ""},
-		{"jade_warrior", "항목", "seonhwan", "sword", RMelee, BBarracks, 1, 1.1, 1.35, "harmony"},
-		{"jade_halberd", "항목", "seonhwan", "halberd", RMelee, BBarracks, 1, 1.15, 1.4, "harmony"},
-		{"jade_crossbow", "항목", "seonhwan", "crossbow", RAntiAir, BArchery, 1, 1.1, 1.35, ""},
+		{"verdant_warrior", "항목", "seonhwan", "sword", RMelee, BBarracks, 1, 1.1, 1.35, "harmony"},
+		{"verdant_halberd", "항목", "seonhwan", "halberd", RMelee, BBarracks, 1, 1.15, 1.4, "harmony"},
+		{"verdant_crossbow", "항목", "seonhwan", "crossbow", RAntiAir, BArchery, 1, 1.1, 1.35, ""},
 		{"dragon_guard", "항목", "seonhwan", "halberd", RElite, BBarracks, 3, 1.2, 1.9, "harmony"},
 		{"dragon_crossbow", "항목", "seonhwan", "crossbow", RAntiAir, BArchery, 3, 1.2, 1.9, ""},
-		{"iron_hail", "항목", "seonhwan", "hailgun", RHeavyInf, BArchery, 1, 1.1, 1.2, ""},
-		{"crane_gunner", "항목", "seonhwan", "crane", RSniper, BArchery, 2, 1.1, 1.2, "snipe"},
+		{"iron_rain", "항목", "seonhwan", "hailgun", RHeavyInf, BArchery, 1, 1.1, 1.2, ""},
+		{"heron_gunner", "항목", "seonhwan", "crane", RSniper, BArchery, 2, 1.1, 1.2, "snipe"},
 		{"peasant_horse", "항목", "seonhwan", "horse", RMounted, BStable, 0, 1.5, .9, ""},
-		{"jade_lancer", "항목", "seonhwan", "horse", RMounted, BStable, 1, 1.7, 1.4, "charge"},
+		{"verdant_lancer", "항목", "seonhwan", "horse", RMounted, BStable, 1, 1.7, 1.4, "charge"},
 		{"fefepu", "항목", "seonhwan", "fefepu", RGunship, BAirbase, 2, 2.2, 1.45, "charge"},
-		{"sky_lantern", "항목", "seonhwan", "segegiv", RGunship, BAirbase, 1, 2.1, .9, "reveal"},
-		{"sky_junk", "항목", "seonhwan", "fepofi", RBomber, BAirbase, 3, 3.2, 1.6, ""},
+		{"cloud_lamp", "항목", "seonhwan", "segegiv", RGunship, BAirbase, 1, 2.1, .9, "reveal"},
+		{"cloud_barge", "항목", "seonhwan", "fepofi", RBomber, BAirbase, 3, 3.2, 1.6, ""},
 		{"sentinel", "항목", "seonhwan", "terracotta", RAssault, BSpecB, 3, 3.5, 1.35, "stone"},
 		{"grand_cannon", "항목", "seonhwan", "cannon", RArtillery, BSiege, 2, 1.5, 1.2, ""},
 		{"fire_rain", "항목", "seonhwan", "rocket", RArtillery, BSiege, 3, 1.7, 1.5, ""},
@@ -255,10 +255,10 @@ func gaviSeonhwan(f *SFFaction) {
 		{"alchemist", "항목", "seonhwan", "mage", RCaster, BMonastery, 1, 1.1, 1, "metal"},
 		{"masulol", "항목", "seonhwan", "mage", RCaster, BMonastery, 2, 1.1, 1.15, "comet"},
 		{"mipimot", "항목", "seonhwan", "mage", RCaster, BMonastery, 3, 1.2, 1.4, "harmony"},
-		{"celestial_lion", "항목", "seonhwan", "lion", RBeast, BSpecA, 2, 2.4, 3, "charge"},
+		{"heaven_lion", "항목", "seonhwan", "lion", RBeast, BSpecA, 2, 2.4, 3, "charge"},
 		{"moon_bird", "항목", "seonhwan", "relarat", RGunship, BAirbase, 3, 2.8, 1.7, "light"},
 		{"onyx_dezupu", "항목", "seonhwan", "katare", RFighter, BAirbase, 1, 1.4, 1.15, ""},
-		{"jade_lion", "항목", "seonhwan", "lion", RBeast, BSpecA, 2, 2.0, 2.2, "harmony"},
+		{"verdant_lion", "항목", "seonhwan", "lion", RBeast, BSpecA, 2, 2.0, 2.2, "harmony"},
 		{"jet_lion", "항목", "seonhwan", "lion", RBeast, BSpecA, 2, 2.0, 2.3, "metal"},
 		{"nuni_podu", "항목", "seonhwan", "mage", RHero, BCastle, 2, 1.2, 1.2, "gisokum"},
 		{"suva_panu", "항목", "seonhwan", "mage", RHero, BCastle, 2, 1.2, 1.3, "ligakob"},
@@ -273,26 +273,26 @@ func gaviElf(f *SFFaction) {
 		{"archer", "항목", "high", "dogiro", RAntiAir, BArchery, 0, 1.06, 1.15, ""},
 		{"faropep", "항목", "high", "crossbow", RAntiAir, BArchery, 1, 1.08, 1.5, ""},
 		{"fidekem", "항목", "high", "tamifug", RElite, BBarracks, 2, 1.12, 1.8, ""},
-		{"phoenix_guard", "항목", "high", "halberd", RElite, BBarracks, 3, 1.15, 2.1, "blessing"},
-		{"silver_helm", "항목", "high", "horse", RMounted, BStable, 1, 1.75, 1.4, "charge"},
-		{"dragon_prince", "항목", "high", "gavapat", RMounted, BStable, 3, 1.9, 2, "charge"},
+		{"flamebird_guard", "항목", "high", "halberd", RElite, BBarracks, 3, 1.15, 2.1, "blessing"},
+		{"argent_lancer", "항목", "high", "horse", RMounted, BStable, 1, 1.75, 1.4, "charge"},
+		{"wyrm_noble", "항목", "high", "gavapat", RMounted, BStable, 3, 1.9, 2, "charge"},
 		{"dezedun", "항목", "high", "dezedun", RArtillery, BSiege, 1, 1.5, 1, ""},
-		{"phoenix", "항목", "high", "phoenix", RGunship, BAirbase, 2, 2.3, 1.3, "fire"},
-		{"star_dragon", "항목", "high", "dragon", RGunship, BSpecB, 3, 3.6, 2.5, "fire"},
+		{"flamebird", "항목", "high", "flamebird", RGunship, BAirbase, 2, 2.3, 1.3, "fire"},
+		{"astral_wyrm", "항목", "high", "dragon", RGunship, BSpecB, 3, 3.6, 2.5, "fire"},
 		{"mage", "항목", "high", "mage", RCaster, BMonastery, 1, 1.1, 1, "light"},
 		{"padudad", "항목", "dark", "spear", RMelee, BBarracks, 0, 1.05, 1.1, ""},
 		{"dafimeb", "항목", "dark", "crossbow", RAntiAir, BArchery, 1, 1.05, 1.4, ""},
-		{"witch_elf", "항목", "dark", "zuteruf", RMelee, BBarracks, 1, 1.05, 1.5, "frenzy"},
+		{"blade_sister", "항목", "dark", "zuteruf", RMelee, BBarracks, 1, 1.05, 1.5, "frenzy"},
 		{"black_guard", "항목", "dark", "halberd", RElite, BBarracks, 3, 1.15, 2, ""},
 		{"executioner", "항목", "dark", "tamifug", RElite, BBarracks, 2, 1.1, 1.85, ""},
 		{"tarafa", "항목", "dark", "tarafa", RMounted, BStable, 2, 1.8, 1.7, "charge"},
 		{"mafedo", "항목", "dark", "mafedo", RBeast, BSpecB, 3, 2.7, 4, "fire"},
 		{"black_dragon", "항목", "dark", "dragon", RGunship, BSpecB, 3, 3.4, 2.4, "fire"},
 		{"sorceress", "항목", "dark", "mage", RCaster, BMonastery, 2, 1.1, 1.1, "shadow"},
-		{"glade_guard", "항목", "wood", "dogiro", RAntiAir, BArchery, 0, 1.05, 1.2, ""},
+		{"grove_guard", "항목", "wood", "dogiro", RAntiAir, BArchery, 0, 1.05, 1.2, ""},
 		{"mofoveb", "항목", "wood", "dogiro", RSniper, BArchery, 2, 1.1, 1.5, "stalk"},
 		{"warddifudi", "항목", "wood", "zuteruf", RMelee, BBarracks, 1, 1.08, 1.5, "frenzy"},
-		{"wild_rider", "항목", "wood", "deer", RMounted, BStable, 2, 1.8, 1.8, "charge"},
+		{"thorn_rider", "항목", "wood", "deer", RMounted, BStable, 2, 1.8, 1.8, "charge"},
 		{"ratusi", "항목", "wood", "ratusi", RMelee, BSpecA, 1, 1.5, 1.6, ""},
 		{"vunome", "항목", "wood", "vunome", RBeast, BSpecB, 3, 3, 4, "roots"},
 		{"bovorip", "항목", "wood", "mage", RCaster, BMonastery, 2, 1.1, 1.2, "growth"},
@@ -306,7 +306,7 @@ func gaviElf(f *SFFaction) {
 		{"blood_votary", "항목", "bafo_rivapi", "snake", RElite, BSpecA, 2, 1.5, 1.75, "frenzy"},
 		{"tebafep", "항목", "bafo_rivapi", "prosecutor", RFighter, BAirbase, 2, 1.5, 1.4, ""},
 		{"koguke", "항목", "bafo_gazadot", "vunome", RElite, BSpecA, 2, 2, 2.5, "roots"},
-		{"tree_revenant", "항목", "bafo_gazadot", "ratusi", RMelee, BSpecA, 1, 1.4, 1.5, "blink"},
+		{"bark_revenant", "항목", "bafo_gazadot", "ratusi", RMelee, BSpecA, 1, 1.4, 1.5, "blink"},
 		{"radovi", "항목", "wood", "vunome", RHero, BCastle, 3, 3.1, 2, "roots"},
 		{"kokoki", "항목", "high", "sword", RHero, BCastle, 2, 1.25, 1.35, "emperor"},
 		{"kobano", "항목", "high", "mage", RHero, BCastle, 2, 1.2, 1.15, "lizolim"},
@@ -320,15 +320,15 @@ func gaviDwarf(f *SFFaction) {
 		{"warrior", "항목", "dwarf", "axe", RMelee, BBarracks, 0, .85, 1.2, ""},
 		{"miner", "항목", "dwarf", "worker", RMelee, BBarracks, 0, .85, 1.05, ""},
 		{"segutus", "항목", "dwarf", "axe", RElite, BBarracks, 1, .9, 1.45, ""},
-		{"hammerer", "항목", "dwarf", "hammer", RElite, BBarracks, 2, .9, 1.85, ""},
+		{"maulguard", "항목", "dwarf", "hammer", RElite, BBarracks, 2, .9, 1.85, ""},
 		{"gumepet", "항목", "dwarf", "axe", RElite, BBarracks, 3, .95, 2.1, "stone"},
 		{"slayer", "항목", "slayer", "slayer", RMelee, BBarracks, 1, .95, 1.5, "frenzy"},
-		{"quarreller", "항목", "dwarf", "crossbow", RAntiAir, BArchery, 0, .85, 1.2, ""},
-		{"thunderer", "항목", "dwarf", "dwarfgun", RAntiAir, BArchery, 1, .85, 1.4, ""},
+		{"crossman", "항목", "dwarf", "crossbow", RAntiAir, BArchery, 0, .85, 1.2, ""},
+		{"firelock", "항목", "dwarf", "dwarfgun", RAntiAir, BArchery, 1, .85, 1.4, ""},
 		{"sonilon", "항목", "dwarf", "flamegun", RHeavyInf, BArchery, 2, .95, 1.7, "fire"},
-		{"grudge_thrower", "항목", "dwarf", "trebuchet", RArtillery, BSiege, 1, 1.3, 1, ""},
+		{"feud_sling", "항목", "dwarf", "trebuchet", RArtillery, BSiege, 1, 1.3, 1, ""},
 		{"cannon", "항목", "dwarf", "cannon", RArtillery, BSiege, 2, 1.3, 1.35, ""},
-		{"organ_gun", "항목", "dwarf", "organ", RArtillery, BSiege, 2, 1.4, 1.4, ""},
+		{"volley_gun", "항목", "dwarf", "organ", RArtillery, BSiege, 2, 1.4, 1.4, ""},
 		{"flame_cannon", "항목", "dwarf", "cannon", RArtillery, BSiege, 3, 1.5, 1.6, "fire"},
 		{"poduduk", "항목", "dwarf", "poduduk", RGunship, BAirbase, 1, 1.7, 1, ""},
 		{"sutepog", "항목", "dwarf", "sutepog", RBomber, BAirbase, 3, 2, 1.4, ""},
@@ -342,7 +342,7 @@ func gaviDwarf(f *SFFaction) {
 		{"fifafek", "항목", "ashdwarf", "vugagaz", RArtillery, BSiege, 3, 2.3, 2, "quake"},
 		{"goruvo", "항목", "ashdwarf", "nigusup", RBeast, BSpecB, 3, 3, 4.7, "fire"},
 		{"modade", "항목", "ashdwarf", "posagiz", RGunship, BAirbase, 2, 2.4, 1.4, "shadow"},
-		{"sorcerer_prophet", "항목", "ashdwarf", "mage", RCaster, BMonastery, 2, 1, 1.35, "fire"},
+		{"ash_seer", "항목", "ashdwarf", "mage", RCaster, BMonastery, 2, 1, 1.35, "fire"},
 		{"nidipo", "항목", "bafo_didu", "slayer", RMelee, BSpecA, 1, 1, 1.5, "frenzy"},
 		{"zivazig", "항목", "bafo_didu", "slayer", RElite, BSpecA, 2, 1.05, 1.9, "rune"},
 		{"auric_guard", "항목", "bafo_didu", "flamegun", RHeavyInf, BSpecA, 2, .95, 1.6, "fire"},

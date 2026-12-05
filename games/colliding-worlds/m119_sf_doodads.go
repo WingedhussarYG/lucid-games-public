@@ -87,7 +87,7 @@ func sfDoodadAt(t Terrain, x, y int) (int, int) {
 			return sdWreck, v
 		}
 		return -1, 0
-	case dtCreep:
+	case dtBiomat:
 		switch {
 		case r < 30:
 			return dFern, v

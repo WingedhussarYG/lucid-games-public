@@ -28,7 +28,7 @@ func sofiHull(m *Mesh, f Frame, ss []sofiHS, col RGB) {
 
 func sofiHatch(m *Mesh, p V3, r float64, col RGB) {
 	m.SetMat(MatPaint)
-	sofiPrismN(m, p.X, p.Y, p.Z, r*0.35, r, r*0.9, 8, col.Scale(0.9), col)
+	sofiBeamtankN(m, p.X, p.Y, p.Z, r*0.35, r, r*0.9, 8, col.Scale(0.9), col)
 	m.SetMat(MatMetal)
 	m.BevelBox(sofiFr(p.X, p.Y, p.Z+r*0.4), r*0.5, r*0.08, r*0.08, 0.002, sofiGun, sofiGun)
 }

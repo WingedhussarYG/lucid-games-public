@@ -72,7 +72,7 @@ func buildQwBarbarians(f *SFFaction) {
 	publicRegisterUnit(f, 52230, "barbarian_lokezeb", "")
 	publicRegisterUnit(f, 52231, "barbarian_notezir", "")
 	publicRegisterUnit(f, 52232, "barbarian_wagongun", "")
-	publicRegisterUnit(f, 52233, "barbarian_battlewagon", "")
+	publicRegisterUnit(f, 52233, "barbarian_warcart", "")
 	publicRegisterUnit(f, 52234, "barbarian_biteleg", "")
 	publicRegisterUnit(f, 52235, "barbarian_zodovim", "")
 	publicRegisterUnit(f, 52236, "barbarian_fortress", "")

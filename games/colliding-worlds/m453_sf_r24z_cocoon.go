@@ -11,7 +11,7 @@ import (
 )
 
 var r24zMorphSec = map[string]float64{
-	"kvg_vigaboz": 20, "kvg_donoze": 12, "kvg_luguri": 25, "kvg_dekudom": 34, "kvg_tomogeg": 17, "kvg_guardian": 40, "kvg_seduvag": 40,
+	"kvg_vigaboz": 20, "kvg_donoze": 12, "kvg_luguri": 25, "kvg_dekudom": 34, "kvg_tomogeg": 17, "kvg_bombardwing": 40, "kvg_seduvag": 40,
 }
 
 const (
@@ -23,7 +23,7 @@ const (
 )
 
 func r24zMorphDur(p *Player, a *SFAbility, target *SFUnit, dur float64) float64 {
-	if a == nil || target == nil || target.U == nil || !strings.HasPrefix(a.Key, "sc17_evolve_") {
+	if a == nil || target == nil || target.U == nil || !strings.HasPrefix(a.Key, "ith17_evolve_") {
 		return dur
 	}
 	sec, ok := r24zMorphSec[target.Key]
@@ -32,7 +32,7 @@ func r24zMorphDur(p *Player, a *SFAbility, target *SFUnit, dur float64) float64 
 	}
 	if p != nil && target.U.Time > 0 {
 		bld := target.Bld
-		if b, has := sc17MorphBuildings[target.Key]; has {
+		if b, has := ith17MorphBuildings[target.Key]; has {
 			bld = b
 		}
 		sec *= p.TrainTime(target.U, bld) / target.U.Time
@@ -41,14 +41,14 @@ func r24zMorphDur(p *Player, a *SFAbility, target *SFUnit, dur float64) float64 
 }
 
 func r24zCocooned(g *Game, e *Ent) bool {
-	return g != nil && e != nil && e.T == EUnit && !e.Dead && e.U != nil && e.U.FacKey == "kabilavanguard" && e.Ab != nil && e.Ab.Cool[sc17MorphDue] > g.Time
+	return g != nil && e != nil && e.T == EUnit && !e.Dead && e.U != nil && e.U.FacKey == "kabilavanguard" && e.Ab != nil && e.Ab.Cool[ith17MorphDue] > g.Time
 }
 
 func r24zProgress(g *Game, e *Ent) (float64, bool) {
 	if !r24zCocooned(g, e) {
 		return 0, false
 	}
-	left := e.Ab.Cool[sc17MorphDue] - g.Time
+	left := e.Ab.Cool[ith17MorphDue] - g.Time
 	dur := e.Ab.Cool[r24zDurKey]
 	if dur < left {
 		dur = left
@@ -64,12 +64,12 @@ func r24zTarget(e *Ent) *SFUnit {
 	if e == nil || e.Ab == nil {
 		return nil
 	}
-	return sfUnitByID[int(e.Ab.Cool[sc17MorphUID])]
+	return sfUnitByID[int(e.Ab.Cool[ith17MorphUID])]
 }
 
 func init() {
 
-	sc17Set("kvg_tomogeg kvg_mecha_tomogeg", SFAbility{Key: "r24z_detector", Name: "항목", Kind: AbCustom, Tgt: AtSelf, Passive: true, Radius: 11, Col: abcCloak,
+	ith17Set("kvg_tomogeg kvg_mecha_tomogeg", SFAbility{Key: "r24z_detector", Name: "항목", Kind: AbCustom, Tgt: AtSelf, Passive: true, Radius: 11, Col: abcCloak,
 		Desc: ""})
 	sfTickHooks = append(sfTickHooks, func(g *Game, dt float64) {
 		for _, e := range g.Kuli {
@@ -78,7 +78,7 @@ func init() {
 			}
 			if _, ok := e.Ab.Cool[r24zDurKey]; !ok {
 				if r24zCocooned(g, e) {
-					e.Ab.Cool[r24zDurKey] = e.Ab.Cool[sc17MorphDue] - g.Time + dt
+					e.Ab.Cool[r24zDurKey] = e.Ab.Cool[ith17MorphDue] - g.Time + dt
 					e.Anim, e.Moving = 0, false
 				}
 			} else if !r24zCocooned(g, e) {
@@ -104,7 +104,7 @@ func r24zSpan(su *SFUnit) float64 {
 
 func r24zCocoonSize(e *Ent) (float64, int) {
 	s := 0.75
-	if sc17Key(e) != sc17Larva {
+	if ith17Key(e) != ith17Grub {
 		a, b := r24zSpan(sfUnitByID[e.U.ID]), r24zSpan(r24zTarget(e))
 		if b == 0 {
 			b = a
@@ -220,10 +220,10 @@ func r24zRefund(g *Game, e *Ent) Cost {
 	}
 	p := g.P[e.Owner]
 	cost := p.UnitCost(t.U)
-	if sc17Key(e) == sc17Larva {
+	if ith17Key(e) == ith17Grub {
 		return cost
 	}
-	if abFind(e, "sc17_evolve_"+t.Key) == nil {
+	if abFind(e, "ith17_evolve_"+t.Key) == nil {
 		return Cost{}
 	}
 	c := p.UnitCost(e.U)
@@ -235,9 +235,9 @@ func (g *Game) r24zCancel(e *Ent) bool {
 		return false
 	}
 	g.P[e.Owner].Refund(r24zRefund(g, e))
-	due := e.Ab.Cool[sc17MorphDue]
-	delete(e.Ab.Cool, sc17MorphDue)
-	delete(e.Ab.Cool, sc17MorphUID)
+	due := e.Ab.Cool[ith17MorphDue]
+	delete(e.Ab.Cool, ith17MorphDue)
+	delete(e.Ab.Cool, ith17MorphUID)
 	delete(e.Ab.Cool, r24zDurKey)
 	if e.StunT <= due+0.01 {
 		e.StunT = g.Time

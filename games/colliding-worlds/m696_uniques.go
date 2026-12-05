@@ -35,6 +35,15 @@ func civVariant(c *CivData, k BKind) int {
 }
 
 func bdataFor(c *CivData, k BKind) *BuildingData {
+	if modRT != nil { // a user mod's building (m734_mods.go)
+		if m := modBData(c, k, bdataStock(c, k)); m != nil {
+			return m
+		}
+	}
+	return bdataStock(c, k)
+}
+
+func bdataStock(c *CivData, k BKind) *BuildingData {
 	if c != nil && c.SF != nil {
 		return sfBdata(c.SF, k)
 	}
@@ -61,6 +70,9 @@ func bldSize(c *CivData, k BKind) int {
 }
 
 func bldPop(c *CivData, k BKind) int {
+	if n, ok := modBldPop(c, k); ok {
+		return n
+	}
 	if g8NoPopK(c, k) {
 		return 0
 	}

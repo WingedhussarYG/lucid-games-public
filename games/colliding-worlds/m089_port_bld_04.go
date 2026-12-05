@@ -6,9 +6,9 @@ import (
 
 func (b *fleBS) mass(m *Mesh, cx, cy, w, d, h float64, o fleHO) float64 {
 	switch b.Fac {
-	case fleMord:
+	case fleAshland:
 		return b.spikeKeep(m, cx, cy, w, d, h, o)
-	case fleIsen:
+	case fleIronvale:
 		return b.ironKeep(m, cx, cy, w, d, h, o)
 	}
 	top := b.hall(m, cx, cy, w, d, h, o)
@@ -244,7 +244,7 @@ func (b *fleBS) shed(m *Mesh, cx, cy, w, d, h float64, lean bool) float64 {
 	}
 	f := Frame{v3(cx, cy, 0), v3(1, 0, 0), v3(0, 1, 0), v3(0, 0, 1)}
 	m.Extrude(f, [][2]float64{{-w/2 - 0.08, 0.05 + h + 0.02}, {w/2 + 0.1, 0.05 + h*0.75 - 0.03}, {w/2 + 0.1, 0.05 + h*0.75}, {-w/2 - 0.08, 0.05 + h + 0.05}}, -d/2-0.06, d/2+0.06, 0.004, rc, rc.Scale(0.85))
-	if b.Fac == fleMord {
+	if b.Fac == fleAshland {
 		b.spikes(m, v3(cx+w/2+0.1, cy-d/2, 0.05+h*0.75), v3(cx+w/2+0.1, cy+d/2, 0.05+h*0.75), v3(1, 0, 0.3).Norm(), 4, 0.18, false)
 	}
 	return 0.05 + h + 0.05
@@ -272,7 +272,7 @@ func (b *fleBS) drillYard(m *Mesh, x0, y0, x1, y1 float64) {
 		m.Rod(v3(rx-0.02, y, 0.08), v3(rx+0.02, y, 0.62), 0.007, 0.007, 3, b.Wood.Scale(0.7))
 		xpcSpike(m, v3(rx+0.02, y, 0.6), v3(rx+0.025, y, 0.72), 0.018, b.Iron.Scale(1.4))
 	}
-	b.spikes(m, v3(x1, y0, 0.05), v3(x1, y1, 0.05), v3(1, 0, 0), int((y1-y0)/0.16), 0.3, b.Fac != fleMord)
+	b.spikes(m, v3(x1, y0, 0.05), v3(x1, y1, 0.05), v3(1, 0, 0), int((y1-y0)/0.16), 0.3, b.Fac != fleAshland)
 }
 
 func fleRock(m *Mesh, p V3, r float64, col RGB, seed int) {
@@ -324,7 +324,7 @@ func fleWallSeg(m *Mesh, b *fleBS, f Frame, x0, l, h float64) {
 		return
 	}
 	tp := 0.02
-	if b.Fac == fleMord {
+	if b.Fac == fleAshland {
 		tp = 0.05
 	}
 	m.SetMat(b.SM)
@@ -341,7 +341,7 @@ func fleWallSeg(m *Mesh, b *fleBS, f Frame, x0, l, h float64) {
 	for x := x0 + step/2; x < l; x += step {
 		i := int((x - x0) / step)
 		switch b.Fac {
-		case fleMord:
+		case fleAshland:
 			m.SetMat(MatMetal)
 			xpcSpike(m, P(x, t-tp-0.02, h), P(x, t-tp+0.06, h+0.16), 0.022, b.Iron)
 			if i%2 == 0 {
@@ -369,7 +369,7 @@ func fleWallSeg(m *Mesh, b *fleBS, f Frame, x0, l, h float64) {
 	for _, s := range []float64{-1, 1} {
 		quad(b.Shadow, P(xm-0.012, s*(t-tp*0.5+0.004), h*0.5), P(xm+0.012, s*(t-tp*0.5+0.004), h*0.5), P(xm+0.012, s*(t-tp*0.5+0.004), h*0.72), P(xm-0.012, s*(t-tp*0.5+0.004), h*0.72))
 	}
-	if b.Fac == fleIsen {
+	if b.Fac == fleIronvale {
 		m.SetMat(MatMetal)
 		for _, s := range []float64{-1, 1} {
 			quad(b.Iron, P(x0, s*(t-tp*0.35+0.003), h*0.3), P(l, s*(t-tp*0.35+0.003), h*0.3), P(l, s*(t-tp*0.35+0.003), h*0.34), P(x0, s*(t-tp*0.35+0.003), h*0.34))
@@ -400,13 +400,13 @@ func flePillar(m *Mesh, b *fleBS, cx, cy, h float64) {
 	fleRingZ(m, cx, cy, []float64{h + 0.02, h + 0.1, h + 0.14}, []float64{r * 0.92, r * 1.08, r * 1.08}, 8, 0, b.Stone2, true)
 	z := h + 0.14
 	switch b.Fac {
-	case fleIsen:
+	case fleIronvale:
 		for i := 0; i < 4; i++ {
 			a := math.Pi/4 + float64(i)*math.Pi/2
 			p := v3(cx+math.Cos(a)*r*0.75, cy+math.Sin(a)*r*0.75, z)
 			m.LoftF(FrameAlong(p, p.Add(v3(math.Cos(a)*0.05, math.Sin(a)*0.05, 0.26)), v3(math.Cos(a), math.Sin(a), 0)), []float64{0, 0.27}, [][][2]float64{secOctC(0.07, 0.06, 0.015), secOctC(0.004, 0.004, 0)}, b.Stone.Scale(0.85), true)
 		}
-	case fleMord:
+	case fleAshland:
 		m.SetMat(MatMetal)
 		xpcSpike(m, v3(cx, cy, z), v3(cx, cy, z+0.4), 0.07, b.Iron)
 		for i := 0; i < 4; i++ {
@@ -493,11 +493,11 @@ func fleGate(m *Mesh, b *fleBS, axis int, open, fort bool) {
 	dh := h*0.62 - dz*0.95
 	if dh > 0.04 {
 		m.SetMat(MatPlank)
-		if b.Fac == fleMord {
+		if b.Fac == fleAshland {
 			m.SetMat(MatMetal)
 		}
 		col := b.Wood.Scale(0.9)
-		if b.Fac == fleMord {
+		if b.Fac == fleAshland {
 			col = b.Iron.Scale(1.1)
 		}
 		fleBlk(m, L/2, 0.5, dz+0.02, dz+0.02+dh, L-1.45, 0.08, L-1.45, 0.08, col, col)
@@ -510,7 +510,7 @@ func fleGate(m *Mesh, b *fleBS, axis int, open, fort bool) {
 		for _, v := range []float64{0.455, 0.545} {
 			m.Face(b.Iron, v3(L/2-0.01, v, dz+0.02), v3(L/2+0.01, v, dz+0.02), v3(L/2+0.01, v, dz+dh), v3(L/2-0.01, v, dz+dh))
 		}
-		if b.Fac == fleMord {
+		if b.Fac == fleAshland {
 			for i := 0; i < 5; i++ {
 				u := 0.85 + (L-1.7)*float64(i)/4
 				xpcSpike(m, v3(u, 0.54, dz+dh*0.45), v3(u, 0.68, dz+dh*0.5), 0.025, b.Iron)
@@ -2522,7 +2522,7 @@ func flgHealing(b *flgBB) {
 		m.ExtrudeZ(b.W, flgRect(x0-0.03, y1, x1+0.03, y1+S*0.1), zp+S*0.28, zp+S*0.32, 0.01, st.Trim, st.Wall2)
 		b.Door(b.faceFrame(x0, y0, x1, y1, 0, 0.5, zp), S*0.12, S*0.2)
 		for _, x := range []float64{S * 0.22, S * 0.78} {
-			L := flgLookOf("dain", &SFCtx{PC: b.PC})
+			L := flgLookOf("ironfoot", &SFCtx{PC: b.PC})
 			L.B.Pose = flgPStaff
 			L.Shield, L.Cape, L.Extra = 0, 0, nil
 			b.Statue(L, v3(x, S*0.78, z), S*0.34, math.Pi/2, st.Wall2)
@@ -2683,7 +2683,7 @@ func flgCastle(b *flgBB) {
 			m.Groove(fr.P(-S*0.2, 0.062, S*(0.38+0.04*float64(i))), fr.P(S*0.2, 0.062, S*(0.38+0.04*float64(i))), fr.Y, 0.012, ternRGB(i == 1, st.Gold, st.Trim))
 		}
 		for _, x := range []float64{S * 0.2, S * 0.8} {
-			L := flgLookOf("dain", &SFCtx{PC: b.PC})
+			L := flgLookOf("ironfoot", &SFCtx{PC: b.PC})
 			L.B.Pose = flgPTwo
 			b.Statue(L, v3(x, S*0.66, zp), S*0.55, math.Pi/2, st.Wall2)
 		}
@@ -3167,13 +3167,13 @@ func flgPerchedEagle(b *flgBB, p V3, span, yaw float64) {
 func flgWonder(b *flgBB) {
 	switch b.st.K {
 	case flgSElf:
-		flgRivendell(b)
+		flgHiddenvale(b)
 	case flgSDwarf:
-		flgErebor(b)
+		flgDeeppeak(b)
 	case flgSTrn:
 		flgAmonSul(b)
 	default:
-		flgMinasTirith(b)
+		flgWhitecity(b)
 	}
 }
 
@@ -3197,7 +3197,7 @@ func (b *flgBB) arcWall(cx, cy, z, r, h, a0, a1 float64, n int, merl bool) {
 	}
 }
 
-func flgMinasTirith(b *flgBB) {
+func flgWhitecity(b *flgBB) {
 	S, st, m := b.S, b.st, b.m
 	z := b.Ground(0.06)
 	cx, cy := S*0.5, S*0.42
@@ -3263,7 +3263,7 @@ func flgMinasTirith(b *flgBB) {
 	}
 }
 
-func flgRivendell(b *flgBB) {
+func flgHiddenvale(b *flgBB) {
 	S, m := b.S, b.m
 	z := b.Ground(0.06)
 	flgMountain(b, S*0.5, S*0.12, z, S*0.09, S*0.44, S*0.85)
@@ -3301,7 +3301,7 @@ func flgRivendell(b *flgBB) {
 	}
 }
 
-func flgErebor(b *flgBB) {
+func flgDeeppeak(b *flgBB) {
 	S, st, m := b.S, b.st, b.m
 	z := b.Ground(0.06)
 	m.SetMat(MatRock)
@@ -3898,7 +3898,7 @@ func flgLookOf(shape string, c *SFCtx) flgLook {
 	case "ranger":
 		cl := flgTeam(c, hexc(0x46553c), 0.3)
 		return flgLook{B: flgB{Pose: flgPBow, Top: hexc(0x5a4a36), Pants: hexc(0x4a4638), Boot: flgLeath, Glove: flgLeath}, Skirt: 0.2, SkirtCol: hexc(0x4e4a36), SkirtFlare: 0.2, Cuir: hexc(0x5c452f), Lames: 1, ChestEmb: flgETree, EmbCol: hexc(0x9a8a6a), Belt: flgLeathD, Vamb: flgLeathD, Cape: 0.3, CapeCol: cl, Hood: 1, HoodCol: cl, Wpn: flgWBow, Quiver: true}
-	case "dunedain":
+	case "wayfarer":
 		cl := flgTeam(c, hexc(0x4a5250), 0.28)
 		return flgLook{B: flgB{Pose: flgPBow, Top: hexc(0x3e3c38), Pants: hexc(0x3a3832), Boot: flgLeathD, Glove: flgLeathD}, Skirt: 0.3, SkirtCol: hexc(0x44423c), SkirtFlare: 0.25, SkirtSplit: true, Belt: flgLeathD, Vamb: flgLeathD, Cape: 0.2, CapeCol: cl, Hood: 1, HoodCol: cl, Beard: 1, BeardCol: hexc(0x3a3028), Wpn: flgWBow, WpnL: 1.0, Quiver: true, Extra: func(m *Mesh, c *SFCtx, r *flgRig) {
 			flgStarAt(m, Frame{r.Front(0.93, 0.05, 0.03, 1.1, 0.01), r.TF.Y.Mul(-1), r.TF.Z, r.TF.X}, 0.022*r.H, hexc(0xe0e4e8))
@@ -3918,7 +3918,7 @@ func flgLookOf(shape string, c *SFCtx) flgLook {
 			m.GlowDot(hexc(0xfff8d8), top.Add(v3(0, 0, 0.05)), 0.03+0.03*c.Atk)
 			flgSword(m, r.HandL, v3(0.5, 0.15, -0.85).Norm(), 0.6*t, 0.046, 0, hexc(0xd0d8e0), hexc(0x9aa4b0), flgLeathD)
 		}}
-	case "boromir":
+	case "stewardson":
 		return flgLook{B: flgB{Pose: flgPSword, Top: hexc(0x6e2e2e), Pants: hexc(0x3a3430), Boot: flgLeathD, Bulk: 1.06}, Mail: flgMail, Skirt: 0.3, SkirtCol: hexc(0x702e30), SkirtFlare: 0.26, Hem: flgGold, Tabard: hexc(0x702e30), TabEmb: flgETree, EmbCol: flgGold, Belt: flgLeathD, Vamb: hexc(0x4e3a2a), Cape: 0.2, CapeCol: flgTeam(c, hexc(0x34363a), 0.45), Fur: hexc(0x6a5a48), Hair: 2, HairCol: hexc(0x9a7a50), Beard: 1, BeardCol: hexc(0x8a6a44), Wpn: flgWSword, WpnL: 0.66, Guard: flgGold, Shield: 2, ShW: 0.48, ShFace: hexc(0x3a3632), ShRim: flgIron, Extra: func(m *Mesh, c *SFCtx, r *flgRig) {
 			t := r.H
 			p := r.Pelvis.Add(v3(-0.04*t, -0.13*r.B*t, 0.02*t))
@@ -3928,16 +3928,16 @@ func flgLookOf(shape string, c *SFCtx) flgLook {
 				return secOctC(0.022*t+0.03*t*u, 0.022*t+0.03*t*u, 0.008*t)
 			}, hexc(0xe0d8c0), true)
 		}}
-	case "faramir":
+	case "rangerlord":
 		cl := flgTeam(c, hexc(0x46553c), 0.35)
 		return flgLook{B: flgB{Pose: flgPBow, Top: hexc(0x5a4a36), Pants: hexc(0x44403a), Boot: flgLeath, Glove: flgLeath}, Skirt: 0.24, SkirtCol: hexc(0x4e4a36), SkirtFlare: 0.2, Cuir: hexc(0x60482f), Lames: 2, ChestEmb: flgETree, EmbCol: hexc(0xd8d4c4), Paul: 2, PaulCol: hexc(0x5a442e), Belt: flgLeathD, Vamb: flgLeathD, Greave: flgLeathD, Cape: 0.22, CapeCol: cl, Hood: 2, HoodCol: cl, Hair: 2, HairCol: hexc(0xa87848), Beard: 1, BeardCol: hexc(0x94683c), Wpn: flgWBow, WpnL: 1.0, Quiver: true}
-	case "eowyn":
+	case "shieldmaid":
 		return flgLook{B: flgB{Pose: flgPSword, Female: true, Top: hexc(0xd8d4c4), Pants: hexc(0x8a8474), Boot: flgLeath}, Mail: hexc(0x8e9088), Skirt: 0.42, SkirtCol: hexc(0xdcd8c8), SkirtFlare: 0.34, Hem: flgTeam(c, green, 0.6), Cuir: hexc(0x74523a), Lames: 1, ChestEmb: flgEHorse, EmbCol: flgGold, Belt: flgLeathD, Vamb: flgLeath, Paul: 2, PaulCol: hexc(0x6a4a34), Hair: 3, HairCol: hexc(0xdcc88c), Wpn: flgWSword, Guard: flgBronze, Shield: 2, ShW: 0.44, ShFace: flgTeam(c, green, 0.6), ShRim: flgBronze, ShEmb: flgEHorse, ShEmbCol: flgWhite}
 	case "ghost":
 		return flgLook{B: flgB{Pose: flgPSword, Top: hexc(0x5a5a56), Pants: hexc(0x4a4a48), Skin: hexc(0x9aa49a)}, Mail: hexc(0x7a807c), Skirt: 0.3, SkirtCol: hexc(0x5c5e58), SkirtFlare: 0.3, SkirtSplit: true, Paul: 2, PaulCol: hexc(0x7a807c), Cape: 0.14, CapeCol: hexc(0x4e524c), Helm: 3, HelmCol: hexc(0x7a807c), HelmTrim: hexc(0x8a9088), Crown: 6, CrownCol: hexc(0x9aa49a), Wpn: flgWSword, WpnL: 0.66, Ghost: true}
-	case "hobbit", "hobbit_bow":
+	case "halfling", "halfling_bow":
 		l := flgLook{Race: 3, B: flgB{Pose: flgPThrow, Top: hexc(0xc8a850), Pants: hexc(0x6a5038), Sleeve: hexc(0xe0dccc)}, Skirt: 0.1, SkirtCol: flgTeam(c, hexc(0x4a6a3c), 0.5), SkirtFlare: 0.15, SkirtSplit: true, Belt: flgLeath, Hair: 1, HairCol: hexc(0x7a5430), Wpn: flgWStone}
-		if shape == "hobbit_bow" {
+		if shape == "halfling_bow" {
 			l.B.Pose, l.Wpn, l.WpnL, l.Quiver = flgPBow, flgWBow, 0.7, true
 			l.Cape, l.CapeCol = 0.3, flgTeam(c, green, 0.4)
 		}
@@ -4000,7 +4000,7 @@ func flgLookOf(shape string, c *SFCtx) flgLook {
 			l.B.Top, l.B.Pants = hexc(0x3a4640), hexc(0x30382f)
 		}
 		return l
-	case "galadriel":
+	case "woodqueen":
 		exu := hexc(0xf0eee6)
 		return flgLook{Race: 1, B: flgB{Pose: flgPStaff, Female: true, Top: exu, Pants: exu.Scale(0.9), Sleeve: exu, Boot: exu.Scale(0.8)}, Skirt: 0.52, SkirtCol: exu, SkirtFlare: 0.42, Hem: flgTeam(c, hexc(0xd8dce4), 0.7), Belt: hexc(0xc8ccd4), Cape: 0.04, CapeCol: exu.Scale(0.97), CapeW: 0.56, Hair: 3, HairCol: hexc(0xecd898), Crown: 5, CrownCol: hexc(0xe0e4ea), Extra: func(m *Mesh, c *SFCtx, r *flgRig) {
 			t := r.H
@@ -4022,22 +4022,22 @@ func flgLookOf(shape string, c *SFCtx) flgLook {
 		return flgLook{Race: 1, B: flgB{Pose: flgPBow, Top: hexc(0x56645a), Pants: hexc(0x46503f), Boot: hexc(0x6a5a40), Glove: flgLeath}, Skirt: 0.32, SkirtCol: hexc(0x5a6a5c), SkirtFlare: 0.24, Hem: gold, Cuir: gold.Scale(0.95), Lames: 1, ChestEmb: flgELeaf, EmbCol: hexc(0xf0e2a8), Belt: flgLeath, Vamb: flgLeath, Cape: 0.22, CapeCol: cl, Hood: 2, HoodCol: cl, Hair: 3, HairCol: hexc(0xe0cc90), Wpn: flgWElfBow, WpnL: 1.0, Haft: hexc(0xc8ac70), Guard: gold, Quiver: true}
 	case "elf_pike":
 		return flgLook{Race: 1, B: flgB{Pose: flgPPike, Top: hexc(0x3a4a6a), Pants: hexc(0x30405a), Boot: hexc(0x6a5a40)}, Mail: hexc(0xa8a078), Skirt: 0.36, SkirtCol: flgTeam(c, hexc(0x3a4a6a), 0.6), SkirtFlare: 0.24, Hem: gold, Cuir: gold, Lames: 4, Paul: 3, PaulStyle: 1, PaulCol: gold, PaulSz: 1.05, Vamb: gold, Greave: gold, Tasset: gold.Scale(0.94), Belt: flgLeath, Cape: 0.16, CapeCol: flgTeam(c, hexc(0x3a4a7a), 0.6), Helm: 5, HelmCol: gold, HelmTrim: hexc(0xf0e2a8), Hair: 3, HairCol: hexc(0x3a322a), Wpn: flgWElfPike, WpnL: 1.75, Haft: hexc(0xc8b88a), Blade: hexc(0xdce2e6), Guard: gold}
-	case "mirkwood":
+	case "darkwood":
 		cl := flgTeam(c, hexc(0x4a5a3c), 0.4)
 		return flgLook{Race: 1, B: flgB{Pose: flgPBow, Top: hexc(0x5a6a44), Pants: hexc(0x4a4638), Boot: hexc(0x4e3e2c), Glove: flgLeath}, Skirt: 0.26, SkirtCol: hexc(0x566440), SkirtFlare: 0.22, SkirtSplit: true, Cuir: hexc(0x5c4a30), Lames: 2, ChestEmb: flgELeaf, EmbCol: hexc(0xb89a5a), Paul: 1, PaulStyle: 1, PaulCol: hexc(0x5c4a30), Belt: flgLeathD, Vamb: hexc(0x6a5234), Cape: 0.34, CapeCol: cl, Hood: 2, HoodCol: cl, Hair: 3, HairCol: hexc(0x8a5a34), Wpn: flgWElfBow, WpnL: 1.08, Haft: hexc(0x6a4a2c), Guard: flgBronze, Quiver: true}
-	case "noldor":
+	case "loreelves":
 		return flgLook{Race: 1, B: flgB{Pose: flgPBow, Top: hexc(0x34447a), Pants: hexc(0x2c3a62), Boot: hexc(0x6a5a40), Bulk: 0.96}, Mail: hexc(0xb0a878), Skirt: 0.36, SkirtCol: flgTeam(c, hexc(0x34447a), 0.6), SkirtFlare: 0.24, Hem: hexc(0xf0e2a8), Cuir: hexc(0xe0c468), Lames: 4, ChestEmb: flgEStar, EmbCol: flgWhite, Paul: 3, PaulStyle: 1, PaulCol: hexc(0xe0c468), PaulSz: 1.1, Vamb: hexc(0xe0c468), Greave: hexc(0xe0c468), Tasset: hexc(0xd0b45c), Belt: flgLeath, Cape: 0.14, CapeCol: flgTeam(c, hexc(0x2e3e86), 0.6), CapeW: 0.48, Helm: 5, HelmCol: hexc(0xe0c468), HelmTrim: flgWhite, Hair: 3, HairCol: hexc(0x2e2824), Wpn: flgWElfBow, WpnL: 1.05, Haft: hexc(0xd8c890), Guard: gold, Quiver: true, Extra: func(m *Mesh, c *SFCtx, r *flgRig) {
 			p := r.Pelvis.Add(v3(-0.02*r.H, 0.13*r.B*r.H, 0.04*r.H))
 			flgSword(m, p, v3(-0.45, 0.05, -0.9), 0.5, 0.04, 1, hexc(0xd8dee2), gold, flgLeath)
 		}}
-	case "arwen":
+	case "duskmaid":
 		return flgLook{Race: 1, B: flgB{Pose: flgPSword, Female: true, Top: hexc(0x7a8a98), Pants: hexc(0x566270), Boot: hexc(0x4a4038), Sleeve: hexc(0x8494a2)}, Skirt: 0.46, SkirtCol: hexc(0x74848f), SkirtFlare: 0.36, Hem: hexc(0xd0d4dc), Belt: hexc(0xc0c4cc), Cape: 0.12, CapeCol: flgTeam(c, hexc(0x4a586c), 0.5), CapeW: 0.5, Hair: 3, HairCol: hexc(0x2a2420), Crown: 5, CrownCol: hexc(0xd8dce4), Wpn: flgWElfSword, WpnL: 0.66, Blade: hexc(0xdce2e8), Guard: gold}
 	case "hroc":
 		return flgLook{Race: 1, B: flgB{Pose: flgPSword, Top: hexc(0x74343a), Pants: hexc(0x4a2a30), Boot: hexc(0x4a4038), Bulk: 0.96}, Mail: hexc(0xb0a878), Skirt: 0.44, SkirtCol: hexc(0x7a3438), SkirtFlare: 0.3, Hem: gold, Cuir: gold, Lames: 3, ChestEmb: flgEStar, EmbCol: flgWhite, Paul: 3, PaulStyle: 1, PaulCol: gold, Vamb: gold, Greave: gold, Belt: hexc(0x6a5a40), Cape: 0.1, CapeCol: flgTeam(c, hexc(0x34406a), 0.5), CapeW: 0.5, Hair: 3, HairCol: hexc(0x2a2420), Crown: 5, CrownCol: hexc(0xe0e4ea), Wpn: flgWElfSword, WpnL: 0.7, Blade: hexc(0xdce2e8), Guard: gold}
-	case "glorfindel":
+	case "goldlord":
 		wg := hexc(0xe8dcae)
 		return flgLook{Race: 1, B: flgB{Pose: flgPSword, Top: hexc(0xe4e0d0), Pants: hexc(0xb8b4a4), Boot: hexc(0x8a7a58), Bulk: 0.96}, Mail: hexc(0xc8c4a8), Skirt: 0.38, SkirtCol: hexc(0xe6e2d2), SkirtFlare: 0.28, Hem: gold, Cuir: wg, Lames: 3, ChestEmb: flgESun, EmbCol: gold, Paul: 3, PaulStyle: 1, PaulCol: wg, Vamb: wg, Greave: wg, Tasset: wg.Scale(0.95), Belt: hexc(0x8a7a58), Cape: 0.1, CapeCol: flgTeam(c, hexc(0xe8e4d8), 0.4), CapeW: 0.5, Hair: 3, HairCol: hexc(0xecd480), Crown: 5, CrownCol: gold, Wpn: flgWSword, WpnL: 0.7, Blade: hexc(0xe0e6ea), Guard: gold}
-	case "haldir":
+	case "marchwarden":
 		return flgLook{Race: 1, B: flgB{Pose: flgPBow, Top: hexc(0x46586a), Pants: hexc(0x3a4654), Boot: hexc(0x6a5a40)}, Mail: hexc(0xa8a078), Skirt: 0.36, SkirtCol: hexc(0x4a5a6a), SkirtFlare: 0.26, Hem: gold, Cuir: gold, Lames: 3, ChestEmb: flgELeaf, EmbCol: hexc(0xf0e2a8), Paul: 3, PaulStyle: 1, PaulCol: gold, Vamb: gold, Greave: gold, Belt: flgLeath, Cape: 0.12, CapeCol: flgTeam(c, hexc(0x8a2e2a), 0.4), CapeW: 0.48, Hair: 3, HairCol: hexc(0xe4d090), Wpn: flgWElfBow, WpnL: 1.05, Haft: hexc(0xc8ac70), Guard: gold, Quiver: true}
 	case "hrod":
 		return flgLook{Race: 1, B: flgB{Pose: flgPBow, Top: hexc(0x5a6a48), Pants: hexc(0x5a5a52), Boot: hexc(0x5a4630), Sleeve: hexc(0xa8aca0), Glove: flgLeath}, Skirt: 0.24, SkirtCol: hexc(0x566644), SkirtFlare: 0.22, SkirtSplit: true, Belt: flgLeathD, Vamb: hexc(0x6a5234), Cape: 0.42, CapeCol: flgTeam(c, hexc(0x6a746a), 0.4), Hair: 3, HairCol: hexc(0xecd898), Wpn: flgWElfBow, WpnL: 1.05, Haft: hexc(0xc8ac70), Guard: gold, Quiver: true, Extra: func(m *Mesh, c *SFCtx, r *flgRig) {
@@ -4046,7 +4046,7 @@ func flgLookOf(shape string, c *SFCtx) flgLook {
 				flgSword(m, p, v3(-0.1, d*0.5, 0.86), 0.2, 0.03, 1, hexc(0xd8dee2), flgLeath, hexc(0xe8e0c8))
 			}
 		}}
-	case "thranduil":
+	case "forestking":
 		return flgLook{Race: 1, B: flgB{Pose: flgPBow, Top: hexc(0xb8beb8), Pants: hexc(0x7a8078), Boot: hexc(0x4a4038), Sleeve: hexc(0xc4cac4)}, Skirt: 0.5, SkirtCol: hexc(0xbcc2bc), SkirtFlare: 0.32, Hem: hexc(0x8a2e2a), Belt: hexc(0x8a9088), Cape: 0.04, CapeCol: flgTeam(c, hexc(0x7a2c2a), 0.45), CapeW: 0.56, Hair: 3, HairCol: hexc(0xe8e0b8), Wpn: flgWElfBow, WpnL: 1.1, Haft: hexc(0x8a6a44), Guard: hexc(0xd8dce0), Quiver: true, Extra: func(m *Mesh, c *SFCtx, r *flgRig) {
 			t := r.H
 			ctr := r.HC.Add(v3(-0.006*t, 0, 0.04*t))
@@ -4078,7 +4078,7 @@ func flgLookOf(shape string, c *SFCtx) flgLook {
 		}}
 	case "dwarf_royal":
 		return flgLook{Race: 2, B: flgB{Pose: flgPTwo, Top: hexc(0x2e3a52), Pants: hexc(0x2a2e38), Boot: hexc(0x3a3430), Glove: flgLeathD, Bulk: 1.5}, Mail: hexc(0x767e84), Skirt: 0.22, SkirtCol: hexc(0x767e84), SkirtMat: MatGrate, SkirtFlare: 0.16, Hem: flgGold, Cuir: hexc(0x8a9298), Lames: 2, ChestEmb: flgERune, EmbCol: flgGold, Paul: 3, PaulStyle: 2, PaulCol: hexc(0x8a9298), PaulSz: 1.15, Vamb: hexc(0x8a9298), Greave: hexc(0x8a9298), Tasset: flgGold.Scale(0.9), Belt: flgLeathD, Cape: 0.16, CapeCol: pc.Mix(black, 0.25), Helm: 7, HelmCol: hexc(0x8a9298), HelmTrim: flgGold, Crest: 2, Beard: 3, BeardL: 0.2, BeardCol: hexc(0x4a3a2e), Ring: flgGold, Wpn: flgWHammer, WpnSz: 1.25, Blade: hexc(0x8a9298), Guard: flgGold}
-	case "zealot":
+	case "vowblade":
 		return flgLook{Race: 2, B: flgB{Pose: flgPDual, Top: hexc(0x6a4a34), Pants: hexc(0x4a3e34), Boot: hexc(0x3a3430), Sleeve: flgSkinD, Bulk: 1.46}, Skirt: 0.2, SkirtCol: flgTeam(c, hexc(0x5a4638), 0.6), SkirtFlare: 0.2, SkirtSplit: true, Belt: flgLeathD, Vamb: flgLeathD, Greave: flgLeathD, Hair: 4, HairCol: hexc(0xb05a2a), Beard: 4, BeardL: 0.24, BeardCol: hexc(0xb05a2a), Ring: flgIron, Wpn: flgWDualAxe, WpnSz: 1.1, Blade: hexc(0xa0a8ae), Guard: flgIron, Extra: func(m *Mesh, c *SFCtx, r *flgRig) {
 			m.SetMat(MatPaint)
 			for _, d := range []float64{-1, 1} {
@@ -4086,16 +4086,16 @@ func flgLookOf(shape string, c *SFCtx) flgLook {
 			}
 			m.Stud(r.Front(0.64, 0, 0.006, 1, 0.006), v3(1, 0, 0), 0.02*r.H, 0.012*r.H, flgIron)
 		}}
-	case "gloin":
+	case "axeelder":
 		return flgLook{Race: 2, B: flgB{Pose: flgPTwo, Top: hexc(0x6e3028), Pants: hexc(0x3a302c), Boot: hexc(0x3a3430), Glove: flgLeathD}, Mail: hexc(0x767e84), Skirt: 0.24, SkirtCol: hexc(0x74322a), SkirtFlare: 0.18, Hem: flgGold, Cuir: hexc(0x848c92), Lames: 1, ChestEmb: flgERune, EmbCol: flgGold, Paul: 2, PaulStyle: 2, PaulCol: hexc(0x848c92), Vamb: hexc(0x848c92), Greave: hexc(0x848c92), Belt: flgLeathD, Cape: 0.2, CapeCol: flgTeam(c, hexc(0x5a2a26), 0.45), Helm: 6, HelmCol: hexc(0x848c92), HelmTrim: flgGold, Crest: 1, Beard: 4, BeardL: 0.3, BeardCol: hexc(0xdcd8cc), Ring: flgGold, Wpn: flgWHammer, WpnSz: 1.15, Blade: hexc(0x8a9298), Guard: flgGold}
 	case "hroe":
 		return flgLook{Race: 2, B: flgB{Pose: flgPTwo, Top: hexc(0x5a2e2a), Pants: hexc(0x3a302c), Boot: hexc(0x3e3228), Glove: flgLeath}, Mail: hexc(0x6e767c), Skirt: 0.26, SkirtCol: hexc(0x5e302c), SkirtFlare: 0.18, Hem: flgBronze, Cuir: hexc(0x5a4634), Lames: 1, Paul: 2, PaulStyle: 2, PaulCol: hexc(0x6a5a48), Vamb: flgLeath, Greave: flgLeath, Belt: flgLeathD, Helm: 6, HelmCol: hexc(0x6a5a48), HelmTrim: flgBronze, Crest: 1, Beard: 3, BeardL: 0.26, BeardCol: hexc(0xa0522a), Ring: flgBronze, Wpn: flgWAxe2, WpnSz: 1.2, Blade: hexc(0xa8b0b6), Guard: flgBronze, Extra: func(m *Mesh, c *SFCtx, r *flgRig) {
 			p := r.Pelvis.Add(v3(-0.02*r.H, 0.15*r.B*r.H, 0.0))
 			flgAxe(m, p, v3(-0.2, 0.1, -0.97), 0.16, 0.04, 0.6, 4, hexc(0xa8b0b6), flgWood, flgIron)
 		}}
-	case "dain":
+	case "ironfoot":
 		return flgLook{Race: 2, B: flgB{Pose: flgPTwo, Top: hexc(0x2e4a72), Pants: hexc(0x2a3040), Boot: hexc(0x3a3430), Glove: flgLeathD, Bulk: 1.5}, Mail: hexc(0x7e868c), Skirt: 0.26, SkirtCol: hexc(0x30507a), SkirtFlare: 0.2, Hem: flgGold, Cuir: hexc(0x9aa2a8), Lames: 2, ChestEmb: flgERune, EmbCol: flgGold, Paul: 3, PaulStyle: 2, PaulCol: hexc(0x9aa2a8), PaulSz: 1.15, Vamb: hexc(0x9aa2a8), Greave: hexc(0x9aa2a8), Tasset: flgGold.Scale(0.92), Belt: flgLeathD, Cape: 0.1, CapeCol: pc.Mix(hexc(0x2a3a5a), 0.35), CapeW: 0.5, Fur: hexc(0x5a4a3c), Helm: 6, HelmCol: hexc(0x9aa2a8), HelmTrim: flgGold, Crest: 2, Crown: 7, CrownCol: flgGold, Beard: 3, BeardL: 0.3, BeardCol: hexc(0x9a8468), Ring: flgGold, Wpn: flgWHammer, WpnSz: 1.4, WpnL: 0.66, Blade: hexc(0x8a3a30), Guard: flgGold}
-	case "dale_bow":
+	case "vale_bow":
 		return flgLook{B: flgB{Pose: flgPBow, Top: hexc(0x4a5a6a), Pants: hexc(0x3e4038), Boot: flgLeath, Glove: flgLeath}, Skirt: 0.34, SkirtCol: flgTeam(c, hexc(0x4a5a6a), 0.6), SkirtFlare: 0.24, Hem: hexc(0xc8b078), Cuir: hexc(0x5c452f), Lames: 1, Belt: flgLeathD, Vamb: flgLeathD, Cape: 0.36, CapeCol: hexc(0x5a5248), Fur: hexc(0x6a5a48), Helm: 10, HelmCol: hexc(0x8a9298), Plume: hexc(0x5a4a3a), Beard: 1, BeardCol: hexc(0x6a4a30), Wpn: flgWBow, WpnL: 1.0, Quiver: true}
 	case "brand":
 		return flgLook{B: flgB{Pose: flgPBow, Top: hexc(0x34507a), Pants: hexc(0x3a3c40), Boot: flgLeath, Glove: flgLeath, Bulk: 1.05}, Mail: hexc(0x9a9480), Skirt: 0.36, SkirtCol: hexc(0x34507a), SkirtFlare: 0.26, Hem: flgGold, Cuir: hexc(0xa89868), Lames: 3, ChestEmb: flgESun, EmbCol: flgGold, Paul: 2, PaulCol: hexc(0xa89868), Belt: flgLeathD, Vamb: flgLeathD, Greave: flgLeathD, Cape: 0.12, CapeCol: pc.Mix(hexc(0x5a2a2a), 0.35), CapeW: 0.5, Fur: hexc(0x7a6a54), Hair: 2, HairCol: hexc(0x6a4a30), Beard: 1, BeardCol: hexc(0x6a4a30), Crown: 7, CrownCol: flgGold, Wpn: flgWBow, WpnL: 1.08, Haft: hexc(0x3a2e24), Guard: flgGold, Quiver: true}
@@ -4114,14 +4114,14 @@ func flgLookOf(shape string, c *SFCtx) flgLook {
 			l.B.Top = hexc(0x4a564e)
 		}
 		return l
-	case "trn_king", "arveleg", "arvedui":
+	case "trn_king", "northking", "lastking":
 		cape := pc.Mix(hexc(0x2a3448), 0.3)
 		l := flgLook{B: flgB{Pose: flgPSword, Top: hexc(0x30384a), Pants: hexc(0x2c3038), Boot: flgLeathD, Glove: flgLeathD, Bulk: 1.04}, Mail: hexc(0x90989e), Skirt: 0.32, SkirtCol: hexc(0x34405a), SkirtFlare: 0.24, Hem: hexc(0xd0d8e0), Cuir: hexc(0xa8b2b8), Lames: 3, ChestEmb: flgEStar, EmbCol: flgWhite, Paul: 3, PaulCol: hexc(0xa8b2b8), PaulSz: 1.08, Vamb: hexc(0xa8b2b8), Greave: hexc(0xa8b2b8), Tasset: hexc(0x98a2a8), Belt: flgLeathD, Cape: 0.08, CapeCol: cape, CapeW: 0.5, Helm: 9, HelmCol: hexc(0xa8b2b8), HelmTrim: hexc(0xe0e4e8), Beard: 1, BeardCol: hexc(0x3a3028), Wpn: flgWSword, WpnL: 0.66, Guard: hexc(0xd0d8e0), Shield: 5, ShW: 0.4, ShH: 0.66, ShFace: cape, ShRim: hexc(0xa8b2b8), ShEmb: flgETree, ShEmbCol: flgWhite}
 		switch shape {
-		case "arveleg":
+		case "northking":
 			l.B.Pose, l.B.Close, l.Shield, l.Wpn, l.WpnL = flgPTwo, true, 0, flgWGreatSword, 0.9
 			l.HelmTrim, l.Guard = flgGold, flgGold
-		case "arvedui":
+		case "lastking":
 			l.Fur, l.BeardCol = hexc(0x8a8478), hexc(0x6a6258)
 			l.Beard, l.BeardL = 2, 0.12
 		}

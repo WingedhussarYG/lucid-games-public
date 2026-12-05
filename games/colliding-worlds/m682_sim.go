@@ -78,7 +78,7 @@ func (g *Game) Update(dt float64) {
 	g.updateSupers(dt)
 
 	g.updateAbilities(dt)
-	g.updateCreep(dt)
+	g.updateBiomat(dt)
 	g.updateG6(dt)
 
 	for _, fn := range sfTickHooks {
@@ -962,7 +962,7 @@ func projKind(u *UnitData) int {
 		return 0
 	case u.Proj > 0:
 		return u.Proj
-	case u.Int == "TESTCAR":
+	case u.Int == "PROTOTANK" || u.Int == "RECONCAR" || u.Int == "HEAVYTANK":
 		return 2
 	case u.Cat == "gunner" || u.Int == "h_matchlock_soldier" || u.Int == "h_expedition_mounted_gunner" || u.Int == "h_expedition_mounted_gunner_v":
 		return 2
@@ -987,7 +987,7 @@ func (g *Game) fire(e *Ent, t *Ent) {
 	if v19SonicFire(g, e, t) {
 		return
 	}
-	if sc17Fire(g, e, t) {
+	if ith17Fire(g, e, t) {
 		return
 	}
 	n := 1 + e.St.ExtraProj
@@ -1224,7 +1224,7 @@ func (g *Game) dealDamage(owner, src int, st *Stats, t *Ent, frac float64) {
 	v21AfterDamage(g, src, t, actual)
 	v21AfterWeaponDamage(g, src, t, actual)
 	g.v20CombatWeaponHit(src, t, actual, dmg)
-	sc17Hit(g, src, t, dmg)
+	ith17Hit(g, src, t, dmg)
 	if t.HP <= 0 {
 		g.kill(t, owner)
 	} else if t.T == EUnit && t.Ord == OIdle && t.IsMilitary() {
@@ -1259,7 +1259,7 @@ func (g *Game) kill(e *Ent, by int) {
 		g.g9IlluPop(e)
 		return
 	}
-	if v20RypPreventDeath(g, e) || sc17PreventDeath(g, e) || v20RosterPreventDeath(g, e) || v20CombatPreventDeath(g, e) || v21PreventDeath(g, e) {
+	if v20RypPreventDeath(g, e) || ith17PreventDeath(g, e) || v20RosterPreventDeath(g, e) || v20CombatPreventDeath(g, e) || v21PreventDeath(g, e) {
 		return
 	}
 	g.v17OtherOnDeath(e)
@@ -2143,6 +2143,9 @@ func (g *Game) CanPlace(p *Player, k BKind, x, y int) bool {
 			if !p.NoFog && p.Explored != nil && !p.Explored[i] {
 				return false
 			}
+			if g.Map.IsIce(i) && bdefs[k].Water {
+				return false // 얼어붙은 바다: 항구·어망 자리 아님(땅 건물 규칙은 지형 값 그대로)
+			}
 			if g.Map.T[i] == TWater {
 				water++
 			}
@@ -2234,7 +2237,7 @@ func (g *Game) CanBuildKind(p *Player, k BKind) (bool, string) {
 	}
 	hasTC := g.count(p.ID, func(e *Ent) bool { return e.T == EBuilding && e.BK == BTownCenter }) > 0
 	if k == BTownCenter && p.Age < 2 && g.S.Mode != "sudden" && hasTC {
-		return false, "성주 시대 필요"
+		return false, "연맹기 필요"
 	}
 	if k == BTownCenter && g.S.Mode == "sudden" && hasTC {
 		return false, fmt.Sprintf("서든 데스: %s 추가 불가", bldNameFor(p, BTownCenter))

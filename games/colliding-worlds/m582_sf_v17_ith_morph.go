@@ -15,7 +15,7 @@ func init() {
 		{"leonard", "subu_tank", "subu_tank_siege", "항목", true},
 		{"leonard", "subu_semomot", "subu_semomot_defender", "항목", true},
 		{"irkein", "irk_phase_relay", "irk_phase_relay_phase", "항목", true},
-		{"irkein", "irk_observer", "irk_observer_siege", "항목", true},
+		{"irkein", "irk_watcher", "irk_watcher_siege", "항목", true},
 	} {
 		d := d
 		sfAddUnits(d.fac, func(f *SFFaction) {
@@ -34,7 +34,7 @@ func init() {
 				alt = f.U(clone)
 			}
 			alt.Bld = NumBKinds
-			sc17MorphOnly[d.alt] = true
+			ith17MorphOnly[d.alt] = true
 			hp := base.HP
 			if hp == 0 {
 				hp = roleTmpls[base.Role].hp * abOr(base.Pow, 1)
@@ -60,7 +60,7 @@ func init() {
 					u.Attacks = [][2]int{{clsPierce, 75}}
 					u.Blast = 0
 				}
-				if d.alt == "irk_observer_siege" {
+				if d.alt == "irk_watcher_siege" {
 					u.LOS *= 1.5
 				}
 			}
@@ -75,26 +75,26 @@ func init() {
 			}
 
 			for _, pair := range [][2]*SFUnit{{base, alt}, {alt, base}} {
-				a := SFAbility{Key: "sc17_mode_" + pair[1].Key, Name: pair[1].Name + " 전환", Kind: AbCustom, Tgt: AtSelf, Cool: 1, Dur: 2, Unit: pair[1].Key, Age: pair[1].Age, Col: abcEMP, Desc: ""}
-				sc17Set(pair[0].Key, a)
-				sfAbCustom[a.Key] = sc17FreeMorph
-				sfAbCustomAI[a.Key] = sc17MorphAI
+				a := SFAbility{Key: "ith17_mode_" + pair[1].Key, Name: pair[1].Name + " 전환", Kind: AbCustom, Tgt: AtSelf, Cool: 1, Dur: 2, Unit: pair[1].Key, Age: pair[1].Age, Col: abcEMP, Desc: ""}
+				ith17Set(pair[0].Key, a)
+				sfAbCustom[a.Key] = ith17FreeMorph
+				sfAbCustomAI[a.Key] = ith17MorphAI
 			}
 		})
 	}
 	sfAddUnits("kabilavanguard", func(f *SFFaction) {
-		for _, pair := range [][2]string{{"kvg_kavilastrider", "kvg_vigaboz"}, {"kvg_kavilastrider2", "kvg_vigaboz"}, {"kvg_ribike", "kvg_donoze"}, {"kvg_barbstrider", "kvg_luguri"}, {"kvg_meranez", "kvg_dekudom"}, {"kvg_nabofez", "kvg_tomogeg"}, {"kvg_shalewing", "kvg_guardian"}, {"kvg_shalewing", "kvg_seduvag"}} {
+		for _, pair := range [][2]string{{"kvg_kavilastrider", "kvg_vigaboz"}, {"kvg_kavilastrider2", "kvg_vigaboz"}, {"kvg_ribike", "kvg_donoze"}, {"kvg_barbstrider", "kvg_luguri"}, {"kvg_meranez", "kvg_dekudom"}, {"kvg_nabofez", "kvg_tomogeg"}, {"kvg_shalewing", "kvg_bombardwing"}, {"kvg_shalewing", "kvg_seduvag"}} {
 			target := f.byKey[pair[1]]
 			if target == nil {
 				continue
 			}
-			a := SFAbility{Key: "sc17_evolve_" + pair[1], Name: target.Name + " 변태", Kind: AbCustom, Tgt: AtSelf, Cool: 1, Unit: pair[1], Age: target.Age, Col: abcKabilavanguard, Desc: ""}
-			sc17Set(pair[0], a)
-			sfAbCustom[a.Key] = sc17PaidMorph
-			sfAbCustomAI[a.Key] = sc17MorphAI
-			sc17MorphOnly[pair[1]] = true
+			a := SFAbility{Key: "ith17_evolve_" + pair[1], Name: target.Name + " 변태", Kind: AbCustom, Tgt: AtSelf, Cool: 1, Unit: pair[1], Age: target.Age, Col: abcKabilavanguard, Desc: ""}
+			ith17Set(pair[0], a)
+			sfAbCustom[a.Key] = ith17PaidMorph
+			sfAbCustomAI[a.Key] = ith17MorphAI
+			ith17MorphOnly[pair[1]] = true
 
-			sc17MorphBuildings[pair[1]] = target.Bld
+			ith17MorphBuildings[pair[1]] = target.Bld
 			target.Bld = NumBKinds
 		}
 	})
@@ -102,24 +102,24 @@ func init() {
 		{"irk_sage_warden irk_shade_warden", "bavoru", "irk_bavoru", "부대"},
 		{"irk_shade_warden", "shade_luminar", "irk_shade_luminar", "부대"},
 	} {
-		a := SFAbility{Key: d.key, Name: d.name, Kind: AbCustom, Tgt: AtSelf, Cool: 1, Dur: 8, Unit: d.target, Count: 2, Col: abcPsi, Desc: ""}
-		sc17Set(d.src, a)
-		sfAbCustom[d.key] = sc17Merge
-		sfAbCustomAI[d.key] = sc17MorphAI
+		a := SFAbility{Key: d.key, Name: d.name, Kind: AbCustom, Tgt: AtSelf, Cool: 1, Dur: 8, Unit: d.target, Count: 2, Col: abcMind, Desc: ""}
+		ith17Set(d.src, a)
+		sfAbCustom[d.key] = ith17Merge
+		sfAbCustomAI[d.key] = ith17MorphAI
 	}
 	sfAddUnits("irkein", func(f *SFFaction) {
 		for _, k := range []string{"irk_bavoru", "irk_shade_luminar"} {
 			if su := f.byKey[k]; su != nil {
-				sc17MorphOnly[k] = true
+				ith17MorphOnly[k] = true
 				su.Bld = NumBKinds
 			}
 		}
 	})
 }
 
-var sc17MorphBuildings = map[string]BKind{}
+var ith17MorphBuildings = map[string]BKind{}
 
-func sc17MorphTarget(e *Ent, a *SFAbility) *SFUnit {
+func ith17MorphTarget(e *Ent, a *SFAbility) *SFUnit {
 	if e.U == nil {
 		return nil
 	}
@@ -129,14 +129,14 @@ func sc17MorphTarget(e *Ent, a *SFAbility) *SFUnit {
 	}
 	return f.byKey[a.Unit]
 }
-func sc17FreeMorph(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
-	return sc17MorphStart(g, e, a, false)
+func ith17FreeMorph(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
+	return ith17MorphStart(g, e, a, false)
 }
-func sc17PaidMorph(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
-	return sc17MorphStart(g, e, a, true)
+func ith17PaidMorph(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
+	return ith17MorphStart(g, e, a, true)
 }
-func sc17MorphStart(g *Game, e *Ent, a *SFAbility, paid bool) bool {
-	target := sc17MorphTarget(e, a)
+func ith17MorphStart(g *Game, e *Ent, a *SFAbility, paid bool) bool {
+	target := ith17MorphTarget(e, a)
 	if target != nil && target.Line != "" {
 		for _, l := range LinesFor(g.P[e.Owner].Civ) {
 			if l.Key == "sf:"+target.Line {
@@ -145,7 +145,7 @@ func sc17MorphStart(g *Game, e *Ent, a *SFAbility, paid bool) bool {
 			}
 		}
 	}
-	if target == nil || target.U == nil || sc17State(e, sc17MorphDue) > g.Time {
+	if target == nil || target.U == nil || ith17State(e, ith17MorphDue) > g.Time {
 		return false
 	}
 	if !target.U.Fly && !g.Map.Passable(int(e.X), int(e.Y), target.U.Cat == "ship") {
@@ -161,7 +161,7 @@ func sc17MorphStart(g *Game, e *Ent, a *SFAbility, paid bool) bool {
 	}
 	if paid {
 		bld := target.Bld
-		if b, ok := sc17MorphBuildings[a.Unit]; ok {
+		if b, ok := ith17MorphBuildings[a.Unit]; ok {
 			bld = b
 		}
 		if bld < NumBKinds && g.count(p.ID, func(b *Ent) bool { return b.T == EBuilding && b.BK == bld && b.Built }) == 0 {
@@ -171,11 +171,11 @@ func sc17MorphStart(g *Game, e *Ent, a *SFAbility, paid bool) bool {
 			return false
 		}
 		g.updatePop()
-		if sc17Key(e) == sc17Larva && sfPopGive(target.U) == 0 && p.Pop >= p.PopCap {
+		if ith17Key(e) == ith17Grub && sfPopGive(target.U) == 0 && p.Pop >= p.PopCap {
 			return false
 		}
 		cost := p.UnitCost(target.U)
-		if sc17Key(e) != sc17Larva {
+		if ith17Key(e) != ith17Grub {
 			c := p.UnitCost(e.U)
 			cost = Cost{F: math.Max(0, cost.F-c.F), W: math.Max(0, cost.W-c.W), G: math.Max(0, cost.G-c.G), S: math.Max(0, cost.S-c.S)}
 		}
@@ -185,17 +185,17 @@ func sc17MorphStart(g *Game, e *Ent, a *SFAbility, paid bool) bool {
 		dur = math.Max(1, p.TrainTime(target.U, bld))
 	}
 	dur = r24zMorphDur(p, a, target, dur)
-	s := sc17St(g, e)
-	s.Cool[sc17MorphUID] = float64(target.ID)
-	s.Cool[sc17MorphDue] = g.Time + dur
+	s := ith17St(g, e)
+	s.Cool[ith17MorphUID] = float64(target.ID)
+	s.Cool[ith17MorphDue] = g.Time + dur
 	e.StunT = math.Max(e.StunT, g.Time+dur)
 	e.Ord, e.Tgt, e.Path, e.Moving = OIdle, 0, nil, false
 	g.abFXAdd(afxPulse, e.X, e.Y, e.X, e.Y, 1, a.Col, dur)
 	g.updatePop()
 	return true
 }
-func sc17FinishMorph(g *Game, e *Ent) {
-	u := GD.Units[int(sc17State(e, sc17MorphUID))]
+func ith17FinishMorph(g *Game, e *Ent) {
+	u := GD.Units[int(ith17State(e, ith17MorphUID))]
 	if u == nil {
 		return
 	}
@@ -209,8 +209,8 @@ func sc17FinishMorph(g *Game, e *Ent) {
 	e.St = entStats(g.P[e.Owner], e)
 	e.HP = math.Max(1, e.St.HP*hp)
 	e.Shield = e.St.Shield * sh
-	delete(e.Ab.Cool, sc17MorphDue)
-	delete(e.Ab.Cool, sc17MorphUID)
+	delete(e.Ab.Cool, ith17MorphDue)
+	delete(e.Ab.Cool, ith17MorphUID)
 	e.Path = nil
 	e.Ord = OIdle
 	e.Moving = false
@@ -221,14 +221,14 @@ func sc17FinishMorph(g *Game, e *Ent) {
 	g.ab.detT = 0
 	g.updatePop()
 }
-func sc17Merge(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
+func ith17Merge(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 	var mate *Ent
 	dist := 8.0
 	for _, o := range g.Kuli {
 		if o == e || o.Dead || o.Owner != e.Owner || o.In != 0 || o.StunT > g.Time {
 			continue
 		}
-		k := sc17Key(o)
+		k := ith17Key(o)
 		if a.Key == "shade_luminar" && k != "irk_shade_warden" {
 			continue
 		}
@@ -239,7 +239,7 @@ func sc17Merge(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 			mate, dist = o, d
 		}
 	}
-	if mate == nil || !sc17MorphStart(g, e, a, false) {
+	if mate == nil || !ith17MorphStart(g, e, a, false) {
 		return false
 	}
 	e.HP = e.St.HP * (e.HP/e.St.HP + mate.HP/mate.St.HP) / 2
@@ -248,22 +248,22 @@ func sc17Merge(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 	g.updatePop()
 	return true
 }
-func sc17PowerAt(g *Game, owner int, x, y float64) bool {
+func ith17PowerAt(g *Game, owner int, x, y float64) bool {
 	for _, e := range g.Kuli {
-		if !e.Dead && e.In == 0 && e.Owner == owner && e.StunT <= g.Time && sc17Key(e) == "irk_phase_relay_phase" && math.Hypot(e.X-x, e.Y-y) <= powerR {
+		if !e.Dead && e.In == 0 && e.Owner == owner && e.StunT <= g.Time && ith17Key(e) == "irk_phase_relay_phase" && math.Hypot(e.X-x, e.Y-y) <= powerR {
 			return true
 		}
 	}
 	return false
 }
-func sc17MorphAI(ai *AI, g *Game, p *Player, e *Ent, a *SFAbility) bool {
+func ith17MorphAI(ai *AI, g *Game, p *Player, e *Ent, a *SFAbility) bool {
 	if a.Count == 2 {
 		if e.Ab != nil && e.Ab.Energy > 30 {
 			return false
 		}
 		return g.CmdAbility(e, a.Key, e.X, e.Y, nil)
 	}
-	if sc17Key(e) == sc17Larva {
+	if ith17Key(e) == ith17Grub {
 		choice := "kvg_kavilastrider"
 		workers := g.count(p.ID, func(o *Ent) bool { return o.IsVillager() })
 		if p.Pop >= p.PopCap-2 {
@@ -278,7 +278,7 @@ func sc17MorphAI(ai *AI, g *Game, p *Player, e *Ent, a *SFAbility) bool {
 		}
 		return g.CmdAbility(e, a.Key, e.X, e.Y, nil)
 	}
-	if strings.HasPrefix(a.Key, "sc17_evolve_") {
+	if strings.HasPrefix(a.Key, "ith17_evolve_") {
 		if e.ID%3 != 0 || p.Pop < 10 {
 			return false
 		}
@@ -302,9 +302,9 @@ func sc17MorphAI(ai *AI, g *Game, p *Player, e *Ent, a *SFAbility) bool {
 		want = air || !ground
 	case "subu_tank", "subu_fomapo":
 		want = !ground
-	case "irk_observer_siege":
+	case "irk_watcher_siege":
 		want = e.Stand
-	case "irk_observer":
+	case "irk_watcher":
 		want = e.Ord == OMove || e.Ord == OAttackMove
 	case "irk_phase_relay_phase":
 		for _, b := range g.Kuli {

@@ -154,7 +154,7 @@ func mofiRoleDesc(r Role) string {
 	case RHero:
 		return "고유 능력을 가진 영웅입니다. 살아 있는 동안 한 명만 보유하며 사망 후 다시 생산할 수 있습니다."
 	case RLeader:
-		return "국왕 시해 전투에서 보호해야 하는 군세의 지휘자입니다."
+		return "국왕 수호전에서 보호해야 하는 군세의 지휘자입니다."
 	case RFisher:
 		return "물고기를 채집하는 어선입니다."
 	case RTrader:
@@ -201,16 +201,16 @@ func mofiUndead(f *SFFaction) {
 		{"skeleton", "항목", "skeleton", "항목", RMelee, BBarracks, 0, 1, 90, 12, .7},
 		{"skeleton_spear", "항목", "spear", "항목", RAntiArmor, BBarracks, 0, 1, 100, 15, .9},
 		{"skeleton_archer", "항목", "bow", "항목", RAntiAir, BArchery, 0, 1, 75, 14, 5},
-		{"ghoul", "항목", "ghoul", "항목", RMelee, BBarracks, 0, .95, 130, 17, .6},
-		{"grave_guard", "항목", "biluzav", "항목", RElite, BBarracks, 1, 1.05, 200, 23, .7},
-		{"tomb_guard", "항목", "domilos", "항목", RElite, BBarracks, 1, 1.05, 220, 25, .8},
+		{"ravener", "항목", "ravener", "항목", RMelee, BBarracks, 0, .95, 130, 17, .6},
+		{"mound_guard", "항목", "biluzav", "항목", RElite, BBarracks, 1, 1.05, 200, 23, .7},
+		{"barrow_guard", "항목", "domilos", "항목", RElite, BBarracks, 1, 1.05, 220, 25, .8},
 		{"black_knight", "항목", "lezavit", "항목", RMounted, BStable, 1, 1.65, 250, 25, .8},
-		{"blood_knight", "항목", "tavuveg", "항목", RMounted, BStable, 2, 1.75, 330, 34, .8},
+		{"crimson_knight", "항목", "tavuveg", "항목", RMounted, BStable, 2, 1.75, 330, 34, .8},
 		{"tifazol", "항목", "tifazol", "항목", RMounted, BStable, 2, 1.65, 240, 28, 1},
 		{"necromancer", "항목", "necromancer", "항목", RCaster, BMonastery, 1, 1, 120, 15, 5},
 		{"sagifo_priest", "항목", "sagifo", "항목", RMedic, BMonastery, 1, 1, 125, 0, 0},
 		{"dufope", "항목", "ghost", "항목", RCaster, BMonastery, 1, 1.1, 130, 18, 5},
-		{"crypt_horror", "항목", "horror", "항목", RBeast, BStable, 1, 1.8, 340, 30, .8},
+		{"vault_horror", "항목", "horror", "항목", RBeast, BStable, 1, 1.8, 340, 30, .8},
 		{"potimiz", "항목", "potimiz", "항목", RFighter, BAirbase, 1, 1.8, 230, 27, 3},
 		{"forotir", "항목", "forotir", "항목", RGunship, BAirbase, 3, 3, 650, 48, 5},
 		{"budozi_engine", "항목", "budozi", "항목", RCaster, BSpecA, 2, 2, 480, 28, 5},
@@ -225,7 +225,7 @@ func mofiUndead(f *SFFaction) {
 		{"deckhand", "항목", "deckhand", "항목", RMelee, BBarracks, 0, 1, 105, 12, .7},
 		{"handgunvoru", "항목", "handgun", "항목", RAntiAir, BArchery, 1, 1, 90, 21, 6},
 		{"depth_guard", "항목", "dikinul", "항목", RElite, BBarracks, 2, 1.15, 260, 33, .7},
-		{"deck_gunner", "항목", "deckgun", "항목", RAntiAir, BArchery, 2, 1.05, 105, 32, 8},
+		{"ship_gunner", "항목", "deckgun", "항목", RAntiAir, BArchery, 2, 1.05, 105, 32, 8},
 		{"mortar", "항목", "mortar", "항목", RArtillery, BSiege, 1, 1.5, 230, 58, 10},
 		{"muletig", "항목", "muletig", "항목", RBeast, BStable, 2, 2, 400, 41, 1},
 		{"gemoraz", "항목", "gemoraz", "항목", RArtillery, BSpecB, 3, 3.5, 920, 82, 10},
@@ -235,7 +235,7 @@ func mofiUndead(f *SFFaction) {
 		{"crawler", "항목", "crawler", "항목", RArtillery, BSiege, 3, 2.6, 550, 77, 11},
 		{"sarofab", "항목", "sarofab", "항목", RMelee, BBarracks, 1, 1.05, 145, 18, .7},
 		{"fidilod", "항목", "fidilod", "항목", RElite, BSpecA, 2, 1.15, 225, 29, .8},
-		{"crypt_flayer", "항목", "flayer", "항목", RFighter, BAirbase, 2, 1.9, 300, 32, 3},
+		{"vault_flayer", "항목", "flayer", "항목", RFighter, BAirbase, 2, 1.9, 300, 32, 3},
 		{"rekedo", "항목", "rekedo", "항목", RHero, BCastle, 3, 2.8, 1250, 48, 7},
 		{"fugumer", "항목", "furiduz", "항목", RHero, BCastle, 2, 1.2, 620, 36, .8},
 		{"natesar", "항목", "bomizov", "항목", RHero, BCastle, 2, 1.15, 570, 31, .8},

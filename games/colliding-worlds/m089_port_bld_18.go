@@ -6,7 +6,7 @@ import (
 
 func pltrTent(b *fleBS, m *Mesh, x, y, r, h float64) {
 	col := hexc(0x6a5440)
-	if b.Fac == fleMord {
+	if b.Fac == fleAshland {
 		col = hexc(0x4e3c30)
 	}
 	n := 12
@@ -65,7 +65,7 @@ func pltrTent(b *fleBS, m *Mesh, x, y, r, h float64) {
 	m.Glow(b.Glow.Scale(0.85), v3(fx, fy-0.04, 0.07), v3(fx, fy+0.04, 0.07), v3(fx+0.01, fy, 0.15))
 }
 
-func pltrOrthancMass(m *Mesh, b *fleBS, hw float64) {
+func pltrSpirekeepMass(m *Mesh, b *fleBS, hw float64) {
 	z0, H := 0.45, 8.3
 	black := hexc(0x26292b)
 	m.SetMat(MatCut)
@@ -136,7 +136,7 @@ func pltrOrthancMass(m *Mesh, b *fleBS, hw float64) {
 	}
 }
 
-func pltrBaradMass(m *Mesh, b *fleBS, hw float64) {
+func pltrBlackspireMass(m *Mesh, b *fleBS, hw float64) {
 	black := hexc(0x262122)
 	for j := 0; j < 6; j++ {
 		ang := float64(j)*math.Pi/3 + math.Pi/6
@@ -248,7 +248,7 @@ func pltrEntAge(b *flgBB, z float64) {
 	}
 }
 
-func pltrOrthancMass2(m *Mesh, b *fleBS, hw float64) {
+func pltrSpirekeepMass2(m *Mesh, b *fleBS, hw float64) {
 	z0, H := 0.45, 8.3
 	black := hexc(0x26292b)
 	for _, tt := range []float64{0.3, 0.55, 0.78} {
@@ -280,7 +280,7 @@ func pltrOrthancMass2(m *Mesh, b *fleBS, hw float64) {
 	}
 }
 
-func pltrBaradMass2(m *Mesh, b *fleBS, hw float64) {
+func pltrBlackspireMass2(m *Mesh, b *fleBS, hw float64) {
 	black := hexc(0x262122)
 	z0, H := 2.75, 6.0
 	for _, tt := range []float64{0.4, 0.62, 0.85} {
@@ -330,7 +330,7 @@ func pltrBaradMass2(m *Mesh, b *fleBS, hw float64) {
 	}
 }
 
-func pltrBaradMass3(m *Mesh, b *fleBS, hw float64) {
+func pltrBlackspireMass3(m *Mesh, b *fleBS, hw float64) {
 	black := hexc(0x262122)
 	z0, H := 2.75, 6.0
 	b.ringJoints(m, 0, 0, z0, z0+H*0.4, 1.1, 0.85, 6, 0.085)
@@ -339,7 +339,7 @@ func pltrBaradMass3(m *Mesh, b *fleBS, hw float64) {
 	for tier := 0; tier < 2; tier++ {
 		r := hw * ternF(tier == 0, 0.6, 0.45)
 		z := ternF(tier == 0, 0.95, 1.85)
-		pltrBaradTowers(m, b, r, z, float64(tier)*math.Pi/6, 1.0-0.2*float64(tier))
+		pltrBlackspireTowers(m, b, r, z, float64(tier)*math.Pi/6, 1.0-0.2*float64(tier))
 	}
 	for i := 0; i < 3; i++ {
 		rr := hw * (0.85 - 0.18*float64(i))
@@ -358,7 +358,7 @@ func pltrBaradMass3(m *Mesh, b *fleBS, hw float64) {
 	_ = black
 }
 
-func pltrBaradTowers(m *Mesh, b *fleBS, r, z, rot, th float64) {
+func pltrBlackspireTowers(m *Mesh, b *fleBS, r, z, rot, th float64) {
 	black := hexc(0x262122)
 	for j := 0; j < 6; j++ {
 		ang := float64(j)*math.Pi/3 + rot
@@ -385,7 +385,7 @@ func pltrBaradTowers(m *Mesh, b *fleBS, r, z, rot, th float64) {
 	}
 }
 
-func pltrOrthancMass3(m *Mesh, b *fleBS) {
+func pltrSpirekeepMass3(m *Mesh, b *fleBS) {
 	z0, H := 0.45, 8.3
 	b.ringJoints(m, 0, 0, z0+H*0.5, z0+H, 0.7, 0.6, 8, 0.16)
 	for i := 0; i < 4; i++ {
@@ -660,7 +660,7 @@ func pltrEvilGate(b *fleBS, L, h, dz, dh float64) *Mesh {
 	if !gob {
 		for _, u := range []float64{0.4, L - 0.4} {
 			for _, zz := range []float64{0.3, 0.62} {
-				pltrIronBand(m, b, u, 0.5, 0.05+h*zz, 0.32*(1-0.06*zz), ternInt(b.Fac == fleMord, 6, 8))
+				pltrIronBand(m, b, u, 0.5, 0.05+h*zz, 0.32*(1-0.06*zz), ternInt(b.Fac == fleAshland, 6, 8))
 			}
 		}
 		m.SetMat(MatCut)
@@ -716,14 +716,14 @@ func pltrEvilGate(b *fleBS, L, h, dz, dh float64) *Mesh {
 	}
 	if a >= 3 {
 		switch b.Fac {
-		case fleMord:
+		case fleAshland:
 			m.SetMat(MatMetal)
 			for i := 0; i < 7; i++ {
 				u := 0.8 + (L-1.6)*float64(i)/6
 				hh := 0.14 + 0.08*float64(1-abs(i-3)%2) + 0.06*float64(3-abs(i-3))/3
 				xpcSpike(m, v3(u, 0.5, h*0.95+0.06), v3(u, 0.58, h*0.95+0.06+hh), 0.03, b.Iron)
 			}
-		case fleIsen:
+		case fleIronvale:
 			m.SetMat(MatPlank)
 			fleBlk(m, L/2, 0.82, h*0.95, h*0.95+0.03, L-1.3, 0.16, L-1.3, 0.16, b.Wood, b.Wood.Scale(1.1))
 			m.SetMat(MatBark)
@@ -841,7 +841,7 @@ func pwc3LgAge(b *fwbB) {
 			ph := 0.62 + 0.06*float64(a)
 			f := fwbWF(0, 0, 0.14, math.Pi/4)
 			pwc3LgArch(b, f.P(-0.3, 0, ph+0.02), f.P(0.3, 0, ph+0.02), 0.16, 0.035)
-			lgPylon(b, -0.24, -0.24, 0.14, 0.09, 0.86, math.Pi/4, true)
+			lgPwrnode(b, -0.24, -0.24, 0.14, 0.09, 0.86, math.Pi/4, true)
 		}
 	case BMonastery:
 		if a >= 1 {
@@ -857,7 +857,7 @@ func pwc3LgAge(b *fwbB) {
 			}
 		}
 		if a >= 3 {
-			lgPylon(b, 0, 0, 0.52, 0.07, 0.34, math.Pi/4, true)
+			lgPwrnode(b, 0, 0, 0.52, 0.07, 0.34, math.Pi/4, true)
 		}
 	case BUniversity:
 		if a >= 1 {
@@ -881,7 +881,7 @@ func pwc3LgAge(b *fwbB) {
 		}
 		if a >= 3 {
 			top := 0.72 + 0.03*float64(a)
-			lgPylon(b, 0, 0, top+0.28, 0.06, 0.26, math.Pi/4, true)
+			lgPwrnode(b, 0, 0, top+0.28, 0.06, 0.26, math.Pi/4, true)
 		}
 	case BCastle:
 		if a >= 1 {
@@ -922,7 +922,7 @@ func pwc3LgAge(b *fwbB) {
 		}
 		if a >= 3 {
 			lgTower(b, 0.26, -0.32, 0.02, 0.36, 0.06)
-			lgPylon(b, 0, 0, 0.98, 0.05, 0.24, math.Pi/4, true)
+			lgPwrnode(b, 0, 0, 0.98, 0.05, 0.24, math.Pi/4, true)
 		}
 	}
 }
@@ -3576,8 +3576,8 @@ func pwcUdAge(b *fwbB) {
 			pwcUdMausoleum(b, -.34, -.34, .2, .16)
 		}
 		if a >= 3 {
-			pwcUdGargoyle(b, .4, -.12, .2, .07, 0)
-			pwcUdGargoyle(b, -.12, .4, .2, .07, math.Pi/2)
+			pwcUdStonewing(b, .4, -.12, .2, .07, 0)
+			pwcUdStonewing(b, -.12, .4, .2, .07, math.Pi/2)
 			b.flag(-.42, .2, .02, .34)
 		}
 	case BStable:

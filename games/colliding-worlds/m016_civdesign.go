@@ -168,7 +168,7 @@ var civShapes = map[string]civShapeDef{
 	"Khmer":       {hDefault, cPrangCap, kDefault, eWheel, emGold, hexc(0x6a4a2a), 0},
 	"Malay":       {hDefault, cHornCap, kDefault, eWaves, emGold, hexc(0x2a5a3a), 0},
 	"Vietnamese":  {hViet, cVietCap, kDefault, eSun, emGold, hexc(0x2a4a2a), hk(HelmStraw)},
-	"Hindustanis": {hHaveli, cChhatri, kRedFort, eSun, emGold, hexc(0x2a5a3a), hk(HelmTurban)},
+	"Hindustan":   {hHaveli, cChhatri, kRedFort, eSun, emGold, hexc(0x2a5a3a), hk(HelmTurban)},
 	"Bengalis":    {hDefault, cDefault, kDefault, eWheel, emGold, hexc(0xa83a2a), hk(HelmTurban)},
 	"Dravidians":  {hDefault, cDefault, kDefault, eWheel, emGold, hexc(0xc8902a), 0},
 	"Gurjaras":    {hVeranda, cShikhara, kDefault, eSun, emRed, hexc(0xc85a2a), hk(HelmTurban)},

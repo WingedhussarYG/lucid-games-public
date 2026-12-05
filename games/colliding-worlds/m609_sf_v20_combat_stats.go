@@ -7,24 +7,24 @@ func v20CombatPermanentStats(p *Player, e *Ent, base *Stats) *Stats {
 		return base
 	}
 	hp, atk := 1.0, 1.0
-	switch sc17Key(e) {
+	switch ith17Key(e) {
 	case "kvg_madebe":
-		hp += .25 * sc17State(e, "_v20_growth")
+		hp += .25 * ith17State(e, "_v20_growth")
 	case "kvg_vuluve":
-		level := math.Min(10, math.Floor(sc17State(e, "_v20_essence")/5))
+		level := math.Min(10, math.Floor(ith17State(e, "_v20_essence")/5))
 		hp += .1 * level
 		atk += .08 * level
 	case "kvg_kese":
-		if sc17State(e, "_v20_super_kese") > 0 {
+		if ith17State(e, "_v20_super_kese") > 0 {
 			hp = 1.25
 		}
 	}
-	rank := math.Min(3, math.Floor(sc17State(e, "_v20_royal_xp")/300))
+	rank := math.Min(3, math.Floor(ith17State(e, "_v20_royal_xp")/300))
 	hp += .15 * rank
 	atk += .1 * rank
 	weapon := 0
-	if sc17Key(e) == "subu_sovepub" {
-		weapon = int(sc17State(e, "_v20_memu_weapon"))
+	if ith17Key(e) == "subu_sovepub" {
+		weapon = int(ith17State(e, "_v20_memu_weapon"))
 	}
 	if hp == 1 && atk == 1 && weapon == 0 {
 		return base

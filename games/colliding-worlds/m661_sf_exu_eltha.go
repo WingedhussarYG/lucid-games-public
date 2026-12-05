@@ -65,7 +65,7 @@ func buildQWEltha(f *SFFaction) {
 	publicRegisterUnit(f, 52280, "elt_kiru", "")
 	publicRegisterUnit(f, 52281, "elt_dca", "")
 	publicRegisterUnit(f, 52282, "elt_vozamiz", "")
-	publicRegisterUnit(f, 52283, "elt_inquisitor", "")
+	publicRegisterUnit(f, 52283, "elt_interrogator", "")
 	publicRegisterUnit(f, 52284, "elt_pevonom", "")
 	publicRegisterUnit(f, 52285, "elt_throne", "")
 	saints := []struct {

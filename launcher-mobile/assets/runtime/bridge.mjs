@@ -34,7 +34,26 @@ const bucket={get:getObject,head:key=>getObject(key,true),
   async put(key,value){const bytes=await new Response(value).arrayBuffer();await host(objectUrl(key),{method:'PUT',body:bytes});return{key,size:bytes.byteLength};},
   async delete(keys){for(const key of Array.isArray(keys)?keys:[keys])await host(objectUrl(key),{method:'DELETE'});}
 };
-const context={headers:new Headers(),mode:boot.mode,env:{DB:d1,BUCKET:bucket,DEVELOPER_BOOTSTRAP_EMAIL:'sandbox@portable.local',AZURE_DEVELOPER_EMAIL:'sandbox@portable.local',CHRONICA_DEVELOPER_EMAIL:'sandbox@portable.local',DEVELOPER_EMAILS:'sandbox@portable.local'}};
+// Sports Empire: the owner careers of the other manager games on this device. The app opens their databases read-only
+// (/__mobile/peer-sql runs SELECT statements only) and serves their save objects; the exported slots are unified-save data.
+const CAREER_GAMES=['touchline-manager','dugout-manager','gridiron-manager','pit-manager','e-champion-manager'];
+async function localCareers(){
+ const {transfer}=await import('/__mobile/saves.mjs'),games={};
+ for(const game of CAREER_GAMES)for(const peerMode of ['player','sandbox']){
+  const q='game='+encodeURIComponent(game)+'&mode='+peerMode;
+  try{
+   if(!(await (await host('peer?'+q)).json()).exists)continue;
+   class Peer{constructor(sql,args=[]){this.sql=sql;this.args=args.map(bindValue);}bind(...a){return new Peer(this.sql,a);}
+    async all(){return (await host('peer-sql?'+q,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sql:this.sql,args:this.args})})).json();}
+    async first(c){const row=(await this.all()).results[0];return c?row?.[c]??null:row??null;}}
+   const peerBucket={async get(key){const r=await realFetch('/__mobile/peer-object?'+q+'&key='+encodeURIComponent(key),{headers:auth});if(r.status===404)return null;if(!r.ok)throw Error('Object store unavailable');const bytes=await r.arrayBuffer();return {arrayBuffer:async()=>bytes,text:()=>new Response(bytes).text(),json:()=>new Response(bytes).json()};}};
+   const {saves}=await transfer({action:'export'},{boot:{slug:game,mode:peerMode,title:game},d1:{prepare:sql=>new Peer(sql)},bucket:peerBucket});
+   if(saves.length)(games[game]||={saves:[]}).saves.push(...saves);
+  }catch(e){console.warn('lgp: careers of '+game+' not read: '+e.message);}
+ }
+ return games;
+}
+const context={headers:new Headers(),mode:boot.mode,env:{...(boot.slug==='sports-empire'?{LOCAL_CAREERS:localCareers}:{}),DB:d1,BUCKET:bucket,DEVELOPER_BOOTSTRAP_EMAIL:'sandbox@portable.local',AZURE_DEVELOPER_EMAIL:'sandbox@portable.local',CHRONICA_DEVELOPER_EMAIL:'sandbox@portable.local',DEVELOPER_EMAILS:'sandbox@portable.local'}};
 globalThis.__portableContext={getStore:()=>context};
 const api=await import('/__mobile/routes.mjs');
 // A save imported before the import kept the stored revision at or above the state's action guard
@@ -63,6 +82,8 @@ async function dispatch(req){
   context.headers=h;
   if(url.pathname.startsWith('/api/portable')||url.pathname==='/api/bridge'||url.pathname==='/api/empire'&&boot.slug!=='sports-empire'||url.pathname.startsWith('/api/pvp'))return json({error:'Online feature'},409);
   if(url.pathname==='/api/config')return json({googleClientId:''});
+  // user mods (checked by the app, lib/mods.dart): read-only, the same manifest as window.__PORTABLE__.mods
+  if(url.pathname==='/api/mods')return req.method==='GET'?json(boot.mods&&typeof boot.mods==='object'?boot.mods:{schema:1,game:boot.slug,mods:[]}):json({error:'GET required'},405);
   if(['azure-voyage','chronica-divina'].includes(boot.slug))url.searchParams.set('mode',boot.mode);
   if(boot.slug==='sports-empire')url.searchParams.set('mode',boot.mode==='sandbox'?'sandbox':'normal');
   let body;

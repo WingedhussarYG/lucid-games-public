@@ -42,6 +42,8 @@ type Map struct {
 
 	Hover bool
 
+	Ice []bool // 얼어붙은 바다(m719_sea_ice.go). nil = 없음
+
 	comp []int32
 
 	ff    []uint8
@@ -69,7 +71,7 @@ func (m *Map) TerrainOK(x, y int, water bool) bool {
 		return false
 	}
 	if water {
-		return shipWaterT(m.T[m.I(x, y)]) || m.Hover && !voidMap()
+		return m.ShipWater(m.I(x, y)) || m.Hover && !voidMap()
 	}
 	return m.T[m.I(x, y)] != TWater || m.Hover && !voidMap()
 }
@@ -97,7 +99,7 @@ func (m *Map) Passable(x, y int, water bool) bool {
 	}
 	if water {
 
-		return shipWaterT(t) || m.Hover && !voidMap()
+		return shipWaterT(t) && !m.IsIce(i) || m.Hover && !voidMap()
 	}
 
 	return t != TWater || m.Hover && !voidMap()

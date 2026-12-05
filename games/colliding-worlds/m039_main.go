@@ -18,6 +18,7 @@ func main() {
 	flag.StringVar(&shotMap, "shotmap", "", "개발용: 지도")
 	flag.IntVar(&shotAgeTo, "shotage", 3, "개발용: ageup 장면에서 올릴 시대")
 	icons := flag.String("icons", "", "개발용: 아이콘 PNG들을 이 폴더에 저장하고 끝낸다")
+	modTemplatePath := flag.String("mod-template", "", "빌드용: 사용자 모드가 쓰는 기본 id 목록(JSON)을 저장하고 끝낸다")
 	flag.Parse()
 	if shotPath != "" && os.Getenv("CW_ASYNCSHOT") == "" {
 		asyncBake = false
@@ -29,6 +30,13 @@ func main() {
 		return
 	}
 	loadGameData()
+	if *modTemplatePath != "" {
+		if err := writeModTemplate(*modTemplatePath); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
+	applyMods(readModManifest()) // user mods: desktop launcher only (m734_mods.go)
 	if *sheet != "" {
 		ebiten.SetWindowSize(64, 64)
 		if err := ebiten.RunGame(&sheetGame{path: *sheet, kind: *sheetKind}); err != nil {

@@ -48,7 +48,7 @@ func reseAbilities(fac, key string) []*SFAbility {
 		return []*SFAbility{heal(), reseLeadership("elven_leadership", "항목"), reseAb(SFAbility{Key: "povibev", Name: "항목", Kind: AbReveal, Tgt: AtGround, Cool: 35, Range: 18, Radius: 8, Dur: 25}),
 			reseAb(SFAbility{Key: "dinekur", Name: "항목", Kind: AbStorm, Tgt: AtGround, Energy: 90, Cool: 80, Range: 8, Radius: 3, Dmg: 240, Dur: 8, Spd: .4, Age: 3})}
 	case "teraref":
-		return []*SFAbility{reseAb(SFAbility{Key: "blade_purity", Name: "항목", Kind: AbBuff, Tgt: AtSelf, Cool: 50, Dur: 18, Mul: 1.7, Taken: .55}), reseAb(SFAbility{Key: "wind_rider", Name: "항목", Kind: AbBuff, Tgt: AtSelf, Cool: 40, Dur: 14, Spd: 1.5, Taken: .75})}
+		return []*SFAbility{reseAb(SFAbility{Key: "blade_purity", Name: "항목", Kind: AbBuff, Tgt: AtSelf, Cool: 50, Dur: 18, Mul: 1.7, Taken: .55}), reseAb(SFAbility{Key: "gale_rider", Name: "항목", Kind: AbBuff, Tgt: AtSelf, Cool: 40, Dur: 14, Spd: 1.5, Taken: .75})}
 	case "zizave":
 		return []*SFAbility{reseLeadership("disoge_leadership", "항목"), strike("golden_arrow", "항목", 220)}
 	case "elenvar":
@@ -76,7 +76,7 @@ func reseAbilities(fac, key string) []*SFAbility {
 		return []*SFAbility{reseLeadership("king_tizu", "항목"), reseAb(SFAbility{Key: "mighty_rage", Name: "항목", Kind: AbHeal, Tgt: AtSelf, Cool: 50, Radius: 5, Dmg: 180}),
 			reseAb(SFAbility{Key: "royal_guard", Name: "항목", Kind: AbSummon, Tgt: AtGround, Cool: 90, Range: 5, Unit: fac + "_royal_guard", Count: 4, Dur: 40, Age: 3})}
 	case "brand":
-		return []*SFAbility{reseAb(SFAbility{Key: "slam_shot", Name: "항목", Kind: AbBlast, Tgt: AtGround, Cool: 22, Range: 8, Radius: 1.8, Dmg: 130, Push: 2}), reseLeadership("dale_training", "항목"), strike("beast_slayer", "항목", 260)}
+		return []*SFAbility{reseAb(SFAbility{Key: "slam_shot", Name: "항목", Kind: AbBlast, Tgt: AtGround, Cool: 22, Range: 8, Radius: 1.8, Dmg: 130, Push: 2}), reseLeadership("vale_training", "항목"), strike("beast_slayer", "항목", 260)}
 	case "bavuvo":
 		return []*SFAbility{strike("bavuvo_axes", "항목", 85), reseAb(SFAbility{Key: "feberoz", Name: "항목", Kind: AbBuff, Tgt: AtSelf, Cool: 50, Dur: 15, Mul: 1.8, Taken: .6})}
 	case "vosako", "fufuba", "babivo":

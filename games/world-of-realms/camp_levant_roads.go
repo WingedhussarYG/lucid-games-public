@@ -15,7 +15,7 @@ func levantRoads() Camp {
 			Tip("작전 목표에서 승리 조건과 보호 대상을 확인하세요.",
 				"두 초소는 서로 멀리 떨어져 있습니다. 기사로 하나씩 빠르게 무너뜨리고, 왕은 쇠뇌병 뒤에 두세요."),
 
-		S("몽기사르의 접근로", "1177", "levant", "흩어진 병력을 모으고 방어선을 돌파할 지점을 고른다.").
+		S("몽기사르", "1177", "levant", "흩어진 병력을 모으고 방어선을 돌파할 지점을 고른다.").
 			Sz(220).Age(2).Me("army", "knight:8 footman:8 xbow:6 spear:6", "0.21,0.72").Hero("보두앵 4세", "knight").Hero2("베들레헴 주교(참십자가)", "monk").
 			Ally("아스칼론", "francia", "0.19,0.74", "town", "xbow:4").Static().
 			Enemy("아스칼론 포위대", "caliphate", "0.27,0.76", "camp", "uu:4 mountedbow:6 spear:4").Pass(30).
@@ -30,7 +30,7 @@ func levantRoads() Camp {
 			Tip("작전 목표에서 승리 조건과 보호 대상을 확인하세요.",
 				"먼저 아스칼론 포위대를 걷어내면 가자로 가는 길이 열립니다. 본진은 기병이 많으니 창병을 앞에 세우세요."),
 
-		S("여울의 교두보", "1179", "levant", "건설 인력과 수비 병력을 나눠 나루의 방어시설을 확보한다.").
+		S("야곱의 여울", "1179", "levant", "건설 인력과 수비 병력을 나눠 나루의 방어시설을 확보한다.").
 			Sz(220).Age(2).Res(1200, 1600, 400, 1500).Me("town", "footman:6 xbow:8 spear:6", "0.56,0.12").Hero("보두앵 4세", "knight").
 			Ally("티베리아스", "francia", "0.56,0.26", "town", "xbow:4").Static().
 			Enemy("살라딘의 포위군", "caliphate", "0.83,0.1", "camp", "uu:10 mountedbow:8 stonecart:3 archer:8").Pass(540).Lead("살라딘", "uu").
@@ -42,7 +42,7 @@ func levantRoads() Camp {
 			Tip("작전 목표에서 승리 조건과 보호 대상을 확인하세요.",
 				"요새와 망루를 동시에 짓되, 주민을 지킬 병력을 여울 쪽에 남겨 두세요."),
 
-		S("이벨린의 물길", "1183", "levant", "이웃 마을의 협력을 얻어 경작지를 복구하고 식량을 확보한다.").
+		S("이벨린", "1183", "levant", "이웃 마을의 협력을 얻어 경작지를 복구하고 식량을 확보한다.").
 			Sz(220).Age(1).Res(200, 400, 100, 300).Me("town", "footman:4 knight:2", "0.23,0.65").Hero("이벨린의 발리앙", "knight").
 			Neutral("그리스도교 마을", "francia", "0.31,0.68", "village", "villager:3").Static().
 			Neutral("무슬림 마을", "caliphate", "0.27,0.56", "village", "villager:3").Static().
@@ -58,7 +58,7 @@ func levantRoads() Camp {
 			Tip("작전 목표에서 승리 조건과 보호 대상을 확인하세요.",
 				"두 마을을 먼저 맞이하면 일손이 늘어납니다. 도적 진지는 선택이지만 밭을 지키기 쉬워집니다."),
 
-		S("케락의 피란로", "1183", "levant", "행군 중인 적의 동선을 살피고 피란민이 지날 시간을 확보한다.").
+		S("케락", "1183", "levant", "행군 중인 적의 동선을 살피고 피란민이 지날 시간을 확보한다.").
 			Sz(220).Age(2).Me("army", "knight:10 footman:4", "0.8,0.78").Hero("이벨린의 발리앙", "knight").
 			Ally("케락 성", "francia", "0.77,0.72", "fortress", "xbow:6 spear:4").Static().Lead("르노 드 샤티용", "knight").
 			Ally("왕의 군대", "francia", "0.62,0.84", "none", "knight:10 footman:10 xbow:8").Static().Lead("보두앵 4세", "guardknight").
@@ -71,7 +71,7 @@ func levantRoads() Camp {
 			Tip("작전 목표에서 승리 조건과 보호 대상을 확인하세요.",
 				"처음 4분은 성문 앞에서 버티는 데만 집중하고, 그다음 발리앙을 남쪽으로 보내세요."),
 
-		S("왕위 계승기의 호송", "1185", "levant", "1185년 보두앵 4세가 세상을 떠나자 어린 보두앵 5세가 왕위를 이었다. 이 작전에서는 피란민을 예루살렘까지 호송한다.").
+		S("문둥왕의 죽음", "1185", "levant", "1185년 보두앵 4세가 세상을 떠나자 어린 보두앵 5세가 왕위를 이었다. 이 작전에서는 피란민을 예루살렘까지 호송한다.").
 			Sz(220).Age(2).Res(300, 300, 200, 200).Me("both", "knight:6 footman:6 xbow:6", "0.23,0.65").Hero("이벨린의 발리앙", "knight").Hero("피란민 행렬", "tradecart").Hero2("보두앵 4세", "guardknight").
 			Ally("예루살렘", "francia", "0.48,0.6", "city", "xbow:6 spear:6").Static().
 			Enemy("살라딘의 선봉", "caliphate", "0.21,0.5", "camp", "uu:6 mountedbow:10 camel:4").Pass(90).
@@ -95,7 +95,7 @@ func levantRoads() Camp {
 			Tip("작전 목표에서 승리 조건과 보호 대상을 확인하세요.",
 				"석재를 성벽에 먼저 쓰고, 망루는 성문 가까이에 모아 세우세요."),
 
-		S("예루살렘 방어선", "1187", "levant", "1187년 10월 2일 예루살렘은 살라딘에게 항복했다. 협상이 끝날 때까지 성벽과 성묘 성당을 지킨다.").
+		S("예루살렘 공성전", "1187", "levant", "1187년 10월 2일 예루살렘은 살라딘에게 항복했다. 협상이 끝날 때까지 성벽과 성묘 성당을 지킨다.").
 			Sz(220).Age(3).Res(800, 1200, 600, 1200).Me("town", "knight:8 footman:12 spear:10 xbow:12", "0.48,0.6").Hero("이벨린의 발리앙", "knight").
 			Neutral("성묘 성당", "francia", "0.46,0.57", "monastery", "monk:2").Site(BMonastery).Static().
 			Enemy("살라딘의 서쪽 진영", "caliphate", "0.34,0.6", "camp", "uu:10 mountedbow:8 stonecart:4").Pass(20).

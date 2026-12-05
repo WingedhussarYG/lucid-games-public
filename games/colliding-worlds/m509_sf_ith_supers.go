@@ -51,7 +51,7 @@ func scIrkeinSupers(f *SFFaction) {
 
 func scKabilavanguardSupers(f *SFFaction) {
 	f.Supers = append(f.Supers,
-		SFSuper{Key: "ith_infested_drop", Name: "항목", Bld: BArchery, Age: 2, Cool: 180, Kind: SupSummon, Unit: "kvg_ribike", Count: 8, Dur: 25, Delay: 1.5,
+		SFSuper{Key: "ith_blighted_drop", Name: "항목", Bld: BArchery, Age: 2, Cool: 180, Kind: SupSummon, Unit: "kvg_ribike", Count: 8, Dur: 25, Delay: 1.5,
 			Col: hexc(0x9cff3a), Desc: ""},
 		SFSuper{Key: "ith_mass_frenzy", Name: "항목", Bld: BBarracks, Age: 2, Cool: 180, Kind: SupBuff, Dmg: 1.4, Radius: 8, Dur: 15,
 			Col: hexc(0xff6040), Desc: ""},

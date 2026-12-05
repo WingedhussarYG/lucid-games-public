@@ -343,7 +343,7 @@ func (g *Game) v17OtherHidden(e *Ent) (bool, bool) {
 		return !e.Moving && e.Ord != OAttack && e.V17Other != nil && e.V17Other.CamoReady > 0 && g.Time >= e.V17Other.CamoReady && e.V17Other.RevealUntil <= g.Time, true
 	case "khv_pipari":
 		return !e.Moving && e.Ord != OAttack && (e.V17Other == nil || e.V17Other.RevealUntil <= g.Time), true
-	case "vel_stp_probe":
+	case "vel_stp_surveyor":
 		for _, o := range g.Kuli {
 			if !o.Dead && o.Owner >= 0 && g.P[e.Owner].Enemy(o.Owner) && math.Hypot(o.X-e.X, o.Y-e.Y) < 4 {
 				return false, true
@@ -352,7 +352,7 @@ func (g *Game) v17OtherHidden(e *Ent) (bool, bool) {
 		return true, true
 	case "ibrebel_shadow", "ibrebel_stealth", "ibrebel_specter", "ibrebel_gereka", "ibrebel_harvester", "ibrebel_commando", "cap_muzobi", "cap_begomak":
 		return e.V17Other == nil || e.V17Other.RevealUntil <= g.Time, true
-	case "ibrebel_avatar":
+	case "ibrebel_effigy":
 		if e.V17Other != nil && e.V17Other.AvatarTech&8 != 0 {
 			return e.V17Other.RevealUntil <= g.Time, true
 		}
@@ -367,13 +367,13 @@ func v17OtherDetectR(e *Ent) float64 {
 		return 0
 	}
 	switch v17OtherKey(e) {
-	case "iloin_nelazu", "iloin_nelazu2", "ibrebel_bike", "khv_seeker", "pactguard_pathfinder", "pactguard_vespid", "hxf_pefele", "hxf_engineer":
+	case "iloin_nelazu", "iloin_nelazu2", "ibrebel_bike", "khv_homing", "pactguard_pathfinder", "pactguard_stingwing", "hxf_pefele", "hxf_engineer":
 		return 8
 	case "iloin_rig":
 		if e.V17Other != nil && e.V17Other.Deployed {
 			return 8
 		}
-	case "ibrebel_avatar":
+	case "ibrebel_effigy":
 		if e.V17Other != nil && e.V17Other.AvatarTech&4 != 0 {
 			return 8
 		}
@@ -409,7 +409,7 @@ func (g *Game) v17OtherOnDeath(e *Ent) {
 			pilot.HP = math.Max(1, pilot.HP*.5)
 		}
 	}
-	if k == "pactguard_ethereal" {
+	if k == "pactguard_envoy" {
 		if g.V17Other.EtherealShock == nil {
 			g.V17Other.EtherealShock = map[int]float64{}
 		}

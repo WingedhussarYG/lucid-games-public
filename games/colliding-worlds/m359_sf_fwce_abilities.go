@@ -126,7 +126,7 @@ func mavaSupers(fac string) []SFSuper {
 	case "fwc_atlantica", "fwc_cavern":
 		s = append(s, SFSuper{Key: fac + "_pyrebeast", Name: "항목", Desc: "", Bld: BSpecB, Age: 3, Kind: SupSummon, Unit: fac + "_pyrebeast", Count: 1, Dur: 40, Cool: 240, Cost: Cost{G: 250}, Col: abcFire})
 	case "fwc_north":
-		s = append(s, SFSuper{Key: fac + "_shade_wolf", Name: "항목", Desc: "", Bld: BSpecB, Age: 3, Kind: SupSummon, Unit: fac + "_shade_wolf", Count: 1, Dur: 40, Cool: 240, Cost: Cost{G: 250}, Col: abcStasis})
+		s = append(s, SFSuper{Key: fac + "_shade_wolf", Name: "항목", Desc: "", Bld: BSpecB, Age: 3, Kind: SupSummon, Unit: fac + "_shade_wolf", Count: 1, Dur: 40, Cool: 240, Cost: Cost{G: 250}, Col: abcStillness})
 	}
 	return s
 }

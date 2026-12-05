@@ -33,7 +33,7 @@ func configureAncient56() {
 	for i := range campData {
 		c := &campData[i]
 		switch c.Name {
-		case "다키아 전쟁과 동방 원정", "서고트의 로마 진군", "훈 제국의 서진", "촉한 건국기", "위의 패업", "강동의 3대":
+		case "트라야누스", "알라리크", "아틸라", "유비", "조조", "손씨 가문":
 			c.Cont = ancientCont
 		}
 		if c.Name == "신라의 삼국 통일" {
@@ -352,7 +352,7 @@ func ancientTerrain56(c *mapCtx, s *Scn) {
 }
 
 func campaignCivName56(camp, key string, ancient bool) string {
-	if camp == "촉한 건국기" || camp == "위의 패업" || camp == "강동의 3대" || camp == "제갈공명" {
+	if camp == "유비" || camp == "조조" || camp == "손씨 가문" || camp == "제갈공명" {
 		switch key {
 		case "caowei":
 			return "위"

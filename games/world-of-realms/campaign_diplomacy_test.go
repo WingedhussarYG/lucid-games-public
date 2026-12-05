@@ -69,14 +69,14 @@ func TestCampaignRelationsAllMissions(t *testing.T) {
 
 func TestCampaignProtectedLandmarks(t *testing.T) {
 	for _, row := range [][3]string{
-		{"아이유브 왕조의 성전", "예루살렘", "성묘 성당"},
-		{"서고트의 로마 진군", "살라리아 문", "성 베드로 성당"},
+		{"살라딘", "예루살렘", "성묘 성당"},
+		{"알라리크", "살라리아 문", "성 베드로 성당"},
 		{"무로마치 막부", "오닌의 난", "꽃의 궁전"},
-		{"카스티야 변경의 전쟁", "알메나르", "알메나르 성"},
-		{"다키아 전쟁과 동방 원정", "얼어붙은 다뉴브", "모이시아 요새"},
-		{"다키아 전쟁과 동방 원정", "얼어붙은 다뉴브", "니코폴리스 요새"},
-		{"남이탈리아의 노르만 기사들", "가르가노 산의 순례자", "미카엘 성지"},
-		{"에티오피아 회복 전쟁", "산 위의 황후", "데브레 다모"},
+		{"엘 시드", "알메나르", "알메나르 성"},
+		{"트라야누스", "얼어붙은 다뉴브", "모이시아 요새"},
+		{"트라야누스", "얼어붙은 다뉴브", "니코폴리스 요새"},
+		{"오트빌 가문", "가르가노 산의 순례자", "미카엘 성지"},
+		{"갈라우데우오스", "산 위의 황후", "데브레 다모"},
 	} {
 		t.Run(row[0]+"/"+row[2], func(t *testing.T) {
 			g, m := campaignGameFor(t, row[0], row[1])
@@ -91,7 +91,7 @@ func TestCampaignProtectedLandmarks(t *testing.T) {
 				if why := m.objFailed(g, i); why != "" {
 					t.Fatal(why)
 				}
-				if row[0] == "아이유브 왕조의 성전" {
+				if row[0] == "살라딘" {
 					if g.canAimAt(m.facPID("예루살렘"), b) {
 						t.Fatal("local guards attacking their own church")
 					}
@@ -120,7 +120,7 @@ func TestCampaignProtectedLandmarks(t *testing.T) {
 }
 
 func TestCampaignChangesOfSide(t *testing.T) {
-	g, m := campaignGameFor(t, "아케메네스의 정복", "메디아의 멍에")
+	g, m := campaignGameFor(t, "페르시아 제국", "메디아의 멍에")
 	pid := m.facPID("메디아 본군")
 	harpagus := g.byLabel("하르파고스")
 	if harpagus == nil || !g.canAimAt(0, harpagus) {
@@ -132,7 +132,7 @@ func TestCampaignChangesOfSide(t *testing.T) {
 	if harpagus.Owner != 0 || harpagus.ScenarioOrigin != pid || !g.P[0].Enemy(m.facPID("엑바타나")) {
 		t.Fatal("Media failed to join Cyrus")
 	}
-	g, m = campaignGameFor(t, "지브롤터 해협을 건너", "과달레테")
+	g, m = campaignGameFor(t, "타리크 이븐 지야드", "과달레테")
 	w, r := m.facPID("위티자의 아들들"), m.facPID("로데리크의 대군")
 	if g.P[w].Enemy(r) || g.P[w].Enemy(0) {
 		t.Fatal("wings attacked before betrayal")
@@ -305,7 +305,7 @@ func TestCampaignPersistedChoices(t *testing.T) {
 	if !l.P[0].Enemy(m.facPID("서쪽 해안 마을")) || l.P[0].Diplomacy[m.facPID("북쪽 해안 마을")] != 2 {
 		t.Fatal("legacy raid choice reverted")
 	}
-	g, m = campaignGameFor(t, "아케메네스의 정복", "메디아의 멍에")
+	g, m = campaignGameFor(t, "페르시아 제국", "메디아의 멍에")
 	l = loadAsLegacyCampaign(t, g, func(s *SaveGame) { s.ObjDone[m.objIndex("o1")] = true })
 	if e := l.byLabel("하르파고스"); e == nil || e.Owner != 0 || !l.Flags["joined:메디아 본군"] {
 		t.Fatal("old failed defection not repaired")

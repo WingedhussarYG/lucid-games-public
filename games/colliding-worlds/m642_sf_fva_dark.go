@@ -7,7 +7,7 @@ func init() {
 		build                     func(*SFFaction)
 	}{
 		{"fva_warlords", "부대", "Unit", "항목", "", SFPal{hexc(0x554877), hexc(0x303741), hexc(0xb8a87b), hexc(0x8c919a), hexc(0x55e9ae), hexc(0x181b27)}, qfDBuildUndead},
-		{"fva_nightwood", "부대", "Unit", "항목", "", SFPal{hexc(0x566849), hexc(0x68428a), hexc(0xc5b284), hexc(0xa7abc8), hexc(0xa3c7ff), hexc(0x293b2e)}, qfDBuildNightElf},
+		{"fva_nightwood", "부대", "Unit", "항목", "", SFPal{hexc(0x566849), hexc(0x68428a), hexc(0xc5b284), hexc(0xa7abc8), hexc(0xa3c7ff), hexc(0x293b2e)}, qfDBuildDuskElf},
 		{"fva_infernal", "부대", "Unit", "항목", "", SFPal{hexc(0x453a43), hexc(0x652c35), hexc(0xa9a059), hexc(0x777f6b), hexc(0x9cf43d), hexc(0x171c1c)}, qfDBuildLegion},
 	} {
 		descriptions := map[BKind]string{BSpecA: "시설", BPowerGen: "시설", BShieldGen: "시설"}
@@ -22,7 +22,7 @@ func init() {
 
 	}
 
-	sfAddBurrower("fva_warlords_crypt_fiend", SFBurrow{Age: 1, RegenHP: 5})
+	sfAddBurrower("fva_warlords_vault_stalker", SFDig{Age: 1, RegenHP: 5})
 	sfAddUnits("fva_nightwood", func(f *SFFaction) {
 		for _, su := range f.Units {
 			if form, ok := v21MobileForms[su.Key]; ok && form.Fac == f.Key {
@@ -69,7 +69,7 @@ func qfDUnits(f *SFFaction, defs []qfDUnitDef) {
 	for _, d := range defs {
 		key := f.Key + "_" + d.key
 		if d.hidden {
-			sc17MorphOnly[key] = true
+			ith17MorphOnly[key] = true
 			d.bld = NumBKinds
 		}
 		h := d.h
@@ -86,7 +86,7 @@ func qfDUnits(f *SFFaction, defs []qfDUnitDef) {
 			su.Rng = 5
 			su.AA = 1
 		}
-		if d.key == "sovenu_claw" || d.key == "obsidian_statue" {
+		if d.key == "sovenu_claw" || d.key == "basalt_idol" {
 			su.Atk = 8
 			su.Rng = 4
 			su.AA = 1
@@ -123,7 +123,7 @@ func qfDUnits(f *SFFaction, defs []qfDUnitDef) {
 				u.Cat = "infantry"
 			}
 			switch shape {
-			case "lich", "keeper", "pitomun", "tivotum", "niririm", "sibigak", "zeviro":
+			case "frostwight", "keeper", "pitomun", "tivotum", "niririm", "sibigak", "zeviro":
 				if u.Rng < 4 {
 					u.Rng = 5.5
 					u.Proj = 6
@@ -141,7 +141,7 @@ func qfDUnits(f *SFFaction, defs []qfDUnitDef) {
 		if d.key == "archer" {
 			f.ScoutKey = key
 		}
-		if d.key == "ghoul" || d.key == "sekanog" {
+		if d.key == "ravener" || d.key == "sekanog" {
 			f.ScoutKey = key
 		}
 		f.U(su)
@@ -163,30 +163,30 @@ func qfDEconomy(f *SFFaction) {
 func qfDBuildUndead(f *SFFaction) {
 	qfDUnits(f, []qfDUnitDef{
 		{key: "acolyte", name: "항목", desc: "", shape: "acolyte", role: RWorker, bld: BTownCenter, h: 1},
-		{key: "ghoul", name: "항목", desc: "", shape: "ghoul", role: RMelee, bld: BBarracks, pow: .9},
-		{key: "crypt_fiend", name: "항목", desc: "", shape: "spider", role: RAntiAir, bld: BBarracks, age: 1, h: 1.5, aa: 1},
-		{key: "gargoyle", name: "항목", desc: "", shape: "gargoyle", role: RFighter, bld: BBarracks, age: 1, h: 1.4, aa: 1},
-		{key: "gargoyle_stone", name: "항목", desc: "", shape: "stone", role: RScout, h: 1.4, hidden: true},
-		{key: "abomination", name: "항목", desc: "", shape: "abomination", role: RBeast, bld: BStable, age: 2, h: 1.9, pow: 1.5},
+		{key: "ravener", name: "항목", desc: "", shape: "ravener", role: RMelee, bld: BBarracks, pow: .9},
+		{key: "vault_stalker", name: "항목", desc: "", shape: "spider", role: RAntiAir, bld: BBarracks, age: 1, h: 1.5, aa: 1},
+		{key: "stonewing", name: "항목", desc: "", shape: "stonewing", role: RFighter, bld: BBarracks, age: 1, h: 1.4, aa: 1},
+		{key: "stonewing_stone", name: "항목", desc: "", shape: "stone", role: RScout, h: 1.4, hidden: true},
+		{key: "stitchbrute", name: "항목", desc: "", shape: "stitchbrute", role: RBeast, bld: BStable, age: 2, h: 1.9, pow: 1.5},
 		{key: "corpse_cart", name: "항목", desc: "", shape: "wagon", role: RArtillery, bld: BStable, age: 1, h: 1.6, pow: 1.1},
 		{key: "necromancer", name: "항목", desc: "", shape: "necromancer", role: RCaster, bld: BUniversity, age: 1, aa: 1},
 		{key: "dufope", name: "항목", desc: "", shape: "dufope", role: RCaster, bld: BUniversity, age: 1, h: 1.1, aa: 1},
 		{key: "frost_loni", name: "항목", desc: "", shape: "loni", role: RGunship, bld: BAirbase, age: 3, h: 2.8, pow: 1.7, aa: 1},
 		{key: "shade", name: "항목", desc: "", shape: "shade", role: RDetector, age: 1, h: .9, hidden: true},
-		{key: "obsidian_statue", name: "항목", desc: "", shape: "statue", role: RMedic, bld: BStable, age: 1, h: 1.6},
+		{key: "basalt_idol", name: "항목", desc: "", shape: "statue", role: RMedic, bld: BStable, age: 1, h: 1.6},
 		{key: "destroyer", name: "항목", desc: "", shape: "destroyer", role: RGunship, age: 3, h: 2, pow: 1.3, aa: 1, hidden: true},
-		{key: "death_knight", name: "항목", desc: "", shape: "ralufom", role: RHero, bld: BCastle, age: 1, h: 1.5, pow: 1.25, hero: true},
-		{key: "lich", name: "항목", desc: "", shape: "lich", role: RHero, bld: BCastle, age: 1, h: 1.2, pow: 1.1, aa: 1, hero: true},
+		{key: "doom_rider", name: "항목", desc: "", shape: "ralufom", role: RHero, bld: BCastle, age: 1, h: 1.5, pow: 1.25, hero: true},
+		{key: "frostwight", name: "항목", desc: "", shape: "frostwight", role: RHero, bld: BCastle, age: 1, h: 1.2, pow: 1.1, aa: 1, hero: true},
 		{key: "danoruk", name: "항목", desc: "", shape: "danoruk", role: RHero, bld: BCastle, age: 1, h: 1.4, pow: 1.2, hero: true},
-		{key: "crypt_lord", name: "항목", desc: "", shape: "beetle", role: RHero, bld: BCastle, age: 1, h: 1.8, pow: 1.4, hero: true},
-		{key: "nivipuk", name: "항목", desc: "", shape: "lich", role: RLeader, bld: BCastle, h: 1.4},
+		{key: "vault_lord", name: "항목", desc: "", shape: "beetle", role: RHero, bld: BCastle, age: 1, h: 1.8, pow: 1.4, hero: true},
+		{key: "nivipuk", name: "항목", desc: "", shape: "frostwight", role: RLeader, bld: BCastle, h: 1.4},
 		{key: "skeleton", name: "항목", desc: "", shape: "skeleton", role: RMelee, h: .9, pow: .65, hidden: true},
 		{key: "skeletal_mage", name: "항목", desc: "", shape: "zekadem", role: RTrooper, h: .9, pow: .65, aa: 1, hidden: true},
 		{key: "infernal", name: "항목", desc: "", shape: "infernal", role: RBeast, h: 2.4, pow: 2, hidden: true},
 		{key: "carrion_beetle", name: "항목", desc: "", shape: "beetle", role: RMelee, h: .65, pow: .6, hidden: true},
 	})
 }
-func qfDBuildNightElf(f *SFFaction) {
+func qfDBuildDuskElf(f *SFFaction) {
 	qfDUnits(f, []qfDUnitDef{
 		{key: "meko", name: "항목", desc: "", shape: "meko", role: RWorker, bld: BTownCenter, h: .65},
 		{key: "archer", name: "항목", desc: "", shape: "archer", role: RTrooper, bld: BBarracks, aa: 1},
@@ -210,7 +210,7 @@ func qfDBuildNightElf(f *SFFaction) {
 		{key: "vudobo", name: "항목", desc: "", shape: "pitomun", role: RLeader, bld: BCastle, h: 1.6},
 		{key: "segiku", name: "항목", desc: "", shape: "segiku", role: RMelee, h: 1.4, pow: .8, hidden: true},
 		{key: "owl", name: "항목", desc: "", shape: "owl", role: RDetector, h: .65, hidden: true},
-		{key: "avatar", name: "항목", desc: "", shape: "avatar", role: RElite, h: 1.5, pow: 1.6, aa: 1, hidden: true},
+		{key: "effigy", name: "항목", desc: "", shape: "effigy", role: RElite, h: 1.5, pow: 1.6, aa: 1, hidden: true},
 		{key: "vengeance", name: "항목", desc: "", shape: "vengeance", role: RTrooper, h: .9, pow: .9, aa: 1, hidden: true},
 	})
 	f.byKey["fva_nightwood_fiend_form"].Line = f.byKey["fva_nightwood_fiend_bapabi"].Line
@@ -231,7 +231,7 @@ func qfDBuildLegion(f *SFFaction) {
 		{key: "infernal", name: "항목", desc: "", shape: "infernal", role: RBeast, bld: BSpecB, age: 3, h: 2.4, pow: 2},
 		{key: "tunupop", name: "항목", desc: "", shape: "tunupop", role: RAssault, bld: BSiege, age: 3, h: 3, pow: 1.6},
 		{key: "siege_ram", name: "항목", desc: "", shape: "engine", role: RArtillery, bld: BSiege, age: 2, h: 2, pow: 1.4},
-		{key: "observer", name: "항목", desc: "", shape: "observer", role: RDetector, bld: BAirbase, age: 1, h: 1.2},
+		{key: "watcher", name: "항목", desc: "", shape: "watcher", role: RDetector, bld: BAirbase, age: 1, h: 1.2},
 		{key: "fufage", name: "항목", desc: "", shape: "fufage", role: RFighter, bld: BAirbase, age: 1, h: 1.5, aa: 1},
 		{key: "danoruk", name: "항목", desc: "", shape: "danoruk", role: RElite, bld: BUniversity, age: 2, h: 1.5},
 		{key: "dezamig", name: "항목", desc: "", shape: "lumiruk", role: RMedic, bld: BMonastery, age: 1, h: 1.3},

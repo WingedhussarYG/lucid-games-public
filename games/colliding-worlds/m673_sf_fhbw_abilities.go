@@ -50,7 +50,7 @@ func vupoAbilities(fac, key string) []*SFAbility {
 	}
 	if fac == "fhb_deep" {
 		lightning := func() {
-			add(SFAbility{Key: "warp_lightning", Name: "항목", Kind: AbBlast, Tgt: AtGround, Energy: 35, Cool: 12, Range: 7, Radius: 1.8, Dmg: 100, Col: hexc(0xa1ff4b)})
+			add(SFAbility{Key: "rift_lightning", Name: "항목", Kind: AbBlast, Tgt: AtGround, Energy: 35, Cool: 12, Range: 7, Radius: 1.8, Dmg: 100, Col: hexc(0xa1ff4b)})
 		}
 		plague := func() {
 			add(SFAbility{Key: "plague", Name: "항목", Kind: AbStorm, Tgt: AtGround, Energy: 60, Cool: 25, Range: 7, Radius: 2.8, Dmg: 180, Dur: 9, Spd: .8, Only: OnlyBio, Col: hexc(0x94ab43)})
@@ -78,7 +78,7 @@ func vupoAbilities(fac, key string) []*SFAbility {
 			if key == "vesupa" {
 				add(SFAbility{Key: "weeping_blade", Name: "항목", Kind: AbBolt, Tgt: AtEnemy, Cool: 20, Range: 2, Dmg: 170, Dur: 8, Spd: .55})
 			}
-		case "abomination":
+		case "stitchbrute":
 			heal()
 			stomp()
 		case "kikuluv":
@@ -90,7 +90,7 @@ func vupoAbilities(fac, key string) []*SFAbility {
 		case "kevuliz":
 			lightning()
 			plague()
-			add(SFAbility{Key: "horned_rat", Name: "항목", Kind: AbSummon, Tgt: AtGround, Energy: 80, Cool: 75, Range: 6, Unit: fac + "_ratbrute", Count: 2, Dur: 35})
+			add(SFAbility{Key: "horned_rat", Name: "항목", Kind: AbSummon, Tgt: AtGround, Energy: 80, Cool: 75, Range: 6, Unit: fac + "_gnawbrute", Count: 2, Dur: 35})
 		}
 	}
 	if fac == "fhb_orius" {
@@ -117,7 +117,7 @@ func vupoAbilities(fac, key string) []*SFAbility {
 		case "fukuli":
 			add(SFAbility{Key: "hand_gods", Name: "항목", Kind: AbBolt, Tgt: AtEnemy, Cool: 25, Range: 7, Dmg: 150})
 			stomp()
-		case "lunano", "skink_scout":
+		case "lunano", "scaleling_scout":
 			add(SFAbility{Key: "chameleon_hide", Name: "항목", Kind: AbCloak, Tgt: AtSelf, Cool: 25, Dur: 15})
 			if key == "lunano" {
 				add(SFAbility{Key: "loguna_dart", Name: "항목", Kind: AbBolt, Tgt: AtEnemy, Cool: 18, Range: 8, Dmg: 130, Dur: 8, Spd: .55})

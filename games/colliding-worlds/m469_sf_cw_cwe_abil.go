@@ -56,7 +56,7 @@ var kabuSupers = []SFSuper{
 	{Key: "kabu_febukav", Name: "작전", Desc: "작전",
 		Bld: BUniversity, Age: 2, Cost: Cost{G: 150}, Cool: 240, Kind: SupStun, Radius: 4.5, Dur: 18, Col: hexc(0x60e0ff), Sky: "kabu_febukav"},
 	{Key: "kabu_decimator", Name: "작전", Desc: "작전",
-		Bld: BSpecA, Age: 3, Cost: Cost{G: 300, S: 300}, Cool: 420, Kind: SupStrike, Dmg: 2300, Radius: 6, Delay: 6, Count: 1, Col: kabuPsi, Sky: "kabu_sipifa"},
+		Bld: BSpecA, Age: 3, Cost: Cost{G: 300, S: 300}, Cool: 420, Kind: SupStrike, Dmg: 2300, Radius: 6, Delay: 6, Count: 1, Col: kabuMind, Sky: "kabu_sipifa"},
 }
 
 var kabuTechs = []SFTech{
@@ -71,10 +71,10 @@ var kabuTechs = []SFTech{
 func init() {
 	supSkyMesh["kabu_balloons"] = kabuBalloonSky
 	supSkyMesh["kabu_final"] = kabuFinalSky
-	supSkyMesh["kabu_sipifa"] = kabuPsiSky
+	supSkyMesh["kabu_sipifa"] = kabuMindSky
 }
 
-func kabuPsiSky() *Mesh {
+func kabuMindSky() *Mesh {
 	m := NewMesh()
 	m.ZBuf = true
 	r := 1.1
@@ -83,8 +83,8 @@ func kabuPsiSky() *Mesh {
 	m.SetMat(MatFlat)
 	for k := 0; k < 4; k++ {
 		j := (k + 1) % 4
-		m.Glow(kabuPsi.Scale(1-0.12*float64(k%2)), pts[k], pts[j], up)
-		m.Glow(kabuPsi.Scale(0.8-0.1*float64(k%2)), pts[j], pts[k], dn)
+		m.Glow(kabuMind.Scale(1-0.12*float64(k%2)), pts[k], pts[j], up)
+		m.Glow(kabuMind.Scale(0.8-0.1*float64(k%2)), pts[j], pts[k], dn)
 	}
 	m.SetMat(MatMetal)
 	for i, a := range []float64{0, 1.0, -1.0} {

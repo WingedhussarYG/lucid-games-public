@@ -89,6 +89,7 @@ type click struct {
 }
 
 type UI struct {
+	wheelY          float64 // Update에서 모은 휠 움직임(Draw가 takeWheel로 꺼낸다)
 	fantasyCampaign bool
 	Sc              float64
 	W, H            int
@@ -433,6 +434,10 @@ func (u *UI) unitIcon(id int, civ *CivData, col int, size float64) *ebiten.Image
 		return im
 	}
 	un := GD.Units[id]
+	if im := modUnitIcon(un, size); im != nil { // a user mod's portrait or sprite (m735_mods_gfx.go)
+		u.icons[k] = im
+		return im
+	}
 	m := unitMesh(un, civ, playerColors[col%len(playerColors)], 0.55, 0, 0)
 	return u.meshIcon(k, m, size, playerColors[col%len(playerColors)])
 }
@@ -590,4 +595,12 @@ func (u *UI) techIcon(id int, b BKind, size float64) *ebiten.Image {
 	drawGlyph(im, gl, tier, size, u)
 	u.icons[k] = im
 	return im
+}
+
+// takeWheel: 지난 그리기 뒤로 모인 휠 값을 한 번만 꺼낸다. Draw 안에서 ebiten.Wheel()을 직접 읽으면
+// 브라우저에서 그리기와 틱이 어긋날 때 휠 입력이 사라져 도움말·목록이 넘어가지 않았다.
+func (u *UI) takeWheel() float64 {
+	w := u.wheelY
+	u.wheelY = 0
+	return w
 }

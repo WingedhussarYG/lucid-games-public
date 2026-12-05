@@ -8,7 +8,7 @@ func v201RosterDetectR(e *Ent) float64 {
 	}
 	p := e.game.P[e.Owner]
 	if e.T == EUnit {
-		switch sc17Key(e) {
+		switch ith17Key(e) {
 		case "kmn_nemiko":
 			return 8
 		case "kmn_kosuler":
@@ -56,19 +56,19 @@ func v201RosterMiasmaRadius(g *Game, e *Ent) float64 {
 
 func v201RosterMiasmaTick(g *Game, e *Ent) {
 	r := v201RosterMiasmaRadius(g, e)
-	if r == 0 || sc17State(e, "_v201_miasma_next") > g.Time {
+	if r == 0 || ith17State(e, "_v201_miasma_next") > g.Time {
 		return
 	}
-	sc17St(g, e).Cool["_v201_miasma_next"] = g.Time + .5
+	ith17St(g, e).Cool["_v201_miasma_next"] = g.Time + .5
 	for _, o := range g.abEnemiesIn(g.P[e.Owner], e.CX(), e.CY(), r, OnlyAll, false) {
-		if !o.Flies() && !sc17Protected(g, o) {
-			sc17St(g, o).Cool["_v201_miasma_until"] = g.Time + .8
+		if !o.Flies() && !ith17Protected(g, o) {
+			ith17St(g, o).Cool["_v201_miasma_until"] = g.Time + .8
 		}
 	}
 }
 
 func v201RosterSpeedMul(g *Game, e *Ent) float64 {
-	if sc17State(e, "_v201_miasma_until") > g.Time {
+	if ith17State(e, "_v201_miasma_until") > g.Time {
 		return .8
 	}
 	return 1
@@ -131,8 +131,8 @@ func init() {
 				f.BldDesc[kind] = fmt.Sprintf("%s %s", f.BldDesc[kind], "완성되면 주변 4칸 적 지상 유닛의 이동 속도 20%·일반 공격 피해 15% 감소. 같은 독기는 중첩되지 않습니다.")
 			}
 		}
-		f.BldDesc[BTownCenter] = fmt.Sprintf("%s %s", f.BldDesc[BTownCenter], "은폐·잠복 탐지 반경 8칸.")
-		f.BldDesc[BWonder] = fmt.Sprintf("%s %s", f.BldDesc[BWonder], "은폐·잠복 탐지 반경 8칸.")
-		f.BldDesc[BMining] = fmt.Sprintf("%s %s", f.BldDesc[BMining], "기술 레벨 2부터 은폐·잠복 탐지 반경 8칸.")
+		f.BldDesc[BTownCenter] = fmt.Sprintf("%s %s", f.BldDesc[BTownCenter], "은폐·땅속 은신 탐지 반경 8칸.")
+		f.BldDesc[BWonder] = fmt.Sprintf("%s %s", f.BldDesc[BWonder], "은폐·땅속 은신 탐지 반경 8칸.")
+		f.BldDesc[BMining] = fmt.Sprintf("%s %s", f.BldDesc[BMining], "기술 레벨 2부터 은폐·땅속 은신 탐지 반경 8칸.")
 	})
 }

@@ -11,7 +11,7 @@ func v201CombatDapinaCast(g *Game, e *Ent, a *SFAbility, t *Ent) bool {
 	if !g.abValidTarget(e, a, t) {
 		return false
 	}
-	s := sc17St(g, t)
+	s := ith17St(g, t)
 
 	s.Cool["_v20_haste_end"] = g.Time + 15
 	s.Cool["_v201_haste_owner"] = float64(t.Owner + 1)
@@ -20,11 +20,11 @@ func v201CombatDapinaCast(g *Game, e *Ent, a *SFAbility, t *Ent) bool {
 }
 
 func v201CombatOwnHasteEnd(e *Ent) float64 {
-	owner := sc17State(e, "_v201_haste_owner")
+	owner := ith17State(e, "_v201_haste_owner")
 	if owner != 0 && int(owner) != e.Owner+1 {
 		return 0
 	}
-	return sc17State(e, "_v20_haste_end")
+	return ith17State(e, "_v20_haste_end")
 }
 
 func v201CombatHasteEnd(g *Game, e *Ent) float64 {
@@ -33,15 +33,15 @@ func v201CombatHasteEnd(g *Game, e *Ent) float64 {
 	}
 	end := v201CombatOwnHasteEnd(e)
 
-	key := sc17Key(e)
+	key := ith17Key(e)
 	if key != "irk_interceptor" && key != "kvg_gezafom" {
 		return end
 	}
-	parent := g.E(int(sc17State(e, "_sc17_spawn_parent")))
+	parent := g.E(int(ith17State(e, "_ith17_spawn_parent")))
 	if parent == nil || parent.Dead || parent.Owner != e.Owner || parent.In != 0 || parent.Ab != nil && parent.Ab.Illu {
 		return end
 	}
-	parentKey := sc17Key(parent)
+	parentKey := ith17Key(parent)
 	if key == "irk_interceptor" && (parentKey == "irk_carrier" || parentKey == "irk_sanemev") ||
 		key == "kvg_gezafom" && parentKey == "kvg_dekudom" {
 		end = math.Max(end, v201CombatOwnHasteEnd(parent))
@@ -68,10 +68,10 @@ func v201CombatHasteTick(g *Game, e *Ent, dt float64) {
 		extra *= g.powerMul(e)
 	}
 	e.Cool = math.Max(0, e.Cool-extra)
-	switch sc17Key(e) {
+	switch ith17Key(e) {
 	case "irk_carrier", "irk_sanemev", "kvg_dekudom":
-		if due := sc17State(e, "_sc17_spawn_attack"); due > g.Time {
-			e.Ab.Cool["_sc17_spawn_attack"] = math.Max(g.Time, due-extra)
+		if due := ith17State(e, "_ith17_spawn_attack"); due > g.Time {
+			e.Ab.Cool["_ith17_spawn_attack"] = math.Max(g.Time, due-extra)
 		}
 	}
 }
@@ -87,7 +87,7 @@ func v201CombatDapinaAI(ai *AI, g *Game, p *Player, e *Ent, a *SFAbility) bool {
 		if o.T == EBuilding && !g.sfPowered(o) {
 			continue
 		}
-		if o.Ord != OAttack && o.Cool <= 0 && sc17State(o, "_sc17_spawn_attack") <= g.Time {
+		if o.Ord != OAttack && o.Cool <= 0 && ith17State(o, "_ith17_spawn_attack") <= g.Time {
 			continue
 		}
 		score := o.St.Atk / math.Max(.1, o.St.Reload)

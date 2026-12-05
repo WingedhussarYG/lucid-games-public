@@ -36,11 +36,15 @@ for (const m of manifest.migrations) {
   db.run('BEGIN'); try { db.exec(m.sql); db.run('INSERT INTO _portable_migrations VALUES (?,?)', [m.name, digest]); db.run('COMMIT'); } catch (e) { db.run('ROLLBACK'); throw e; }
 }
 let dirty = !saved, saving = Promise.resolve(), timer = 0, failed = false;
+// Another tab's Sports Empire re-reads linked careers when a manager game saves (sent only by the manager games).
+const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('lgp-saves') : null;
+const announce = () => { try { if (['touchline-manager', 'dugout-manager', 'gridiron-manager', 'pit-manager', 'e-champion-manager'].includes(slug) && !boot.transfer) channel?.postMessage({ slug, mode }); } catch {} };
+if (slug === 'sports-empire' && channel) channel.onmessage = () => dispatchEvent(new Event('lgp:careers-changed'));
 const persist = () => saving = saving.then(async () => {
   if (!dirty) return; dirty = false; notify('stSaving');
   const snapshot = db.export(); pragma();
   await tx('kv', 'readwrite', s => { s.put(snapshot, 'sqlite'); s.put(Date.now(), 'time'); });
-  failed = false; notify('stSaved');
+  failed = false; notify('stSaved'); announce();
 }).catch(e => { dirty = true; failed = true; notify('stFailed'); console.error(e); });
 const touch = () => { dirty = true; clearTimeout(timer); timer = setTimeout(persist, 300); };
 // A save imported before the import kept the stored revision at or above the state's action guard
@@ -101,7 +105,39 @@ const bucket = {
 // Offline there is exactly one local player per mode.
 const localMail = 'sandbox@portable.local';
 const PLAYER = 'x-lucid-player-';
-const context = { headers: new Headers(), mode, env: { DB: d1, BUCKET: bucket, DEVELOPER_BOOTSTRAP_EMAIL: localMail, AZURE_DEVELOPER_EMAIL: localMail, CHRONICA_DEVELOPER_EMAIL: localMail, DEVELOPER_EMAILS: localMail } };
+// Sports Empire links the owner careers of the other manager games. They live in this same browser storage, so their
+// saves are read here directly, read-only: each game's stored database snapshot is opened in memory (never written back)
+// and its save objects are only read. The result is the unified-save data the home page exports for those games.
+const CAREER_GAMES = ['touchline-manager', 'dugout-manager', 'gridiron-manager', 'pit-manager', 'e-champion-manager'];
+function peerDatabase(name) {
+  return new Promise(resolve => {
+    let r; try { r = indexedDB.open(name); } catch { return resolve(null); }
+    r.onupgradeneeded = () => { r.transaction.abort(); };   // that game has no saves here: do not create its database
+    r.onsuccess = () => { const peer = r.result; if (!peer.objectStoreNames.contains('kv') || !peer.objectStoreNames.contains('objects')) { peer.close(); resolve(null); } else resolve(peer); };
+    r.onerror = r.onblocked = () => resolve(null);
+  });
+}
+async function localCareers() {
+  const { transfer } = await import(SITE + 'saves.mjs'), games = {};
+  for (const game of CAREER_GAMES) for (const peerMode of ['player', 'sandbox']) {
+    const peer = await peerDatabase('lgp-game-' + game + '-' + peerMode); if (!peer) continue;
+    let mem;
+    try {
+      const get = (store, key) => new Promise((res, rej) => { const q = peer.transaction(store, 'readonly').objectStore(store).get(key); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+      const image = await get('kv', 'sqlite'); if (!image) continue;
+      mem = new SQL.Database(new Uint8Array(image));
+      const select = (sql, args = []) => { if (!/^\s*select\b/i.test(sql)) throw Error('Read-only'); const st = mem.prepare(sql); try { if (args.length) st.bind(args.map(bind)); const results = []; while (st.step()) results.push(st.getAsObject()); return { success: true, results, meta: { changes: 0 } }; } finally { st.free(); } };
+      class Peer { constructor(sql, args = []) { this.sql = sql; this.args = args; } bind(...a) { return new Peer(this.sql, a); } async all() { return select(this.sql, this.args); } async first(c) { const row = select(this.sql, this.args).results[0]; return c ? row?.[c] ?? null : row ?? null; } }
+      const peerD1 = { prepare: q => new Peer(q) };
+      const peerBucket = { async get(key) { const rec = await get('objects', key); if (!rec) return null; return { arrayBuffer: async () => rec.bytes, text: () => new Response(rec.bytes).text(), json: () => new Response(rec.bytes).json() }; } };
+      const { saves } = await transfer({ action: 'export' }, { boot: { slug: game, mode: peerMode, title: game }, d1: peerD1, bucket: peerBucket });
+      if (saves.length) (games[game] ||= { saves: [] }).saves.push(...saves);
+    } catch (e) { console.warn('lgp: careers of ' + game + ' not read: ' + (e?.message || e)); }
+    finally { try { mem?.close(); } catch {} peer.close(); }
+  }
+  return games;
+}
+const context = { headers: new Headers(), mode, env: { ...(slug === 'sports-empire' ? { LOCAL_CAREERS: localCareers } : {}), DB: d1, BUCKET: bucket, DEVELOPER_BOOTSTRAP_EMAIL: localMail, AZURE_DEVELOPER_EMAIL: localMail, CHRONICA_DEVELOPER_EMAIL: localMail, DEVELOPER_EMAILS: localMail } };
 globalThis.__portableContext = { getStore: () => context, run: (_s, fn) => fn() };
 const api = await import(BASE + '/../routes.mjs');
 let queue = Promise.resolve(), flush = async () => {};

@@ -3,7 +3,7 @@ Lucid Games Public: third-party notices
 The games, launchers, website and tools in this tree are original work of Lucid Games.
 Their program code is licensed under the MIT License (LICENSE). Their content (art, music, worlds, stories,
 characters, names and other creative text) is all rights reserved (CONTENT-LICENSE).
-The files listed below are licence texts of third-party software and fonts that the tree uses or bundles.
+The files listed below are licence texts and notices of third-party software, fonts and images that the tree uses or bundles.
 Each line gives the path of the retained licence text and its SPDX identifier. Regenerate with: python3 tools/notices.py
 
 games/azure-voyage/portable/licenses/base-ui_react-LICENSE  MIT
@@ -11,6 +11,7 @@ games/azure-voyage/portable/licenses/class-variance-authority-LICENSE  Apache-2.
 games/azure-voyage/portable/licenses/clsx-license  MIT
 games/azure-voyage/portable/licenses/cmdk-LICENSE.md  MIT
 games/azure-voyage/portable/licenses/date-fns-LICENSE.md  MIT
+games/azure-voyage/portable/licenses/historical-flags-NOTICE.txt  CC-BY-SA-4.0 AND CC-BY-SA-3.0 AND CC0-1.0 AND LicenseRef-Public-Domain
 games/azure-voyage/portable/licenses/hookform_resolvers-LICENSE  MIT
 games/azure-voyage/portable/licenses/lucide-react-LICENSE  ISC
 games/azure-voyage/portable/licenses/next-license.md  MIT
@@ -81,7 +82,7 @@ games/colliding-worlds/vendor/github.com/ebitengine/hideconsole/LICENSE  Apache-
 games/colliding-worlds/vendor/github.com/ebitengine/oto/v3/LICENSE  Apache-2.0
 games/colliding-worlds/vendor/github.com/ebitengine/oto/v3/internal/oboe/LICENSE-oboe  Apache-2.0
 games/colliding-worlds/vendor/github.com/ebitengine/purego/LICENSE  Apache-2.0
-games/colliding-worlds/vendor/github.com/go-text/typesetting/LICENSE  BSD-3-Clause
+games/colliding-worlds/vendor/github.com/go-text/typesetting/LICENSE  Unlicense OR BSD-3-Clause
 games/colliding-worlds/vendor/github.com/go-text/typesetting/harfbuzz/LICENSE  MIT
 games/colliding-worlds/vendor/github.com/hajimehoshi/ebiten/v2/LICENSE  Apache-2.0
 games/colliding-worlds/vendor/github.com/hajimehoshi/ebiten/v2/NOTICE.md  BSD-3-Clause
@@ -176,7 +177,7 @@ games/world-of-realms/vendor/github.com/ebitengine/hideconsole/LICENSE  Apache-2
 games/world-of-realms/vendor/github.com/ebitengine/oto/v3/LICENSE  Apache-2.0
 games/world-of-realms/vendor/github.com/ebitengine/oto/v3/internal/oboe/LICENSE-oboe  Apache-2.0
 games/world-of-realms/vendor/github.com/ebitengine/purego/LICENSE  Apache-2.0
-games/world-of-realms/vendor/github.com/go-text/typesetting/LICENSE  BSD-3-Clause
+games/world-of-realms/vendor/github.com/go-text/typesetting/LICENSE  Unlicense OR BSD-3-Clause
 games/world-of-realms/vendor/github.com/go-text/typesetting/harfbuzz/LICENSE  MIT
 games/world-of-realms/vendor/github.com/hajimehoshi/ebiten/v2/LICENSE  Apache-2.0
 games/world-of-realms/vendor/github.com/hajimehoshi/ebiten/v2/NOTICE.md  BSD-3-Clause

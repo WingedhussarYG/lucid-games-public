@@ -121,7 +121,7 @@ func TestRathaSwitch(t *testing.T) {
 	}
 }
 
-// 차르 기마 근위대: 말이 쓰러지면 도보 차르 근위대로 일어선다
+// 콘니크: 말이 쓰러지면 도보 콘니크로 일어선다
 func TestKonnikDismount(t *testing.T) {
 	g := uniqTestGame(t, "bulgaria", "francia")
 	e := g.SpawnUnit(0, 1225, 40, 40)
@@ -145,7 +145,7 @@ func TestKonnikDismount(t *testing.T) {
 	if n != 0 {
 		t.Error("foot konnik respawned again")
 	}
-	// 변경 보루에서 차르 기마 근위대
+	// 변경 보루에서 콘니크
 	if ok, why := g.CanBuildKind(g.P[0], BKrepost); !ok {
 		t.Fatalf("krepost: %s", why)
 	}
@@ -210,7 +210,7 @@ func TestUniqueBuildings(t *testing.T) {
 	if civVariant(fr, BMill) != 0 || fr.HasUnit(muleCartID) {
 		t.Error("all-tech francia get variant / mule cart")
 	}
-	// 시칠리아 주탑: 2칸, 화살, 창병·축성 보병
+	// 시칠리아 주탑: 2칸, 화살, 창병·사전트
 	g := uniqTestGame(t, "sicily", "francia")
 	p := g.P[0]
 	d := g.PlaceBuilding(0, BTower, 40, 40, true)

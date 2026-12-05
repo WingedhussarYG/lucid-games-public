@@ -26,9 +26,9 @@ var TP [54]float
 var Detail float
 var Clouds float
 var Void float
-var Creep float
+var Biomat float
 var Ground float
-var GWarp float
+var GRift float
 var Relief float
 
 func hash(p vec2) float {
@@ -82,8 +82,8 @@ func paving(p vec2, base vec3, n2 float) vec4 {
 	return vec4(sc, 1.0)
 }
 
-// 카빌라 선봉군 점막 정도(둘째 그림 r, sf_g3_creep.go). imageSrc1At은 0번 그림 텍스처 좌표를 받는다(크기가 같다).
-func creepAt(t vec2) float {
+// 카빌라 선봉군 살막 정도(둘째 그림 r, sf_g3_biomat.go). imageSrc1At은 0번 그림 텍스처 좌표를 받는다(크기가 같다).
+func biomatAt(t vec2) float {
 	return imageSrc1At(t + vec2(0.5) + imageSrc0Origin()).r
 }
 
@@ -172,7 +172,7 @@ func gtap(q vec2) vec3 {
 }
 
 func gtex(id float, uv vec2) vec3 {
-	if Ground < 0.5 || id < -0.5 || (id > 4.5 && id < 6.5) {
+	if Ground < 0.5 || id < -0.5 || (id > 4.5 && id < 6.5) || id > 7.5 {
 		return vec3(1.0)
 	}
 	s := id
@@ -197,9 +197,39 @@ func gtex(id float, uv vec2) vec3 {
 	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y) * 2.0
 }
 
+// iceCol: 얼어붙은 바다(m719_sea_ice.go). 8 = 부서진 유빙과 압력 능선(배·땅 유닛 모두 못 지나감),
+// 9 = 평평한 연안 얼음(땅 유닛은 얕은 물처럼 지나감). 물결·반짝임 없음.
+func iceCol(id float, p vec2, n1, n2, n3 float) vec3 {
+	if id < 8.5 {
+		q := p*0.85 + vec2(vnoise(p*0.7), vnoise(p*0.7+vec2(3.1, 1.7)))*1.3
+		cell := floor(q)
+		fr := fract(q)
+		e := min(min(fr.x, 1.0-fr.x), min(fr.y, 1.0-fr.y))
+		c := mix(vec3(0.78, 0.85, 0.90), vec3(0.92, 0.95, 0.97), n1) * (0.88 + 0.14*hash(cell))
+		c *= 0.95 + 0.07*n3
+		gap := 1.0 - smoothstep(0.035, 0.1, e)
+		c = mix(c, vec3(0.46, 0.59, 0.67), gap*0.75)
+		rd := abs(vnoise(p*0.42+vec2(5.0, 2.0)) - 0.5)
+		ridge := 1.0 - smoothstep(0.0, 0.045, rd)
+		shade := (1.0 - smoothstep(0.045, 0.09, rd)) * (1.0 - ridge)
+		c = mix(c, vec3(0.99, 1.0, 1.0), ridge*0.55)
+		c *= 1.0 - 0.16*shade
+		return c
+	}
+	cr := 1.0 - smoothstep(0.0, 0.03, abs(vnoise(p*1.3)-0.5))
+	cr2 := 1.0 - smoothstep(0.0, 0.022, abs(vnoise(p*3.7+vec2(2.0, 8.0))-0.5))
+	c := mix(vec3(0.60, 0.73, 0.83), vec3(0.75, 0.85, 0.92), n1)
+	c *= 1.0 - 0.2*cr - 0.1*cr2
+	c = mix(c, vec3(0.95, 0.97, 0.99), smoothstep(0.62, 0.85, n2)*0.45)
+	return c
+}
+
 func tcol(id float, p vec2, n1, n2, n3 float) vec3 {
 	if id < -0.5 {
 		return vec3(0.0)
+	}
+	if id > 7.5 {
+		return iceCol(id, p, n1, n2, n3)
 	}
 	if Theme > 0.5 {
 		if id < 0.5 {
@@ -284,7 +314,7 @@ func tcol(id float, p vec2, n1, n2, n3 float) vec3 {
 	return c
 }
 
-// detailCol: 행성 잔무늬(1 모래 물결, 2 눈, 3 금속 갑판, 4 화산암, 5 생체 점막, 6 얼음 균열, 7 자갈)
+// detailCol: 행성 잔무늬(1 모래 물결, 2 눈, 3 금속 갑판, 4 화산암, 5 생체 살막, 6 얼음 균열, 7 자갈)
 func detailCol(c vec3, p vec2, n1, n2, n3 float) vec3 {
 	if Ground > 0.5 && (Detail > 6.5 || (Detail > 1.5 && Detail < 2.5)) {
 		return c // 자갈·눈 반짝임은 땅 무늬가 맡는다(네모 얼룩 대신)
@@ -352,7 +382,7 @@ func Fragment(dstPos vec4, srcPos vec2, color vec4, custom vec4) vec4 {
 	w01 := (1.0 - f.x) * f.y
 	w11 := f.x * f.y
 	// 네 귀퉁이 땅색(같은 땅이면 한 번만 계산) × 땅 무늬
-	guv := (p + dsp*GWarp) / 6.0
+	guv := (p + dsp*GRift) / 6.0
 	t00 := tcol(id00, p, n1, n2, n3) * gtex(id00, guv)
 	t10 := t00
 	if abs(id10-id00) > 0.5 {
@@ -473,12 +503,12 @@ func Fragment(dstPos vec4, srcPos vec2, color vec4, custom vec4) vec4 {
 	if Detail > 0.5 && land > 0.01 {
 		c = mix(c, detailCol(c, p, n1, n2, n3), land)
 	}
-	// 카빌라 선봉군 점막: 칸 값을 부드럽게 잇고 잡음으로 가장자리를 흐트러뜨린 보라·적갈색 살결과 핏줄
-	if Creep > 0.5 && land > 0.01 {
+	// 카빌라 선봉군 살막: 칸 값을 부드럽게 잇고 잡음으로 가장자리를 흐트러뜨린 보라·적갈색 살결과 핏줄
+	if Biomat > 0.5 && land > 0.01 {
 		cq := p - 0.5
 		c0 := floor(cq)
 		cf := smoothstep(0.0, 1.0, fract(cq))
-		cv := mix(mix(creepAt(c0), creepAt(c0+vec2(1, 0)), cf.x), mix(creepAt(c0+vec2(0, 1)), creepAt(c0+vec2(1, 1)), cf.x), cf.y)
+		cv := mix(mix(biomatAt(c0), biomatAt(c0+vec2(1, 0)), cf.x), mix(biomatAt(c0+vec2(0, 1)), biomatAt(c0+vec2(1, 1)), cf.x), cf.y)
 		if cv > 0.01 {
 			ce := smoothstep(0.36, 0.6, cv+(n1-0.5)*0.3+(n2-0.5)*0.22)
 			bump := vnoise(p*3.3) * 0.6 + n3*0.4
@@ -613,8 +643,8 @@ func (r *Renderer) Reset(g *Game) {
 }
 
 func (r *Renderer) updateTerrain(g *Game) {
-	for i, t := range g.Map.T {
-		r.mapPix[i*4] = byte(t)
+	for i := range g.Map.T {
+		r.mapPix[i*4] = renderTileID(g.Map, i)
 		r.mapPix[i*4+2] = 0
 		r.mapPix[i*4+3] = 255
 	}
@@ -849,6 +879,16 @@ func dir16(a float64) (int8, bool) {
 }
 
 func (r *Renderer) unitSprite(g *Game, e *Ent, zb int) (*Sprite, bool) {
+	if modRT != nil { // a user mod's unit (m734_mods.go): its sprite sheet, or the model of the unit it is based on
+		if s, mir, ok := r.modUnitSpriteFor(e, zb); ok {
+			return s, mir
+		}
+		if b := modAddedUnit(e.U); b != nil {
+			cp := *e
+			cp.U = b
+			e = &cp
+		}
+	}
 	originalUnit := e.U
 
 	if u, owner, tree := zraV17DisguiseAppearance(g, g.P[g.Human], e); tree {
@@ -1051,8 +1091,8 @@ func (r *Renderer) Draw(dst *ebiten.Image, g *Game, ui *UI) {
 	r.used[zb] = r.clock
 	r.purge()
 	if g.dirty {
-		for i, t := range g.Map.T {
-			r.mapPix[i*4] = byte(t)
+		for i := range g.Map.T {
+			r.mapPix[i*4] = renderTileID(g.Map, i)
 		}
 		r.updateWear(g)
 	}
@@ -1068,9 +1108,9 @@ func (r *Renderer) Draw(dst *ebiten.Image, g *Game, ui *UI) {
 	}
 	op := &ebiten.DrawTrianglesShaderOptions{}
 	op.Images[0] = r.mapTex
-	creep := float32(0)
-	if ci := r.creepImage(g); ci != nil {
-		op.Images[1], creep = ci, 1
+	biomat := float32(0)
+	if ci := r.biomatImage(g); ci != nil {
+		op.Images[1], biomat = ci, 1
 	}
 	fog := float32(1)
 	if g.P[g.Human].NoFog {
@@ -1082,12 +1122,12 @@ func (r *Renderer) Draw(dst *ebiten.Image, g *Game, ui *UI) {
 		"Center": []float32{float32(r.OX) + float32(r.W)/2, float32(r.OY) + float32(r.H)/2},
 		"Time":   float32(r.clock),
 		"Fog":    fog,
-		"Creep":  creep,
+		"Biomat": biomat,
 	}
 	sfThemeUniforms(op.Uniforms, g)
 	if gi, gw := xteGround(); gi != nil {
 		op.Images[2] = gi
-		op.Uniforms["Ground"], op.Uniforms["GWarp"] = float32(1), gw
+		op.Uniforms["Ground"], op.Uniforms["GRift"] = float32(1), gw
 	}
 	if r.relief.world != nil {
 		r.drawRelief(view, op)
@@ -1663,7 +1703,7 @@ func (r *Renderer) updateMinimap(g *Game) {
 	hp := g.P[g.Human]
 	n := g.Map.W
 	for i, t := range g.Map.T {
-		c := g.g8MiniCreep(i, sfTerrainMini(t))
+		c := g.g8MiniBiomat(i, seaIceMini(g, i, t))
 		if !hp.NoFog && hp.Explored != nil {
 			if !hp.Explored[i] {
 				c = RGB{}

@@ -242,7 +242,7 @@ func abBig(t *Ent) bool {
 }
 
 func (g *Game) abValidTarget(e *Ent, a *SFAbility, t *Ent) bool {
-	if sc17Protected(g, t) {
+	if ith17Protected(g, t) {
 		return false
 	}
 	if t == nil || t.Dead || (t.T != EUnit && !v201CombatBuildingTarget(a, t)) || t.In != 0 || t.Owner < 0 {
@@ -278,7 +278,7 @@ func (g *Game) abValidTarget(e *Ent, a *SFAbility, t *Ent) bool {
 }
 
 func (g *Game) AbilityState(e *Ent, a *SFAbility) (ok bool, why string, left float64) {
-	if why := sc17AbilityBlock(g, e, a); why != "" {
+	if why := ith17AbilityBlock(g, e, a); why != "" {
 		return false, why, 0
 	}
 	p := g.P[e.Owner]
@@ -667,7 +667,7 @@ func (g *Game) abEnemiesIn(p *Player, x, y, rad float64, only int, bld bool) []*
 }
 
 func (g *Game) abHit(e *Ent, a *SFAbility, o *Ent, cx, cy float64) {
-	if sc17Protected(g, o) {
+	if ith17Protected(g, o) {
 		return
 	}
 	dmg := a.Dmg
@@ -710,7 +710,7 @@ func abOrC(c RGB) RGB {
 }
 
 func (g *Game) abMods(o *Ent, a *SFAbility) {
-	if sc17Protected(g, o) {
+	if ith17Protected(g, o) {
 		return
 	}
 	s := g.abSt(o)
@@ -771,7 +771,7 @@ func (g *Game) abHurt(owner, src int, t *Ent, dmg float64) {
 }
 
 func (g *Game) abTakeOver(e, t *Ent, dur float64, col RGB) {
-	if sc17Protected(g, t) || v20RosterControlImmune(t) {
+	if ith17Protected(g, t) || v20RosterControlImmune(t) {
 		return
 	}
 	old := t.Owner

@@ -33,7 +33,7 @@ func qfAddTavern(f *SFFaction) {
 	alt.Atk = 44
 	alt.Abilities = nil
 	f.U(alt)
-	sc17MorphOnly[alt.Key] = true
+	ith17MorphOnly[alt.Key] = true
 	qfAHLooks[alt.Key] = qfAHLook{"goblin", "gitugev"}
 	qfAHConfigureTavern(f)
 }

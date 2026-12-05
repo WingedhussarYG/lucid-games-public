@@ -144,13 +144,13 @@ func vupoAdd(f *SFFaction, rows []vupoRow) {
 				if strings.Contains(shape, "cannon") || strings.Contains(shape, "rifle") || strings.Contains(shape, "soveki") {
 					u.Proj = 12
 				}
-				if r.Role == RCaster || magicHero || strings.Contains(shape, "warp") || strings.Contains(shape, "donini") {
+				if r.Role == RCaster || magicHero || strings.Contains(shape, "rift") || strings.Contains(shape, "donini") {
 					u.Proj = 11
 				}
 				if r.Role == RArtillery {
 					u.Proj = 3
 				}
-				if r.Key == "flamer" || r.Key == "salamander" || r.Key == "dobama" {
+				if r.Key == "flamer" || r.Key == "fire_newt" || r.Key == "dobama" {
 					u.Proj = 10
 				}
 			}
@@ -170,7 +170,7 @@ func vupoAdd(f *SFFaction, rows []vupoRow) {
 				u.Cat = "air"
 			}
 		}
-		if r.Key == "flamer" || r.Key == "salamander" || r.Key == "dobama" {
+		if r.Key == "flamer" || r.Key == "fire_newt" || r.Key == "dobama" {
 			su.Proj = 10
 			su.Blast = .7
 		}

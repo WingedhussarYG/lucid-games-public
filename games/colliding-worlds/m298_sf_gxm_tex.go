@@ -507,7 +507,7 @@ func gxmSphere(lk *gxmLook, day, aux []byte, W, H, S int, rot, lx, ly, lz, night
 
 const gxmDisc = .92
 
-func gxmWarp(x, y float64, seed uint32) (float64, float64) {
+func gxmRift(x, y float64, seed uint32) (float64, float64) {
 	wx := gxmFbm3(x*2.6, y*2.6, 1.3, seed+31, 3) - .5
 	wy := gxmFbm3(x*2.6, y*2.6, 7.9, seed+37, 3) - .5
 	return x + wx*.09, y + wy*.09
@@ -517,7 +517,7 @@ func gxmRegionAt(pl *GxPlanet, x, y float64, seed uint32) int {
 	if len(pl.Regions) == 0 {
 		return -1
 	}
-	wx, wy := gxmWarp(x, y, seed)
+	wx, wy := gxmRift(x, y, seed)
 	return gxNearest(pl, wx, wy)
 }
 

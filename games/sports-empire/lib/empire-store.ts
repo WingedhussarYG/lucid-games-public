@@ -19,6 +19,4 @@ export async function resetProfile(owner:string,revision:number,state:State){
  return readProfile(owner,!!state.sandbox);
 }
 export function assertRevision(actual:number,received:unknown){if(actual!==received)throw new ApiError(409,'다른 창에서 변경됐습니다. 최신 정보를 불러오세요.');}
-export const signingKey=()=>String((env as unknown as Record<string,unknown>).EMPIRE_SIGNING_KEY||'');
 
-export async function receiptStatement(owner:string,revision:number,state:State,id:string){return database().prepare("UPDATE empire_profiles SET state=?,revision=revision+1,updated_at=?,mutation=? WHERE owner=? AND revision=? AND EXISTS(SELECT 1 FROM empire_operations WHERE id=? AND owner=? AND status='pending') RETURNING revision").bind(await encodeEmpireState(state),new Date().toISOString(),id,owner,revision,id,owner);}

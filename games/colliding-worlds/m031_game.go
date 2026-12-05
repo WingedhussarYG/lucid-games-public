@@ -642,6 +642,7 @@ type Game struct {
 	Kuli       []*Ent
 	byID       map[int]*Ent
 	reachC     map[int]*homeReach
+	tradeReach map[[3]int]tradeReachMemo
 	sfx        sfGameExt
 	g6         sfG6State
 	r24t       r24t2State
@@ -667,6 +668,7 @@ type Game struct {
 	Over       bool
 	Winner     int
 	WinText    string
+	ModNotice  string // 불러온 저장 파일의 모드가 꺼져 있다는 안내(m734_mods.go, 저장하지 않음)
 	Paused     bool
 	Hill       *Ent
 	HillOwner  int
@@ -1315,7 +1317,7 @@ func (g *Game) updatePop() {
 		if v21IsMobileProxy(e) {
 			p.PopCap += bldPop(p.Civ, e.MobileBld.Kind)
 		} else if e.T == EUnit {
-			if e.U.Cat == "herdable" || e.Ab != nil && e.Ab.Illu || sc17NoPop(e) || v20BDACNoPop(e) {
+			if e.U.Cat == "herdable" || e.Ab != nil && e.Ab.Illu || ith17NoPop(e) || v20BDACNoPop(e) {
 				continue
 			}
 			if n := sfPopGive(e.U); n > 0 {
@@ -1326,7 +1328,7 @@ func (g *Game) updatePop() {
 				p.Pop++
 				continue
 			}
-			p.Pop++
+			p.Pop += unitPop(e.U)
 		} else if e.T == EBuilding && e.Built {
 			p.PopCap += bldPop(p.Civ, e.BK)
 			if e.BK == BFeitoria {
@@ -1335,7 +1337,7 @@ func (g *Game) updatePop() {
 		}
 		for _, q := range e.BQueue {
 			if q.Unit != 0 && q.Prog > 0 && sfPopGive(GD.Units[q.Unit]) == 0 {
-				p.Pop++
+				p.Pop += unitPop(GD.Units[q.Unit])
 				break
 			}
 		}

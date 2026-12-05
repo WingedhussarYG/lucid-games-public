@@ -10,7 +10,7 @@ func init() {
 		main, sec, glow            uint32
 		build                      func(*SFFaction)
 	}{
-		{"sn_league", "부대", "Unit", "sn_fed", "", 0xe0e6df, 0x325a8b, 0x68e8cc, qgBuildFederation},
+		{"sn_league", "부대", "Unit", "sn_fed", "", 0xe0e6df, 0x325a8b, 0x68e8cc, qgBuildLeague},
 		{"sn_rebels", "부대", "Unit", "sn_duvanaz", "", 0x718b66, 0x6a3c54, 0xff5e9b, qgBuildNovenGuard},
 		{"sn_council", "부대", "Unit", "sn_council", "", 0xb2bacd, 0x555685, 0x72d7ff, qgBuildCouncilguard},
 	} {
@@ -94,7 +94,7 @@ func qgHero(u *SFUnit) *SFUnit {
 func qgAA(u *SFUnit) *SFUnit                      { u.AA = 1; return u }
 func qgSpell(u *SFUnit, as ...*SFAbility) *SFUnit { u.Abilities = append(u.Abilities, as...); return u }
 
-func qgBuildFederation(f *SFFaction) {
+func qgBuildLeague(f *SFFaction) {
 	u := qgUnit(f, "sn_fed_ball", "항목", "ball", RWorker, BTownCenter, 0)
 	u.Desc = ""
 	u.Tune = func(d *UnitData) { qgMechanical(d); d.Atk = 0; d.Attacks = nil }
@@ -115,7 +115,7 @@ func qgBuildFederation(f *SFFaction) {
 	u.Desc = ""
 	u = qgAA(qgUnit(f, "sn_fed_poga02", "항목", "poga02", RAntiArmor, BCastle, 3))
 	u.HP = 420
-	qgSpell(u, qgNuke(), qgLockdown(), qgCloak("sn_poga02_cloak", "항목"))
+	qgSpell(u, qgNuke(), qgDisable(), qgCloak("sn_poga02_cloak", "항목"))
 	u.NeedTech = true
 	u = qgUnit(f, "sn_fed_zobe", "항목", "zobe", RLightVeh, BStable, 1)
 	u.HP = 220
@@ -208,7 +208,7 @@ func qgBuildNovenGuard(f *SFFaction) {
 	u = qgUnit(f, "sn_nz_tetapa", "항목", "tetapa", RCapital, BCastle, 3)
 	u.H = 5.3
 	u.HP = 1300
-	qgSpell(u, qgFleetCloak(), qgStasis(), qgRecall())
+	qgSpell(u, qgFleetCloak(), qgStillness(), qgRecall())
 	u = qgUnit(f, "sn_nz_bupiko", "항목", "bupiko", RFighter, BAirbase, 2)
 	u.HP = 300
 	qgSpell(u, qgDisruption())
@@ -243,7 +243,7 @@ func qgBuildCouncilguard(f *SFFaction) {
 	u = qgUnit(f, "sn_bt_kazo", "항목", "kazo", RMelee, BBarracks, 1)
 	u.HP = 300
 	qgSpell(u, qgAmbush())
-	u.Burrow = &SFBurrow{Attack: true, Cast: true, Name: "항목", Add: true}
+	u.Dig = &SFDig{Attack: true, Cast: true, Name: "항목", Add: true}
 	u = qgUnit(f, "sn_bt_memu", "항목", "memu_councilguard", RGunship, BAirbase, 1)
 	u.HP = 330
 	qgSpell(u, qgFlash())
@@ -264,7 +264,7 @@ func qgBuildCouncilguard(f *SFFaction) {
 	u.Note = ""
 	u = qgUnit(f, "sn_bt_tevoze", "항목", "tevoze", RCaster, BMonastery, 2)
 	u.HP = 360
-	qgSpell(u, qgParasite(), qgEnsnare(), qgBeamStorm(), qgReinforcements())
+	qgSpell(u, qgParasite(), qgEntangle(), qgBeamStorm(), qgReinforcements())
 	u.Note = ""
 	u = qgUnit(f, "sn_bt_pobugo", "항목", "pobugo", RSuper, BCastle, 3)
 	u.HP = 2100

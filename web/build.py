@@ -167,7 +167,8 @@ def add_game(slug, game, path, version, assets, robots, client_id=''):
                 '<script>window.__LGP_TRANSFER__=true;' + boot_script(slug, game, base) + '</script><script type="module" src="/_site/bridge.mjs"></script>', 'utf-8')
         else:
             if not (src / 'index.html').is_file(): raise SystemExit(f'{path.name}: index.html is missing')
-            shutil.copytree(src, app)
+            # the desktop launcher's files (config.json: modApi; mod-template.json) stay out: the website never has mods
+            shutil.copytree(src, app, ignore=lambda d, names: [n for n in names if Path(d) == src and n in ('config.json', 'mod-template.json')])
             # the game runs in a frame: keep sideways swipes in it as on the site's own pages (runtime/swipe-guard.js)
             entry = app / 'index.html'; html = entry.read_text('utf-8')
             if html.count('</head>') != 1: raise SystemExit(f'{path.name}: index.html needs one </head>')

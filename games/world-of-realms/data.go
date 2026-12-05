@@ -122,6 +122,10 @@ type CivData struct {
 	Buildings []int `json:"buildings"`
 	Techs     []int `json:"techs"`
 
+	// ModKey: a faction a user mod added (mods.go). It keeps the Key of the civilisation it is based on, so that
+	// civilisation's rules apply; ModKey is its own id in setups and saves.
+	ModKey string `json:"-"`
+
 	unitSet map[int]bool
 	techSet map[int]bool
 	bldSet  map[int]bool

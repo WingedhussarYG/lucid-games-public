@@ -24,15 +24,15 @@ func (g *Game) g8MorphCancel(e *Ent, by int) {
 	}
 }
 
-var g8CreepMiniCol = hexc(0x7a2a6a)
+var g8BiomatMiniCol = hexc(0x7a2a6a)
 
-func (g *Game) g8MiniCreep(i int, c RGB) RGB {
-	cr := g.sfx.creep
+func (g *Game) g8MiniBiomat(i int, c RGB) RGB {
+	cr := g.sfx.biomat
 	if cr == nil || i < 0 || i >= len(cr.sive) || cr.w != g.Map.W {
 		return c
 	}
 	if v := cr.sive[i]; v >= 0.5 {
-		return c.Mix(g8CreepMiniCol, 0.55+0.25*math.Min(1, float64(v-0.5)*2))
+		return c.Mix(g8BiomatMiniCol, 0.55+0.25*math.Min(1, float64(v-0.5)*2))
 	}
 	return c
 }

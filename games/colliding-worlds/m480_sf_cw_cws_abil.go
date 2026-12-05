@@ -4,7 +4,7 @@ import "math"
 
 var (
 	pozaCLiposo = hexc(0x80d0ff)
-	pozaCPsi    = hexc(0xc060ff)
+	pozaCMind   = hexc(0xc060ff)
 	pozaCRad    = hexc(0x90ff40)
 	pozaCFire   = hexc(0xff8030)
 	pozaCRed    = hexc(0xff4030)
@@ -16,7 +16,7 @@ func pozaAbilities(key string) []*SFAbility {
 	capture := SFAbility{Key: "poza_capture", Name: "항목", Kind: AbCustom, Tgt: AtGround, Cool: 1, Range: 3.5, Col: pozaCEng}
 	bomb := SFAbility{Key: "poza_kusenev", Name: "항목", Kind: AbCustom, Tgt: AtGround, Cool: 8, Range: 1.6, Radius: 1.3, Dmg: 320, Dur: 4, Col: pozaCFire,
 		Est: true}
-	mc := SFAbility{Key: "poza_bezifo", Name: "항목", Kind: AbControl, Tgt: AtEnemy, Energy: 100, Cool: 6, Range: 8, Col: pozaCPsi}
+	mc := SFAbility{Key: "poza_bezifo", Name: "항목", Kind: AbControl, Tgt: AtEnemy, Energy: 100, Cool: 6, Range: 8, Col: pozaCMind}
 	strike := func(key, name, orig string, n int, dmg, delay, cool float64) SFAbility {
 		return SFAbility{Key: key, Name: name, Kind: AbCustom, Tgt: AtGround, Cool: cool, Range: 10, Radius: 1.6, Dmg: dmg, Dur: delay, Count: n, Col: pozaCRed, Orig: orig, Est: true}
 	}
@@ -40,7 +40,7 @@ func pozaAbilities(key string) []*SFAbility {
 		out = append(out, mc, c4)
 	case "poza_vampcorps":
 		out = append(out, mc,
-			SFAbility{Key: "poza_sipifa", Name: "항목", Kind: AbBlast, Tgt: AtSelf, Cool: 20, Radius: 3, Dmg: 140, Only: OnlyBio, Col: pozaCPsi})
+			SFAbility{Key: "poza_sipifa", Name: "항목", Kind: AbBlast, Tgt: AtSelf, Cool: 20, Radius: 3, Dmg: 140, Only: OnlyBio, Col: pozaCMind})
 	case "poza_zulekan":
 		out = append(out, SFAbility{Key: "poza_tudupag", Name: "항목", Kind: AbStorm, Tgt: AtSelf, Cool: 25, Radius: 2.6, Dmg: 180, Dur: 8, Only: OnlyBio, Col: pozaCRad})
 	case "poza_dozasa":

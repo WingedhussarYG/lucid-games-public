@@ -12,6 +12,7 @@ const RTS=new Set(['world-of-realms','colliding-worlds']);
 // The envelope is renamed at this boundary only, to whichever name the module's save-import.mjs checks.
 const FILE_FORMAT='lucid-public-save',SLOT_FORMAT='lucid-public-slot';
 const CAREER=new Set(['touchline-manager','dugout-manager','gridiron-manager','pit-manager']);
+const CAREER_GAMES=[...CAREER,'e-champion-manager'];
 const LIMIT=512*1024*1024;
 // Unified files from the previous (private) edition are recognised by hash only; each game's migrate-private.mjs
 // converts its own slots to public payloads (portable) or public files (RTS).
@@ -111,7 +112,7 @@ function unify(id,one,two) {
   return {saves:[...new Map([...one.saves,...two.saves].map(e=>[keyOf(e),e])).values()]};
 }
 class Archive {
-  constructor(base,legacy,modules) {this.base=base;this.legacy=legacy;this.modules=modules;this.pointer=path.join(base,'save-selection.json');}
+  constructor(base,legacy,modules,mods=null) {this.base=base;this.legacy=legacy;this.modules=modules;this.mods=mods;this.pointer=path.join(base,'save-selection.json');}
   selection(){return jsonFile(this.pointer,{});}
   root(id,meta=this.selection()){return meta[id]?.generation ? path.join(this.base,'profiles',id,meta[id].generation) : path.join(this.legacy,id);}
   pending(id,meta){const token=meta[id]?.pending;return token?jsonFile(path.join(this.base,'imports',token,id+'.json')):null;}
@@ -122,10 +123,20 @@ class Archive {
       if(RTS.has(id)?Object.keys(entry.files).length:entry.saves.length)entries[id]=entry;
     }
     const recovered=meta.recovered ? jsonFile(path.join(this.base,'imports',meta.recovered,'recovered.json'),[]) : [];
-    const text=JSON.stringify({format:FILE_FORMAT,edition:'public',version:1,games:entries,...(recovered.length?{recovered}:{})});
+    // The mods switched on in this launcher, per game (id, version, name). Each career also records the mods it was
+    // played with in its own state (lucidMods); importing never installs or enables a mod.
+    let mods={};try{mods=this.mods?.()||{};}catch(e){console.warn('mods: '+e.message);}
+    const text=JSON.stringify({format:FILE_FORMAT,edition:'public',version:1,games:entries,...(recovered.length?{recovered}:{}),...(Object.keys(mods).length?{mods}:{})});
     if(Buffer.byteLength(text)>LIMIT)throw Error('Archive is too large');
     writeAtomic(file,text);
     return Object.keys(entries).length;
+  }
+  // Sports Empire links the owner careers of these games: their saves as unified-save data, read-only
+  // (readGame opens each database read-only; a pending import not yet applied counts as the game's saves).
+  careers() {
+    const meta=this.selection(),out={};
+    for(const id of CAREER_GAMES){try{const entry=unify(id,readGame(id,this.root(id,meta)),this.pending(id,meta));if(entry.saves.length)out[id]=entry;}catch(e){console.warn('careers: '+id+': '+e.message);}}
+    return out;
   }
   async stage(id,record,meta) {
     const moduleRoot=this.modules(id);

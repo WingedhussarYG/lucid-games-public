@@ -211,8 +211,8 @@ func (a *AI) Think(g *Game, p *Player) {
 	a.economy(g, p, s)
 	a.trade(g, p, s)
 	a.buildings(g, p, s)
-	a.sfCreepAI(g, p, s)
-	a.g8CreepColonyAI(g, p, s)
+	a.sfBiomatAI(g, p, s)
+	a.g8BiomatColonyAI(g, p, s)
 	a.military(g, p, s)
 	a.rathaMicro(g, p)
 }
@@ -724,7 +724,7 @@ func (a *AI) waterNear(g *Game, tc *Ent) bool {
 	for dy := -18; dy <= 18; dy += 2 {
 		for dx := -18; dx <= 18; dx += 2 {
 			x, y := int(tc.CX())+dx, int(tc.CY())+dy
-			if m.In(x, y) && m.T[m.I(x, y)] == TWater {
+			if m.In(x, y) && m.OpenSea(m.I(x, y)) {
 				return true
 			}
 		}
@@ -740,7 +740,7 @@ func (a *AI) placeDock(g *Game, p *Player, s *aiState) {
 	for dy := -22; dy <= 22; dy++ {
 		for dx := -22; dx <= 22; dx++ {
 			x, y := cx+dx, cy+dy
-			if !m.In(x, y) || m.T[m.I(x, y)] != TWater {
+			if !m.In(x, y) || !m.OpenSea(m.I(x, y)) {
 				continue
 			}
 			d := math.Hypot(float64(dx), float64(dy))
@@ -1164,11 +1164,16 @@ func (a *AI) trade(g *Game, p *Player, s *aiState) {
 		return
 	}
 
-	partner := func(k BKind, from *Ent) *Ent {
+	// partner: the farthest friendly (else the nearest hostile) trade building that a trader
+	// with this mobility can reach; hover traders may cross water, ground carts may not.
+	partner := func(k BKind, from *Ent, hover bool) *Ent {
 		var best, foe *Ent
 		bd, fd := 0.0, math.Inf(1)
 		for _, t := range g.Kuli {
 			if t.Dead || t.T != EBuilding || t.BK != k || !t.Built || t.Owner < 0 || t.Owner == p.ID {
+				continue
+			}
+			if k == BMarket && !g.tradeRouteOK(p.ID, from, t, hover) {
 				continue
 			}
 			d := math.Hypot(t.CX()-from.CX(), t.CY()-from.CY())
@@ -1202,7 +1207,7 @@ func (a *AI) trade(g *Game, p *Player, s *aiState) {
 			if !b.Built {
 				continue
 			}
-			t := partner(k, b)
+			t := partner(k, b, playerTradeHover(p))
 			if t == nil {
 				continue
 			}
@@ -1225,7 +1230,7 @@ func (a *AI) trade(g *Game, p *Player, s *aiState) {
 		if home == nil {
 			continue
 		}
-		if t := partner(tradeBld(e), home); t != nil {
+		if t := partner(tradeBld(e), home, e.hoverMove()); t != nil {
 			e.THome = home.ID
 			g.CmdTrade(e, t)
 		}

@@ -101,6 +101,9 @@ func loadConfig() Config {
 	}
 	// 제한 해제는 새 실행마다 명시적으로 선택한다. 저장한 대전의 규칙은 save.go에서 복원한다.
 	c.AllTech = false
+	if !offeredMode(c.Mode) { // 공개판에서 뺀 모드(retiredModes)가 설정에 남아 있으면 기본 모드로
+		c.Mode = "random"
+	}
 	return c
 }
 
@@ -320,6 +323,7 @@ func (a *App) Draw(screen *ebiten.Image) {
 		}
 		a.drawLangButton(screen, lb, false)
 		a.drawLangList(screen, lb)
+		a.drawModMenuBadge(screen)
 		a.drawTooltipSimple(screen)
 	}
 	u.clk.ok = false
@@ -360,7 +364,7 @@ func (a *App) shot(screen *ebiten.Image) {
 			a.cfg.Sandbox = true
 		case "orleans52":
 			for i, c := range campData {
-				if c.Name != "루아르에서 랭스까지" {
+				if c.Name != "잔 다르크" {
 					continue
 				}
 				m := buildScn(i, 1)
@@ -826,6 +830,9 @@ func (a *App) drawSetup(dst *ebiten.Image) {
 	// '시작 위치' 줄이 하나 더 있다
 	sh = 37 * u.Sc
 	gap = sh + 8*u.Sc
+	if !offeredMode(c.Mode) {
+		c.Mode = "random"
+	}
 	var modeNames, modeKeys []string
 	for _, m := range gameModes {
 		modeNames = append(modeNames, m.Name)
@@ -1003,9 +1010,21 @@ func (a *App) drawCivPicker(dst *ebiten.Image) {
 		br := civPickerButton(u, i)
 		name, key := "무작위", ""
 		if i < len(civs) {
-			name, key = TCiv(civs[i].Name), civs[i].Key
+			name, key = TCiv(civs[i].Name), civID(civs[i])
 		}
-		if u.button(dst, br, name, true) {
+		clicked := u.button(dst, br, name, true)
+		if i < len(civs) {
+			if _, emblem := modCivDesc(civs[i]); emblem != "" { // a user mod's faction emblem
+				if im := modPicture(emblem, 64); im != nil {
+					s := br.H - 6*u.Sc
+					op := &ebiten.DrawImageOptions{Filter: ebiten.FilterLinear}
+					op.GeoM.Scale(s/64, s/64)
+					op.GeoM.Translate(br.X+3*u.Sc, br.Y+3*u.Sc)
+					dst.DrawImage(im, op)
+				}
+			}
+		}
+		if clicked {
 			a.cfg.Players[a.civPick].CivKey = key
 			a.civPick = -1
 			return
@@ -1013,6 +1032,9 @@ func (a *App) drawCivPicker(dst *ebiten.Image) {
 		if i < len(civs) && u.hover(br) {
 			cv := civs[i]
 			tip := []string{TCiv(cv.Name) + " — " + T(cv.Type)}
+			if desc, _ := modCivDesc(cv); desc != "" {
+				tip = append(tip, desc)
+			}
 			tip = append(tip, T("문명 보너스"))
 			tip = append(tip, cv.Bonuses...)
 			tip = append(tip, T("팀 보너스"), T(cv.Team), T("자신과 동맹에 적용됩니다. 같은 문명의 팀 보너스는 중복 적용되지 않습니다."))
@@ -1075,6 +1097,9 @@ func (a *App) restart() {
 	s := a.lastSet
 	if s.Campaign == nil {
 		s.Seed = 0
+		if !offeredMode(s.Mode) { // 뺀 모드로 저장한 게임을 다시 시작하면 랜덤 맵으로(새로 고를 수 없는 모드)
+			s.Mode, s.Turbo = "random", false
+		}
 	} else {
 		s.Campaign = buildMission(s.Campaign.CI, s.Campaign.MI)
 	}
@@ -1350,7 +1375,7 @@ var helpLines = []string{
 	"[저장] 게임 중 F5 또는 메뉴 → 게임 저장. 메인 메뉴 '저장한 게임 불러오기'에서 이어 합니다.",
 	"[성벽] 성벽은 누른 채 끌어 한 줄로 짓습니다. 성문은 R로 방향을 바꾸고 내 성벽 위에 놓을 수 있으며, 아군만 지나갑니다(잠그기 가능).",
 	"[대형·외교] 여러 군사 유닛을 고르면 명령 칸에서 횡대·엇갈린 대형·방진·측면 대형을 고릅니다. F6: 외교(동맹·중립·적, 공물).",
-	"[공성] 평형추 투석기는 설치해야 공격합니다(약 4초). 충차에는 보병 5기까지 태울 수 있고 태운 수만큼 빨라집니다.",
+	"[공성] 트레뷰셋 투석기는 설치해야 공격합니다(약 4초). 충차에는 보병 5기까지 태울 수 있고 태운 수만큼 빨라집니다.",
 	"각 문명은 두 전문 분야를 익힙니다. 주 전문 분야의 최종 연구에는 부 전문 분야의 기초 연구가 필요합니다.",
 	"시장에서 상단 수레를, 선착장에서 무역 범선을 생산합니다. 다른 시장이나 선착장을 지정하여 금을 운송합니다.",
 	"[어살] 고깃배를 고르고 '어살'(목재 100, 선착장 필요)를 물 위에 지으면 바다 경작지처럼 식량 710을 냅니다. 고갈되면 남아 있으니 고깃배로 오른쪽 클릭하거나 '수리'를 눌러 목재 100으로 고쳐 다시 씁니다('자동 수리' 가능).",
@@ -1359,14 +1384,8 @@ var helpLines = []string{
 	"[전투] 군사 유닛의 '제자리 지키기'를 켜면 쫓아가지 않고 사거리 안의 적만 칩니다. [경제] 방앗간·선착장의 '자동 재건설'로 고갈된 경작지·어살을 저절로 다시 짓습니다(켜고 끌 수 있음).",
 	"[고대 문명] 일반 게임 설정의 '문명: 고대 문명 ▶'으로 고대 게임(석기·도구·청동기·철기 제국기, 화약 없음)을 고릅니다. 캠페인의 '고대 문명' 탭은 대륙별 캠페인과 따로 묶은 고대 캠페인 16개입니다.",
 	"[고유 건물] 해외 상관(포르투갈)·대상 숙소(힌두스탄·페르시아)·변경 보루(불가리아)는 따로 짓고, 장원 농가(폴란드)·정착지(잉카 등)·주탑(시칠리아)·성벽 교회(아르메니아·조지아)·항구(말레이)는 일반 건물 대신 짓습니다. 짐수레는 움직이는 하차 장소입니다.",
-	"[고유 유닛] 신기전 궁병(조선)의 화살은 반드시 맞고 3초 동안 불태웁니다. 팔라 왕실 근위 전차는 명령 단추로 근접·원거리 모드를 바꾸고(컴퓨터는 상대에 맞춰 스스로 바꿈), 차르 기마 근위대는 말이 쓰러지면 도보로 다시 일어섭니다.",
+	"[고유 유닛] 신기전 궁병(조선)의 화살은 반드시 맞고 3초 동안 불태웁니다. 라타 전차는 명령 단추로 근접·원거리 모드를 바꾸고(컴퓨터는 상대에 맞춰 스스로 바꿈), 콘니크는 말이 쓰러지면 도보로 다시 일어섭니다.",
 	"두 목동이 방목지를 함께 돌봅니다. 창고 표찰을 연구하면 다음 계절에 가축 두 마리가 더 들어옵니다.",
-	"[치트] Enter로 채팅창을 열고 입력합니다.",
-	"stock food / stock wood / stock gold / stock stone / stock all",
-	"survey land / clear mist / swift work / invincible / age up",
-	"claim victory / resign / stand down / end opposition / remove player N",
-	"line tank / breaching tank / recon carrier / escort helicopter / patrol carrier / rocket carrier",
-	"mortar carrier / ray infantry / atomic infantry / air defence carrier / support aircraft / landing craft",
 }
 
 var helpScroll float64
@@ -1386,7 +1405,7 @@ func (a *App) drawHelp(dst *ebiten.Image) {
 	total := 0.0
 	for ; fs >= 12; fs-- {
 		lines, gaps, total = nil, nil, 0
-		for _, l := range helpLines {
+		for _, l := range helpText() {
 			wl := u.wrap(l, r.W-60*u.Sc, fs)
 			for i, x := range wl {
 				lines = append(lines, x)
@@ -1828,7 +1847,7 @@ func (a *App) shotArmy(navy bool) {
 	a.r.CenterOn(cx+1.5, cy+3.5)
 }
 
-// shotSeaFight: 철갑 귀선과 적 경노선이 맞붙어 포탄이 날아가는 순간을 찍는다
+// shotSeaFight: 거북선과 적 갤리선이 맞붙어 포탄이 날아가는 순간을 찍는다
 func (a *App) shotSeaFight() {
 	g := a.game
 	p := g.P[g.Human]

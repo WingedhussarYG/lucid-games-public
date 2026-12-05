@@ -7,12 +7,12 @@ const v20RypWorm = "cap_ramafun"
 func v20RypAbility(keys, key, name, source, desc string, tgt int, cool, radius float64) {
 	a := v17OtherAbility(key, name, source, AbCustom, tgt, cool, 0)
 	a.Radius, a.Desc = radius, desc
-	sc17Set(keys, a)
+	ith17Set(keys, a)
 	sfAbCustom[key], sfAbCustomAI[key] = v20RypCast, v20RypAI
 }
 
 func v20RypPassive(keys, key, name, source, desc string, estimated bool) {
-	sc17Set(keys, SFAbility{Key: key, Name: name, Orig: source, Desc: desc, Kind: AbCustom, Tgt: AtSelf, Passive: true, Est: estimated})
+	ith17Set(keys, SFAbility{Key: key, Name: name, Orig: source, Desc: desc, Kind: AbCustom, Tgt: AtSelf, Passive: true, Est: estimated})
 }
 
 func init() {
@@ -63,7 +63,7 @@ func init() {
 	v20RypAbility("vel_tebata", "v20_combat_drugs", "항목", "항목", "항목", AtSelf, 50, 4)
 	v20RypAbility("evx_laraneb", "v20_reinforcements", "항목", "항목", "항목", AtSelf, 45, 5)
 	v20RypPassive("evx_laraneb", "v20_princess", "항목", "항목", "", true)
-	v20RypPassive("evx_banefep", "v20_emperor_hand", "항목", "항목", "", true)
+	v20RypPassive("evx_banefep", "v20_sovereign_hand", "항목", "항목", "", true)
 	v20RypAbility("evx_banefep", "v20_finishing_move", "항목", "항목", "항목", AtEnemy, 25, 0)
 	for i := range g7Abil["evx_banefep"] {
 		if g7Abil["evx_banefep"][i].Key == "v20_finishing_move" {
@@ -74,7 +74,7 @@ func init() {
 
 	oldSelfDestruct := sfAbCustom["v17_self_destruct"]
 	sfAbCustom["v17_self_destruct"] = func(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
-		if sc17Key(e) != "vel_gosakav" {
+		if ith17Key(e) != "vel_gosakav" {
 			return oldSelfDestruct != nil && oldSelfDestruct(g, e, a, x, y, t)
 		}
 		for _, o := range g.Kuli {
@@ -91,11 +91,11 @@ func init() {
 	}
 	sfAddUnits("capasia", func(f *SFFaction) {
 		f.U(SFUnit{Key: v20RypWorm, Name: "항목", Role: RBeast, Bld: NumBKinds, H: 6, R: 1.2, HP: 900, Atk: 130, Spd: 1.6, Rng: 1.6, Cost: &Cost{}, Src: "base", Note: "", Desc: ""})
-		sc17MorphOnly[v20RypWorm] = true
+		ith17MorphOnly[v20RypWorm] = true
 	})
 	previousGarrison := sfGarrisonRule
 	sfGarrisonRule = func(g *Game, u, b *Ent) (int, bool) {
-		if sc17Key(b) == "cap_apc" || sc17Key(b) == "cap_stp_drone" {
+		if ith17Key(b) == "cap_apc" || ith17Key(b) == "cap_stp_drone" {
 			if u != nil && !v20RypBio(u) {
 				return 0, true
 			}

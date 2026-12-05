@@ -7,11 +7,11 @@ import "math"
 var publicHDSample = map[string]bool{
 	"irk_ruvobe":                 true,
 	"irk_undying":                true,
-	"irk_phoenix":                true,
+	"irk_flamebird":              true,
 	"enf_zasekus":                true,
 	"enf_priest":                 true,
 	"enf_nake":                   true,
-	"het_warp_spider":            true,
+	"het_phase_mite":             true,
 	"het_divanum":                true,
 	"kvg_kavilastrider":          true,
 	"kvg_barbstrider":            true,
@@ -22,12 +22,12 @@ var publicHDSample = map[string]bool{
 	"kkr_tekina":                 true,
 	"kkr_badola":                 true,
 	"sofi_gi":                    true,
-	"sofi_grizzly":               true,
+	"sofi_bruin":                 true,
 	"sofi_teforu":                true,
 	"fhb_romulia_swordsman":      true,
 	"fhb_romulia_outrider":       true,
-	"fhb_romulia_bright_wizard":  true,
-	"fhb_romulia_pegasus_knight": true,
+	"fhb_romulia_flame_magister": true,
+	"fhb_romulia_winged_knight":  true,
 	"fhb_orius_matebu":           true,
 	"fhb_orius_tarafa":           true,
 	"fhb_orius_engine":           true,
@@ -39,7 +39,7 @@ var publicHDSample = map[string]bool{
 	"fhb_giants_mumezu":          true,
 	"fhb_giants_snowstalker":     true,
 	"fhb_giants_vogivud":         true,
-	"fhb_silien_phoenix":         true,
+	"fhb_silien_flamebird":       true,
 	"fva_valentine_gryphon":      true,
 	"fwc_talons_eagle":           true,
 	"kdc_trooper":                true,
@@ -573,7 +573,7 @@ func publicHDModel(m *Mesh, c *SFCtx, p publicArtProfile, u publicUniform, r Rol
 	case fly && (r == RGunship || r == RFighter || r == RBomber) && (st == phKnight || st == phMeso):
 		var seat V3
 		switch key {
-		case "fhb_romulia_pegasus_knight":
+		case "fhb_romulia_winged_knight":
 			seat = phQuad(m, c, phBeastSpec{L: 1, legH: .42, girth: .2, head: phHeadHorse, mane: true, hooves: true, tail: 0, wings: 1,
 				skin: hexc(0xeeeae2), hair: hexc(0xd8d0c0), horn: hexc(0x3a3430), barding: c.PC.Mix(c.Main, .3)})
 		case "fva_valentine_gryphon":
@@ -582,7 +582,7 @@ func publicHDModel(m *Mesh, c *SFCtx, p publicArtProfile, u publicUniform, r Rol
 		case "fhb_orius_vaseve":
 			seat = phQuad(m, c, phBeastSpec{L: 1, legH: .36, girth: .24, head: phHeadLion, tail: 2, wings: 2,
 				skin: hexc(0xb86a3a), hair: hexc(0x5a2a1a), horn: hexc(0x3a2a20), barding: hexc(0x2f9f8a)})
-		case "fhb_silien_phoenix":
+		case "fhb_silien_flamebird":
 			seat = phBird(m, c, hexc(0xff7a30), hexc(0xffd070), hexc(0xd8a030), true)
 		default:
 			if st == phKnight {
@@ -651,7 +651,8 @@ const (
 )
 
 func publicUmarBig(su *SFUnit) bool {
-	return su != nil && su.f != nil && su.f.Key == "sn_council" && phUmarBig(su.Role)
+	// land traders keep the shared transport size (sfUnifyTraders)
+	return su != nil && su.f != nil && su.f.Key == "sn_council" && phUmarBig(su.Role) && !sfLandTrader(su)
 }
 
 // publicHDAll applies the high-detail models to every unit.

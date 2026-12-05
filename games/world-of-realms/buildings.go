@@ -97,6 +97,9 @@ var milBuildMenu = []BKind{BBarracks, BArchery, BStable, BSiege, BCastle, BKrepo
 func (k BKind) Data() *BuildingData { return GD.Blds[bdefs[k].DataID] }
 
 func (k BKind) Name() string {
+	if n := modBldName(nil, k); n != "" {
+		return n
+	}
 	if k == BTower {
 		return "망루"
 	}

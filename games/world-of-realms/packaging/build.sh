@@ -4,7 +4,7 @@ set -eu
 cd "$(dirname "$0")/.."
 OUT=dist
 rm -rf "$OUT" && mkdir -p "$OUT"
-VER=${VER:-6.0.2-public.7}
+VER=${VER:-6.0.2-public.11}
 export CGO_ENABLED=0
 # 소스 ZIP을 다른 저장소 안에 풀어도 상위 저장소의 VCS 정보에 의존하지 않는다.
 export GOFLAGS="${GOFLAGS:-} -mod=vendor -buildvcs=false"

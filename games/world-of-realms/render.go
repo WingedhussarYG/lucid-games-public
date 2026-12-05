@@ -499,6 +499,9 @@ func dir16(a float64) (int8, bool) {
 
 // unitSprite: 유닛 그림(그림자는 그림에 굽지 않고 drawUnitShadows가 따로 그린다)과 뒤집기 여부
 func (r *Renderer) unitSprite(g *Game, e *Ent, zb int) (*Sprite, bool) {
+	if s, mir, ok := r.modUnitSpriteFor(e, zb); ok { // a user mod's sprite sheet (mods_gfx.go)
+		return s, mir
+	}
 	p := g.P[e.Owner]
 	anim := int8(e.Anim)
 	fr := int8(0)
@@ -1098,7 +1101,7 @@ func (r *Renderer) drawHPBar(dst *ebiten.Image, g *Game, e *Ent) {
 	if e.T == EBuilding && !e.Built {
 		vector.FillRect(dst, float32(sx-w/2), float32(sy+bh+1), float32(w*e.Progress), float32(2*r.S), color.NRGBA{240, 220, 120, 255}, false)
 	}
-	// 평형추 투석기 설치·해체 게이지
+	// 트레뷰셋 투석기 설치·해체 게이지
 	if e.T == EUnit && e.PackDir != 0 {
 		gy := sy + bh + 2*r.S
 		vector.FillRect(dst, float32(sx-w/2-1), float32(gy-1), float32(w+2), float32(3*r.S+2), color.NRGBA{0, 0, 0, 180}, false)
@@ -1125,7 +1128,7 @@ func (r *Renderer) drawProjectile(dst *ebiten.Image, p *Projectile) {
 	case 1:
 		vector.FillCircle(dst, float32(sx), float32(sy), float32(3*r.S), color.NRGBA{90, 80, 70, 255}, true)
 	case 6:
-		// 철갑 귀선 포탄: 검은 쇠알 + 옅은 연기 꼬리 + 윗면 반짝임
+		// 거북선 포탄: 검은 쇠알 + 옅은 연기 꼬리 + 윗면 반짝임
 		f := math.Max(0, p.T/p.Dur-0.16)
 		bx := p.SX + (p.TX-p.SX)*f
 		by := p.SY + (p.TY-p.SY)*f

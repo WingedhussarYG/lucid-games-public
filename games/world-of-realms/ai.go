@@ -10,7 +10,7 @@ import (
 
 type AI struct {
 	carts       map[int]NatKind // 짐수레가 맡은 자원
-	rathaT      map[int]float64 // 팔라 왕실 근위 전차를 마지막으로 바꾼 시각
+	rathaT      map[int]float64 // 라타 전차를 마지막으로 바꾼 시각
 	Diff        int
 	Passive     float64 // 이 시각(초) 전에는 먼저 공격하지 않는다
 	UnderAttack float64

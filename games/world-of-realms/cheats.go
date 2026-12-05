@@ -41,6 +41,48 @@ var resCheats = map[string]struct {
 	"stock wood": {1, 10000}, "stock gold": {2, 10000}, "stock stone": {3, 10000},
 }
 
+// cheatHelp: 도움말에 싣는 치트 목록. 설명은 아래 Cheat 처리기가 실제로 하는 일이다(코드가 바뀌면 함께 고친다).
+// 유닛 소환 코드는 예비대 목록(reserveUnits)에서 만든다.
+var cheatHelp = []struct{ Code, Desc string }{
+	{"stock food / stock grain", "식량 +10000 (전술 전투: 보급 물자)"},
+	{"stock wood", "나무 +10000"},
+	{"stock gold", "금 +10000 (전술 전투: 전략 물자)"},
+	{"stock stone", "석재 +10000 (전술 전투: 지휘력)"},
+	{"stock all", "모든 자원 +100000"},
+	{"survey land", "지도 전체를 밝힙니다(다시 입력하면 끄고 탐색 기록도 지웁니다)"},
+	{"clear mist", "전장의 안개를 없앱니다(켜기/끄기)"},
+	{"swift work", "건설·채집·생산·연구가 거의 즉시 끝납니다. 전술 전투에서는 분대 생산·기술 단계·전진기지(켜기/끄기)"},
+	{"invincible / 무적", "내 유닛과 건물이 피해를 받지 않습니다(켜기/끄기)"},
+	{"age up / 시대 발전", "다음 시대로 바로 넘어갑니다(전술 전투: 다음 기술 단계)"},
+	{"claim victory", "내 편이 즉시 승리합니다"},
+	{"resign", "항복하여 패배합니다"},
+	{"stand down", "스스로 무너져 패배합니다(항복과 같음)"},
+	{"end opposition", "모든 적 플레이어를 패배시킵니다"},
+	{"remove player N", "N번 플레이어를 패배시킵니다(자신은 안 됨)"},
+}
+
+// cheatHelpLines: 도움말의 치트 줄(고른 언어로). 코드는 입력하는 그대로 둔다.
+// '무적'·'시대 발전'은 한국어로 입력하는 코드이므로 다른 언어에서는 영어 코드만 보인다.
+func cheatHelpLines() []string {
+	out := []string{T("[치트] Enter로 채팅창을 열고 입력합니다. 대소문자는 가리지 않습니다.")}
+	for _, c := range cheatHelp {
+		code := c.Code
+		if curLang != "ko" {
+			code = strings.TrimSuffix(strings.TrimSuffix(code, " / 무적"), " / 시대 발전")
+		}
+		out = append(out, code+" — "+T(c.Desc))
+	}
+	for _, r := range reserveUnits {
+		out = append(out, r.code+" — "+Tf("%s 1대를 내 기지 옆에 불러옵니다", r.name))
+	}
+	return out
+}
+
+// helpText: 도움말 화면의 모든 줄(조작·규칙 설명과 치트 목록).
+func helpText() []string {
+	return append(append([]string(nil), helpLines...), cheatHelpLines()...)
+}
+
 // Cheat는 채팅 문자열을 치트로 처리한다. 치트가 아니면 false.
 func (g *Game) Cheat(pid int, text string) (string, bool) {
 	p := g.P[pid]

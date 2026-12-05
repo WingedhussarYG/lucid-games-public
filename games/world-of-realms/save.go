@@ -96,6 +96,10 @@ type SaveGame struct {
 	Flags                  map[string]bool
 	AlertT, AlertX, AlertY float64
 	Tac                    *TacState // [전술 전투] 없으면 nil: 기존 모드와 옛 저장 파일
+	// 사용자 모드(mods.go): 저장할 때 켜져 있던 모드와, 모드가 더한 유닛·세력의 바탕. 옛 저장 파일엔 없다(모드 없음).
+	Mods     []SaveMod     `json:",omitempty"`
+	ModUnits []SaveModUnit `json:",omitempty"`
+	ModCivs  []SaveModCiv  `json:",omitempty"`
 }
 
 // SaveGameTo는 게임을 파일로 저장하고 파일 이름을 돌려준다.
@@ -105,6 +109,7 @@ func SaveGameTo(g *Game) (string, error) {
 		HillOwner: g.HillOwner, Relics: g.relics, Storm: g.storm, Msgs: g.Msgs, Flags: g.Flags,
 		AlertT: g.alertT, AlertX: g.AlertX, AlertY: g.AlertY, Tac: g.Tac}
 	sg.S.Campaign = nil
+	sg.Mods, sg.ModUnits, sg.ModCivs = saveModRecords()
 	if m := g.S.Campaign; m != nil {
 		sg.HasCamp, sg.CI, sg.MI, sg.Said = true, m.CI, m.MI, m.said
 		sg.CampaignLegacy56 = m.legacy56
@@ -130,7 +135,7 @@ func SaveGameTo(g *Game) (string, error) {
 		sg.Ents = append(sg.Ents, se)
 	}
 	for _, p := range g.P {
-		sp := SavePlayer{Name: p.Name, CivKey: p.Civ.Key, ColorIdx: p.ColorIdx, Team: p.Team, Human: p.Human, IsAI: p.AI != nil,
+		sp := SavePlayer{Name: p.Name, CivKey: civID(p.Civ), ColorIdx: p.ColorIdx, Team: p.Team, Human: p.Human, IsAI: p.AI != nil,
 			Res: p.Res, Age: p.Age, PopMax: p.PopMax, Techs: p.Techs, Tier: p.Tier, HeroMade: p.HeroMade, Defeated: p.Defeated,
 			Explored: p.Explored, Kills: p.Kills, Lost: p.Lost, Gathered: p.Gathered, TradeGold: p.TradeGold, NoFarmRe: p.NoFarmRe, NoTrapRe: p.NoTrapRe, ChurchRelic: p.ChurchRelic, WonderT: p.WonderT, RelicT: p.RelicT, HillT: p.HillT,
 			Diplomacy: p.Diplomacy, Price: p.Price, RevealAll: p.RevealAll, NoFog: p.NoFog, Instant: p.Eco.Instant, Invinc: p.Eco.Invincible,
@@ -232,7 +237,12 @@ func LoadGameFrom(file string) (*Game, error) {
 	if err := dec.Decode(&sg); err != nil {
 		return nil, err
 	}
+	// 모드가 더한 유닛·세력: 그 모드가 지금 켜져 있으면 그대로, 아니면 바탕이 된 기본 유닛·문명으로(옛 저장 파일은 그대로)
+	missingMods := modLoadFix(&sg)
 	migrated, fromPrivate := migratePrivateSave(&meta, &sg)
+	if !fromPrivate {
+		migrateRetiredPublic(&meta, &sg)
+	}
 	migrateSave57(&sg)
 	restrictSettings55(&sg.S)
 	if sg.HasCamp {
@@ -431,6 +441,10 @@ func LoadGameFrom(file string) (*Game, error) {
 	}
 	if fromPrivate {
 		g.msg(Tf("이전 버전 세이브를 공개판으로 변환해 불러왔습니다(%d개 항목).", migrated.Converted), hexc(0xf0d070))
+	}
+	if len(missingMods) > 0 {
+		g.ModNotice = modMissingText(missingMods)
+		g.msg(g.ModNotice, hexc(0xf0d070))
 	}
 	return g, nil
 }

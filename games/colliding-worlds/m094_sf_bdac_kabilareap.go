@@ -61,7 +61,7 @@ func buildBdacKabilareap(f *SFFaction) {
 	publicRegisterUnit(f, 50099, "khv_shock2", "khv_shock")
 	publicRegisterUnit(f, 50100, "khv_bodigek", "khv_mind")
 	publicRegisterUnit(f, 50101, "khv_zomili", "khv_mind")
-	publicRegisterUnit(f, 50102, "khv_seeker", "")
+	publicRegisterUnit(f, 50102, "khv_homing", "")
 	publicRegisterUnit(f, 50103, "khv_visuzir", "")
 	publicRegisterUnit(f, 50104, "khv_gakotom", "")
 	publicRegisterUnit(f, 50105, "khv_seduvag", "")

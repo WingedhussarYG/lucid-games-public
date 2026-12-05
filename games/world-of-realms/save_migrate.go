@@ -217,10 +217,76 @@ func migrateSaveMeta(meta *SaveMeta) bool {
 	if camp, title, ok := strings.Cut(meta.Campaign, " — "); ok {
 		oldCamp := camp
 		conv("campaign", &camp)
+		conv("pcampaign", &camp)
 		if n, ok := migrateLookup("mission", oldCamp+"\x1f"+title); ok {
+			title, changed = n, true
+		} else if n, ok := migrateLookup("pmission", oldCamp+"\x1f"+title); ok {
 			title, changed = n, true
 		}
 		meta.Campaign = camp + " — " + title
 	}
 	return changed
+}
+
+// migrateRetiredPublic: 이전 공개판 세이브에 남은 옛 공개판 이름(캠페인·임무 제목, 캠페인 인물 이름표)을
+// 되살린 실제 역사 이름으로 바꾼다. 표의 pcampaign·pmission·plabel 항목이 이전 공개판 값의 해시다.
+// 비공개판 항목과 종류를 나눠 두었으므로 지금 이름은 걸리지 않고 그대로 남는다.
+// 이전 공개판 지도 열쇠(bashul_bay 등)는 그대로 쓰고, 지도 이름만 실제 지명으로 바뀌었다.
+func migrateRetiredPublic(meta *SaveMeta, sg *SaveGame) int {
+	n := 0
+	scope := strconv.Itoa(sg.CI) + "\x1f"
+	label := func(v *string) {
+		if r, ok := migrateLookup("plabel", scope+*v); ok {
+			*v = r
+			n++
+		}
+	}
+	if sg.HasCamp {
+		for i := range sg.Players {
+			label(&sg.Players[i].Name)
+		}
+		for i := range sg.Ents {
+			if sg.Ents[i].E.Label != "" {
+				label(&sg.Ents[i].E.Label)
+			}
+		}
+		if len(sg.Flags) > 0 {
+			flags := make(map[string]bool, len(sg.Flags))
+			for k, v := range sg.Flags {
+				if j := strings.LastIndex(k, ":"); j >= 0 {
+					if r, ok := migrateLookup("plabel", scope+k[j+1:]); ok {
+						k = k[:j+1] + r
+						n++
+					}
+				}
+				flags[k] = flags[k] || v
+			}
+			sg.Flags = flags
+		}
+		if meta != nil {
+			for i, p := range meta.Players {
+				if j := strings.LastIndex(p, " ("); j >= 0 {
+					if r, ok := migrateLookup("plabel", scope+p[:j]); ok {
+						meta.Players[i] = r + p[j:]
+						n++
+					}
+				}
+			}
+		}
+	}
+	if m := sg.S.Campaign; m != nil {
+		old := m.Campaign
+		if r, ok := migrateLookup("pcampaign", m.Campaign); ok {
+			m.Campaign = r
+			n++
+		}
+		if r, ok := migrateLookup("pmission", old+"\x1f"+m.Title); ok {
+			m.Title = r
+			n++
+		}
+	}
+	if meta != nil && migrateSaveMeta(meta) {
+		n++
+	}
+	return n
 }

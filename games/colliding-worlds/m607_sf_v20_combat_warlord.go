@@ -17,7 +17,7 @@ func init() {
 		v20CombatBind("subu_sovepub", a)
 		sfAbCustom[a.Key] = v20CombatVellenCast
 		sfAbCustomAI[a.Key] = func(ai *AI, g *Game, p *Player, e *Ent, a *SFAbility) bool {
-			if sc17State(e, "_v20_memu_weapon") > 0 {
+			if ith17State(e, "_v20_memu_weapon") > 0 {
 				return false
 			}
 			return g.CmdAbility(e, a.Key, e.X, e.Y, nil)
@@ -28,7 +28,7 @@ func init() {
 		a.Unit, a.Dur = d.to, 1
 		a.Desc = ""
 		v20CombatBind(d.from, a)
-		sfAbCustom[a.Key] = sc17FreeMorph
+		sfAbCustom[a.Key] = ith17FreeMorph
 		delete(sfAbCustomAI, a.Key)
 	}
 	a := v20CombatAbility("v20_royal_rank", "항목", "항목", AbCustom, AtSelf, 0, 0)
@@ -51,8 +51,8 @@ func init() {
 		}
 	}
 	sfExtraUnits["leonard"] = append(sfExtraUnits["leonard"], func(f *SFFaction) {
-		f.U(SFUnit{Key: v20WeaponCrate, Name: "항목", Role: RScout, Bld: NumBKinds, HP: 25, H: .35, Tune: sc17Still, Src: "coop", Desc: ""})
-		sc17MorphOnly[v20WeaponCrate] = true
+		f.U(SFUnit{Key: v20WeaponCrate, Name: "항목", Role: RScout, Bld: NumBKinds, HP: 25, H: .35, Tune: ith17Still, Src: "coop", Desc: ""})
+		ith17MorphOnly[v20WeaponCrate] = true
 		if u := f.byKey["subu_galleon"]; u != nil {
 			u.Note = ""
 		}
@@ -63,7 +63,7 @@ func v20CombatVellenCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bo
 	if a.Unit != "" {
 		return v20CombatQueue(g, e, a.Unit, BKind(a.Count))
 	}
-	s := sc17St(g, e)
+	s := ith17St(g, e)
 	if int(s.Cool["_v20_memu_weapon"]) == a.Count || !g.P[e.Owner].Pay(Cost{W: 125}) {
 		return false
 	}
@@ -79,7 +79,7 @@ func v20CombatQueue(g *Game, e *Ent, key string, bld BKind) bool {
 	}
 	u := f.byKey[key]
 	p := g.P[e.Owner]
-	s := sc17St(g, e)
+	s := ith17St(g, e)
 	g.updatePop()
 	if u == nil || p.Age < u.Age || s.Cool["_v20_train_due"] > 0 || p.Pop >= p.PopCap || !p.Pay(p.UnitCost(u.U)) {
 		return false
@@ -94,7 +94,7 @@ func v20CombatVellenHit(g *Game, e, t *Ent, dmg float64) {
 		return
 	}
 	dmg = math.Min(dmg, math.Max(0, t.HP+dmg))
-	s := sc17St(g, e)
+	s := ith17St(g, e)
 	before := e.St.HP
 	s.Cool["_v20_royal_xp"] = math.Min(900, s.Cool["_v20_royal_xp"]+dmg)
 	e.St = v20CombatPermanentStats(g.P[e.Owner], e, entStats(g.P[e.Owner], e))
@@ -102,26 +102,26 @@ func v20CombatVellenHit(g *Game, e, t *Ent, dmg float64) {
 }
 
 func v20CombatVellenDeath(g *Game, e *Ent) {
-	weapon := sc17State(e, "_v20_memu_weapon")
-	if weapon <= 0 || sc17Key(e) != "subu_sovepub" && sc17Key(e) != "subu_laborer" || e.Ab != nil && e.Ab.Illu {
+	weapon := ith17State(e, "_v20_memu_weapon")
+	if weapon <= 0 || ith17Key(e) != "subu_sovepub" && ith17Key(e) != "subu_laborer" || e.Ab != nil && e.Ab.Illu {
 		return
 	}
 	u := g.SpawnUnit(e.Owner, sfByKey["leonard"].ID(v20WeaponCrate), e.X, e.Y)
 	if u == nil {
 		return
 	}
-	s := sc17St(g, u)
+	s := ith17St(g, u)
 	s.Cool["_v20_memu_weapon"], s.Cool["_v20_weapon_owner"] = weapon, float64(e.Owner+1)
-	s.Cool["_sc17_spawn_parent"] = float64(e.ID)
+	s.Cool["_ith17_spawn_parent"] = float64(e.ID)
 	u.Expire = g.Time + 60
 }
 
 func v20CombatVellenTick(g *Game, e *Ent, dt float64) {
-	key := sc17Key(e)
+	key := ith17Key(e)
 	if key == "subu_sovepub" {
 		e.St = v20CombatPermanentStats(g.P[e.Owner], e, entStats(g.P[e.Owner], e))
 		u := *sfUnitByID[e.U.ID].U
-		switch int(sc17State(e, "_v20_memu_weapon")) {
+		switch int(ith17State(e, "_v20_memu_weapon")) {
 		case 2:
 			u.AA, u.Proj = 0, 10
 		case 3:
@@ -131,17 +131,17 @@ func v20CombatVellenTick(g *Game, e *Ent, dt float64) {
 	}
 	if abFind(e, "v20_royal_rank") != nil {
 		e.St = v20CombatPermanentStats(g.P[e.Owner], e, entStats(g.P[e.Owner], e))
-		if sc17State(e, "_v20_royal_xp") >= 900 {
+		if ith17State(e, "_v20_royal_xp") >= 900 {
 			e.Cool = math.Max(0, e.Cool-.25*dt)
 		}
 	}
 	if key != v20WeaponCrate {
 		return
 	}
-	owner := int(sc17State(e, "_v20_weapon_owner")) - 1
+	owner := int(ith17State(e, "_v20_weapon_owner")) - 1
 	for _, o := range g.Kuli {
-		if !o.Dead && o.Owner == owner && o.In == 0 && sc17Key(o) == "subu_sovepub" && sc17State(o, "_v20_memu_weapon") == 0 && math.Hypot(o.X-e.X, o.Y-e.Y) <= 2 {
-			sc17St(g, o).Cool["_v20_memu_weapon"] = sc17State(e, "_v20_memu_weapon")
+		if !o.Dead && o.Owner == owner && o.In == 0 && ith17Key(o) == "subu_sovepub" && ith17State(o, "_v20_memu_weapon") == 0 && math.Hypot(o.X-e.X, o.Y-e.Y) <= 2 {
+			ith17St(g, o).Cool["_v20_memu_weapon"] = ith17State(e, "_v20_memu_weapon")
 			g.removeQuiet(e)
 			v20CombatVellenTick(g, o, 0)
 			return

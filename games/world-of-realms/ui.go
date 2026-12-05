@@ -481,6 +481,10 @@ func (u *UI) unitIcon(id int, civ *CivData, col int, size float64) *ebiten.Image
 		return im
 	}
 	un := GD.Units[id]
+	if im := modUnitIcon(un, size); im != nil { // a user mod's portrait or sprite (mods_gfx.go)
+		u.icons[k] = im
+		return im
+	}
 	m := unitMesh(un, civ, playerColors[col%len(playerColors)], 0.55, 0, 0)
 	return u.meshIcon(k, m, size, playerColors[col%len(playerColors)])
 }

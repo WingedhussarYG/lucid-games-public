@@ -5,6 +5,7 @@ import {HttpError,requestJson} from './http-json';
 import {useCallback,useEffect,useRef,useState} from 'react';
 import type {Command,CreateOptions,Game} from './types';
 import type {CloudSlot} from './cloud-types';
+import {modView} from './mod-hooks';
 type ApiData={error?:string;game:Game;slot:CloudSlot;slots:CloudSlot[];account:Account};
 export type Account={displayName:string;isDeveloper:boolean};
 async function request(url:string,options:RequestInit={}){return requestJson<ApiData>(url,{...options,headers:{'content-type':'application/json','x-pit-save':'1',...(options.headers??{})}},!options.method||options.method==='GET'||options.method==='POST'&&/^\/api\/saves\/[1-5]\/command$/.test(url)?3:0);}
@@ -18,7 +19,7 @@ export function useCareers(){
  const [g,setG]=useState<Game|null>(null),[active,setActive]=useState<CloudSlot|null>(null),[slots,setSlots]=useState<CloudSlot[]>([]),[account,setAccount]=useState<Account|null>(null),[ready,setReady]=useState(false),[authRequired,setAuthRequired]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[problem,setProblem]=useState('');
  const ref=useRef({g,active});ref.current={g,active};const locked=useRef(false),connection=useRef(0);
  const failure=useCallback((e:unknown)=>{if(e instanceof HttpError&&e.status===401){setAuthRequired(true);setError('');}else setProblem((e as Error).message);},[]);
- const adopt=useCallback((data:{game:Game;slot:CloudSlot})=>{assureSlotMode(data.slot);setG(data.game);setActive(data.slot);ref.current={g:data.game,active:data.slot};setSlots(old=>[...old.filter(s=>s.slot!==data.slot.slot),data.slot].sort((a,b)=>a.slot-b.slot));setProblem('');setError('');setAuthRequired(false);},[]);
+ const adopt=useCallback((data:{game:Game;slot:CloudSlot})=>{assureSlotMode(data.slot);data={...data,game:modView(data.game)};setG(data.game);setActive(data.slot);ref.current={g:data.game,active:data.slot};setSlots(old=>[...old.filter(s=>s.slot!==data.slot.slot),data.slot].sort((a,b)=>a.slot-b.slot));setProblem('');setError('');setAuthRequired(false);},[]);
  const reconnect=useCallback(async()=>{
   if(locked.current)return;const token=++connection.current;locked.current=true;setBusy(true);setReady(false);setError('');setProblem('');
   try{

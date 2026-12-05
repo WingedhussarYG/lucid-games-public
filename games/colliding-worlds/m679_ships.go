@@ -31,7 +31,7 @@ var civShipArch = map[string]shipArch{
 	"Armenians": aMedGalley, "Georgians": aMedGalley, "Spanish": aIberian, "Portuguese": aIberian, "Saracens": aMedGalley,
 	"Berbers": aDhow, "Persians": aDhow, "Ethiopians": aDhow, "Turks": aOttoman, "Chinese": aJunk, "Shu": aJunk,
 	"Wei": aJunk, "Wu": aJunk, "Jurchens": aJunk, "Khitans": aJunk, "Mongols": aJunk, "Vietnamese": aJunk,
-	"Japanese": aJapan, "Koreans": aKorea, "Khmer": aSEAsia, "Burmese": aSEAsia, "Malay": aMalay, "Hindustanis": aIndia,
+	"Japanese": aJapan, "Koreans": aKorea, "Khmer": aSEAsia, "Burmese": aSEAsia, "Malay": aMalay, "Hindustan": aIndia,
 	"Bengalis": aIndia, "Dravidians": aIndia, "Gurjaras": aDhow, "Aztecs": aCanoe, "Mayans": aCanoe, "Tupi": aCanoe,
 	"Mapuche": aCanoe, "Muisca": aCanoe, "Incas": aBalsa, "Malians": aAfrica,
 }

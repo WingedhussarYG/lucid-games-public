@@ -568,7 +568,7 @@ func (a *AI) navRoute(g *Game, sh *Ent, j *navJob, from int32, fx, fy float64, t
 
 	sea := make([]bool, len(m.T))
 	sx, sy := int(sh.X), int(sh.Y)
-	if !m.In(sx, sy) || !shipWaterT(m.T[m.I(sx, sy)]) {
+	if !m.In(sx, sy) || !m.ShipWater(m.I(sx, sy)) {
 		return false
 	}
 	q := []int{m.I(sx, sy)}
@@ -579,7 +579,7 @@ func (a *AI) navRoute(g *Game, sh *Ent, j *navJob, from int32, fx, fy float64, t
 			nx, ny := x+d[0], y+d[1]
 			if m.In(nx, ny) {
 				i := m.I(nx, ny)
-				if !sea[i] && shipWaterT(m.T[i]) {
+				if !sea[i] && m.ShipWater(i) {
 					sea[i] = true
 					q = append(q, i)
 				}

@@ -7,7 +7,7 @@ func init() {
 }
 
 func g8SpearPatch(f *SFFaction) {
-	c := abcPsi
+	c := abcMind
 	su := publicRegisterUnit(f, 50677, "irk_lance_of_dawn", "")
 	su.Abilities = append(su.Abilities,
 		&SFAbility{Key: "beso_orbital", Name: "항목", Kind: AbBlast, Tgt: AtGround, Energy: 50, Cool: 20, Range: 14, Radius: 2.5, Dmg: 150, Bld: true, Col: c,

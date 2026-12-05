@@ -9,5 +9,5 @@ var (
 	hwcDmBone    = hexc(0xe0d4b8)
 	hwcDmEye     = hexc(0xffd040)
 	hwcDmBlade   = hexc(0x2a1616)
-	hwcDmWarp    = hexc(0xc060ff)
+	hwcDmRift    = hexc(0xc060ff)
 )

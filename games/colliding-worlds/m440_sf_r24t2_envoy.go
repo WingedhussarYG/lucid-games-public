@@ -13,13 +13,13 @@ const (
 )
 
 var r24t2Leaders = map[string]string{
-	"pactguard_ethereal": "pactguard",
-	"kmf_latafi":         "hellhost",
-	"kmf_lipizod":        "hellhost",
-	"kmf_radafe":         "hellhost",
-	"kmf_zanogi":         "hellhost",
-	"irc_tizebas":        "ironcohort",
-	"irc_lion":           "ironcohort",
+	"pactguard_envoy": "pactguard",
+	"kmf_latafi":      "hellhost",
+	"kmf_lipizod":     "hellhost",
+	"kmf_radafe":      "hellhost",
+	"kmf_zanogi":      "hellhost",
+	"irc_tizebas":     "ironcohort",
+	"irc_lion":        "ironcohort",
 }
 
 type r24t2State struct {
@@ -36,7 +36,7 @@ func init() {
 			}
 		}
 	})
-	g8SingleKeys["pactguard_ethereal"] = true
+	g8SingleKeys["pactguard_envoy"] = true
 	sfTickHooks = append(sfTickHooks, func(g *Game, dt float64) { g.r24t2EthTick() })
 }
 
@@ -44,7 +44,7 @@ func r24t2LeaderFac(e *Ent) string {
 	if e == nil || e.Dead || e.T != EUnit || e.U == nil || e.Owner < 0 || (e.Ab != nil && e.Ab.Illu) {
 		return ""
 	}
-	return r24t2Leaders[sc17Key(e)]
+	return r24t2Leaders[ith17Key(e)]
 }
 
 func (g *Game) r24t2Scan() []map[string]bool {

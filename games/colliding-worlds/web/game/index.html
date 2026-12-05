@@ -1,7 +1,7 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>충돌하는 세계</title><style>@font-face{font-family:"CW Text";src:url("fonts/font-regular.ttf") format("truetype");font-weight:100 900;font-display:swap}@font-face{font-family:"CW Japan";src:url("fonts/font-ja-regular.ttf") format("truetype");font-weight:100 900;font-display:swap}@font-face{font-family:"CW China";src:url("fonts/font-zh-regular.ttf") format("truetype");font-weight:100 900;font-display:swap}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0e1517;color:#eddec0;font:15px "CW Text","CW Japan","CW China",sans-serif}#loading{position:fixed;inset:0;display:grid;place-content:center;z-index:5;text-align:center;background:#0e1517}#loading p{color:#a4b2b6}canvas{outline:none}</style></head><body><div id="loading"><h2>충돌하는 세계</h2><p id="status">게임 파일을 불러오는 중…</p></div><script src="wasm_exec.js?v=2.5.2-public.8"></script><script type="module">
-import {createRuntime, trackAudioContexts, trackGraphicsContexts, captureGoOutput} from './runtime.mjs?v=2.5.2-public.8';
-import {createStorageBridge} from './storage-bridge.mjs?v=2.5.2-public.8';
-import {loadingLanguage} from './loading-language.mjs?v=2.5.2-public.8';
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>충돌하는 세계</title><style>@font-face{font-family:"CW Text";src:url("fonts/font-regular.ttf") format("truetype");font-weight:100 900;font-display:swap}@font-face{font-family:"CW Japan";src:url("fonts/font-ja-regular.ttf") format("truetype");font-weight:100 900;font-display:swap}@font-face{font-family:"CW China";src:url("fonts/font-zh-regular.ttf") format("truetype");font-weight:100 900;font-display:swap}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0e1517;color:#eddec0;font:15px "CW Text","CW Japan","CW China",sans-serif}#loading{position:fixed;inset:0;display:grid;place-content:center;z-index:5;text-align:center;background:#0e1517}#loading p{color:#a4b2b6}canvas{outline:none}</style></head><body><div id="loading"><h2>충돌하는 세계</h2><p id="status">게임 파일을 불러오는 중…</p></div><script src="wasm_exec.js?v=2.5.2-public.12"></script><script type="module">
+import {createRuntime, trackAudioContexts, trackGraphicsContexts, captureGoOutput} from './runtime.mjs?v=2.5.2-public.12';
+import {createStorageBridge} from './storage-bridge.mjs?v=2.5.2-public.12';
+import {loadingLanguage} from './loading-language.mjs?v=2.5.2-public.12';
 const locale=loadingLanguage(new URLSearchParams(location.search).get('lang'));
 document.documentElement.lang=locale.language==='zh'?'zh-Hans':locale.language;document.title=locale.title;document.querySelector('#loading h2').textContent=locale.title;
 const status=document.getElementById('status');status.textContent=locale.download;
@@ -41,10 +41,34 @@ window.addEventListener('pagehide',dispose,{once:true});
 window.addEventListener('error',onError);
 window.addEventListener('unhandledrejection',onRejection);
 window.collidingReady=()=>{if(disposed)return;phase='running';document.getElementById('loading')?.remove();send('ready');window.focus();};
+// User mods, desktop launcher only: its window (rts-preload) gives the page lucidRTSStorage and its local server
+// /api/mods with the mods' images. The website has neither. The game reads window.collidingMods (m736_mods_js.go); data only.
+async function loadMods(){
+ let desktop=false;try{desktop=!!parent.lucidRTSStorage;}catch{}
+ if(!desktop)return;
+ try{
+  const r=await fetch('/api/mods',{signal:abort.signal,cache:'no-store'});if(!r.ok)return;
+  const text=await r.text(),m=JSON.parse(text);
+  if(m?.schema!==1||m.game!=='colliding-worlds'||!Array.isArray(m.mods)||!m.mods.length)return;
+  const images={};
+  for(const mod of m.mods)for(const url of Array.isArray(mod?.assets)?mod.assets:[]){
+   if(typeof url!=='string'||!url.startsWith('/__lucid_mods/'+mod.id+'/assets/')||images[url])continue;
+   try{
+    const res=await fetch(url,{signal:abort.signal,cache:'no-store'});if(!res.ok)continue;
+    const bmp=await createImageBitmap(await res.blob(),{premultiplyAlpha:'none',colorSpaceConversion:'none'});
+    if(bmp.width>4096||bmp.height>4096){bmp.close();continue;}
+    const canvas=new OffscreenCanvas(bmp.width,bmp.height),g=canvas.getContext('2d');g.drawImage(bmp,0,0);
+    images[url]={w:bmp.width,h:bmp.height,data:new Uint8Array(g.getImageData(0,0,bmp.width,bmp.height).data.buffer)};bmp.close();
+   }catch{}
+  }
+  window.collidingModImages=images;window.collidingMods=text;
+ }catch{}
+}
 if(!window.collidingStorage){fail(locale.home);}
 else (async()=>{
  try {
-  const response=await fetch('colliding-2.5.2-public.8.wasm.gz',{signal:abort.signal});if(!response.ok)throw new Error(locale.downloadFailed);
+  const mods=loadMods();
+  const response=await fetch('colliding-2.5.2-public.12.wasm.gz',{signal:abort.signal});if(!response.ok)throw new Error(locale.downloadFailed);
   const compressed=await response.arrayBuffer();if(disposed)return;status.textContent=locale.engine;
   if(!('DecompressionStream' in window))throw new Error(locale.browser);
   const bytes=await new Response(new Response(compressed).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
@@ -54,6 +78,7 @@ else (async()=>{
    dispose();
    send(code===0?'exit':'error',code===0?undefined:`${locale.exit.replace('{code}',String(code))} ${diagnostics.reason() || diagnostics.text().trim().slice(-1200) || locale.noDetails}`,code);
   });
+  await mods;if(disposed)return;
   runtime.go.argv=['colliding'];
   const result=await WebAssembly.instantiate(bytes,runtime.go.importObject);
   if(disposed)return;

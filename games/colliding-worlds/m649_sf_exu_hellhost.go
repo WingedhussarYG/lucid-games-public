@@ -64,7 +64,7 @@ func buildQwHellhost(f *SFFaction) {
 	publicRegisterUnit(f, 51821, "kmf_latafi", "")
 
 	publicRegisterUnit(f, 51822, "kmf_refigof_nebi", "")
-	publicRegisterUnit(f, 51823, "kmf_warp_spawn", "")
+	publicRegisterUnit(f, 51823, "kmf_rift_spawn", "")
 	publicRegisterUnit(f, 51824, "kmf_fisher", "")
 	publicRegisterUnit(f, 51825, "kmf_transport", "")
 	publicRegisterUnit(f, 51826, "kmf_trader", "")

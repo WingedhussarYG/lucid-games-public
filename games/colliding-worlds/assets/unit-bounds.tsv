@@ -18,7 +18,7 @@ f	het_vampire	3.670030458448419	4
 f	hxf_bogale	3.810422206228814	4.2951173798076585
 f	hxf_conviction	5.872048733517471	6.4
 f	hxf_cruiser	4.404036550138104	4.800000000000001
-f	hxf_lich	4.0370335042932615	4.3999999999999995
+f	hxf_frostwight	4.0370335042932615	4.3999999999999995
 f	hxf_tizorak	3.810422206228814	4.2951173798076585
 f	ibrebel_harvester	2.4000000000000004	1.0603499182042078
 f	ibrebel_scorpion	2.0800000000000005	1.1737315652565792
@@ -30,9 +30,9 @@ f	iloin_valo	5.6000000000000005	3.160046521844636
 f	irc_lion	1.2800000000000002	0.7222963478502025
 f	irc_tizebas	1.2800000000000002	0.7222963478502025
 f	irk_gibu	3.810422206228814	4.2951173798076585
-f	irk_hybrid_behemoth	2.857816654671611	3.221338034855744
-f	irk_nigufut_tempest	2.202018275069052	2.4000000000000004
-f	irk_tempest	2.202018275069052	2.4000000000000004
+f	irk_fused_behemoth	2.857816654671611	3.221338034855744
+f	irk_nigufut_squall	2.202018275069052	2.4000000000000004
+f	irk_squall	2.202018275069052	2.4000000000000004
 f	kabu_bezaba	1.6	1.4775114785299817
 f	kabu_chopper	1.7600000000000002	1.6252626263829797
 f	kabu_dugiru	1.6	0.38999179896587305
@@ -52,7 +52,7 @@ f	kvg_mecha_lamabi	2.880000000000001	2.575389049482828
 f	kvg_nabofez	2.0800000000000005	1.8600032024042645
 f	kvg_ruputi	5.2	4.650008006010661
 f	kvg_tomogeg	1.6	1.4307716941571265
-f	mut_abomination	3.7092187526486335	4.4
+f	mut_stitchbrute	3.7092187526486335	4.4
 f	mut_zogu	3.5146614610983336	6.4
 f	pactguard_gv_bovotig	2.0800000000000005	1.0170983237791598
 f	pactguard_gv_griffon	1.7600000000000002	0.8606216585823661
@@ -90,7 +90,7 @@ z	cap_stp_nipemu	0
 z	celestialsea	0
 z	cfw_condor	0
 z	cfw_hawk	0
-z	cfw_hornet	0
+z	cfw_rotorwing	0
 z	cfw_tenisun	0
 z	cfw_tipilo	0
 z	cfw_volopip	0
@@ -186,14 +186,14 @@ z	fhb_horned_harpy	0
 z	fhb_orius_ripper	0
 z	fhb_orius_vukudiv	0
 z	fhb_romulia_prosecutor	0
-z	fhb_sect_crypt_flayer	0
+z	fhb_sect_vault_flayer	0
 z	fhb_sect_potimiz	0
 z	fhb_seonhwan_goge_bo_dragon	0
 z	fhb_seonhwan_nuni_podu_dragon	0
 z	fhb_seonhwan_onyx_dezupu	0
-z	fhb_seonhwan_sky_lantern	0
+z	fhb_seonhwan_cloud_lamp	0
 z	fhb_seonhwan_suva_panu_dragon	0
-z	fhb_silien_phoenix	0
+z	fhb_silien_flamebird	0
 z	fhb_silien_tebafep	0
 z	fhb_wasteland_wyvern	0
 z	fhr_fitonuv	0
@@ -201,7 +201,7 @@ z	fhr_gilobes	0
 z	fhr_kapide	0
 z	firstlight	0
 z	fva_infernal_fufage	0
-z	fva_infernal_observer	0
+z	fva_infernal_watcher	0
 z	fva_infernal_tavern_hawk	0
 z	fva_nightwood_kudepik	0
 z	fva_nightwood_owl	0
@@ -212,15 +212,15 @@ z	fva_nightwood_zasalez	0
 z	fva_nightwood_zasalez_rider	0
 z	fva_tribes_luguvit	0
 z	fva_tribes_tavern_hawk	0
-z	fva_tribes_wind_rider	0
-z	fva_valentine_flying_machine	0
+z	fva_tribes_gale_rider	0
+z	fva_valentine_gyrocraft	0
 z	fva_valentine_gryphon	0
 z	fva_valentine_molozus	0
-z	fva_valentine_phoenix	0
+z	fva_valentine_flamebird	0
 z	fva_valentine_tavern_hawk	0
 z	fva_warlords_destroyer	0
 z	fva_warlords_frost_loni	0
-z	fva_warlords_gargoyle	0
+z	fva_warlords_stonewing	0
 z	fva_warlords_tavern_hawk	0
 z	fwc_aurelian_eagle	0
 z	fwc_iron_pezigu	0
@@ -238,17 +238,17 @@ z	gvn_n1l	0
 z	has_dufope	0
 z	has_spirit	0
 z	has_vampire	0
-z	het_phoenix	0
+z	het_flamebird	0
 z	het_zodusog	0
 z	hxf_dufope	0
 z	hxf_gofegak	0
-z	hxf_phantom	0
-z	hxf_spirit	0
+z	hxf_dropbarge	0
+z	hxf_lifter	0
 z	hxf_vampire	0
 z	ibrebel_gereka	0
 z	ibrebel_netikel_transport	0
 z	ibrebel_venom	0
-z	iloin_hammerhead	0
+z	iloin_gunship	0
 z	iloin_lumosu	0
 z	iloin_momo	0
 z	iloin_nazegap	0
@@ -264,20 +264,20 @@ z	irk_interceptor	0
 z	irk_lance_of_dawn	0
 z	irk_masede_scout	0
 z	irk_masede_tarulu	0
-z	irk_mirage	0
+z	irk_shimmer	0
 z	irk_mojo	0
-z	irk_nigufut_tempest	0
+z	irk_nigufut_squall	0
 z	irk_null_lance	0
-z	irk_oracle	0
+z	irk_seer	0
 z	irk_phase_relay	0
 z	irk_phase_relay_phase	0
-z	irk_phoenix	0
+z	irk_flamebird	0
 z	irk_sanemev	0
 z	irk_scout	0
 z	irk_semavir	0
 z	irk_tafidar_semavir	0
 z	irk_tarulu	0
-z	irk_tempest	0
+z	irk_squall	0
 z	irk_xn_abductor	0
 z	irk_xn_void_array	0
 z	kabu_bezaba	0
@@ -312,9 +312,9 @@ z	krs_lamemog	0
 z	krs_tempest	0
 z	krs_tipilo	0
 z	krs_vadoraf	0
-z	kvg_brood_mother	0
+z	kvg_clutch_mother	0
 z	kvg_dekudom	0
-z	kvg_guardian	0
+z	kvg_bombardwing	0
 z	kvg_inf_dufope	0
 z	kvg_inf_semomot	0
 z	kvg_leviathan	0
@@ -329,7 +329,7 @@ z	kvg_seduvag	0
 z	kvg_shalewing	0
 z	kvg_tomogeg	0
 z	kvg_v20_vovised	0
-z	kvg_viper	0
+z	kvg_lasher	0
 z	marchleague_air_cruiser	0
 z	marchleague_air_transport	0
 z	marchleague_bomber	0
@@ -361,12 +361,12 @@ z	poza_siege	0
 z	sac_dusk_dumono	0
 z	sac_star_wyrm	0
 z	silverwing	0
-z	sofi_apollo	0
+z	sofi_sunjet	0
 z	sofi_bekisaz	0
 z	sofi_budusas	0
 z	sofi_century	0
 z	sofi_fefevos	0
-z	sofi_harrier	0
+z	sofi_strikejet	0
 z	sofi_koragon	0
 z	sofi_rizapof	0
 z	spc_bomber	0

@@ -30,9 +30,11 @@ const (
 	ffRad   = 1.7
 	ffDur   = 11.0
 	illuDur = 43.0
+	// 2.5.2-public.10: the field slows enemy ground units instead of blocking the ground
+	g9SnareSpd = 0.35
 )
 
-var g9AllCast = map[string]bool{"burrow": true, "explode": true}
+var g9AllCast = map[string]bool{"dig": true, "explode": true}
 
 var g9MassiveUID = map[int]bool{}
 
@@ -48,21 +50,21 @@ func g9Massive(e *Ent) bool {
 }
 
 var (
-	g9ForceField = SFAbility{Key: "force_field", Name: "항목", Kind: AbCustom, Tgt: AtGround, Energy: 50, Cool: 0.5, Range: 9, Radius: ffRad, Dur: ffDur,
+	g9GravSnare = SFAbility{Key: "grav_snare", Name: "항목", Kind: AbCustom, Tgt: AtGround, Energy: 50, Cool: 0.5, Range: 9, Radius: ffRad, Dur: ffDur,
 		Col: hexc(0x7ab8ff)}
-	g9ZuvereSentry = SFAbility{Key: "hallucination", Name: "항목", Kind: AbCustom, Tgt: AtGround, Energy: 75, Cool: 1, Range: 9, Dur: illuDur,
+	g9ZuvereSentry = SFAbility{Key: "decoy", Name: "항목", Kind: AbCustom, Tgt: AtGround, Energy: 75, Cool: 1, Range: 9, Dur: illuDur,
 		Col: hexc(0x9ad0ff), Est: true}
-	g9ZuvereHT = SFAbility{Key: "hallucination", Name: "항목", Kind: AbCustom, Tgt: AtGround, Energy: 100, Cool: 1, Range: 9, Dur: illuDur, Count: 2,
+	g9ZuvereHT = SFAbility{Key: "decoy", Name: "항목", Kind: AbCustom, Tgt: AtGround, Energy: 100, Cool: 1, Range: 9, Dur: illuDur, Count: 2,
 		Col: hexc(0x9ad0ff), Est: true}
-	g9ShroudAb = SFAbility{Key: "microbial_shroud", Name: "항목", Kind: AbCustom, Tgt: AtGround, Energy: 75, Cool: 1, Range: 9, Radius: 3, Dur: 11, Mul: 0.5,
+	g9ShroudAb = SFAbility{Key: "spore_veil", Name: "항목", Kind: AbCustom, Tgt: AtGround, Energy: 75, Cool: 1, Range: 9, Radius: 3, Dur: 11, Mul: 0.5,
 		Col: hexc(0x9ab070), Est: true}
-	g9Consume = SFAbility{Key: "consume", Name: "항목", Kind: AbCustom, Tgt: AtGround, Cool: 1, Range: 7, Dmg: 200, Dur: 14, Drain: 50,
+	g9Sapwell = SFAbility{Key: "sapwell", Name: "항목", Kind: AbCustom, Tgt: AtGround, Cool: 1, Range: 7, Dmg: 200, Dur: 14, Drain: 50,
 		Col: hexc(0xb0ff60)}
 )
 
 func sfG9Assign() {
 	g9InitRadii()
-	g9MassiveUID, g9BurUID = map[int]bool{}, map[int]*SFBurrow{}
+	g9MassiveUID, g9BurUID = map[int]bool{}, map[int]*SFDig{}
 	for _, f := range sfDefs {
 		for _, su := range f.Units {
 			if su.U == nil {
@@ -73,17 +75,17 @@ func sfG9Assign() {
 			}
 			var add []SFAbility
 			switch su.Key {
-			case "irk_sentry":
-				add = append(add, g9ForceField, g9ZuvereSentry)
+			case "irk_warder":
+				add = append(add, g9GravSnare, g9ZuvereSentry)
 			case "irk_sage_warden":
 				add = append(add, g9ZuvereHT)
 			case "kvg_rumemon":
 				add = append(add, g9ShroudAb)
-			case "kvg_viper":
-				add = append(add, g9Consume)
+			case "kvg_lasher":
+				add = append(add, g9Sapwell)
 			}
 			add = append(add, g9MoreFor(su)...)
-			add = append(add, g9BurrowAssign(su)...)
+			add = append(add, g9DigAssign(su)...)
 			for i := range add {
 				if g9HasAb(su, add[i].Key) {
 					continue
@@ -102,33 +104,33 @@ func sfG9Assign() {
 }
 
 func init() {
-	sfAbCustom["force_field"] = func(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool { return g.g9PlaceFF(e.Owner, x, y) }
-	sfAbCustom["hallucination"] = func(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool { return g.g9Hallucinate(e, a, x, y, t) }
-	sfAbCustom["microbial_shroud"] = func(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
+	sfAbCustom["grav_snare"] = func(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool { return g.g9PlaceFF(e.Owner, x, y) }
+	sfAbCustom["decoy"] = func(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool { return g.g9Hallucinate(e, a, x, y, t) }
+	sfAbCustom["spore_veil"] = func(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 		g.ab.g9.shrouds = append(g.ab.g9.shrouds, &g9Shroud{Owner: e.Owner, X: x, Y: y, Rad: a.Radius, T0: g.Time, T1: g.Time + a.Dur})
 		g.abFXAdd(afxBeve, x, y, x, y, a.Radius, a.Col, 0.8)
 		g.snd(sPlasma, x, y, e.Owner)
 		return true
 	}
-	sfAbCustom["consume"] = func(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool { return g.g9StartConsume(e, a, x, y) }
+	sfAbCustom["sapwell"] = func(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool { return g.g9StartSapwell(e, a, x, y) }
 }
 
 func g9Desc(a *SFAbility) []string {
 	switch a.Key {
-	case "force_field":
-		return []string{fmt.Sprintf("땅에 반경 %.1f칸 역장을 %.0f초 동안 세움(땅 유닛이 지나가지 못함)", a.Radius, a.Dur), "항목"}
-	case "hallucination":
+	case "grav_snare":
+		return []string{fmt.Sprintf("반경 %.1f칸에 %.0f초 동안 중력 함정을 펼침", a.Radius, a.Dur), fmt.Sprintf("안에 든 적 지상 유닛의 이동 속도 %d%% 감소(길은 막지 않음)", int(math.Round((1-g9SnareSpd)*100)))}
+	case "decoy":
 		n := ""
 		if a.Count > 0 {
 			n = fmt.Sprintf("%d기", a.Count)
 		}
-		return []string{fmt.Sprintf("고른 유닛과 똑같은 환상 %s를 %.0f초 동안", n, a.Dur), "", ""}
-	case "microbial_shroud":
-		return []string{fmt.Sprintf("반경 %.1f칸 장막을 %.0f초 동안", a.Radius, a.Dur), fmt.Sprintf("안의 아군 땅 유닛이 공중 공격에 받는 피해 %d%%", int(math.Round(a.Mul*100)))}
-	case "consume":
-		return []string{fmt.Sprintf("아군 건물 체력 %.0f을 %.0f초 동안 빨아들여 에너지 %.0f", a.Dmg, a.Dur, a.Drain), "항목"}
-	case "burrow":
-		return g9BurrowDesc(a)
+		return []string{fmt.Sprintf("고른 유닛을 본뜬 미끼 투영체 %s를 %.0f초 동안 띄움", n, a.Dur), "미끼는 피해를 주지 못하고 쉽게 흩어짐"}
+	case "spore_veil":
+		return []string{fmt.Sprintf("반경 %.1f칸에 %.0f초 동안 포자 안개를 깖", a.Radius, a.Dur), fmt.Sprintf("안개 속 아군 지상 유닛은 하늘에서 오는 공격에 피해를 %d%%만 받음", int(math.Round(a.Mul*100)))}
+	case "sapwell":
+		return []string{fmt.Sprintf("가까운 자연 자원(나무·광맥)에서 %.0f초 동안 양분 %.0f을 빨아들여 에너지 %.0f", a.Dur, a.Dmg, a.Drain)}
+	case "dig":
+		return g9DigDesc(a)
 	case "explode":
 		return []string{"", ""}
 	}
@@ -162,55 +164,38 @@ func (g *Game) g9Update(dt float64) {
 			e.Ord, e.Path = OIdle, nil
 		}
 		if s.Bur != burUp {
-			g.g9BurrowStep(e, s, dt)
+			g.g9DigStep(e, s, dt)
 		}
 		if s.ConsT > 0 {
-			g.g9ConsumeStep(e, s, dt)
+			g.g9SapwellStep(e, s, dt)
 		}
 	}
 }
 
 func (g *Game) g9PlaceFF(owner int, x, y float64) bool {
-	m := g.Map
-	var tiles []int32
-	for ty := int(y - ffRad - 1); ty <= int(y+ffRad+1); ty++ {
-		for tx := int(x - ffRad - 1); tx <= int(x+ffRad+1); tx++ {
-			if !m.In(tx, ty) || math.Hypot(float64(tx)+0.5-x, float64(ty)+0.5-y) > ffRad {
-				continue
-			}
-			i := m.I(tx, ty)
-			if m.T[i] == TWater || m.Occ[i] != 0 {
-				continue
-			}
-			tiles = append(tiles, int32(i))
-		}
-	}
-	if len(tiles) == 0 {
+	if !g.Map.In(int(x), int(y)) {
 		return false
 	}
-	if m.ff == nil {
-		m.ff = make([]uint8, m.W*m.H)
-	}
-	for _, i := range tiles {
-		if m.ff[i] < 255 {
-			m.ff[i]++
-		}
-	}
-	f := &g9FF{Owner: owner, X: x, Y: y, Rad: ffRad, T0: g.Time, T1: g.Time + ffDur, tiles: tiles}
+	f := &g9FF{Owner: owner, X: x, Y: y, Rad: ffRad, T0: g.Time, T1: g.Time + ffDur}
 	g.ab.g9.ffs = append(g.ab.g9.ffs, f)
-
-	g.near(x, y, ffRad+2, func(o *Ent) bool {
-		if o.T != EUnit || o.Dead || o.In != 0 || o.Flies() || o.IsShip() || g9Massive(o) || o.Ab != nil && o.Ab.Bur == burDown {
-			return false
-		}
-		if m.ff[m.I(int(o.X), int(o.Y))] == 0 && math.Hypot(o.X-x, o.Y-y) > ffRad+unitRadius(o)*0.3 {
-			return false
-		}
-		g.g9PushOut(o, x, y)
-		return false
-	})
+	g.g9SnareTick(f)
 	g.snd(sChime, x, y, owner)
 	return true
+}
+
+// g9SnareTick slows the enemy ground units inside a gravity snare.
+func (g *Game) g9SnareTick(f *g9FF) {
+	if f.Owner < 0 || f.Owner >= len(g.P) {
+		return
+	}
+	p := g.P[f.Owner]
+	g.near(f.X, f.Y, f.Rad+1, func(o *Ent) bool {
+		if o.T == EUnit && !o.Dead && o.In == 0 && !o.Flies() && !o.IsShip() && o.Owner >= 0 && p.Enemy(o.Owner) &&
+			math.Hypot(o.X-f.X, o.Y-f.Y) <= f.Rad+unitRadius(o)*0.3 {
+			g.abMods(o, &SFAbility{Spd: g9SnareSpd, Dur: 0.5})
+		}
+		return false
+	})
 }
 
 func (g *Game) g9PushOut(o *Ent, cx, cy float64) {
@@ -248,26 +233,13 @@ func (g *Game) g9UpdateFF() {
 	w := &g.ab.g9
 	k := 0
 	for _, f := range w.ffs {
-		broken := false
 		if g.Time < f.T1 {
-			g.near(f.X, f.Y, f.Rad+2.5, func(o *Ent) bool {
-				if o.T == EUnit && !o.Dead && o.In == 0 && !o.Flies() && g9Massive(o) && math.Hypot(o.X-f.X, o.Y-f.Y) < f.Rad+unitRadius(o)*0.6 {
-					broken = true
-					return true
-				}
-				return false
-			})
-		}
-		if g.Time < f.T1 && !broken {
+			g.g9SnareTick(f)
 			w.ffs[k] = f
 			k++
 			continue
 		}
 		g.g9RemoveFF(f)
-		if broken {
-			g.FX = append(g.FX, &FX{X: f.X, Y: f.Y, Dur: 0.5, Kind: 5, Col: hexc(0x9ad0ff)})
-			g.snd(sPlasma, f.X, f.Y, f.Owner)
-		}
 	}
 	for i := k; i < len(w.ffs); i++ {
 		w.ffs[i] = nil
@@ -311,7 +283,7 @@ func (g *Game) g9Hallucinate(e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 	}
 	if src == nil || src.U == nil || abBig(src) || src.Ab != nil && src.Ab.Illu || src.IsShip() {
 		if e.Owner == g.Human {
-			g.msg("환상을 만들 유닛을 고르세요(영웅·초대형·배 제외).", hexc(0xff9070))
+			g.msg("미끼로 본뜰 유닛을 고르세요(영웅·초대형·배 제외).", hexc(0xff9070))
 		}
 		return false
 	}
@@ -374,41 +346,43 @@ func (g *Game) g9DmgMul(a, t *Ent) float64 {
 	return 1
 }
 
-func (g *Game) g9StartConsume(e *Ent, a *SFAbility, x, y float64) bool {
+// g9SapwellSource: 2.5.2-public.10 draws from a nearby natural resource (tree, deposit) instead of an own building.
+func g9SapwellSource(o *Ent) bool {
+	return o.T == ENature && !o.Dead && o.Amount >= 1 && o.NK != NRelic && o.NK != NSheep && o.NK != NDeer && o.NK != NBoar && o.NK != NCarcass && o.NK != NMonument && o.NK != NFish
+}
+
+func (g *Game) g9StartSapwell(e *Ent, a *SFAbility, x, y float64) bool {
 	var b *Ent
 	bd := 2.0
 	g.near(x, y, 4, func(o *Ent) bool {
-		if o.T != EBuilding || o.Dead || !o.Built || o.Owner != e.Owner || isFieldK(o.BK) || wallFam(o.BK) != 0 {
+		if !g9SapwellSource(o) || o.Amount < a.Dmg*0.25 {
 			return false
 		}
-		x0, y0, x1, y1 := bounds(o)
-		d := math.Hypot(math.Max(0, math.Max(x0-x, x-x1)), math.Max(0, math.Max(y0-y, y-y1)))
-		if d < bd {
+		if d := math.Hypot(o.X-x, o.Y-y); d < bd {
 			b, bd = o, d
 		}
 		return false
 	})
-	if b == nil || b.HP < a.Dmg+b.St.HP*0.1 {
+	if b == nil {
 		if e.Owner == g.Human {
-			g.msg("체력이 넉넉한 아군 건물을 고르세요.", hexc(0xff9070))
+			g.msg("양분을 빨아들일 자원(나무·광맥)을 고르세요.", hexc(0xff9070))
 		}
 		return false
 	}
 	s := g.abSt(e)
 	s.ConsB, s.ConsT = b.ID, g.Time+a.Dur
-	g.snd(sConvert, b.CX(), b.CY(), e.Owner)
+	g.snd(sConvert, b.X, b.Y, e.Owner)
 	return true
 }
 
-func (g *Game) g9ConsumeStep(e *Ent, s *AbState, dt float64) {
-	a := abFind(e, "consume")
+func (g *Game) g9SapwellStep(e *Ent, s *AbState, dt float64) {
+	a := abFind(e, "sapwell")
 	b := g.E(s.ConsB)
-	if a == nil || b == nil || b.Dead || g.Time >= s.ConsT || math.Hypot(b.CX()-e.X, b.CY()-e.Y) > a.Range+4 {
+	if a == nil || b == nil || b.Dead || b.T != ENature || b.Amount < 1 || g.Time >= s.ConsT || math.Hypot(b.X-e.X, b.Y-e.Y) > a.Range+4 {
 		s.ConsT, s.ConsB = 0, 0
 		return
 	}
-	drain := math.Min(a.Dmg/a.Dur*dt, math.Max(0, b.HP-b.St.HP*0.05))
-	b.HP -= drain
+	b.Amount = math.Max(0, b.Amount-a.Dmg/a.Dur*dt)
 	s.Energy = math.Min(abEMax, s.Energy+a.Drain/a.Dur*dt)
 }
 

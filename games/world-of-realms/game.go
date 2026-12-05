@@ -109,7 +109,7 @@ type Ent struct {
 	ConvT             float64
 	FaithT            float64
 	HasRelic          bool
-	Packed            bool    // 평형추 투석기: 이동 형태(공격 불가)
+	Packed            bool    // 트레뷰셋 투석기: 이동 형태(공격 불가)
 	PackT             float64 // 설치·해체 진행 시간
 	PackDir           int8    // 설치·해체 중: 1 설치(공격 형태로), -1 해체(이동 형태로)
 	FormSpd           float64 // 대형 이동 속도(가장 느린 유닛에 맞춤, 0이면 제 속도)
@@ -215,6 +215,11 @@ func (e *Ent) Name() string {
 	case EBuilding:
 		if e.TacRole != 0 {
 			if n := tacBldName(e); n != "" {
+				return n
+			}
+		}
+		if g := nameGame; modRT != nil && g != nil && e.Owner >= 0 && e.Owner < len(g.P) && g.P[e.Owner] != nil {
+			if n := modBldName(g.P[e.Owner].Civ, e.BK); n != "" {
 				return n
 			}
 		}
@@ -687,6 +692,7 @@ type Game struct {
 	AlertX    float64
 	AlertY    float64
 	Tac       *TacState // 전술 전투 상태(다른 모드에서는 nil)
+	ModNotice string    // 불러온 저장 파일의 모드가 꺼져 있다는 안내(mods.go, 저장하지 않음)
 }
 
 // ---- 시장 ----
@@ -1325,7 +1331,7 @@ func (g *Game) updatePop() {
 			if ancT(p, 121) && isAncBarracks52(e.U) {
 				halfPop[p.ID]++
 			} else {
-				p.Pop++
+				p.Pop += unitPop(e.U)
 			}
 		} else if e.T == EBuilding && e.Built {
 			p.PopCap += bldPop(p.Civ, e.BK)
@@ -1341,7 +1347,7 @@ func (g *Game) updatePop() {
 				if ancT(p, 121) && isAncBarracks52(GD.Units[q.Unit]) {
 					halfPop[p.ID]++
 				} else {
-					p.Pop++
+					p.Pop += unitPop(GD.Units[q.Unit])
 				}
 				break
 			}

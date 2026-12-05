@@ -24,7 +24,7 @@ func init() {
 		{"irk_mojo", "v20_suppression", "부대", AbBlast, AtGround, 20, 8, 2.5, 80, 0},
 		{"irk_pugazif", "v20_purification_blast", "부대", AbBolt, AtEnemy, 25, 9, 0, 200, 0},
 		{"irk_abrogator", "v20_fragment_beve", "부대", AbCustom, AtGround, 24, 9, 2.5, 145, 2},
-		{"kvg_primal_guardian", "v20_explosive_spore", "부대", AbBlast, AtGround, 20, 9, 2, 100, 0},
+		{"kvg_primal_bombardwing", "v20_explosive_spore", "부대", AbBlast, AtGround, 20, 9, 2, 100, 0},
 		{"kvg_timomik", "v20_spike_barrage", "부대", AbBlast, AtSelf, 25, 0, 3, 100, 0},
 		{"kvg_likoge kvg_primal_sune", "v20_acid_stream", "부대", AbStorm, AtGround, 25, 9, 2, 150, 5},
 		{"kvg_gifefu kvg_primal_boferi kvg_malopup", "v20_brutal_charge", "부대", AbCustom, AtGround, 25, 8, 2.5, 90, 2},
@@ -32,7 +32,7 @@ func init() {
 		{"kvg_leviathan", "v20_vamabus", "부대", AbBolt, AtEnemy, 30, 10, 0, 250, 0},
 		{"kvg_samulom", "v20_blast_wave", "부대", AbBlast, AtSelf, 20, 0, 2.5, 70, 0},
 		{"subu_sitoti", "v20_sitoti_laser", "부대", AbCustom, AtGround, 35, 11, 2, 240, 2},
-		{"irk_hybrid_dominator irk_maar", "v20_hybrid_storm", "부대", AbStorm, AtGround, 30, 9, 3, 160, 6},
+		{"irk_fused_overseer irk_maar", "v20_fused_storm", "부대", AbStorm, AtGround, 30, 9, 3, 160, 6},
 	} {
 		a := v20CombatAbility(d.key, d.name, "항목", d.kind, d.target, d.cool, d.rng)
 		a.Radius, a.Dmg, a.Dur, a.Bld = d.radius, d.damage, d.dur, d.kind == AbBlast
@@ -125,7 +125,7 @@ func init() {
 		{"subu_buzova", "subu_beme", "ultrasonic_pulse"},
 		{"irk_bapabi", "irk_xn_ambusher", "blink"},
 		{"irk_bazaler", "irk_xn_nubigof", "shield_recharge"},
-		{"irk_shade_luminar", "irk_vulope", "mind_control"},
+		{"irk_shade_luminar", "irk_vulope", "will_seize"},
 	} {
 		for _, a := range g7Abil[d.from] {
 			if a.Key == d.key {
@@ -181,18 +181,18 @@ func init() {
 	a.Dmg = 900
 	v20CombatBind("subu_sitoti", a)
 	for _, k := range strings.Fields("kvg_podevu kvg_madebe kvg_primal_ribike kvg_igniter") {
-		sfAddBurrower(k, SFBurrow{Move: k == "kvg_podevu", Cast: k == "kvg_madebe", RegenHP: 7, Est: true})
+		sfAddBurrower(k, SFDig{Move: k == "kvg_podevu", Cast: k == "kvg_madebe", RegenHP: 7, Est: true})
 	}
 	sfExtraUnits["kabilavanguard"] = append(sfExtraUnits["kabilavanguard"], func(f *SFFaction) {
-		f.U(SFUnit{Key: "kvg_v20_primal_egg", Name: "항목", Role: RScout, Bld: NumBKinds, HP: 40, H: .6, Cost: &Cost{}, Tune: sc17Still, Src: "campaign", Note: "", Desc: ""})
-		sc17MorphOnly["kvg_v20_primal_egg"] = true
+		f.U(SFUnit{Key: "kvg_v20_primal_egg", Name: "항목", Role: RScout, Bld: NumBKinds, HP: 40, H: .6, Cost: &Cost{}, Tune: ith17Still, Src: "campaign", Note: "", Desc: ""})
+		ith17MorphOnly["kvg_v20_primal_egg"] = true
 		for _, k := range strings.Fields("kvg_podevu kvg_gifefu kvg_finegi kvg_madebe") {
 			if u := f.byKey[k]; u != nil {
 				u.Note += ""
 				u.Note = strings.ReplaceAll(u.Note, "(알은 게임에 없음)", "(알·부화 구현)")
 				u.Note = strings.ReplaceAll(u.Note, "(돌진·갈퀴 추적수은 게임에 없음)", "(돌진·갈퀴 추적수 구현)")
 				u.Note = strings.ReplaceAll(u.Note, "(소환·웅덩이는 게임에 없음)", "(소환·웅덩이 구현)")
-				u.Note = strings.ReplaceAll(u.Note, "(게임에서는 공격만)", "(생성·흡수·성장·재생·잠복 구현)")
+				u.Note = strings.ReplaceAll(u.Note, "(게임에서는 공격만)", "(생성·흡수·성장·재생·땅속 은신 구현)")
 			}
 		}
 	})
@@ -206,14 +206,14 @@ func init() {
 }
 
 func v20CombatSCCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
-	s := sc17St(g, e)
+	s := ith17St(g, e)
 	if a.Unit != "" {
 		return v20CombatSpawn(g, e, a.Unit, a.Count, x, y, a.Dur) > 0
 	}
 	switch a.Key {
 	case "v20_red_button", "v20_fragment_beve":
 		b := *a
-		b.Key = "v20_phoenix"
+		b.Key = "v20_flamebird"
 		if !v20CombatCast(g, e, &b, x, y, t) {
 			return false
 		}
@@ -229,7 +229,7 @@ func v20CombatSCCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 		}
 		b.Kind, b.Stun, b.Push = AbBlast, a.Dur, 1.5
 		g.abApply(e, &b, e.X, e.Y, nil, a.Col)
-		if sc17Key(e) == "kvg_gifefu" {
+		if ith17Key(e) == "kvg_gifefu" {
 			v20CombatSpawn(g, e, "kvg_primal_fise", 3, e.X, e.Y, 30)
 		}
 	case "v20_vurerem":
@@ -258,7 +258,7 @@ func v20CombatSCCast(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 			}
 			o := g.SpawnUnit(e.Owner, sfByKey["kabilavanguard"].ID("kvg_v20_primal_egg"), float64(px)+.5, float64(py)+.5)
 			if o != nil {
-				sc17St(g, o).Cool["_v20_egg_due"] = g.Time + 5
+				ith17St(g, o).Cool["_v20_egg_due"] = g.Time + 5
 				g.P[e.Owner].Pop++
 				n++
 			}
@@ -274,11 +274,11 @@ func v20CombatPreventDeath(g *Game, e *Ent) bool {
 	if e == nil || e.U == nil || e.Ab != nil && e.Ab.Illu {
 		return false
 	}
-	key := sc17Key(e)
+	key := ith17Key(e)
 	if key != "subu_cannonball" && key != "kvg_primal_buta" {
 		return false
 	}
-	s := sc17St(g, e)
+	s := ith17St(g, e)
 	if s.Cool["_v20_revive_ready"] > g.Time {
 		return false
 	}
@@ -291,7 +291,7 @@ func v20CombatPreventDeath(g *Game, e *Ent) bool {
 	e.Shield = 0
 	e.StunT = g.Time + 10
 	e.Ord, e.Tgt, e.Path = OIdle, 0, nil
-	s.Cool["_sc17_rebirth_due"], s.Cool["_sc17_stasis_until"] = g.Time+10, g.Time+10
+	s.Cool["_ith17_rebirth_due"], s.Cool["_ith17_stillness_until"] = g.Time+10, g.Time+10
 	s.TakenT, s.TakenMul = g.Time+10, 0
 	return true
 }
@@ -301,21 +301,21 @@ func v20CombatSCHit(g *Game, e, t *Ent, dmg float64) {
 		return
 	}
 	amount := 0.0
-	if sc17Key(t) == "kvg_lobila" {
+	if ith17Key(t) == "kvg_lobila" {
 		amount = .3
 	}
-	if sc17State(t, "_v20_reflect_end") > g.Time && e.St.Rng >= 2 {
+	if ith17State(t, "_v20_reflect_end") > g.Time && e.St.Rng >= 2 {
 		amount = math.Max(amount, .5)
 	}
-	if amount > 0 && !t.Dead && sc17State(t, "_v20_damage_guard") == 0 {
-		sc17St(g, t).Cool["_v20_damage_guard"] = 1
+	if amount > 0 && !t.Dead && ith17State(t, "_v20_damage_guard") == 0 {
+		ith17St(g, t).Cool["_v20_damage_guard"] = 1
 		g.abHurt(t.Owner, t.ID, e, dmg*amount)
 		delete(t.Ab.Cool, "_v20_damage_guard")
 	}
 }
 
 func v20CombatMadebe(g *Game, e *Ent) {
-	stacks := sc17State(e, "_v20_growth")
+	stacks := ith17State(e, "_v20_growth")
 	want := v20CombatPermanentStats(g.P[e.Owner], e, entStats(g.P[e.Owner], e)).HP
 	if e.St.HP != want {
 		copyStats := *e.St
@@ -333,28 +333,28 @@ func v20CombatSCTick(g *Game, e *Ent, dt float64) {
 	v20CombatEvolutionTick(g, e, dt)
 	v20CombatVefeTick(g, e, dt)
 	v20CombatVellenTick(g, e, dt)
-	if sc17State(e, "_v20_avenging_end") > g.Time {
+	if ith17State(e, "_v20_avenging_end") > g.Time {
 		e.Cool = math.Max(0, e.Cool-dt*.25)
 	}
-	key := sc17Key(e)
+	key := ith17Key(e)
 	if key == "kvg_madebe" {
 		v20CombatMadebe(g, e)
 	}
 	v201CombatHasteTick(g, e, dt)
-	if sc17State(e, "_v20_revitalized_end") > g.Time {
+	if ith17State(e, "_v20_revitalized_end") > g.Time {
 		e.Cool = math.Max(0, e.Cool-dt*.15)
 	}
-	if due := sc17State(e, "_v20_fragment_due"); due > 0 && due <= g.Time {
+	if due := ith17State(e, "_v20_fragment_due"); due > 0 && due <= g.Time {
 		delete(e.Ab.Cool, "_v20_fragment_due")
-		x, y := sc17State(e, "_v20_fragment_x"), sc17State(e, "_v20_fragment_y")
+		x, y := ith17State(e, "_v20_fragment_x"), ith17State(e, "_v20_fragment_y")
 		for i := 0; i < 3; i++ {
 			ang := float64(i) * 2 * math.Pi / 3
 			b := SFAbility{Kind: AbBlast, Dmg: 50, Radius: 1}
-			g.abApply(e, &b, x+math.Cos(ang)*2, y+math.Sin(ang)*2, nil, abcPsi)
+			g.abApply(e, &b, x+math.Cos(ang)*2, y+math.Sin(ang)*2, nil, abcMind)
 		}
 	}
 	if key == "kvg_v20_primal_egg" {
-		if due := sc17State(e, "_v20_egg_due"); due > 0 && due <= g.Time {
+		if due := ith17State(e, "_v20_egg_due"); due > 0 && due <= g.Time {
 			g.removeQuiet(e)
 			v20CombatSpawn(g, e, "kvg_primal_fise", 2, e.X, e.Y, 30)
 		}
@@ -367,7 +367,7 @@ func v20CombatSCTick(g *Game, e *Ent, dt float64) {
 		}
 	}
 
-	if key != "kvg_vuluve" && key != "kvg_madebe" && key != "kvg_timomik" && key != "subu_verapov" && key != "irk_xn_nubigof" && key != "subu_ridu" && sc17State(e, "_v20_replenish_end") <= g.Time {
+	if key != "kvg_vuluve" && key != "kvg_madebe" && key != "kvg_timomik" && key != "subu_verapov" && key != "irk_xn_nubigof" && key != "subu_ridu" && ith17State(e, "_v20_replenish_end") <= g.Time {
 		return
 	}
 	for _, o := range g.Kuli {
@@ -375,8 +375,8 @@ func v20CombatSCTick(g *Game, e *Ent, dt float64) {
 			continue
 		}
 		d := math.Hypot(e.X-o.X, e.Y-o.Y)
-		if (key == "kvg_vuluve" || key == "kvg_madebe") && d <= 4 && abOnlyOK(OnlyBio, o) && sc17State(o, "_v20_regen_tick") < g.Time {
-			sc17St(g, o).Cool["_v20_regen_tick"] = g.Time
+		if (key == "kvg_vuluve" || key == "kvg_madebe") && d <= 4 && abOnlyOK(OnlyBio, o) && ith17State(o, "_v20_regen_tick") < g.Time {
+			ith17St(g, o).Cool["_v20_regen_tick"] = g.Time
 			o.HP = math.Min(o.St.HP, o.HP+3*dt)
 		}
 		if (key == "kvg_timomik" || key == "subu_verapov") && d <= 4 {
@@ -387,18 +387,18 @@ func v20CombatSCTick(g *Game, e *Ent, dt float64) {
 			v20CombatAura(g, e, o, 0, 0, taken)
 		}
 		if key == "irk_xn_nubigof" && d <= 4.5 {
-			sc17St(g, o).Cool["_v20_reflect_end"] = g.Time + .6
+			ith17St(g, o).Cool["_v20_reflect_end"] = g.Time + .6
 		}
-		if key == "subu_ridu" && d <= 5 && strings.Contains(" subu_vasalu subu_sam subu_sirius subu_blaze subu_cannonball subu_rattlesnake subu_ridu subu_bemari subu_paku ", " "+sc17Key(o)+" ") && sc17State(o, "_v20_ridu_tick") < g.Time {
-			sc17St(g, o).Cool["_v20_ridu_tick"] = g.Time
+		if key == "subu_ridu" && d <= 5 && strings.Contains(" subu_vasalu subu_sam subu_sirius subu_blaze subu_cannonball subu_rattlesnake subu_ridu subu_bemari subu_paku ", " "+ith17Key(o)+" ") && ith17State(o, "_v20_ridu_tick") < g.Time {
+			ith17St(g, o).Cool["_v20_ridu_tick"] = g.Time
 			for _, a := range abList(o) {
 				if !a.Passive && o.Ab.Cool[a.Key] > g.Time {
 					o.Ab.Cool[a.Key] = math.Max(g.Time, o.Ab.Cool[a.Key]-dt*.25)
 				}
 			}
 		}
-		if sc17State(e, "_v20_replenish_end") > g.Time && math.Hypot(o.X-sc17State(e, "_v20_replenish_x"), o.Y-sc17State(e, "_v20_replenish_y")) <= 4 && sc17State(o, "_v20_replenish_tick") < g.Time {
-			sc17St(g, o).Cool["_v20_replenish_tick"] = g.Time
+		if ith17State(e, "_v20_replenish_end") > g.Time && math.Hypot(o.X-ith17State(e, "_v20_replenish_x"), o.Y-ith17State(e, "_v20_replenish_y")) <= 4 && ith17State(o, "_v20_replenish_tick") < g.Time {
+			ith17St(g, o).Cool["_v20_replenish_tick"] = g.Time
 			o.HP = math.Min(o.St.HP, o.HP+o.St.HP*.02*dt)
 			o.Ab.Cool["_v20_revitalized_end"] = g.Time + .6
 		}

@@ -65,7 +65,7 @@ var integratedUU = map[int]bool{207: true, 1155: true, 1707: true, 775: true, 17
 
 func LinesFor(c *CivData) []Line {
 	if c.SF != nil {
-		return sfLines(c.SF)
+		return modLines(c, sfLines(c.SF)) // lines user mods add (m734_mods.go)
 	}
 	var out []Line
 	for _, l := range genericLines {
@@ -453,7 +453,7 @@ func (g *Game) CmdResearch(p *Player, b *Ent, o TechOpt) bool {
 }
 
 func (g *Game) unitNeed(p *Player, uid int) (bool, string) {
-	if why := sc17TrainBlock(uid); why != "" {
+	if why := ith17TrainBlock(uid); why != "" {
 		return false, why
 	}
 	if ok, why := g.g8SingleOK(p, uid); !ok {
@@ -496,7 +496,7 @@ func (g *Game) CmdTrain(p *Player, b *Ent, uid int, hero bool) bool {
 		return false
 	}
 	if b.BK == BCastle || (sfUnitByID[uid] != nil && sfUnitByID[uid].Bld == BCastle) {
-		if !publicCastleRecruit(p, b, uid) {
+		if !publicCastleRecruit(p, b, uid) && !modLineAt(p.Civ, b.BK, uid) {
 			return false
 		}
 	}

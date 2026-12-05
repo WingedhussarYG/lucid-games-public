@@ -42,6 +42,8 @@ def files():
     return sorted(n for n in set(names) if (ROOT / n).is_file() and not (ROOT / n).is_symlink() and not set(Path(n).parts) & SKIP and not n.startswith(SKIP_PATHS))
 
 def licence(text):
+    m = re.search(r'^SPDX-License-Identifier:\s*(.+)$', text, re.M)
+    if m: return m.group(1).strip()
     for spdx, pattern in RULES:
         if re.search(pattern, text, re.I if spdx == 'OFL-1.1' else 0): return spdx
     return 'NOASSERTION'
@@ -67,7 +69,7 @@ def build():
              f'The games, launchers, website and tools in this tree are original work of {holder}.',
              'Their program code is licensed under the MIT License (LICENSE). Their content (art, music, worlds, stories,',
              'characters, names and other creative text) is all rights reserved (CONTENT-LICENSE).',
-             'The files listed below are licence texts of third-party software and fonts that the tree uses or bundles.',
+             'The files listed below are licence texts and notices of third-party software, fonts and images that the tree uses or bundles.',
              'Each line gives the path of the retained licence text and its SPDX identifier. Regenerate with: python3 tools/notices.py', '']
     lines += [f'{n}  {spdx}' for n, spdx, _ in notices]
     text = '\n'.join(lines) + '\n'
