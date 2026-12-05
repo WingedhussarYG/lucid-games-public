@@ -242,7 +242,7 @@ async function driveConnect() {
   await driveRun();
 }
 if (D.googleClientId) {
-  DR = await import('/_site/drive.mjs'); drive.hidden = false;
+  DR = await import('/_site/drive.mjs'); drive.hidden = false; 
   db('connect').onclick = db('reconnect').onclick = driveConnect;
   db('sync').onclick = driveRun;
   db('save').onclick = driveSaveNow;

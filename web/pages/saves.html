@@ -29,7 +29,7 @@ nav.toc a{margin-right:1em}</style></head>
 <h2>1. 기본: 브라우저 저장소</h2>
 <ul>
 <li>게임이 저장할 때마다 이 브라우저에 바로 저장됩니다. 게임 화면 위쪽 막대에 "이 브라우저에 저장됨"이 표시됩니다.</li>
-<li>홈의 "웹 버전 세이브 안내"에서 이 브라우저가 공간이 부족할 때도 세이브를 지우지 않도록 "영구 보관 요청"을 할 수 있습니다. 허용 여부는 브라우저가 정하며, 허용되어도 사용자가 직접 데이터를 지우면 사라집니다.</li>
+<li>홈의 "세이브"에서 이 브라우저가 공간이 부족할 때도 세이브를 지우지 않도록 "영구 보관 요청"을 할 수 있습니다. 허용 여부는 브라우저가 정하며, 허용되어도 사용자가 직접 데이터를 지우면 사라집니다.</li>
 </ul>
 
 <h2>2. 보관하는 방법</h2>
@@ -52,7 +52,7 @@ nav.toc a{margin-right:1em}</style></head>
 </div>
 <h3>파일이 저장되는 곳</h3>
 <ul>
-<li>홈의 "통합 세이브 파일"에서 "구글 드라이브 연결"을 누르면, 연결한 구글 계정의 <strong>내 드라이브 맨 위(최상위)</strong>에 <strong>"Lucid Games Public"</strong> 폴더를 만듭니다. 구글 계정마다 각자의 폴더가 따로 생깁니다.</li>
+<li>홈의 "세이브"에서 "구글 로그인 후 드라이브 연결"을 눌러 구글 계정으로 로그인하면, 연결한 구글 계정의 <strong>내 드라이브 맨 위(최상위)</strong>에 <strong>"Lucid Games Public"</strong> 폴더를 만듭니다. 구글 계정마다 각자의 폴더가 따로 생깁니다.</li>
 <li>폴더 안에는 게임마다 파일이 하나씩 있습니다: <code>&lt;게임&gt;.lpsave.json</code>, 샌드박스 모드는 <code>&lt;게임&gt;.sandbox.lpsave.json</code> (예: <code>touchline-manager.lpsave.json</code>, <code>touchline-manager.sandbox.lpsave.json</code>, <code>world-of-realms.lpsave.json</code>). 형식은 통합 세이브 파일과 같습니다.</li>
 <li>충돌이 생기면 <code>&lt;게임&gt;.conflict-&lt;시각&gt;.lpsave.json</code> 사본이 추가됩니다(시각은 UTC, 예: <code>world-of-realms.conflict-20261205T021855Z.lpsave.json</code>).</li>
 <li>파일은 구글 드라이브 화면에서 보이며 직접 내려받거나 지울 수 있습니다. 연결된 상태에서 드라이브의 파일을 지우면, 다음 동기화 때 이 브라우저의 세이브가 다시 올라갑니다. 드라이브에서 지워도 브라우저의 세이브는 지워지지 않습니다.</li>
@@ -122,7 +122,7 @@ nav.toc a{margin-right:1em}</style></head>
 <h2>1. Default: the browser's storage</h2>
 <ul>
 <li>Every time a game saves, it is written to this browser straight away; the bar above the game shows “Saved in this browser”.</li>
-<li>Under “Saves in the web version” on the home page you can ask the browser to keep the saves even when space runs short (“Ask for persistent storage”). The browser decides whether to allow it, and data you clear yourself is still deleted.</li>
+<li>Under “Saves” on the home page you can ask the browser to keep the saves even when space runs short (“Ask for persistent storage”). The browser decides whether to allow it, and data you clear yourself is still deleted.</li>
 </ul>
 
 <h2>2. Ways to keep a copy</h2>
@@ -145,7 +145,7 @@ nav.toc a{margin-right:1em}</style></head>
 </div>
 <h3>Where the files are</h3>
 <ul>
-<li>Press “Connect Google Drive” under “Unified save file” on the home page, and the site creates a folder named <strong>“Lucid Games Public”</strong> at the <strong>top level of My Drive</strong> of the Google account you connect. Each Google account gets its own folder.</li>
+<li>Press “Sign in with Google and connect Drive” under “Saves” on the home page and sign in with your Google account, and the site creates a folder named <strong>“Lucid Games Public”</strong> at the <strong>top level of My Drive</strong> of the Google account you connect. Each Google account gets its own folder.</li>
 <li>The folder holds one file per game: <code>&lt;game&gt;.lpsave.json</code>, and <code>&lt;game&gt;.sandbox.lpsave.json</code> for sandbox mode (for example <code>touchline-manager.lpsave.json</code>, <code>touchline-manager.sandbox.lpsave.json</code>, <code>world-of-realms.lpsave.json</code>), in the same format as the unified save file.</li>
 <li>After a conflict there is also a copy named <code>&lt;game&gt;.conflict-&lt;time&gt;.lpsave.json</code> (time in UTC, for example <code>world-of-realms.conflict-20261205T021855Z.lpsave.json</code>).</li>
 <li>The files are visible in Google Drive, where you can download or delete them. If you delete a file while connected, this browser's saves are uploaded again at the next sync. Deleting files in Drive does not delete the saves in the browser.</li>

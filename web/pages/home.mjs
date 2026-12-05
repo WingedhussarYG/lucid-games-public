@@ -2,7 +2,7 @@
 const I = window.lgpI18n, D = await (await fetch('/_site/site-data.json', { cache: 'no-cache' })).json();
 I.setTitles(Object.fromEntries(Object.entries(D.games).map(([id, g]) => [id, g.titles])));
 // with Google Drive on offer (site.config.json googleClientId) the storage notice does not say that saves never leave the browser
-if (D.googleClientId) { for (const n of document.querySelectorAll('[data-t=storageText]')) n.dataset.t = 'storageTextDrive'; I.apply(); }
+if (D.googleClientId) { for (const n of document.querySelectorAll('[data-t=savesText]')) n.dataset.t = 'savesTextDrive'; I.apply(); }
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const size = n => n ? (n >= 1048576 ? Math.ceil(n / 1048576) + ' MB' : Math.ceil(n / 1024) + ' KB') : '';
 const GROUP = { sports: 'gSports', voyage: 'gVoyage', strategy: 'gStrategy' };

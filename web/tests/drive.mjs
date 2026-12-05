@@ -112,7 +112,7 @@ try {
   check(await pa.locator('#drive').isVisible() && await pa.locator('#drive-connect').isVisible() && await pa.locator('#drive-reconnect').isHidden(), 'with a client ID the home page offers "Connect Google Drive"');
   check(drive.scripts === 0, 'Google\'s script is not loaded before the visitor presses connect');
   check(/저장 공간/.test(await pa.locator('#drive [data-t=driveSpace]').textContent()) && await pa.locator('#drive [data-t=driveSpace]').isVisible(), 'next to "Connect Google Drive": a line on the Google storage space it needs and the size of a save');
-  check(!(await pa.locator('#storage').textContent()).includes('클라우드'), 'the storage notice no longer says cloud saving is unsupported');
+  check(!(await pa.locator('#saves').textContent()).includes('클라우드') && await pa.locator('#storage').count() === 0 && await pa.locator('#saves a[href="#downloads"]').count() === 0, 'one save section: no separate notice, no download button in it');
   check(await pa.locator('#saves a[href="/saves/"]').count() === 1 && await pa.locator('footer a[href="/saves/"]').count() === 1, 'the unified saves area and the footer link to the page on how saves work');
   { const g = await a.newPage(); watch(g); await g.goto(origin + '/saves/'); const t = await g.locator('main').innerText();
     check(await g.locator('.warn').count() === 4 && t.includes('저장 공간') && t.includes('Gmail') && t.includes('Lucid Games Public') && t.includes('drive.file') && t.includes('.sandbox.lpsave.json') && t.includes('창이나 탭을 닫는 것') && t.includes('closing a normal window'), 'the saves page loads with its warning boxes (browser-only saves, Google storage space), the Drive folder and file names, in Korean and English');
