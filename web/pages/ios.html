@@ -1,0 +1,88 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>iOS 설치 방법 · Installing on iOS · Lucid Games Public</title>
+<script>if(top!==self){try{top.location.replace(location.href)}catch(e){}}</script>
+<link rel="icon" href="/_site/art/mark.svg"><link rel="stylesheet" href="/_site/home.css">
+<style>.policy{max-width:760px}.policy h2{margin-top:2em;font-size:1.25rem}.policy li{margin:.35em 0}.policy hr{border:0;border-top:1px solid var(--line);margin:3em 0}
+.warn{margin:1.4em 0;padding:16px 20px;border:2px solid #b3261e;border-left-width:8px;border-radius:8px;background:#fdecea;color:#3b1512}.warn p{margin:.4em 0}.warn ul{margin:.4em 0}
+@media(prefers-color-scheme:dark){.warn{background:#3a1715;color:#f6dcd8;border-color:#e46a5f}}</style></head>
+<body><main class="wrap policy">
+<p><a href="/">← Lucid Games Public</a></p>
+
+<h1>iOS · iPadOS 설치 방법</h1>
+<p>iOS 앱은 앱스토어에 없습니다. 릴리스의 <code>lucid-games-public-버전-ios-unsigned.ipa</code>는 서명이 없는 파일이라 그대로는 아이폰에 설치되지 않고, PC의 사이드로딩 도구로 <b>본인 애플 ID로 서명</b>해서 설치합니다. 아래는 Sideloadly 기준이며 AltStore도 같은 원리입니다.</p>
+
+<div class="warn">
+<p><b>미리 알아 둘 점</b></p>
+<ul>
+<li>무료 애플 ID로 서명한 앱은 <b>7일 뒤 실행되지 않습니다.</b> 7일 안에 같은 방법으로 다시 서명(덮어 설치)해야 합니다. 같은 애플 ID로 덮어 설치하면 앱 안의 세이브는 남습니다.</li>
+<li>무료 애플 ID는 이런 방식으로 동시에 설치할 수 있는 앱이 최대 3개입니다.</li>
+<li>앱을 <b>삭제하면 앱 안의 세이브도 지워집니다.</b> 지우기 전에 앱의 "통합 세이브 내보내기"로 파일을 받아 두세요.</li>
+<li>왕국의 세계와 충돌하는 세계는 키보드와 마우스가 필요한 게임이라 휴대폰·태블릿 앱에서는 실행되지 않습니다.</li>
+<li>애플 ID와 비밀번호를 사이드로딩 도구에 입력하게 됩니다. 도구는 애플 서버로만 보낸다고 밝히고 있지만, 입력 여부는 본인이 판단하세요.</li>
+</ul>
+</div>
+
+<h2>준비물</h2>
+<ul>
+<li>Windows 또는 macOS 컴퓨터, 아이폰·아이패드와 USB 케이블</li>
+<li>애플 ID(무료 계정으로 충분)</li>
+<li>Windows: 애플 웹사이트에서 받은 iTunes와 iCloud(마이크로소프트 스토어판이 아닌 설치 파일판을 Sideloadly가 권장합니다)</li>
+<li>Sideloadly: <code>sideloadly.io</code> 에서 내려받아 설치</li>
+<li>이 사이트 홈의 다운로드에서 받은 <code>…-ios-unsigned.ipa</code></li>
+</ul>
+
+<h2>설치 순서</h2>
+<ol>
+<li>아이폰을 USB로 컴퓨터에 연결하고, 아이폰에 "이 컴퓨터를 신뢰하겠습니까?"가 나오면 <b>신뢰</b>를 누릅니다.</li>
+<li>Sideloadly를 열고 IPA 파일을 창에 끌어다 놓습니다. 위쪽 기기 목록에 아이폰이 보이는지 확인합니다.</li>
+<li>Apple account 칸에 애플 ID를 넣고 <b>Start</b>를 누릅니다. 비밀번호(이중 인증을 쓰면 아이폰에 뜨는 인증 코드도)를 입력합니다.</li>
+<li>"Done"이 나오면 아이폰 홈 화면에 "Lucid Games Public"이 생깁니다.</li>
+<li>아이폰에서 <b>설정 → 일반 → VPN 및 기기 관리</b>에서 본인 애플 ID 항목을 눌러 <b>신뢰</b>합니다.</li>
+<li>iOS 16 이상: <b>설정 → 개인정보 보호 및 보안 → 개발자 모드</b>를 켜고, 재시동 후 나오는 확인 창에서 <b>켜기</b>를 누릅니다.</li>
+<li>앱을 실행합니다.</li>
+</ol>
+
+<h2>7일마다 다시 서명하기</h2>
+<p>설치 때와 같은 컴퓨터와 같은 애플 ID로 1~3번을 다시 하면 됩니다. 새 버전이 나왔을 때도 새 IPA로 같은 순서를 따르면 세이브를 유지한 채 업데이트됩니다.</p>
+
+<h2>세이브</h2>
+<p>앱의 세이브는 기기 안에만 저장됩니다. 다른 기기나 웹으로 옮길 때는 앱의 "통합 세이브 내보내기"로 만든 <code>.lpsave.json</code> 파일을 쓰세요. 자세한 내용은 <a href="/saves/">세이브 저장 방식</a>을 보세요.</p>
+
+<hr>
+
+<div lang="en">
+<h1>Installing on iOS · iPadOS</h1>
+<p>The iOS app is not on the App Store. <code>lucid-games-public-&lt;version&gt;-ios-unsigned.ipa</code> in the release is unsigned, so it does not install on an iPhone as it is: a sideloading tool on a computer signs it with <b>your own Apple ID</b> and installs it. The steps below use Sideloadly; AltStore works the same way.</p>
+<div class="warn">
+<p><b>Before you start</b></p>
+<ul>
+<li>An app signed with a free Apple ID <b>stops opening after 7 days</b>. Sign it again (install over it) the same way within 7 days; installing over it with the same Apple ID keeps the saves inside the app.</li>
+<li>A free Apple ID can have at most 3 apps installed this way at once.</li>
+<li><b>Deleting the app deletes its saves.</b> Use "Export unified save" in the app first.</li>
+<li>World of Realms and The Colliding Worlds need a keyboard and mouse and do not run in the phone and tablet app.</li>
+<li>You type your Apple ID and password into the sideloading tool. The tool states it sends them only to Apple; decide for yourself whether to use it.</li>
+</ul>
+</div>
+<h2>You need</h2>
+<ul>
+<li>A Windows or macOS computer, the iPhone or iPad and a USB cable</li>
+<li>An Apple ID (a free account is enough)</li>
+<li>Windows: iTunes and iCloud from Apple's website (Sideloadly recommends the installer versions, not the Microsoft Store versions)</li>
+<li>Sideloadly from <code>sideloadly.io</code></li>
+<li>The <code>…-ios-unsigned.ipa</code> from the downloads on this site's home page</li>
+</ul>
+<h2>Steps</h2>
+<ol>
+<li>Connect the iPhone by USB and tap <b>Trust</b> when it asks whether to trust this computer.</li>
+<li>Open Sideloadly and drag the IPA into its window. Check that the iPhone is shown in the device list.</li>
+<li>Enter your Apple ID under Apple account and press <b>Start</b>. Enter your password (and the code shown on your iPhone if you use two-factor authentication).</li>
+<li>When it says "Done", "Lucid Games Public" is on the home screen.</li>
+<li>On the iPhone open <b>Settings → General → VPN &amp; Device Management</b>, tap your Apple ID and tap <b>Trust</b>.</li>
+<li>iOS 16 and later: turn on <b>Settings → Privacy &amp; Security → Developer Mode</b>, restart, and confirm with <b>Turn On</b>.</li>
+<li>Open the app.</li>
+</ol>
+<h2>Signing again every 7 days</h2>
+<p>Repeat steps 1–3 with the same computer and Apple ID. For a new version, use the new IPA the same way: the app updates and keeps its saves.</p>
+<h2>Saves</h2>
+<p>The app keeps saves on the device only. To move them to another device or the website, use the <code>.lpsave.json</code> file from "Export unified save". See <a href="/saves/">How saves work</a>.</p>
+</div>
+</main></body></html>

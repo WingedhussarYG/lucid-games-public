@@ -76,7 +76,7 @@ document.getElementById('save-upload').onchange = guard(async event => {
   const file = event.target.files[0]; event.target.value = ''; if (!file) return;
   say(I.t('svWorking'));
   let data; try { data = JSON.parse(await file.text()); } catch { throw Error(I.t('svInvalid')); }
-  await applyUnified(data);
+  driveLater(await applyUnified(data));
 });
 // writes the games of one unified save file into this browser (asks first unless told the visitor already agreed)
 async function applyUnified(data, asked = false) {
@@ -94,8 +94,8 @@ async function applyUnified(data, asked = false) {
   // quick shape checks before asking; each game's slots are checked in full right before they are written
   const bad = [], good = list.filter(({ id, entry }) => { try { isRts(id) ? rtsFiles(entry) : parts(entry); return true; } catch (e) { bad.push(name(id) + ': ' + e.message); return false; } });
   if (!good.length) throw Error(bad.join(' / '));
-  if (!asked && !confirm(I.t('svConfirm') + '\n\n' + good.map(({ id }) => '· ' + name(id)).join('\n'))) return say('');
-  const done = [], failed = []; let dropped = 0;
+  if (!asked && !confirm(I.t('svConfirm') + '\n\n' + good.map(({ id }) => '· ' + name(id)).join('\n'))) { say(''); return []; }
+  const done = [], failed = [], replaced = []; let dropped = 0;
   try {
     for (const [i, { id, entry }] of good.entries()) {
       const report = (part, step, count) => show(i, good.length, id, part, step, count);
@@ -105,13 +105,14 @@ async function applyUnified(data, asked = false) {
           const r = previous ? await convertRts(id, entry) : { files: entry.files, dropped: 0 };
           report(0.5, 'svStepApply'); await window.lgpRts.store(id, rtsFiles(r).map(([n, b]) => [n, fromB64(b)])); dropped += r.dropped;
         } else dropped += await applyPortable(id, entry, previous, report);
-        done.push(id);
+        done.push(id); replaced.push(...(isRts(id) ? ['player'] : parts(entry).map(([mode]) => mode)).map(mode => F.fileName(id, mode)));
       } catch (e) { failed.push(name(id) + ': ' + (e.message === 'NO_MIGRATION' ? I.t('svNoMigration') : e.message)); }
     }
   } finally { bar.hidden = true; }
   const problems = [...bad, ...failed];
   const note = previous && done.length ? I.t('svConverted').replace('{n}', done.length).replace('{m}', dropped) + ' ' : '';
   say(note + (done.length ? I.t('svUploaded') + done.map(name).join(', ') : '') + (problems.length ? ' · ' + I.t('svFailed') + problems.join(' / ') : ''));
+  done.files = replaced; return done;
 }
 // Save folder (Chrome and Edge on desktop): the same saves as files in a folder the visitor chooses.
 const F = await import('/_site/save-folder.mjs'), fs = document.getElementById('folder-status'), fb = id => document.getElementById('folder-' + id);
@@ -140,7 +141,7 @@ async function folderMerged() {
   }
   return games;
 }
-async function folderLoadAll(asked) { const games = await folderMerged(); if (!Object.keys(games).length) return say(I.t('folderEmpty')); await applyUnified({ format: FORMAT, version: 1, edition: 'public', games }, asked); }
+async function folderLoadAll(asked) { const games = await folderMerged(); if (!Object.keys(games).length) return say(I.t('folderEmpty')); driveLater(await applyUnified({ format: FORMAT, version: 1, edition: 'public', games }, asked)); }
 fb('pick').onclick = guard(async () => {
   let handle; try { handle = await F.pick(); } catch { return; }
   if ((await F.permission(handle, true)) !== 'granted') return;
@@ -153,4 +154,103 @@ fb('write').onclick = guard(folderWriteAll);
 fb('load').onclick = guard(() => folderLoadAll(false));
 fb('clear').onclick = guard(async () => { await F.clear(); folder = null; await folderRead(); });
 folder = await F.get(); await folderRead(); document.addEventListener('lgp:language', folderShow);
+// Google Drive (only when site.config.json names a googleClientId): the same files as the save folder, in the visitor's Drive.
+// Nothing of Google is loaded until the visitor connects (or connected before in this browser).
+const drive = document.getElementById('drive'), ds = document.getElementById('drive-status'), db = id => document.getElementById('drive-' + id);
+let DR = null, driveNote = '', driveTimer = 0;
+const when = iso => { const d = new Date(iso); return iso && Number.isFinite(d.getTime()) ? d.toLocaleString(I.lang() === 'zh' ? 'zh-Hans' : I.lang()) : ''; };
+function driveShow() {
+  if (!DR) return;
+  const linked = DR.linked(), live = DR.live(), at = when(DR.memory()?.at);
+  db('connect').hidden = linked; db('reconnect').hidden = !linked || live; db('sync').hidden = !live; db('save').hidden = !linked; db('disconnect').hidden = !linked;
+  const state = I.t(!linked ? 'driveOff' : live ? 'driveOn' : 'driveAsk') + (linked ? ' ' + (at ? I.t('driveLast').replace('{time}', at) : I.t('driveNever')) : '');
+  ds.textContent = state + (driveNote ? ' · ' + driveNote : ''); drive.dataset.state = !linked ? 'off' : live ? 'on' : 'ask';
+}
+const driveSay = text => { driveNote = text; driveShow(); };
+// Compares every game's saves with Drive, file by file (player and sandbox apart). "synced" is what both sides held when
+// they last agreed: only this browser changed -> upload; only Drive changed -> ask, then import with the usual checks;
+// both changed -> the Drive file is kept as a conflict copy and this browser's saves are uploaded.
+async function driveSync() {
+  clearTimeout(driveTimer); driveTimer = 0;
+  driveSay(I.t('driveWorking'));
+  const dir = await DR.folder(), remote = new Map((await DR.files(dir)).map(f => [f.name, f]));
+  const sent = [], conflicts = [], fresh = [], failed = [];
+  await each(ready, async id => {
+    let entry; try { entry = await exportGame(id); } catch (e) { failed.push(name(id) + ': ' + e.message); return; }
+    const mine = isRts(id) ? { player: entry } : Object.fromEntries(['player', 'sandbox'].map(mode => { const saves = entry?.saves.filter(s => s.payload.mode === mode); return [mode, saves?.length ? { saves } : null]; }));
+    for (const mode of isRts(id) ? ['player'] : ['player', 'sandbox']) {
+      const local = mine[mode], file = remote.get(F.fileName(id, mode)) || null; if (!local && !file) continue;
+      const L = local && await DR.sig(local), R = file?.appProperties?.sig, B = DR.synced(F.fileName(id, mode));
+      if (L && L === R) DR.agree(file, L);
+      else if (file && (!local || B === L) && !DR.intended(F.fileName(id, mode))) fresh.push({ id, mode, file });
+      else { const r = await DR.push(dir, id, mode, local, file); if (r.conflict) conflicts.push(r.conflict); if (!r.same) sent.push(name(id)); }
+    }
+  });
+  say('');
+  let declined = false;
+  if (fresh.length) {
+    const games = {};
+    for (const { id, file } of fresh) {
+      const entry = (await DR.read(file)).games[id]; if (!entry) continue;
+      if (Array.isArray(entry.saves)) (games[id] ||= { saves: [] }).saves.push(...entry.saves); else games[id] = entry;
+    }
+    let done = [];
+    try { done = await applyUnified({ format: FORMAT, version: 1, edition: 'public', games }); } catch (e) { failed.push(e.message); }
+    for (const f of fresh) if (done.includes(f.id)) DR.agree(f.file, f.file.appProperties.sig);
+    declined = !done.length && !failed.length;
+  }
+  DR.touched();
+  const parts = [];
+  if (sent.length) parts.push(I.t('driveSent') + [...new Set(sent)].join(', '));
+  if (conflicts.length) parts.push(I.t('driveConflict').replace('{files}', conflicts.join(', ')));
+  if (declined) parts.push(I.t('driveDeclined'));
+  if (failed.length) parts.push(I.t('svFailed') + failed.join(' / '));
+  driveSay(parts.join(' · ') || (fresh.length ? '' : I.t('driveSame')));
+}
+const driveRun = guard(async () => { try { await driveSync(); } catch (e) { console.warn(e); driveSay(DR.message(e)); } });
+// After the visitor imported saves on this page (a file or the save folder): the replaced files go up to Drive a few seconds
+// later as normal uploads (not conflicts: the change is the visitor's own), or at the next connection when not connected now.
+function driveLater(done) {
+  if (!DR?.linked() || !done?.length) return;
+  DR.intend(done.files || []);
+  if (DR.live()) { clearTimeout(driveTimer); driveTimer = setTimeout(driveRun, 3000); }
+}
+// "Save to Google Drive now": every game's saves in this browser go up at once and replace the Drive files, as after an
+// import (the visitor's own choice, so no conflict copies). An expired token is renewed first, in the same click.
+async function driveSaveNow() {
+  if (busy) return;
+  if (!DR.live()) { driveSay(I.t('driveWorking')); try { await DR.connect(D.googleClientId, true); } catch (e) { console.warn(e); return driveSay(DR.message(e)); } }
+  await guard(async () => {
+    try {
+      driveSay(I.t('driveWorking'));
+      const dir = await DR.folder(), remote = new Map((await DR.files(dir)).map(f => [f.name, f])), sent = [], failed = [];
+      for (const [i, id] of ready.entries()) {
+        say(`${name(id)} · ${I.t('svWorking')} (${i + 1}/${ready.length})`);
+        let entry; try { entry = await exportGame(id); } catch (e) { failed.push(name(id) + ': ' + e.message); continue; }
+        const modes = !entry ? [] : isRts(id) ? [['player', entry]] : ['player', 'sandbox'].map(mode => [mode, { saves: entry.saves.filter(s => s.payload.mode === mode) }]).filter(([, e]) => e.saves.length);
+        for (const [mode, local] of modes) { const file = F.fileName(id, mode); DR.intend([file]); await DR.push(dir, id, mode, local, remote.get(file) || null); sent.push(name(id)); }
+      }
+      say(''); DR.touched();
+      driveSay(I.t('driveSaved').replace('{time}', when(new Date().toISOString())) + (sent.length ? [...new Set(sent)].join(', ') : I.t('svNone')) + (failed.length ? ' · ' + I.t('svFailed') + failed.join(' / ') : ''));
+    } catch (e) { console.warn(e); say(''); driveSay(DR.message(e)); }
+  })();
+}
+async function driveConnect() {
+  if (busy) return;
+  driveSay(I.t('driveWorking'));
+  try { await DR.connect(D.googleClientId, DR.linked()); } catch (e) { console.warn(e); return driveSay(DR.message(e)); }
+  await driveRun();
+}
+if (D.googleClientId) {
+  DR = await import('/_site/drive.mjs'); drive.hidden = false;
+  db('connect').onclick = db('reconnect').onclick = driveConnect;
+  db('sync').onclick = driveRun;
+  db('save').onclick = driveSaveNow;
+  db('disconnect').onclick = guard(async () => { const revoked = await DR.disconnect(); driveSay(I.t(revoked ? 'driveDisconnected' : 'driveForgot')); });
+  addEventListener('lgp:drive', () => { if (!DR.live() && DR.linked() && !busy) driveSay(I.t('driveErrExpired')); else driveShow(); });
+  document.addEventListener('lgp:language', driveShow);
+  // connected before: Google's script is loaded now, so the reconnect click can open Google's window at once
+  if (DR.linked()) DR.load().catch(e => driveSay(DR.message(e)));
+  driveShow();
+}
 document.getElementById('save-download').disabled = false; document.getElementById('save-upload').disabled = false; document.getElementById('saves').dataset.ready = '1';

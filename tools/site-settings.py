@@ -1,6 +1,6 @@
 """Print the build settings (site origin, repository, versions) as key=value lines, or lint the tree for hard-coded addresses.
 
-  python3 tools/site-settings.py          # origin=… repository=… tag=… repositoryPublished=… releasesPublished=… desktop=… mobile=…
+  python3 tools/site-settings.py          # origin=… repository=… tag=… repositoryPublished=… releasesPublished=… googleClientId=… desktop=… mobile=…
   python3 tools/site-settings.py --lint   # fail when a source file names a site address or a repository outside site.config.json,
                                           # or when the launchers' built-in defaults differ from it
 """
@@ -20,6 +20,7 @@ def settings():
             'tag': os.environ.get('LUCID_PUBLIC_RELEASE_TAG') or cfg['releaseTag'],
             'repositoryPublished': str(flag(cfg, 'repositoryPublished', 'LUCID_PUBLIC_REPOSITORY_PUBLISHED')).lower(),
             'releasesPublished': str(flag(cfg, 'releasesPublished', 'LUCID_PUBLIC_RELEASES_PUBLISHED')).lower(),
+            'googleClientId': '' if (g := (os.environ.get('LUCID_PUBLIC_GOOGLE_CLIENT_ID') or cfg.get('googleClientId') or '').strip()) == 'off' else g,
             'desktop': json.loads((ROOT / 'launcher-desktop/app/package.json').read_text())['version'],
             'mobile': re.search(r'^version:\s*([0-9.]+)', (ROOT / 'launcher-mobile/pubspec.yaml').read_text(), re.M).group(1)}
 

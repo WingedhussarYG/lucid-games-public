@@ -161,8 +161,7 @@
       "id": "ios",
       "kind": "launcher",
       "labelKey": "dlIos",
-      "file": "lucid-games-public-{mobile}-ios-unsigned.ipa",
-      "status": "hold"
+      "file": "lucid-games-public-{mobile}-ios-unsigned.ipa"
     },
     {
       "id": "collection",

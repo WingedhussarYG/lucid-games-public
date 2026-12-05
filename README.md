@@ -66,7 +66,17 @@ cd dist && npx wrangler deploy        # 배포(Cloudflare 계정 필요)
 
 ## 저장 데이터
 
-웹·데스크톱·모바일은 같은 통합 세이브 파일(`lucid-public-save` 버전 1, `Lucid-Public-Saves-날짜.lpsave.json`)을 씁니다. 브라우저에서는 IndexedDB 에만 저장되며 서버로 보내지 않습니다.
+웹·데스크톱·모바일은 같은 통합 세이브 파일(`lucid-public-save` 버전 1, `.lpsave.json`)을 씁니다. 자세한 설명은 웹사이트의 `/saves/` 페이지(`web/pages/saves.html`)에 있습니다.
+
+- 기본(구글 계정 없이): 세이브는 그 브라우저의 저장소(IndexedDB 등)에만 있고 서버로 보내지 않습니다. **브라우저의 사이트 데이터·기록을 지우거나, 시크릿 창을 닫거나, 다른 브라우저·다른 컴퓨터에서 열면 세이브가 없습니다.** 일반 창을 닫는 것만으로는 지워지지 않습니다. "세이브 내보내기" 파일이나 세이브 폴더로 따로 보관하세요.
+- 구글 드라이브(선택): 홈에서 "구글 드라이브 연결"을 누르면 그 구글 계정의 내 드라이브 맨 위 `Lucid Games Public` 폴더에 게임별 `<게임>.lpsave.json` 이 저장됩니다. 게임에서 저장할 때마다 몇 초 뒤 자동으로 올리고, "지금 구글 드라이브에 저장" 버튼으로 언제든 덮어쓸 수 있습니다. 권한은 `drive.file` 하나라서 사이트가 만든 파일만 보입니다. 드라이브 폴더에 직접 복사해 넣은 파일은 사이트가 읽지 못하니 "세이브 불러오기" 버튼을 쓰세요. 구글 계정 저장 공간이 가득 차면 업로드되지 않습니다. 토큰은 브라우저 메모리에만 있고(약 1시간, 이후 버튼 한 번으로 다시 연결) 서버로 보내지 않습니다. 클라이언트 ID 는 `site.config.json` 의 `googleClientId`.
+- 데스크톱 런처·모바일 앱: 기기의 앱 데이터 폴더에 저장합니다. 앱을 지우면 세이브도 지워지니 먼저 "통합 세이브 내보내기"를 하세요.
+
+## 앱 설치
+
+- 안드로이드: 릴리스의 `lucid-games-public-<버전>-android.apk`(정식 서명, 구글 플레이 미등록). "출처를 알 수 없는 앱" 설치를 허용한 뒤 설치합니다.
+- iOS·iPadOS: 릴리스의 `lucid-games-public-<버전>-ios-unsigned.ipa` 는 서명이 없습니다. Sideloadly·AltStore 같은 사이드로딩 도구로 본인 애플 ID로 서명해 설치합니다(무료 애플 ID는 7일마다 다시 서명, 동시에 3개까지). 순서는 웹사이트 `/ios/` 페이지(`web/pages/ios.html`).
+- 왕국의 세계·충돌하는 세계는 키보드와 마우스가 필요해 모바일 앱에서는 실행되지 않습니다.
 
 ## 세계관 고지
 
@@ -95,6 +105,8 @@ cd dist && npx wrangler deploy        # 배포(Cloudflare 계정 필요)
 ## English summary
 
 `site.config.json` is the only place that names the site address and the GitHub repository. Build the eleven game modules with `tools/pack-game.py`, the desktop launchers with `launcher-desktop/package.py`, the mobile launcher with Flutter, assemble release assets with `tools/release.py`, then build the site with `web/build.py` and deploy `web/dist` with `npx wrangler deploy`. `web/catalog.json` opens a game on the site; `repositoryPublished` and `releasesPublished` in `site.config.json` open the repository link and the release downloads once they exist. Download links and the launchers' module catalog come from `web/release-manifest.json`, which lists what the GitHub release holds (`tools/release.py --manifest web/release-manifest.json` writes it); `/play` uses the approved modules, which can be newer than the release. `build.py` stops if a download link names a file the manifest does not list.
+
+Saves: by default only in the browser's storage on that device (lost when site data is cleared, a private window closes, or another browser or computer is used; closing a normal window does not delete them). Optional Google Drive sync (`drive.file` scope, token kept in page memory only) writes one `<game>.lpsave.json` per game to a "Lucid Games Public" folder at the top of the account's My Drive; files copied into that folder by hand are not visible to the site, use the import button. See `/saves/`. Android: release-signed APK. iOS: unsigned IPA, installed by sideloading (Sideloadly or AltStore, re-sign every 7 days with a free Apple ID); see `/ios/`.
 
 Licences: the MIT License in `LICENSE` (the unmodified MIT text) applies to the program code only; the game content (art, music, worlds, stories, characters, names and other creative text, also where it sits inside source or data files) is all rights reserved (`CONTENT-LICENSE`); third-party components keep their own licences (`THIRD-PARTY-NOTICES.txt`). SPDX headers are optional: `MIT` for code, `LicenseRef-Lucid-Games-Content` for content files, and third-party headers are never changed.
 

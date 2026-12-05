@@ -7,6 +7,8 @@
 catalog.json decides what is open. Addresses, the repository name and the repositoryPublished / releasesPublished switches
 come from ../site.config.json or the LUCID_PUBLIC_* environment variables (see the notes in that file). While a switch is off
 the repository link is hidden and every download shows as being prepared.
+googleClientId (env LUCID_PUBLIC_GOOGLE_CLIENT_ID; the value off builds without it) turns on the optional Google Drive copy of the
+saves; empty leaves it out.
 """
 import argparse, hashlib, json, os, re, shutil, sys, tempfile
 from pathlib import Path
@@ -31,6 +33,11 @@ def settings():
     for key, env in (('siteOrigin', 'LUCID_PUBLIC_ORIGIN'), ('repository', 'LUCID_PUBLIC_REPOSITORY'), ('releaseTag', 'LUCID_PUBLIC_RELEASE_TAG')):
         if os.environ.get(env): cfg[key] = os.environ[env]
     cfg['siteOrigin'] = cfg['siteOrigin'].rstrip('/')
+    # Google Drive saves (runtime/drive.mjs): an OAuth client ID is public, not a secret; empty leaves the feature out entirely
+    cfg['googleClientId'] = (os.environ.get('LUCID_PUBLIC_GOOGLE_CLIENT_ID') or cfg.get('googleClientId') or '').strip()
+    if cfg['googleClientId'] == 'off': cfg['googleClientId'] = ''       # LUCID_PUBLIC_GOOGLE_CLIENT_ID=off builds without it
+    if cfg['googleClientId'] and not re.fullmatch(r'[A-Za-z0-9-]+\.apps\.googleusercontent\.com', cfg['googleClientId']):
+        raise SystemExit(f"googleClientId: expected <number>-<id>.apps.googleusercontent.com, not {cfg['googleClientId']!r}")
     repo = cfg['repository']
     named = bool(re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', repo)) and repo != 'OWNER/REPOSITORY'
     # Links are only written once the repository is public and the release is uploaded, so the site never links to a 404.
@@ -112,7 +119,7 @@ def device_guard(slug):
     return ('<script>' + code + 'if(window.lgpDevice.handheld()){try{top.location.replace(' + home + ')}'
             'catch(e){location.replace(' + home + ')}document.write("<plaintext hidden>")}</script>')
 
-def add_game(slug, game, path, version, assets, robots):
+def add_game(slug, game, path, version, assets, robots, client_id=''):
     """Unpack one module under /play/<slug>/ and return its catalog rows."""
     home = assets / 'play' / slug; app = home / 'app'; base = f'/play/{slug}/app'
     with tempfile.TemporaryDirectory() as tmp:
@@ -175,7 +182,7 @@ def add_game(slug, game, path, version, assets, robots):
             at = next((m for m in ('<head><meta charset="utf-8">', '<head>') if html.count(m) == 1), None)
             if not at: raise SystemExit(f'{path.name}: {doc.relative_to(home)} needs one <head>')
             doc.write_text(html.replace(at, at + device_guard(slug)), 'utf-8')
-    info = {'slug': slug, 'kind': game['kind'], 'titles': {'ko': game['ko'], 'en': game['en']}, **({'requires': game['requires']} if game.get('requires') else {})}
+    info = {'slug': slug, 'kind': game['kind'], 'titles': {'ko': game['ko'], 'en': game['en']}, **({'requires': game['requires']} if game.get('requires') else {}), **({'googleClientId': client_id} if client_id else {})}
     english = ' data-english="English (US)"' if game.get('english') == 'en-US' else ''
     shell = (HERE / 'pages/play.html').read_text('utf-8').replace('__SLUG__', slug).replace('__TITLE__', game['ko']).replace('__ENGLISH__', english).replace('__GAME__', json.dumps(info, ensure_ascii=False).replace('<', '\\u003c')).replace('<head>', '<head>' + robots, 1)
     (home / 'index.html').write_text(shell, 'utf-8')
@@ -198,7 +205,7 @@ def main():
     out = a.out.resolve(); assets = out / 'assets'; site = assets / '_site'
     if out.exists(): shutil.rmtree(out)
     site.mkdir(parents=True)
-    for f in ('i18n.js', 'device.js', 'swipe-guard.js', 'bridge.mjs', 'saves.mjs', 'transfer-worker.mjs', 'translate.js', 'rts-storage.js', 'save-folder.mjs', 'bar.css'): shutil.copy(HERE / 'runtime' / f, site / f)
+    for f in ('i18n.js', 'device.js', 'swipe-guard.js', 'bridge.mjs', 'saves.mjs', 'transfer-worker.mjs', 'translate.js', 'rts-storage.js', 'save-folder.mjs', 'drive.mjs', 'bar.css'): shutil.copy(HERE / 'runtime' / f, site / f)
     for f in ('home.css', 'home.mjs', 'home-saves.mjs', 'home-strings.js', 'play.mjs'): shutil.copy(HERE / 'pages' / f, site / f)
     shutil.copytree(HERE / 'art', site / 'art')
     notices = HERE.parent / 'THIRD-PARTY-NOTICES.txt'
@@ -207,7 +214,8 @@ def main():
         if not (HERE.parent / name).is_file(): raise SystemExit(f'{name} is missing from the top of the tree')
         shutil.copy(HERE.parent / name, site / f'{name}.txt')
     (assets / 'index.html').write_text((HERE / 'pages/home.html').read_text('utf-8').replace('<head>', '<head>' + robots, 1), 'utf-8')
-    (assets / 'privacy').mkdir(); (assets / 'privacy' / 'index.html').write_text((HERE / 'pages/privacy.html').read_text('utf-8').replace('<head>', '<head>' + robots, 1), 'utf-8')
+    for name in ('privacy', 'saves', 'ios'):       # the privacy policy and the page on how saves are kept
+        (assets / name).mkdir(); (assets / name / 'index.html').write_text((HERE / f'pages/{name}.html').read_text('utf-8').replace('<head>', '<head>' + robots, 1), 'utf-8')
     # games
     for slug in (games if a.open == 'all' else filter(None, a.open.split(','))): games[slug]['status'] = 'ready'; games[slug].pop('approvedSha256', None)
     modules = find_modules(a.modules, games); rows = []; state = {}
@@ -218,7 +226,7 @@ def main():
         state[slug] = {'titles': {'ko': game['ko'], 'en': game['en']}, 'kind': game['kind'], 'status': 'ready' if ready else 'soon'}
         if game.get('requires'): state[slug]['requires'] = game['requires']
         if ready:
-            row = add_game(slug, game, *modules[slug], assets, robots); rows.append(row); state[slug]['version'] = row['version']
+            row = add_game(slug, game, *modules[slug], assets, robots, cfg['googleClientId']); rows.append(row); state[slug]['version'] = row['version']
     if a.require_all and len(rows) != len(games): raise SystemExit('Not all games are published: ' + ', '.join(s for s in games if state[s]['status'] != 'ready'))
     if any(r['kind'] == 'portable' for r in rows):
         sql = HERE / 'node_modules/sql.js/dist'
@@ -253,7 +261,7 @@ def main():
     missing = [u for u in [d['url'] for d in downloads] + [m['url'] for m in launcher] if base and u.startswith(base) and u[len(base):] not in held]
     if missing: raise SystemExit('Download links to files that release-manifest.json does not list: ' + ', '.join(missing))
     (site / 'site-data.json').write_text(json.dumps({'groups': catalog['groups'], 'games': state, 'downloads': downloads,
-        'repositoryUrl': f"https://github.com/{cfg['repository']}" if cfg['hasRepository'] else ''}, ensure_ascii=False))
+        'repositoryUrl': f"https://github.com/{cfg['repository']}" if cfg['hasRepository'] else '', 'googleClientId': cfg['googleClientId']}, ensure_ascii=False))
     (assets / 'launcher').mkdir()
     (assets / 'launcher/catalog.json').write_text(json.dumps({'format': 1, 'edition': 'public', 'modules': launcher}, ensure_ascii=False, indent=1))
     # wiki
@@ -272,6 +280,7 @@ def main():
         'name': cfg['workerName'], 'main': 'worker.mjs', 'compatibility_date': '2026-11-01', 'workers_dev': True, 'preview_urls': False,
         'assets': {'directory': './assets', 'html_handling': 'auto-trailing-slash', 'not_found_handling': 'none'}}, indent=2) + '\n')
     print(f"built {out}: {len(files)} files, {sum(p.stat().st_size for p in files) / 1e6:.1f} MB, games open: {len(rows)}/{len(games)}, robots: {'noindex' if noindex else 'index'}, "
-          f"repository link: {'on' if cfg['hasRepository'] else 'off'}, release downloads: {'on' if cfg['hasReleases'] else 'off (shown as being prepared)'}")
+          f"repository link: {'on' if cfg['hasRepository'] else 'off'}, release downloads: {'on' if cfg['hasReleases'] else 'off (shown as being prepared)'}, "
+          f"Google Drive saves: {'on' if cfg['googleClientId'] else 'off (no googleClientId)'}")
 
 if __name__ == '__main__': main()
