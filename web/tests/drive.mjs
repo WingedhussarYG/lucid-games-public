@@ -133,6 +133,7 @@ try {
   check(!stored.includes('fake-token') && JSON.parse(await pa.evaluate(() => localStorage.getItem('lgp.drive'))).folder === folders[0].id, 'the browser remembers the folder ID, never the token');
   // a game save goes up a few seconds later, after one click on the game bar
   await play(pa);
+  await pa.waitForFunction(() => document.getElementById('lgp-drive').dataset.state, null, { timeout: 20000 }).catch(() => {});   // drive.mjs loads after the game on a slow network
   check(await bar(pa) === 'driveBarConnect', 'the game bar offers "Connect Drive" (the token lives in page memory only)');
   await pa.click('#lgp-drive'); await pa.waitForFunction(() => document.getElementById('lgp-drive').dataset.state === 'driveBarOn');
   await pa.evaluate(() => window.lucidRTSStorage.write('e2e-marker.rsav', new TextEncoder().encode('marker-1')));
