@@ -12,9 +12,9 @@ import "math"
 //   - HUD(위·아래 막대, 점수판·패널 등) 위에서는 하지 않는다. 다만 화면 맨 바깥 띠(2px, 단추가 없는 곳)는 가장자리로 친다.
 //   - HUD 위에서 누른 마우스 단추를 떼기 전까지는 하지 않는다.
 //   - 막혔다가 다시 지도 위로 돌아오면 edgeScrollDelay 동안 기다렸다가 다시 한다(들어오자마자 튀지 않게).
-//   - 웹: 커서가 게임 틀의 가장자리를 넘어 밖으로 나갔으면(런처의 위쪽 막대 위, 창 밖) 그 방향으로 계속 스크롤한다.
-//     게임 틀은 화면 끝에 붙어 있지 않을 때가 많아(런처 막대 아래) 커서를 화면 끝까지 밀면 틀을 벗어났고, 그러면 스크롤이 멈췄다.
-//     창이 포커스를 잃으면(바깥을 누르면) 멈추고, 틀 안으로 돌아오면 보통 판정으로 돌아간다.
+//   - 커서가 게임 틀을 벗어나면(웹: 런처 위쪽 막대, 창 밖) 곧바로 멈춘다. 나간 방향으로 계속 스크롤하던 방식은 없앴다.
+//   - 가장자리 띠는 edgeBand(8~12px, 웹은 CSS px) 폭이며 HUD 위라도 띠 안이면 스크롤한다. 위쪽 막대 줄 전체는 위쪽 띠로 친다
+//     (틀 안에서 위로 스크롤할 수 있게, 위쪽 모서리도 막대 줄로). 다만 위 막대 오른쪽 단추·언어 단추가 눌리는 자리 위에서는 하지 않는다.
 
 const edgeScrollDelay = 0.3 // 초
 
@@ -35,8 +35,9 @@ type edgeInput struct {
 	mx, my               float64
 	w, h                 int
 	sc                   float64
-	inside, overHUD      bool   // 커서가 게임 화면 안인가, HUD 위인가
-	exit                 [2]int // 웹: 커서가 게임 틀을 벗어난 방향(가로·세로 -1, 0, 1). 안에 있거나 모르면 0
+	inside, overHUD      bool    // 커서가 게임 화면 안인가, HUD 위인가
+	overBtn              bool    // 위 막대 오른쪽 단추 줄(누르는 자리) 위
+	topBar               float64 // 위쪽 막대 줄 높이(이 줄은 위쪽 띠로 친다), 0 이면 없음
 	focused              bool
 	pressed, justPressed bool // 왼쪽·오른쪽 단추
 }
@@ -55,33 +56,34 @@ func (s *edgeScroll) step(in edgeInput) (dx, dy int) {
 		s.hudDown = false
 	}
 	W, H := float64(in.w), float64(in.h)
-	bare := math.Max(2, 2*in.sc)
-	atBare := in.mx < bare || in.my < bare || in.mx >= W-bare || in.my >= H-bare
-	if !in.inside && in.focused && !s.hudDown && (in.exit[0] != 0 || in.exit[1] != 0) {
-		if s.t < s.hold {
-			return 0, 0
-		}
-		return in.exit[0], in.exit[1] // 틀 밖으로 나간 방향으로 계속
-	}
-	if !in.focused || !in.inside || s.hudDown || in.overHUD && !atBare {
+	e := edgeBand(in.w, in.h)
+	left, right := in.mx < e, in.mx >= W-e
+	up, down := in.my < e || in.my < in.topBar, in.my >= H-e
+	band := left || right || up || down
+	// 틀 밖·포커스 없음·HUD 에서 누른 채·단추 위·띠가 아닌 HUD 위: 곧바로 멈추고, 돌아오면 다시 기다린다
+	if !in.focused || !in.inside || s.hudDown || in.overBtn || in.overHUD && !band {
 		s.hold = s.t + edgeScrollDelay
 		return 0, 0
 	}
 	if s.t < s.hold {
 		return 0, 0
 	}
-	e := math.Max(10, math.Min(W, H)*0.014)
-	if in.mx <= e {
+	if left {
 		dx = -1
-	} else if in.mx >= W-e-1 {
+	} else if right {
 		dx = 1
 	}
-	if in.my <= e {
+	if up {
 		dy = -1
-	} else if in.my >= H-e-1 {
+	} else if down {
 		dy = 1
 	}
 	return dx, dy
+}
+
+// edgeBand: 가장자리 스크롤 띠 폭(게임 px, 웹은 CSS px 와 같다). 10px, 아주 큰 화면에서 12px 까지.
+func edgeBand(w, h int) float64 {
+	return math.Max(10, math.Min(12, float64(min(w, h))/108))
 }
 
 // cursorInside: 커서가 게임 화면(w×h) 안에 있는가. 웹에서는 브라우저가 커서가 게임 틀을 떠났다고 알린 뒤로는 거짓이다.

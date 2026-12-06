@@ -9,7 +9,10 @@ import (
 // 생산·기술 단계 → 손실 분대 퇴각·보충 → 수비조·공격조 편성 → 거점 선택 순으로 생각한다.
 // 난이도: 생각하는 간격, 수입 배율(tacAIIncome), 공격조 크기, 퇴각 판단, 전진기지·방어탑 사용이 다르다.
 // 2차: 거점을 지킬 때 엄폐 자리에 서고, 공격조 하나가 옆으로 돌아 들어가고(어려움 이상), 제압이 높은 분대를 미리 물리고,
-// 상황에 맞춰 방벽 대열·돌파 쐐기를 고르고, 특수 거점을 값지게 보며, 크게 우세하면 거점이 남아 있어도 본부를 친다.
+// 상황에 맞춰 방벽 대열·돌파 쐐기를 고르고, 특수 거점을 값지게 보며, 크게 우세하면 본부를 친다.
+// 4차: 본부는 내 편이 지도의 모든 거점(승리·보급·전략·특수)을 가졌을 때만 친다. 치는 중에 거점 하나라도 주인을 잃으면
+// (점령 규칙대로 중립이 되거나 상대 편에 넘어가면) 본부 공격을 그만두고 거점을 되찾으러 간다. 따로 버티는 시간은 두지 않는다:
+// 점령 자체에 걸리는 시간(중립 16초, 적 거점은 더 느리고 40%에서야 중립이 된다)이 완충 역할을 한다.
 // 전개해야 쏘는 포는 적이 가까우면 전개하고, 기술 단계를 올리려고 모으는 자원을 건물이 써 버리지 않는다.
 
 const (
@@ -452,6 +455,8 @@ func (a *AI) tacOrders(g *Game, p *Player, hq *Ent, squads []*TacSquad) {
 		}
 	}
 	att := free[nd:]
+	// 5차: 정찰·요격·견제 분대를 먼저 정한다(tactical intercept). 남은 분대로 거점을 고른다.
+	att = a.tacIntercept(g, p, hq, att, a.attacking && st.diag.finish && st.launchT > 0)
 	if len(att) == 0 {
 		return
 	}
@@ -477,6 +482,7 @@ func (a *AI) tacOrders(g *Game, p *Player, hq *Ent, squads []*TacSquad) {
 		} else if pt.Owner >= 0 {
 			w *= 1.2
 		}
+		w *= a.tacRetakeMul(g, p, i) // 5차: 지키던 적이 떠난 거점은 곧바로 되찾는다
 		targets = append(targets, target{i: i, w: w, mine: mine, foes: ne})
 	}
 	gs := []int{1, 2, 2, 3}[clampi(a.Diff, 0, 3)]
@@ -496,7 +502,7 @@ func (a *AI) tacOrders(g *Game, p *Player, hq *Ent, squads []*TacSquad) {
 			}
 		}
 	}
-	// 본부 공격. 칠 만한 때: (가) 더 빼앗을 거점이 없고 충분히 강할 때(1차와 같다),
+	// 본부 공격. 4차: 무엇보다 먼저 내 편이 모든 거점을 가져야 한다(tacHoldsAll). 그다음 칠 만한 때: (가) 더 빼앗을 거점이 없고 충분히 강할 때(1차와 같다),
 	// (나) 승리 거점에서 밀리지 않으면서 전력이 크게 앞설 때, (다) 치던 중이거나 상대 본부가 반쯤 부서졌고 전력이 앞설 때.
 	// 그리고 실제로 끝낼 수 있을 때만 친다: 지금 병력이 본부를 부수는 데 걸릴 시간이 한도 안이고, 점수로 이기는 것보다 빠를 때.
 	// (1차에서는 공성 화력 없이 방어탑에 달려들어 본부에 흠집도 내지 못했다.) 칠 만한데 화력이 모자라면 공성 분대를 모은다.
@@ -521,6 +527,10 @@ func (a *AI) tacOrders(g *Game, p *Player, hq *Ent, squads []*TacSquad) {
 			ahead && len(att) >= need-1 && p.Age >= 2 && mine >= tacAIAssaultRatio*math.Max(foe, 1) ||
 			ahead && len(att) >= 3 && mine >= tacAIAssaultKeep*foe && (a.attacking || ehq.HP < ehq.St.HP*tacAIAssaultHQLow) ||
 			finish
+		// 4차: 거점이 하나라도 내 편 것이 아니면(중립이거나 상대 편 것) 본부를 칠 때가 아니다. 거점부터 모두 차지한다.
+		// (상대가 점령을 진행하는 중인 것만으로는 바뀌지 않는다. 주인이 바뀌어야 한다.)
+		all := g.tacHoldsAll(team)
+		worth = worth && all
 		if ehq.Owner < len(t.towers) {
 			for _, e := range t.towers[ehq.Owner] {
 				if !e.Dead {
@@ -553,10 +563,10 @@ func (a *AI) tacOrders(g *Game, p *Player, hq *Ent, squads []*TacSquad) {
 			limit *= 1.3 // 치던 중에는 쉽게 그만두지 않는다
 		}
 		assault = worth && need2 < limit
-		if a.attacking && finish && nSiege >= tacAIFinishSiegeMin {
-			assault = true // 끝내기에서 한 번 친 본부는 공성 분대가 남아 있는 한 계속 친다
+		if a.attacking && finish && all && nSiege >= tacAIFinishSiegeMin {
+			assault = true // 끝내기에서 한 번 친 본부는 공성 분대가 남아 있는 한 계속 친다(거점을 모두 가진 동안)
 		}
-		st.diag = tacAIDiag{worth: worth, finish: finish, mine: mine, foe: foe, siege: nSiege, need: need2, limit: limit, lead: lead}
+		st.diag = tacAIDiag{worth: worth, finish: finish, all: all, mine: mine, foe: foe, siege: nSiege, need: need2, limit: limit, lead: lead}
 		// 3차: 앞서 가기 시작하면(승리 거점이 더 많거나 점수가 앞서고 전력이 밀리지 않으면) 끝내기에 앞서 공성 분대 몇 개를 미리 갖춘다.
 		// (끝낼 때가 되어서야 공성 공방을 짓고 분대를 뽑으면 점수가 먼저 닳았다.)
 		goal := 0
@@ -848,6 +858,17 @@ func (a *AI) tacHQDPS(g *Game, e *Ent, hq *Ent) float64 {
 		d *= tacSiegeHQMul
 	}
 	return d
+}
+
+// tacHoldsAll: 4차 — 팀이 지도의 모든 거점(승리·보급·전략·특수 거점)을 가졌는가. 컴퓨터는 이때만 상대 본부를 친다.
+// 주인만 본다: 상대가 점령을 진행하는 중이어도 아직 주인이 바뀌지 않았으면 가진 것이다.
+func (g *Game) tacHoldsAll(team int) bool {
+	for i := range g.Tac.Points {
+		if pt := &g.Tac.Points[i]; pt.Owner < 0 || teamOf(g.P[pt.Owner]) != team {
+			return false
+		}
+	}
+	return true
 }
 
 // tacPower: 플레이어의 전력(분대마다 남은 전력 비율의 합, 지휘관은 1).

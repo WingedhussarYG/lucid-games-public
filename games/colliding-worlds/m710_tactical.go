@@ -75,6 +75,7 @@ type TacSquad struct {
 	// 컴퓨터 지휘
 	job    int
 	jobPt  int
+	icpt   int // 컴퓨터 5차: 요격 중 맞서는 적 분대 번호(0 없음)
 	jobT   float64
 	jobX   float64
 	jobY   float64
@@ -102,6 +103,7 @@ type tacAIState struct {
 // tacAIDiag: 마지막 본부 공격 판단의 근거(시험·측정용).
 type tacAIDiag struct {
 	worth, finish bool
+	all           bool    // 4차: 내 편이 모든 거점을 가졌다(본부를 쳐도 된다)
 	mine, foe     float64 // 전력
 	siege         int     // 공성 분대 수
 	need, limit   float64 // 본부를 부수는 데 걸릴 어림 시간, 허용 시간
@@ -109,6 +111,7 @@ type tacAIDiag struct {
 }
 
 type TacState struct {
+	icpt      map[int]*tacIcptMem // 컴퓨터 5차: 플레이어별 정찰·요격 기억(저장하지 않는다)
 	Points    []TacPoint
 	Squads    map[int]*TacSquad
 	NextSquad int

@@ -41,12 +41,12 @@
    "edition": "public",
    "id": "colliding-worlds",
    "title": "The Colliding Worlds",
-   "version": "2.5.2-public.12",
+   "version": "2.5.2-public.14",
    "kind": "static",
    "entry": "index.html",
-   "bytes": 18765160,
-   "sha256": "7dc1b33b6ab682ae87d716bc651bd651e2c71096348b740cd7f6f5a4f7a2601f",
-   "file": "colliding-worlds-2.5.2-public.12.lgm"
+   "bytes": 18798029,
+   "sha256": "5df44e0a271acd74a7b0705f8a174a03e95d7430ff4b7ec82f885e0c0afce7bd",
+   "file": "colliding-worlds-2.5.2-public.14.lgm"
   },
   {
    "edition": "public",
@@ -118,12 +118,12 @@
    "edition": "public",
    "id": "world-of-realms",
    "title": "World of Realms",
-   "version": "6.0.2-public.11",
+   "version": "6.0.2-public.12",
    "kind": "static",
    "entry": "index.html",
-   "bytes": 17186668,
-   "sha256": "8170bb9d6261b72fe70318d2a2229f4a8c492975e1b96f4c8d425f6057e362ec",
-   "file": "world-of-realms-6.0.2-public.11.lgm"
+   "bytes": 17210345,
+   "sha256": "b139e733c87c627a36c759b10cf4af0a2301636b91c17790ff00fdc1de6cbc38",
+   "file": "world-of-realms-6.0.2-public.12.lgm"
   }
  ],
  "files": [
@@ -133,7 +133,7 @@
   "bluewater-command-v32-public.9.lgm",
   "catalog.json",
   "chronica-divina-v53-public.14.lgm",
-  "colliding-worlds-2.5.2-public.12.lgm",
+  "colliding-worlds-2.5.2-public.14.lgm",
   "dugout-manager-v42-public.15.lgm",
   "e-champion-manager-v27-public.15.lgm",
   "gridiron-manager-v36-public.16.lgm",
@@ -146,6 +146,6 @@
   "pit-manager-v34-public.15.lgm",
   "sports-empire-v28-public.16.lgm",
   "touchline-manager-v55-public.19.lgm",
-  "world-of-realms-6.0.2-public.11.lgm"
+  "world-of-realms-6.0.2-public.12.lgm"
  ]
 }

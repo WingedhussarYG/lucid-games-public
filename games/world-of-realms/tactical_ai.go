@@ -472,6 +472,8 @@ func (a *AI) tacOrders(g *Game, p *Player, hq *Ent, squads []*TacSquad) {
 		}
 	}
 	att := free[nd:]
+	// 5차: 정찰·요격·견제 분대를 먼저 정한다(tactical intercept). 남은 분대로 거점을 고른다.
+	att = a.tacIntercept(g, p, hq, att, a.attacking && a.tac.diag.finish && a.tac.launchT > 0)
 	if len(att) == 0 {
 		return
 	}
@@ -499,6 +501,7 @@ func (a *AI) tacOrders(g *Game, p *Player, hq *Ent, squads []*TacSquad) {
 		} else if pt.Owner >= 0 {
 			w *= 1.2
 		}
+		w *= a.tacRetakeMul(g, p, i) // 5차: 지키던 적이 떠난 거점은 곧바로 되찾는다
 		targets = append(targets, target{i: i, w: w, mine: mine, foes: ne})
 	}
 	gs := []int{1, 2, 2, 3}[clampi(a.Diff, 0, 3)]

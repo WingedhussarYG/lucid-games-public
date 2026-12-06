@@ -402,7 +402,7 @@ func (h *HUD) Update(u *UI) {
 	btn := ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft) || ebiten.IsMouseButtonPressed(ebiten.MouseButtonRight)
 	btnJust := inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) || inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonRight)
 	ex, ey := h.edge.step(edgeInput{mx: mx, my: my, w: u.W, h: u.H, sc: u.Sc,
-		inside: cursorInside(mx, my, u.W, u.H), exit: platformPointerExit(), overHUD: h.overHUD(u, mx, my),
+		inside: cursorInside(mx, my, u.W, u.H), topBar: h.topRect(u).H, overHUD: h.overHUD(u, mx, my), overBtn: h.overTopButtons(u, mx, my),
 		focused: ebiten.IsFocused() && !ebiten.IsKeyPressed(ebiten.KeyAlt), pressed: btn, justPressed: btnJust})
 	r.CamX += float64(ex) * spd
 	r.CamY += float64(ey) * spd
@@ -1148,7 +1148,18 @@ func (h *HUD) Draw(dst *ebiten.Image, u *UI) {
 		u.clk.ok = false
 		u.keys = u.keys[:0]
 	}
+	// 위 막대 단추는 창이 열려 있어도 누를 수 있다(결과 화면만 빼고): 같은 단추로 닫고 다른 단추로 바꾼다(topbar.go)
+	top := topBarTakes(modal, g.Over && !h.overSeen, held, h.topRect(u))
+	if top {
+		u.clk = held
+	}
 	h.drawTop(dst, u)
+	if top {
+		if !u.clk.ok {
+			held.ok = false // 위 막대 단추가 받았다
+		}
+		u.clk.ok = false
+	}
 	h.drawBottom(dst, u)
 	if modal {
 		u.clk, u.keys = held, heldKeys
@@ -1243,38 +1254,33 @@ func (h *HUD) drawTop(dst *ebiten.Image, u *UI) {
 		vt := Tf("주민 %d", nv)
 		u.text(dst, vt, x, tr.Y+8*u.Sc, 14, colTextDim, alignLeft)
 	}
-	// 오른쪽 버튼(맨 끝은 언어 고르기 지구본 단추 자리)
-	bw := 92 * u.Sc
-	bx := h.hudLangRect(u).X - bw - 6*u.Sc
-	if u.button(dst, rect{bx, tr.Y + 4*u.Sc, bw, tr.H - 8*u.Sc}, "메뉴 (F10)", true) {
-		h.menuOn = true
-	}
-	bx -= bw + 6*u.Sc
-	if u.button(dst, rect{bx, tr.Y + 4*u.Sc, bw, tr.H - 8*u.Sc}, "문명 (F1)", true) {
-		h.civInfo = !h.civInfo
-	}
-	bx -= bw + 6*u.Sc
-	if u.button(dst, rect{bx, tr.Y + 4*u.Sc, bw, tr.H - 8*u.Sc}, "통계 (F2)", true) {
-		h.statsOn = !h.statsOn
-	}
-	bx -= bw + 6*u.Sc
-	if u.button(dst, rect{bx, tr.Y + 4*u.Sc, bw, tr.H - 8*u.Sc}, "외교 (F6)", true) {
-		h.diploOn = !h.diploOn
-	}
-	if len(h.objectives()) > 0 {
-		bx -= bw + 6*u.Sc
-		if u.button(dst, rect{bx, tr.Y + 4*u.Sc, bw, tr.H - 8*u.Sc}, "목표 (F4)", true) {
-			h.objOn = !h.objOn
+	// 오른쪽 단추. 자리는 topBtnLayout, 누르는 곳은 막대 높이 전체와 틈의 절반(topButton, topbar.go)
+	for _, b := range h.topBtnLayout(u) {
+		label := b.label
+		if b.key == "speed" {
+			label = Tf("속도 ×%.1f", h.app.speed)
 		}
-	}
-	bx -= bw + 6*u.Sc
-	label := Tf("속도 ×%.1f", h.app.speed)
-	if u.button(dst, rect{bx, tr.Y + 4*u.Sc, bw, tr.H - 8*u.Sc}, label, true) {
-		sp := []float64{1, 1.5, 1.7, 2, 3}
-		for i, s := range sp {
-			if math.Abs(s-h.app.speed) < 0.01 {
-				h.app.speed = sp[(i+1)%len(sp)]
-				break
+		if !h.topButton(dst, u, b.r, label) {
+			continue
+		}
+		switch b.key {
+		case "menu":
+			h.topWindow(&h.menuOn)
+		case "civ":
+			h.topWindow(&h.civInfo)
+		case "stats":
+			h.topWindow(&h.statsOn)
+		case "diplo":
+			h.topWindow(&h.diploOn)
+		case "obj":
+			h.objOn = !h.objOn
+		case "speed":
+			sp := []float64{1, 1.5, 1.7, 2, 3}
+			for i, s := range sp {
+				if math.Abs(s-h.app.speed) < 0.01 {
+					h.app.speed = sp[(i+1)%len(sp)]
+					break
+				}
 			}
 		}
 	}

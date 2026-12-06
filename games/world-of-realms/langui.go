@@ -137,5 +137,5 @@ func (a *App) pickLang(code string) {
 func (h *HUD) hudLangRect(u *UI) rect {
 	tr := h.topRect(u)
 	s := tr.H - 8*u.Sc
-	return rect{float64(u.W) - s - 8*u.Sc, tr.Y + 4*u.Sc, s, s}
+	return rect{float64(u.W) - s - topRightPad(u), tr.Y + 4*u.Sc, s, s} // 오른쪽 모서리 띠는 비운다(topbar)
 }

@@ -44,7 +44,7 @@ func modTestManifest(t *testing.T, over func(m map[string]any)) []byte {
 	mod := map[string]any{"id": modTestID, "version": "1.0.0", "name": "Sample Mod Pack", "author": "Sample Author",
 		"permissions": []any{"names", "images", "text", "rts-factions", "rts-units", "rts-buildings", "rts-abilities"},
 		"content":     content, "assets": []any{a("icons/shield.png"), a("factions/order.png"), a("units/guard.png"), a("units/guard-face.png")}}
-	m := map[string]any{"schema": 1, "game": "world-of-realms", "gameVersion": "6.0.2-public.11", "mods": []any{mod}}
+	m := map[string]any{"schema": 1, "game": "world-of-realms", "gameVersion": "6.0.2-public.12", "mods": []any{mod}}
 	if over != nil {
 		over(m)
 	}

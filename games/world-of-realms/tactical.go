@@ -72,6 +72,7 @@ type TacSquad struct {
 	// 컴퓨터 지휘
 	job    int
 	jobPt  int
+	icpt   int // 컴퓨터 5차: 요격 중 맞서는 적 분대 번호(0 없음)
 	jobT   float64
 	jobX   float64
 	jobY   float64
@@ -82,6 +83,7 @@ type TacSquad struct {
 }
 
 type TacState struct {
+	icpt      map[int]*tacIcptMem // 컴퓨터 5차: 플레이어별 정찰·요격 기억(저장하지 않는다)
 	Points    []TacPoint
 	Squads    map[int]*TacSquad
 	NextSquad int

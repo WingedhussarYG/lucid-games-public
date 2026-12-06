@@ -115,7 +115,7 @@
       "ko": "왕국의 세계",
       "en": "World of Realms",
       "status": "ready",
-      "approvedSha256": "8170bb9d6261b72fe70318d2a2229f4a8c492975e1b96f4c8d425f6057e362ec"
+      "approvedSha256": "b139e733c87c627a36c759b10cf4af0a2301636b91c17790ff00fdc1de6cbc38"
     },
     "colliding-worlds": {
       "kind": "static",
@@ -123,7 +123,7 @@
       "ko": "충돌하는 세계",
       "en": "The Colliding Worlds",
       "status": "ready",
-      "approvedSha256": "7dc1b33b6ab682ae87d716bc651bd651e2c71096348b740cd7f6f5a4f7a2601f"
+      "approvedSha256": "5df44e0a271acd74a7b0705f8a174a03e95d7430ff4b7ec82f885e0c0afce7bd"
     }
   },
   "downloads": [

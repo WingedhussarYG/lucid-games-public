@@ -122,6 +122,18 @@ func (h *HUD) infoRect(u *UI) rect {
 	return rect{x, b.Y + 14*u.Sc, mm.X - 50*u.Sc - x, b.H - 28*u.Sc}
 }
 
+// overPanel: (x,y) 가 누르는 HUD 패널(명령판·미니맵·정보판, 목표 창, 점수판·분대 목록) 위인가.
+// 막대의 빈 테두리는 빼고 본다(가장자리 스크롤 띠).
+func (h *HUD) overPanel(u *UI, x, y float64) bool {
+	if h.bottomRect(u).In(x, y) && (h.gridRect(u).In(x, y) || h.miniRect(u).In(x, y) || h.infoRect(u).In(x, y)) {
+		return true
+	}
+	if h.objOn && len(h.objectives()) > 0 && h.objRect(u).In(x, y) {
+		return true
+	}
+	return h.g.Tac != nil && (h.tacScoreRect(u).In(x, y) || h.tacPanelRect(u).In(x, y))
+}
+
 func (h *HUD) overHUD(u *UI, x, y float64) bool {
 	if h.topRect(u).In(x, y) || h.bottomRect(u).In(x, y) {
 		return true
@@ -407,11 +419,12 @@ func (h *HUD) Update(u *UI) {
 	if ebiten.IsKeyPressed(ebiten.KeyArrowDown) {
 		r.CamY += spd
 	}
-	// 화면 가장자리 스크롤: HUD 위·게임 화면 밖·HUD에서 누른 단추를 떼기 전에는 하지 않는다(edgeScroll)
+	// 화면 가장자리 스크롤: 안쪽 띠와 위쪽 막대 줄(단추 자리 밖). 틀 밖·단추·패널 위·HUD에서 누른 단추를 떼기 전에는 하지 않는다(edgeScroll)
 	btn := ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft) || ebiten.IsMouseButtonPressed(ebiten.MouseButtonRight)
 	btnJust := inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) || inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonRight)
 	ex, ey := h.edge.step(edgeInput{mx: mx, my: my, w: u.W, h: u.H, sc: u.Sc,
 		inside: cursorInside(mx, my, u.W, u.H), overHUD: h.overHUD(u, mx, my),
+		topBar: h.topRect(u).In(mx, my), onButton: h.topButtonAt(u, mx, my), overPanel: h.overPanel(u, mx, my),
 		focused: ebiten.IsFocused() && !ebiten.IsKeyPressed(ebiten.KeyAlt), pressed: btn, justPressed: btnJust})
 	r.CamX += float64(ex) * spd
 	r.CamY += float64(ey) * spd
@@ -1160,7 +1173,15 @@ func (h *HUD) Draw(dst *ebiten.Image, u *UI) {
 		u.keys = u.keys[:0]
 	}
 	tacIcons = g.Tac != nil
-	h.drawTop(dst, u)
+	if modal && h.topBarTakes(u, held) {
+		// 창이 열려 있어도 위쪽 막대 단추는 눌린다(자기 창을 닫거나 다른 창으로 바꾼다)
+		u.clk = held
+		h.drawTop(dst, u)
+		held.ok = u.clk.ok
+		u.clk.ok = false
+	} else {
+		h.drawTop(dst, u)
+	}
 	h.drawBottom(dst, u)
 	h.drawModInfo(dst, u)
 	if g.Tac != nil {
@@ -1263,47 +1284,8 @@ func (h *HUD) drawTop(dst *ebiten.Image, u *UI) {
 		leftEnd = x + vw
 	}
 
-	bw := 92 * u.Sc
-	bx := float64(u.W) - bw - 8*u.Sc
-	if u.button(dst, rect{bx, tr.Y + 4*u.Sc, bw, tr.H - 8*u.Sc}, "메뉴 (F10)", true) {
-		h.menuOn = true
-	}
-	bx -= bw + 6*u.Sc
-	if u.button(dst, rect{bx, tr.Y + 4*u.Sc, bw, tr.H - 8*u.Sc}, "진영 (F1)", true) {
-		h.civInfo = !h.civInfo
-	}
-	bx -= bw + 6*u.Sc
-	if u.button(dst, rect{bx, tr.Y + 4*u.Sc, bw, tr.H - 8*u.Sc}, "통계 (F2)", true) {
-		h.statsOn = !h.statsOn
-	}
-	bx -= bw + 6*u.Sc
-	if u.button(dst, rect{bx, tr.Y + 4*u.Sc, bw, tr.H - 8*u.Sc}, "외교 (F6)", true) {
-		h.diploOn = !h.diploOn
-	}
-	if g.S.Sandbox {
-
-		bx -= bw*1.5 + 6*u.Sc
-		if u.button(dst, rect{bx, tr.Y + 4*u.Sc, bw * 1.5, tr.H - 8*u.Sc}, "진영 전환 (Tab)", true) {
-			h.switchFaction(1)
-		}
-	}
-	if len(h.objectives()) > 0 {
-		bx -= bw + 6*u.Sc
-		if u.button(dst, rect{bx, tr.Y + 4*u.Sc, bw, tr.H - 8*u.Sc}, "목표 (F4)", true) {
-			h.objOn = !h.objOn
-		}
-	}
-	bx -= bw + 6*u.Sc
-	label := "속도 ×" + fmt.Sprintf("%.1f", h.app.speed)
-	if u.button(dst, rect{bx, tr.Y + 4*u.Sc, bw, tr.H - 8*u.Sc}, label, true) {
-		sp := []float64{1, 1.5, 1.7, 2, 3}
-		for i, s := range sp {
-			if math.Abs(s-h.app.speed) < 0.01 {
-				h.app.speed = sp[(i+1)%len(sp)]
-				break
-			}
-		}
-	}
+	// 단추: 누르는 자리는 막대 높이 전체와 단추 사이 간격까지(m742 topButtons)
+	bx := h.drawTopButtons(dst, u)
 
 	t := int(g.Time)
 	age := p.AgeName(p.Age)

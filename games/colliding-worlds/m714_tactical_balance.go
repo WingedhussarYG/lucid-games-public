@@ -165,7 +165,7 @@ const (
 	tacComebackReinforce = 0.25  // 최대 보정일 때 보충 비용이 줄어드는 비율
 
 	// ---- 2차: 컴퓨터 지휘 ----
-	tacAIAssaultRatio  = 1.6   // 내 전력이 상대의 이 배 이상이면 거점이 남아 있어도 본부를 친다
+	tacAIAssaultRatio  = 1.6   // 내 전력이 상대의 이 배 이상이면 본부를 친다(4차: 내 편이 모든 거점을 가졌을 때만)
 	tacAIAssaultKeep   = 1.1   // 치던 중에는 이 배 이상이면 계속한다
 	tacAIAssaultHQLow  = 0.5   // 상대 본부 체력이 이 비율 아래면 조금만 우세해도(계속 기준) 끝내러 간다
 	tacAIAssaultMaxSec = 600.0 // 지금 병력으로 본부를 부수는 데 이보다 오래 걸리면(또는 점수로 이기는 것보다 느리면) 치지 않는다

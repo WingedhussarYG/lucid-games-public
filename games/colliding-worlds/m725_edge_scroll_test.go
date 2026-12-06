@@ -2,92 +2,169 @@ package main
 
 import "testing"
 
-// 가장자리 스크롤 회귀 시험: 위쪽 HUD 단추 위·게임 화면 밖에서는 카메라가 움직이지 않고,
-// 단추가 없는 진짜 화면 가장자리에서는 잠깐 기다린 뒤 움직인다.
-func TestEdgeScrollHUDAndOutside(t *testing.T) {
-	const w, h, sc = 1280, 720, 1.0
-	u := &UI{W: w, H: h, Sc: sc}
-	hud := &HUD{}
-	top := hud.topRect(u)
-	run := func(s *edgeScroll, ticks int, in edgeInput) (sx, sy int) {
-		for i := 0; i < ticks; i++ {
-			s.tick(1.0 / 60)
-			dx, dy := s.step(in)
-			sx, sy = sx+dx, sy+dy
-		}
-		return
+// 가장자리 스크롤 회귀 시험(m722): 안쪽 띠(네 변)와 위쪽 막대 줄(단추 자리 밖)에서는 잠깐 기다린 뒤 움직이고,
+// 위쪽 막대 단추·누르는 HUD 패널 위, 게임 틀 밖에서는 움직이지 않는다. 틀 밖으로 나가면 바로 멈춘다.
+
+type edgeRig struct {
+	u *UI
+	h *HUD
+}
+
+func newEdgeRig(t *testing.T) edgeRig {
+	t.Helper()
+	g := tacGame(tmap(0), 96, 5, 1, tcv(0, 0), tcv(0, 1))
+	u := &UI{W: 1280, H: 720, Sc: 0.7 * defaultUIScale}
+	return edgeRig{u, &HUD{g: g, app: &App{speed: 1}, placing: -1}}
+}
+
+// at: (x,y) 에서의 한 틱 입력(HUD 판정은 실제 HUD 와 같다).
+func (r edgeRig) at(x, y float64) edgeInput {
+	u, h := r.u, r.h
+	return edgeInput{mx: x, my: y, w: u.W, h: u.H, sc: u.Sc, inside: cursorInside(x, y, u.W, u.H), focused: true,
+		overHUD: h.overHUD(u, x, y), topBar: h.topRect(u).In(x, y), onButton: h.topButtonAt(u, x, y), overPanel: h.overPanel(u, x, y)}
+}
+
+func edgeRun(s *edgeScroll, ticks int, in edgeInput) (sx, sy int) {
+	for i := 0; i < ticks; i++ {
+		s.tick(1.0 / 60)
+		dx, dy := s.step(in)
+		sx, sy = sx+dx, sy+dy
 	}
-	base := edgeInput{w: w, h: h, sc: sc, inside: true, focused: true}
-	// 1) 위쪽 막대의 단추 자리(막대 안, 가장자리 폭 안): 2초 동안 머물러도 움직이지 않는다.
-	for _, x := range []float64{w - 150, w - 400, w / 2} {
-		in := base
-		in.mx, in.my = x, 6
-		in.overHUD = top.In(in.mx, in.my)
-		if !in.overHUD {
-			t.Fatalf("test point (%v,%v) should be on the top bar", in.mx, in.my)
-		}
+	return
+}
+
+func edgeSign(v int) int {
+	switch {
+	case v > 0:
+		return 1
+	case v < 0:
+		return -1
+	}
+	return 0
+}
+
+func TestEdgeScrollBands(t *testing.T) {
+	r := newEdgeRig(t)
+	W, H := float64(r.u.W), float64(r.u.H)
+	e := edgeBand(r.u.W, r.u.H)
+	if e < 8 || e > 16 {
+		t.Fatalf("edge band %v px: want 8-16", e)
+	}
+	bar := r.h.topRect(r.u)
+	bs := r.h.topButtons(r.u)
+	left := bs[len(bs)-1].hit.X // 맨 왼쪽 단추의 누르는 자리
+	// 왼쪽·오른쪽 띠를 볼 높이: 분대 목록(전술 전투, 왼쪽 위)과 아래쪽 막대 사이
+	tp := r.h.tacPanelRect(r.u)
+	my := (tp.Y + tp.H + r.h.bottomRect(r.u).Y) / 2
+	cases := []struct {
+		name   string
+		x, y   float64
+		dx, dy int
+	}{
+		{"map centre", W / 2, H / 2, 0, 0},
+		{"top band row 0, away from buttons", 400, 0, 0, -1},
+		{"top bar row, middle of the bar", 400, bar.H - 1, 0, -1},
+		{"top bar row, just left of the buttons", left - 1, bar.H / 2, 0, -1},
+		{"top-left corner (bar row)", 2, bar.H / 2, -1, -1},
+		{"top-left corner (row 0)", 0, 0, -1, -1},
+		{"top-right corner, right of the menu button", W - 1, 0, 1, -1},
+		{"left band", e, my, -1, 0},
+		{"right band", W - e - 1, my, 1, 0},
+		{"bottom band (bottom bar rim)", W / 2, H - 2, 0, 1},
+		{"bottom-left corner", 1, H - 1, -1, 1},
+		{"bottom-right corner", W - 1, H - 1, 1, 1},
+		{"just inside the left band", e + 1, my, 0, 0},
+		{"just below the top bar", 400, bar.H + 1, 0, 0},
+	}
+	for _, c := range cases {
+		in := r.at(c.x, c.y)
 		var s edgeScroll
-		if dx, dy := run(&s, 120, in); dx != 0 || dy != 0 {
-			t.Errorf("camera moved over the top HUD button at x=%v: %d,%d", x, dx, dy)
+		if dx, dy := edgeRun(&s, int(edgeScrollDelay*60)-1, in); dx != 0 || dy != 0 {
+			t.Errorf("%s: moved during the start delay", c.name)
 		}
-		// 단추를 누른 채(클릭) 있어도 그대로
-		in.pressed, in.justPressed = true, true
-		if dx, dy := run(&s, 30, in); dx != 0 || dy != 0 {
-			t.Errorf("camera moved while clicking the top HUD button: %d,%d", dx, dy)
-		}
-	}
-	// 2) 커서가 게임 화면 밖(웹: 사이트 막대 위)이면 마지막 위치가 가장자리여도 움직이지 않는다.
-	for _, p := range [][2]float64{{640, 0}, {640, -40}, {-30, 300}, {w + 20, 300}, {640, h + 50}} {
-		in := base
-		in.mx, in.my = p[0], p[1]
-		in.inside = cursorInside(in.mx, in.my, w, h)
-		if p[1] == 0 {
-			in.inside = false // 웹: 브라우저가 틀을 떠났다고 알린 경우(좌표는 화면 안에 남아 있다)
-		}
-		var s edgeScroll
-		if dx, dy := run(&s, 120, in); dx != 0 || dy != 0 {
-			t.Errorf("camera moved with the cursor outside the game at %v: %d,%d", p, dx, dy)
+		dx, dy := edgeRun(&s, 60, in)
+		if edgeSign(dx) != c.dx || edgeSign(dy) != c.dy {
+			t.Errorf("%s (%v,%v): moved %d,%d, want direction %d,%d", c.name, c.x, c.y, dx, dy, c.dx, c.dy)
 		}
 	}
-	// 3) HUD 가 없는 왼쪽·오른쪽 가장자리(지도 위)는 움직인다. 들어온 직후 edgeScrollDelay 동안은 쉰다.
-	in := base
-	in.mx, in.my = 2, 360
+	// 위쪽 막대 단추의 누르는 자리 위(맨 위 줄 포함)에서는 움직이지 않는다
+	for _, b := range bs {
+		for _, y := range []float64{0, 1, b.draw.Y, b.draw.Y + b.draw.H/2, bar.H - 1} {
+			for _, x := range []float64{b.hit.X, b.draw.X + b.draw.W/2, b.hit.X + b.hit.W - 0.5} {
+				var s edgeScroll
+				if dx, dy := edgeRun(&s, 120, r.at(x, y)); dx != 0 || dy != 0 {
+					t.Errorf("camera moved on %q at (%v,%v): %d,%d", b.label, x, y, dx, dy)
+				}
+			}
+		}
+	}
+	// 누르는 HUD 패널(미니맵) 위의 가장자리 근처는 움직이지 않는다
+	mm := r.h.miniRect(r.u)
 	var s edgeScroll
-	delay := int(edgeScrollDelay*60) - 1
-	if dx, _ := run(&s, delay, in); dx != 0 {
-		t.Errorf("edge scroll started before the resume delay")
+	if dx, dy := edgeRun(&s, 120, r.at(mm.X+mm.W-1, mm.Y+mm.H/2)); dx != 0 || dy != 0 {
+		t.Errorf("camera moved over the minimap: %d,%d", dx, dy)
 	}
-	if dx, _ := run(&s, 60, in); dx >= 0 {
-		t.Errorf("edge scroll at the free left edge did not move the camera left: %d", dx)
+}
+
+func TestEdgeScrollStopsOutside(t *testing.T) {
+	r := newEdgeRig(t)
+	W, H := float64(r.u.W), float64(r.u.H)
+	tp := r.h.tacPanelRect(r.u)
+	my := (tp.Y + tp.H + r.h.bottomRect(r.u).Y) / 2
+	// 띠에서 스크롤하던 중 틀 밖으로 나가면(웹: 브라우저가 틀을 떠났다고 알린다. 좌표는 마지막 가장자리 값으로 남는다)
+	// 바로 다음 틱부터 멈추고, 밖에 있는 동안 계속 멈춰 있다.
+	for _, p := range [][2]float64{{400, 0}, {W - 1, 0}, {0, 0}, {0, my}, {W - 1, my}, {W / 2, H - 1}, {0, H - 1}, {W - 1, H - 1}} {
+		in := r.at(p[0], p[1])
+		var s edgeScroll
+		if dx, dy := edgeRun(&s, 60, in); dx == 0 && dy == 0 {
+			t.Fatalf("(%v,%v) should scroll while inside", p[0], p[1])
+		}
+		in.inside = false
+		s.tick(1.0 / 60)
+		if dx, dy := s.step(in); dx != 0 || dy != 0 {
+			t.Errorf("left the frame at (%v,%v): still scrolling on the next tick %d,%d", p[0], p[1], dx, dy)
+		}
+		if dx, dy := edgeRun(&s, 120, in); dx != 0 || dy != 0 {
+			t.Errorf("left the frame at (%v,%v): scrolled %d,%d while outside", p[0], p[1], dx, dy)
+		}
+		// 다시 들어오면 기다렸다가 다시 한다
+		in.inside = true
+		if dx, dy := edgeRun(&s, int(edgeScrollDelay*60)-1, in); dx != 0 || dy != 0 {
+			t.Errorf("re-entered at (%v,%v): moved before the delay", p[0], p[1])
+		}
 	}
-	in.mx = w - 3
-	if dx, _ := run(&s, 30, in); dx <= 0 {
-		t.Errorf("edge scroll at the free right edge did not move the camera right: %d", dx)
+	// 좌표가 화면 밖이면(데스크톱: 창 밖) 움직이지 않는다
+	for _, p := range [][2]float64{{640, -40}, {-30, 300}, {W + 20, 300}, {640, H + 50}} {
+		var s edgeScroll
+		if dx, dy := edgeRun(&s, 120, r.at(p[0], p[1])); dx != 0 || dy != 0 {
+			t.Errorf("cursor outside at %v: moved %d,%d", p, dx, dy)
+		}
 	}
-	// 4) 맨 바깥 띠(2px)는 위쪽 막대 위라도 가장자리로 친다.
-	in = base
-	in.mx, in.my = 640, 0
-	in.overHUD = true
+	// 창이 포커스를 잃으면 멈춘다
+	in := r.at(400, 0)
+	in.focused = false
+	var s edgeScroll
+	if dx, dy := edgeRun(&s, 120, in); dx != 0 || dy != 0 {
+		t.Errorf("scrolled without focus: %d,%d", dx, dy)
+	}
+	// HUD 위에서 누른 단추를 띠로 끌고 와도 떼기 전에는 움직이지 않고, 떼면 기다렸다가 다시 한다
 	s = edgeScroll{}
-	if _, dy := run(&s, 60, in); dy >= 0 {
-		t.Errorf("outermost top strip should still scroll up: %d", dy)
-	}
-	// 5) HUD 위에서 누른 단추를 지도 가장자리로 끌고 와도 떼기 전에는 움직이지 않는다.
-	in = base
-	s = edgeScroll{}
-	in.mx, in.my, in.overHUD, in.pressed, in.justPressed = 900, 15, true, true, true
-	run(&s, 1, in)
-	in.mx, in.my, in.overHUD, in.justPressed = 2, 360, false, false
-	if dx, _ := run(&s, 60, in); dx != 0 {
+	b := r.h.topButtons(r.u)[0]
+	in = r.at(b.draw.X+5, b.draw.Y+5)
+	in.pressed, in.justPressed = true, true
+	edgeRun(&s, 1, in)
+	in = r.at(2, my)
+	in.pressed = true
+	if dx, _ := edgeRun(&s, 60, in); dx != 0 {
 		t.Errorf("edge scroll while a HUD press is held: %d", dx)
 	}
 	in.pressed = false
-	run(&s, int(edgeScrollDelay*60)+1, in)
-	if dx, _ := run(&s, 10, in); dx >= 0 {
+	edgeRun(&s, int(edgeScrollDelay*60)+1, in)
+	if dx, _ := edgeRun(&s, 10, in); dx >= 0 {
 		t.Errorf("edge scroll did not resume after releasing the HUD press")
 	}
-	// 6) 창·메뉴가 열려 step 을 건너뛴 틱이 있으면 다시 기다린다.
-	s.tick(1.0 / 60) // step 없이 한 틱
+	// 창·메뉴가 열려 step 을 건너뛴 틱이 있으면 다시 기다린다
+	s.tick(1.0 / 60)
 	s.tick(1.0 / 60)
 	if dx, _ := s.step(in); dx != 0 {
 		t.Errorf("edge scroll resumed immediately after a menu closed")
