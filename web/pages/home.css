@@ -47,3 +47,13 @@ footer{margin-top:46px;padding-top:22px;padding-bottom:40px;border-top:3px doubl
 @media(max-width:640px){.top nav{order:3;flex-basis:100%}.hero{padding-top:34px}.panel{padding:20px 18px}}
 
 .notice{border-left:5px solid var(--red)}.notice ul{margin:0 0 16px;padding-left:1.2em}.notice li{margin:0 0 8px}
+/* Google Drive: the short guide and the per-game state */
+#drive .guide{margin:0 0 14px;padding:12px 16px;border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:8px;background:var(--card)}
+#drive .guide h4{margin:0 0 8px;font-size:1rem}
+#drive .guide ol{margin:0 0 8px;padding-left:22px}#drive .guide li{margin:4px 0}
+#drive .guide p{margin:4px 0 0;font-size:.93rem}
+#drive-games{margin-top:4px}#drive-state{margin-top:12px}
+/* the one link to the page on how saves work, right above the Google Drive block */
+.guide-row{margin:4px 0 18px}
+.guide-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 18px;border:2px solid var(--teal);border-radius:8px;background:var(--card);color:var(--teal);font-weight:700;text-decoration:none}
+.guide-link:hover,.guide-link:focus-visible{background:var(--teal);color:var(--card)}

@@ -34,7 +34,7 @@ function rtsFiles(entry) {
   return list;
 }
 async function exportGame(id) {
-  if (isRts(id)) { const files = {}; for (const [n, bytes] of await window.lgpRts.files(id)) if (safeName(n)) files[n] = await toB64(bytes); return Object.keys(files).length ? { files } : null; }
+  if (isRts(id)) { const files = {}, times = {}, at = window.lgpRts.times(id); for (const [n, bytes] of await window.lgpRts.files(id)) if (safeName(n)) { files[n] = await toB64(bytes); if (at[n]) times[n] = at[n]; } return Object.keys(files).length ? { files, times } : null; }
   const saves = []; for (const mode of ['player', 'sandbox']) saves.push(...(await runJob(id, mode, { action: 'export' })).saves); return saves.length ? { saves } : null;
 }
 // progress of an upload: the bar runs over the games of the file, and within a game over its modes and steps
@@ -76,10 +76,11 @@ document.getElementById('save-upload').onchange = guard(async event => {
   const file = event.target.files[0]; event.target.value = ''; if (!file) return;
   say(I.t('svWorking'));
   let data; try { data = JSON.parse(await file.text()); } catch { throw Error(I.t('svInvalid')); }
-  driveLater(await applyUnified(data));
+  await driveAfterImport(await applyUnified(data));
 });
-// writes the games of one unified save file into this browser (asks first unless told the visitor already agreed)
-async function applyUnified(data, asked = false) {
+// writes the games of one unified save file into this browser (asks first unless told the visitor already agreed);
+// before: run after the visitor agreed and before anything is written (Google Drive keeps its backups then)
+async function applyUnified(data, asked = false, before = null) {
   if (!data || typeof data !== 'object' || data.version !== 1 || !data.games || typeof data.games !== 'object' || Array.isArray(data.games)) throw Error(I.t('svInvalid'));
   // a file of this edition, or a unified file from the previous edition (recognised by its hashed format name)
   const previous = data.format !== FORMAT && await migrationKey('format', data.format) === PREVIOUS.format;
@@ -95,7 +96,8 @@ async function applyUnified(data, asked = false) {
   const bad = [], good = list.filter(({ id, entry }) => { try { isRts(id) ? rtsFiles(entry) : parts(entry); return true; } catch (e) { bad.push(name(id) + ': ' + e.message); return false; } });
   if (!good.length) throw Error(bad.join(' / '));
   if (!asked && !confirm(I.t('svConfirm') + '\n\n' + good.map(({ id }) => '· ' + name(id)).join('\n'))) { say(''); return []; }
-  const done = [], failed = [], replaced = []; let dropped = 0;
+  if (before) await before(good.map(({ id }) => id));
+  const done = [], failed = []; let dropped = 0;
   try {
     for (const [i, { id, entry }] of good.entries()) {
       const report = (part, step, count) => show(i, good.length, id, part, step, count);
@@ -103,16 +105,16 @@ async function applyUnified(data, asked = false) {
       try {
         if (isRts(id)) {
           const r = previous ? await convertRts(id, entry) : { files: entry.files, dropped: 0 };
-          report(0.5, 'svStepApply'); await window.lgpRts.store(id, rtsFiles(r).map(([n, b]) => [n, fromB64(b)])); dropped += r.dropped;
+          report(0.5, 'svStepApply'); await window.lgpRts.store(id, rtsFiles(r).map(([n, b]) => [n, fromB64(b)]), previous ? null : entry.times); dropped += r.dropped;
         } else dropped += await applyPortable(id, entry, previous, report);
-        done.push(id); replaced.push(...(isRts(id) ? ['player'] : parts(entry).map(([mode]) => mode)).map(mode => F.fileName(id, mode)));
+        done.push(id);
       } catch (e) { failed.push(name(id) + ': ' + (e.message === 'NO_MIGRATION' ? I.t('svNoMigration') : e.message)); }
     }
   } finally { bar.hidden = true; }
   const problems = [...bad, ...failed];
   const note = previous && done.length ? I.t('svConverted').replace('{n}', done.length).replace('{m}', dropped) + ' ' : '';
   say(note + (done.length ? I.t('svUploaded') + done.map(name).join(', ') : '') + (problems.length ? ' · ' + I.t('svFailed') + problems.join(' / ') : ''));
-  done.files = replaced; return done;
+  return done;
 }
 // Save folder (Chrome and Edge on desktop): the same saves as files in a folder the visitor chooses.
 const F = await import('/_site/save-folder.mjs'), fs = document.getElementById('folder-status'), fb = id => document.getElementById('folder-' + id);
@@ -137,11 +139,11 @@ async function folderMerged() {
   const games = {};
   for (const { data } of await F.readAll(folder)) for (const [id, entry] of Object.entries(data.games)) {
     if (Array.isArray(entry?.saves)) (games[id] ||= { saves: [] }).saves?.push(...entry.saves);
-    else if (entry?.files && typeof entry.files === 'object') games[id] = { files: { ...(games[id]?.files || {}), ...entry.files } };
+    else if (entry?.files && typeof entry.files === 'object') games[id] = { files: { ...(games[id]?.files || {}), ...entry.files }, times: { ...(games[id]?.times || {}), ...(entry.times || {}) } };
   }
   return games;
 }
-async function folderLoadAll(asked) { const games = await folderMerged(); if (!Object.keys(games).length) return say(I.t('folderEmpty')); driveLater(await applyUnified({ format: FORMAT, version: 1, edition: 'public', games }, asked)); }
+async function folderLoadAll(asked) { const games = await folderMerged(); if (!Object.keys(games).length) return say(I.t('folderEmpty')); await driveAfterImport(await applyUnified({ format: FORMAT, version: 1, edition: 'public', games }, asked)); }
 fb('pick').onclick = guard(async () => {
   let handle; try { handle = await F.pick(); } catch { return; }
   if ((await F.permission(handle, true)) !== 'granted') return;
@@ -155,102 +157,123 @@ fb('load').onclick = guard(() => folderLoadAll(false));
 fb('clear').onclick = guard(async () => { await F.clear(); folder = null; await folderRead(); });
 folder = await F.get(); await folderRead(); document.addEventListener('lgp:language', folderShow);
 // Google Drive (only when site.config.json names a googleClientId): the same files as the save folder, in the visitor's Drive.
-// Nothing of Google is loaded until the visitor connects (or connected before in this browser).
+// Nothing of Google is loaded until the visitor connects (or connected before in this browser). One button, "Sync with
+// Drive", compares each game file slot by slot: a slot saved later in this browser goes up, one saved later on Drive comes
+// down (after the usual confirmation and checks). A Drive file with a newer slot is never replaced without the warning
+// "Drive has a newer save than this device. Overwrite it anyway?", and what is replaced is kept as a backup first when it
+// held progress the other side had not seen (runtime/drive.mjs).
 const drive = document.getElementById('drive'), ds = document.getElementById('drive-status'), db = id => document.getElementById('drive-' + id);
-let DR = null, driveNote = '', driveTimer = 0;
-const when = iso => { const d = new Date(iso); return iso && Number.isFinite(d.getTime()) ? d.toLocaleString(I.lang() === 'zh' ? 'zh-Hans' : I.lang()) : ''; };
+let DR = null, driveNote = '';
+const locale = () => I.lang() === 'zh' ? 'zh-Hans' : I.lang();
+const when = iso => { const d = new Date(iso); return iso && Number.isFinite(d.getTime()) ? d.toLocaleString(locale()) : ''; };
+// a short time: hh:mm today, else with the day
+const short = iso => {
+  const d = new Date(iso); if (!iso || !Number.isFinite(d.getTime())) return iso === '?' ? '?' : I.t('driveNone');
+  return d.toLocaleString(locale(), d.toDateString() === new Date().toDateString() ? { hour: '2-digit', minute: '2-digit' } : { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+};
+const label = (id, mode) => name(id) + (mode === 'sandbox' ? ' (' + I.t('sandboxBadge') + ')' : '');
 function driveShow() {
   if (!DR) return;
-  const linked = DR.linked(), live = DR.live(), at = when(DR.memory()?.at);
-  db('connect').hidden = linked; db('reconnect').hidden = !linked || live; db('sync').hidden = !live; db('save').hidden = !linked; db('disconnect').hidden = !linked;
+  const linked = DR.linked(), live = DR.live(), m = DR.memory(), at = when(m?.at);
+  db('connect').hidden = linked; db('match').hidden = !linked; db('disconnect').hidden = !linked;
   const state = I.t(!linked ? 'driveOff' : live ? 'driveOn' : 'driveAsk') + (linked ? ' ' + (at ? I.t('driveLast').replace('{time}', at) : I.t('driveNever')) : '');
   ds.textContent = state + (driveNote ? ' · ' + driveNote : ''); drive.dataset.state = !linked ? 'off' : live ? 'on' : 'ask';
+  // per game and mode: the newest slot on each side when last seen, which side is newer, and the backup on Drive
+  const rows = Object.values(m?.rows || {}), backups = m?.usage?.backups || [];
+  for (const b of backups) if (!rows.some(r => r.id === b.game && r.mode === b.mode)) rows.push({ id: b.game, mode: b.mode });
+  const list = db('games');
+  list.replaceChildren(...rows.filter(r => ready.includes(r.id)).sort((a, b) => ready.indexOf(a.id) - ready.indexOf(b.id) || (a.mode < b.mode ? -1 : 1)).map(r => {
+    const li = document.createElement('li'), backup = backups.filter(x => x.game === r.id && x.mode === r.mode).map(x => x.at).sort().pop(), parts = [];
+    if (r.side) parts.push(I.t('driveRow').replace('{drive}', short(r.drive)).replace('{local}', short(r.local)), I.t({ drive: 'driveNewerDrive', local: 'driveNewerHere', same: 'driveEqual' }[r.side]));
+    if (backup) parts.push(I.t('driveBackup').replace('{date}', when(backup)));
+    li.textContent = label(r.id, r.mode) + ': ' + parts.join(' · '); li.dataset.game = r.id; li.dataset.mode = r.mode; li.dataset.side = r.side || ''; li.dataset.backup = backup || '';
+    return li;
+  }));
+  db('usage').textContent = m?.usage ? I.t('driveUsage').replace('{mb}', (m.usage.bytes ? Math.max(0.01, m.usage.bytes / 1048576) : 0).toFixed(2)).replace('{n}', backups.length) : '';
+  db('state').hidden = !linked || (!list.children.length && !m?.usage);
 }
 const driveSay = text => { driveNote = text; driveShow(); };
-// Compares every game's saves with Drive, file by file (player and sandbox apart). "synced" is what both sides held when
-// they last agreed: only this browser changed -> upload; only Drive changed -> ask, then import with the usual checks;
-// both changed -> the Drive file is kept as a conflict copy and this browser's saves are uploaded.
-async function driveSync() {
-  clearTimeout(driveTimer); driveTimer = 0;
+const split = (id, entry) => isRts(id) ? [['player', entry]] : ['player', 'sandbox'].map(mode => { const saves = entry?.saves.filter(s => s.payload.mode === mode); return [mode, saves?.length ? { saves } : null]; });
+// Matches the given games with Drive, each game and mode on its own.
+async function driveMatch(only = ready) {
+  const kept = only === ready ? '' : status.textContent;    // after an import: its result stays shown
   driveSay(I.t('driveWorking'));
-  const dir = await DR.folder(), remote = new Map((await DR.files(dir)).map(f => [f.name, f]));
-  const sent = [], conflicts = [], fresh = [], failed = [];
-  await each(ready, async id => {
+  const dir = await DR.folder(); await DR.tidy(dir);
+  const remote = new Map((await DR.files(dir)).map(f => [f.name, f])), looks = [], failed = [];
+  await each(only, async id => {
     let entry; try { entry = await exportGame(id); } catch (e) { failed.push(name(id) + ': ' + e.message); return; }
-    const mine = isRts(id) ? { player: entry } : Object.fromEntries(['player', 'sandbox'].map(mode => { const saves = entry?.saves.filter(s => s.payload.mode === mode); return [mode, saves?.length ? { saves } : null]; }));
-    for (const mode of isRts(id) ? ['player'] : ['player', 'sandbox']) {
-      const local = mine[mode], file = remote.get(F.fileName(id, mode)) || null; if (!local && !file) continue;
-      const L = local && await DR.sig(local), R = file?.appProperties?.sig, B = DR.synced(F.fileName(id, mode));
-      if (L && L === R) DR.agree(file, L);
-      else if (file && (!local || B === L) && !DR.intended(F.fileName(id, mode))) fresh.push({ id, mode, file });
-      else { const r = await DR.push(dir, id, mode, local, file); if (r.conflict) conflicts.push(r.conflict); if (!r.same) sent.push(name(id)); }
+    for (const [mode, local] of split(id, entry)) {
+      const file = remote.get(F.fileName(id, mode)) || null;
+      if (local || file) looks.push(await DR.look(id, mode, local, file));
     }
   });
-  say('');
-  let declined = false;
-  if (fresh.length) {
-    const games = {};
-    for (const { id, file } of fresh) {
-      const entry = (await DR.read(file)).games[id]; if (!entry) continue;
-      if (Array.isArray(entry.saves)) (games[id] ||= { saves: [] }).saves.push(...entry.saves); else games[id] = entry;
-    }
-    let done = [];
-    try { done = await applyUnified({ format: FORMAT, version: 1, edition: 'public', games }); } catch (e) { failed.push(e.message); }
-    for (const f of fresh) if (done.includes(f.id)) DR.agree(f.file, f.file.appProperties.sig);
-    declined = !done.length && !failed.length;
+  say(kept);
+  const sent = [], backups = [], down = [], risky = []; let declined = false;
+  // writes one result to Drive (keeping its backup first); a full Drive or another error stops only that game
+  const up = async (p, o) => {
+    try { const r = await DR.push(dir, p.id, p.mode, o.result, p.file, o.backup); if (r.backup) backups.push(r.backup); if (o.toDrive) sent.push(label(p.id, p.mode)); DR.record(p.id, p.mode, o.result, o.result); }
+    catch (e) { if (e.code === 'expired' || e.code === 'network') throw e; failed.push(label(p.id, p.mode) + ': ' + DR.message(e)); DR.record(p.id, p.mode, p.local, p.remote); }
+  };
+  for (const p of looks) {
+    if (p.same) { DR.agree(p.name, p.remoteSig); DR.record(p.id, p.mode, p.local, p.remote); }
+    else if (p.diff.remote.length) down.push(p);       // Drive saved some slot later: offered for download below
+    else if (p.diff.tied.length) risky.push(p);        // not known which is newer: overwriting Drive needs the warning
+    else await up(p, DR.outcome(p));                   // only this browser is newer
   }
+  if (down.length) {
+    // each slot from the side that saved it later: Drive's newer slots come in through the usual confirmation and checks
+    const plans = down.map(p => ({ p, o: DR.outcome(p) })), games = {};
+    for (const { p, o } of plans) { const inc = o.incoming; if (inc.files) games[p.id] = inc; else (games[p.id] ||= { saves: [] }).saves.push(...inc.saves); }
+    let done = [];
+    try {
+      done = await applyUnified({ format: FORMAT, version: 1, edition: 'public', games }, false, async ids => {
+        // agreed: before this browser's slots are replaced, keep the side not chosen when it held unseen progress
+        for (const { p, o } of plans) if (ids.includes(p.id) && o.backup) { backups.push(await DR.keepBackup(dir, p.id, p.mode, o.backup)); o.backup = null; }
+      });
+    } catch (e) { if (e.code) throw e; failed.push(e.message); }
+    for (const { p, o } of plans) {
+      if (!done.includes(p.id)) { DR.record(p.id, p.mode, p.local, p.remote); continue; }
+      if (o.toDrive) await up(p, o); else { DR.agree(p.name, await DR.sig(o.result)); DR.record(p.id, p.mode, o.result, o.result); }
+    }
+    // declined: this browser keeps its saves, and Drive is overwritten only after the warning below
+    if (!done.length && !failed.length) risky.push(...down);
+  }
+  const can = risky.filter(p => p.local);
+  if (can.length && confirm(I.t('driveOverwrite') + '\n' + I.t('driveOverwriteNote') + '\n\n' + can.map(p => '· ' + label(p.id, p.mode)).join('\n'))) {
+    for (const p of can) await up(p, DR.outcome(p, 'local'));
+  } else if (risky.length) { declined = true; for (const p of risky) DR.record(p.id, p.mode, p.local, p.remote); }
+  try { DR.recordUsage(await DR.overview(dir)); } catch (e) { console.warn(e); }
   DR.touched();
   const parts = [];
   if (sent.length) parts.push(I.t('driveSent') + [...new Set(sent)].join(', '));
-  if (conflicts.length) parts.push(I.t('driveConflict').replace('{files}', conflicts.join(', ')));
+  if (backups.length) parts.push(I.t('driveBackupMade').replace('{files}', backups.join(', ')));
   if (declined) parts.push(I.t('driveDeclined'));
   if (failed.length) parts.push(I.t('svFailed') + failed.join(' / '));
-  driveSay(parts.join(' · ') || (fresh.length ? '' : I.t('driveSame')));
+  driveSay(parts.join(' · ') || (down.length ? '' : I.t('driveSame')));
 }
-const driveRun = guard(async () => { try { await driveSync(); } catch (e) { console.warn(e); driveSay(DR.message(e)); } });
-// After the visitor imported saves on this page (a file or the save folder): the replaced files go up to Drive a few seconds
-// later as normal uploads (not conflicts: the change is the visitor's own), or at the next connection when not connected now.
-function driveLater(done) {
-  if (!DR?.linked() || !done?.length) return;
-  DR.intend(done.files || []);
-  if (DR.live()) { clearTimeout(driveTimer); driveTimer = setTimeout(driveRun, 3000); }
-}
-// "Save to Google Drive now": every game's saves in this browser go up at once and replace the Drive files, as after an
-// import (the visitor's own choice, so no conflict copies). An expired token is renewed first, in the same click.
-async function driveSaveNow() {
+const driveRun = guard(async () => { try { await driveMatch(); } catch (e) { console.warn(e); say(''); driveSay(DR.message(e)); } });
+// "Connect Google Drive" and "Sync with Drive": without a live sign-in the same click signs in first, then matches
+async function driveButton() {
   if (busy) return;
-  if (!DR.live()) { driveSay(I.t('driveWorking')); try { await DR.connect(D.googleClientId, true); } catch (e) { console.warn(e); return driveSay(DR.message(e)); } }
-  await guard(async () => {
-    try {
-      driveSay(I.t('driveWorking'));
-      const dir = await DR.folder(), remote = new Map((await DR.files(dir)).map(f => [f.name, f])), sent = [], failed = [];
-      for (const [i, id] of ready.entries()) {
-        say(`${name(id)} · ${I.t('svWorking')} (${i + 1}/${ready.length})`);
-        let entry; try { entry = await exportGame(id); } catch (e) { failed.push(name(id) + ': ' + e.message); continue; }
-        const modes = !entry ? [] : isRts(id) ? [['player', entry]] : ['player', 'sandbox'].map(mode => [mode, { saves: entry.saves.filter(s => s.payload.mode === mode) }]).filter(([, e]) => e.saves.length);
-        for (const [mode, local] of modes) { const file = F.fileName(id, mode); DR.intend([file]); await DR.push(dir, id, mode, local, remote.get(file) || null); sent.push(name(id)); }
-      }
-      say(''); DR.touched();
-      driveSay(I.t('driveSaved').replace('{time}', when(new Date().toISOString())) + (sent.length ? [...new Set(sent)].join(', ') : I.t('svNone')) + (failed.length ? ' · ' + I.t('svFailed') + failed.join(' / ') : ''));
-    } catch (e) { console.warn(e); say(''); driveSay(DR.message(e)); }
-  })();
-}
-async function driveConnect() {
-  if (busy) return;
-  driveSay(I.t('driveWorking'));
-  try { await DR.connect(D.googleClientId, DR.linked()); } catch (e) { console.warn(e); return driveSay(DR.message(e)); }
+  if (!DR.live()) { driveSay(I.t('driveWorking')); try { await DR.connect(D.googleClientId, DR.linked()); } catch (e) { console.warn(e); return driveSay(DR.message(e)); } }
   await driveRun();
 }
+// After saves were imported on this page (a file or the save folder): those games are matched with Drive at once, so a
+// Drive file with newer slots is not replaced without the warning. Without a live sign-in: at the next "Sync with Drive".
+async function driveAfterImport(done) {
+  if (!DR?.linked() || !DR.live() || !done?.length) return;
+  try { await driveMatch(done); } catch (e) { console.warn(e); driveSay(DR.message(e)); }
+}
 if (D.googleClientId) {
-  DR = await import('/_site/drive.mjs'); drive.hidden = false; 
-  db('connect').onclick = db('reconnect').onclick = driveConnect;
-  db('sync').onclick = driveRun;
-  db('save').onclick = driveSaveNow;
+  DR = await import('/_site/drive.mjs'); drive.hidden = false;
+  db('connect').onclick = db('match').onclick = driveButton;
   db('disconnect').onclick = guard(async () => { const revoked = await DR.disconnect(); driveSay(I.t(revoked ? 'driveDisconnected' : 'driveForgot')); });
   addEventListener('lgp:drive', () => { if (!DR.live() && DR.linked() && !busy) driveSay(I.t('driveErrExpired')); else driveShow(); });
   document.addEventListener('lgp:language', driveShow);
-  // connected before: Google's script is loaded now, so the reconnect click can open Google's window at once
+  // connected before: Google's script is loaded now, so the click can open Google's window at once
   if (DR.linked()) DR.load().catch(e => driveSay(DR.message(e)));
+  // signed in earlier in this tab: what Drive holds now (usage and backups), without changing anything
+  if (DR.live()) DR.folder().then(dir => DR.overview(dir)).then(o => { DR.recordUsage(o); driveShow(); }).catch(e => console.warn(e));
   driveShow();
 }
 document.getElementById('save-download').disabled = false; document.getElementById('save-upload').disabled = false; document.getElementById('saves').dataset.ready = '1';

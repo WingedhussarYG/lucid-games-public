@@ -21,10 +21,15 @@ if (window.lgpDevice.blocks(G)) {
 } else await start();
 async function start() {
 let state = '';
-const report = key => { state = key; status.textContent = I.t(key); status.dataset.state = key; if (key === 'stSaved') { folderDirty(); driveDirty(); } };
-// this game's saves as one unified save file entry (null when there are none), for the save folder and Google Drive
+const report = key => { state = key; status.textContent = I.t(key); status.dataset.state = key; if (key === 'stSaved') { folderDirty(); driveSaved(); } };
+// this game's saves as one unified save file entry (null when there are none), for the save folder and Google Drive;
+// a strategy game's files carry when each was written (times), for telling which copy is newer
 async function current() {
-  if (G.kind === 'static') { const { toB64 } = await import('/_site/save-folder.mjs'), files = {}; for (const [n, bytes] of await window.lgpRts.files(G.slug)) files[n] = await toB64(bytes); return Object.keys(files).length ? { files } : null; }
+  if (G.kind === 'static') {
+    const { toB64 } = await import('/_site/save-folder.mjs'), files = {}, times = {}, at = window.lgpRts.times(G.slug);
+    for (const [n, bytes] of await window.lgpRts.files(G.slug)) { files[n] = await toB64(bytes); if (at[n]) times[n] = at[n]; }
+    return Object.keys(files).length ? { files, times } : null;
+  }
   const got = await frame.contentWindow.lgpExport?.(); return got?.saves?.length ? { saves: got.saves } : null;
 }
 // Optional save folder on the visitor's disk: after the game saves, its saves are also written there as a file,
@@ -43,54 +48,151 @@ const folderMirror = () => folderBusy = folderBusy.then(async () => {
 });
 folderButton.addEventListener('click', async () => { if (folderLive || !folder) return; folderLive = (await F.permission(folder, true)) === 'granted'; folderShow(folderLive ? 'folderBarOn' : 'folderBarAsk'); if (folderLive) folderMirror(); });
 (async () => { try { F = await import('/_site/save-folder.mjs'); folder = await F.get(); if (!folder) return; folderLive = (await F.permission(folder)) === 'granted'; folderShow(folderLive ? 'folderBarOn' : 'folderBarAsk'); } catch (e) { console.warn(e); } })();
-// Google Drive (site.config.json googleClientId, connected on the home page before): the token lives in page memory only,
-// so each game page asks Google again with one click on the bar button. Then, a few seconds after the game saves, its file
-// on Drive is replaced. When the token runs out (about an hour) uploads pause and the button offers to reconnect; the saves
-// stay in this browser as always.
-const DRIVE_MS = 4000, driveButton = document.getElementById('lgp-drive'), driveNow = document.getElementById('lgp-drive-now'), driveNote = document.getElementById('lgp-drive-note');
-let DR = null, driveTimer = 0, driveBusy = Promise.resolve(), driveDir = '';
+// Google Drive (site.config.json googleClientId, connected on the home page before). The Google sign-in lasts about an
+// hour in this tab (runtime/drive.mjs keeps it in sessionStorage), so a game page opened after signing in uses it at once:
+// - on opening, before the game loads its saves, this game's Drive file is checked; when Drive saved a slot later, a strip
+//   asks "Load" (through the usual import checks) or "Keep this device's" (nothing changes);
+// - while playing, the saves go up at most once every DRIVE_MS, and once more when the page is left or hidden;
+// - a Drive file with a newer slot is never replaced unseen: uploads pause and the button asks first (with a backup kept);
+// - the one button signs in again when the sign-in has run out, and otherwise matches this game with Drive at once.
+// The saves always stay in this browser as well.
+const DRIVE_MS = 2 * 60 * 1000, driveButton = document.getElementById('lgp-drive'), driveNote = document.getElementById('lgp-drive-note');
+const ask = document.getElementById('lgp-ask'), LOADED = 'lgp.driveLoaded';
+let DR = null, driveDir = '', driveTimer = 0, driveLast = 0, driveDirty = false, driveHeld = null, driveBusy = Promise.resolve(), driveAt = '';
+const locale = () => I.lang() === 'zh' ? 'zh-Hans' : I.lang();
 const driveShow = (key, text = '') => {
-  driveButton.hidden = driveNow.hidden = !DR; driveButton.dataset.state = key; driveButton.textContent = I.t(key); driveButton.title = text;
+  driveButton.hidden = !DR; driveButton.dataset.state = key; driveButton.textContent = I.t(key).replace('{time}', driveAt);
+  driveButton.title = key === 'driveBarAsk' ? '' : I.t('driveBarTip');
   driveNote.textContent = text; driveNote.hidden = !text; if (text) notice.hidden = false;
 };
-function driveDirty() { if (!DR) return; if (!DR.live()) { if (driveButton.dataset.state === 'driveBarOn') driveShow('driveBarAsk'); return; } if (!driveTimer) driveTimer = setTimeout(() => driveMirror(), DRIVE_MS); }
-// now: the visitor pressed "Save to Drive now": the file replaces Drive's as after an import (no conflict copy), and the
-// result is shown with its time
-const driveMirror = (now = false) => driveBusy = driveBusy.then(async () => {
-  clearTimeout(driveTimer); driveTimer = 0; if (!DR?.live()) return;
+const failed = e => { console.warn(e); driveShow(e?.code === 'expired' || !DR.live() ? 'driveBarAsk' : 'driveBarFail', DR.message(e)); };
+const chain = fn => driveBusy = driveBusy.then(fn).catch(failed);
+const within = (promise, ms = 20000) => Promise.race([promise, new Promise((_, no) => setTimeout(() => no(Object.assign(Error('timeout'), { code: 'network' })), ms))]);
+// this game's saves before the game runs: a strategy game's files, or a portable game's slots through the same transfer
+// page the home page uses (its export and import run the usual checks)
+function transfer(job) {
+  return new Promise((resolve, reject) => {
+    const box = document.createElement('iframe'); box.hidden = true; box.src = '/play/' + G.slug + '/transfer/?mode=' + mode;
+    const timer = setTimeout(() => finish(Error('timeout')), 300000);
+    function finish(error, value) { clearTimeout(timer); removeEventListener('message', on); box.remove(); error ? reject(error) : resolve(value); }
+    function on(e) {
+      if (e.source !== box.contentWindow || e.origin !== location.origin) return;
+      if (e.data?.lgpTransfer === 'ready') box.contentWindow.postMessage({ lgpJob: job }, location.origin);
+      if (e.data?.lgpTransfer === 'done') e.data.error ? finish(Error(e.data.error)) : finish(null, e.data.result);
+    }
+    addEventListener('message', on); document.body.append(box);
+  });
+}
+async function stored() {
+  if (G.kind === 'static') return current();
+  const got = await transfer({ action: 'export' }); return got?.saves?.length ? { saves: got.saves } : null;
+}
+// writes slots from Drive into this browser, with the same checks as importing a save file on the home page
+async function bring(entry) {
+  if (G.kind !== 'static') return entry.saves?.length ? transfer({ action: 'import', saves: entry.saves }) : null;
+  const list = Object.entries(entry.files || {});
+  if (list.some(([n, b]) => typeof n !== 'string' || !n || n.length > 220 || /[\\/<>:"|?*\x00-\x1f]/.test(n) || n.startsWith('.') || typeof b !== 'string' || !/^[A-Za-z0-9+/]*={0,2}$/.test(b))) throw Object.assign(Error('invalid'), { code: 'invalid' });
+  await window.lgpRts.store(G.slug, list.map(([n, b]) => [n, Uint8Array.from(atob(b), c => c.charCodeAt(0))]), entry.times);
+}
+function prompt(text) {
+  return new Promise(resolve => {
+    document.getElementById('lgp-ask-text').textContent = text; ask.hidden = false;
+    const done = v => { ask.hidden = true; resolve(v); };
+    document.getElementById('lgp-ask-load').onclick = () => done('load'); document.getElementById('lgp-ask-keep').onclick = () => done('keep');
+  });
+}
+const hold = p => { driveHeld = p; driveShow('driveBarNewer', I.t('driveNewerNote')); };
+const after = (r, at = true) => { if (at) { driveLast = Date.now(); driveAt = new Date().toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }); } driveShow(driveAt ? 'driveBarSaved' : 'driveBarOn', r?.backup ? I.t('driveBackupBar') : ''); };
+async function look(running) {
+  driveDir ||= await DR.folder();
+  const [local, file] = await Promise.all([running ? current() : stored(), DR.fileOf(driveDir, G.slug, mode)]);
+  return local || file ? DR.look(G.slug, mode, local, file) : null;
+}
+// Drive saved some slot later: asks, and loads on "Load". running: the game runs already (it is stopped first, and the
+// page reloads with the new saves).
+async function choose(p, running) {
+  const R = DR.slots(p.remote), at = p.diff.remote.map(k => R.get(k)?.at).filter(Boolean).sort().pop();
+  const answer = await prompt(I.t('drivePromptNewer').replace('{time}', at ? new Date(at).toLocaleString(locale()) : '?'));
+  if (answer !== 'load') return hold(p);
+  const o = DR.outcome(p);
+  // the slots of this browser that Drive's replace, kept first when they held progress Drive had not seen
+  if (o.backup) await DR.keepBackup(driveDir, G.slug, mode, o.backup);
+  if (running) { await drain(); frame.src = 'about:blank'; }
+  await bring(o.incoming);
+  if (o.toDrive) await DR.push(driveDir, G.slug, mode, o.result, p.file); else DR.agree(p.name, await DR.sig(o.result));
+  DR.record(G.slug, mode, o.result, o.result); driveHeld = null;
+  if (running) { try { sessionStorage.setItem(LOADED, o.backup ? '2' : '1'); } catch {} location.reload(); return new Promise(() => {}); }
+  driveShow('driveBarOn', I.t('driveLoaded') + (o.backup ? ' ' + I.t('driveBackupBar') : ''));
+}
+// Matches this game with Drive: Drive newer -> ask; not known which is newer -> hold; this browser newer -> upload soon.
+async function driveCheck(running) {
+  const p = await within(look(running)); if (!p) return;
+  DR.record(G.slug, mode, p.local, p.remote);
+  if (p.same) return DR.agree(p.name, p.remoteSig);
+  if (p.diff.remote.length) return choose(p, running);
+  if (p.newer) return hold(p);
+  driveDirty = true;
+}
+// One upload of this game's saves, unless they are unchanged. Drive changed since this browser last agreed with it:
+// compared slot by slot first, and a Drive file with a newer slot is held back instead of replaced.
+async function upload() {
+  clearTimeout(driveTimer); driveTimer = 0;
+  if (!DR?.live() || driveHeld || !driveDirty) return;
+  // counted from the start, so saves made while this upload runs wait for the next turn (given back if nothing went up)
+  const last = driveLast; driveDirty = false; driveLast = Date.now();
   try {
-    const entry = await current(); driveDir ||= await DR.folder();
-    if (now && entry) DR.intend([DR.fileName(G.slug, mode)]);
-    const r = entry ? await DR.push(driveDir, G.slug, mode, entry) : { conflict: '' };
-    // the token may have run out while the upload was on its way
-    const on = DR.live() ? 'driveBarOn' : 'driveBarAsk';
-    if (now) return driveShow(on, entry ? I.t('driveSavedAt').replace('{time}', new Date().toLocaleTimeString(I.lang() === 'zh' ? 'zh-Hans' : I.lang())) : I.t('driveBarEmpty'));
-    driveShow(r.conflict ? 'driveBarConflict' : on, r.conflict ? I.t('driveConflictBar').replace('{files}', r.conflict) : '');
-  } catch (e) { console.warn(e); driveShow(e.code === 'expired' ? 'driveBarAsk' : 'driveBarFail', DR.message(e)); }
-});
+    const entry = await current(); if (!entry) { driveLast = last; return; }
+    driveDir ||= await DR.folder();
+    const file = await DR.fileOf(driveDir, G.slug, mode), name = DR.fileName(G.slug, mode);
+    let o = { result: entry, backup: null };
+    if (!file || file.appProperties?.sig !== DR.synced(name)) { const p = await DR.look(G.slug, mode, entry, file); if (p.newer) { driveLast = last; return hold(p); } o = DR.outcome(p); }
+    const s = await DR.sig(o.result), r = await DR.push(driveDir, G.slug, mode, o.result, file, o.backup);
+    const sent = file?.appProperties?.sig !== s; if (!sent) driveLast = last;
+    DR.record(G.slug, mode, o.result, o.result);
+    if (sent || r.backup || driveButton.dataset.state !== 'driveBarOn') after(r, sent);   // nothing went up: the note stays
+  } catch (e) { driveDirty = true; driveLast = last; throw e; }
+}
+const driveMirror = () => chain(upload);
+// after each save of the game: at most one upload per DRIVE_MS
+function driveSaved() {
+  if (!DR) return; driveDirty = true;
+  if (!DR.live()) { if (driveButton.dataset.state !== 'driveBarAsk') driveShow('driveBarAsk'); return; }
+  if (!driveHeld && !driveTimer) driveTimer = setTimeout(driveMirror, Math.max(0, driveLast + DRIVE_MS - Date.now()));
+}
+// Drive has a newer slot and the visitor pressed the button: Drive's slots can still be loaded, else overwriting Drive
+// needs the warning (and keeps Drive's version as a backup)
+async function release() {
+  const p = await within(look(true)); if (!p) return;
+  if (!p.newer) { driveHeld = null; driveDirty = true; return upload(); }
+  if (p.diff.remote.length) await choose(p, true);     // "Load" reloads the page; "Keep this device's" goes on
+  if (!p.local || !confirm(I.t('driveOverwrite') + '\n' + I.t('driveOverwriteNote'))) return hold(p);
+  const o = DR.outcome(p, 'local'), r = await DR.push(driveDir, G.slug, mode, o.result, p.file, o.backup);
+  driveHeld = null; DR.record(G.slug, mode, o.result, o.result); after(r);
+}
 driveButton.addEventListener('click', async () => {
-  if (!DR || DR.live()) return;
-  try { await DR.connect(G.googleClientId, true); } catch (e) { console.warn(e); return driveShow(DR.live() ? 'driveBarOn' : 'driveBarConnect', DR.message(e)); }
-  driveShow('driveBarOn'); driveMirror();
-});
-// "Save to Drive now": uploads this game's saves at once; with an expired token it asks Google again in the same click first
-driveNow.addEventListener('click', async () => {
   if (!DR) return;
-  if (!DR.live()) { try { await DR.connect(G.googleClientId, true); } catch (e) { console.warn(e); return driveShow(DR.live() ? 'driveBarOn' : driveButton.dataset.state, DR.message(e)); } }
-  await driveMirror(true);
+  // with the sign-in run out, Google is asked straight from the click (browsers allow its window only then)
+  if (!DR.live()) { try { await DR.connect(G.googleClientId, true); } catch (e) { return failed(e); } driveShow('driveBarOn'); }
+  chain(async () => { if (driveHeld) return release(); await driveCheck(true); if (!driveHeld) { driveDirty = true; await upload(); } });
 });
-(async () => {
+// before the game starts: Drive is checked when the sign-in is live, else the button offers to reconnect
+async function driveOpen() {
   if (!G.googleClientId) return;
-  try {
-    const M = await import('/_site/drive.mjs'); if (!M.linked()) return;
-    DR = M; driveShow('driveBarConnect'); DR.load().catch(e => driveShow('driveBarConnect', DR.message(e)));
-    addEventListener('lgp:drive', () => { if (!DR.live() && driveButton.dataset.state !== 'driveBarConnect') driveShow('driveBarAsk', driveTimer ? I.t('driveErrExpired') : ''); });
-  } catch (e) { console.warn(e); }
-})();
+  try { const M = await import('/_site/drive.mjs'); if (!M.linked()) return; DR = M; } catch (e) { return console.warn(e); }
+  addEventListener('lgp:drive', () => { if (!DR.live() && driveButton.dataset.state !== 'driveBarAsk') driveShow('driveBarAsk', driveDirty ? I.t('driveErrExpired') : ''); });
+  let loaded = ''; try { loaded = sessionStorage.getItem(LOADED) || ''; sessionStorage.removeItem(LOADED); } catch {}
+  if (!DR.live()) { driveShow('driveBarAsk'); DR.load().catch(e => console.warn(e)); return; }
+  driveShow('driveBarOn', loaded ? I.t('driveLoaded') + (loaded === '2' ? ' ' + I.t('driveBackupBar') : '') : '');
+  if (loaded) return;
+  await (driveBusy = driveCheck(false).catch(failed));
+}
+const leave = () => { if (driveDirty && DR?.live() && !driveHeld) driveMirror(); };
+addEventListener('pagehide', leave);
 addEventListener('message', e => { if (e.origin === location.origin && e.source === frame.contentWindow && typeof e.data?.lgpSave === 'string') report(e.data.lgpSave); });
 let storage = null;
 const src = () => G.kind === 'static' ? 'app/?lang=' + I.lang() : 'frame/?mode=' + mode;
 const drain = async () => { try { await Promise.race([G.kind === 'static' ? storage?.drain() : frame.contentWindow.lgpDrain?.(), new Promise(r => setTimeout(r, 8000))]); } catch {} };
+await driveOpen();
 try {
   if (G.kind === 'static') { storage = await window.lgpRts.mount(G.slug, report); window.lucidRTSStorage = storage; report('stSaved'); }
   retitle(); frame.src = src();
@@ -98,7 +200,7 @@ try {
 document.addEventListener('lgp:language', async () => { retitle(); if (state) report(state); if (folder) folderShow(folderButton.dataset.state); if (DR) driveShow(driveButton.dataset.state, driveNote.hidden ? '' : driveNote.textContent); await drain(); frame.src = src(); });
 document.getElementById('lgp-home').addEventListener('click', async e => {
   e.preventDefault(); const href = e.currentTarget.href; await drain();
-  await Promise.race([Promise.all([folderLive && folderMirror(), driveTimer && driveMirror()]), new Promise(r => setTimeout(r, 15000))]); location.href = href;
+  await Promise.race([Promise.all([folderLive && folderMirror(), driveDirty && DR?.live() && !driveHeld && driveMirror()]), new Promise(r => setTimeout(r, 15000))]); location.href = href;
 });
-addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { if (folderLive && folderTimer) folderMirror(); if (driveTimer) driveMirror(); } });
+addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { if (folderLive && folderTimer) folderMirror(); leave(); } });
 }

@@ -7,9 +7,10 @@ body.lgp-play{display:flex;flex-direction:column}
 #lgp-bar .name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:#1d2733}
 #lgp-bar .mode{margin-left:8px;padding:3px 8px;border-radius:4px;background:#d9532b;color:#fff;font-size:12px}
 #lgp-status{white-space:nowrap;font-size:13px}
-#lgp-folder,#lgp-drive,#lgp-drive-now{flex:none;height:28px;padding:0 10px;border-radius:6px;border:1px solid #0b6b6b;background:#fff;color:#0b6b6b;font:inherit;font-size:13px;white-space:nowrap;cursor:pointer}
-#lgp-folder[data-state=folderBarOn],#lgp-drive[data-state=driveBarOn]{border-color:transparent;background:none;cursor:default;color:#3b4654}
-#lgp-folder[data-state=folderBarFail],#lgp-drive[data-state=driveBarFail],#lgp-drive[data-state=driveBarConflict]{border-color:#b3261e;color:#b3261e}
+#lgp-folder,#lgp-drive{flex:none;height:28px;padding:0 10px;border-radius:6px;border:1px solid #0b6b6b;background:#fff;color:#0b6b6b;font:inherit;font-size:13px;white-space:nowrap;cursor:pointer}
+#lgp-folder[data-state=folderBarOn]{border-color:transparent;background:none;cursor:default;color:#3b4654}
+#lgp-drive[data-state=driveBarSaved]{border-color:transparent;background:none;color:#3b4654}
+#lgp-folder[data-state=folderBarFail],#lgp-drive[data-state=driveBarFail],#lgp-drive[data-state=driveBarNewer],#lgp-drive[data-state=driveBarAsk]{border-color:#b3261e;color:#b3261e}
 #lgp-drive-note{font-weight:700}
 #lgp-status[data-state=stFailed]{color:#b3261e;font-weight:700}
 #lgp-bar label{display:flex;align-items:center;gap:6px;white-space:nowrap}
@@ -18,6 +19,10 @@ body.lgp-play{display:flex;flex-direction:column}
 #lgp-notice span{flex:1;min-width:0}
 #lgp-notice a{flex:none;color:#0b6b6b;font-weight:700;white-space:nowrap}
 #lgp-notice button{flex:none;height:28px;padding:0 10px;border-radius:6px;border:1px solid #b9a24a;background:#fff;color:#3b3212;font:inherit;cursor:pointer}
+#lgp-ask{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;background:#e3f2ef;border-bottom:2px solid #0b6b6b;color:#1d2733;font:600 14px/1.45 system-ui,-apple-system,"Noto Sans KR","Noto Sans JP","Noto Sans SC",sans-serif}
+#lgp-ask span{flex:1 1 240px;min-width:0}
+#lgp-ask button{flex:none;min-height:32px;padding:0 14px;border-radius:6px;border:1px solid #0b6b6b;background:#fff;color:#0b6b6b;font:inherit;cursor:pointer}
+#lgp-ask #lgp-ask-load{background:#0b6b6b;color:#fff}
 #lgp-game{flex:1;min-height:0;width:100%;border:0;background:#101617}
 #lgp-blocked{flex:1;min-height:0;overflow:auto;box-sizing:border-box;width:100%;max-width:680px;margin:0 auto;padding:32px 20px 40px;color:#1d2733;word-break:keep-all;overflow-wrap:anywhere;font:17px/1.65 system-ui,-apple-system,"Segoe UI","Noto Sans KR","Noto Sans JP","Noto Sans SC",sans-serif}
 #lgp-blocked h1{margin:0 0 16px;padding-left:12px;border-left:5px solid #c9482a;font-size:1.4rem;line-height:1.35}
@@ -26,4 +31,4 @@ body.lgp-play{display:flex;flex-direction:column}
 #lgp-blocked .back{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;padding:8px 18px;border-radius:6px;background:#0b6b6b;color:#fff;font-weight:700;text-decoration:none}
 #lgp-blocked .back:hover,#lgp-blocked .back:focus-visible{background:#094f4f}
 [hidden]{display:none!important}
-@media(max-width:640px){#lgp-bar label span,#lgp-status,#lgp-drive[data-state=driveBarOn]{display:none}}
+@media(max-width:640px){#lgp-bar label span,#lgp-status,#lgp-drive[data-state=driveBarSaved]{display:none}}
