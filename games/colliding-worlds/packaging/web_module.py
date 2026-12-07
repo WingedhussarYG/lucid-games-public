@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 
 GAME = 'colliding-worlds'
-VERSION = (Path(__file__).resolve().parents[1] / 'VERSION').read_text().strip() + '-public.14'
+VERSION = (Path(__file__).resolve().parents[1] / 'VERSION').read_text().strip() + '-public.15'
 ROOT = Path(__file__).resolve().parents[1]
 
 

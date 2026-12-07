@@ -22,6 +22,26 @@ const grid=[
  ['northants','노샘프턴셔 트랙리밋','CS','#54c8a6','🇬🇧','Kiri Drive',73,74,75,72,'Félix Avendaño','Félix Avendaño','AVE',14,'🇪🇸',45,92,94,20,'Lorne Stafford','Lorne Stafford','STA',18,'🇨🇦',27,82,78,3],
  ['fishers','피셔스 순풍','FF','#b9b6ed','🇺🇸','Valley Drive',70,72,85,76,'Samuel Palacios','Samuel Palacios','PAL',11,'🇲🇽',36,87,82,10,'Väinö Virtanen','Väinö Virtanen','VIR',77,'🇫🇮',37,89,87,10],
 ] as const;
+// Reserve and test drivers the teams named for 2026: the first one of each team takes the reserve seat, the others start as free agents.
+const RESERVES=[
+ ['woking','Luca Fontana','FON',150,'🇮🇹',21,79,80],
+ ['brackley','Floyd Varney','VAR',151,'🇩🇰',24,78,79],
+ ['brackley','Tristan Poirier','POI',152,'🇫🇷',23,77,79],
+ ['maranello','Aldo Gatti','GAT',99,'🇮🇹',32,80,81],
+ ['miltonkeynes','Yamato Takahashi','TAK',22,'🇯🇵',26,84,85],
+ ['faenza','Aoi Ishikawa','ISH',155,'🇯🇵',25,77,78],
+ ['faenza','Nolan Todorov','TOD',156,'🇧🇬',19,74,75],
+ ['enstone','Kerem Mosley','MOS',157,'🇮🇳',26,74,74],
+ ['kannapolis','Jett Dietrich','DIE',7,'🇦🇺',23,78,79],
+ ['kannapolis','Ren Hayashi','HAY',159,'🇯🇵',32,76,77],
+ ['hinwil','Ford Selby','SEL',160,'🇬🇧',18,73,74],
+ ['grove','Luther Barton','BAR',161,'🇬🇧',24,76,76],
+ ['grove','Valentin Möller','MLL',162,'🇫🇷',25,76,77],
+ ['northants','Julian Carbone','CAR',163,'🇺🇸',21,76,77],
+ ['northants','Sacha Visser','VIS',2,'🇧🇪',34,79,79],
+ ['fishers','Zeng Gangzhuo','GAN',24,'🇨🇳',27,80,80],
+ ['fishers','Chinedu Hopper','HOP',166,'🇺🇸',26,79,80],
+] as const;
 export const TEAM_CHOICES=[...grid.map(t=>({id:t[0],name:t[1],short:t[2],color:t[3],country:t[4],drivers:[t[11],t[20]],fictional:false}))];
 const surnames=['Hartley','Moreau','Keller','Sato','Costa','Bianchi','Kim','Reed','Weber','Silva','Tanaka','Park','Durand','Wright','Rossi','Novak'];
 const firsts=['Alex','Theo','Luca','Ryo','Gabriel','Marco','Minjun','Oliver','Leon','Rafael','Hiro','Jiho','Louis','James','Matteo','Adam'];
@@ -34,6 +54,8 @@ export function initialWorld(){const drivers:Driver[]=[],teams:Team[]=[],staff:S
   const ids=Object.keys(STAFF_ROLES).map((role,j)=>{const sid=`staff-${id}-${role}`;staff.push({id:sid,name:`${firsts[(i+j)%16]} ${surnames[(i*3+j+5)%16]}`,role:role as StaffRole,skill:Math.max(65,aero-6+j),salary:(role==='principal'?5:1.3)*1e6,team:id,end:2028});return sid;});
   teams.push({id,name,short,color,country,engine,budget:160e6+(10-i)*8e6,capSpent:60e6,staff:ids,facilities:{medical:1,factory:i<4?4:3,windTunnel:i<4?4:2,simulator:3,pitCentre:3},car:{name:`${short}-26`,aero,chassis,power,reliability,level:1,condition:[100,100],spares:4,engineUses:[0,0],engines:[1,1],gridPenalty:[0,0]},research:{aero:0,chassis:0,power:0,reliability:0},projects:[],drivers:seats,reserve:reserve.id,development:'aero',stats:emptyStats(),titles:0,driverTitles:0,reputation:aero,hiredResearch:40,managementBudget:80e6,ownership:i<4?'자동차·모터스포츠 기업':'민간 투자 자본'});
  });
+ const seated=new Set<string>();
+ RESERVES.forEach((r,i)=>{const [team,name,short,number,country,age,pace,qualifying]=r;const t=teams.find(x=>x.id===team),first=!!t&&!seated.has(team);const d=makeDriver(`${team}-res26-${i}`,name,short,number,country,age,pace,qualifying,first?900000:600000,first?team:null,first?'reserve':'free');drivers.push(d);if(first&&t){seated.add(team);const old=drivers.find(x=>x.id===t.reserve);if(old){old.team=null;old.role='free';}t.reserve=d.id;}});
  for(let i=0;i<16;i++)drivers.push(makeDriver(`rookie-${i}`,`${firsts[(i+5)%16]} ${surnames[(i+8)%16]}`,`R${i+1}`,120+i,['🇰🇷','🇯🇵','🇬🇧','🇫🇷','🇩🇪','🇧🇷','🇮🇹','🇺🇸'][i%8],18+i%7,62+i%17,64+i%17,250000+(i%8)*160000,null,'free',true));
  for(let i=0;i<25;i++){const role=(Object.keys(STAFF_ROLES) as StaffRole[])[i%5];staff.push({id:`hire-${i}`,name:`${firsts[i%16]} ${surnames[(i+7)%16]}`,role,skill:67+(i*7)%30,salary:role==='principal'?3e6+i*170000:750000+i*95000,team:null,end:2026});}
  return {teams,drivers,staff};}

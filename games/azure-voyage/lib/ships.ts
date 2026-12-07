@@ -54,16 +54,16 @@ const designs: Record<ShipCategory, Design[]> = {
 export const hulls: Hull[] = (Object.keys(designs) as ShipCategory[]).flatMap(category=>designs[category].map((d,i)=>({id:`${category}-${d[0]}`,name:d[1],category,tier:i+1,provisions:provisionsForTier(i+1),size:d[2],role:d[3],armament:d[4],history:d[5],hp:d[6],cargo:d[7],speed:d[8],power:d[9],price:prices[i],buildSeconds:seconds[i]})));
 for(const [id,base,name] of [['charter-indiaman','west-indiaman','왕립 특허 동인도선'],['charter-treasure','east-great-fuchuan','황실 특허 대복선'],['charter-corsair','special-great-galleass','항만연맹 특허 갈레아스']]){const h=hulls.find(x=>x.id===base)??hulls.find(x=>x.category===(id==='charter-indiaman'?'west':id==='charter-treasure'?'east':'special')&&x.tier===10)!;hulls.push({...h,id,name,tier:10,provisions:provisionsForTier(10),hp:Math.round(h.hp*1.15),cargo:Math.round(h.cargo*1.2),speed:Math.round(h.speed*1.08),power:Math.round(h.power*1.12),price:110000,buildSeconds:960,history:h.history+' 항구 투자로 해금되는 개량 게임 모델.'});}
 for(const r of regionalDesigns)hulls.push({id:r.id,name:r.name,category:'special',tier:r.tier,provisions:provisionsForTier(r.tier),size:r.tier<4?'소형':r.tier<7?'중형':'대형',role:r.role,armament:r.power<25?'소형 방어 무장':'측면 함포',history:r.note+' '+r.period+' · '+r.rig,hp:r.hp,cargo:r.cargo,speed:r.speed,power:r.power,price:Math.round(prices[r.tier-1]*1.05),buildSeconds:seconds[r.tier-1],buildRegion:r.region,crew:r.crew,artIndex:r.index});
-// Harbour-service prototypes and the historical Queen Anne's Revenge are available in the sandbox.
-const legendaryDesigns:[string,string,string,number,number,number,number,number][]=[
- ['copper-meridian','구리 자오선','항로 측량',3600,1700,1500,850,180],
- ['ivory-delta','상아 삼각주','부표 정비',4200,1550,1250,980,220],
- ['queen-annes-revenge','앤여왕의복수 호','해적 기함',3900,1850,1200,950,260],
- ['saffron-ferry','사프란 나루','난파 구조',4450,1500,1380,1020,240],
- ['cedar-basin','삼나무 웅덩이','야간 도선',4700,2000,1180,1050,900],
+// Sandbox-only tier-21 hulls: famous real ships. The ids are kept from an earlier public build.
+const legendaryDesigns:[string,string,string,number,number,number,number,number,string,[string,string]][]=[
+ ['copper-meridian','팬시 호','고속 해적선',3600,1700,1500,850,180,'해적 헨리 에브리의 46문 기함. 원래 스페인 원정대의 사략선 찰스 2세 호였으나 1694년 반란으로 빼앗았고, 1695년 무굴 제국의 보물선 간지 사와이를 습격해 악명을 떨쳤다.',['실존 인물 · 헨리 에브리','https://en.wikipedia.org/wiki/Henry_Every']],
+ ['ivory-delta','크로난','중무장 기함',4200,1550,1250,980,220,'1672년 진수한 스웨덴 해군의 126문 기함으로, 당대 세계 최대급 군함이었다. 1676년 욀란드 해전에서 급선회하다 전복·폭발했고, 1980년 해저에서 난파선이 발견되었다.',['실존 선박 · 크로난','https://en.wikipedia.org/wiki/Kronan_(ship)']],
+ ['queen-annes-revenge','앤여왕의복수 호','해적 기함',3900,1850,1200,950,260,'검은 수염 에드워드 티치가 프랑스 노예무역선 라 콩코르드를 빼앗아 개조한 실존 기함. 1718년 노스캐롤라이나 보퍼트 해협에서 좌초했으며 난파선 유물이 발굴되었습니다. 외형은 역사 기록을 바탕으로 한 게임용 재구성입니다.',['실존 선박 · 앤여왕의복수 호','https://en.wikipedia.org/wiki/Queen_Anne%27s_Revenge']],
+ ['saffron-ferry','로열 포춘','해적 전투함',4450,1500,1380,1020,240,'해적 바살러뮤 로버츠가 마지막으로 탄 42문 기함. 1722년 서아프리카 로페스곶 앞바다에서 영국 해군 HMS 스왈로와 싸우다 로버츠가 전사하고 배는 나포되었다.',['실존 인물 · 바살러뮤 로버츠','https://en.wikipedia.org/wiki/Bartholomew_Roberts']],
+ ['cedar-basin','로리앙','함대 결전 기함',4700,2000,1180,1050,900,'프랑스 해군의 120문 1급 전열함. 1798년 나폴레옹의 이집트 원정 함대 기함으로 출항했으나, 같은 해 나일 해전(아부키르만)에서 불이 붙어 폭발했다.',['실존 선박 · 로리앙','https://en.wikipedia.org/wiki/French_ship_Orient_(1791)']],
 ];
-for(const r of renownedDesigns)hulls.push({...r,size:shipSizeForTier(r.tier),provisions:provisionsForTier(r.tier),armament:r.category==='special'?'판타지 함포 · 게임 설정':'강화 함포 · 게임 설정',price:renownedPrices[r.tier-11],buildSeconds:renownedBuildSeconds[r.tier-11]});
-for(const [index,[id,name,role,hp,cargo,speed,power,crew]] of legendaryDesigns.entries())hulls.push({id:`legendary-${id}`,name,role,hp,cargo,speed,power,crew,category:'special',tier:21,size:shipSizeForTier(21),armament:'전설 함포',history:["두 항구가 해저 암초의 위치를 함께 기록하려고 만든 측량선이다.", "갑판에 이동식 도르래가 달려 있어 폭풍 뒤에 부서진 부표를 교체한다.", "검은 수염 에드워드 티치가 프랑스 노예무역선 라 콩코르드를 빼앗아 개조한 실존 기함. 1718년 노스캐롤라이나 보퍼트 해협에서 좌초했으며 난파선 유물이 발굴되었습니다. 외형은 역사 기록을 바탕으로 한 게임용 재구성입니다.", "선미의 분리식 바지선으로 좌초한 배의 짐을 옮긴다.", "밤에는 서로 다른 높이의 등 세 개를 밝혀 안개 속 배를 수로로 이끈다."][index],provisions:provisionsForTier(21),price:5000000,buildSeconds:7200,sandboxOnly:true,legendaryArt:index});
+for(const r of renownedDesigns)hulls.push({...r,size:shipSizeForTier(r.tier),provisions:provisionsForTier(r.tier),armament:'강화 함포 · 게임 설정',price:renownedPrices[r.tier-11],buildSeconds:renownedBuildSeconds[r.tier-11]});
+for(const [index,[id,name,role,hp,cargo,speed,power,crew,history,[label,url]]] of legendaryDesigns.entries())hulls.push({id:`legendary-${id}`,name,role,hp,cargo,speed,power,crew,category:'special',tier:21,size:shipSizeForTier(21),armament:'전설 함포',history,source:{label,url},provisions:provisionsForTier(21),price:5000000,buildSeconds:7200,sandboxOnly:true,legendaryArt:index});
 export const catalogHulls=(s:{sandbox?:boolean})=>hulls.filter(h=>s.sandbox||!isSandboxHull(h));
 // Regrade models without changing their persistent IDs or sprite positions.
 const revisedTiers:Record<string,number>={'east-atakebune':7,'east-ocean-fuchuan':8,'east-panokseon':9,'special-turtle':9,'regional-jong':7,'regional-baltimore-clipper':8};

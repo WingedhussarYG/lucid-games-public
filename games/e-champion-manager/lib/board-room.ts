@@ -34,13 +34,17 @@ export function submitRequest(b:BoardState,p:BoardPort,a:BoardAction,day:string,
  if(!Number.isFinite(value)||value<0||value>1e13)throw Error('유효한 요청 금액을 입력하세요.');
  if(['transfer','wages'].includes(kind)&&value<=0)throw Error('추가로 배정할 금액을 입력하세요.');
  if(kind==='stadium'&&(name.length<2||name.length>70))throw Error('구장명은 2~70자입니다.');
- if(kind==='facility'){const f=v.facilities.find(f=>f.id===key);if(!f)throw Error('시설을 선택하세요.');value=f.cost;}
+ if(kind==='facility'){const f=v.facilities.find(f=>f.id===key);if(!f)throw Error('시설을 선택하세요.');if(facilityMaxed(f))throw Error('최대 단계(Lv.5)에 도달한 시설은 더 확충할 수 없습니다.');if(f.pending)throw Error('이미 건설 중인 시설입니다.');value=f.cost;}
  if(kind==='stadium')value=Math.max(25000,Math.round(Math.max(1,v.payroll)*.002));
  if(b.requests.some(r=>r.kind===kind&&r.key===key&&r.status==='pending'))throw Error('이미 검토 중인 요청입니다.');
  const r:BoardRequest={id:`board:${day}:${hash(kind+key+name+value+b.requests.length)}`,kind,day,amount:value,key,name,status:'pending',reason:'다음 날짜에 구단주가 재정과 규정을 검토합니다.',from};b.requests.unshift(r);b.requests=b.requests.slice(0,100);
  if(from==='owner')decideRequest(b,p,r,true,sandbox);return r;
 }
-export function settleBoard(b:BoardState,p:BoardPort,day:string,mode:'owner'|'manager',sandbox=false){if(b.lastReview===day)return;const oldMonth=b.lastReview.slice(0,7);b.lastReview=day;
+export const MAX_FACILITY_LEVEL=5;
+export const facilityMaxed=(f:{level:number})=>f.level>=MAX_FACILITY_LEVEL;
+// Older saves may still hold a pending budget request for a facility that has since reached the top level: cancel it (nothing was charged).
+export function cancelMaxedFacilityRequests(b:BoardState,p:BoardPort){for(const k of Object.keys(b.facilities||{}))if(b.facilities[k]>MAX_FACILITY_LEVEL)b.facilities[k]=MAX_FACILITY_LEVEL;const pending=b.requests.filter(r=>r.status==='pending'&&r.kind==='facility');if(!pending.length)return;const v=p.overview();for(const r of pending){const f=v.facilities.find(f=>f.id===r.key);if(f&&facilityMaxed(f)){r.status='rejected';r.reason='최대 단계(Lv.5)에 도달한 시설이라 예산 배정을 취소했습니다. 집행된 금액은 없습니다.';}}}
+export function settleBoard(b:BoardState,p:BoardPort,day:string,mode:'owner'|'manager',sandbox=false){cancelMaxedFacilityRequests(b,p);if(b.lastReview===day)return;const oldMonth=b.lastReview.slice(0,7);b.lastReview=day;
  if(mode==='manager')for(const r of b.requests.filter(r=>r.status==='pending'&&r.day<day))decideRequest(b,p,r,true,sandbox);
  const v=p.overview();
  if(mode==='owner'&&oldMonth!==day.slice(0,7)&&hash(day.slice(0,7)+b.managerName)%100<38&&!b.requests.some(r=>r.status==='pending')){const facility=v.facilities.filter(f=>f.level<5&&!f.pending).sort((a,b)=>a.level-b.level)[0],candidate=p.staffCandidate?.(),roll=hash(day+b.managerName+'request')%100,kind:RequestKind=v.available<v.cash*.1?'transfer':v.payroll>v.wageLimit*.85?'wages':candidate&&roll<25?'staff':p.suggestStadiumName&&roll>94?'stadium':facility?'facility':'transfer';const r=submitRequest(b,p,{type:'boardRequest',kind,amount:kind==='staff'?candidate!.salary:Math.round(Math.max(50000,v.cash*.12)),key:kind==='facility'?facility?.id:kind==='staff'?candidate!.id:undefined,name:kind==='staff'?candidate!.name:kind==='stadium'?p.suggestStadiumName!():undefined},day,'manager',sandbox);r.reason='감독이 선수단과 시설 현황을 검토해 지원을 요청했습니다.';}

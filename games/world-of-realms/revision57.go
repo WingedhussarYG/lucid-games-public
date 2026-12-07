@@ -61,20 +61,20 @@ func syncCiv57(c *CivData) {
 }
 
 func addRevision57() {
-	nameUnits57([]int{2711, 2712}, "욤스비킹")
+	nameUnits57([]int{2711, 2712}, "후스카를")
 	nameUnits57([]int{232, 534}, "갈로글러")
-	nameUnits57([]int{879, 881}, "카마유크")
+	nameUnits57([]int{879, 881}, "와카이차크")
 	nameUnits57([]int{281, 531}, "프랑시스카 전사")
 	nameUnits57([]int{1751, 1753}, "프라티하라 정예 기병")
 	nameUnits57([]int{1811}, "말하즈얀 연대")
 	nameUnits57([]int{1974}, "단양정병")
-	nameUnits57([]int{1013, 1015}, "그베토")
-	nameUnits57([]int{1790, 1792}, "첸투리온")
-	nameUnits57([]int{755, 757, 886, 887}, "타칸")
-	nameUnits57([]int{41, 555, 759, 761}, "허스칼")
-	nameUnits57([]int{2708, 2709}, "야를")
+	nameUnits57([]int{1013, 1015}, "만데 소파")
+	nameUnits57([]int{1790, 1792}, "백인대장")
+	nameUnits57([]int{755, 757, 886, 887}, "훈족 약탈기병")
+	nameUnits57([]int{41, 555, 759, 761}, "바랑인 전위대")
+	nameUnits57([]int{2708, 2709}, "고트 귀족 기병대")
 	for _, ids := range [][]int{{1738, 1740}, {1759, 1761}} {
-		nameUnits57(ids, "라타 전차")
+		nameUnits57(ids, "팔라 왕실 근위 전차")
 	}
 	for _, id := range []int{1738, 1740, 1759, 1761} {
 		u := GD.Units[id]
@@ -105,7 +105,7 @@ func addRevision57() {
 		u := GD.Units[id]
 		u.Cat, u.Spd = "infantry", .9
 		u.Armors = [][2]int{{1, 0}, {4, int(u.MA)}, {3, int(u.PA)}, {19, 0}, {31, 0}}
-		u.Desc = "중무장 보병 지휘관. 반경 2칸 내 다른 아군 보병의 근접·원거리 방어 +5. 여러 첸투리온의 효과는 중첩되지 않습니다."
+		u.Desc = "중무장 보병 지휘관. 반경 2칸 내 다른 아군 보병의 근접·원거리 방어 +5. 여러 백인대장의 효과는 중첩되지 않습니다."
 	}
 	GD.Units[1811].Desc = "아르메니아 왕의 근위 연대에서 이름을 딴 중보병 지휘대. 보병 훈련장에서 생산합니다. 반경 3칸 내 다른 아군 보병의 기본 공격력·근접 방어·원거리 방어 +10%. 중첩되지 않습니다."
 	for _, id := range []int{2562, 2564} {
@@ -133,8 +133,8 @@ func addRevision57() {
 		gc.unitSet[id] = true
 	}
 	vc.unitSet[41], vc.unitSet[555] = true, true
-	gc.UU = []CivUU{{ID: 2708, Elite: 2709, Name: "야를", Kind: "기병"}}
-	vc.UU = []CivUU{{ID: 41, Elite: 555, Name: "허스칼", Kind: "보병"}}
+	gc.UU = []CivUU{{ID: 2708, Elite: 2709, Name: "고트 귀족 기병대", Kind: "기병"}}
+	vc.UU = []CivUU{{ID: 41, Elite: 555, Name: "바랑인 전위대", Kind: "보병"}}
 	for _, id := range []int{2708, 2709} {
 		u := GD.Units[id]
 		u.Rng, u.LOS = 0, 5
@@ -145,11 +145,11 @@ func addRevision57() {
 	}
 	for i := range gc.UT {
 		if gc.UT[i].ID == 16 {
-			gc.UT[i].Effect = "기마 훈련장에서도 야를을 생산합니다."
+			gc.UT[i].Effect = "기마 훈련장에서도 고트 귀족 기병대를 생산합니다."
 		}
 	}
 	if t := GD.Techs[16]; t != nil {
-		t.Desc = "기마 훈련장에서도 야를을 생산합니다."
+		t.Desc = "기마 훈련장에서도 고트 귀족 기병대를 생산합니다."
 	}
 	// 선박·중기병의 최종 단계는 다른 문명의 공통 유닛을 바꾸지 않는다.
 	u := cloneUnit57(panokseon57, 442, "판옥선", "PANOKSEON")

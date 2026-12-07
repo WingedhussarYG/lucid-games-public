@@ -22,6 +22,10 @@ export function createSailingChart(invalidate:()=>void){
  const riverPaths=waterways.map(r=>new Path2D(routePath(r.points)));
  let disposed=false,dirty=true,previous:ChartInput|undefined,projection:ReturnType<typeof quarterSailingProjection>|undefined;
  const ready=()=>{if(disposed)return;dirty=true;invalidate();};
+ // A lost or purged backing store (mobile browsers in the background) would
+ // leave the land blank until the next rebuild; redraw it at once instead.
+ const shown=()=>{if(!document.hidden)ready();};
+ sheet.addEventListener('contextlost',ready);sheet.addEventListener('contextrestored',ready);document.addEventListener('visibilitychange',shown);
  const towns=new Image();towns.onload=ready;towns.src=harborAtlas;
  const drawHarbors=createHarborRenderer(onLand,towns,ready);
  const terrain=new Image();terrain.onload=ready;terrain.src=TERRAIN_ATLAS;
@@ -64,6 +68,6 @@ export function createSailingChart(invalidate:()=>void){
    const x=input.width*.5-offset![0],y=input.height*.63-offset![1];
    return {scale:projection!.scale,longitudeScale:projection!.longitudeScale,draw:(target:CanvasRenderingContext2D)=>target.drawImage(sheet,x-margin,y-margin),project:(p:GeoPoint):GeoPoint=>{const q=projection!.project(p);return [q[0]+x,q[1]+y];}};
   },
-  dispose(){disposed=true;towns.onload=null;terrain.onload=null;sheet.width=sheet.height=1;}
+  dispose(){disposed=true;towns.onload=null;terrain.onload=null;sheet.removeEventListener('contextlost',ready);sheet.removeEventListener('contextrestored',ready);document.removeEventListener('visibilitychange',shown);sheet.width=sheet.height=1;}
  };
 }

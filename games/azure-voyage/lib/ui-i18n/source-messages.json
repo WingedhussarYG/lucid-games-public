@@ -1156,6 +1156,12 @@
   "1501년, 리스본. 당신의 첫 항해가 시작됩니다.": [
     "lib/game.ts"
   ],
+  "1568년 바르셀로나 왕립 조선소에서 건조한 스페인 왕실 갤리선. 1571년 레판토 해전에서 오스트리아의 돈 후안이 지휘한 신성동맹 함대의 기함이었으며, 바르셀로나 해양박물관에 복원선이 있다.": [
+    "lib/renowned-ships.ts"
+  ],
+  "1571년 레판토 해전에서 오스만 함대 사령관 뮈에진자데 알리 파샤가 탄 기함 갤리선. 신성동맹의 기함 라 레알과 맞붙은 끝에 나포되었다.": [
+    "lib/renowned-ships.ts"
+  ],
   "15세기 말라카 왕국을 재현한 역사 시나리오. 1700년 실제 통치와 다릅니다.": [
     "lib/court-data.ts"
   ],
@@ -1189,8 +1195,17 @@
   "16–19세기 지중해의 빠른 무장 상선. 돛과 노를 함께 쓸 수 있었다.": [
     "lib/ships.ts"
   ],
+  "1665년 진수한 네덜란드 공화국의 80문 전열함. 미힐 더 라위터르 제독의 기함으로 4일 해전(1666)과 솔베이 해전(1672) 등 영란 전쟁의 주요 해전을 치렀다.": [
+    "lib/renowned-ships.ts"
+  ],
+  "1672년 진수한 스웨덴 해군의 126문 기함으로, 당대 세계 최대급 군함이었다. 1676년 욀란드 해전에서 급선회하다 전복·폭발했고, 1980년 해저에서 난파선이 발견되었다.": [
+    "lib/ships.ts"
+  ],
   "1690년대": [
     "lib/court-data.ts"
+  ],
+  "1695년 런던에서 건조한 34문 갤리 프리깃. 노와 돛을 함께 써 바람이 없을 때도 움직였으며, 윌리엄 키드 선장이 해적 토벌 면허를 받아 지휘했다.": [
+    "lib/renowned-ships.ts"
   ],
   "1697년 화재 이후 재건 중인 왕궁을 게임에서 복원": [
     "lib/court-data.ts"
@@ -1270,6 +1285,9 @@
   "1755년 지진 이전의 왕궁": [
     "lib/court-data.ts"
   ],
+  "1779년 진수한 프랑스 해군의 12파운드 포 프리깃. 1780년 라파예트를 태우고 대서양을 건너 미국 독립전쟁에 대한 프랑스의 지원 소식을 전했다. 2014년 복원선이 건조되었다.": [
+    "lib/renowned-ships.ts"
+  ],
   "17세기 그단스크의 천문학자. 달의 지형과 별자리를 관측·기록했다.": [
     "lib/sailor-origins.ts"
   ],
@@ -1332,6 +1350,9 @@
   ],
   "18–19세기 천문학자.": [
     "lib/sailor-origins.ts"
+  ],
+  "1869년 진수한 영국의 차 운반 쾌속 범선(클리퍼). 이후 오스트레일리아 양모 무역에서 빠른 항해 기록을 세웠고, 지금은 런던 그리니치에 보존되어 있다.": [
+    "lib/renowned-ships.ts"
   ],
   "18세기 말–19세기 초": [
     "lib/regional-ships.ts"
@@ -1547,9 +1568,6 @@
   "간자 다우": [
     "lib/regional-ships.ts"
   ],
-  "갈대서고": [
-    "lib/renowned-ships.ts"
-  ],
   "갈레": [
     "lib/landmarks-v28.ts",
     "lib/landmarks.ts",
@@ -1577,10 +1595,6 @@
   ],
   "감소액": [
     "components/game/economy-development.tsx"
-  ],
-  "갑판에 이동식 도르래가 달려 있어 폭풍 뒤에 부서진 부표를 교체한다.": [
-    "lib/renowned-ships.ts",
-    "lib/ships.ts"
   ],
   "갑판장": [
     "lib/court-data.ts"
@@ -1945,9 +1959,11 @@
   ],
   "고속 교역": [
     "lib/regional-ships.ts",
+    "lib/renowned-ships.ts",
     "lib/ships.ts"
   ],
   "고속 연락": [
+    "lib/renowned-ships.ts",
     "lib/ships.ts"
   ],
   "고속 전투": [
@@ -1955,6 +1971,9 @@
   ],
   "고속 탐사": [
     "lib/regional-ships.ts"
+  ],
+  "고속 해적선": [
+    "lib/ships.ts"
   ],
   "고속 호위": [
     "lib/renowned-ships.ts"
@@ -2317,9 +2336,6 @@
   "구리": [
     "lib/commodities.ts"
   ],
-  "구리 자오선": [
-    "lib/ships.ts"
-  ],
   "구매": [
     "components/game/trade-panel.tsx",
     "lib/trade.ts"
@@ -2577,9 +2593,6 @@
   ],
   "군수 공장": [
     "components/game/antarctic-city.tsx"
-  ],
-  "굴뚝새 시계": [
-    "lib/renowned-ships.ts"
   ],
   "궁전": [
     "lib/landmarks.ts"
@@ -2944,10 +2957,6 @@
   "난징,우한,광저우,취안저우,장저우,푸저우,닝보,항저우,상하이,덩저우·펑라이,톈진,베이징,롄윈강,시안,충칭,단수이,안핑": [
     "lib/nations.ts"
   ],
-  "난파 구조": [
-    "lib/renowned-ships.ts",
-    "lib/ships.ts"
-  ],
   "난파·인양": [
     "lib/disasters.ts"
   ],
@@ -3096,8 +3105,14 @@
   "내 누적 투자 ": [
     "components/game/diplomacy.tsx"
   ],
+  "내 투자 항구 목록 · {0}곳": [
+    "components/game/diplomacy.tsx"
+  ],
   "내 투자 항구 지도 · {0}곳": [
     "components/game/investment-map.tsx"
+  ],
+  "내 투자금": [
+    "components/game/diplomacy.tsx"
   ],
   "내 함대 보유 {0}개": [
     "components/game/trade-panel.tsx"
@@ -3163,6 +3178,9 @@
   ],
   "네덜란드 공화국의 해군 지휘관.": [
     "lib/historical-sailors-v28.ts"
+  ],
+  "네덜란드 동인도회사(VOC)의 귀환선. 1629년 첫 항해 중 오스트레일리아 서해안 앞 암초에 좌초했으며, 인양한 선체 일부가 서오스트레일리아 박물관에 전시되어 있다.": [
+    "lib/renowned-ships.ts"
   ],
   "네덜란드 머스킷": [
     "lib/commodities.ts"
@@ -3752,9 +3770,6 @@
   "도버의 백악절벽": [
     "lib/landmarks-v28.ts"
   ],
-  "도서 연락": [
-    "lib/renowned-ships.ts"
-  ],
   "도서관": [
     "lib/world.ts"
   ],
@@ -4203,10 +4218,6 @@
   "두 사략 허가 효과를 동시에 사용할 수 없습니다.": [
     "lib/royal-reward-actions.ts"
   ],
-  "두 항구가 해저 암초의 위치를 함께 기록하려고 만든 측량선이다.": [
-    "lib/renowned-ships.ts",
-    "lib/ships.ts"
-  ],
   "두 효과 모두 적용 중": [
     "components/game/national-bonus-summary.tsx"
   ],
@@ -4286,6 +4297,10 @@
   "딜리": [
     "lib/place-names.ts",
     "lib/world.ts"
+  ],
+  "라 레알": [
+    "lib/public-renames.ts",
+    "lib/renowned-ships.ts"
   ],
   "라고스": [
     "lib/world.ts"
@@ -4461,6 +4476,10 @@
   "로렌초 벨리니": [
     "lib/world.ts"
   ],
+  "로리앙": [
+    "lib/public-renames.ts",
+    "lib/ships.ts"
+  ],
   "로버트 루이스 스티븐슨의 소설 『보물섬』(1883)에 나오는 가상의 해적 선장 플린트. 원작은 저작권이 만료된 공유 저작물이며, 월러스 호와 보물의 흔적은 원작에서 인용해 게임용으로 재구성했습니다.": [
     "lib/raid-data.ts"
   ],
@@ -4472,6 +4491,10 @@
   ],
   "로살리아 비스콘티": [
     "lib/world.ts"
+  ],
+  "로열 포춘": [
+    "lib/public-renames.ts",
+    "lib/ships.ts"
   ],
   "로잔 오말리": [
     "lib/world.ts"
@@ -5439,9 +5462,6 @@
   "바글라 다우": [
     "lib/regional-ships.ts"
   ],
-  "바늘부두": [
-    "lib/renowned-ships.ts"
-  ],
   "바닐라": [
     "lib/commodities.ts"
   ],
@@ -5528,7 +5548,9 @@
     "lib/historical-sailors-v28.ts"
   ],
   "바타비아": [
-    "lib/place-names.ts"
+    "lib/place-names.ts",
+    "lib/public-renames.ts",
+    "lib/renowned-ships.ts"
   ],
   "바하마": [
     "lib/commodities.ts",
@@ -5649,10 +5671,6 @@
   ],
   "밝힌 구역을 모두 보고했습니다. 새로운 해역을 탐험하면 다시 보고할 수 있습니다.": [
     "components/game/map-reports.tsx"
-  ],
-  "밤에는 서로 다른 높이의 등 세 개를 밝혀 안개 속 배를 수로로 이끈다.": [
-    "lib/renowned-ships.ts",
-    "lib/ships.ts"
   ],
   "방글라데시": [
     "lib/languages.ts",
@@ -6285,10 +6303,6 @@
   "부에노스아이레스의 인근 강이 아닌, 먼 남쪽 티에라델푸에고의 리오그란데강을 향한 장거리 탐사입니다.": [
     "lib/landmarks-v28.ts"
   ],
-  "부표 정비": [
-    "lib/renowned-ships.ts",
-    "lib/ships.ts"
-  ],
   "부품·등급": [
     "components/game/combat-equipment.tsx"
   ],
@@ -6670,9 +6684,6 @@
   "사프란": [
     "lib/commodities.ts"
   ],
-  "사프란 나루": [
-    "lib/ships.ts"
-  ],
   "사피예 술탄": [
     "lib/royal-sailors.ts"
   ],
@@ -6744,9 +6755,6 @@
   "살랄라의 해안 유적. 인도양 항로와 유향 교역을 잇던 도시의 석조 흔적이 남아 있습니다.": [
     "lib/landmarks.ts"
   ],
-  "삼나무 웅덩이": [
-    "lib/ships.ts"
-  ],
   "삼베": [
     "lib/commodities.ts"
   ],
@@ -6770,9 +6778,6 @@
   ],
   "상대 국적 방어": [
     "components/game/invasion-breakdown.tsx"
-  ],
-  "상아 삼각주": [
-    "lib/ships.ts"
   ],
   "상아 해안": [
     "lib/fleet-templates.ts"
@@ -7109,10 +7114,6 @@
   ],
   "선단당 함대는 최대 5개입니다.": [
     "lib/game.ts"
-  ],
-  "선미의 분리식 바지선으로 좌초한 배의 짐을 옮긴다.": [
-    "lib/renowned-ships.ts",
-    "lib/ships.ts"
   ],
   "선박": [
     "components/game/fleet-manager.tsx",
@@ -7459,9 +7460,6 @@
   "소금 ": [
     "components/game/game-client.tsx"
   ],
-  "소금여울": [
-    "lib/renowned-ships.ts"
-  ],
   "소나무 선재": [
     "lib/commodities.ts"
   ],
@@ -7709,6 +7707,10 @@
   ],
   "술루": [
     "lib/fleet-templates.ts"
+  ],
+  "술타나": [
+    "lib/public-renames.ts",
+    "lib/renowned-ships.ts"
   ],
   "술탄": [
     "lib/court-data.ts"
@@ -8057,10 +8059,46 @@
   "실존 선박 · 골든 하인드": [
     "lib/renowned-ships.ts"
   ],
+  "실존 선박 · 레판토 해전": [
+    "lib/renowned-ships.ts"
+  ],
+  "실존 선박 · 로리앙": [
+    "lib/ships.ts"
+  ],
   "실존 선박 · 메리 로즈 박물관": [
     "lib/renowned-ships.ts"
   ],
   "실존 선박 · 바사 박물관": [
+    "lib/renowned-ships.ts"
+  ],
+  "실존 선박 · 바타비아": [
+    "lib/renowned-ships.ts"
+  ],
+  "실존 선박 · 앤여왕의복수 호": [
+    "lib/ships.ts"
+  ],
+  "실존 선박 · 어드벤처 갤리": [
+    "lib/renowned-ships.ts"
+  ],
+  "실존 선박 · 에르미온": [
+    "lib/renowned-ships.ts"
+  ],
+  "실존 선박 · 제벤 프로빈시엔": [
+    "lib/renowned-ships.ts"
+  ],
+  "실존 선박 · 커티삭": [
+    "lib/renowned-ships.ts"
+  ],
+  "실존 선박 · 크로난": [
+    "lib/ships.ts"
+  ],
+  "실존 선박 · HMS 벨레로폰": [
+    "lib/renowned-ships.ts"
+  ],
+  "실존 선박 · HMS 인데버": [
+    "lib/renowned-ships.ts"
+  ],
+  "실존 선박 · HMS 피클": [
     "lib/renowned-ships.ts"
   ],
   "실존 선박 · HMS Indefatigable (1784)": [
@@ -8083,6 +8121,12 @@
   ],
   "실존 선박 · USS Constitution": [
     "lib/renowned-ships.ts"
+  ],
+  "실존 인물 · 바살러뮤 로버츠": [
+    "lib/ships.ts"
+  ],
+  "실존 인물 · 헨리 에브리": [
+    "lib/ships.ts"
   ],
   "실패": [
     "components/game/sandbox-content.tsx",
@@ -8330,6 +8374,7 @@
     "components/game/insurance-panel.tsx"
   ],
   "아직 투자한 항구가 없습니다.": [
+    "components/game/diplomacy.tsx",
     "components/game/economy-panels.tsx"
   ],
   "아직 평판 변화가 없습니다.": [
@@ -8597,10 +8642,6 @@
     "lib/waterways.ts",
     "lib/world.ts"
   ],
-  "야간 도선": [
-    "lib/renowned-ships.ts",
-    "lib/ships.ts"
-  ],
   "야자 해안": [
     "lib/fleet-templates.ts"
   ],
@@ -8656,9 +8697,6 @@
   "양쯔강": [
     "lib/waterways.ts"
   ],
-  "얕은 수로의 우편과 밀물표를 싣고 매주 섬들을 돈다.": [
-    "lib/renowned-ships.ts"
-  ],
   "어널래스카": [
     "lib/world.ts"
   ],
@@ -8667,6 +8705,10 @@
   ],
   "어느 항구에서 입출금해도 같은 예금입니다. 난파와 패전으로 잃지 않습니다.": [
     "components/game/economy-panels.tsx"
+  ],
+  "어드벤처 갤리": [
+    "lib/public-renames.ts",
+    "lib/renowned-ships.ts"
   ],
   "어음 본인 투자금": [
     "components/game/royal-rewards.tsx"
@@ -8738,6 +8780,10 @@
   "에든버러·리스": [
     "lib/landmarks.ts",
     "lib/world.ts"
+  ],
+  "에르미온": [
+    "lib/public-renames.ts",
+    "lib/renowned-ships.ts"
   ],
   "에리트레아": [
     "lib/commodities.ts",
@@ -8967,9 +9013,6 @@
   "열대우림": [
     "lib/terrain.ts"
   ],
-  "열두째 선거": [
-    "lib/renowned-ships.ts"
-  ],
   "염료": [
     "lib/commodities.ts"
   ],
@@ -8992,6 +9035,12 @@
     "lib/languages.ts",
     "lib/sailor-origins.ts",
     "lib/world.ts"
+  ],
+  "영국 해군의 74문 3급 전열함. 나일 해전과 트라팔가르 해전에 참전했고, 1815년 나폴레옹이 이 배에 올라 영국에 항복했다.": [
+    "lib/renowned-ships.ts"
+  ],
+  "영국 해군의 소형 스쿠너. 1805년 트라팔가르 해전의 승리와 넬슨 제독의 전사 소식을 처음으로 영국 본토에 전했다.": [
+    "lib/renowned-ships.ts"
   ],
   "영국 해군의 역사적 지휘관.": [
     "lib/historical-sailors-v28.ts"
@@ -9047,6 +9096,9 @@
   ],
   "영입한 제독을 선택하세요.": [
     "lib/equipment.ts"
+  ],
+  "영지": [
+    "components/game/diplomacy.tsx"
   ],
   "영지 항만 투자": [
     "lib/national-investment.ts"
@@ -9614,7 +9666,11 @@
     "components/game/trade-panel.tsx"
   ],
   "원양 교역": [
+    "lib/renowned-ships.ts",
     "lib/ships.ts"
+  ],
+  "원양 순항": [
+    "lib/renowned-ships.ts"
   ],
   "원양 해군과 항해술": [
     "lib/national-bonuses.ts"
@@ -9690,9 +9746,6 @@
   ],
   "유리": [
     "lib/commodities.ts"
-  ],
-  "유리셈패": [
-    "lib/renowned-ships.ts"
   ],
   "유수프 나지르": [
     "lib/world.ts"
@@ -10014,9 +10067,6 @@
   ],
   "이곳은 항해사 모집 거점이 아닙니다. 세계 항해도에서 ‘항해사 여관만’을 선택해 거점을 찾으세요.": [
     "components/game/facilities.tsx"
-  ],
-  "이끼여울": [
-    "lib/renowned-ships.ts"
   ],
   "이네스 알메이다": [
     "lib/world.ts"
@@ -10640,9 +10690,6 @@
   "잊힌 세계의 조각": [
     "lib/game.ts"
   ],
-  "자개솔개": [
-    "lib/renowned-ships.ts"
-  ],
   "자국 · ": [
     "components/game/diplomacy.tsx"
   ],
@@ -11065,6 +11112,9 @@
   "전열 돌파": [
     "lib/renowned-ships.ts"
   ],
+  "전열 전투": [
+    "lib/renowned-ships.ts"
+  ],
   "전열함에서 프리깃으로 개장된 영국 군함 인디패티거블을 바탕으로 한 모델.": [
     "lib/renowned-ships.ts"
   ],
@@ -11406,6 +11456,13 @@
     "lib/place-names.ts",
     "lib/world.ts"
   ],
+  "제벤 프로빈시엔": [
+    "lib/public-renames.ts",
+    "lib/renowned-ships.ts"
+  ],
+  "제임스 쿡의 1차 태평양 탐험 항해(1768~1771)에 쓰인 영국 해군 탐사선. 석탄 운반선을 개조한 바크선으로, 금성의 태양면 통과를 관측하고 뉴질랜드와 오스트레일리아 동해안을 측량했다.": [
+    "lib/renowned-ships.ts"
+  ],
   "제주": [
     "lib/landmarks-v28.ts",
     "lib/port-culture.ts",
@@ -11669,9 +11726,6 @@
   "주석": [
     "lib/commodities.ts"
   ],
-  "주석 등불": [
-    "lib/renowned-ships.ts"
-  ],
   "주요 생산": [
     "components/game/grand-strategy-panel.tsx"
   ],
@@ -11799,6 +11853,9 @@
   "중무장 갑판": [
     "lib/ships.ts"
   ],
+  "중무장 기함": [
+    "lib/ships.ts"
+  ],
   "중무장 폭탄선": [
     "lib/ships.ts"
   ],
@@ -11847,6 +11904,9 @@
     "lib/ships.ts"
   ],
   "중장갑 기함": [
+    "lib/renowned-ships.ts"
+  ],
+  "중장갑 돌격": [
     "lib/renowned-ships.ts"
   ],
   "중장갑 순항": [
@@ -12077,6 +12137,9 @@
   ],
   "직접 지휘하지 않는 함대를 선택하세요.": [
     "lib/game.ts"
+  ],
+  "직접 투자한 모든 항구와 항구별 현재 투자금입니다. 매주 10% 감소를 반영한 잔액이며, 추가 투자와 배당 수령은 각 항구의 공관에서 합니다.": [
+    "components/game/diplomacy.tsx"
   ],
   "직접 확률 보너스는 함대 지휘 제독 1명의 유효 장비만 적용합니다. 일반 4슬롯 최대 5%p, 해적 추가 최대 1%p입니다. 다른 승선 제독의 포격 보조 등 능력치는 해당 함선에 반영합니다.": [
     "components/game/combat-equipment.tsx"
@@ -12896,6 +12959,10 @@
   "커터": [
     "lib/ships.ts"
   ],
+  "커티삭": [
+    "lib/public-renames.ts",
+    "lib/renowned-ships.ts"
+  ],
   "커피": [
     "lib/commodities.ts"
   ],
@@ -13089,6 +13156,10 @@
   ],
   "크라켄의 살덩이": [
     "lib/raid-data.ts"
+  ],
+  "크로난": [
+    "lib/public-renames.ts",
+    "lib/ships.ts"
   ],
   "크로아티아": [
     "lib/commodities.ts",
@@ -13759,9 +13830,6 @@
   "판옥선": [
     "lib/ships.ts"
   ],
-  "판타지 함포 · 게임 설정": [
-    "lib/ships.ts"
-  ],
   "팔레르모": [
     "lib/nations.ts",
     "lib/port-culture.ts",
@@ -13788,6 +13856,10 @@
   ],
   "패전 후 항구로 구조되었습니다. 구조비 최대 500 두카트.": [
     "lib/game.ts"
+  ],
+  "팬시 호": [
+    "lib/public-renames.ts",
+    "lib/ships.ts"
   ],
   "퍼스·프리맨틀": [
     "lib/world.ts"
@@ -14206,6 +14278,9 @@
   "프랑스 할버드": [
     "lib/commodities.ts"
   ],
+  "프랑스 해군의 120문 1급 전열함. 1798년 나폴레옹의 이집트 원정 함대 기함으로 출항했으나, 같은 해 나일 해전(아부키르만)에서 불이 붙어 폭발했다.": [
+    "lib/ships.ts"
+  ],
   "프랑스|모리셔스": [
     "lib/sailor-origins.ts"
   ],
@@ -14530,6 +14605,12 @@
     "lib/renowned-ships.ts",
     "lib/ships.ts"
   ],
+  "함대 결전 기함": [
+    "lib/ships.ts"
+  ],
+  "함대 기함": [
+    "lib/renowned-ships.ts"
+  ],
   "함대 기함 배치를 확인하세요.": [
     "lib/game.ts"
   ],
@@ -14595,7 +14676,8 @@
     "components/game/fleet-manager.tsx"
   ],
   "함대 지휘": [
-    "components/game/combat-equipment.tsx"
+    "components/game/combat-equipment.tsx",
+    "lib/renowned-ships.ts"
   ],
   "함대 지휘 · 경험치 100%": [
     "components/game/personnel.tsx"
@@ -14697,6 +14779,9 @@
   "합계": [
     "components/game/diplomacy.tsx"
   ],
+  "합계 · {0}곳": [
+    "components/game/diplomacy.tsx"
+  ],
   "합계 {0} · 1~95% 제한 후 사략 허가 최대 +3%p (최종 95%까지) → ": [
     "components/game/invasion-breakdown.tsx"
   ],
@@ -14712,6 +14797,7 @@
     "lib/world.ts"
   ],
   "항구": [
+    "components/game/diplomacy.tsx",
     "components/game/economy-panels.tsx",
     "components/game/facilities.tsx",
     "components/game/game-client.tsx",
@@ -14809,10 +14895,6 @@
   ],
   "항로 준비 중": [
     "components/game/game-client.tsx"
-  ],
-  "항로 측량": [
-    "lib/renowned-ships.ts",
-    "lib/ships.ts"
   ],
   "항로의 수호 후원자": [
     "lib/economy-progress.ts"
@@ -15257,6 +15339,9 @@
   "해적 망원경": [
     "lib/pirate-tools.ts"
   ],
+  "해적 바살러뮤 로버츠가 마지막으로 탄 42문 기함. 1722년 서아프리카 로페스곶 앞바다에서 영국 해군 HMS 스왈로와 싸우다 로버츠가 전사하고 배는 나포되었다.": [
+    "lib/ships.ts"
+  ],
   "해적 선장": [
     "lib/court-data.ts"
   ],
@@ -15279,6 +15364,9 @@
   "해적 전용 장비 · 기본 성능 2배와 추가 효과. 확률 보너스는 아래 장비별 수치를 적용합니다. 함선별 해적 추가 보너스 합계는 최대 0.3%p, 함대 지휘 제독의 해적 추가 보너스 합계는 최대 1%p입니다. 1~3등급 약간우호적, 4~6등급 우호적, 7~9등급 매우우호적, 10등급 동맹 필요.": [
     "components/game/equipment-panels.tsx"
   ],
+  "해적 전투함": [
+    "lib/ships.ts"
+  ],
   "해적 정밀 해도": [
     "lib/pirate-tools.ts"
   ],
@@ -15287,6 +15375,9 @@
   ],
   "해적 제독 연락소": [
     "components/game/admiralty.tsx"
+  ],
+  "해적 토벌": [
+    "lib/renowned-ships.ts"
   ],
   "해적 평판 {0} 필요": [
     "lib/equipment.ts"
@@ -15303,6 +15394,9 @@
   "해적 함대 공격": [
     "lib/encounters.ts",
     "lib/game.ts"
+  ],
+  "해적 헨리 에브리의 46문 기함. 원래 스페인 원정대의 사략선 찰스 2세 호였으나 1694년 반란으로 빼앗았고, 1695년 무굴 제국의 보물선 간지 사와이를 습격해 악명을 떨쳤다.": [
+    "lib/ships.ts"
   ],
   "해적·집행 전단·자국을 제외한 적대 국가를 선택하세요.": [
     "lib/royal-reward-actions.ts"
@@ -15928,9 +16022,6 @@
   "휘렘 술탄": [
     "lib/royal-sailors.ts"
   ],
-  "휴경지의 종": [
-    "lib/renowned-ships.ts"
-  ],
   "휴식: 1일 경과 · 식량·식수 +15 · {0}": [
     "components/game/facilities.tsx"
   ],
@@ -16049,10 +16140,22 @@
   "HMS 로열 소버린": [
     "lib/renowned-ships.ts"
   ],
+  "HMS 벨레로폰": [
+    "lib/public-renames.ts",
+    "lib/renowned-ships.ts"
+  ],
   "HMS 빅토리": [
     "lib/renowned-ships.ts"
   ],
+  "HMS 인데버": [
+    "lib/public-renames.ts",
+    "lib/renowned-ships.ts"
+  ],
   "HMS 인디패티거블": [
+    "lib/renowned-ships.ts"
+  ],
+  "HMS 피클": [
+    "lib/public-renames.ts",
     "lib/renowned-ships.ts"
   ],
   "km · ": [

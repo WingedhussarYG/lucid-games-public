@@ -962,6 +962,11 @@ func (a *AI) military(g *Game, p *Player, s *aiState) {
 }
 
 func (a *AI) chooseUnit(g *Game, p *Player, s *aiState, b *Ent, lines []Line) (int, bool) {
+	if b.BK == BCastle {
+		if uid := a.aiCommander(g, p, b, lines); uid != 0 {
+			return uid, true // 요새에서 지휘관(public_commanders.go)
+		}
+	}
 	if b.BK == BMonastery {
 		if len(s.monks) < 1+a.Diff/2+boolInt(g.relics > 0) && p.Res[2] > 300 {
 			return 125, false
@@ -971,6 +976,9 @@ func (a *AI) chooseUnit(g *Game, p *Player, s *aiState, b *Ent, lines []Line) (i
 	if b.BK == BDock {
 		if !a.waterNear(g, s.tc) {
 			return 0, false
+		}
+		if uid := a.aiCommander(g, p, b, lines); uid != 0 {
+			return uid, true // 선착장에서 배 지휘관
 		}
 		for _, l := range lines {
 			if l.Bld == BDock && (l.Key == "galley" || strings.HasPrefix(l.Key, "uu:")) && p.Age >= l.Ages[0] {

@@ -998,14 +998,18 @@ func (r *Renderer) drawUnitShadows(dst *ebiten.Image, g *Game, items []drawItem,
 			drawShadowBlob(dst, sx+off, sy+off*0.15, w*0.45, w*0.2, 0.35)
 			continue
 		}
-		drawShadowBlob(dst, sx+w*0.16, sy+1*r.S, w*0.55, w*0.24, 0.5)
+		sk := burShadowK(g, e)
+		if sk <= 0.01 {
+			continue
+		}
+		drawShadowBlob(dst, sx+w*0.16, sy+1*r.S, w*0.55, w*0.24, 0.5*sk)
 
 		op := &ebiten.DrawImageOptions{Filter: ebiten.FilterLinear}
 		op.GeoM.Translate(-s.AX, -s.AY)
 		op.GeoM.Scale(ternF(mir, -f, f), f)
 		op.GeoM.Concat(unitShear)
 		op.GeoM.Translate(sx, sy)
-		op.ColorScale.Scale(0, 0, 0, 0.4)
+		op.ColorScale.Scale(0, 0, 0, float32(0.4*sk))
 		dst.DrawImage(s.Img, op)
 	}
 }
@@ -1409,6 +1413,9 @@ func (r *Renderer) drawEnt(dst *ebiten.Image, g *Game, it drawItem, zb int) {
 		}
 		if g.ab.hidden {
 			alpha *= g.abAlpha(e)
+		}
+		if e.Ab != nil && len(burScars) > 0 {
+			r.burScarDraw(dst, g, e)
 		}
 		if e.Ab != nil && (e.Ab.Bur != burUp || e.Ab.Illu) && r.g9DrawUnit(dst, g, e, s, z, zb, alpha, mir, it.dark) {
 			return

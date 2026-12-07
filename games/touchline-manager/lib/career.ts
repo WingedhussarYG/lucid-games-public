@@ -209,7 +209,7 @@ export function ownerAfterRound(before:Game,after:Game):Game {
  const coach=after.office?.staff.filter(s=>['coach','assistant'].includes(s.role)).reduce((n,s)=>Math.max(n,s.rating),0)||0;
  const players=after.players.map(p=>{if(p.teamId!==after.teamId)return p;const xp=p.xp+Math.floor((f.training||0)/2)+(p.age<23?f.academy||0:0)+(coach>=80?1:0);return {...p,xp:xp%8,rating:Math.min(p.potential,p.rating+Math.floor(xp/8)),fitness:Math.min(100,p.fitness+(f.medical||0)),injury:p.injury};});
  const income=before.match?.home===after.teamId?(f.stadium||0)*120000:0;recordCash(after,income,'hospitality','경기장 시설 수입',false);return {...financialEntry(after,'revenue',income),players,balance:after.balance+income};
- }let o=ownerOf(after);const completed=o.projects.filter(p=>p.finishRound<=after.round),facilities={...o.facilities};for(const p of completed)facilities[p.kind]++;
+ }let o=ownerOf(after);const completed=o.projects.filter(p=>p.finishRound<=after.round),facilities={...o.facilities};let refund=0;for(const p of completed){if(facilities[p.kind]>=5)refund+=p.cost;else facilities[p.kind]++;}if(refund){recordCash(after,refund,'facilities','최고 5레벨 시설 확충비 환급',false);after={...after,balance:after.balance+refund};}
  const income=after.office?0:Math.round((120000+(o.staff.find(s=>s.role==='operations')?.rating||30)*2500)*(o.style==='corporate'?1.4:1));
  const coach=o.staff.find(s=>s.role==='coach')?.rating||0,training=facilities.training;
  const players=after.players.map(p=>{if(p.teamId!==after.teamId)return p;const xp=p.xp+(coach?(coach>=80?2:1)+Math.floor(training/2)+(p.age<23?facilities.academy:0):0);return {...p,xp:xp%8,rating:Math.min(p.potential,p.rating+Math.floor(xp/8)),fitness:Math.min(100,p.fitness+facilities.medical),injury:p.injury};});

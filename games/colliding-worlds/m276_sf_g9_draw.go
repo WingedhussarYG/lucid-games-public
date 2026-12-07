@@ -151,42 +151,7 @@ func (r *Renderer) g9DrawUnit(dst *ebiten.Image, g *Game, e *Ent, s *Sprite, z f
 		return true
 	}
 
-	k := 1.0
-	switch st.Bur {
-	case burGoing:
-		k = 1 - clamp01((st.BurT-g.Time)/g9BurTime(e, true))
-	case burRising:
-		k = clamp01((st.BurT - g.Time) / g9BurTime(e, false))
-	}
-
-	own := g.Allied(e.Owner, g.Human)
-	ma := k
-	if dark {
-		ma *= 0.6
-	}
-	rad := math.Max(0.32, unitRadius(e)*1.6)
-	rx, ry := r.isoEllipse(e.X, e.Y, rad)
-	gx, gy := r.ToScreen(e.X, e.Y, 0)
-	g9FillEllipse(dst, gx, gy+ry*0.12, rx, ry*0.85, color.NRGBA{40, 30, 20, uint8(170 * ma)})
-	g9FillEllipse(dst, gx, gy-ry*0.08, rx*0.78, ry*0.58, color.NRGBA{96, 74, 50, uint8(190 * ma)})
-	g9FillEllipse(dst, gx-rx*0.2, gy-ry*0.22, rx*0.36, ry*0.24, color.NRGBA{130, 104, 74, uint8(150 * ma)})
-
-	op.GeoM.Scale(ternF(mir, -f, f), f*(1-0.7*k))
-	op.GeoM.Translate(sx, sy+k*2*r.S)
-	sh := float32(1 - 0.38*k)
-	if dark {
-		sh *= 0.55
-	}
-	op.ColorScale.Scale(sh, sh*0.95, sh*0.9, 1)
-	a := 1 - 0.3*k
-	if !own {
-		a = 1 - 0.1*k
-	}
-	if st.Illu && own {
-		a *= 0.62
-	}
-	op.ColorScale.ScaleAlpha(float32(a * math.Min(1, alpha/0.42)))
-	dst.DrawImage(s.Img, op)
+	r.burDraw(dst, g, e, s, zb, alpha, mir, dark)
 	return true
 }
 

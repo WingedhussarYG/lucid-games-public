@@ -656,43 +656,45 @@ type PlayerSetup struct {
 }
 
 type Game struct {
-	specB     []*Ent // 둘레에 효과를 주는 고유 건물(대상 숙소·성벽 교회), 프레임마다 갱신
-	S         Settings
-	Map       *Map
-	Ents      []*Ent
-	byID      map[int]*Ent
-	nextID    int
-	P         []*Player
-	Human     int
-	Time      float64
-	Proj      []*Projectile
-	Snd       []SndEv // 아직 들려주지 않은 소리
-	FX        []*FX
-	Msgs      []Msg
-	rng       *rand.Rand
-	mctx      *mapCtx   // 지도 생성 중에만 쓴다
-	Remains   []*Remain // 시체·잔해(저장하지 않음)
-	loading   bool      // 저장 파일을 불러오는 중(시대 보너스로 유닛을 만들지 않는다)
-	grid      [][]int32
-	visT      float64
-	aiT       float64
-	Over      bool
-	Winner    int // 승리 팀
-	WinText   string
-	Paused    bool
-	Hill      *Ent
-	HillOwner int
-	relics    int     // 맵의 유물 수(유물 승리)
-	storm     float64 // 배틀 로얄 안전 지대 반지름
-	ModeT     float64
-	Script    *Mission
-	Flags     map[string]bool
-	dirty     bool // 미니맵 갱신
-	alertT    float64
-	AlertX    float64
-	AlertY    float64
-	Tac       *TacState // 전술 전투 상태(다른 모드에서는 nil)
-	ModNotice string    // 불러온 저장 파일의 모드가 꺼져 있다는 안내(mods.go, 저장하지 않음)
+	cmdLand, cmdSea []commandAura // 주인별 지휘관 위치(commander_aura.go, 틱마다 다시 찾는다)
+	cmdLossUntil    []float64     // 주인별 지휘관 전사 벌칙이 끝나는 시각(저장하지 않는다)
+	specB           []*Ent        // 둘레에 효과를 주는 고유 건물(대상 숙소·성벽 교회), 프레임마다 갱신
+	S               Settings
+	Map             *Map
+	Ents            []*Ent
+	byID            map[int]*Ent
+	nextID          int
+	P               []*Player
+	Human           int
+	Time            float64
+	Proj            []*Projectile
+	Snd             []SndEv // 아직 들려주지 않은 소리
+	FX              []*FX
+	Msgs            []Msg
+	rng             *rand.Rand
+	mctx            *mapCtx   // 지도 생성 중에만 쓴다
+	Remains         []*Remain // 시체·잔해(저장하지 않음)
+	loading         bool      // 저장 파일을 불러오는 중(시대 보너스로 유닛을 만들지 않는다)
+	grid            [][]int32
+	visT            float64
+	aiT             float64
+	Over            bool
+	Winner          int // 승리 팀
+	WinText         string
+	Paused          bool
+	Hill            *Ent
+	HillOwner       int
+	relics          int     // 맵의 유물 수(유물 승리)
+	storm           float64 // 배틀 로얄 안전 지대 반지름
+	ModeT           float64
+	Script          *Mission
+	Flags           map[string]bool
+	dirty           bool // 미니맵 갱신
+	alertT          float64
+	AlertX          float64
+	AlertY          float64
+	Tac             *TacState // 전술 전투 상태(다른 모드에서는 nil)
+	ModNotice       string    // 불러온 저장 파일의 모드가 꺼져 있다는 안내(mods.go, 저장하지 않음)
 }
 
 // ---- 시장 ----

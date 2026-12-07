@@ -83,6 +83,9 @@ func (g *Game) attack57(e *Ent, s *Stats) *Stats {
 	if isGaema60(e.U) && !e.ChargeUsed57 {
 		bonus += s.Atk * .2
 	}
+	if m := g.commandAttackMul(e); m != 1 {
+		bonus += s.Atk * (m - 1) // 지휘 효과·지휘관 전사(commander_aura.go)
+	}
 	if bonus != 0 {
 		applyMod(c, Mod{Stat: "atk", Val: bonus})
 	}
@@ -184,6 +187,9 @@ func (g *Game) damage57(src int, st, def *Stats, t *Ent) (*Stats, *Stats, float6
 			})
 		}
 	}
+	if v := g.commandAuraValue(t, auraGuard); v > 0 {
+		f *= 1 - v // 철벽 지휘(commander_aura.go)
+	}
 	return st, def, f
 }
 
@@ -237,6 +243,7 @@ func (g *Game) tick57(e *Ent, dt float64) {
 	if e.In != 0 || e.Owner < 0 {
 		return
 	}
+	g.commandRegen(e, dt) // 군수와 치료(commander_aura.go)
 	if unitID57(e, sipahi57) && e.HP < e.St.HP && g.allyNear57(e, 2, func(o *Ent) bool { return unitID57(o, sipahi57) }) {
 		e.HP = math.Min(e.St.HP, e.HP+.5*dt)
 	}
@@ -268,7 +275,7 @@ func (g *Game) attackRate57(e *Ent) float64 {
 	if unitID57(e, 2586, 2587) {
 		f = math.Min(f, 1.3)
 	}
-	return f
+	return f + g.commandAuraValue(e, auraDrums) // 북소리 독전(commander_aura.go)
 }
 
 func (g *Game) speed57(e *Ent) float64 {
@@ -284,7 +291,7 @@ func (g *Game) speed57(e *Ent) float64 {
 			f *= 2.5
 		}
 	}
-	return f
+	return f * (1 + g.commandAuraValue(e, auraMarch)) // 신속 행군(commander_aura.go)
 }
 
 func (g *Game) switchShield57(e *Ent, defend bool) {

@@ -19,6 +19,7 @@ const gridKeys = "QWERTASDFGZXCVB"
 var gridKeyCodes = []ebiten.Key{ebiten.KeyQ, ebiten.KeyW, ebiten.KeyE, ebiten.KeyR, ebiten.KeyT, ebiten.KeyA, ebiten.KeyS, ebiten.KeyD, ebiten.KeyF, ebiten.KeyG, ebiten.KeyZ, ebiten.KeyX, ebiten.KeyC, ebiten.KeyV, ebiten.KeyB}
 
 type Cmd struct {
+	More  []string // 설명 뒤에 붙는 줄(지휘 효과 등)
 	Icon  *ebiten.Image
 	Label string
 	Name  string
@@ -1423,6 +1424,7 @@ func (h *HUD) drawBottom(dst *ebiten.Image, u *UI) {
 			if c.Desc != "" {
 				u.tooltip = append(u.tooltip, c.Desc)
 			}
+			u.tooltip = append(u.tooltip, c.More...)
 			if c.Why != "" {
 				u.tooltip = append(u.tooltip, "※ "+c.Why)
 			}
@@ -1773,7 +1775,7 @@ func (h *HUD) commands(u *UI) []Cmd {
 			if p.Pop >= p.PopCap && !hero && un.Cat != "herdable" {
 				why = "인구 한도: 집을 더 지으세요"
 			}
-			cname, cdesc := un.Name, un.Desc
+			cname, cdesc := un.Name, g.commanderDesc(p.Civ, uid, un.Desc)
 			if g.Tac != nil {
 				if hero {
 					cname, cdesc = Tf("%s 소환", un.Name), "지휘관은 한 명뿐입니다. 쓰러지면 본부에서 다시 부를 수 있습니다."
@@ -1795,7 +1797,7 @@ func (h *HUD) commands(u *UI) []Cmd {
 				badge = itoa(n)
 			}
 			uidc := uid
-			add(Cmd{Name: cname, Icon: u.unitIcon(uid, p.Civ, p.ColorIdx, icon), Cost: c, OK: ok, Why: why, Badge: badge, Desc: cdesc, Pos: pos, Do: func() {
+			add(Cmd{Name: cname, Icon: u.unitIcon(uid, p.Civ, p.ColorIdx, icon), Cost: c, OK: ok, Why: why, Badge: badge, Desc: cdesc, More: g.commanderTipLines(p.Civ, uid), Pos: pos, Do: func() {
 				cnt := 1
 				if ebiten.IsKeyPressed(ebiten.KeyShift) {
 					cnt = 5
@@ -2101,6 +2103,10 @@ func (h *HUD) drawInfo(dst *ebiten.Image, u *UI, ir rect) {
 		}
 		u.text(dst, stats, tx, y, 13, colText, alignLeft)
 		y += 22 * u.Sc
+		if line := g.commandInfoLine(e); line != "" { // 지휘 효과(commander_aura.go)
+			u.text(dst, line, tx, y, 12, colGold, alignLeft)
+			y += 20 * u.Sc
+		}
 	}
 	// 주둔한 유닛(오른쪽 칸): 누르면 하나씩 내보낸다
 	if gc := g.garrisonCap(e); gc > 0 && e.Owner == g.Human {

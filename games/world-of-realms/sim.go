@@ -20,6 +20,7 @@ func (g *Game) Update(dt float64) {
 	}
 	g.rebuildGrid()
 	g.updatePop()
+	g.updateCommandAura()
 	for _, e := range g.Ents {
 		if e.T == EBuilding {
 			e.builders = e.Builders
@@ -1194,6 +1195,7 @@ func (g *Game) kill(e *Ent, by int) {
 		return
 	}
 	e.Dead = true
+	g.commanderFell(e) // 지휘관 전사 벌칙(commander_aura.go)
 	if e.U != nil && fireShip52(e.U) && e.Owner >= 0 && g.P[e.Owner].Techs[910] {
 		g.navalBurst52(e, e.X, e.Y, 40, 1.5)
 	}

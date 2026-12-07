@@ -4312,12 +4312,12 @@
     "Commerce à grande vitesse"
   ],
   "고속 연락": [
-    "High-speed connection",
-    "Conexión de alta velocidad",
-    "高速接続",
-    "高速连接",
-    "Hochgeschwindigkeitsverbindung",
-    "Connexion à grande vitesse"
+    "Fast dispatch",
+    "Enlace rápido",
+    "高速連絡",
+    "高速联络",
+    "Schneller Kurierdienst",
+    "Liaison rapide"
   ],
   "고속 전투": [
     "High Speed Battle",
@@ -9650,8 +9650,8 @@
   "바타비아": [
     "Batavia",
     "Batavia",
-    "バタビア",
-    "波塔维亚",
+    "バタヴィア号",
+    "巴达维亚号",
     "Batavia",
     "Batavia"
   ],
@@ -15976,12 +15976,12 @@
     "Les plus longues voies maritimes d'origine d'un produit augmentent son prix de vente. La distance utilise des voies maritimes à l'exclusion des voies terrestres et des canaux. Le commerce entre les Caraïbes et l'Asie de l'Est ou du Sud-Est reçoit le bonus de distance le plus élevé. La revente au port d'achat paie au plus 90% du coût d'achats."
   ],
   "원양 교역": [
-    "Deep-sea trading",
-    "Comercio en aguas profundas",
-    "深海貿易",
-    "深海贸易",
-    "Handel mit Tiefsee",
-    "Travail en mer profonde"
+    "Ocean trade",
+    "Comercio oceánico",
+    "遠洋交易",
+    "远洋贸易",
+    "Hochseehandel",
+    "Commerce hauturier"
   ],
   "원양 해군과 항해술": [
     "Oceanic Navy and Navigation",
@@ -35374,6 +35374,446 @@
     "海盗旗舰",
     "Piratenflaggschiff",
     "Navire amiral pirate"
+  ],
+  "HMS 인데버": [
+    "HMS Endeavour",
+    "HMS Endeavour",
+    "HMSエンデバー",
+    "英国皇家海军奋进号",
+    "HMS Endeavour",
+    "HMS Endeavour"
+  ],
+  "제임스 쿡의 1차 태평양 탐험 항해(1768~1771)에 쓰인 영국 해군 탐사선. 석탄 운반선을 개조한 바크선으로, 금성의 태양면 통과를 관측하고 뉴질랜드와 오스트레일리아 동해안을 측량했다.": [
+    "Royal Navy research vessel of James Cook's first Pacific voyage (1768–1771). A converted collier bark, she observed the transit of Venus and charted New Zealand and Australia's east coast.",
+    "Buque de investigación de la Marina Real en el primer viaje de James Cook al Pacífico (1768–1771). Antiguo carbonero reconvertido, observó el tránsito de Venus y cartografió Nueva Zelanda y la costa este de Australia.",
+    "ジェームズ・クックの第1回太平洋航海（1768〜1771年）に使われた英国海軍の調査船。石炭運搬船を改装したバーク型帆船で、金星の太陽面通過を観測し、ニュージーランドとオーストラリア東岸を測量した。",
+    "詹姆斯·库克第一次太平洋航行（1768—1771年）所用的英国皇家海军考察船。由运煤船改装的三桅帆船，观测了金星凌日，并测绘了新西兰和澳大利亚东海岸。",
+    "Forschungsschiff der Royal Navy auf James Cooks erster Pazifikreise (1768–1771). Die umgebaute Kohlenbark beobachtete den Venustransit und kartierte Neuseeland und die Ostküste Australiens.",
+    "Navire d'exploration de la Royal Navy lors du premier voyage de James Cook dans le Pacifique (1768-1771). Ancien charbonnier transformé, il observa le transit de Vénus et cartographia la Nouvelle-Zélande et la côte est de l'Australie."
+  ],
+  "실존 선박 · HMS 인데버": [
+    "Historical ship · HMS Endeavour",
+    "Buque histórico · HMS Endeavour",
+    "実在の船 · HMSエンデバー",
+    "真实船只 · 英国皇家海军奋进号",
+    "Historisches Schiff · HMS Endeavour",
+    "Navire historique · HMS Endeavour"
+  ],
+  "네덜란드 동인도회사(VOC)의 귀환선. 1629년 첫 항해 중 오스트레일리아 서해안 앞 암초에 좌초했으며, 인양한 선체 일부가 서오스트레일리아 박물관에 전시되어 있다.": [
+    "Return ship of the Dutch East India Company (VOC). She ran aground off Western Australia on her maiden voyage in 1629; part of her recovered hull is displayed at the Western Australian Museum.",
+    "Navío de retorno de la Compañía Neerlandesa de las Indias Orientales (VOC). Encalló frente a Australia Occidental en su viaje inaugural de 1629; parte de su casco recuperado se expone en el Museo de Australia Occidental.",
+    "オランダ東インド会社（VOC）の帰還船。1629年の処女航海中にオーストラリア西岸沖の暗礁で座礁し、引き揚げられた船体の一部が西オーストラリア博物館に展示されている。",
+    "荷兰东印度公司（VOC）的返航船。1629年首航时在澳大利亚西海岸外触礁搁浅，打捞出的部分船体现陈列于西澳大利亚博物馆。",
+    "Retourschiff der Niederländischen Ostindien-Kompanie (VOC). Auf ihrer Jungfernfahrt 1629 lief sie vor Westaustralien auf ein Riff; ein Teil des geborgenen Rumpfes ist im Western Australian Museum ausgestellt.",
+    "Navire de retour de la Compagnie néerlandaise des Indes orientales (VOC). Il s'échoua au large de l'Australie-Occidentale lors de son voyage inaugural en 1629 ; une partie de sa coque est exposée au Western Australian Museum."
+  ],
+  "실존 선박 · 바타비아": [
+    "Historical ship · Batavia",
+    "Buque histórico · Batavia",
+    "実在の船 · バタヴィア号",
+    "真实船只 · 巴达维亚号",
+    "Historisches Schiff · Batavia",
+    "Navire historique · Batavia"
+  ],
+  "에르미온": [
+    "Hermione",
+    "Hermione",
+    "エルミオンヌ",
+    "埃尔米奥纳号",
+    "Hermione",
+    "L'Hermione"
+  ],
+  "1779년 진수한 프랑스 해군의 12파운드 포 프리깃. 1780년 라파예트를 태우고 대서양을 건너 미국 독립전쟁에 대한 프랑스의 지원 소식을 전했다. 2014년 복원선이 건조되었다.": [
+    "French Navy 12-pounder frigate launched in 1779. In 1780 she carried Lafayette across the Atlantic with news of French support for the American War of Independence. A replica was completed in 2014.",
+    "Fragata francesa de 12 libras botada en 1779. En 1780 llevó a Lafayette a través del Atlántico con la noticia del apoyo francés a la guerra de independencia estadounidense. En 2014 se terminó una réplica.",
+    "1779年に進水したフランス海軍の12ポンド砲フリゲート。1780年にラファイエットを乗せて大西洋を渡り、アメリカ独立戦争へのフランスの支援を伝えた。2014年に復元船が完成した。",
+    "1779年下水的法国海军12磅炮护卫舰。1780年载着拉法耶特横渡大西洋，带去法国支持美国独立战争的消息。复原船于2014年建成。",
+    "Fregatte der französischen Marine mit 12-Pfündern, 1779 vom Stapel gelaufen. 1780 brachte sie Lafayette mit der Nachricht französischer Unterstützung für den Amerikanischen Unabhängigkeitskrieg über den Atlantik. Ein Nachbau wurde 2014 fertiggestellt.",
+    "Frégate de 12 de la Marine royale française lancée en 1779. En 1780, elle transporta La Fayette à travers l'Atlantique avec l'annonce du soutien français à la guerre d'indépendance américaine. Une réplique a été achevée en 2014."
+  ],
+  "실존 선박 · 에르미온": [
+    "Historical ship · Hermione",
+    "Buque histórico · Hermione",
+    "実在の船 · エルミオンヌ",
+    "真实船只 · 埃尔米奥纳号",
+    "Historisches Schiff · Hermione",
+    "Navire historique · L'Hermione"
+  ],
+  "HMS 피클": [
+    "HMS Pickle",
+    "HMS Pickle",
+    "HMSピクル",
+    "英国皇家海军皮克尔号",
+    "HMS Pickle",
+    "HMS Pickle"
+  ],
+  "영국 해군의 소형 스쿠너. 1805년 트라팔가르 해전의 승리와 넬슨 제독의 전사 소식을 처음으로 영국 본토에 전했다.": [
+    "Small Royal Navy schooner. In 1805 she brought the first news of the victory at Trafalgar and of Nelson's death to Britain.",
+    "Pequeña goleta de la Marina Real. En 1805 llevó a Gran Bretaña la primera noticia de la victoria de Trafalgar y de la muerte de Nelson.",
+    "英国海軍の小型スクーナー。1805年、トラファルガーの海戦の勝利とネルソン提督の戦死を最初に英国本土へ伝えた。",
+    "英国皇家海军的小型纵帆船。1805年率先把特拉法尔加海战大捷和纳尔逊阵亡的消息带回英国。",
+    "Kleiner Schoner der Royal Navy. 1805 überbrachte er Großbritannien als erstes Schiff die Nachricht vom Sieg bei Trafalgar und von Nelsons Tod.",
+    "Petite goélette de la Royal Navy. En 1805, elle apporta la première en Grande-Bretagne la nouvelle de la victoire de Trafalgar et de la mort de Nelson."
+  ],
+  "실존 선박 · HMS 피클": [
+    "Historical ship · HMS Pickle",
+    "Buque histórico · HMS Pickle",
+    "実在の船 · HMSピクル",
+    "真实船只 · 英国皇家海军皮克尔号",
+    "Historisches Schiff · HMS Pickle",
+    "Navire historique · HMS Pickle"
+  ],
+  "HMS 벨레로폰": [
+    "HMS Bellerophon",
+    "HMS Bellerophon",
+    "HMSベレロフォン",
+    "英国皇家海军柏勒洛丰号",
+    "HMS Bellerophon",
+    "HMS Bellerophon"
+  ],
+  "영국 해군의 74문 3급 전열함. 나일 해전과 트라팔가르 해전에 참전했고, 1815년 나폴레옹이 이 배에 올라 영국에 항복했다.": [
+    "Royal Navy 74-gun third-rate ship of the line. She fought at the Nile and at Trafalgar, and in 1815 Napoleon surrendered to the British aboard her.",
+    "Navío de línea británico de tercera clase y 74 cañones. Combatió en el Nilo y en Trafalgar, y en 1815 Napoleón se rindió a los británicos a bordo.",
+    "英国海軍の74門3等戦列艦。ナイルの海戦とトラファルガーの海戦に参加し、1815年にはナポレオンがこの艦上で英国に降伏した。",
+    "英国皇家海军的74炮三级战列舰。参加过尼罗河海战和特拉法尔加海战，1815年拿破仑在此舰上向英国投降。",
+    "Linienschiff dritter Klasse der Royal Navy mit 74 Kanonen. Es kämpfte am Nil und bei Trafalgar; 1815 ergab sich Napoleon an Bord den Briten.",
+    "Vaisseau de troisième rang de 74 canons de la Royal Navy. Il combattit à Aboukir et à Trafalgar, et Napoléon s'y rendit aux Britanniques en 1815."
+  ],
+  "실존 선박 · HMS 벨레로폰": [
+    "Historical ship · HMS Bellerophon",
+    "Buque histórico · HMS Bellerophon",
+    "実在の船 · HMSベレロフォン",
+    "真实船只 · 英国皇家海军柏勒洛丰号",
+    "Historisches Schiff · HMS Bellerophon",
+    "Navire historique · HMS Bellerophon"
+  ],
+  "제벤 프로빈시엔": [
+    "De Zeven Provinciën",
+    "De Zeven Provinciën",
+    "デ・ゼーヴェン・プロヴィンシェン",
+    "七省号",
+    "De Zeven Provinciën",
+    "De Zeven Provinciën"
+  ],
+  "1665년 진수한 네덜란드 공화국의 80문 전열함. 미힐 더 라위터르 제독의 기함으로 4일 해전(1666)과 솔베이 해전(1672) 등 영란 전쟁의 주요 해전을 치렀다.": [
+    "Dutch Republic 80-gun ship of the line launched in 1665. As Admiral Michiel de Ruyter's flagship she fought in major Anglo-Dutch battles such as the Four Days' Battle (1666) and Solebay (1672).",
+    "Navío de línea de 80 cañones de la República Neerlandesa, botado en 1665. Como buque insignia del almirante Michiel de Ruyter combatió en grandes batallas anglo-neerlandesas como la de los Cuatro Días (1666) y Solebay (1672).",
+    "1665年に進水したネーデルラント連邦共和国の80門戦列艦。ミヒール・デ・ロイテル提督の旗艦として、四日海戦（1666年）やソールベイの海戦（1672年）など英蘭戦争の主要な海戦を戦った。",
+    "荷兰共和国于1665年下水的80炮战列舰。作为米希尔·德·鲁伊特海军上将的旗舰，参加了四日海战（1666年）和索尔湾海战（1672年）等英荷战争的主要海战。",
+    "Linienschiff der Republik der Vereinigten Niederlande mit 80 Kanonen, 1665 vom Stapel gelaufen. Als Flaggschiff von Admiral Michiel de Ruyter kämpfte es in großen englisch-niederländischen Seeschlachten wie der Viertageschlacht (1666) und bei Solebay (1672).",
+    "Vaisseau de ligne de 80 canons des Provinces-Unies lancé en 1665. Navire amiral de Michiel de Ruyter, il participa aux grandes batailles anglo-néerlandaises, dont la bataille des Quatre Jours (1666) et Solebay (1672)."
+  ],
+  "실존 선박 · 제벤 프로빈시엔": [
+    "Historical ship · De Zeven Provinciën",
+    "Buque histórico · De Zeven Provinciën",
+    "実在の船 · デ・ゼーヴェン・プロヴィンシェン",
+    "真实船只 · 七省号",
+    "Historisches Schiff · De Zeven Provinciën",
+    "Navire historique · De Zeven Provinciën"
+  ],
+  "술타나": [
+    "Sultana",
+    "Sultana",
+    "スルタナ",
+    "苏丹娜号",
+    "Sultana",
+    "Sultana"
+  ],
+  "1571년 레판토 해전에서 오스만 함대 사령관 뮈에진자데 알리 파샤가 탄 기함 갤리선. 신성동맹의 기함 라 레알과 맞붙은 끝에 나포되었다.": [
+    "Galley flagship of the Ottoman commander Müezzinzade Ali Pasha at the Battle of Lepanto in 1571. She was captured after a duel with the Holy League flagship La Real.",
+    "Galera capitana del comandante otomano Müezzinzade Alí Pachá en la batalla de Lepanto (1571). Fue capturada tras enfrentarse a La Real, capitana de la Liga Santa.",
+    "1571年のレパントの海戦でオスマン艦隊司令官ミュエッズィンザーデ・アリ・パシャが座乗した旗艦ガレー船。神聖同盟の旗艦ラ・レアルと激突した末に拿捕された。",
+    "1571年勒班陀海战中奥斯曼舰队司令穆埃津扎德·阿里帕夏的旗舰桨帆船。与神圣同盟旗舰拉雷亚尔号交锋后被俘。",
+    "Galeeren-Flaggschiff des osmanischen Befehlshabers Müezzinzade Ali Pascha in der Seeschlacht von Lepanto 1571. Nach dem Kampf mit dem Flaggschiff der Heiligen Liga, La Real, wurde sie erobert.",
+    "Galère amirale du commandant ottoman Müezzinzade Ali Pacha à la bataille de Lépante en 1571. Elle fut prise après un duel avec La Real, navire amiral de la Sainte Ligue."
+  ],
+  "실존 선박 · 레판토 해전": [
+    "Historical ship · Battle of Lepanto",
+    "Buque histórico · Batalla de Lepanto",
+    "実在の船 · レパントの海戦",
+    "真实船只 · 勒班陀海战",
+    "Historisches Schiff · Seeschlacht von Lepanto",
+    "Navire historique · Bataille de Lépante"
+  ],
+  "어드벤처 갤리": [
+    "Adventure Galley",
+    "Adventure Galley",
+    "アドベンチャー・ギャレー",
+    "冒险桨帆船号",
+    "Adventure Galley",
+    "Adventure Galley"
+  ],
+  "1695년 런던에서 건조한 34문 갤리 프리깃. 노와 돛을 함께 써 바람이 없을 때도 움직였으며, 윌리엄 키드 선장이 해적 토벌 면허를 받아 지휘했다.": [
+    "34-gun galley frigate built in London in 1695. Oars and sails let her move even in a calm; Captain William Kidd commanded her under a commission to hunt pirates.",
+    "Fragata galera de 34 cañones construida en Londres en 1695. Sus remos y velas le permitían moverse incluso en calma; el capitán William Kidd la mandó con una patente para cazar piratas.",
+    "1695年にロンドンで建造された34門のガレー・フリゲート。櫂と帆を併用して無風でも動くことができ、ウィリアム・キッド船長が海賊討伐の免許を得て指揮した。",
+    "1695年在伦敦建造的34炮桨帆护卫舰。桨帆并用，无风时也能航行，威廉·基德船长持有讨伐海盗的许可证指挥此舰。",
+    "Galeerenfregatte mit 34 Kanonen, 1695 in London gebaut. Mit Riemen und Segeln kam sie auch bei Flaute voran; Kapitän William Kidd führte sie mit einem Kaperbrief zur Piratenjagd.",
+    "Frégate-galère de 34 canons construite à Londres en 1695. Rames et voiles lui permettaient d’avancer même par calme plat ; le capitaine William Kidd la commandait avec une commission pour chasser les pirates."
+  ],
+  "실존 선박 · 어드벤처 갤리": [
+    "Historical ship · Adventure Galley",
+    "Buque histórico · Adventure Galley",
+    "実在の船 · アドベンチャー・ギャレー",
+    "真实船只 · 冒险桨帆船号",
+    "Historisches Schiff · Adventure Galley",
+    "Navire historique · Adventure Galley"
+  ],
+  "커티삭": [
+    "Cutty Sark",
+    "Cutty Sark",
+    "カティーサーク",
+    "卡蒂萨克号",
+    "Cutty Sark",
+    "Cutty Sark"
+  ],
+  "1869년 진수한 영국의 차 운반 쾌속 범선(클리퍼). 이후 오스트레일리아 양모 무역에서 빠른 항해 기록을 세웠고, 지금은 런던 그리니치에 보존되어 있다.": [
+    "British tea clipper launched in 1869. She later set fast passage records in the Australian wool trade and is now preserved at Greenwich, London.",
+    "Clíper del té británico botado en 1869. Más tarde marcó travesías récord en el comercio de lana australiana y hoy se conserva en Greenwich, Londres.",
+    "1869年に進水した英国の茶輸送用快速帆船（クリッパー）。のちにオーストラリア羊毛貿易で高速航海の記録を残し、現在はロンドンのグリニッジに保存されている。",
+    "1869年下水的英国运茶快速帆船（飞剪船）。后来在澳大利亚羊毛贸易中创下快速航行纪录，现保存在伦敦格林尼治。",
+    "Britischer Teeklipper, 1869 vom Stapel gelaufen. Später stellte er im australischen Wollhandel Rekorde für schnelle Überfahrten auf; heute liegt er in Greenwich, London.",
+    "Clipper à thé britannique lancé en 1869. Il établit ensuite des records de traversée dans le commerce de la laine australienne et est aujourd’hui conservé à Greenwich, à Londres."
+  ],
+  "실존 선박 · 커티삭": [
+    "Historical ship · Cutty Sark",
+    "Buque histórico · Cutty Sark",
+    "実在の船 · カティーサーク",
+    "真实船只 · 卡蒂萨克号",
+    "Historisches Schiff · Cutty Sark",
+    "Navire historique · Cutty Sark"
+  ],
+  "라 레알": [
+    "La Real",
+    "La Real",
+    "ラ・レアル",
+    "拉雷亚尔号",
+    "La Real",
+    "La Real"
+  ],
+  "1568년 바르셀로나 왕립 조선소에서 건조한 스페인 왕실 갤리선. 1571년 레판토 해전에서 오스트리아의 돈 후안이 지휘한 신성동맹 함대의 기함이었으며, 바르셀로나 해양박물관에 복원선이 있다.": [
+    "Spanish royal galley built at the Barcelona royal shipyard in 1568. She was the flagship of the Holy League fleet under Don John of Austria at Lepanto in 1571; a replica is kept at the Barcelona Maritime Museum.",
+    "Galera real española construida en las Atarazanas de Barcelona en 1568. Fue la capitana de la flota de la Liga Santa al mando de don Juan de Austria en Lepanto (1571); el Museo Marítimo de Barcelona conserva una réplica.",
+    "1568年にバルセロナの王立造船所で建造されたスペイン王室のガレー船。1571年のレパントの海戦でドン・フアン・デ・アウストリアが率いた神聖同盟艦隊の旗艦で、バルセロナ海洋博物館に復元船がある。",
+    "1568年在巴塞罗那皇家造船厂建造的西班牙王室桨帆船。1571年勒班陀海战中是奥地利的唐·胡安指挥的神圣同盟舰队旗舰，巴塞罗那海事博物馆藏有复原船。",
+    "Spanische Königsgaleere, 1568 in der königlichen Werft von Barcelona gebaut. In der Seeschlacht von Lepanto 1571 war sie das Flaggschiff der Flotte der Heiligen Liga unter Don Juan de Austria; ein Nachbau steht im Seefahrtsmuseum Barcelona.",
+    "Galère royale espagnole construite à l’arsenal royal de Barcelone en 1568. Elle fut le navire amiral de la flotte de la Sainte Ligue commandée par don Juan d’Autriche à Lépante en 1571 ; une réplique est conservée au Musée maritime de Barcelone."
+  ],
+  "팬시 호": [
+    "Fancy",
+    "Fancy",
+    "ファンシー号",
+    "范西号",
+    "Fancy",
+    "Fancy"
+  ],
+  "해적 헨리 에브리의 46문 기함. 원래 스페인 원정대의 사략선 찰스 2세 호였으나 1694년 반란으로 빼앗았고, 1695년 무굴 제국의 보물선 간지 사와이를 습격해 악명을 떨쳤다.": [
+    "The 46-gun flagship of the pirate Henry Every. Originally the privateer Charles II of a Spanish expedition, she was seized in a 1694 mutiny and became notorious after taking the Mughal treasure ship Ganj-i-Sawai in 1695.",
+    "Buque insignia de 46 cañones del pirata Henry Every. Originalmente el corsario Charles II de una expedición española, fue tomado en un motín en 1694 y se hizo famoso tras capturar en 1695 el barco del tesoro mogol Ganj-i-Sawai.",
+    "海賊ヘンリー・エヴリーの46門旗艦。もとはスペイン遠征隊の私掠船チャールズ2世号だったが1694年の反乱で奪われ、1695年にムガル帝国の財宝船ガンジ・イ・サワイを襲って悪名を馳せた。",
+    "海盗亨利·埃夫里的46炮旗舰。原为一支西班牙远征队的私掠船查理二世号，1694年哗变中被夺，1695年劫掠莫卧儿帝国宝船甘吉·萨瓦伊号而声名狼藉。",
+    "Das 46-Kanonen-Flaggschiff des Piraten Henry Every. Ursprünglich der Kaperfahrer Charles II einer spanischen Expedition, wurde es 1694 bei einer Meuterei übernommen und 1695 durch die Kaperung des Mogul-Schatzschiffs Ganj-i-Sawai berüchtigt.",
+    "Navire amiral de 46 canons du pirate Henry Every. Ancien corsaire Charles II d’une expédition espagnole, il fut pris lors d’une mutinerie en 1694 et devint célèbre en s’emparant en 1695 du navire au trésor moghol Ganj-i-Sawai."
+  ],
+  "실존 인물 · 헨리 에브리": [
+    "Historical figure · Henry Every",
+    "Personaje histórico · Henry Every",
+    "実在の人物 · ヘンリー・エヴリー",
+    "真实人物 · 亨利·埃夫里",
+    "Historische Person · Henry Every",
+    "Personnage historique · Henry Every"
+  ],
+  "크로난": [
+    "Kronan",
+    "Kronan",
+    "クローナン",
+    "王冠号",
+    "Kronan",
+    "Kronan"
+  ],
+  "1672년 진수한 스웨덴 해군의 126문 기함으로, 당대 세계 최대급 군함이었다. 1676년 욀란드 해전에서 급선회하다 전복·폭발했고, 1980년 해저에서 난파선이 발견되었다.": [
+    "Swedish Navy 126-gun flagship launched in 1672 and among the largest warships of her day. She capsized and exploded while turning at the Battle of Öland in 1676; the wreck was found in 1980.",
+    "Buque insignia de 126 cañones de la Armada sueca, botado en 1672 y uno de los mayores buques de guerra de su época. Zozobró y explotó al virar en la batalla de Öland (1676); el pecio se halló en 1980.",
+    "1672年に進水したスウェーデン海軍の126門旗艦で、当時世界最大級の軍艦だった。1676年のエーランド島沖海戦で急旋回中に転覆・爆発し、1980年に海底で沈没船が発見された。",
+    "1672年下水的瑞典海军126炮旗舰，是当时世界上最大的战舰之一。1676年厄兰岛海战中急转时倾覆爆炸，1980年在海底发现了沉船。",
+    "126-Kanonen-Flaggschiff der schwedischen Marine, 1672 vom Stapel gelaufen und eines der größten Kriegsschiffe seiner Zeit. In der Seeschlacht bei Öland 1676 kenterte und explodierte es bei einer Wende; das Wrack wurde 1980 gefunden.",
+    "Navire amiral de 126 canons de la marine suédoise lancé en 1672, parmi les plus grands navires de guerre de son temps. Il chavira et explosa en virant à la bataille d’Öland en 1676 ; l’épave fut retrouvée en 1980."
+  ],
+  "실존 선박 · 크로난": [
+    "Historical ship · Kronan",
+    "Buque histórico · Kronan",
+    "実在の船 · クローナン",
+    "真实船只 · 王冠号",
+    "Historisches Schiff · Kronan",
+    "Navire historique · Kronan"
+  ],
+  "로열 포춘": [
+    "Royal Fortune",
+    "Royal Fortune",
+    "ロイヤル・フォーチュン",
+    "皇家财富号",
+    "Royal Fortune",
+    "Royal Fortune"
+  ],
+  "해적 바살러뮤 로버츠가 마지막으로 탄 42문 기함. 1722년 서아프리카 로페스곶 앞바다에서 영국 해군 HMS 스왈로와 싸우다 로버츠가 전사하고 배는 나포되었다.": [
+    "The 42-gun last flagship of the pirate Bartholomew Roberts. In 1722, off Cape Lopez in West Africa, Roberts was killed fighting HMS Swallow and the ship was captured.",
+    "Último buque insignia, de 42 cañones, del pirata Bartholomew Roberts. En 1722, frente al cabo López (África occidental), Roberts murió combatiendo contra el HMS Swallow y el barco fue capturado.",
+    "海賊バーソロミュー・ロバーツ最後の42門旗艦。1722年、西アフリカのロペス岬沖で英国海軍のスワロー号と交戦してロバーツが戦死し、船は拿捕された。",
+    "海盗巴沙洛缪·罗伯茨最后的42炮旗舰。1722年在西非洛佩斯角外海与英国皇家海军燕子号交战，罗伯茨阵亡，船被俘获。",
+    "Das letzte Flaggschiff des Piraten Bartholomew Roberts mit 42 Kanonen. 1722 fiel Roberts vor Kap Lopez in Westafrika im Gefecht mit der HMS Swallow, und das Schiff wurde erobert.",
+    "Dernier navire amiral, de 42 canons, du pirate Bartholomew Roberts. En 1722, au large du cap Lopez en Afrique de l’Ouest, Roberts fut tué en combattant le HMS Swallow et le navire fut capturé."
+  ],
+  "실존 인물 · 바살러뮤 로버츠": [
+    "Historical figure · Bartholomew Roberts",
+    "Personaje histórico · Bartholomew Roberts",
+    "実在の人物 · バーソロミュー・ロバーツ",
+    "真实人物 · 巴沙洛缪·罗伯茨",
+    "Historische Person · Bartholomew Roberts",
+    "Personnage historique · Bartholomew Roberts"
+  ],
+  "로리앙": [
+    "L'Orient",
+    "L'Orient",
+    "ロリアン",
+    "东方号",
+    "L'Orient",
+    "L'Orient"
+  ],
+  "프랑스 해군의 120문 1급 전열함. 1798년 나폴레옹의 이집트 원정 함대 기함으로 출항했으나, 같은 해 나일 해전(아부키르만)에서 불이 붙어 폭발했다.": [
+    "French Navy 120-gun first-rate ship of the line. She sailed as flagship of Napoleon's Egyptian expedition in 1798 and blew up after catching fire at the Battle of the Nile (Aboukir Bay) that year.",
+    "Navío de primera clase de 120 cañones de la Marina francesa. Zarpó en 1798 como buque insignia de la expedición de Napoleón a Egipto y explotó tras incendiarse en la batalla del Nilo (bahía de Abukir) ese mismo año.",
+    "フランス海軍の120門1等戦列艦。1798年にナポレオンのエジプト遠征艦隊の旗艦として出航したが、同年のナイルの海戦（アブキール湾）で炎上し爆発した。",
+    "法国海军的120炮一级战列舰。1798年作为拿破仑埃及远征舰队的旗舰出航，同年在尼罗河海战（阿布基尔湾）中起火爆炸。",
+    "Linienschiff ersten Ranges der französischen Marine mit 120 Kanonen. 1798 lief es als Flaggschiff von Napoleons Ägyptenexpedition aus und explodierte im selben Jahr in der Seeschlacht bei Abukir nach einem Brand.",
+    "Vaisseau de premier rang de 120 canons de la Marine française. Navire amiral de l’expédition d’Égypte de Napoléon en 1798, il explosa après avoir pris feu à la bataille d’Aboukir la même année."
+  ],
+  "실존 선박 · 로리앙": [
+    "Historical ship · L'Orient",
+    "Buque histórico · L'Orient",
+    "実在の船 · ロリアン",
+    "真实船只 · 东方号",
+    "Historisches Schiff · L'Orient",
+    "Navire historique · L'Orient"
+  ],
+  "실존 선박 · 앤여왕의복수 호": [
+    "Historical ship · Queen Anne's Revenge",
+    "Buque histórico · Venganza de la Reina Ana",
+    "実在の船 · クイーン・アンズ・リベンジ号",
+    "真实船只 · 安妮女王复仇号",
+    "Historisches Schiff · Queen Anne's Revenge",
+    "Navire historique · Queen Anne's Revenge"
+  ],
+  "원양 순항": [
+    "Ocean cruising",
+    "Crucero oceánico",
+    "遠洋巡航",
+    "远洋巡航",
+    "Hochseefahrt",
+    "Croisière hauturière"
+  ],
+  "전열 전투": [
+    "Line of battle",
+    "Combate en línea",
+    "戦列戦闘",
+    "战列作战",
+    "Linienkampf",
+    "Combat en ligne"
+  ],
+  "중장갑 돌격": [
+    "Heavy assault",
+    "Asalto pesado",
+    "重装突撃",
+    "重装突击",
+    "Schwerer Angriff",
+    "Assaut lourd"
+  ],
+  "해적 토벌": [
+    "Pirate hunting",
+    "Caza de piratas",
+    "海賊討伐",
+    "讨伐海盗",
+    "Piratenjagd",
+    "Chasse aux pirates"
+  ],
+  "함대 기함": [
+    "Fleet flagship",
+    "Buque insignia de la flota",
+    "艦隊旗艦",
+    "舰队旗舰",
+    "Flottenflaggschiff",
+    "Navire amiral de flotte"
+  ],
+  "고속 해적선": [
+    "Fast pirate ship",
+    "Barco pirata rápido",
+    "高速海賊船",
+    "高速海盗船",
+    "Schnelles Piratenschiff",
+    "Navire pirate rapide"
+  ],
+  "중무장 기함": [
+    "Heavy flagship",
+    "Buque insignia pesado",
+    "重武装旗艦",
+    "重武装旗舰",
+    "Schweres Flaggschiff",
+    "Navire amiral lourd"
+  ],
+  "해적 전투함": [
+    "Pirate warship",
+    "Buque de guerra pirata",
+    "海賊戦闘艦",
+    "海盗战舰",
+    "Piratenkriegsschiff",
+    "Navire de guerre pirate"
+  ],
+  "함대 결전 기함": [
+    "Decisive-battle flagship",
+    "Buque insignia de batalla decisiva",
+    "艦隊決戦旗艦",
+    "舰队决战旗舰",
+    "Flaggschiff der Entscheidungsschlacht",
+    "Navire amiral de bataille décisive"
+  ],
+  "내 투자 항구 목록 · {0}곳": [
+    "My invested ports · {0}",
+    "Mis puertos con inversión · {0}",
+    "投資した港の一覧 · {0}港",
+    "我投资的港口 · {0}处",
+    "Meine Investitionshäfen · {0}",
+    "Mes ports investis · {0}"
+  ],
+  "직접 투자한 모든 항구와 항구별 현재 투자금입니다. 매주 10% 감소를 반영한 잔액이며, 추가 투자와 배당 수령은 각 항구의 공관에서 합니다.": [
+    "Every port you have invested in directly, with your current investment in each. Amounts are balances after the weekly 10% reduction; invest more and collect dividends at each port's embassy.",
+    "Todos los puertos en los que has invertido directamente y tu inversión actual en cada uno. Los importes son saldos tras la reducción semanal del 10 %; invierte más y cobra dividendos en la delegación de cada puerto.",
+    "直接投資したすべての港と、港ごとの現在の投資額です。金額は毎週10%の減少を反映した残高で、追加投資と配当の受け取りは各港の公館で行います。",
+    "你直接投资的所有港口及各港当前投资额。金额为扣除每周10%减少后的余额；追加投资和领取分红请到各港公馆办理。",
+    "Alle Häfen, in die Sie direkt investiert haben, mit Ihrer aktuellen Investition je Hafen. Die Beträge sind Salden nach der wöchentlichen Minderung um 10 %; weitere Investitionen und Dividenden erledigen Sie in der Gesandtschaft des jeweiligen Hafens.",
+    "Tous les ports dans lesquels vous avez investi directement, avec votre investissement actuel dans chacun. Les montants sont les soldes après la baisse hebdomadaire de 10 % ; investissez davantage et touchez vos dividendes à la délégation de chaque port."
+  ],
+  "영지": [
+    "Territory",
+    "Territorio",
+    "領地",
+    "领地",
+    "Gebiet",
+    "Territoire"
+  ],
+  "내 투자금": [
+    "My investment",
+    "Mi inversión",
+    "自分の投資額",
+    "我的投资额",
+    "Meine Investition",
+    "Mon investissement"
+  ],
+  "합계 · {0}곳": [
+    "Total · {0} ports",
+    "Total · {0} puertos",
+    "合計 · {0}港",
+    "合计 · {0}处",
+    "Summe · {0} Häfen",
+    "Total · {0} ports"
   ],
   "아체어": [
     "Acehnese",

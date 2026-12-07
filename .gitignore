@@ -26,3 +26,8 @@ Pods/
 *.pem
 *.pfx
 key.properties
+
+# test output
+web/*.lpsave.json
+web/home-*.png
+web/blocked-home-*.png

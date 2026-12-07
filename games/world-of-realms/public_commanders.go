@@ -39,8 +39,14 @@ func addPublicCommanders() {
 			unit := *base
 			land = 98000 + civ.Index
 			unit.ID = land
-			unit.Name = civ.Name + " 지휘관"
+			unit.Name = commanderNames[civ.Key] // 문명별 역사 지휘관(public_commander_names.go)
+			if unit.Name == "" {
+				unit.Name = "지휘관"
+			}
 			unit.Desc = "문명 원정군을 지휘합니다."
+			if d, ok := commanderLegend[civ.Key]; ok {
+				unit.Desc = d
+			}
 			GD.Units[land] = &unit
 		}
 		publicCommanders[civ.Key] = land
@@ -91,4 +97,32 @@ func publicProductionLines(c *CivData, lines []Line) []Line {
 		}
 	}
 	return lines
+}
+
+// commanderIDs: 문명의 지휘관(요새)·배 지휘관(선착장) 유닛 ID. 지휘 효과(commander_aura.go)가 쓴다.
+func commanderIDs(c *CivData) (int, int) {
+	if c == nil {
+		return 0, 0
+	}
+	return publicCommanders[c.Key], publicAdmirals[c.Key]
+}
+
+// aiCommander: 컴퓨터가 요새(선착장)에서 지휘관을 부른다. 살아 있거나 대기열에 있으면 다시 부르지 않는다.
+// 캠페인·전술 전투에서는 부르지 않는다(지휘 효과도 일반 게임에만 있다).
+func (a *AI) aiCommander(g *Game, p *Player, b *Ent, lines []Line) int {
+	if g.S.Campaign != nil || g.Tac != nil {
+		return 0
+	}
+	land, sea := commanderIDs(p.Civ)
+	for _, l := range lines {
+		uid := l.Tiers[0][0]
+		if !l.Hero || uid == 0 || uid != land && uid != sea || !lineAtB(p.Civ, l, b.BK) {
+			continue
+		}
+		if ready, _ := productionReady551(p, l, 0, b.BK); !ready || g.heroPresent58(p.ID, uid) || !p.CanAfford(p.UnitCost(GD.Units[uid])) {
+			continue
+		}
+		return uid
+	}
+	return 0
 }

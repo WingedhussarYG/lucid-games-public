@@ -306,3 +306,6 @@
 @font-face { font-family: "Lucid Noto Sans SC"; src: url("/fonts/lucid-noto-sans-sc.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 html, body, button, input, select, textarea, pre, code { font-family: "Lucid Noto Sans", "Lucid Noto Sans SC", "Lucid Noto Public Extra", sans-serif; }
 @font-face {font-family:"Lucid Noto Public Extra";src:url("/fonts/lucid-noto-sans-public-extra.woff2") format("woff2");font-display:swap;}
+.investment-holdings .portfolio-scroll table,.diplomacy-panel .investment-holdings .portfolio-scroll table{min-width:0}
+.investment-holdings td:last-child,.investment-holdings th:last-child{text-align:right}
+.investment-holdings tfoot td{border-bottom:0;font-weight:600;color:#f3dca9}

@@ -26,10 +26,12 @@ export function SailingScene({s,serverOffset,paused=false}:{s:Game;serverOffset:
   const stop=()=>{clearTimeout(timer);timer=undefined;cancelAnimationFrame(frame);frame=0;};
   const wake=()=>{if(disposed||document.hidden||!inView||timer!==undefined||frame)return;frame=requestAnimationFrame(render);};
   const chart=createSailingChart(wake),effects=new Image();
-  effects.onload=()=>{if(disposed)return;const tile=document.createElement('canvas');tile.width=tile.height=220;tile.getContext('2d')!.drawImage(effects,effects.width*.75,effects.height*.5,effects.width*.25,effects.height*.5,0,0,220,220);ocean=ctx.createPattern(tile,'repeat');wake();};effects.src='/images/sea-effects.webp';
+  // The ocean tile is redrawn whenever a mobile browser may have discarded it.
+  const makeOcean=()=>{if(disposed||!effects.complete||!effects.naturalWidth)return;const tile=document.createElement('canvas');tile.width=tile.height=220;tile.getContext('2d',{willReadFrequently:true})!.drawImage(effects,effects.width*.75,effects.height*.5,effects.width*.25,effects.height*.5,0,0,220,220);ocean=ctx.createPattern(tile,'repeat');wake();};effects.onload=makeOcean;effects.src='/images/sea-effects.webp';
   function resize(){const box=el!.getBoundingClientRect();width=Math.max(1,box.width);height=Math.max(1,box.height);const r=sailingResolution(width,height,devicePixelRatio||1);ratio=r.ratio;el!.width=r.width;el!.height=r.height;gradient=ctx!.createLinearGradient(0,0,width,height);gradient.addColorStop(0,'#23566b');gradient.addColorStop(.52,'#286b7b');gradient.addColorStop(1,'#15485e');previousPosition=undefined;wake();}
   const observer=new ResizeObserver(resize);observer.observe(el);resize();
-  const visibility=()=>{stop();last=0;if(!document.hidden)wake();};document.addEventListener('visibilitychange',visibility);
+  const visibility=()=>{stop();last=0;if(!document.hidden)wake();};const shown=()=>{if(!document.hidden)makeOcean();visibility();};document.addEventListener('visibilitychange',shown);
+  const restored=()=>{makeOcean();previousPosition=undefined;wake();};el.addEventListener('contextrestored',restored);
   const intersection=new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;visibility();},{threshold:0});intersection.observe(el);media.addEventListener('change',visibility);
 
   function render(stamp:number){
@@ -78,7 +80,7 @@ export function SailingScene({s,serverOffset,paused=false}:{s:Game;serverOffset:
    if(performance.now()-started>14)slowFrames++;else slowFrames=Math.max(0,slowFrames-1);if(slowFrames>=12)fps=15;
    timer=setTimeout(()=>{timer=undefined;wake();},reduced?1000:Math.max(0,1000/fps-(performance.now()-started)));
   }
-  wake();return()=>{disposed=true;stop();observer.disconnect();intersection.disconnect();document.removeEventListener('visibilitychange',visibility);media.removeEventListener('change',visibility);effects.onload=null;chart.dispose();};
+  wake();return()=>{disposed=true;stop();observer.disconnect();intersection.disconnect();document.removeEventListener('visibilitychange',shown);el.removeEventListener('contextrestored',restored);media.removeEventListener('change',visibility);effects.onload=null;chart.dispose();};
  },[]);
  return <canvas ref={canvas} className="maritime-canvas sailing-canvas" role="img" aria-label={uiText("쿼터뷰 항해 화면. 기함의 선수·선미와 측면이 실제 운항 방향에 따라 회전하며 지형과 같은 시점을 따릅니다. 지나온 물 위에 선미 항적이 남습니다.")}/>;
 }
