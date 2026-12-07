@@ -167,8 +167,7 @@
       "id": "collection",
       "kind": "bundle",
       "labelKey": "dlCollection",
-      "file": "Lucid-Games-Public-Collection.zip",
-      "status": "hold"
+      "file": "Lucid-Games-Public-Collection.zip"
     },
     {
       "id": "source",
