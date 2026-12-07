@@ -31,3 +31,5 @@ key.properties
 web/*.lpsave.json
 web/home-*.png
 web/blocked-home-*.png
+web/*.png
+web/private-format.json

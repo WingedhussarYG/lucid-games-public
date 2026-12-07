@@ -327,7 +327,23 @@ func (u *UI) spinner(dst *ebiten.Image, r rect, label string, vals []string, cur
 	}
 	mid := rect{b.X + b.W + 2, r.Y, r.W - lw - 2*r.H - 4, r.H}
 	u.inset(dst, mid)
-	u.textB(dst, vals[cur], mid.X+mid.W/2, mid.Y+r.H*0.18, 14, colText, alignCenter)
+	// 긴 값(번역된 진영 이름 등)은 글자를 12까지 줄이고, 그래도 넘치면 말줄임표로 자르고 마우스를 올리면 전체를 보여 준다
+	val, size := u.translate(vals[cur]), 14.0
+	room := mid.W - 10*u.Sc
+	for size > 12 {
+		if tw, _ := u.measureRaw(val, size, true); tw <= room {
+			break
+		}
+		size--
+	}
+	shown := val
+	if tw, _ := u.measureRaw(val, size, true); tw > room {
+		shown = u.clip(vals[cur], room, size, true)
+		if u.hover(mid) {
+			u.tooltip = append(u.tooltip[:0], vals[cur])
+		}
+	}
+	u.textRaw(dst, shown, mid.X+mid.W/2, mid.Y+r.H*0.18+(14-size)*0.5*u.Sc, size, colText, alignCenter, true)
 	if u.clicked(mid) {
 		cur = (cur + 1) % len(vals)
 	}

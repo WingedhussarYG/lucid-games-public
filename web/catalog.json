@@ -107,7 +107,7 @@
         "fr"
       ],
       "status": "ready",
-      "approvedSha256": "3097d809e2349e09ca5cef156905e2c6684cb7d2170fb2808f03b2087ca24fdd"
+      "approvedSha256": "f424d5255d3f8ff0d42aedd3cade54e3452adb3402a89604236c5f953f3373b0"
     },
     "world-of-realms": {
       "kind": "static",
@@ -123,7 +123,7 @@
       "ko": "충돌하는 세계",
       "en": "The Colliding Worlds",
       "status": "ready",
-      "approvedSha256": "3df9c12c309ef0d64581f50f2cdf9cc848a8a8dc739f348c2ebb938bf041f226"
+      "approvedSha256": "1bd89228ada558271a9f531dc7283b1653f481a81280fbf451eb1ca8010534d1"
     }
   },
   "downloads": [

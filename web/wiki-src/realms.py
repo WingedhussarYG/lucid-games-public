@@ -390,7 +390,7 @@ def setup_table(ctx, M):
     return table([t('option'), t('choices'), t('notes')], [(list(r), '') for r in rows])
 
 
-TAC_RES = (('보급', 'tac_supply'), ('전략 물자', 'tac_strategic'), ('지휘력', 'tac_command'))
+TAC_RES = (('보급 물자', 'tac_supply'), ('전략 물자', 'tac_strategic'), ('지휘력', 'tac_command'))
 
 
 def gname(ctx, ko, key):
