@@ -85,6 +85,29 @@ jobs:
             if [ -e "$RUNNER_TEMP/release/$name" ]; then echo "refusing to delete $name: it is also a new file"; exit 1; fi
             gh release delete-asset "$TAG" "$name" --repo "$GITHUB_REPOSITORY" --yes || echo "not present: $name"
           done < "$RUNNER_TEMP/parts/OBSOLETE.txt"
+          # The collection (all game modules, the module catalog, the launchers and the licence files in one ZIP) is
+          # rebuilt from what the release now holds, so it always matches the separate files.
+          mkdir -p "$RUNNER_TEMP/whole"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/whole" --clobber \
+            --pattern '*.lgm' --pattern 'catalog.json' --pattern 'lucid-games-public-*.zip' --pattern 'lucid-games-public-*.apk' --pattern 'lucid-games-public-*-ios-unsigned.ipa'
+          python3 - "$RUNNER_TEMP/src" "$RUNNER_TEMP/whole" "$RUNNER_TEMP/release/Lucid-Games-Public-Collection.zip" <<'PY'
+          import importlib.util, re, sys, zipfile
+          from pathlib import Path
+          root, whole, out = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
+          spec = importlib.util.spec_from_file_location('release', root / 'tools/release.py')
+          rel = importlib.util.module_from_spec(spec); spec.loader.exec_module(rel)
+          files = sorted(p for p in whole.iterdir() if p.is_file())
+          mods = [p for p in files if p.suffix == '.lgm']
+          launchers = [p for p in files if re.fullmatch(r'lucid-games-public-[0-9.]+-(windows-x64|linux-x64|macos-arm64|macos-x64)\.zip|lucid-games-public-[0-9.]+-(android\.apk|ios-unsigned\.ipa)', p.name)]
+          if len(mods) != 11 or not (whole / 'catalog.json').is_file(): raise SystemExit(f'collection: expected 11 modules and catalog.json, found {len(mods)}')
+          members = [('Lucid Public Content/catalog.json', whole / 'catalog.json')] + [('Lucid Public Content/' + p.name, p) for p in mods]
+          members += [(n, root / n) for n in ('LICENSE', 'CONTENT-LICENSE', 'THIRD-PARTY-NOTICES.txt', 'README.md') if (root / n).is_file()]
+          members += [('Launchers/' + p.name, p) for p in launchers]
+          rel.write_zip(out, members, zipfile.ZIP_STORED)
+          print(len(members), 'members,', out.stat().st_size, 'bytes')
+          PY
+          rm -rf "$RUNNER_TEMP/whole"
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber "$RUNNER_TEMP/release/Lucid-Games-Public-Collection.zip"
           # SHA256SUMS.txt lists every file of the release, not only the ones replaced in this run: files kept from
           # before take the digest GitHub recorded at their upload, or are downloaded and hashed when it has none.
           cd "$RUNNER_TEMP/release" && : > "$RUNNER_TEMP/all-sums.txt"
