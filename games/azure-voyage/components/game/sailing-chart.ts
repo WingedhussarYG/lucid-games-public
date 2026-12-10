@@ -57,7 +57,7 @@ export function createSailingChart(invalidate:()=>void){
   for(const wrap of [-1000,0,1000]){ctx.save();ctx.translate(wrap,0);for(const path of riverPaths){ctx.strokeStyle='#94b9a0';ctx.lineWidth=18/sy;ctx.stroke(path);ctx.strokeStyle='#2a6575';ctx.lineWidth=13/sy;ctx.stroke(path);}ctx.restore();}ctx.restore();
   const riverSegments=waterways.flatMap(r=>r.points.slice(1).map((p,i)=>[project(r.points[i]),project(p)]));
   const onDry=(x:number,y:number)=>onLand(...projection!.unproject(x,y))&&!riverSegments.some(([a,b])=>{const dx=b[0]-a[0],dy=b[1]-a[1],f=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(x-a[0]-f*dx,y-a[1]-f*dy)<10;});
-  drawHarbors(ctx,{point:center,project,width,height,from,to,landMask,onDry,knownPorts,translate:input.translate})();
+  drawHarbors(ctx,{point:center,project,width,height,scale,from,to,landMask,onDry,knownPorts,translate:input.translate})();
   ctx.restore();dirty=false;
  }
  return {

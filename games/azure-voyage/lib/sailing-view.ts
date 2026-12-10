@@ -31,8 +31,13 @@ export function sailingProjection(center:GeoPoint,width:number,height:number){
  const project=(p:GeoPoint):GeoPoint=>[width*.5+wrapLongitude(p[0]-center[0])*scale*longitudeScale,height*.63-(p[1]-center[1])*scale];
  return {center,scale,longitudeScale,project};
 }
+// Pixels per degree of latitude on the voyage chart. Display only: routes,
+// distances and voyage times are computed in game units and never change.
+// A slightly closer view than width/9 keeps neighbouring harbours apart, and
+// the floor stops narrow phones from shrinking the coast to a sliver.
+export const sailingScale=(width:number)=>Math.max(64,Math.min(130,width/7.5));
 export function quarterSailingProjection(center:GeoPoint,width:number,height:number){
- const longitudeScale=Math.max(.25,Math.cos(center[1]*Math.PI/180)),scale=width/9;
+ const longitudeScale=Math.max(.25,Math.cos(center[1]*Math.PI/180)),scale=sailingScale(width);
  const project=(p:GeoPoint):GeoPoint=>{const q=quarterProject(wrapLongitude(p[0]-center[0])*scale*longitudeScale,(center[1]-p[1])*scale);return [width*.5+q[0],height*.63+q[1]];};
  const unproject=(x:number,y:number):GeoPoint=>{const q=quarterUnproject(x-width*.5,y-height*.63);return [center[0]+q[0]/scale/longitudeScale,center[1]-q[1]/scale];};
  return {center,scale,longitudeScale,project,unproject};
