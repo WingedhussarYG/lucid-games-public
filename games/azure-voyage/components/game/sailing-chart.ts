@@ -55,18 +55,22 @@ export function createSailingChart(invalidate:()=>void){
   ctx.restore();ctx.strokeStyle='#e0d4a0';ctx.lineWidth=1.4;ctx.stroke(landMask);
   ctx.save();ctx.translate(width*.5,height*.63);ctx.transform(QUARTER_X*sx,QUARTER_Y*sx,-QUARTER_X*sy,QUARTER_Y*sy,0,0);ctx.translate(-wx,-wy);ctx.lineCap='round';ctx.lineJoin='round';
   for(const wrap of [-1000,0,1000]){ctx.save();ctx.translate(wrap,0);for(const path of riverPaths){ctx.strokeStyle='#94b9a0';ctx.lineWidth=18/sy;ctx.stroke(path);ctx.strokeStyle='#2a6575';ctx.lineWidth=13/sy;ctx.stroke(path);}ctx.restore();}ctx.restore();
-  const riverSegments=waterways.flatMap(r=>r.points.slice(1).map((p,i)=>[project(r.points[i]),project(p)]));
-  const onDry=(x:number,y:number)=>onLand(...projection!.unproject(x,y))&&!riverSegments.some(([a,b])=>{const dx=b[0]-a[0],dy=b[1]-a[1],f=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(x-a[0]-f*dx,y-a[1]-f*dy)<10;});
-  drawHarbors(ctx,{point:center,project,width,height,scale,from,to,landMask,onDry,knownPorts,translate:input.translate})();
+  drawHarbors(ctx,{point:center,project,width,height,scale,from,to,knownPorts,translate:input.translate})();
   ctx.restore();dirty=false;
  }
  return {
   prepare(input:ChartInput){
    let offset=projection?.project(input.center);
-   if(!previous||dirty||previous.width!==input.width||previous.height!==input.height||previous.from!==input.from||previous.to!==input.to||previous.knownPorts!==input.knownPorts||previous.translate!==input.translate||!offset||Math.abs(offset[0]-input.width*.5)>margin*.65||Math.abs(offset[1]-input.height*.63)>margin*.65){rebuild(input);offset=projection!.project(input.center);}
-   // Keep the cached projection until the next rebuild, avoiding scale jitter.
-   const x=input.width*.5-offset![0],y=input.height*.63-offset![1];
-   return {scale:projection!.scale,longitudeScale:projection!.longitudeScale,draw:(target:CanvasRenderingContext2D)=>target.drawImage(sheet,x-margin,y-margin),project:(p:GeoPoint):GeoPoint=>{const q=projection!.project(p);return [q[0]+x,q[1]+y];}};
+   // East-west distances shrink with the cosine of the ship's latitude. The
+   // image is redrawn before that drift could bend a town by a visible amount.
+   const longitudeScale=Math.max(.25,Math.cos(input.center[1]*Math.PI/180));
+   if(!previous||dirty||previous.width!==input.width||previous.height!==input.height||previous.from!==input.from||previous.to!==input.to||previous.knownPorts!==input.knownPorts||previous.translate!==input.translate||!offset||Math.abs(offset[0]-input.width*.5)>margin*.65||Math.abs(offset[1]-input.height*.63)>margin*.65||Math.abs(longitudeScale/projection!.longitudeScale-1)>.004){rebuild(input);offset=projection!.project(input.center);}
+   // Between rebuilds the cached image follows the exact chart of the current
+   // frame: the pan, and the small east-west stretch since it was drawn, are
+   // one affine map. Nothing on the map steps sideways when the image is redrawn.
+   const r=longitudeScale/projection!.longitudeScale,a=(r+1)/2,b=(r-1)*QUARTER_Y/(2*QUARTER_X),c=(r-1)*QUARTER_X/(2*QUARTER_Y);
+   const ox=offset![0],oy=offset![1],cx=input.width*.5,cy=input.height*.63;
+   return {scale:projection!.scale,longitudeScale,draw:(target:CanvasRenderingContext2D)=>{target.save();target.transform(a,b,c,a,cx,cy);target.drawImage(sheet,-ox-margin,-oy-margin);target.restore();},project:(p:GeoPoint):GeoPoint=>{const q=projection!.project(p),dx=q[0]-ox,dy=q[1]-oy;return [cx+a*dx+c*dy,cy+b*dx+a*dy];}};
   },
   dispose(){disposed=true;towns.onload=null;terrain.onload=null;sheet.removeEventListener('contextlost',ready);sheet.removeEventListener('contextrestored',ready);document.removeEventListener('visibilitychange',shown);sheet.width=sheet.height=1;}
  };

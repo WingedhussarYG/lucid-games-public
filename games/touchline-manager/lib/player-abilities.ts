@@ -39,3 +39,12 @@ export function retiringSkill(p:Player,pick:number):{key:string;value:number}|un
  const [key,value]=values[pick%values.length];return {key,value};
 }
 export function playerAttributes(p:Player){if(p.generatedSkills)return Object.entries(p.generatedSkills).map(([key,value])=>({name:youthLabels[key]||key,value}));const r=references[p.id];return r?.attributes?Object.entries(r.attributes).map(([key,value])=>({name:attributeNames[key]||key,value:Math.max(1,Math.min(100,value+p.rating-r.rating))})):[];}
+
+/** Raw detailed abilities for the match engine (same adjustment as the profile screen); undefined when there is no data. */
+export function abilityValues(p:Player):{shooting?:number;passing?:number;dribbling?:number;defending?:number;keeping?:number}|undefined{
+ const fit=(v:number|undefined)=>v===undefined?undefined:Math.max(1,Math.min(100,v));
+ if(p.generatedSkills){const s=p.generatedSkills;return {shooting:fit(s.shooting),passing:fit(s.passing),defending:fit(s.defending),keeping:fit(s.goalkeeping)};}
+ const r=references[p.id],a=r?.attributes;if(!a)return undefined;
+ const d=p.rating-r.rating,goal=['goalkeeping_diving','goalkeeping_handling','goalkeeping_positioning','goalkeeping_reflexes'].map(k=>a[k]).filter(v=>typeof v==='number');
+ return {shooting:fit(a.shooting===undefined?undefined:a.shooting+d),passing:fit(a.passing===undefined?undefined:a.passing+d),dribbling:fit(a.dribbling===undefined?undefined:a.dribbling+d),defending:fit(a.defending===undefined?undefined:a.defending+d),keeping:goal.length?fit(goal.reduce((x,y)=>x+y,0)/goal.length+d):undefined};
+}

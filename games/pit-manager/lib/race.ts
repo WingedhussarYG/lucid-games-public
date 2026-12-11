@@ -16,10 +16,14 @@ export function prepareWeekend(g:Game){
  g.weekend={round:g.round,stage:'practice',practiceDone:false,setup:[55,55],grid:[],sprintGrid:[],practiceTimes:[],tyres,strategies,wet,race:null};
  news(g,`${track.name} 주말에 도착했습니다.`);
 }
+/** Lap time lost to an imperfect setup. Weekends saved before the shared rule keep the old behaviour until they end. */
+export function setupLoss(w:{setup:[number,number];setups?:Record<string,[number,number]>},team:string,seat:number,own:boolean){const value=w.setups?w.setups[team]?.[seat]??w.setup[seat]:own?w.setup[seat]:100;return (100-value)*.02;}
 function paceTime(g:Game,id:string,qualifying=false){const d=driverOf(g,id),t=teamOf(g,d.team!),tr=trackOf(g),car=t.car;const skill=qualifying?d.qualifying:d.pace;const score=car.aero*.32+car.chassis*.25+car.power*.3+car.reliability*.03+skill*.1;return tr.lapTime+(95-score)*.17+(95-skill)*.07+(100-d.fitness)*.018+(100-d.sharpness)*.012;}
 export function practice(g:Game){const w=g.weekend;if(!w||w.stage!=='practice')throw Error('연습 세션이 아닙니다.');
  w.practiceTimes=g.teams.flatMap(t=>t.drivers.map(id=>({driver:id,time:paceTime(g,id)+random(g)*1.8}))).sort((a,b)=>a.time-b.time);
  const t=teamOf(g),skill=staffSkill(g,t,'engineer');w.setup=[Math.round(78+skill*.16+random(g)*5),Math.round(78+skill*.16+random(g)*5)];
+ // Same rule for every team: the race engineer's skill plus the same spread. The user's cars are no longer the only ones with a setup loss.
+ w.setups={};for(const team of g.teams){const s=staffSkill(g,team,'engineer');w.setups[team.id]=team.id===t.id?[w.setup[0],w.setup[1]]:[Math.round(78+s*.16+random(g)*5),Math.round(78+s*.16+random(g)*5)];}
  for(const id of Object.keys(w.tyres)){const supply=w.tyres[id];if(g.calendar[g.round].sprint){supply.S-=1;supply.M-=1;}else{supply.S-=4;supply.M-=1;supply.H-=1;}const d=driverOf(g,id);d.sharpness=clamp(d.sharpness+4);d.fitness=clamp(d.fitness-2);}
  w.practiceDone=true;w.stage=g.calendar[g.round].sprint?'sprintQualifying':'qualifying';if(!g.calendar[g.round].sprint)g.day=addDays(g.calendar[g.round].date,-1);healthDay(g);news(g,'주행 데이터를 확보했습니다. 엔지니어가 두 차량의 기본 세팅을 조정했습니다.');
 }
@@ -78,7 +82,7 @@ export function raceTick(g:Game){const r=g.weekend?.race;if(!r||r.finished)retur
    const wet=r.weather.wetness,wetLoss=c.tyre==='I'?(wet<.12?8:wet>.8?5:0):c.tyre==='W'?(wet<.4?13:wet<.7?5:0):wet*35;
    const tyreLoss=TYRES[c.tyre].pace+Math.max(0,75-c.wear)*.05+Math.max(0,25-c.wear)*.2;
    const own=c.team===g.teamId;const pace=c.strategy.pace==='push'?-.65:c.strategy.pace==='save'?.95:0;
-   let lap=paceTime(g,c.driver)+tyreLoss+wetLoss+pace+c.damage*.045+(own?(100-g.weekend!.setup[c.seat])*.02:0)+(c.fuel/100)*1.4;
+   let lap=paceTime(g,c.driver)+tyreLoss+wetLoss+pace+c.damage*.045+setupLoss(g.weekend!,c.team,c.seat,own)+(c.fuel/100)*1.4;
    const leadership=captainEffects(g,c.team,g.drivers.filter(d=>d.team===c.team),r.cars.filter(x=>x.team===c.team&&x.status==='running').map(x=>x.driver)).leadership;let desired=(tr.length/lap)*profile*(1+leadership*.000035);const ahead=prior[index-1];const gap=ahead?(old.get(ahead.driver)!-old.get(c.driver)!)/Math.max(25,c.speed):10;
    // Detection is sampled at the final part of each lap, rather than granting a permanent boost.
    if(frac>.97)c.overtakeReady=gap>0&&gap<=1&&r.leaderLaps>=2&&r.flag==='green';

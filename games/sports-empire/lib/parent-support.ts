@@ -21,7 +21,7 @@ export function supportStatus(s:State){
  let streak=0;for(const q of quarters){if(q>0)streak++;else break;}
  // Club income is seasonal (most of it lands in one quarter), so the test is whole 52-week seasons, not quarters.
  const yearProfit=weeks.slice(-R.periodWeeks).reduce((n,h)=>n+h.profit,0),weekly=100000+s.clubs.length*25000+(f?.lastInterest||0),reserve=Math.max(R.minReserve,weekly*R.reserveWeeks);
- const crisis=!!f?.gameOver||!!f?.liquidityWeeks||!!f?.insolvencyWeeks||(f?.lossWeeks||0)>=4;
+ const crisis=!!f?.gameOver||!!f?.distress&&!s.sandbox||!!s.governance?.dismissed||!!f?.liquidityWeeks||!!f?.insolvencyWeeks||(f?.lossWeeks||0)>=4;
  const reserveOk=!!s.sandbox||s.cash>=reserve,eligible=streak>=R.periods&&yearProfit>0&&!crisis&&reserveOk;
  const pool=eligible?Math.max(0,Math.round(Math.min(yearProfit*R.share,s.sandbox?Infinity:s.cash-reserve))):0;
  return {streak,yearProfit,reserve,reserveOk,crisis,eligible,pool,season:supportSeason(s.week)};

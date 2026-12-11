@@ -740,13 +740,16 @@ T('cwt_planets_note',
   'Die Planetenumgebungen der Kampagne. Einige stehen unter anderem Namen auch in der Liste der Gefechtskarten.')
 
 # ---------------------------------------------------------------- campaigns (Realms)
-T('camp_lead', '캠페인 {n}개, 임무 {m}개를 대륙별로 나눴습니다. 임무마다 소개, 목표, 공략 요령을 게임에 실린 그대로 옮겼습니다.',
-  '{n} campaigns and {m} missions, grouped by continent. Each mission lists its briefing, objectives and tips exactly as the game gives them.',
-  '{n} campañas y {m} misiones, agrupadas por continente. Cada misión recoge su introducción, objetivos y consejos tal como los da el juego.',
-  'キャンペーン {n}、ミッション {m} を大陸別に分けました。ミッションごとに紹介、目標、攻略のコツをゲーム内の文面のまま載せています。',
-  '{n} 个战役、{m} 个任务，按大洲划分。每个任务的简介、目标与攻略要点均照录游戏原文。',
-  '{n} campagnes et {m} missions, regroupées par continent. Chaque mission reprend son exposé, ses objectifs et ses conseils tels que le jeu les donne.',
-  '{n} Kampagnen und {m} Missionen, nach Kontinenten geordnet. Jede Mission führt Einweisung, Ziele und Tipps so auf, wie das Spiel sie nennt.')
+T('camp_lead', '캠페인 {n}개, 임무 {m}개를 다루는 시대의 시작 연도 순으로 늘어놓았습니다. 대륙별 쪽에서도 같은 순서입니다. 임무마다 소개, 목표, 공략 요령을 게임에 실린 그대로 옮겼습니다.',
+  '{n} campaigns and {m} missions, listed in order of the year each campaign begins. The continent pages follow the same order. Each mission lists its briefing, objectives and tips exactly as the game gives them.',
+  '{n} campañas y {m} misiones, ordenadas por el año en que comienza cada campaña. Las páginas por continente siguen el mismo orden. Cada misión recoge su introducción, objetivos y consejos tal como los da el juego.',
+  'キャンペーン {n}、ミッション {m} を、扱う時代の始まりの年の順に並べました。大陸別のページも同じ順です。ミッションごとに紹介、目標、攻略のコツをゲーム内の文面のまま載せています。',
+  '{n} 个战役、{m} 个任务，按各战役所述时代的起始年份排列，各大洲页面也按同样顺序。每个任务的简介、目标与攻略要点均照录游戏原文。',
+  '{n} campagnes et {m} missions, classées selon l’année où commence chaque campagne. Les pages par continent suivent le même ordre. Chaque mission reprend son exposé, ses objectifs et ses conseils tels que le jeu les donne.',
+  '{n} Kampagnen und {m} Missionen, geordnet nach dem Jahr, in dem die jeweilige Kampagne beginnt. Die Kontinentseiten folgen derselben Reihenfolge. Jede Mission führt Einweisung, Ziele und Tipps so auf, wie das Spiel sie nennt.')
+T('camp_cont', '대륙', 'Continent', 'Continente', '大陸', '大洲', 'Continent', 'Kontinent')
+T('camp_chrono', '시간순 전체 목록', 'All campaigns in chronological order', 'Todas las campañas por orden cronológico', '年代順の全キャンペーン', '按时间顺序排列的全部战役', 'Toutes les campagnes par ordre chronologique', 'Alle Kampagnen in zeitlicher Reihenfolge')
+T('camp_bycont', '대륙별 쪽', 'Pages by continent', 'Páginas por continente', '大陸別ページ', '各大洲页面', 'Pages par continent', 'Seiten nach Kontinent')
 T('camp_rules', '캠페인 규칙', 'Campaign rules', 'Reglas de campaña', 'キャンペーンのルール', '战役规则', 'Règles de campagne', 'Kampagnenregeln')
 T('camp_rules1', '임무마다 지도와 시작 지점이 정해져 있어 같은 임무는 늘 같은 지형에서 시작합니다. 인구 한도는 200, 게임 속도는 1배이며 난이도만 고릅니다. 표준 정복 승리는 꺼져 있고, 필수 목표를 모두 이루면 승리합니다.',
   'Each mission has a fixed map and start points, so a mission always begins on the same terrain. The population limit is 200 and the speed ×1; only the difficulty is chosen. Standard conquest victory is off: you win by completing every required objective.',

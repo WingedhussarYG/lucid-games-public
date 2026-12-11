@@ -31,7 +31,7 @@ export function CareerLibrary({ careers: c, onNew, onLoaded, onPause }: { career
     for (const file of Array.from(files)) {
       if (!remaining) { toast.warning('5개 슬롯이 모두 찼습니다. 남은 파일은 가져오지 않았습니다.'); break; }
       try {
-        if (file.size > 25_000_000) throw Error('25MB 이하의 저장 파일만 지원합니다.');
+        if (file.size > 100_000_000) throw Error('100MB 이하의 저장 파일만 지원합니다.');
         await c.create(await deserializeSave(await file.text())); remaining--; count++;
       } catch (e) { toast.error(`${file.name}: ${(e as Error).message}`); }
     }

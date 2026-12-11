@@ -21,7 +21,7 @@ export type Career = {
   version: 2; mode: 'manager' | 'owner'; sandbox: boolean;
   clubJob: string | null; nationalJob: string | null; national: NationalState | null;
   clubArchive: Record<string, ClubState>; offers: JobOffer[];
-  jobHistory: { day: string; kind: JobKind; target: string; action: 'appointed' | 'resigned' }[];
+  jobHistory: { day: string; kind: JobKind; target: string; action: 'appointed' | 'resigned' | 'dismissed' }[];
   owner: OwnerState | null;
 };
-export type CareerSetup = { founding?:TeamDesign; mode: 'manager' | 'owner'; job: 'club' | 'national' | 'dual'; nation: string; style: OwnerStyle; wealth: number; sandbox: boolean };
+export type CareerSetup = { board?:import('./board-confidence').BoardDifficulty; founding?:TeamDesign; mode: 'manager' | 'owner'; job: 'club' | 'national' | 'dual'; nation: string; style: OwnerStyle; wealth: number; sandbox: boolean };

@@ -622,6 +622,11 @@ func NewRenderer() *Renderer {
 }
 
 func (r *Renderer) Reset(g *Game) {
+	for _, p := range g.P { // start fetching the players' unit model packs now (m750_baked_mesh.go)
+		if p != nil && p.Civ != nil && p.Civ.SF != nil && len(p.Civ.SF.Units) > 0 {
+			bakedLookup(p.Civ.SF.Units[0].ID)
+		}
+	}
 	r.setRelief(g.Map)
 	n := g.Map.W
 	if r.mapTex == nil || r.mapW != n {
@@ -726,7 +731,32 @@ func (r *Renderer) ClampCam(g *Game) {
 	r.CamY = math.Max(0, math.Min(2*n*isoHY, r.CamY))
 }
 
+// bakedSeen: the baked-model generation the cached unit sprites were built with (m750_baked_mesh.go).
+var bakedSeen int
+
+// bakedStale: unit sprites that were mid-bake when a model pack arrived.
+var bakedStale map[sprKey]bool
+
 func (r *Renderer) sprite(k sprKey, build func() *Mesh, shadow bool) *Sprite {
+	if bakedSeen != bakedGen {
+		// a faction's model pack arrived: drop the unit sprites drawn with the stand-in models
+		bakedSeen = bakedGen
+		for sk, s := range r.sprites {
+			if sk.k == 0 {
+				// units keep showing the old image (r.last) until the new one is baked
+				r.sprBytes -= s.W * s.H * 4
+				delete(r.sprites, sk)
+			}
+		}
+		for bk := range r.bakes { // sprites still being baked from a stand-in model are redone when they land
+			if bk.k == 0 {
+				if bakedStale == nil {
+					bakedStale = map[sprKey]bool{}
+				}
+				bakedStale[bk] = true
+			}
+		}
+	}
 	if s, ok := r.sprites[k]; ok {
 		s.last = r.clock
 		return s
@@ -797,6 +827,13 @@ func (r *Renderer) pumpBakes() {
 			t0 := time.Now()
 			r.keep(k, finishRender(j.p, zr))
 			delete(r.bakes, k)
+			if bakedStale[k] {
+				delete(bakedStale, k)
+				if s := r.sprites[k]; s != nil {
+					r.sprBytes -= s.W * s.H * 4
+					delete(r.sprites, k)
+				}
+			}
 			r.spent += time.Since(t0)
 		default:
 		}

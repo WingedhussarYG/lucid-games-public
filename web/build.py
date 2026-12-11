@@ -108,6 +108,10 @@ def boot_script(slug, game, base, locales=()):
       f"window.__PORTABLE__={{mode,slug:S,base:{json.dumps(base)},title:{json.dumps(game['ko'])},prefs:p,saveDirectory:'browser',key:'',transfer:T,locales:{json.dumps(locales)}}};"
       "})();").replace('<', '\\u003c')
 
+def mod_api(cfg):
+    """manifest.json "modApi": 1 for a game whose module reads user mods (its config.json says so)."""
+    return {'modApi': 1} if cfg.get('modApi') == 1 else {}
+
 def device_guard(slug):
     """For a game that needs a keyboard and a mouse: first thing in each of its pages. On a phone or tablet the page goes
     back to /play/<slug>/ (which explains why) and the rest of the document is not parsed, so nothing of the game loads.
@@ -138,7 +142,7 @@ def add_game(slug, game, path, version, assets, robots, client_id=''):
             # converter for saves from the previous edition (optional): served next to routes.mjs, with its data folder
             if (src / 'migrate-private.mjs').is_file(): shutil.copy(src / 'migrate-private.mjs', home / 'migrate-private.mjs')
             if (src / 'migrate').is_dir(): shutil.copytree(src / 'migrate', home / 'migrate')
-            manifest = {'kind': 'portable', 'slug': slug, 'version': version, 'sandboxNotice': cfg.get('sandboxNotice', []),
+            manifest = {'kind': 'portable', 'slug': slug, 'version': version, **mod_api(cfg), 'sandboxNotice': cfg.get('sandboxNotice', []),
                         'migrations': [{'name': p.name, 'sql': p.read_text('utf-8')} for p in sorted((src / 'migrations').glob('*.sql'))]}
             page = (app / 'index.html').read_text('utf-8'); (app / 'index.html').unlink()
             for needle in ('/*PORTABLE_BOOT*/', 'src="/_portable/game.js"'):
@@ -167,13 +171,19 @@ def add_game(slug, game, path, version, assets, robots, client_id=''):
                 '<script>window.__LGP_TRANSFER__=true;' + boot_script(slug, game, base) + '</script><script type="module" src="/_site/bridge.mjs"></script>', 'utf-8')
         else:
             if not (src / 'index.html').is_file(): raise SystemExit(f'{path.name}: index.html is missing')
-            # the desktop launcher's files (config.json: modApi; mod-template.json) stay out: the website never has mods
+            # the desktop launcher's files (config.json, mod-template.json) stay out; config.json's modApi goes into
+            # manifest.json: with it the game takes the visitor's own mods (runtime/mods.js, kept in the browser only)
+            cfg = json.loads((src / 'config.json').read_text('utf-8')) if (src / 'config.json').is_file() else {}
             shutil.copytree(src, app, ignore=lambda d, names: [n for n in names if Path(d) == src and n in ('config.json', 'mod-template.json')])
             # the game runs in a frame: keep sideways swipes in it as on the site's own pages (runtime/swipe-guard.js)
             entry = app / 'index.html'; html = entry.read_text('utf-8')
             if html.count('</head>') != 1: raise SystemExit(f'{path.name}: index.html needs one </head>')
-            entry.write_text(html.replace('</head>', '<script src="/_site/swipe-guard.js"></script></head>'), 'utf-8')
-            manifest = {'kind': 'static', 'slug': slug, 'version': version}
+            # user mods: the game's inner page reads /api/mods only where its parent page has lucidRTSStorage (the desktop
+            # launcher's window). When the play page holds mods of this visitor (pages/play.mjs: lgpModsManifest), the
+            # game's outer page gets the same storage object it would take from the play page anyway, under that name.
+            mods = '<script>try{if(top.lgpModsManifest&&top.lucidRTSStorage)window.lucidRTSStorage=top.lucidRTSStorage}catch(e){}</script>' if mod_api(cfg) else ''
+            entry.write_text(html.replace('</head>', mods + '<script src="/_site/swipe-guard.js"></script></head>'), 'utf-8')
+            manifest = {'kind': 'static', 'slug': slug, 'version': version, **mod_api(cfg)}
     (home / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False))
     if game.get('requires'):
         # the game's own pages (not /transfer/: saves are still exported and imported on every device)
@@ -188,7 +198,7 @@ def add_game(slug, game, path, version, assets, robots, client_id=''):
     shell = (HERE / 'pages/play.html').read_text('utf-8').replace('__SLUG__', slug).replace('__TITLE__', game['ko']).replace('__ENGLISH__', english).replace('__GAME__', json.dumps(info, ensure_ascii=False).replace('<', '\\u003c')).replace('<head>', '<head>' + robots, 1)
     (home / 'index.html').write_text(shell, 'utf-8')
     return {'edition': 'public', 'id': slug, 'title': game['ko'], 'version': version, 'kind': game['kind'],
-            'entry': 'www/index.html' if portable else 'index.html', 'bytes': path.stat().st_size, 'sha256': sha256(path), 'file': path.name}
+            'entry': 'www/index.html' if portable else 'index.html', 'bytes': path.stat().st_size, 'sha256': sha256(path), 'file': path.name, 'modApi': manifest.get('modApi', 0)}
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -206,8 +216,10 @@ def main():
     out = a.out.resolve(); assets = out / 'assets'; site = assets / '_site'
     if out.exists(): shutil.rmtree(out)
     site.mkdir(parents=True)
-    for f in ('i18n.js', 'device.js', 'swipe-guard.js', 'bridge.mjs', 'saves.mjs', 'transfer-worker.mjs', 'translate.js', 'rts-storage.js', 'save-folder.mjs', 'drive.mjs', 'bar.css'): shutil.copy(HERE / 'runtime' / f, site / f)
-    for f in ('home.css', 'home.mjs', 'home-saves.mjs', 'home-strings.js', 'play.mjs'): shutil.copy(HERE / 'pages' / f, site / f)
+    for f in ('i18n.js', 'device.js', 'swipe-guard.js', 'bridge.mjs', 'saves.mjs', 'transfer-worker.mjs', 'translate.js', 'rts-storage.js', 'save-folder.mjs', 'drive.mjs', 'mods.js', 'bar.css'): shutil.copy(HERE / 'runtime' / f, site / f)
+    # user mods (runtime/mods.js): the service worker has to sit at the top of the site to answer the games' /api/mods and /__lucid_mods/
+    shutil.copy(HERE / 'sw.js', assets / 'sw.js')
+    for f in ('home.css', 'home.mjs', 'home-saves.mjs', 'home-mods.mjs', 'home-strings.js', 'play.mjs'): shutil.copy(HERE / 'pages' / f, site / f)
     shutil.copytree(HERE / 'art', site / 'art')
     notices = HERE.parent / 'THIRD-PARTY-NOTICES.txt'
     (site / 'THIRD-PARTY-NOTICES.txt').write_text(notices.read_text('utf-8') if notices.is_file() else 'See the source repository.\n', 'utf-8')
@@ -227,7 +239,9 @@ def main():
         state[slug] = {'titles': {'ko': game['ko'], 'en': game['en']}, 'kind': game['kind'], 'status': 'ready' if ready else 'soon'}
         if game.get('requires'): state[slug]['requires'] = game['requires']
         if ready:
-            row = add_game(slug, game, *modules[slug], assets, robots, cfg['googleClientId']); rows.append(row); state[slug]['version'] = row['version']
+            row = add_game(slug, game, *modules[slug], assets, robots, cfg['googleClientId']); state[slug]['version'] = row['version']
+            if row.pop('modApi'): state[slug]['modApi'] = 1
+            rows.append(row)
     if a.require_all and len(rows) != len(games): raise SystemExit('Not all games are published: ' + ', '.join(s for s in games if state[s]['status'] != 'ready'))
     if any(r['kind'] == 'portable' for r in rows):
         sql = HERE / 'node_modules/sql.js/dist'
@@ -271,7 +285,7 @@ def main():
     else: wiki.mkdir(); (wiki / 'index.html').write_text((HERE / 'pages/wiki.html').read_text('utf-8').replace('<head>', '<head>' + robots, 1), 'utf-8')
     (assets / 'robots.txt').write_text('User-agent: *\n' + ('Disallow: /\n' if noindex else 'Disallow: /play/\nAllow: /\n'))
     (assets / '_headers').write_text('/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: same-origin\n' + ('  X-Robots-Tag: noindex, nofollow\n' if noindex else '')
-        + '/_site/*\n  Cache-Control: no-cache\n/launcher/*\n  Cache-Control: no-cache\n  Access-Control-Allow-Origin: *\n')
+        + '/_site/*\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n/launcher/*\n  Cache-Control: no-cache\n  Access-Control-Allow-Origin: *\n')
     files = [p for p in assets.rglob('*') if p.is_file()]
     big = [str(p.relative_to(assets)) for p in files if p.stat().st_size > LIMIT]
     if big: raise SystemExit('Files over the 25 MiB static asset limit: ' + ', '.join(big))

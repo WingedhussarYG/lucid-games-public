@@ -1,6 +1,9 @@
 package main
 
-import "math"
+import (
+	"math"
+	"os"
+)
 
 type shipArch int
 
@@ -1029,7 +1032,13 @@ func shipJapan(m *Mesh, h *hull, kind string, st *ArtStyle, pc RGB, anim float64
 	}
 }
 
+var dragonHeadOld = os.Getenv("CW_DRAGONHEAD_OLD") != ""
+
 func dragonHead(m *Mesh, base V3, s, neck float64, col, gold RGB) {
+	if !dragonHeadOld {
+		dragonHeadV2(m, base, s, neck, col, gold) // lofted head with jaw, teeth, antlers and whiskers: m754_dragon_head_v2.go
+		return
+	}
 	m.Begin(1)
 	old := m.SetMat(MatPlank)
 	neckTop := base.Add(v3(0.1*s*neck, 0, 0.1*s*neck))

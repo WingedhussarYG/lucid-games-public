@@ -257,7 +257,8 @@ function gameContent(id,raw,files,used,perms){
  }
  return out;
 }
-/** Check mod.json against the files of the mod. Returns the normalised manifest. */
+/** Check mod.json against the files of the mod. Returns the normalised manifest. assets: every image the mod refers to;
+ *  gameAssets: per game, only the images that game's content refers to (a mod made for several games). */
 function validateManifest(json,files){
  let m;
  try{m=JSON.parse(json.toString('utf8').replace(/^\uFEFF/,''));}catch{fail('BAD_MANIFEST','JSON');}
@@ -276,9 +277,12 @@ function validateManifest(json,files){
  if(!Number.isInteger(priority)||priority<-100||priority>100)fail('BAD_FIELD','priority');
  if(!Array.isArray(m.permissions)||!m.permissions.length||!m.permissions.every(p=>PERMISSIONS.includes(p))||new Set(m.permissions).size!==m.permissions.length)fail('BAD_FIELD','permissions');
  if(!plain(m.games)||!Object.keys(m.games).length||Object.keys(m.games).length>11)fail('BAD_FIELD','games');
- const perms=new Set(m.permissions),used=new Set(),out={};
- for(const [id,raw] of Object.entries(m.games)){if(!Object.hasOwn(games,id))fail('UNKNOWN_GAME',id);out[id]=gameContent(id,raw,files,used,perms);}
- return {format:'lucid-mod',schema:1,id:m.id,name:m.name,version:m.version,author:m.author,description:m.description||'',license:m.license||'',priority,permissions:[...m.permissions],games:out,assets:[...used].sort()};
+ const perms=new Set(m.permissions),all=new Set(),out={},gameAssets={};
+ for(const [id,raw] of Object.entries(m.games)){
+  if(!Object.hasOwn(games,id))fail('UNKNOWN_GAME',id);
+  const used=new Set();out[id]=gameContent(id,raw,files,used,perms);gameAssets[id]=[...used].sort();for(const a of used)all.add(a);
+ }
+ return {format:'lucid-mod',schema:1,id:m.id,name:m.name,version:m.version,author:m.author,description:m.description||'',license:m.license||'',priority,permissions:[...m.permissions],games:out,assets:[...all].sort(),gameAssets};
 }
 /** Check a whole mod given as {path: Buffer}. */
 function validateFiles(files){
@@ -388,7 +392,8 @@ class ModStore{
    for(const section of ['clubs','leagues'])for(const rec of Object.values(content[section]||{})){if(rec.crest)rec.crest=url(rec.crest);if(rec.logo)rec.logo=url(rec.logo);}
    for(const rec of content.add?.clubs||[])if(rec.crest)rec.crest=url(rec.crest);
    for(const kind of Object.keys(RTS))for(const rec of content[kind]||[]){for(const k of ['emblem','portrait','icon'])if(rec[k])rec[k]=url(rec[k]);if(rec.sprite)rec.sprite.image=url(rec.sprite.image);}
-   return {id:r.id,version:r.version,name:r.name,author:r.author,permissions:r.permissions,content,assets:r.manifest.assets.map(url)};
+   // only the images this game's content refers to: a mod for several games does not hand the others' pictures to this one
+   return {id:r.id,version:r.version,name:r.name,author:r.author,permissions:r.permissions,content,assets:r.manifest.gameAssets[game].map(url)};
   });
   const manifest={schema:1,game,gameVersion:module.version,mods};
   writeAtomic(file,JSON.stringify(manifest));

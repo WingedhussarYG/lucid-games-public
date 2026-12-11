@@ -67,6 +67,7 @@ type SaveEnt struct {
 type SaveGame struct {
 	CampaignLegacy56       bool
 	CampaignLegacyYamato57 bool
+	CampaignLegacyLevant62 bool
 	RulesRevision          int
 	S                      Settings
 	HasCamp                bool
@@ -114,6 +115,7 @@ func SaveGameTo(g *Game) (string, error) {
 		sg.HasCamp, sg.CI, sg.MI, sg.Said = true, m.CI, m.MI, m.said
 		sg.CampaignLegacy56 = m.legacy56
 		sg.CampaignLegacyYamato57 = m.legacyYamato57
+		sg.CampaignLegacyLevant62 = m.legacyLevant62
 		for _, o := range m.Obj {
 			sg.ObjDone = append(sg.ObjDone, o.Done)
 			sg.ObjHidden = append(sg.ObjHidden, o.Hidden)
@@ -243,6 +245,7 @@ func LoadGameFrom(file string) (*Game, error) {
 	if !fromPrivate {
 		migrateRetiredPublic(&meta, &sg)
 	}
+	fixLevantSave62(&meta, &sg)
 	migrateSave57(&sg)
 	restrictSettings55(&sg.S)
 	if sg.HasCamp {

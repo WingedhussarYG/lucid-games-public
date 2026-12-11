@@ -55,4 +55,6 @@ persistAsk.addEventListener('click', async () => { try { persistState = await na
 readPersist();
 render(); document.addEventListener('lgp:language', () => { render(); showPersist(); });
 window.__LGP_HOME__ = { data: D };
+// user mods, kept in this browser only (pages/home-mods.mjs); a failure there leaves the rest of the page as it is
+import('/_site/home-mods.mjs').catch(e => console.warn(e));
 await import('/_site/home-saves.mjs');

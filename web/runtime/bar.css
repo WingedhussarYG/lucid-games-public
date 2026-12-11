@@ -11,6 +11,8 @@ body.lgp-play{display:flex;flex-direction:column}
 #lgp-folder[data-state=folderBarOn]{border-color:transparent;background:none;cursor:default;color:#3b4654}
 #lgp-drive[data-state=driveBarSaved]{border-color:transparent;background:none;color:#3b4654}
 #lgp-folder[data-state=folderBarFail],#lgp-drive[data-state=driveBarFail],#lgp-drive[data-state=driveBarNewer],#lgp-drive[data-state=driveBarAsk]{border-color:#b3261e;color:#b3261e}
+#lgp-mods{flex:none;height:24px;padding:0 8px;border-radius:4px;border:1px solid transparent;background:#0b6b6b;color:#fff;font:inherit;font-size:12px;white-space:nowrap;cursor:default}
+#lgp-mods[data-state=modsOffBadge]{border-color:#b3261e;background:#fff;color:#b3261e;cursor:pointer}
 #lgp-drive-note{font-weight:700}
 #lgp-status[data-state=stFailed]{color:#b3261e;font-weight:700}
 #lgp-bar label{display:flex;align-items:center;gap:6px;white-space:nowrap}

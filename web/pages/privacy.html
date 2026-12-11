@@ -20,6 +20,7 @@
 <li>게임 진행 기록(세이브)은 이용자의 기기 안에만 저장됩니다. 웹은 브라우저 저장소(localStorage, IndexedDB), 런처와 앱은 기기의 앱 데이터 폴더입니다.</li>
 <li>이용자가 직접 고른 경우에만 세이브를 파일로 내보내거나, 이용자가 고른 폴더나 이용자 본인의 구글 드라이브에 저장합니다.</li>
 <li>세이브는 운영자 서버로 전송되지 않습니다.</li>
+<li>모드(선택): 이용자가 홈의 "모드"에서 직접 고른 모드 파일은 이용자의 브라우저 안에서 검사되고 그 브라우저의 저장소(IndexedDB)에만 저장됩니다. 운영자 서버나 구글 드라이브로 전송되지 않고 세이브 파일에도 들어가지 않습니다(세이브에는 모드의 이름과 버전만 기록됩니다). 모드를 설치한 브라우저에서만 사이트의 서비스 워커가 그 저장소의 모드 그림을 게임 화면에 전달하며, 서비스 워커는 그 밖의 요청을 가로채거나 기록하거나 어디로 보내지 않습니다.</li>
 </ul>
 
 <h2>3. 구글 드라이브 연동 (선택)</h2>
@@ -63,6 +64,7 @@
 <li>Game progress (saves) is stored only on your device: in the browser's storage (localStorage, IndexedDB) on the web, and in the app data folder in the launcher and the app.</li>
 <li>Saves are exported to a file, written to a folder you choose, or stored in your own Google Drive only when you choose to.</li>
 <li>Saves are never sent to our servers.</li>
+<li>Mods (optional): a mod file you pick under "Mods" on the home page is checked inside your browser and stored only in that browser's storage (IndexedDB). It is not sent to our servers or to Google Drive and is not put into save files (a save only records the name and version of a mod). Only in a browser where a mod is installed, the site's service worker hands the mod's pictures from that storage to the game page; it does not intercept, record or send any other request.</li>
 </ul>
 
 <h2>3. Google Drive (optional)</h2>

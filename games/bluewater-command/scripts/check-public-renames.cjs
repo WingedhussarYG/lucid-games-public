@@ -50,10 +50,10 @@ assert.equal(s.history[1].bossId,'eltha');assert.equal(s.history[1].ship,'엘다
 assert.ok(!/헤일|Hale/.test(JSON.stringify(s)));
 checks.push('old save loads with the restored names');
 
-// 5. Kriegsmarine shows the parody flag, and its description says so.
+// 5. Kriegsmarine shows no flag (removed on request, 2026-12-11).
 const km=RAID_BOSSES.find(b=>b.id==='kriegsmarine');
-assert.equal(km.flag,'/art/raids/kriegsmarine-flag.svg');assert.ok(km.description.includes('패러디'));
-const svg=fs.readFileSync(path.join(root,'public',km.flag),'utf8');assert.ok(/<circle/.test(svg)&&/M24 9 36 21M36 9 24 21/.test(svg));
+assert.equal(km.flag,undefined);assert.ok(!km.description.includes('깃발'));
+assert.ok(!fs.existsSync(path.join(root,'public','art','raids','kriegsmarine-flag.svg')));
 const cat=JSON.parse(fs.readFileSync(path.join(root,'lib/i18n/catalogue.json'),'utf8'));
 const row=cat.find(r=>r[0]===km.description);assert.ok(row&&row.length===7&&row.every(Boolean));
 for(const b of RAID_BOSSES)for(const t of [b.name,b.description])assert.ok(cat.some(r=>r[0]===t),'catalogue row for '+t);

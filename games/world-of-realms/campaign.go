@@ -39,6 +39,7 @@ type Mission struct {
 
 	legacy56       bool
 	legacyYamato57 bool
+	legacyLevant62 bool
 	scn            *Scn
 	facs           []*Fac
 	facAt          []fpt

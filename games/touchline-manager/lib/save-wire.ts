@@ -11,7 +11,7 @@ function unpackColumns(input:unknown):unknown{
  const v=input as {format?:string;game?:Record<string,unknown>};
  if(v?.format!=='touchline-columns-1')return input;
  const game=v.game,table=game?.players as {keys?:unknown;rows?:unknown};
- if(!game||!table||!Array.isArray(table.keys)||table.keys.length>100||!table.keys.every(k=>typeof k==='string'&&k.length<=80&&!['__proto__','constructor','prototype'].includes(k))||new Set(table.keys).size!==table.keys.length||!Array.isArray(table.rows)||table.rows.length>50000)throw Error('압축 저장 형식이 손상되었습니다.');
+ if(!game||!table||!Array.isArray(table.keys)||table.keys.length>100||!table.keys.every(k=>typeof k==='string'&&k.length<=80&&!['__proto__','constructor','prototype'].includes(k))||new Set(table.keys).size!==table.keys.length||!Array.isArray(table.rows)||table.rows.length>200000)throw Error('압축 저장 형식이 손상되었습니다.');
  const keys=table.keys as string[];
  return {...game,players:table.rows.map(row=>{if(!Array.isArray(row)||row.length!==keys.length)throw Error('선수 저장 형식이 손상되었습니다.');return Object.fromEntries(keys.flatMap((k,i)=>row[i]===null?[]:[[k,row[i]]]));})};
 }

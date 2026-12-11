@@ -10,16 +10,21 @@ import {ensureFootball,advanceFootball,footballClubContext} from './football-sea
 import {footballLeague,footballGovernance,type FootballState,type FootballPolicy} from './football-rules';
 import {setFootballPolicy} from './football-roster';
 import {payParentSupport,supportReturns,setSupportPolicy,dropSupport,type ParentSupport} from './parent-support';
+import {guardAction} from './empire-finance';
+import {operateExtra,operateClosed,weeklyExtra,reconcileExtra,isExtra,type ExtraAction} from './empire-extra';
+import {afterWeek,type Halt,type ClubObjective} from './empire-outlook';
+import type {Governance} from './governance';
+import type {CouponBook} from './support-coupons';
 export type Sport='football'|'baseball'|'football-us'|'racing'|'basketball'|'hockey'|'esports'|'rugby';
 export const SPORTS:Record<Sport,string>={football:'축구',baseball:'야구','football-us':'미식축구',racing:'레이싱',basketball:'농구',hockey:'아이스하키',esports:'이스포츠',rugby:'럭비 유니온'};
-export type NativeClub={legacyNames?:string[];nation?:string;catalogNote?:string;leagues?:string[];logoCrop?:{x:number;y:number;width:number;height:number;sourceWidth:number;sourceHeight:number};footballOwnership?:'realistic'|'legacy-fictional'|'sandbox-fictional';brand?:Brand;operations?:ClubOperations;logo?:string;sourceUrl?:string;stadium?:string;treasury?:number;expired?:boolean;board?:{area:'facilities'|'commercial'|'academy'|'staff';cost:number;week:number};searchNames?:string;league?:string;source?:string;sourceId?:string;acquisition?:Acquisition;id:string;name:string;city:string;sport:Sport;price:number;fans:number;strength:number;facilities:number;commercial:number;academy:number;staff:number;ticket:number;sponsor:string|null;contractWeeks:number;lastProfit:number;wins:number;played:number;morale:number};
+export type NativeClub={objective?:ClubObjective;legacyNames?:string[];nation?:string;catalogNote?:string;leagues?:string[];logoCrop?:{x:number;y:number;width:number;height:number;sourceWidth:number;sourceHeight:number};footballOwnership?:'realistic'|'legacy-fictional'|'sandbox-fictional';brand?:Brand;operations?:ClubOperations;logo?:string;sourceUrl?:string;stadium?:string;treasury?:number;expired?:boolean;board?:{area:'facilities'|'commercial'|'academy'|'staff';cost:number;week:number};searchNames?:string;league?:string;source?:string;sourceId?:string;acquisition?:Acquisition;id:string;name:string;city:string;sport:Sport;price:number;fans:number;strength:number;facilities:number;commercial:number;academy:number;staff:number;ticket:number;sponsor:string|null;contractWeeks:number;lastProfit:number;wins:number;played:number;morale:number};
 export const CATALOG:NativeClub[]=[];
 export const SPONSORS=[{id:'local',name:'지역 파트너',pay:110000,weeks:12,threshold:0},{id:'national',name:'전국 브랜드',pay:260000,weeks:16,threshold:2},{id:'global',name:'글로벌 파트너',pay:560000,weeks:24,threshold:4}];
 // origin: 'device' = a career read from this device's saves, 'file' = from a unified save file, 'online' = a link made
 // by the earlier online bridge (kept as it was, no longer refreshed). status flags a device link whose slot is gone or now runs another club.
 export type Link={id:string;game:string;snapshot:ClubSnapshot;syncedAt:string;origin?:'device'|'file'|'online';status?:'missing'|'changed'};
-export type State={support?:ParentSupport;clubNews?:import('./season-bulletin').Bulletin[];portfolioSeasons?:Record<string,import('./portfolio-season').PortfolioSeason>;football?:FootballState;runId?:string;brand?:Brand;finance?:Finance;enterprise?:Enterprise;sandbox?:boolean;name:string;week:number;cash:number;debt:number;reputation:number;seed:number;clubs:NativeClub[];links:Link[];ledger:{week:number;label:string;amount:number}[];reports:{week:number;text:string}[];history:{week:number;cash:number;profit:number}[];pending:{kind?:'invest'|'dividend';id:string;game:string;linkId:string;amount:number;cost:number}[]};
-export type Action={type:'parentSupport';id:string;value:'auto'|'off'}|{type:'footballPolicy';id:string;policy:FootballPolicy}|EnterpriseAction|BrandAction|{weeks?:1|4|26|52;form?:string;type:'acquire'|'upgrade'|'sponsor'|'ticket'|'advance'|'loan'|'repay'|'rename'|'unlink'|'ownership'|'renew'|'reset'|'clubSupport'|'clubDistribution';id?:string;area?:string;value?:number|string;acquisition?:AcquisitionInput;customClub?:CustomClubInput};
+export type State={governance?:Governance;coupons?:CouponBook;halt?:Halt;autoStop?:'off';outlookLog?:{week:number;predicted:number;actual:number}[];support?:ParentSupport;clubNews?:import('./season-bulletin').Bulletin[];portfolioSeasons?:Record<string,import('./portfolio-season').PortfolioSeason>;football?:FootballState;runId?:string;brand?:Brand;finance?:Finance;enterprise?:Enterprise;sandbox?:boolean;name:string;week:number;cash:number;debt:number;reputation:number;seed:number;clubs:NativeClub[];links:Link[];ledger:{week:number;label:string;amount:number}[];reports:{week:number;text:string}[];history:{week:number;cash:number;profit:number}[];pending:{kind?:'invest'|'dividend';id:string;game:string;linkId:string;amount:number;cost:number}[]};
+export type Action=ExtraAction|{type:'parentSupport';id:string;value:'auto'|'off'}|{type:'footballPolicy';id:string;policy:FootballPolicy}|EnterpriseAction|BrandAction|{weeks?:1|4|26|52;form?:string;type:'acquire'|'upgrade'|'sponsor'|'ticket'|'advance'|'loan'|'repay'|'rename'|'unlink'|'ownership'|'renew'|'reset'|'clubSupport'|'clubDistribution';id?:string;area?:string;value?:number|string;acquisition?:AcquisitionInput;customClub?:CustomClubInput};
 export function initialState(sandbox=false):State{return {runId:crypto.randomUUID(),brand:{awareness:100},finance:{version:1,liquidityWeeks:0,insolvencyWeeks:0,lossWeeks:0,lastInterest:0},sandbox,name:sandbox?'EMPIRE SANDBOX':'EMPIRE SPORTS GROUP',week:1,cash:160000000,debt:0,reputation:20,seed:619937,clubs:[],links:[],ledger:[],reports:[{week:1,text:sandbox?'개발자 샌드박스 · 자본 무제한. 구단과 인수 형태를 자유롭게 선택하세요.':'그룹 설립 자본 $160M이 입금되었습니다. 첫 구단을 인수하거나 기존 구단주 커리어를 연결하세요.'}],history:[{week:1,cash:160000000,profit:0}],pending:[]};}
 export function ensureState(s:State){s.runId??='legacy';migrateLinks(s);migrateThamesClubs(s);ensureEnterprise(s);ensureBrand(s);ensureFinance(s);for(const c of s.clubs){const reference=SANDBOX_CLUBS.find(x=>x.id===c.id);if(reference?.logo&&!c.brand?.emblem)c.logo=reference.logo;if(reference?.sport==='esports'){c.source=reference.source;c.sourceId=reference.sourceId;}if(reference&&reference.legacyNames?.includes(c.name)&&c.brand?.changedWeek===undefined)c.name=reference.name;if(footballLeague(c)&&!c.footballOwnership)c.footballOwnership=footballGovernance(c)!=='private'&&((c.acquisition?.share??100)>0||!['supporters','management','foundation'].includes(c.acquisition?.kind||'full'))?'legacy-fictional':'realistic';ensureClubOperations(c);}ensureFootball(s,[...CATALOG,...SANDBOX_CLUBS]);return s;}
 // Links of the earlier online bridge keep their snapshot and are marked 'online'. Funding and dividend requests that
@@ -34,13 +39,16 @@ export function entry(s:State,label:string,amount:number){if(!s.sandbox)s.cash=M
 const rand=(s:State)=>{s.seed=(Math.imul(s.seed,1664525)+1013904223)>>>0;return s.seed/4294967296;};
 function pay(s:State,label:string,n:number){if(!Number.isFinite(n)||n<0||(!s.sandbox&&s.cash<n))throw Error('그룹 가용 자금이 부족합니다.');entry(s,label,-n);}
 export function operate(source:State,a:Action){const s=ensureState(structuredClone(source));const market=[...CATALOG,...SANDBOX_CLUBS];
+ const tools={entry,fresh:()=>ensureState(initialState(false)),roll:()=>rand(s)};
  if(!a||typeof a!=='object')throw Error('경영 명령을 확인하세요.');
  if(a.type==='reset'){if(a.value!=='RESET')throw Error('새 게임 시작을 확인하세요.');return initialState(!!s.sandbox);}
- assertOperating(s);
+ if(isExtra(a)){const closed=operateClosed(s,a,tools);if(closed)return closed;}
+ assertOperating(s);reconcileExtra(s,tools);guardAction(s,a);
+ if(isExtra(a)){const extra=operateExtra(s,a,tools);if(extra)return extra;throw Error('지원하지 않는 경영 명령입니다.');}
  if(a.type==='advance'&&a.weeks!==undefined){
   if(![1,4,26,52].includes(a.weeks))throw Error('진행 기간을 선택하세요.');
-  let next=s;const from=s.week;
-  for(let i=0;i<a.weeks&&!next.finance?.gameOver;i++)next=operate(next,{type:'advance'});
+  delete s.halt;let next=s;const from=s.week;
+  for(let i=0;i<a.weeks&&!next.finance?.gameOver&&!next.governance?.dismissed;i++){const before=next;next=operate(next,{type:'advance'});if(afterWeek(before,next,from,a.weeks,i===a.weeks-1))break;}
   next.reports.unshift({week:next.week,text:`기간 결산: W${from} → W${next.week} · 자금 변동 ${money(next.cash-s.cash)}`});
   next.reports=next.reports.slice(0,100);return next;
  }
@@ -101,7 +109,7 @@ export function operate(source:State,a:Action){const s=ensureState(structuredClo
   cacheLeagueBulletins(s);
   total+=settleEnterprise(s,market);total+=supportReturns(s,(label,n)=>entry(s,label,n));const interest=financeSnapshot(s).interest,overhead=100000+s.clubs.length*25000;
   entry(s,'본사 운영비',-overhead);entry(s,'대출 이자',-interest);s.finance!.lastInterest=interest;total-=overhead+interest;
-  recoverBrands(s);s.history.push({week:s.week,cash:s.cash,profit:total});s.history=s.history.slice(-104);settleSolvency(s,total);
+  recoverBrands(s);s.history.push({week:s.week,cash:s.cash,profit:total});s.history=s.history.slice(-104);settleSolvency(s,total,(label,n)=>entry(s,label,n));weeklyExtra(s,tools);
   if(!s.finance?.gameOver)payParentSupport(s,(label,n)=>entry(s,label,n),text=>s.reports.unshift({week:s.week,text}));
  }else throw Error('지원하지 않는 경영 명령입니다.');reconcileFinance(s);s.reports=s.reports.slice(0,100);return s;
 }

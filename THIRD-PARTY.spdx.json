@@ -3,7 +3,7 @@
  "dataLicense": "CC0-1.0",
  "SPDXID": "SPDXRef-DOCUMENT",
  "name": "lucid-games-public-source",
- "documentNamespace": "urn:lucid-games-public:spdx:d41dac3f072b08bfc97dac562f15ac9b",
+ "documentNamespace": "urn:lucid-games-public:spdx:6ce1e2833a469d661d5b48747899755d",
  "creationInfo": {
   "created": "2026-01-01T00:00:00Z",
   "creators": [
@@ -3559,8 +3559,30 @@
    ]
   },
   {
-   "fileName": "./games/touchline-manager/portable/licenses/base-ui_react-LICENSE",
+   "fileName": "./games/touchline-manager/components/match3d/core/vendor/three-LICENSE",
    "SPDXID": "SPDXRef-File-153",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "e64e644435ab71c7a646b90d47843001ed4eecc3"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454"
+    }
+   ],
+   "licenseConcluded": "MIT",
+   "licenseInfoInFiles": [
+    "MIT"
+   ],
+   "copyrightText": "NOASSERTION",
+   "fileTypes": [
+    "TEXT"
+   ]
+  },
+  {
+   "fileName": "./games/touchline-manager/portable/licenses/base-ui_react-LICENSE",
+   "SPDXID": "SPDXRef-File-154",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3582,7 +3604,7 @@
   },
   {
    "fileName": "./games/touchline-manager/portable/licenses/class-variance-authority-LICENSE",
-   "SPDXID": "SPDXRef-File-154",
+   "SPDXID": "SPDXRef-File-155",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3604,7 +3626,7 @@
   },
   {
    "fileName": "./games/touchline-manager/portable/licenses/clsx-license",
-   "SPDXID": "SPDXRef-File-155",
+   "SPDXID": "SPDXRef-File-156",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3626,7 +3648,7 @@
   },
   {
    "fileName": "./games/touchline-manager/portable/licenses/hookform_resolvers-LICENSE",
-   "SPDXID": "SPDXRef-File-156",
+   "SPDXID": "SPDXRef-File-157",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3648,7 +3670,7 @@
   },
   {
    "fileName": "./games/touchline-manager/portable/licenses/lucide-react-LICENSE",
-   "SPDXID": "SPDXRef-File-157",
+   "SPDXID": "SPDXRef-File-158",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3670,7 +3692,7 @@
   },
   {
    "fileName": "./games/touchline-manager/portable/licenses/radix-ui-LICENSE",
-   "SPDXID": "SPDXRef-File-158",
+   "SPDXID": "SPDXRef-File-159",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3692,7 +3714,7 @@
   },
   {
    "fileName": "./games/touchline-manager/portable/licenses/react-LICENSE",
-   "SPDXID": "SPDXRef-File-159",
+   "SPDXID": "SPDXRef-File-160",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3714,7 +3736,7 @@
   },
   {
    "fileName": "./games/touchline-manager/portable/licenses/react-day-picker-LICENSE",
-   "SPDXID": "SPDXRef-File-160",
+   "SPDXID": "SPDXRef-File-161",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3736,7 +3758,7 @@
   },
   {
    "fileName": "./games/touchline-manager/portable/licenses/react-dom-LICENSE",
-   "SPDXID": "SPDXRef-File-161",
+   "SPDXID": "SPDXRef-File-162",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3758,7 +3780,7 @@
   },
   {
    "fileName": "./games/touchline-manager/portable/licenses/react-hook-form-LICENSE",
-   "SPDXID": "SPDXRef-File-162",
+   "SPDXID": "SPDXRef-File-163",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3780,7 +3802,7 @@
   },
   {
    "fileName": "./games/touchline-manager/portable/licenses/recharts-LICENSE",
-   "SPDXID": "SPDXRef-File-163",
+   "SPDXID": "SPDXRef-File-164",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3801,8 +3823,30 @@
    ]
   },
   {
+   "fileName": "./games/touchline-manager/portable/licenses/three-LICENSE",
+   "SPDXID": "SPDXRef-File-165",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "e64e644435ab71c7a646b90d47843001ed4eecc3"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454"
+    }
+   ],
+   "licenseConcluded": "MIT",
+   "licenseInfoInFiles": [
+    "MIT"
+   ],
+   "copyrightText": "NOASSERTION",
+   "fileTypes": [
+    "TEXT"
+   ]
+  },
+  {
    "fileName": "./games/touchline-manager/portable/licenses/zod-LICENSE",
-   "SPDXID": "SPDXRef-File-164",
+   "SPDXID": "SPDXRef-File-166",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3824,7 +3868,7 @@
   },
   {
    "fileName": "./games/touchline-manager/public/fonts/OFL.txt",
-   "SPDXID": "SPDXRef-File-165",
+   "SPDXID": "SPDXRef-File-167",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3846,7 +3890,7 @@
   },
   {
    "fileName": "./games/world-of-realms/assets/FONT-LICENSE-OFL.txt",
-   "SPDXID": "SPDXRef-File-166",
+   "SPDXID": "SPDXRef-File-168",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3868,7 +3912,7 @@
   },
   {
    "fileName": "./games/world-of-realms/vendor/github.com/ebitengine/gomobile/LICENSE",
-   "SPDXID": "SPDXRef-File-167",
+   "SPDXID": "SPDXRef-File-169",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3890,7 +3934,7 @@
   },
   {
    "fileName": "./games/world-of-realms/vendor/github.com/ebitengine/hideconsole/LICENSE",
-   "SPDXID": "SPDXRef-File-168",
+   "SPDXID": "SPDXRef-File-170",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3912,50 +3956,6 @@
   },
   {
    "fileName": "./games/world-of-realms/vendor/github.com/ebitengine/oto/v3/LICENSE",
-   "SPDXID": "SPDXRef-File-169",
-   "checksums": [
-    {
-     "algorithm": "SHA1",
-     "checksumValue": "92170cdc034b2ff819323ff670d3b7266c8bffcd"
-    },
-    {
-     "algorithm": "SHA256",
-     "checksumValue": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
-    }
-   ],
-   "licenseConcluded": "Apache-2.0",
-   "licenseInfoInFiles": [
-    "Apache-2.0"
-   ],
-   "copyrightText": "NOASSERTION",
-   "fileTypes": [
-    "TEXT"
-   ]
-  },
-  {
-   "fileName": "./games/world-of-realms/vendor/github.com/ebitengine/oto/v3/internal/oboe/LICENSE-oboe",
-   "SPDXID": "SPDXRef-File-170",
-   "checksums": [
-    {
-     "algorithm": "SHA1",
-     "checksumValue": "2b8b815229aa8a61e483fb4ba0588b8b6c491890"
-    },
-    {
-     "algorithm": "SHA256",
-     "checksumValue": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
-    }
-   ],
-   "licenseConcluded": "Apache-2.0",
-   "licenseInfoInFiles": [
-    "Apache-2.0"
-   ],
-   "copyrightText": "NOASSERTION",
-   "fileTypes": [
-    "TEXT"
-   ]
-  },
-  {
-   "fileName": "./games/world-of-realms/vendor/github.com/ebitengine/purego/LICENSE",
    "SPDXID": "SPDXRef-File-171",
    "checksums": [
     {
@@ -3977,8 +3977,52 @@
    ]
   },
   {
-   "fileName": "./games/world-of-realms/vendor/github.com/go-text/typesetting/LICENSE",
+   "fileName": "./games/world-of-realms/vendor/github.com/ebitengine/oto/v3/internal/oboe/LICENSE-oboe",
    "SPDXID": "SPDXRef-File-172",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "2b8b815229aa8a61e483fb4ba0588b8b6c491890"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    }
+   ],
+   "licenseConcluded": "Apache-2.0",
+   "licenseInfoInFiles": [
+    "Apache-2.0"
+   ],
+   "copyrightText": "NOASSERTION",
+   "fileTypes": [
+    "TEXT"
+   ]
+  },
+  {
+   "fileName": "./games/world-of-realms/vendor/github.com/ebitengine/purego/LICENSE",
+   "SPDXID": "SPDXRef-File-173",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "92170cdc034b2ff819323ff670d3b7266c8bffcd"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
+    }
+   ],
+   "licenseConcluded": "Apache-2.0",
+   "licenseInfoInFiles": [
+    "Apache-2.0"
+   ],
+   "copyrightText": "NOASSERTION",
+   "fileTypes": [
+    "TEXT"
+   ]
+  },
+  {
+   "fileName": "./games/world-of-realms/vendor/github.com/go-text/typesetting/LICENSE",
+   "SPDXID": "SPDXRef-File-174",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -4000,7 +4044,7 @@
   },
   {
    "fileName": "./games/world-of-realms/vendor/github.com/go-text/typesetting/harfbuzz/LICENSE",
-   "SPDXID": "SPDXRef-File-173",
+   "SPDXID": "SPDXRef-File-175",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -4022,7 +4066,7 @@
   },
   {
    "fileName": "./games/world-of-realms/vendor/github.com/hajimehoshi/ebiten/v2/LICENSE",
-   "SPDXID": "SPDXRef-File-174",
+   "SPDXID": "SPDXRef-File-176",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -4044,7 +4088,7 @@
   },
   {
    "fileName": "./games/world-of-realms/vendor/github.com/hajimehoshi/ebiten/v2/NOTICE.md",
-   "SPDXID": "SPDXRef-File-175",
+   "SPDXID": "SPDXRef-File-177",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -4066,7 +4110,7 @@
   },
   {
    "fileName": "./games/world-of-realms/vendor/github.com/jfreymuth/pulse/LICENSE",
-   "SPDXID": "SPDXRef-File-176",
+   "SPDXID": "SPDXRef-File-178",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -4088,7 +4132,7 @@
   },
   {
    "fileName": "./games/world-of-realms/vendor/github.com/srwiley/rasterx/LICENSE",
-   "SPDXID": "SPDXRef-File-177",
+   "SPDXID": "SPDXRef-File-179",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -4110,50 +4154,6 @@
   },
   {
    "fileName": "./games/world-of-realms/vendor/golang.org/x/image/LICENSE",
-   "SPDXID": "SPDXRef-File-178",
-   "checksums": [
-    {
-     "algorithm": "SHA1",
-     "checksumValue": "35ca00c1c9042b449d2d9b16234307841fe3a411"
-    },
-    {
-     "algorithm": "SHA256",
-     "checksumValue": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
-    }
-   ],
-   "licenseConcluded": "BSD-3-Clause",
-   "licenseInfoInFiles": [
-    "BSD-3-Clause"
-   ],
-   "copyrightText": "NOASSERTION",
-   "fileTypes": [
-    "TEXT"
-   ]
-  },
-  {
-   "fileName": "./games/world-of-realms/vendor/golang.org/x/sync/LICENSE",
-   "SPDXID": "SPDXRef-File-179",
-   "checksums": [
-    {
-     "algorithm": "SHA1",
-     "checksumValue": "35ca00c1c9042b449d2d9b16234307841fe3a411"
-    },
-    {
-     "algorithm": "SHA256",
-     "checksumValue": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
-    }
-   ],
-   "licenseConcluded": "BSD-3-Clause",
-   "licenseInfoInFiles": [
-    "BSD-3-Clause"
-   ],
-   "copyrightText": "NOASSERTION",
-   "fileTypes": [
-    "TEXT"
-   ]
-  },
-  {
-   "fileName": "./games/world-of-realms/vendor/golang.org/x/sys/LICENSE",
    "SPDXID": "SPDXRef-File-180",
    "checksums": [
     {
@@ -4175,7 +4175,7 @@
    ]
   },
   {
-   "fileName": "./games/world-of-realms/vendor/golang.org/x/text/LICENSE",
+   "fileName": "./games/world-of-realms/vendor/golang.org/x/sync/LICENSE",
    "SPDXID": "SPDXRef-File-181",
    "checksums": [
     {
@@ -4197,8 +4197,52 @@
    ]
   },
   {
-   "fileName": "./launcher-desktop/app/fonts/OFL.txt",
+   "fileName": "./games/world-of-realms/vendor/golang.org/x/sys/LICENSE",
    "SPDXID": "SPDXRef-File-182",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "35ca00c1c9042b449d2d9b16234307841fe3a411"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+    }
+   ],
+   "licenseConcluded": "BSD-3-Clause",
+   "licenseInfoInFiles": [
+    "BSD-3-Clause"
+   ],
+   "copyrightText": "NOASSERTION",
+   "fileTypes": [
+    "TEXT"
+   ]
+  },
+  {
+   "fileName": "./games/world-of-realms/vendor/golang.org/x/text/LICENSE",
+   "SPDXID": "SPDXRef-File-183",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "35ca00c1c9042b449d2d9b16234307841fe3a411"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+    }
+   ],
+   "licenseConcluded": "BSD-3-Clause",
+   "licenseInfoInFiles": [
+    "BSD-3-Clause"
+   ],
+   "copyrightText": "NOASSERTION",
+   "fileTypes": [
+    "TEXT"
+   ]
+  },
+  {
+   "fileName": "./launcher-desktop/app/fonts/OFL.txt",
+   "SPDXID": "SPDXRef-File-184",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -4220,7 +4264,7 @@
   },
   {
    "fileName": "./launcher-mobile/assets/fonts/MaterialIcons-NOTICE.txt",
-   "SPDXID": "SPDXRef-File-183",
+   "SPDXID": "SPDXRef-File-185",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -4242,7 +4286,7 @@
   },
   {
    "fileName": "./launcher-mobile/assets/fonts/OFL.txt",
-   "SPDXID": "SPDXRef-File-184",
+   "SPDXID": "SPDXRef-File-186",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -5180,12 +5224,12 @@
    "relatedSpdxElement": "SPDXRef-File-165"
   },
   {
-   "spdxElementId": "SPDXRef-Package-games-world-of-realms",
+   "spdxElementId": "SPDXRef-Package-games-touchline-manager",
    "relationshipType": "CONTAINS",
    "relatedSpdxElement": "SPDXRef-File-166"
   },
   {
-   "spdxElementId": "SPDXRef-Package-games-world-of-realms",
+   "spdxElementId": "SPDXRef-Package-games-touchline-manager",
    "relationshipType": "CONTAINS",
    "relatedSpdxElement": "SPDXRef-File-167"
   },
@@ -5260,19 +5304,29 @@
    "relatedSpdxElement": "SPDXRef-File-181"
   },
   {
-   "spdxElementId": "SPDXRef-Package-launcher-desktop",
+   "spdxElementId": "SPDXRef-Package-games-world-of-realms",
    "relationshipType": "CONTAINS",
    "relatedSpdxElement": "SPDXRef-File-182"
   },
   {
-   "spdxElementId": "SPDXRef-Package-launcher-mobile",
+   "spdxElementId": "SPDXRef-Package-games-world-of-realms",
    "relationshipType": "CONTAINS",
    "relatedSpdxElement": "SPDXRef-File-183"
   },
   {
-   "spdxElementId": "SPDXRef-Package-launcher-mobile",
+   "spdxElementId": "SPDXRef-Package-launcher-desktop",
    "relationshipType": "CONTAINS",
    "relatedSpdxElement": "SPDXRef-File-184"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-launcher-mobile",
+   "relationshipType": "CONTAINS",
+   "relatedSpdxElement": "SPDXRef-File-185"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-launcher-mobile",
+   "relationshipType": "CONTAINS",
+   "relatedSpdxElement": "SPDXRef-File-186"
   }
  ]
 }

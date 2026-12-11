@@ -57,7 +57,7 @@ func colonyModelPlanet(civ *CivData, env string) *Planet {
 
 func colonyBuildingMesh(civ *CivData, pc RGB, env string, kind, level int) *Mesh {
 	m := publicCityForm(civ, pc, env, kind, level)
-	return publicFitStructure(m, civ, kind, 'c', level == 2)
+	return bldV1Apply(publicFitStructure(m, civ, kind, 'c', level == 2), civ, "city", kind)
 }
 
 func publicCityForm(civ *CivData, pc RGB, env string, kind, level int) *Mesh {

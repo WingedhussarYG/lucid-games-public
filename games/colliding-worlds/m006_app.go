@@ -251,7 +251,7 @@ func (a *App) Update() error {
 	}
 	u := &a.ui
 	x, y := ebiten.CursorPosition()
-	u.mx, u.my = float64(x), float64(y)
+	u.mx, u.my = platformCursor(x, y, u.W, u.H) // 웹: 마우스 이벤트의 clientX/Y 와 캔버스 표시 크기로 계산
 	if shotMouse != nil {
 		u.mx, u.my = a.r.ToScreen(shotMouse[0], shotMouse[1], 0)
 	}

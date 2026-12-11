@@ -13,7 +13,7 @@ import type {Game,Database,Player,Team,Position,Fixture,LeagueId,Stats} from './
 export type * from './baseball-types';
 import {RULES,ZERO,DEFAULT_STRATEGY,random,clamp,isPitcher,overall,addDays,NATIONS,WEALTH,OWNER_STYLES} from './rules';
 import {seedTeams} from './teams';
-import {autoLineup,repairLineup,roster,maintainAIRoster,registrationIssues,refreshContractRoster} from './roster';
+import {autoLineup,repairLineup,roster,maintainAIRoster,registrationIssues,refreshContractRoster,carryPlan} from './roster';
 import {makeSchedule,progressPlayoffs,standings} from './schedule';
 import {seedTournaments,progressNationals,prepareNationalTeam,awaitingNationalRound} from './national';
 import {advancePlayerDay,recordAppearance,selectionScore} from './training';
@@ -46,7 +46,7 @@ export function createGame(db:Database,setup:Setup,seed=Date.now()>>>0):Game{
  if(setup.job!=='club')ensureSquadTeam(g,setup.nation,setup.nationalSquad||'SENIOR');
  for(const [role,team]of [['club',g.career.clubJob],['national',g.career.nationalJob]] as const)if(team){g.career.history.push({team,role,name:g.manager,from:g.day,to:null,w:0,l:0,t:0});if(role==='club')g.teams.find(t=>t.id===team)!.manager=g.manager;}
  if(setup.mode==='owner'){const team=teams.find(t=>t.id===setup.teamId)!;team.budget*=ownerBudgetMultiplier(setup.wealth);team.manager='이도윤';const record=g.career.history.find(r=>r.role==='club'&&r.to===null);if(record)record.name=team.manager;}
- g.fixtures=makeSchedule(teams,2026,(db as Database&{schedule?:{date:string;home:string;away:string}[]}).schedule);seedTournaments(g);g.fixtures.sort((a,b)=>a.date.localeCompare(b.date));initializeWorld(g);migratePeople(g);migrateCareerRatings(g);ensureContracts(g);ensureRedistribution(g);ensureDrafts(g);ensureAffiliations(g);processAIMarket(g);if(g.career.nationalJob)prepareNationalTeam(g,g.career.nationalJob);refreshOffers(g);g.news=[{date:g.day,text:`${g.manager}의 ${setup.mode==='owner'?'구단주':'감독'} 커리어가 시작되었습니다.`}];if(setup.founding)foundClub(g,setup.founding);return g;
+ g.fixtures=makeSchedule(teams,2026,(db as Database&{schedule?:{date:string;home:string;away:string}[]}).schedule);seedTournaments(g);g.fixtures.sort((a,b)=>a.date.localeCompare(b.date));initializeWorld(g);migratePeople(g);migrateCareerRatings(g);ensureContracts(g);ensureRedistribution(g);ensureDrafts(g);ensureAffiliations(g);processAIMarket(g);if(g.career.nationalJob)prepareNationalTeam(g,g.career.nationalJob);refreshOffers(g);g.news=[{date:g.day,text:`${g.manager}의 ${setup.mode==='owner'?'구단주':'감독'} 커리어가 시작되었습니다.`}];if(setup.founding)foundClub(g,setup.founding);appointBoard(g);return g;
 }
 export function userFixture(g:Game,f:Fixture){return [f.home,f.away].some(id=>id===g.career.clubJob||id===g.career.nationalJob);}
 export function focusedFixture(g:Game,f:Fixture,focus=g.scheduleFocus||'both'){
@@ -82,16 +82,21 @@ export function setScheduleFocus(g:Game,focus:Game['scheduleFocus']){
  g.scheduleFocus=focus;return g;
 }
 function poisson(g:Game,lambda:number){let k=0,p=1;const l=Math.exp(-lambda);do{k++;p*=random(g);}while(p>l);return k-1;}
-function quickResult(g:Game,f:Fixture){if(f.done)return;for(const id of [f.home,f.away]){maintainAIRoster(g,id);repairLineup(g,id);}const h=g.teams.find(t=>t.id===f.home)!,a=g.teams.find(t=>t.id===f.away)!;const strength=(id:string)=>{const ps=roster(g,id);return ps.length?ps.reduce((s,p)=>s+selectionScore(p),0)/ps.length:60;};const diff=strength(h.id)-strength(a.id);let hs=poisson(g,clamp(4.3+diff*.045,1.5,7.5)),as=poisson(g,clamp(4.05-diff*.045,1.5,7.5));if(hs===as&&(f.league==='GLB'||f.league==='NAT'||random(g)<.84)){if(random(g)<.52)hs++;else as++;}f.done=true;f.score=[hs,as];f.winner=hs===as?undefined:hs>as?h.id:a.id;
- recordFixture(g,f);if(f.league!=='NAT')for(const [t,runs]of [[h,hs],[a,as]] as [Team,number][]){const ps=roster(g,t.id),line=ps.filter(p=>t.lineup.order.includes(p.id));for(const p of line){const pa=4+(random(g)<.3?1:0),bb=random(g)<.35?1:0,ab=pa-bb,hits=Math.min(ab,poisson(g,.95+(overall(p)-65)*.012));const hr=hits&&random(g)<.09?1:0;p.stats.pa+=pa;p.stats.ab+=ab;p.stats.bb+=bb;p.stats.h+=hits;p.stats.hr+=hr;p.stats.so+=random(g)<.6?1:0;recordAppearance(p,f.date,0,pa);}const starter=ps.filter(p=>p.pos==='SP').sort((a,b)=>a.fatigue-b.fatigue)[0];if(starter){starter.stats.outs+=15+Math.floor(random(g)*5);starter.stats.er+=Math.min(t.id===h.id?as:hs,poisson(g,2.5));starter.stats.ks+=3+Math.floor(random(g)*5);recordAppearance(starter,f.date,85);}}
+// Every professional game runs on the match engine, so a club's runs always equal its players' box-score lines (BB-01).
+// engineStats.fallbacks counts the games that could not be staged and were settled as a bare score instead.
+import {appointBoard,settleBoard,closeBoardSeason,boardBarred} from './board-trust';
+export const engineStats={fallbacks:0};
+function quickResult(g:Game,f:Fixture){if(f.done)return;try{const m=createMatch(g,f,0);finishMatch(g,m);commitResult(g,m,true);return;}catch{engineStats.fallbacks++;}for(const id of [f.home,f.away]){maintainAIRoster(g,id);repairLineup(g,id);}const h=g.teams.find(t=>t.id===f.home)!,a=g.teams.find(t=>t.id===f.away)!;const strength=(id:string)=>{const ps=roster(g,id);return ps.length?ps.reduce((s,p)=>s+selectionScore(p),0)/ps.length:60;};const diff=strength(h.id)-strength(a.id);let hs=poisson(g,clamp(4.3+diff*.045,1.5,7.5)),as=poisson(g,clamp(4.05-diff*.045,1.5,7.5));if(hs===as&&(f.league==='GLB'||f.league==='NAT'||random(g)<.84)){if(random(g)<.52)hs++;else as++;}f.done=true;f.score=[hs,as];f.winner=hs===as?undefined:hs>as?h.id:a.id;
+ recordFixture(g,f);
 }
-export function refreshOffers(g:Game){const club=g.teams.filter(t=>t.league!=='NAT'&&t.id!==g.career.clubJob);const nationals=g.teams.filter(t=>t.league==='NAT'&&t.id!==g.career.nationalJob);g.offers=[...club.sort(()=>0).filter((_,i)=>i%6===Math.floor(random(g)*6)).slice(0,8).map(t=>({id:`club_${t.id}_${g.day}`,team:t.id,role:'club' as const,expires:addDays(g.day,30)})),...nationals.filter((_,i)=>i%4===0).map(t=>({id:`national_${t.id}_${g.day}`,team:t.id,role:'national' as const,expires:addDays(g.day,30)}))];}
+export function refreshOffers(g:Game){const club=g.teams.filter(t=>t.league!=='NAT'&&t.id!==g.career.clubJob&&!boardBarred(g,t.id));const nationals=g.teams.filter(t=>t.league==='NAT'&&t.id!==g.career.nationalJob);g.offers=[...club.sort(()=>0).filter((_,i)=>i%6===Math.floor(random(g)*6)).slice(0,8).map(t=>({id:`club_${t.id}_${g.day}`,team:t.id,role:'club' as const,expires:addDays(g.day,30)})),...nationals.filter((_,i)=>i%4===0).map(t=>({id:`national_${t.id}_${g.day}`,team:t.id,role:'national' as const,expires:addDays(g.day,30)}))];}
 function coachResult(g:Game,f:Fixture){
  const owned=[f.home,f.away].filter(id=>id===g.career.clubJob||id===g.career.nationalJob);
  const saved=owned.map(id=>({team:g.teams.find(t=>t.id===id)!,lineup:structuredClone(g.teams.find(t=>t.id===id)!.lineup)}));
- for(const {team} of saved)team.lineup=autoLineup(roster(g,team.id),team.lineup.strategy);
+ for(const {team,lineup} of saved){const ps=roster(g,team.id);team.lineup=carryPlan(lineup,autoLineup(ps,team.lineup.strategy),new Set(ps.map(p=>p.id)));}
  const m=createMatch(g,f,undefined,true);finishMatch(g,m);commitResult(g,m);
- for(const {team,lineup} of saved)team.lineup=lineup;
+ // The assistant's game still uses up the manager's rotation turn.
+ for(const {team,lineup} of saved){const used=team.lineup;team.lineup=lineup;if(used.nextStarter)team.lineup.nextStarter=used.nextStarter;if(used.starterNote)team.lineup.starterNote=used.starterNote;}
  f.managedBy='assistant';
  g.news.unshift({date:f.date,text:`${owned.map(id=>g.teams.find(t=>t.id===id)!.short).join(' · ')} 수석코치 대행 · ${g.teams.find(t=>t.id===f.away)!.short} ${f.score![1]} : ${f.score![0]} ${g.teams.find(t=>t.id===f.home)!.short}`});
 }
@@ -106,12 +111,12 @@ export function afterResult(g:Game,attended?:Fixture){
   if(own&&(f.date<g.day||opposite||!!focusJob&&![f.home,f.away].includes(focusJob)))coachResult(g,f);
   else if(!own){if(f.league==='NAT'){const m=createMatch(g,f);finishMatch(g,m);commitResult(g,m);}else quickResult(g,f);}
  }
- progressNationals(g);progressPlayoffs(g);g.news=g.news.slice(0,80);
+ progressNationals(g);progressPlayoffs(g);settleBoard(g);g.news=g.news.slice(0,80);
 }
 export function nextDay(g:Game){initializeWorld(g);migrateCareerRatings(g);processContractDay(g);processRedistributionDay(g);if(pendingRedistribution(g))throw Error('이적 시장의 재분배 드래프트에서 지명하거나 위임하세요.');processDraftDay(g);if(pendingDraft(g))throw Error('신인 드래프트에서 지명을 완료하거나 스카우트에게 위임하세요.');if(g.match)throw Error('진행 중인 경기 결과부터 확정하세요.');const own=nextFixture(g);if(own&&own.date<=g.day)throw Error('오늘 배정된 경기를 먼저 진행하세요.');afterResult(g);accruePayroll(g);advancePlayerDay(g,g.day);g.day=addDays(g.day,1);for(const p of g.players)mirrorHealth(g,p);progressNationals(g);for(const p of g.players){if(p.contract?.status!=='normal')continue;const t=g.teams.find(t=>t.id===p.team);if(g.day.endsWith('-01')&&p.level!=='active'&&p.age<26&&overall(p)<p.potential){const gain=.4+(t?.facilities.training||1)*.15+(t?.staff.coach||60)/200;const grow=(v:number)=>Math.round(clamp(v+gain,1,p.potential)*100)/100;p.contact=grow(p.contact);p.power=grow(p.power);p.stuff=grow(p.stuff);p.control=grow(p.control);}}
  if(g.day.endsWith('-01')){refreshOffers(g);monthlyOperations(g);affiliateMonthly(g);}
  processContractDay(g);processRedistributionDay(g);processAIMarket(g);processDraftDay(g);if(g.day===`${g.year}-12-01`)settleTax(g);
- for(const p of g.postings)if(p.status==='open'&&p.expires<g.day){p.status='expired';g.news.unshift({date:g.day,text:'포스팅 협상 기간이 종료되어 원소속팀에 잔류합니다.'});}reviewFreeAgents(g);officeDay(g);return g;}
+ for(const p of g.postings)if(p.status==='open'&&p.expires<g.day){p.status='expired';g.news.unshift({date:g.day,text:'포스팅 협상 기간이 종료되어 원소속팀에 잔류합니다.'});}reviewFreeAgents(g);officeDay(g);settleBoard(g);return g;}
 export function advanceToNext(g:Game,maxDays=370,throughOffseason=false){
  if(g.match)return g;
  const first=nextFixture(g),waiting=pendingMatchup(g,first);
@@ -141,6 +146,6 @@ export function advanceToNext(g:Game,maxDays=370,throughOffseason=false){
  }
  return g;
 }
-export function nextSeason(g:Game){if(g.match||g.fixtures.some(f=>!f.done&&f.date<=`${g.year}-12-31`))throw Error('남은 시즌 경기를 먼저 마치세요.');processDraftDay(g,true);settleTax(g);const opening=`${g.year+1}-03-01`;for(let day=g.day;day<opening;day=addDays(day,1)){g.day=day;processContractDay(g);processRedistributionDay(g);if(pendingRedistribution(g))return g;advancePlayerDay(g,day);if(day.endsWith('-01')){g.day=day;monthlyOperations(g);affiliateMonthly(g);officeDay(g);}}for(const lid of ['GLB','KDL','JDL','TDL'] as LeagueId[])for(const r of standings(g,lid))g.history.push({year:g.year,...r});g.year++;g.day=opening;g.round=0;const outgoingClubs=new Map(g.players.map(p=>[p.id,p.team]));for(const p of g.players){mirrorHealth(g,p);p.age++;p.stats=ZERO();p.demotions=0;p.fatigue=0;const c=contractOf(g,p);if(c.league!=='GLB')p.service+=p.level==='active'?1:0;if(c.proDays>=90)c.fullSeasons++;if(!p.internationalOnly&&p.contractEnd<g.year&&c.status!=='restricted'&&!(c.rule5&&!c.rule5.complete)&&!(c.second&&!c.second.complete)){p.team='FA';p.level='reserve';p.forty=false;}}
+export function nextSeason(g:Game){if(g.match||g.fixtures.some(f=>!f.done&&f.date<=`${g.year}-12-31`))throw Error('남은 시즌 경기를 먼저 마치세요.');processDraftDay(g,true);settleTax(g);const opening=`${g.year+1}-03-01`;for(let day=g.day;day<opening;day=addDays(day,1)){g.day=day;processContractDay(g);processRedistributionDay(g);if(pendingRedistribution(g))return g;advancePlayerDay(g,day);if(day.endsWith('-01')){g.day=day;monthlyOperations(g);affiliateMonthly(g);officeDay(g);}}closeBoardSeason(g);for(const lid of ['GLB','KDL','JDL','TDL'] as LeagueId[])for(const r of standings(g,lid))g.history.push({year:g.year,...r});g.year++;g.day=opening;g.round=0;const outgoingClubs=new Map(g.players.map(p=>[p.id,p.team]));for(const p of g.players){mirrorHealth(g,p);p.age++;p.stats=ZERO();p.demotions=0;p.fatigue=0;const c=contractOf(g,p);if(c.league!=='GLB')p.service+=p.level==='active'?1:0;if(c.proDays>=90)c.fullSeasons++;if(!p.internationalOnly&&p.contractEnd<g.year&&c.status!=='restricted'&&!(c.rule5&&!c.rule5.complete)&&!(c.second&&!c.second.complete)){p.team='FA';p.level='reserve';p.forty=false;}}
  rolloverPlayers(g,outgoingClubs);ensureDrafts(g);for(const t of g.teams.filter(t=>t.league!=='NAT')){activateRoster(g,t);}
- g.playoffs=[];g.fixtures=makeSchedule(g.teams,g.year);seedTournaments(g);refreshOffers(g);g.news.unshift({date:g.day,text:`${g.year} 시즌 개막. 계약 만료·은퇴와 선수 육성을 반영했습니다. 새 신인은 리그별 드래프트에서 지명하세요.`});g.news=g.news.slice(0,80);officeDay(g);return g;}
+ g.playoffs=[];g.fixtures=makeSchedule(g.teams,g.year);seedTournaments(g);refreshOffers(g);g.news.unshift({date:g.day,text:`${g.year} 시즌 개막. 계약 만료·은퇴와 선수 육성을 반영했습니다. 새 신인은 리그별 드래프트에서 지명하세요.`});g.news=g.news.slice(0,80);officeDay(g);settleBoard(g);return g;}

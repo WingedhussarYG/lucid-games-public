@@ -6,7 +6,7 @@ import {youthPitchAllowance,type YouthPitchRule} from './youth-pitching';
 import {rosterLimit,pitcherQuota} from './international-calendar';
 import {baseballStrategy,coachProfile,coachFit} from './coaching-profiles';
 import {canParticipate,canRegister,contractOf,optionAssignment,checkMinorAssignment,registerMajor,registeredCount,registrationSpace} from './contracts';
-import type {Game,Player,Team,Lineup,Position,LeagueId,Level,Tournament} from './baseball-types';
+import type {Game,Player,Team,Lineup,Position,LeagueId,Level,Tournament,RotationPolicy} from './baseball-types';
 import {isPitcher,overall,DEFAULT_STRATEGY,addDays,activeLimit,rule,daysBetween,clamp} from './rules';
 import {selectionScore} from './training';
 import {eligibleForNationalTeam,realPersonId} from './player-nationality';
@@ -52,7 +52,7 @@ export function autoSelectLineup(g:Game,team:string,orderOnly=false){
  if(![g.career.clubJob,g.career.nationalJob].includes(team))throw Error('지휘 중인 팀이 아닙니다.');
  const t=g.teams.find(t=>t.id===team)!,ps=roster(g,team);
  if(orderOnly&&t.lineup.order.some(id=>!ps.some(p=>p.id===id)))throw Error('출전 가능한 선수를 먼저 자동 선발하세요.');
- t.lineup=orderOnly?battingOrder(t.lineup,ps):autoLineup(ps,t.lineup.strategy);return g;
+ t.lineup=orderOnly?battingOrder(t.lineup,ps):{...autoLineup(ps,t.lineup.strategy),...(t.lineup.rotationPolicy?{rotationPolicy:t.lineup.rotationPolicy}:{})};return g;
 }
 export function maintainAIRoster(g:Game,team:string,delegate=false){
  const t=g.teams.find(t=>t.id===team);if(!t||t.league==='NAT'||team===g.career.clubJob&&g.career.mode!=='owner'&&!delegate)return;
@@ -75,7 +75,7 @@ export function maintainAIRoster(g:Game,team:string,delegate=false){
  for(let guard=0;guard<9;guard++){const active=roster(g,team);if(active.filter(p=>!isPitcher(p)).length>=9)break;const bat=eligible.find(p=>!isPitcher(p)&&p.level!=='active'&&p.team===team);if(!bat)break;
   if(active.length>=activeLimit(g,t.league as LeagueId)){const pitchers=active.filter(isPitcher).sort((a,b)=>overall(a)-overall(b));const out=pitchers.length>10?pitchers.find(p=>{if(t.league!=='GLB')return true;try{checkMinorAssignment(g,p);return true;}catch{return false;}}):undefined;if(!out)break;if(t.league==='GLB')optionAssignment(g,out);out.level=t.league==='GLB'?'AAA':'reserve';out.returnDate=addDays(g.day,10);}
   const prior=bat.level,forty=bat.forty;bat.level='active';if(t.league==='GLB')bat.forty=true;if(registrationIssues(g,team).length){bat.level=prior;bat.forty=forty;break;}noteClubPromotion(g,t,bat,prior);contractOf(g,bat).optionStart='';if(t.league==='GLB')registerMajor(g,bat);}
- t.lineup=autoLineup(roster(g,team),t.lineup.strategy);
+ {const ps=roster(g,team),built=autoLineup(ps,t.lineup.strategy);t.lineup=userManaged(g,team)?carryPlan(t.lineup,built,new Set(ps.map(p=>p.id))):built;}
 }
 // Existing careers must preserve 40-man rights. Rebuilding all rosters on a
 // staff change or January rollover used to silently clear those protections.
@@ -98,7 +98,7 @@ export function refreshContractRoster(g:Game,t:Team){
  const healthy=all.filter(p=>canRegister(p)&&selectionHealthy(g,p)&&p.returnDate<=g.day),chosen=autoLineup(healthy);
  const ranked=[...new Set([...chosen.order,...healthy.filter(isPitcher).sort((a,b)=>overall(b)-overall(a)).slice(0,13).map(p=>p.id),...healthy.sort((a,b)=>overall(b)-overall(a)).map(p=>p.id)])];
  for(const id of ranked){if(all.filter(p=>p.level==='active').length>=activeLimit(g,t.league as LeagueId))break;const p=all.find(p=>p.id===id);if(!p||p.level==='active')continue;const old=p.level,forty=p.forty;p.level='active';if(t.league==='GLB')p.forty=true;if(registrationIssues(g,t.id).length){p.level=old;p.forty=forty;}else{noteClubPromotion(g,t,p,old);if(t.league==='GLB')registerMajor(g,p);}}
- t.lineup=autoLineup(roster(g,t.id),t.lineup.strategy);
+ {const ps=roster(g,t.id),built=autoLineup(ps,t.lineup.strategy);t.lineup=userManaged(g,t.id)?carryPlan(t.lineup,built,new Set(ps.map(p=>p.id))):built;}
 }
 export function repairLineup(g:Game,team:string,available=roster(g,team)){
  const t=g.teams.find(t=>t.id===team)!;const batters=available.filter(p=>!isPitcher(p));
@@ -109,7 +109,79 @@ export function repairLineup(g:Game,team:string,available=roster(g,team)){
  for(let i=0;i<9;i++)if(!order[i]){const pos=positions[i],fit=(p:Player)=>selectionScore(p)+(pos==='DH'?0:p.pos===pos?28:p.secondary.includes(pos)?24:0);const p=batters.filter(p=>!seen.has(p.id)).sort((a,b)=>fit(b)-fit(a)||a.id.localeCompare(b.id))[0];if(p){order[i]=p.id;seen.add(p.id);}}
  t.lineup.order=order;t.lineup.positions=positions;const pitchers=new Set(available.filter(p=>isPitcher(p)||p.secondary.includes('SP')).map(p=>p.id));t.lineup.rotation=[...new Set(t.lineup.rotation.filter(id=>pitchers.has(id)))];if(t.lineup.rotation.length<3)t.lineup.rotation=built.rotation;
 }
-export function readyStarter(g:Game,team:string,limit?:number,pitchRule?:YouthPitchRule){const t=g.teams.find(t=>t.id===team)!;const ps=roster(g,team).filter(p=>isPitcher(p)||p.secondary.includes('SP'));const eligible=ps.filter(p=>canPitch(g,p,limit,pitchRule));const ranked=(limit?eligible:ps).sort((a,b)=>starterScore(b,t)-starterScore(a,t));if(!ranked[0])throw Error('등판 가능한 투수가 없습니다. 콜업 또는 대표팀 명단을 확인하세요.');return ranked[0];}
+// ---- Starter order (BB-02) -------------------------------------------------
+// 'fixed'     : the rotation array is the order. The pitcher whose turn it is starts; if he cannot, the next
+//               one in order moves up (the reason is recorded) and the order continues after whoever started.
+// 'available' : any rotation member who can start, longest rest first.
+// AI clubs, owner-mode clubs and assistant-run games of AI clubs always use 'available'.
+export type StarterPlan={id:string;planned:string;policy:RotationPolicy;reason:string;skipped:{id:string;reason:string}[];next:string};
+export const STARTER_REST_DAYS=5;
+export const userManaged=(g:Game,team:string)=>g.career.mode!=='owner'&&(team===g.career.clubJob||team===g.career.nationalJob);
+export const rotationPolicy=(g:Game,t:Team):RotationPolicy=>userManaged(g,t.id)?(t.lineup.rotationPolicy||'fixed'):'available';
+// Empty string: able to start on that day.
+export function starterBlock(g:Game,p:Player,day=g.day,limit?:number,pitchRule?:YouthPitchRule){
+ if(!selectionHealthy(g,p))return '부상';
+ if((limit||pitchRule)&&!canPitch(g,p,limit,pitchRule))return '대회 의무 휴식';
+ const rest=daysBetween(p.lastPitch||'2020-01-01',day),ahead=Math.max(0,daysBetween(g.day,day));
+ if(p.lastPitch&&p.lastPitchCount>=50&&rest<STARTER_REST_DAYS)return '휴식일 부족';
+ if(p.lastPitch&&p.lastPitchCount>=25&&rest<2)return '연투 제한';
+ if(p.fatigue-ahead*11>=45)return '피로 누적';
+ return '';
+}
+export function starterPlan(g:Game,team:string,options:{limit?:number;pitchRule?:YouthPitchRule;day?:string}={}):StarterPlan{
+ const t=g.teams.find(t=>t.id===team)!,day=options.day||g.day,user=userManaged(g,team);
+ let ps=roster(g,team).filter(p=>isPitcher(p)||p.secondary.includes('SP'));
+ // An AI club must always be able to play: borrow from the wider squad rather than stop the calendar.
+ if(!ps.length&&!user){const all=roster(g,team,false).filter(p=>selectionHealthy(g,p));ps=all.filter(isPitcher);if(!ps.length)ps=all;}
+ const pool=options.limit||options.pitchRule?ps.filter(p=>canPitch(g,p,options.limit,options.pitchRule)):ps;
+ if(!pool.length)throw Error('등판 가능한 투수가 없습니다. 콜업 또는 대표팀 명단을 확인하세요.');
+ const byId=new Map(ps.map(p=>[p.id,p])),policy=rotationPolicy(g,t),rot=[...new Set(t.lineup.rotation)].filter(id=>byId.has(id));
+ const block=(p:Player)=>starterBlock(g,p,day,options.limit,options.pitchRule),rest=(p:Player)=>daysBetween(p.lastPitch||'2020-01-01',day);
+ const skipped:StarterPlan['skipped']=[],start=Math.max(0,rot.indexOf(t.lineup.nextStarter||''));
+ let chosen='',planned=rot[start]||'',next=rot[start]||'';
+ if(policy==='fixed'){for(let i=0;i<rot.length;i++){const id=rot[(start+i)%rot.length],why=block(byId.get(id)!);if(!why){chosen=id;next=rot[(start+i+1)%rot.length];break;}skipped.push({id,reason:why});}}
+ else{const open=rot.filter(id=>{const why=block(byId.get(id)!);if(why)skipped.push({id,reason:why});return !why;}).map(id=>byId.get(id)!).sort((a,b)=>rest(b)-rest(a)||starterScore(b,t)-starterScore(a,t)||a.id.localeCompare(b.id));chosen=open[0]?.id||'';planned=chosen;next='';}
+ let reason='';
+ if(chosen){if(policy==='fixed'&&chosen!==planned)reason=`${byId.get(planned)!.name} ${skipped[0].reason} · 다음 순번 ${byId.get(chosen)!.name} 등판`;}
+ else{
+  // Nobody in the rotation can go: a spot starter from outside it, and the order itself does not move.
+  const rank=(list:Player[])=>list.slice().sort((a,b)=>starterScore(b,t)-starterScore(a,t)||a.id.localeCompare(b.id));
+  const spot=rank(pool.filter(p=>!rot.includes(p.id)&&!block(p)))[0];
+  const forced=spot||pool.slice().sort((a,b)=>rest(b)-rest(a)||starterScore(b,t)-starterScore(a,t)||a.id.localeCompare(b.id))[0];
+  chosen=forced.id;if(!planned)planned=chosen;
+  reason=spot?`로테이션 전원 등판 불가 · 임시 선발 ${forced.name}`:`가용 투수 부족 · ${forced.name} 강행 등판`;
+ }
+ return {id:chosen,planned,policy,reason,skipped,next};
+}
+export function readyStarter(g:Game,team:string,limit?:number,pitchRule?:YouthPitchRule){
+ const t=g.teams.find(t=>t.id===team)!,plan=starterPlan(g,team,{limit,pitchRule}),p=g.players.find(p=>p.id===plan.id)!;
+ if(plan.policy==='fixed'&&plan.next)t.lineup.nextStarter=plan.next;else delete t.lineup.nextStarter;
+ if(userManaged(g,team)||team===g.career.clubJob)t.lineup.starterNote={date:g.day,id:plan.id,planned:plan.planned,reason:plan.reason};
+ return p;
+}
+// Keep the manager's rotation plan when a lineup is rebuilt (assistant games, roster refresh, auto-select).
+export function carryPlan(from:Lineup,to:Lineup,valid?:Set<string>):Lineup{
+ const rot=[...new Set(valid?from.rotation.filter(id=>valid.has(id)):from.rotation)];
+ return {...to,...(rot.length>=3?{rotation:rot}:{}),...(from.rotationPolicy?{rotationPolicy:from.rotationPolicy}:{}),...(from.nextStarter?{nextStarter:from.nextStarter}:{}),...(from.starterNote?{starterNote:from.starterNote}:{})};
+}
+export function setRotationPolicy(g:Game,team:string,policy:RotationPolicy){
+ if(g.match)throw Error('경기 결과를 확정한 후 라인업을 변경하세요.');if(g.career.mode==='owner')throw Error('구단주 모드에서는 감독이 라인업을 결정합니다.');
+ if(![g.career.clubJob,g.career.nationalJob].includes(team))throw Error('지휘 중인 팀이 아닙니다.');if(!['fixed','available'].includes(policy))throw Error('선발 순서 정책을 선택하세요.');
+ const t=g.teams.find(t=>t.id===team)!;t.lineup.rotationPolicy=policy;if(policy==='available')delete t.lineup.nextStarter;return g;
+}
+export function setNextStarter(g:Game,team:string,id:string){
+ if(g.match)throw Error('경기 결과를 확정한 후 라인업을 변경하세요.');if(g.career.mode==='owner')throw Error('구단주 모드에서는 감독이 라인업을 결정합니다.');
+ if(![g.career.clubJob,g.career.nationalJob].includes(team))throw Error('지휘 중인 팀이 아닙니다.');
+ const t=g.teams.find(t=>t.id===team)!;if(!t.lineup.rotation.includes(id))throw Error('로테이션에 등록된 투수를 선택하세요.');t.lineup.nextStarter=id;return g;
+}
+// A club the user does not run must field nine: fill gaps from the whole squad instead of throwing.
+export function emergencyLineup(g:Game,team:string){
+ const t=g.teams.find(t=>t.id===team)!,seen=new Set(t.lineup.order.filter(Boolean));if(seen.size===9&&t.lineup.order.length===9)return;
+ const all=roster(g,team,false).filter(p=>selectionHealthy(g,p)),pool=[...all.filter(p=>!isPitcher(p)).sort((a,b)=>overall(b)-overall(a)),...all.filter(isPitcher).sort((a,b)=>overall(b)-overall(a))];
+ const order:string[]=[],used=new Set<string>();
+ for(let i=0;i<9;i++){let id=t.lineup.order[i];if(!id||used.has(id)){id=pool.find(p=>!used.has(p.id)&&!seen.has(p.id))?.id||pool.find(p=>!used.has(p.id))?.id||'';}if(id)used.add(id);order.push(id);}
+ t.lineup.order=order;if(t.lineup.positions.length!==9)t.lineup.positions=['C','SS','CF','2B','3B','1B','LF','RF','DH'];
+}
 function starterScore(p:Player,t:Team){return selectionScore(p)+(p.pos==='SP'||p.secondary.includes('SP')?16:0)+(t.lineup.rotation.includes(p.id)?10:0)-p.fatigue*.5;}
 export function canPitch(g:Game,p:Player,wdcLimit?:number,pitchRule?:YouthPitchRule){if(pitchRule)return selectionHealthy(g,p)&&youthPitchAllowance(p,g.day,pitchRule)>0;if(!selectionHealthy(g,p))return false;if(!wdcLimit)return true;const rest=daysBetween(p.lastPitch||'2020-01-01',g.day);const consecutive=p.previousPitch&&daysBetween(p.previousPitch,p.lastPitch)===1;return rest>(p.lastPitchCount>=50?4:p.lastPitchCount>=30||consecutive?1:0);}
 export function registrationIssues(g:Game,team:string,players=roster(g,team,false).filter(p=>p.level==='active')){const t=g.teams.find(t=>t.id===team)!;if(t.league==='NAT')return [];const errors:string[]=[];if(players.length>activeLimit(g,t.league))errors.push(`1군 등록은 최대 ${activeLimit(g,t.league)}명입니다.`);if(t.league==='GLB'){const max=activeLimit(g,'GLB')===28?14:13;if(players.filter(isPitcher).length>max)errors.push(`투수는 최대 ${max}명입니다.`);if(g.players.filter(p=>p.team===team&&countsOnFortyMan(g.day,p)).length>40)errors.push('40인 보호명단에 자리가 없습니다.');}

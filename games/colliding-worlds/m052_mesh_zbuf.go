@@ -439,6 +439,15 @@ func zLight(c RGB, n, light V3, mt Mat) RGB {
 		c.G * (amb*0.97 + 0.74*d*1.0),
 		c.B * (amb*1.12 + 0.74*d*0.82),
 	}
+	if hdModels && light == unitLight {
+		// units: warm bounce from the ground on down-facing surfaces, and a rim light on surfaces
+		// that turn away from the camera, so that a model reads against the terrain
+		g := 0.5 - 0.5*n.Z
+		col = RGB{col.R + c.R*0.08*g, col.G + c.G*0.06*g, col.B + c.B*0.03*g}
+		rim := 1 - math.Max(0, n.Dot(viewDir))
+		rim = rim * rim * rim * 0.28 * (0.35 + 0.65*clamp01(n.Z+0.6))
+		col = RGB{col.R + rim*(0.45+0.55*c.R), col.G + rim*(0.47+0.53*c.G), col.B + rim*(0.52+0.48*c.B)}
+	}
 	if hdModels && mt == MatPaint {
 
 		hv := light.Add(viewDir).Norm()

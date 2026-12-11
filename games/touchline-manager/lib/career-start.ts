@@ -35,7 +35,7 @@ const eligible=result.slots.filter(acceptsSlotMode);
  if(!latest||skipRecent)return base;
  onStage('career');
  try{
-  const loaded=await requestJson<{game:Game;slot:CloudSlot}>(`/api/saves/${latest.slot}`,{headers,signal},1,{timeoutMs:25_000});
+  const loaded=await requestJson<{game:Game;slot:CloudSlot}>(`/api/saves/${latest.slot}`,{headers,signal},1,{timeoutMs:90_000});
   if(signal.aborted)throw new DOMException('The request was cancelled.','AbortError');
   return {...base,loaded:{game:validateGame(unpackGame(loaded.game)),slot:loaded.slot}};
  }catch(error){

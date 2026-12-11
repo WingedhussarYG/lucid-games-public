@@ -57,3 +57,13 @@ footer{margin-top:46px;padding-top:22px;padding-bottom:40px;border-top:3px doubl
 .guide-row{margin:4px 0 18px}
 .guide-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 18px;border:2px solid var(--teal);border-radius:8px;background:var(--card);color:var(--teal);font-weight:700;text-decoration:none}
 .guide-link:hover,.guide-link:focus-visible{background:var(--teal);color:var(--card)}
+/* user mods (pages/home-mods.mjs) */
+.mod-limits{margin:0 0 16px;padding-left:1.2em;color:var(--soft);font-size:.95rem}.mod-limits li{margin:0 0 6px}
+#mod-review{margin:16px 0 0;padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:8px}#mod-review p{margin:0 0 6px;font-weight:700}#mod-review .files{margin:0 0 14px}
+#mod-status{min-height:1.6em;margin:14px 0 0;font-weight:600}#mod-status[data-state=error]{color:var(--red)}
+.mods{list-style:none;margin:0;padding:0}.mods>li{margin:0 0 12px;padding:14px 16px;border:1px solid var(--line);border-radius:8px}.mods>li.none{border-style:dashed;color:var(--soft)}
+.mods h4{margin:0;font-size:1.05rem;line-height:1.35}.mods h4 small{margin-left:8px;color:var(--soft);font-weight:400}.mods .about{margin:4px 0 0;color:var(--soft);font-size:.93rem}
+.mods .use{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin:10px 0 12px}.mods .use>b{flex-basis:100%;font-size:.9rem;color:var(--soft)}
+.mods .use label{display:inline-flex;align-items:center;gap:8px;min-height:36px;cursor:pointer}.mods .use input{width:20px;height:20px;accent-color:var(--teal)}
+.mods .use .off{color:var(--soft);font-size:.93rem}
+:lang(ja) .mod-limits,:lang(zh) .mod-limits{word-break:normal}

@@ -192,12 +192,41 @@ addEventListener('message', e => { if (e.origin === location.origin && e.source 
 let storage = null;
 const src = () => G.kind === 'static' ? 'app/?lang=' + I.lang() : 'frame/?mode=' + mode;
 const drain = async () => { try { await Promise.race([G.kind === 'static' ? storage?.drain() : frame.contentWindow.lgpDrain?.(), new Promise(r => setTimeout(r, 8000))]); } catch {} };
+// User mods (runtime/mods.js): data and pictures the visitor installed in this browser and switched on for this game on
+// the home page. They never leave the browser. The note in localStorage says whether there are any, so a visitor without
+// mods loads nothing here. With mods: the service worker that answers the game's /api/mods and /__lucid_mods/ has to
+// control this page before the game starts (a forced reload leaves a page without it: reloaded once), the manifest is
+// checked again and handed to the game (the sports games' frame takes it as window.__PORTABLE__.mods in bridge.mjs; the
+// strategy games' page is told by build.py's line in their app/index.html and asks /api/mods), and the bar says that the game is modded.
+// Anything that fails here leaves the game running with its stock data, as without mods.
+const modsButton = document.getElementById('lgp-mods'), MODS_RELOAD = 'lgp.modsReload';
+const modsShow = (key, n = 0) => { modsButton.hidden = !key; modsButton.dataset.state = key; modsButton.dataset.count = String(n); modsButton.textContent = I.t(key).replace('{n}', n); modsButton.title = key ? I.t(key === 'modsBadge' ? 'modsBadgeTip' : 'modsOffTip') : ''; };
+modsButton.addEventListener('click', () => { if (modsButton.dataset.state === 'modsOffBadge') location.reload(); });
+async function modsOpen() {
+  let on = 0; try { on = JSON.parse(localStorage.getItem('lgp.mods') || 'null')?.on?.[G.slug] || 0; } catch {}
+  if (!on) return;
+  try {
+    await import('/_site/mods.js'); const M = globalThis.lgpMods, info = await M.gameInfo(G.slug);
+    if (!info?.modApi) return;
+    if (!await M.worker()) {
+      let again = false; try { again = !sessionStorage.getItem(MODS_RELOAD); if (again) sessionStorage.setItem(MODS_RELOAD, '1'); } catch {}
+      if (again) { location.reload(); return new Promise(() => {}); }
+      return modsShow('modsOffBadge');
+    }
+    try { sessionStorage.removeItem(MODS_RELOAD); } catch {}
+    const manifest = await M.active(G.slug, info); if (!manifest) return;
+    delete manifest.rev; window.lgpModsManifest = manifest; modsShow('modsBadge', manifest.mods.length);
+  } catch (e) { console.warn(e); modsShow('modsOffBadge'); }
+}
+// the game's frame could not use the mods after all (it is not under the service worker): say so
+addEventListener('message', e => { if (e.origin === location.origin && e.source === frame.contentWindow && e.data?.lgpMods === 'off' && window.lgpModsManifest) modsShow('modsOffBadge'); });
 await driveOpen();
+await modsOpen();
 try {
   if (G.kind === 'static') { storage = await window.lgpRts.mount(G.slug, report); window.lucidRTSStorage = storage; report('stSaved'); }
   retitle(); frame.src = src();
 } catch (e) { report('stFailed'); console.error(e); }
-document.addEventListener('lgp:language', async () => { retitle(); if (state) report(state); if (folder) folderShow(folderButton.dataset.state); if (DR) driveShow(driveButton.dataset.state, driveNote.hidden ? '' : driveNote.textContent); await drain(); frame.src = src(); });
+document.addEventListener('lgp:language', async () => { retitle(); if (state) report(state); if (!modsButton.hidden) modsShow(modsButton.dataset.state, modsButton.dataset.count); if (folder) folderShow(folderButton.dataset.state); if (DR) driveShow(driveButton.dataset.state, driveNote.hidden ? '' : driveNote.textContent); await drain(); frame.src = src(); });
 document.getElementById('lgp-home').addEventListener('click', async e => {
   e.preventDefault(); const href = e.currentTarget.href; await drain();
   await Promise.race([Promise.all([folderLive && folderMirror(), driveDirty && DR?.live() && !driveHeld && driveMirror()]), new Promise(r => setTimeout(r, 15000))]); location.href = href;

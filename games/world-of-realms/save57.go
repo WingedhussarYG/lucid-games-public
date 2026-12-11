@@ -91,6 +91,11 @@ func migrateSave57(s *SaveGame) {
 }
 
 func loadCampaign57(s SaveGame) *Mission {
+	if s.CampaignLegacyLevant62 && campData[s.CI].Name == levantName62 {
+		if m := loadLevantLegacy62(s.CI); m != nil {
+			return m
+		}
+	}
 	if campData[s.CI].Civ == "yamato_court" && (s.RulesRevision < 57 || s.CampaignLegacyYamato57) {
 		current := campData[s.CI].Ms[s.MI]
 		campData[s.CI].Ms[s.MI] = legacyYamato57().Ms[s.MI]

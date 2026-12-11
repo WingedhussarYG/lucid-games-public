@@ -1,6 +1,6 @@
 package main
 
-// 유럽 캠페인 2: 스포르차, 바리, 블라드 드라큘라, 이바일로, 쾨텐 칸 (독자 시나리오)
+// 유럽 캠페인 2: 스포르차, 바리, 블라드 3세 드러쿨레아, 이바일로, 쾨텐 칸 (독자 시나리오)
 
 func euSforza() Camp {
 	c := Camp{RecoveredHistory: true, Cont: "유럽", Name: "스포르차", Civ: "comuni", Era: "1424–1450", Desc: "용병 대장 프란체스코 스포르차가 밀라노 공작이 되기까지.", Ms: []*Scn{
@@ -96,7 +96,7 @@ func euSforza() Camp {
 }
 
 func euVlad() Camp {
-	c := Camp{RecoveredHistory: true, Cont: "유럽", Name: "블라드 드라큘라", Civ: "slavia", Era: "1448–1476", Desc: "왈라키아의 군주 블라드 3세. 오스만과 맞선 '꿰뚫는 자'.", Ms: []*Scn{
+	c := Camp{RecoveredHistory: true, Cont: "유럽", Name: vladName62, Civ: "slavia", Era: "1448–1476", Desc: "왈라키아의 군주 블라드 3세. 오스만과 맞선 '꿰뚫는 자'.", Ms: []*Scn{
 		S("첫 번째 왕좌", "1448", "blacksea",
 			"후냐디가 코소보에서 졌다. 오스만의 볼모로 자란 열일곱 살 블라드가 오스만 기병을 빌려 왈라키아의 수도 트르고비슈테로 들어간다. 그러나 왕좌를 지킬 힘은 없다.",
 			"트르고비슈테의 블라디슬라프파 수비대를 몰아내고, 블라디슬라프가 돌아오면 몰다비아로 피하라.").

@@ -78,7 +78,7 @@ export function claimDispatch(s:GameState,id:string,catalog:Ship[],now=Date.now(
 export type RaidBoss={id:string;name:string;description:string;image?:string;flag?:string;archetype:'fleet'|'carrier'|'eltha'|'serpent'|'ghost';power:number};
 export const RAID_BOSSES:RaidBoss[]=[
  {id:'combined-fleet',name:'일본 연합함대',description:'초중전함과 항모가 구성한 압도적인 전열. 역사 속 함대를 최종 토벌 전력으로 재해석했습니다.',image:'/art/raids/combined-fleet.webp',archetype:'fleet',power:1},
- {id:'kriegsmarine',name:'독일 크릭스마리네',description:'중장갑 포격함과 잠수 전대가 퇴로를 봉쇄합니다. 장기 교전을 위한 개량과 수리 운용이 필요합니다. 깃발은 나치 독일 해군기를 패러디한 가상의 문양입니다.',image:'/art/raids/kriegsmarine.webp',flag:'/art/raids/kriegsmarine-flag.svg',archetype:'fleet',power:1.03},
+ {id:'kriegsmarine',name:'독일 크릭스마리네',description:'중장갑 포격함과 잠수 전대가 퇴로를 봉쇄합니다. 장기 교전을 위한 개량과 수리 운용이 필요합니다.',image:'/art/raids/kriegsmarine.webp',archetype:'fleet',power:1.03},
  {id:'advanced-carrier',name:'최첨단 항모전단',description:'국적불명의 고티어 현대 함정들이 호위하는 미래 항모전단. 유도탄과 함재기의 포화 공격에 대비하십시오.',image:'/art/raids/advanced-carrier.webp',archetype:'carrier',power:1.08},
  {id:'eltha',name:'엘다 연합 · 엘리야급 초계함',description:'공간 도약 중 항법 장치 오류로 불시착한 성간 초계함. 레이저·미사일·음파 병기 등 주력 무기는 모두 파손됐으며, 부무장인 소형 자동 함포만 작동합니다. 신성 연대기 세계에서는 소형 초계함이지만 잔존 화력만으로도 해상 함대를 압도하기에는 충분합니다.',image:'/art/raids/eltha.webp',archetype:'eltha',power:1.12},
  {id:'serpent',name:'바다뱀',description:'여러 문화의 항해담에 등장하는 길고 거대한 바다 괴물. 동양의 용을 연상시키는 금속 비늘의 거대 뱀으로 재해석했습니다. 함대 전체가 맞서야 하는 심해의 강적입니다.',image:'/art/raids/serpent.webp',archetype:'serpent',power:1.1},

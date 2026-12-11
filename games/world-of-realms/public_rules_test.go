@@ -64,7 +64,7 @@ func TestPublicCampaignStarts(t *testing.T) {
 	chapters := 0
 	roads := 0
 	for ci, c := range campData {
-		if !c.RecoveredHistory && c.Name != "예루살렘 왕국의 방어전" {
+		if !c.RecoveredHistory && c.Name != levantName62 {
 			continue
 		}
 		for mi := range c.Ms {
@@ -81,7 +81,7 @@ func TestPublicCampaignStarts(t *testing.T) {
 			}
 		}
 	}
-	if chapters != 297 || roads != 8 {
+	if chapters != 297 || roads != 7 {
 		t.Fatalf("started %d historical and %d Jerusalem chapters", chapters, roads)
 	}
 }
@@ -115,7 +115,7 @@ func TestPublicMaps(t *testing.T) {
 func TestPublicPreservedHistoricalStarts(t *testing.T) {
 	campaigns, chapters := 0, 0
 	for ci, c := range campData {
-		if c.RecoveredHistory || c.Name == "예루살렘 왕국의 방어전" {
+		if c.RecoveredHistory || c.Name == levantName62 {
 			continue
 		}
 		campaigns++

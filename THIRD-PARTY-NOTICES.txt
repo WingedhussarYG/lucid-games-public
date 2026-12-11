@@ -158,6 +158,7 @@ games/sports-empire/portable/licenses/react-hook-form-LICENSE  MIT
 games/sports-empire/portable/licenses/recharts-LICENSE  MIT
 games/sports-empire/portable/licenses/zod-LICENSE  MIT
 games/sports-empire/public/fonts/OFL.txt  OFL-1.1
+games/touchline-manager/components/match3d/core/vendor/three-LICENSE  MIT
 games/touchline-manager/portable/licenses/base-ui_react-LICENSE  MIT
 games/touchline-manager/portable/licenses/class-variance-authority-LICENSE  Apache-2.0
 games/touchline-manager/portable/licenses/clsx-license  MIT
@@ -169,6 +170,7 @@ games/touchline-manager/portable/licenses/react-day-picker-LICENSE  MIT
 games/touchline-manager/portable/licenses/react-dom-LICENSE  MIT
 games/touchline-manager/portable/licenses/react-hook-form-LICENSE  MIT
 games/touchline-manager/portable/licenses/recharts-LICENSE  MIT
+games/touchline-manager/portable/licenses/three-LICENSE  MIT
 games/touchline-manager/portable/licenses/zod-LICENSE  MIT
 games/touchline-manager/public/fonts/OFL.txt  OFL-1.1
 games/world-of-realms/assets/FONT-LICENSE-OFL.txt  OFL-1.1

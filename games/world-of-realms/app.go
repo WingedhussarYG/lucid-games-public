@@ -99,6 +99,7 @@ func loadConfig() Config {
 	if c.Done == nil {
 		c.Done = map[string]bool{}
 	}
+	migrateDone62(c.Done) // 이름이 바뀐 캠페인의 완료 기록
 	// 제한 해제는 새 실행마다 명시적으로 선택한다. 저장한 대전의 규칙은 save.go에서 복원한다.
 	c.AllTech = false
 	if !offeredMode(c.Mode) { // 공개판에서 뺀 모드(retiredModes)가 설정에 남아 있으면 기본 모드로
@@ -229,7 +230,7 @@ func (a *App) Update() error {
 	}
 	u := &a.ui
 	x, y := ebiten.CursorPosition()
-	u.mx, u.my = float64(x), float64(y)
+	u.mx, u.my = platformCursor(x, y, u.W, u.H) // 웹: 마우스 이벤트의 clientX/Y 와 캔버스 표시 크기로 계산
 	if shotMouse != nil {
 		u.mx, u.my = shotMouse[0], shotMouse[1]
 	}

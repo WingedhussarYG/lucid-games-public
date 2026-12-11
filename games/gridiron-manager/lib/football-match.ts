@@ -125,7 +125,10 @@ export function stepPlay(g:Game,m:Match){
 }
 export function finishMatch(g:Game,m:Match){let steps=0;while(!m.finished&&steps++<5000)stepPlay(g,m);if(!m.finished)throw Error('경기를 완료하지 못했습니다. 저장을 다시 불러오세요.');}
 export function commitResult(g:Game,m:Match){
- const f=g.fixtures.find(f=>f.id===m.fixture);if(!f||f.done)throw Error('이미 확정된 경기입니다.');if(!m.finished)throw Error('경기가 종료되지 않았습니다.');f.done=true;f.score=[...m.score];f.winner=m.score[0]===m.score[1]?'':m.score[0]>m.score[1]?m.home:m.away;f.quarters=structuredClone(m.quarters);
+ const f=g.fixtures.find(f=>f.id===m.fixture);
+ // Idempotent: a repeated confirm (double click, replay after a crash) must not apply stats, health or the record twice.
+ if(!f||f.done){if(g.match?.fixture===m.fixture){g.match=null;g.checkpoint=null;}return;}
+ if(!m.finished)throw Error('경기가 종료되지 않았습니다.');f.done=true;f.score=[...m.score];f.winner=m.score[0]===m.score[1]?'':m.score[0]>m.score[1]?m.home:m.away;f.quarters=structuredClone(m.quarters);
  // Only the managed match retains a full box score; season stats are retained for everyone.
  if(g.career.job===m.home||g.career.job===m.away)f.box=structuredClone(m.box);
  for(const p of g.players){const s=m.box[p.id];if(!s)continue;s.games=1;if(!m.preseason)for(const k of Object.keys(s) as (keyof Stats)[]){p.stats[k]+=s[k];p.careerStats[k]+=s[k];}p.fitness=clamp(p.fitness-Math.min(30,s.snaps*.27));p.sharpness=clamp(p.sharpness+Math.min(16,s.snaps*.25));p.conditionDay=g.day;}

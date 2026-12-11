@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """World of Realms pages."""
 import collections
+import re
 
 from lib import esc, table, kv, ul, h2, h3, p, median, TABS, cheat_section
 from texts import TX
@@ -524,29 +525,54 @@ def modes(ctx, M):
 
 
 # ---------------------------------------------------------------- campaigns
+def era_start(c):
+    """Sort key of a campaign: the first year of its period, then the last ('기원전 N' = BC, 'N세기' = century)."""
+    def year(s, bc):
+        m = re.search(r'(\d+)\s*세기', s)
+        if m:
+            return (int(m.group(1)) - 1) * 100 + 1
+        m = re.search(r'\d+', s)
+        if not m:
+            return None
+        return -int(m.group()) if bc else int(m.group())
+    parts = re.split(r'[–—-]', c['era'])
+    bc = '기원전' in parts[0]
+    a = year(parts[0], bc)
+    if a is None and c['ms']:
+        a = year(str(c['ms'][0].get('year') or ''), '기원전' in str(c['ms'][0].get('year') or ''))
+    z = None
+    if len(parts) > 1:
+        z = year(parts[-1], bc and '서기' not in parts[-1] or '기원전' in parts[-1])
+    return (a if a is not None else 99999, z if z is not None else (a or 0))
+
+
 def campaigns(ctx, M):
     t, d = ctx.t, M.d
     by = collections.OrderedDict((c, []) for c in d['continents'])
-    for i, c in enumerate(d['campaigns']):
+    # historical order: by the first year of the period each campaign covers (the game's own menu order is unchanged)
+    chrono = sorted(enumerate(d['campaigns']), key=lambda x: (era_start(x[1]), x[0]))
+    for i, c in chrono:
         by.setdefault(c['cont'], []).append((i, c))
     nm = M.counts['missions']
     lead = esc(t('camp_lead', n=len(d['campaigns']), m=nm))
-    toc = [('rules', t('camp_rules'), 2), ('list', t('camp_index'), 2)]
+    toc = [('rules', t('camp_rules'), 2), ('list', t('camp_index'), 2), ('chrono', t('camp_chrono'), 3), ('conts', t('camp_bycont'), 3)]
     b = [h2('rules', t('camp_rules')), ul([esc(t('camp_rules1')), esc(t('camp_rules2')), esc(t('camp_hist'))]), h2('list', t('camp_index'))]
     slugs = {}
     for ci, (cont, items) in enumerate(by.items()):
-        if not items:
-            continue
-        slug = slugs[cont] = 'wor-camp-%d' % (ci + 1)
-        cn = G(ctx, cont)
-        toc.append(('cont-%d' % (ci + 1), cn, 3))
-        rows = []
-        for i, c in items:
-            rows.append((['<a href="%s.html#k-%d">%s</a>' % (slug, i, esc(G(ctx, c['name']))), esc(G(ctx, c['civName'])), esc(c['era']), str(len(c['ms'])),
-                          esc(G(ctx, c['desc']))], 'class="it"'))
-        b.append('<section class="grp">%s<p><a class="btn alt" href="%s.html">%s — %s</a></p>%s</section>' % (
-            h3('cont-%d' % (ci + 1), cn), slug, esc(cn), esc(t('missions_n', n=sum(len(c['ms']) for _, c in items))),
-            table([t('p_campaigns'), t('civ'), t('era'), t('missions'), t('desc')], rows, num=(3,))))
+        if items:
+            slugs[cont] = 'wor-camp-%d' % (ci + 1)
+    rows = []
+    for i, c in chrono:
+        slug = slugs[c['cont']]
+        rows.append((['<a href="%s.html#k-%d">%s</a>' % (slug, i, esc(G(ctx, c['name']))), esc(c['era']),
+                      '<a href="%s.html">%s</a>' % (slug, esc(G(ctx, c['cont']))), esc(G(ctx, c['civName'])), str(len(c['ms'])),
+                      esc(G(ctx, c['desc']))], 'class="it"'))
+    b.append('<section class="grp">%s%s</section>' % (
+        h3('chrono', t('camp_chrono')),
+        table([t('p_campaigns'), t('era'), t('camp_cont'), t('civ'), t('missions'), t('desc')], rows, num=(4,))))
+    b.append(h3('conts', t('camp_bycont')) + '<p>%s</p>' % ' '.join(
+        '<a class="btn alt" href="%s.html">%s — %s</a>' % (slugs[cont], esc(G(ctx, cont)), esc(t('missions_n', n=sum(len(c['ms']) for _, c in items))))
+        for cont, items in by.items() if items))
     ctx.page('wor-campaigns', GAME, 'wor-campaigns', t('p_campaigns'), lead, ''.join(b), toc=toc, filt=True)
     for cont, items in by.items():
         if not items:

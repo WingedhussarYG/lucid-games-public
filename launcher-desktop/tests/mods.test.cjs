@@ -155,3 +155,20 @@ test('store: import, enable, order, manifest for the game, remove; hand-made fol
   assert.deepEqual(Object.keys(store.enabledAll()),['touchline-manager']);
  }finally{fs.rmSync(base,{recursive:true,force:true});}
 });
+test('a mod for several games hands each game only the pictures its own content refers to',()=>{
+ const base=tmp(),store=new ModStore(base);
+ try{
+  const m={format:'lucid-mod',schema:1,id:'sample-both',name:'Sample Both',version:'1.0.0',author:'Sample Author',permissions:['names','images','rts-factions'],games:{
+   'touchline-manager':{clubs:{'8240':{name:'Sample Mod FC',crest:'assets/crests/a.png'}}},
+   'world-of-realms':{factions:[{id:'sample-order',name:'Sample Order',basedOn:'francia',emblem:'assets/factions/b.png'}]}}};
+  const all=withManifest(m,{'assets/crests/a.png':png(),'assets/factions/b.png':png(),'assets/unused.png':png()});
+  const checked=validateFiles(all).manifest;
+  assert.deepEqual(checked.assets,['assets/crests/a.png','assets/factions/b.png']);
+  assert.deepEqual(checked.gameAssets,{'touchline-manager':['assets/crests/a.png'],'world-of-realms':['assets/factions/b.png']});
+  const zipFile=path.join(base,'both.zip');fs.writeFileSync(zipFile,zipOf(Object.fromEntries(all)));
+  for(const game of ['touchline-manager','world-of-realms']){store.importZip(game,zipFile);store.setEnabled(game,'sample-both',true);}
+  const read=game=>JSON.parse(fs.readFileSync(store.prepare(game,{version:game==='touchline-manager'?'v55-public.19':'6.0.2-public.13',config:{modApi:1}}).file,'utf8')).mods[0].assets;
+  assert.deepEqual(read('touchline-manager'),['/__lucid_mods/sample-both/assets/crests/a.png']);
+  assert.deepEqual(read('world-of-realms'),['/__lucid_mods/sample-both/assets/factions/b.png']);
+ }finally{fs.rmSync(base,{recursive:true,force:true});}
+});

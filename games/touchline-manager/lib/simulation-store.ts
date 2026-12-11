@@ -4,6 +4,14 @@ import {simulationStep,simulationTarget,simulationBusy,simulationSummary,type Si
 import {PERIODS,type Simulation,type SimPeriod} from './simulation-types';
 import {packGame,unpackGame} from './save-wire';
 
+// Auto progress used to read, parse, pack and write the whole career for every step (one day or so). Where one long-lived
+// process serves the game (the desktop build), the working copy stays in memory between steps and is written at most every
+// SAVE_EVERY_MS, when the run finishes, before any other action, and IDLE_SAVE_MS after the last step (pause, leaving).
+// A step is a pure function of the working copy, so work lost with the process is recomputed with the same results.
+type Held={id:string;stored:string;meta:Simulation;game:SimGame;baseKey:string;workKey:string;savedAt:number;timer?:ReturnType<typeof setTimeout>};
+const held=new Map<string,Held>();
+export const SAVE_EVERY_MS=5000,IDLE_SAVE_MS=2500;
+const keepsMemory=()=>!!(globalThis as {__portableContext?:unknown}).__portableContext;
 type Row={owner_id:string;slot:number;id:string;revision:string;base_revision:string;base_key:string;work_key:string;meta:string};
 export class SimulationStore {
  private saves:SaveStore;private owner:string;private slot:number;private developer:boolean;
@@ -23,10 +31,27 @@ export class SimulationStore {
   const added=await this.saves.db.prepare('INSERT OR IGNORE INTO career_simulations(owner_id,slot,id,revision,base_revision,base_key,work_key,meta) VALUES(?,?,?,?,?,?,?,?) RETURNING id').bind(this.owner,this.slot,id,revision,slot.revision,key,key,JSON.stringify(meta)).first();
   if(!added){await this.clean([key]);return this.status();}return meta;
  }
+ private get key(){return this.owner+':'+this.slot;}
+ private drop(){const h=held.get(this.key);if(h){clearTimeout(h.timer);held.delete(this.key);}}
+ /** Write the in-memory working copy, if it is ahead of the stored one. */
+ private async flush(){
+  const h=held.get(this.key);if(!h||h.meta.revision===h.stored)return;clearTimeout(h.timer);
+  const key=await this.put(h.game),revision=h.meta.revision,old=h.workKey;
+  const saved=await this.saves.db.prepare('UPDATE career_simulations SET revision=?,work_key=?,meta=? WHERE owner_id=? AND slot=? AND revision=? RETURNING id').bind(revision,key,JSON.stringify(h.meta),this.owner,this.slot,h.stored).first();
+  if(!saved){await this.clean([key]);if(held.get(this.key)===h)held.delete(this.key);throw new SaveError(409,'다른 창에서 자동 진행이 변경되었습니다.');}
+  h.stored=revision;h.workKey=key;h.savedAt=Date.now();if(old!==h.baseKey)await this.clean([old]);
+ }
  async action(action:string,id:string,revision:string){
-  const row=await this.row();if(!row){if(action==='cancel')return null;if(action==='confirm'){const slot=(await this.saves.list(this.owner)).find(s=>s.slot===this.slot);if(slot?.revision===id)return {confirmed:true,slot};}throw new SaveError(404,'진행 중인 자동 진행이 없습니다.');}
-  if(row.id!==id||(row.revision!==revision&&!(action==='confirm'&&JSON.parse(row.meta).confirming)))throw new SaveError(409,'다른 창에서 자동 진행 기록이 변경되었습니다. 다시 연결하세요.');
-  const meta=JSON.parse(row.meta) as Simulation;
+  let row=await this.row();
+  let mine=held.get(this.key);
+  if(mine&&(!row||mine.id!==row.id||mine.stored!==row.revision||mine.meta.revision!==revision)){
+   // Another window or a reloaded page works from the stored copy; so does this request.
+   if(mine.meta.revision===revision&&row&&mine.id===row.id){this.drop();throw new SaveError(409,'다른 창에서 자동 진행 기록이 변경되었습니다. 다시 연결하세요.');}
+   this.drop();mine=undefined;
+  }
+  if(mine&&action!=='step'){await this.flush();this.drop();mine=undefined;row=await this.row();}if(!row){if(action==='cancel')return null;if(action==='confirm'){const slot=(await this.saves.list(this.owner)).find(s=>s.slot===this.slot);if(slot?.revision===id)return {confirmed:true,slot};}throw new SaveError(404,'진행 중인 자동 진행이 없습니다.');}
+  if(row.id!==id||(!mine&&row.revision!==revision&&!(action==='confirm'&&JSON.parse(row.meta).confirming)))throw new SaveError(409,'다른 창에서 자동 진행 기록이 변경되었습니다. 다시 연결하세요.');
+  const meta=mine?structuredClone(mine.meta):JSON.parse(row.meta) as Simulation;
   if(meta.confirming&&action!=='confirm')throw new SaveError(409,'결과를 확정하고 있습니다. 기록을 다시 불러온 후 확정을 이어서 완료하세요.');
   if(action==='cancel'){
    const removed=await this.saves.db.prepare('DELETE FROM career_simulations WHERE owner_id=? AND slot=? AND revision=? RETURNING id').bind(this.owner,this.slot,revision).first();
@@ -48,7 +73,7 @@ export class SimulationStore {
   }
   if(current.revision!==row.base_revision)throw new SaveError(409,'다른 창에서 원본 커리어가 변경되었습니다. 자동 진행을 취소하고 최신 저장에서 시작하세요.');
   if(!['step','restart'].includes(action))throw new SaveError(400,'지원하지 않는 진행 명령입니다.');
-  let game=await this.read(action==='restart'?row.base_key:row.work_key);requireCareerAccess(game,this.developer);
+  let game=mine?mine.game:await this.read(action==='restart'?row.base_key:row.work_key);requireCareerAccess(game,this.developer);
   if(action==='restart'){meta.attempt++;meta.day=meta.from;meta.done=false;meta.results=[];game.seed=(game.seed+104729*meta.attempt)>>>0;}
   else if(!meta.done){
    // Amortise R2 read/write and D1 CAS over several simulation days. Bounded CPU and exact target.
@@ -62,6 +87,13 @@ export class SimulationStore {
    }
   }
   meta.summary=simulationSummary(game,meta.results);
+  if(keepsMemory()&&action==='step'){
+   const h:Held=mine||{id:row.id,stored:row.revision,meta,game,baseKey:row.base_key,workKey:row.work_key,savedAt:Date.now()};
+   clearTimeout(h.timer);meta.revision=crypto.randomUUID();h.meta=meta;h.game=game;held.set(this.key,h);
+   if(meta.done||Date.now()-h.savedAt>=SAVE_EVERY_MS)await this.flush();
+   else{h.timer=setTimeout(()=>{if(held.get(this.key)===h)void this.flush().catch(()=>{});},IDLE_SAVE_MS);(h.timer as {unref?:()=>void}).unref?.();}
+   return meta;
+  }
   const key=await this.put(game);meta.revision=crypto.randomUUID();
   const saved=await this.saves.db.prepare('UPDATE career_simulations SET revision=?,work_key=?,meta=? WHERE owner_id=? AND slot=? AND revision=? RETURNING id').bind(meta.revision,key,JSON.stringify(meta),this.owner,this.slot,revision).first();
   if(!saved){await this.clean([key]);throw new SaveError(409,'다른 창에서 자동 진행이 변경되었습니다.');}

@@ -403,7 +403,7 @@ func (h *HUD) Update(u *UI) {
 	btn := ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft) || ebiten.IsMouseButtonPressed(ebiten.MouseButtonRight)
 	btnJust := inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) || inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonRight)
 	ex, ey := h.edge.step(edgeInput{mx: mx, my: my, w: u.W, h: u.H, sc: u.Sc,
-		inside: cursorInside(mx, my, u.W, u.H), topBar: h.topRect(u).H, overHUD: h.overHUD(u, mx, my), overBtn: h.overTopButtons(u, mx, my),
+		inside: cursorInside(mx, my, u.W, u.H), out: edgeOut(u.W, u.H), topBar: edgeTopBar(h.topRect(u).H), overHUD: h.overHUD(u, mx, my), overBtn: h.overTopButtons(u, mx, my),
 		focused: ebiten.IsFocused() && !ebiten.IsKeyPressed(ebiten.KeyAlt), pressed: btn, justPressed: btnJust})
 	r.CamX += float64(ex) * spd
 	r.CamY += float64(ey) * spd

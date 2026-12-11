@@ -38,14 +38,14 @@ export function revisionOf(request: Request) {
 }
 export async function readGame(request: Request) {
   if (request.headers.get('content-type')?.split(';')[0] !== 'application/json') throw new SaveError(415, 'JSON 저장 데이터가 필요합니다.');
-  const limit = 25_000_000;
-  if (Number(request.headers.get('content-length')) > limit) throw new SaveError(413, '저장 데이터는 최대 25MB입니다.');
+  const limit = 100_000_000;
+  if (Number(request.headers.get('content-length')) > limit) throw new SaveError(413, '저장 데이터는 최대 100MB입니다.');
   if(!request.body)throw new SaveError(400,'저장 데이터가 비어 있습니다.');
   const encoding=request.headers.get('x-touchline-encoding');
   if(encoding&&encoding!=='gzip')throw new SaveError(415,'지원하지 않는 저장 압축입니다.');
   const stream=encoding==='gzip'?request.body.pipeThrough(new DecompressionStream('gzip')):request.body;
   const reader=stream.getReader(),decoder=new TextDecoder();let size=0,text='';
-  try {for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>limit){await reader.cancel();throw new SaveError(413,'저장 데이터는 압축 해제 후 최대 25MB입니다.');}text+=decoder.decode(value,{stream:true});}text+=decoder.decode();}
+  try {for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>limit){await reader.cancel();throw new SaveError(413,'저장 데이터는 압축 해제 후 최대 100MB입니다.');}text+=decoder.decode(value,{stream:true});}text+=decoder.decode();}
   catch(e){if(e instanceof SaveError)throw e;throw new SaveError(400,'저장 압축을 읽지 못했습니다.');}finally{reader.releaseLock();}
   try { return validateGame(JSON.parse(text)); }
   catch (error) {

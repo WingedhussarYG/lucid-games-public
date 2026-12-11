@@ -68,7 +68,27 @@ func sfUnitMesh(u *UnitData, civ *CivData, pc RGB, dir float64, anim, frame int)
 	phOn = su != nil && (publicHDAll || publicHDSample[su.Key])
 	defer func() { phOn = false }()
 	trader := sfLandTrader(su) || publicSummonCreature(su)
-	if trader || !publicKakarukuGround(m, c) {
+	baked := false
+	if bu := bakedLookup(u.ID); bu != nil && su != nil {
+		// v2 concept model (m750_baked_mesh.go), fitted to the bounds of the code-built model
+		ft, ok := bakedFitFor(u.ID, func() *Mesh {
+			t := NewMesh()
+			t.Unit = true
+			t.SetMat(MatMetal)
+			c0 := *c
+			c0.Anim, c0.Frame, c0.Walk, c0.Atk, c0.Fight = 0, 0, 0, 0, false
+			if trader || !publicKakarukuGround(t, &c0) {
+				publicUnitModel(t, &c0)
+			}
+			return t
+		})
+		if ok {
+			bakedEmit(m, bu, c, ft)
+			m.Own = ft.own
+			baked = true
+		}
+	}
+	if !baked && (trader || !publicKakarukuGround(m, c)) {
 		publicUnitModel(m, c)
 	}
 	k := sfH

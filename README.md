@@ -74,7 +74,7 @@ cd dist && npx wrangler deploy        # 배포(Cloudflare 계정 필요)
 
 ## 모드
 
-데스크톱 런처(1.5.0)와 모바일 앱(1.4.0)은 사용자가 만든 모드(데이터와 이미지만, 코드 불가)를 불러옵니다. 스포츠 게임 6종에서 구단·인물·스태프·리그 이름, 엠블럼, 화면 문구를 id로 바꿀 수 있습니다. 공개판에는 실제 이름·구단·엠블럼이 없으며 모드는 사용자가 넣는 것입니다. 웹사이트에서는 적용되지 않고, 직접 창단한 팀은 바뀌지 않습니다. 세이브에는 쓰인 모드의 id·버전이 기록되고, 그 모드 없이 열면 기본 데이터와 안내가 나옵니다. 형식·검사 규칙·템플릿 내보내기는 `docs/MODDING.md`. 검사: `node --test launcher-desktop/tests/mods.test.cjs`, `node tools/mods/test-hooks.mjs`.
+데스크톱 런처(1.5.0)와 모바일 앱(1.4.0)은 사용자가 만든 모드(데이터와 이미지만, 코드 불가)를 불러옵니다. 스포츠 게임 6종에서 구단·인물·스태프·리그 이름, 엠블럼, 화면 문구를 id로 바꿀 수 있습니다. 공개판에는 실제 이름·구단·엠블럼이 없으며 모드는 사용자가 넣는 것입니다. 웹사이트에서는 홈의 "모드" 칸에서 zip을 골라 그 브라우저에만 설치합니다(서버에 올라가지 않고 다른 사람·기기에는 보이지 않음; `web/runtime/mods.js`, `web/sw.js`). 직접 창단한 팀은 바뀌지 않습니다. 세이브에는 쓰인 모드의 id·버전이 기록되고, 그 모드 없이 열면 기본 데이터와 안내가 나옵니다. 형식·검사 규칙·템플릿 내보내기는 `docs/MODDING.md`. 검사: `node --test launcher-desktop/tests/mods.test.cjs`, `node tools/mods/test-hooks.mjs`, 웹: `node web/tests/mods.mjs <origin> <작업 폴더>`.
 
 ## 앱 설치
 
@@ -112,7 +112,7 @@ cd dist && npx wrangler deploy        # 배포(Cloudflare 계정 필요)
 
 Saves: by default only in the browser's storage on that device (lost when site data is cleared, a private window closes, or another browser or computer is used; closing a normal window does not delete them). Optional Google Drive sync (`drive.file` scope, token kept in the tab's sessionStorage for about an hour) writes one `<game>.lpsave.json` per game to a "Lucid Games Public" folder at the top of the account's My Drive, asks before loading a newer Drive save, warns before overwriting newer saves and keeps one backup per game in a `백업` subfolder for 7 days; files copied into that folder by hand are not visible to the site, use the import button. See `/saves/`. Android: release-signed APK. iOS: unsigned IPA, installed by sideloading (Sideloadly or AltStore, re-sign every 7 days with a free Apple ID); see `/ios/`.
 
-Mods: the desktop (1.5.0) and mobile (1.4.0) launchers load user-made mods, data and images only, that rename clubs, people, staff and leagues by id, replace crests and change text in the six sports games; never on the website, never on teams the player created. Saves record the mods used and fall back to stock data with a notice. Format and checks: `docs/MODDING.md`.
+Mods: the desktop (1.5.0) and mobile (1.4.0) launchers load user-made mods, data and images only, that rename clubs, people, staff and leagues by id, replace crests and change text in the six sports games (and factions, units and buildings in the two strategy games); never on teams the player created. On the website a visitor installs a mod zip in their own browser only, under Mods on the home page: it is checked there, kept in IndexedDB and never uploaded (`web/runtime/mods.js`, `web/sw.js`; test: `node web/tests/mods.mjs`). Saves record the mods used and fall back to stock data with a notice. Format and checks: `docs/MODDING.md`.
 
 Licences: the MIT License in `LICENSE` (the unmodified MIT text) applies to the program code only; the game content (art, music, worlds, stories, characters, names and other creative text, also where it sits inside source or data files) is all rights reserved (`CONTENT-LICENSE`); third-party components keep their own licences (`THIRD-PARTY-NOTICES.txt`). SPDX headers are optional: `MIT` for code, `LicenseRef-Lucid-Games-Content` for content files, and third-party headers are never changed.
 

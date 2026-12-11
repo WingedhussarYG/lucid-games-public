@@ -74,7 +74,9 @@ func sfSheetCells(kind string) []*Sprite {
 			if v, err := strconv.ParseFloat(os.Getenv("SHEET_DIR"), 64); err == nil {
 				dir = v
 			}
-			out = append(out, RenderMesh(unitMesh(su.U, f.civ, sheetPC(), dir, 0, 0), S, true, 0.3))
+			anim, _ := strconv.Atoi(os.Getenv("SHEET_ANIM")) // 1 walk, 2 attack
+			frame, _ := strconv.Atoi(os.Getenv("SHEET_FRAME"))
+			out = append(out, RenderMesh(unitMesh(su.U, f.civ, sheetPC(), dir, anim, frame), S, true, 0.3))
 		}
 	case "sfbld":
 		sfSheetCols = 7
@@ -101,6 +103,7 @@ func sfSheetCells(kind string) []*Sprite {
 			fmt.Println("CELL", len(out), sfBldName(f, k))
 			out = append(out, RenderMesh(buildingMesh(k, f.civ, sheetPC(), age), S*0.6, true, 0.3))
 		}
+		fmt.Println("BLDV1 listed-faces / picked-by-size:", bldV1Stat)
 	}
 	return out
 }

@@ -2,6 +2,8 @@
 // Input is always unified-save data: {<game id>:{saves:[slot envelopes]}}, the shape of the "games" field of a
 // .lpsave.json file. Everything here only reads that data; Sports Empire never writes another game's saves.
 import {GAMES,type ClubSnapshot,type TeamDesign} from './empire-protocol';
+import {readReceipts} from './support-coupons';
+const receipts=(raw:unknown)=>{const r=readReceipts(raw);return r?{supportReceipts:r}:{};};
 import type {State,Link} from './empire-game';
 
 export const FILE_FORMAT='lucid-public-save',SLOT_FORMAT='lucid-public-slot',MAX_LINKS=20;
@@ -55,7 +57,7 @@ export function snapshotFromSlot(game:string,payload:unknown,checksum='',nameOf?
   const s=payload.state;if(s.mode!=='owner'||typeof s.club!=='string')return null;
   const day=Number.isFinite(s.year)&&Number.isFinite(s.day)?new Date(Date.UTC(s.year,0,1)+s.day*86400000).toISOString().slice(0,10):'';
   const aff=(s.managerFeatures?.affiliations||[]).filter((a:Obj)=>isObj(a)&&a.team===s.club&&a.kind==='board'&&(!day||a.start<=day&&a.end>=day)).slice(0,30).map((a:Obj)=>({teamId:text(a.partner),name:text(a.name),league:text(a.league),ownership:'holding' as const,share:100}));
-  return {...base,name:text(nameOf?.(game,s.club)||payload.title||s.club),teamId:s.club,day,league:text(nameOf?.(game+':league',s.club)||''),budget:num(s.cash),currency:'USD',facilities:facilities(s.facilities),affiliates:aff};
+  return {...base,name:text(nameOf?.(game,s.club)||payload.title||s.club),teamId:s.club,day,league:text(nameOf?.(game+':league',s.club)||''),budget:num(s.cash),currency:'USD',facilities:facilities(s.facilities),affiliates:aff,...receipts(s.parentSupport)};
  }
  const g=payload.state.format==='touchline-columns-1'?payload.state.game:payload.state,summary=isObj(payload.summary)?payload.summary:{};
  // The same owner checks as the private edition's link endpoints: an owner career that runs a club. touchline and dugout
@@ -68,7 +70,7 @@ export function snapshotFromSlot(game:string,payload:unknown,checksum='',nameOf?
  // shares one's name. As in the private edition the name is the save's team name (its summary, built from the team's current name); for a
  // created team the team's own name is read first, so a stale summary can never put a dataset club's name on it.
  const founded=!!t.foundation||/^founded-/.test(g.teamId),own=founded?design(t.foundation?.design):undefined;
- return {...base,name:text(founded?t.name||own?.name||summary.teamName:summary.teamName||t.name),teamId:g.teamId,day:text(String(summary.day||g.day||''),40),league:text(summary.leagueName||t.league||''),budget:num(touchline?g.balance:t.budget),currency:touchline?'EUR':'USD',facilities:facilities(touchline?g.career?.owner?.facilities:t.facilities),founded,...(own?{design:own}:{}),affiliates:affiliates(g)};
+ return {...base,name:text(founded?t.name||own?.name||summary.teamName:summary.teamName||t.name),teamId:g.teamId,day:text(String(summary.day||g.day||''),40),league:text(summary.leagueName||t.league||''),budget:num(touchline?g.balance:t.budget),currency:touchline?'EUR':'USD',facilities:facilities(touchline?g.career?.owner?.facilities:t.facilities),founded,...(own?{design:own}:{}),affiliates:affiliates(g),...receipts(g.parentSupport)};
 }
 // Linkable careers for a Sports Empire profile: normal play lists normal-mode careers; the sandbox lists both.
 export function careerCandidates(games:UnifiedGames|null|undefined,sandbox:boolean,nameOf?:(game:string,teamId:string)=>string|undefined):Candidate[]{
@@ -84,7 +86,7 @@ export function careerCandidates(games:UnifiedGames|null|undefined,sandbox:boole
 export function cleanCandidate(raw:unknown,sandbox:boolean):Candidate|null{
  if(!isObj(raw)||!GAME_IDS.has(raw.game)||!['player','sandbox'].includes(raw.mode)||!isObj(raw.snapshot))return null;const s=raw.snapshot,mode=raw.mode as CareerMode;
  if(mode==='sandbox'&&!sandbox||!Number.isInteger(s.slot)||s.slot<1||s.slot>5||typeof s.teamId!=='string'||!s.teamId||typeof s.name!=='string'||!s.name)return null;
- const own=s.founded?design(s.design):undefined,snapshot:ClubSnapshot={sourceOwner:'local-'+mode,slot:s.slot,revision:text(s.revision,40),name:text(s.name),teamId:text(s.teamId,160),day:text(s.day,40),league:text(s.league),budget:num(s.budget),currency:s.currency==='EUR'?'EUR':'USD',facilities:facilities(s.facilities),sandbox:mode==='sandbox',mode:'owner',savedAt:text(s.savedAt,40),founded:!!s.founded,...(own?{design:own}:{}),affiliates:(Array.isArray(s.affiliates)?s.affiliates:[]).filter(isObj).slice(0,30).map((a:Obj)=>({teamId:text(a.teamId,160),name:text(a.name),league:text(a.league),ownership:['holding','subsidiary','consortium'].includes(a.ownership)?a.ownership:'holding',share:100}))};
+ const own=s.founded?design(s.design):undefined,snapshot:ClubSnapshot={sourceOwner:'local-'+mode,slot:s.slot,revision:text(s.revision,40),name:text(s.name),teamId:text(s.teamId,160),day:text(s.day,40),league:text(s.league),budget:num(s.budget),currency:s.currency==='EUR'?'EUR':'USD',facilities:facilities(s.facilities),sandbox:mode==='sandbox',mode:'owner',savedAt:text(s.savedAt,40),founded:!!s.founded,...receipts({receipts:s.supportReceipts}),...(own?{design:own}:{}),affiliates:(Array.isArray(s.affiliates)?s.affiliates:[]).filter(isObj).slice(0,30).map((a:Obj)=>({teamId:text(a.teamId,160),name:text(a.name),league:text(a.league),ownership:['holding','subsidiary','consortium'].includes(a.ownership)?a.ownership:'holding',share:100}))};
  return {id:linkId(raw.game,mode,s.slot),game:raw.game,mode,snapshot};
 }
 export const linkOrigin=(l:Link):LinkOrigin=>l.origin??'online';

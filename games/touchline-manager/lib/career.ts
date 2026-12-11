@@ -56,6 +56,8 @@ export function availableNations(players: {id:string;nation:string;pos:string}[]
  for(const p of new Map(players.map(p=>[p.id,p])).values()){const code=canonicalNation(p.nation);let t=tally.get(code);if(!t)tally.set(code,t={count:0,gk:0});t.count++;if(role(p.pos)==='GK')t.gk++;}
  return Object.keys(COUNTRIES).map(code=>{const t=tally.get(code);return {code,name:nationName(code),flag:nationFlag(code),count:t?.count??0,gk:t?.gk??0};}).filter(n=>n.count>=16&&n.gk>=1).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
 }
+import {settleBoardTrust,appointBoardTrust} from './board-trust';
+import {MATCH_RULES} from './match-plan';
 export function careerOf(g: Game): Career {
  return g.career || { version:2,mode:'manager',sandbox:false,clubJob:g.teamId,nationalJob:null,national:null,clubArchive:{},offers:[],jobHistory:[],owner:null };
 }
@@ -86,12 +88,15 @@ export function startCareer(db:Database,teamId:string,manager:string,title:strin
  const national=setup.mode==='manager'&&setup.job!=='club'?makeNational(g,setup.nation):null;
  g={...g,career:{version:2,mode:setup.mode,sandbox:setup.sandbox,clubJob:club?teamId:null,nationalJob:national?.country||null,national,clubArchive:{},offers:[],jobHistory:[...(club?[{day:g.day,kind:'club' as const,target:teamId,action:'appointed' as const}]:[]),...(national?[{day:g.day,kind:'national' as const,target:national.country,action:'appointed' as const}]:[])],owner},messages:[]};
  g=migratePeople(g);if(setup.founding)g=foundClub(g,setup.founding);
+ g={...appointBoardTrust(g,setup.board),rules:MATCH_RULES};
  return notify(syncManagers(g),'새 커리어 시작',setup.mode==='owner'?'감독과 지원진에게 선수단을 맡기고 구단의 경영을 시작합니다.':club?(national?'프로팀과 국가대표의 감독직을 함께 맡았습니다. 두 직책의 계약은 독립적으로 관리됩니다.':'프로팀 감독으로 부임했습니다. 직책·오퍼에서 국가대표 겸임을 신청할 수 있습니다.'):'국가대표 감독으로 부임했습니다. 직책·오퍼에서 프로팀 겸임을 신청할 수 있습니다.');
 }
+const barredClub=(g:Game)=>g.boardConfidence?.barred&&g.day<g.boardConfidence.barred.until?g.boardConfidence.barred.club:undefined;
 export function requestOffer(g:Game,kind:JobKind,target:string):Game {
  const c=careerOf(g);if(c.mode!=='manager')throw Error('감독 커리어에서 사용할 수 있습니다.');
  if((kind==='club'?c.clubJob:c.nationalJob)===target)throw Error('이미 맡고 있는 직책입니다.');
  let name='';
+ if(kind==='club'&&barredClub(g)===target)throw Error('최근 경질된 구단에는 1년 동안 다시 지원할 수 없습니다.');
  if(kind==='club'){const t=g.teams.find(t=>t.id===target);if(!t||['international','external'].includes(t.league)||t.inactive||g.players.filter(p=>p.teamId===target).length<11)throw Error('부임할 수 없는 구단입니다.');name=teamName(t);}else {if(!availableNations(g.players).some(n=>n.code===target))throw Error('선수 자료가 부족한 국가대표입니다.');name=nationName(target);}
  const expires=new Date(Date.parse(g.day)+30*86400000).toISOString().slice(0,10);
  const offer={id:uuid(),kind,target,name,offered:g.day,expires,salary:kind==='club'?Math.round(reputation(g.teams.find(t=>t.id===target)!)*150):8000};
@@ -110,7 +115,7 @@ export function acceptOffer(g:Game,id:string):Game {
  const state=c.clubArchive[offer.target]?{...c.clubArchive[offer.target]}:{tactics:{formation:'4-3-3',mentality:'균형',press:'보통',passing:'혼합',lineup:autoXI(roster)},budget,balance:budget*2.5,wageLimit:Math.round(roster.reduce((s,p)=>s+p.wage,0)*1.45),confidence:75};
  if(state.tactics.lineup.length!==11||state.tactics.lineup.some(id=>!roster.some(p=>p.id===id)))state.tactics={...state.tactics,lineup:autoXI(roster,state.tactics.formation,undefined,g)};
  const archive={...c.clubArchive,...(c.clubJob?{[g.teamId]:clubState(g)}:{})};delete archive[offer.target];
- return notify({...g,...state,teamId:offer.target,trainedDay:'',career:{...c,clubJob:offer.target,clubArchive:archive,offers:c.offers.filter(o=>o.kind!=='club'),jobHistory:history}},`${offer.name} 프로팀 부임`,'국가대표 직책과 소집 명단·전술·일정은 유지됩니다.');
+ return appointBoardTrust(notify({...g,...state,teamId:offer.target,trainedDay:'',career:{...c,clubJob:offer.target,clubArchive:archive,offers:c.offers.filter(o=>o.kind!=='club'),jobHistory:history}},`${offer.name} 프로팀 부임`,'국가대표 직책과 소집 명단·전술·일정은 유지됩니다.'));
 }
 export function resignJob(g:Game,kind:JobKind):Game {
  const c=careerOf(g),target=kind==='club'?c.clubJob:c.nationalJob;if(c.mode!=='manager'||!target)throw Error('사임할 직책이 없습니다.');
@@ -226,12 +231,12 @@ export function sandboxRecruit(g:Game,pid:string):Game {
 export function generateOffers(g:Game):Game {
  if(isOwner(g)||g.round===0||g.round%6)return g;const c=careerOf(g);let out={...g,career:{...c,offers:c.offers.filter(o=>o.expires>=g.day)}};
  const squad=new Map<string,number>();for(const p of g.players)squad.set(p.teamId,(squad.get(p.teamId)||0)+1);
- const clubs=g.teams.filter(t=>!t.inactive&&!['international','external'].includes(t.league)&&t.id!==c.clubJob&&(squad.get(t.id)||0)>=11),nations=availableNations(g.players).filter(n=>n.code!==c.nationalJob);
+ const clubs=g.teams.filter(t=>!t.inactive&&!['international','external'].includes(t.league)&&t.id!==c.clubJob&&t.id!==barredClub(g)&&(squad.get(t.id)||0)>=11),nations=availableNations(g.players).filter(n=>n.code!==c.nationalJob);
  if(clubs.length)out=requestOffer(out,'club',clubs[hash(g.id+g.round+'club')%clubs.length].id) as typeof out;
  if(nations.length)out=requestOffer(out,'national',nations[hash(g.id+g.round+'nation')%nations.length].code) as typeof out;
  return out;
 }
-export function completeClubRound(g:Game):Game {return generateOffers(ownerAfterRound(g,finishRound(g)));}
+export function completeClubRound(g:Game):Game {return {...settleBoardTrust(generateOffers(ownerAfterRound(g,finishRound(g)))),rules:MATCH_RULES};}
 export function simulateUnemployedRound(g:Game):Game {if(hasClub(g))throw Error('프로팀 경기를 진행하세요.');if(nationalDue(g))throw Error('국가대표 경기를 먼저 진행하세요.');return generateOffers(finishRound(g));}
 export function renewNationalSeason(g:Game):Game {
  const c=careerOf(g),national=c.national?{...makeNational(g,c.national.country),results:c.national.results,confidence:c.national.confidence}:null;
