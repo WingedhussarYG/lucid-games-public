@@ -1,0 +1,115 @@
+name: Verify full site and release catalog
+on:
+  push:
+    branches: [release/dec12-public-update]
+    paths: ['.github/workflows/site-check.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  site:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/download-artifact@v4
+        with:
+          name: management
+          run-id: 48971999471
+          github-token: ${{ github.token }}
+          path: /tmp/modules
+      - uses: actions/download-artifact@v4
+        with:
+          name: realms
+          run-id: 48971327176
+          github-token: ${{ github.token }}
+          path: /tmp/modules
+      - uses: actions/download-artifact@v4
+        with:
+          name: colliding
+          run-id: 48970183221
+          github-token: ${{ github.token }}
+          path: /tmp/modules
+      - uses: actions/download-artifact@v4
+        with:
+          name: launchers
+          run-id: 48970183221
+          github-token: ${{ github.token }}
+          path: /tmp/launch
+      - uses: actions/download-artifact@v4
+        with:
+          name: wiki
+          run-id: 48971006273
+          github-token: ${{ github.token }}
+          path: /tmp/wiki
+      - name: Verify delivery set and assemble site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download public-latest -R "$GITHUB_REPOSITORY" -D /tmp/modules -p 'azure-voyage-v83-public.15.lgm' -p 'bluewater-command-v32-public.11.lgm' -p 'chronica-divina-v53-public.16.lgm' -p 'sports-empire-v28-public.19.lgm'
+          (cd /tmp/modules && sha256sum -c <<'EOF'
+          4ebd072ef4c68db9c2c0efce964541d3d2ea0c0ed08794f78006202570c94a26  azure-voyage-v83-public.15.lgm
+          5e4749863af803441b5433b51ec4e50893b095e41f1dd7b81dfdd24e5d77ac67  bluewater-command-v32-public.11.lgm
+          f424d5255d3f8ff0d42aedd3cade54e3452adb3402a89604236c5f953f3373b0  chronica-divina-v53-public.16.lgm
+          aefd12b0603916c4571b67b6a7c304b6d9676624f631c1fb9010870d8a1b9764  sports-empire-v28-public.19.lgm
+          EOF
+          )
+          (cd /tmp/launch && sha256sum -c <<'EOF'
+          5f95bc4d73ce6c75143713e8e99f2c0908632e0c6ed2e3fca5f8e999401312f6  lucid-games-public-1.4.1-android.aab
+          62126b9cd479b385cfdb0503fe21fbf7b2b0eba78115474d4448d14ad94c1e5c  lucid-games-public-1.4.1-android.apk
+          2fbc4a0d807481bd5687509bd742784d03191cc35ba71a4601c6a9a6d9a3c135  lucid-games-public-1.4.1-ios-unsigned.ipa
+          6dbc541b5da83e9f695683bde067f28a5d8c15b383aaeca236e9b80cc533b523  lucid-games-public-1.5.1-linux-x64.zip
+          5d81c948377bedb1647b943b6a2bf566a8e2406ff5ecbdc80d8c44ff55de8bb8  lucid-games-public-1.5.1-macos-arm64.zip
+          2044de8d6146a924c94d8ee708dd843570bbefd959eab149d692be8b645e2106  lucid-games-public-1.5.1-macos-x64.zip
+          466dbac716f76ad1432327efbf611c3e020a49e8c4aaac7ae5533e42f87bda64  lucid-games-public-1.5.1-windows-x64.zip
+          EOF
+          )
+          test "$(find /tmp/modules -name '*.lgm'|wc -l)" = 11
+          test "$(find /tmp/launch -type f | wc -l)" = 7
+          python3 tools/release.py --modules /tmp/modules --desktop /tmp/launch --mobile /tmp/launch --output /tmp/check --require-all --no-source --no-collection --link
+          python3 - <<'PY'
+          import json,pathlib
+          from pathlib import Path
+          rows=json.load(open('/tmp/check/catalog.json'))['modules']
+          mf=Path('web/release-manifest.json'); c=Path('web/catalog.json')
+          m=json.loads(mf.read_text());cat=json.loads(c.read_text())
+          assert len(rows)==len(cat['games'])==11
+          for r in rows:
+              cat['games'][r['id']]['approvedSha256']=r['sha256']
+              print('MODULE',json.dumps(r))
+          m['modules']=rows
+          m['files']=sorted(set(n for n in m['files'] if not n.endswith('.lgm'))|{p.name for p in Path('/tmp/check').iterdir()})
+          assert len(m['files'])==28,len(m['files'])
+          c.write_text(json.dumps(cat,ensure_ascii=False,indent=2)+'\n')
+          mf.write_text(json.dumps(m,ensure_ascii=False,indent=1)+'\n')
+          PY
+          python3 tools/site-settings.py --lint
+          python3 tools/notices.py --check
+          cd web
+          npm ci --no-audit --no-fund
+          python3 build.py --modules /tmp/modules --wiki /tmp/wiki --require-all
+          jq -e '[.downloads[].url|select(test("1[.]5[.]1-|1[.]4[.]1-"))]|length==6' dist/assets/_site/site-data.json
+          (cd dist && find . -type f -print0 | sort -z | xargs -0 sha256sum > /tmp/tree.sha)
+          sha256sum /tmp/tree.sha
+      - uses: actions/upload-artifact@v4
+        with:
+          name: catalog
+          path: |
+            web/release-manifest.json
+            web/catalog.json
+          retention-days: 2
+      - name: Chromium home, saves, sync and mod installation
+        working-directory: web
+        run: |
+          set -euo pipefail
+          npm install --prefix /tmp/test playwright
+          /tmp/test/node_modules/.bin/playwright install chromium
+          export PLAYWRIGHT_REQUIRE=/tmp/test/package.json
+          node tools/dev-server.mjs &
+          sleep 2
+          origin=http://127.0.0.1:8788
+          node tests/home.mjs "$origin" /tmp
+          node tests/drive.mjs "$origin"
+          node tests/mods.mjs "$origin" /tmp first,flow,rts
