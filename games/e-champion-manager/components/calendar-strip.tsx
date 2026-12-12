@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useMemo,useState} from 'react';
-import {useLanguage,localiseText} from './language-provider';
+import {useLanguage,mediaLabel} from './language-provider';
 import {lexicon} from './market-words';
 import type {WorldMedia} from '@/lib/world-media';
 import './calendar-strip.css';
@@ -47,8 +47,8 @@ export function DayStrip({today,media,results}:{today:string;media?:WorldMedia;r
    const at=cursor+n*day,dt=date(at);
    return <button type="button" key={dt} onClick={()=>{choose(on===dt?'':dt);rotate(0);}} aria-pressed={on===dt} aria-current={n===0?'date':undefined} title={dt} className={rows.some(r=>r.when===dt)?'club-event':''}><small>{n===0?t('today'):weekday.format(at)}</small><b>{dt.slice(5).replace('-','/')}</b></button>;
   })}</div>
-  <details><summary><b>{t('changes')}</b><span>{current?current.when+'  '+localiseText(current.line):on+' · '+t('quiet')}</span><small>{feed.length||'–'} ▾</small></summary>
-   <div>{feed.map((r,i)=><p key={r.when+i}>{r.when} · {localiseText(r.line)}</p>)}</div>
+  <details><summary><b>{t('changes')}</b><span>{current?current.when+'  '+mediaLabel(current.line):on+' · '+t('quiet')}</span><small>{feed.length||'–'} ▾</small></summary>
+   <div>{feed.map((r,i)=><p key={r.when+i}>{r.when} · {mediaLabel(r.line)}</p>)}</div>
   </details>
  </section>;
 }

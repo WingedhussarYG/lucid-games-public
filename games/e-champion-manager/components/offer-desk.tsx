@@ -21,7 +21,7 @@ export function OfferDesk({game:s,change,disabled}:Props){
  const list=(s.offers?.list||[]).filter(o=>o.year===s.year).slice(0,20);
  const t=lexicon(useMarketLanguage());
  if(s.mode!=='manager')return null;
- const pool=s.players.filter(p=>!p.team||p.team===s.club||Number(p.contractEnd?.slice(0,4))===s.year);
+ const pool=s.players.filter(p=>!p.team||p.team===s.club||Number(p.contractEnd?.slice(0,4))===s.year).sort((a,b)=>Number(b.team===s.club)-Number(a.team===s.club));
  const rows:Listing[]=pool.map(p=>{
   const k=knownOf(s,p),own=p.team===s.club,active=s.offers?.list.find(o=>o.player===p.id&&o.status==='pending');
   return {id:p.id,tab:p.team?'watch':'market',name:p.handle,pos:p.role,rating:String(k.current??k.range?.join('–')??'?'),own,end:p.contractEnd||'',ask:usd(wageDemand(s,p,own?'renew':'transfer')),status:active?.status,detail:p.team?nameOf(p.team):'',rivals:active?.rival?1:0};
