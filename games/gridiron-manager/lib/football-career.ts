@@ -88,7 +88,12 @@ export function cutAGLRoster(g:Game,t:Team){
 export function offseason(g:Game){
  if(g.day>=aglCutdownDay(g.year)&&g.processed.cutdownYear<g.year){for(const t of g.teams.filter(t=>t.league==='AGL'))cutAGLRoster(g,t);g.processed.cutdownYear=g.year;news(g,'AGL 등록 마감 · 활성 선수 53명과 연습 선수단 16명으로 정리했습니다.');}
  const next=g.year+1;
- if(g.day>=`${next}-01-26`&&g.processed.collegeExit<g.year){for(const p of g.players){if(!g.teams.some(t=>t.id===p.team&&t.league==='CFB'&&t.playable))continue;p.seasons++;if(p.status==='redshirt'&&!p.redshirtUsed&&p.stats.games<=4)p.redshirtUsed=true;else p.eligibility--;p.year++;p.age++;p.status='active';if(p.eligibility<=0||p.year>=4&&p.rating>=83){p.sourceTeam=p.team;p.team='DRAFT';}}g.processed.collegeExit=g.year;news(g,'대학 시즌 종료 · 졸업생과 조기 진출 선수가 AGL 드래프트에 참가합니다.');}
+ if(g.day>=`${next}-01-26`&&g.processed.collegeExit<g.year){for(const p of g.players){if(!g.teams.some(t=>t.id===p.team&&t.league==='CFB'&&t.playable))continue;p.seasons++;if(p.status==='redshirt'&&!p.redshirtUsed&&p.stats.games<=4)p.redshirtUsed=true;else p.eligibility--;p.year++;p.age++;p.status='active';if(p.eligibility<=0||p.year>=4&&p.rating>=83){p.sourceTeam=p.team;p.team='DRAFT';
+ // Translate college production to a first-year pro projection once, before
+ // draft evaluation. Preserve the athlete's physical traits and ceiling.
+ const transition=Math.min(2.5,Math.max(0,p.rating-72)*.18);
+ p.rating=clamp(p.rating-transition);p.skill=clamp(p.skill-transition);
+ }}g.processed.collegeExit=g.year;news(g,'대학 시즌 종료 · 졸업생과 조기 진출 선수가 AGL 드래프트에 참가합니다.');}
  // Open the portal before the next January deadline; playoff players remain with their teams until elimination.
  if(g.day>=`${next}-01-02`&&g.processed.recruitYear<next){for(const p of g.players){const t=g.teams.find(t=>t.id===p.team&&t.league==='CFB'&&t.playable);if(t&&!g.fixtures.some(f=>!f.done&&f.date>=g.day&&(f.home===t.id||f.away===t.id))&&p.year<4&&rand(g)<.10){p.sourceTeam=p.team;p.team='PORTAL';}}g.processed.recruitYear=next;news(g,'대학 전학 포털 모집 기간 시작 · 1월 2~16일');}
  if(g.day>=`${next}-02-15`&&g.draft.year<next)prepareDraft(g);
