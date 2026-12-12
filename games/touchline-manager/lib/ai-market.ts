@@ -135,7 +135,12 @@ export function settleAiMarket(original:Game):Game{
   const teams=g.teams.filter(t=>t.id!==g.teamId&&playingClub(t)&&windowOpen(day,t.league)).sort((a,b)=>hash(a.id+w)-hash(b.id+w)).slice(0,11);
   plans=ensurePlans({...g,clubPlans:plans},e.budgets);
   const rosters=squadSummary(g.players),clubsById=new Map(g.teams.map(t=>[t.id,t]));
+  // Keep the AI market active across windows. Count paid club-to-club moves
+  // only. User deals and free-agent placements never consume this allowance.
+  const since=new Date(Date.parse(day)-365*86400000).toISOString().slice(0,10);
+  let windowMoves=g.transfers.filter(x=>x.day>since&&x.day<=day&&x.from!==g.teamId&&x.to!==g.teamId&&x.from!=='FREE'&&x.to!=='FREE').length;
   for(const t of teams){
+   if(windowMoves>=69)break;
    const squad=rosters.get(t.id)||emptySquad();if(squad.size>32)continue;
    const plan=plans[t.id],thin=(Object.keys(targets) as Role[]).sort((a,b)=>squad.counts[a]/targets[a]-squad.counts[b]/targets[b])[0];
    // AI-01 + volume: the plan's needs in priority order first, then the thinnest role as an opportunistic signing that
@@ -160,7 +165,7 @@ export function settleAiMarket(original:Game):Game{
    if(pick)break;}
    if(!pick)continue;const p=pick.p;
    g=acquire(g,e,p,t,offeredWage(p),pick.fee,p.age>primeEnd(p)?1:3);
-   squad.size++;squad.counts[need]++;rosters.set(t.id,squad);const seller=rosters.get(p.teamId)!;seller.size--;seller.counts[need]--;
+   windowMoves++;squad.size++;squad.counts[need]++;rosters.set(t.id,squad);const seller=rosters.get(p.teamId)!;seller.size--;seller.counts[need]--;
   }
  }
  g=matchFreeAgents({...g,day:original.day},e);

@@ -28,8 +28,19 @@ func TestLevantDone62(t *testing.T) {
 func TestLevantCampaign62(t *testing.T) {
 	ci := campIndex(t, levantName62)
 	c := campData[ci]
-	if len(c.Ms) != 7 || c.Ms[3].Title != "발리앙 디블랭" || c.Ms[5].Title != "문둥왕의 죽음" || c.Ms[6].Title != "예루살렘 공성전" {
+	if len(c.Ms) != 7 || c.Ms[3].Title != "발리앙 디블랭" || c.Ms[5].Title != "하틴 패전과 피란민 호위" || c.Ms[6].Title != "예루살렘 공성전" {
 		t.Fatalf("missions: %d", len(c.Ms))
+	}
+	escort := c.Ms[5]
+	if escort.Year != "1187" || len(escort.Heroes) != 2 || escort.Heroes[1].Name != "피란민 행렬" || !escort.Heroes[1].Protect || escort.Objs[0].Kind != "escort" || escort.Objs[0].Args[1] != "예루살렘" {
+		t.Fatal("wrong year, escort or destination")
+	}
+	for _, ev := range escort.Evs {
+		for _, a := range ev.Acts {
+			if a.Kind == "fall" || strings.Contains(strings.Join(a.Args, " "), "보두앵") {
+				t.Fatal("obsolete death scene")
+			}
+		}
 	}
 	if nextMissionIndex56(c, 5) != 6 || nextMissionIndex56(c, 6) != -1 {
 		t.Error("mission order")
@@ -102,7 +113,7 @@ func TestLevantOldSaves62(t *testing.T) {
 	if next := nextMissionIndex56(campData[ci], lm.MI); next != 6 || campData[ci].Ms[next].Title != "예루살렘 공성전" {
 		t.Errorf("next mission after the retired one: %d", next)
 	}
-	if campData[ci].Ms[levantLegacySlot].Title != "문둥왕의 죽음" {
+	if campData[ci].Ms[levantLegacySlot].Title != "하틴 패전과 피란민 호위" {
 		t.Error("campaign table was not restored")
 	}
 	for i := 0; i < 40; i++ {

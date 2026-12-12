@@ -70,6 +70,13 @@ func setLang(code string) {
 			code = "ko"
 		}
 	}
+	if m != nil {
+		for i, key := range hattinText["ko"] {
+			if rows := hattinText[code]; i < len(rows) {
+				m[key] = rows[i]
+			}
+		}
+	}
 	curLang, trMap = code, m
 	trPatMemo = map[string]trRes{}
 	if os.Getenv("REALMS_I18N_MISS") != "" && missLog == nil {

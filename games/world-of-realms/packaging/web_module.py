@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 
 GAME = 'world-of-realms'
-VERSION = '6.0.2-public.14'
+VERSION = '6.0.2-public.15'
 ROOT = Path(__file__).resolve().parents[1]
 
 

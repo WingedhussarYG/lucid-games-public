@@ -7,7 +7,12 @@ export type Load={day:number;short:number;long:number;matchDay:number;lastEvent:
 export type HealthState={version:1;seed:number;lastDay:number;records:Record<string,Injury>;loads:Record<string,Load>};
 const finite=z.number().finite(),day=finite.int(),text=z.string().max(300);
 export const injurySchema=z.object({event:text,athlete:text,diagnosis:text,area:text,severity:z.enum(['minor','moderate','major']),restriction:z.enum(['limited','out']),onset:day,baseDays:finite.positive().max(900),minimum:day,until:day,progress:finite.min(0).max(1),lastRecovery:day,attentionUntil:day,protected:z.boolean(),clearance:finite.int().min(0).max(14)});
-export const healthSchema=z.object({version:z.literal(1),seed:finite,lastDay:day,records:z.record(injurySchema),loads:z.record(z.object({day,short:finite,long:finite,matchDay:day,lastEvent:text,trainingDay:day}))});
+export const healthSchema=z.object({version:z.literal(1),seed:finite,lastDay:day,records:z.record(injurySchema),loads:z.record(z.preprocess(value=>{
+ // Older saves use named fields. Validate compact rows with exactly the same schema.
+ if(!Array.isArray(value)||value.length!==6)return value;
+ const [day,short,long,matchDay,lastEvent,trainingDay]=value;
+ return {day,short,long,matchDay,lastEvent,trainingDay};
+},z.object({day,short:finite,long:finite,matchDay:day,lastEvent:text,trainingDay:day})))});
 export const absoluteDay=(value:string|number,year?:number)=>typeof value==='number'?Math.floor(Date.UTC(year!,0,1+value)/86400000):Math.floor(Date.parse(value.slice(0,10))/86400000);
 export const healthDate=(day:number)=>new Date(day*86400000).toISOString().slice(0,10);
 export const clamp=(n:number,a=0,b=1)=>Math.max(a,Math.min(b,n));
@@ -44,3 +49,10 @@ export function sampleInjury(state:HealthState,opts:{sport:Sport;id:string;event
 export function applyInjury(state:HealthState,r:Injury){const old=state.records[r.athlete];if(old?.event===r.event||old&&old.onset>r.onset)return false;state.records[r.athlete]={...r};return true;}
 export function migrateInjury(state:HealthState,id:string,day:number,until:number){if(state.records[id]||until<=day)return;const days=Math.min(900,until-day);state.records[id]={event:'legacy:'+id,athlete:id,diagnosis:'legacy',area:'unspecified',severity:'moderate',restriction:'out',onset:day,baseDays:days,minimum:day+days,until:day+days,progress:0,lastRecovery:day,attentionUntil:day+days+45,protected:true,clearance:0};}
 export function pruneHealth(state:HealthState,day:number){for(const [id,r]of Object.entries(state.records))if(!recovering(r,day)&&r.attentionUntil<day)delete state.records[id];for(const [id,l]of Object.entries(state.loads))if(l.day<day-35)delete state.loads[id];}
+
+export function compactHealth<T extends {managerFeatures?:{health?:HealthState}}>(game:T){
+ const f=game.managerFeatures,h=f?.health;
+ if(!h)return game;
+ const loads=Object.fromEntries(Object.entries(h.loads).map(([key,l])=>[key,[l.day,l.short,l.long,l.matchDay,l.lastEvent,l.trainingDay]]));
+ return {...game,managerFeatures:{...f,health:{...h,loads}}};
+}

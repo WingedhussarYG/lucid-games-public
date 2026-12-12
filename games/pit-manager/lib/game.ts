@@ -148,6 +148,15 @@ function automatedTeamOperations(g:Game){
   }
  }
 }
+// AI owners retain working capital for next season. Commercial surplus funds
+// the parent company and infrastructure outside the racing cost cap.
+export function settleAiReserve(team:Game['teams'][number],rank:number,field:number){
+ const reserve=(160+Math.max(0,field-rank)*8)*1e6;
+ const surplus=Math.max(0,team.budget-reserve);
+ const distribution=Math.round(surplus*.97);
+ team.budget-=distribution;
+ return distribution;
+}
 export function newSeason(g:Game){if(g.round<g.calendar.length||g.weekend?.stage!=='complete')throw Error('시즌의 모든 그랑프리를 마치세요.');const tr=teamRanking(g),dr=driverRanking(g),mine=teamOf(g);tr[0].titles++;dr[0].titles++;teamOf(g,dr[0].team??tr[0].id).driverTitles++;
  g.career.history.unshift({year:g.year,team:g.teamId,driverChampion:dr[0].name,constructorChampion:tr[0].name,position:tr.findIndex(t=>t.id===g.teamId)+1,points:mine.stats.points});g.career.history=g.career.history.slice(0,500);boardSeasonClose(g,g.career.history[0].position);
  for(let i=0;i<tr.length;i++){
@@ -155,7 +164,7 @@ export function newSeason(g:Game){if(g.round<g.calendar.length||g.weekend?.stage
   if(team.id===g.teamId&&g.managerFeatures?.paidAwards?.[key]!==undefined)continue;
   receive(g,team,clubPayout(g,i+1,team.id).regularAward,'시즌 성과 배당');
  }
- g.day=g.day>`${g.year}-12-31`?g.day:`${g.year}-12-31`;closeSeasonOffers(g);settleBusiness(g);payParentDividend(g);const promised=new Set(g.drivers.filter(d=>d.nextContract).map(d=>d.id));g.career.invested=0;g.year++;g.day=`${g.year}-02-16`;g.round=0;g.weekend=null;g.calendar=TRACKS.map((t,i)=>({id:`${g.year}-${i+1}`,track:t.id,date:`${g.year}${t.date.slice(4)}`,sprint:t.sprint,done:false,results:{}}));
+ g.day=g.day>`${g.year}-12-31`?g.day:`${g.year}-12-31`;closeSeasonOffers(g);settleBusiness(g);payParentDividend(g);tr.forEach((team,i)=>{if(team.id!==g.teamId)settleAiReserve(team,i+1,tr.length);});const promised=new Set(g.drivers.filter(d=>d.nextContract).map(d=>d.id));g.career.invested=0;g.year++;g.day=`${g.year}-02-16`;g.round=0;g.weekend=null;g.calendar=TRACKS.map((t,i)=>({id:`${g.year}-${i+1}`,track:t.id,date:`${g.year}${t.date.slice(4)}`,sprint:t.sprint,done:false,results:{}}));
  healthDay(g);ageDrivers(g);g.business.seasonIncome=0;g.business.seasonCosts=0;g.business.commercialIncome=0;g.business.commercialSpent=0;agePartnerDrivers(g);partnerYouthIntake(g);
  for(const t of g.teams){const contracted=g.drivers.filter(d=>d.team===t.id&&d.role==='race');if(contracted.length>2){const keep=contracted.sort((a,b)=>Number(promised.has(b.id))-Number(promised.has(a.id))||b.contractEnd-a.contractEnd||b.salary-a.salary).slice(0,2);for(const d of contracted)if(!keep.includes(d)){d.team=null;d.role='free';}}const reserves=g.drivers.filter(d=>d.team===t.id&&d.role==='reserve').sort((a,b)=>Number(promised.has(b.id))-Number(promised.has(a.id))||b.contractEnd-a.contractEnd);for(const d of reserves.slice(t.foundation?2:1)){d.team=null;d.role='free';}t.reserve=reserves[0]?.id??'';t.drivers=g.drivers.filter(d=>d.team===t.id&&d.role==='race').map(d=>d.id) as [string,string];t.stats=emptyStats();t.capSpent=60e6;t.projects=t.projects.filter(p=>p.type==='facility');for(const area of Object.keys(COMPONENTS) as Component[]){t.car[area]=clamp(t.car[area]*.96+t.research[area],40,99);t.research[area]=0;}t.car.name=`${t.short}-${String(g.year).slice(2)}`;t.car.condition=[100,100];t.car.engines=[1,1];t.car.engineUses=[0,0];t.car.gridPenalty=[0,0];t.car.spares=4;}
  reviewDriverPool(g);replenishDrivers(g,true);ensureRosters(g);pruneReports(g);settleBusiness(g);officeDay(g);boardSeasonOpen(g);supportSeason(g,(amount,label,equity)=>creditOwner(g,amount,label,equity));news(g,`${g.year} 시즌 개막 준비. 이후 시즌은 2026 개최지를 유지한 커리어용 달력을 사용합니다.`);

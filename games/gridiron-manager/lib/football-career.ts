@@ -21,7 +21,19 @@ const last=['Williams','Johnson','Walker','Carter','Davis','Reed','Brooks','Mitc
 export function generatedPlayer(g:Game,team:string,pos:Position,age=21):Player{
  const seed=(rand(g)*0xffffffff)>>>0,raw=1+Math.floor(rand(g)*100),potential=Math.max(raw,1+Math.floor(rand(g)*100)),rating=raw;
  const serial=++ensureManagement(g).generatorSerial;
- return normalizeGenerated({id:`generated-${g.year}-${serial}-${seed}`,name:first[(seed>>>8)%first.length]+' '+last[(seed>>>16)%last.length],team,pos,number:seed%99,age,rating,potential,speed:1+Math.floor(rand(g)*100),power:1+Math.floor(rand(g)*100),skill:rating,fitness:100,sharpness:75,conditionDay:g.day,injuryUntil:'',status:'active',salary:0,bonus:0,bonusAnnual:0,contractStart:capYear(g),guarantee:0,contractEnd:capYear(g)+3,year:team==='FA'||team.startsWith('agl-')?0:1,eligibility:team==='FA'||team.startsWith('agl-')?0:4,seasons:0,redshirtUsed:false,generated:true,training:{focus:'team',target:null,lastDay:'',xp:0},skills:{[pos]:100},stats:blankStats(),careerStats:blankStats()},'football-us',g.year,55);
+ const prospect:Player=normalizeGenerated({id:`generated-${g.year}-${serial}-${seed}`,name:first[(seed>>>8)%first.length]+' '+last[(seed>>>16)%last.length],team,pos,number:seed%99,age,rating,potential,speed:1+Math.floor(rand(g)*100),power:1+Math.floor(rand(g)*100),skill:rating,fitness:100,sharpness:75,conditionDay:g.day,injuryUntil:'',status:'active',salary:0,bonus:0,bonusAnnual:0,contractStart:capYear(g),guarantee:0,contractEnd:capYear(g)+3,year:team==='FA'||team.startsWith('agl-')?0:1,eligibility:team==='FA'||team.startsWith('agl-')?0:4,seasons:0,redshirtUsed:false,generated:true,training:{focus:'team',target:null,lastDay:'',xp:0},skills:{[pos]:100},stats:blankStats(),careerStats:blankStats()},'football-us',g.year,55);
+ // The shared academy generator models 12-15 year olds. College intake has already
+ // passed high-school selection. Preserve the positional profile and growth room.
+ prospect.age=age;
+ if(team==='HS'||g.teams.some(t=>t.id===team&&t.league==='CFB')){
+  const base=prospect.rating, ceiling=prospect.potential;
+  const ready=Math.round(61+(base-30)*.45+(ceiling-40)*.13);
+  const shift=ready-base;
+  prospect.rating=ready;
+  prospect.potential=Math.min(99,Math.max(ceiling,ready+3+seed%6));
+  for(const key of ['speed','power','skill'] as const)prospect[key]=clamp(prospect[key]+shift);
+ }
+ return prospect;
 }
 export function makePools(g:Game){for(let i=0;i<52;i++){const p=generatedPlayer(g,'FA',POSITIONS[i%13],23+Math.floor(rand(g)*7));p.salary=Math.round(900000+Math.pow(Math.max(0,p.rating-58),2)*28000);g.players.push(p);}for(let i=0;i<170;i++)g.players.push(generatedPlayer(g,'HS',POSITIONS[i%13],18));}
 // Yearly intake. Expiring AGL contracts, college graduates, early entrants and portal exits used to be replaced only up to two

@@ -1,0 +1,33 @@
+package main
+
+// 하틴 패전 뒤 피란민 호위 임무 소개와 대사.
+var hattinText = map[string][]string{
+	"ko": {"하틴 패전과 피란민 호위",
+		"보두앵 4세가 세상을 떠난 지 2년이 지났다. 1187년 7월 4일, 하틴에서 살라딘의 군대가 예루살렘 왕국군을 격파하고 기 드 뤼지냥을 사로잡았다. 패전 소식이 전해지자 피란민들이 예루살렘으로 향하는 길에 몰려들었다.",
+		"발리앙을 지휘해 피란민 행렬을 예루살렘 성문까지 호위하라.",
+		"후미의 수레가 뒤처졌다. 행렬을 지키며 예루살렘으로 간다!"},
+	"en": {"After Hattin: Escort the Refugees",
+		"Two years had passed since the death of Baldwin IV. On 4 July 1187, Saladin defeated the army of Jerusalem at Hattin and captured Guy of Lusignan. As news spread, refugees crowded the road to Jerusalem.",
+		"Lead Balian and escort the refugees to the gates of Jerusalem.",
+		"The last wagon has fallen behind. Stay with the column all the way to Jerusalem!"},
+	"es": {"Tras la derrota de Hattin",
+		"Habían pasado dos años desde la muerte de Balduino IV. El 4 de julio de 1187, Saladino derrotó al ejército de Jerusalén en Hattin y capturó a Guido de Lusignan. Al conocerse la noticia, los refugiados llenaron el camino a Jerusalén.",
+		"Guía a Balián y escolta a los refugiados hasta las puertas de Jerusalén.",
+		"El último carro se ha quedado atrás. ¡Proteged la columna hasta Jerusalén!"},
+	"fr": {"Après Hattin, escorter les réfugiés",
+		"Deux ans avaient passé depuis la mort de Baudouin IV. Le 4 juillet 1187, Saladin vainquit les troupes de Jérusalem à Hattin et captura Guy de Lusignan. À cette nouvelle, les réfugiés affluèrent sur la route de Jérusalem.",
+		"Dirigez Balian et escortez les réfugiés jusqu’aux portes de Jérusalem.",
+		"La dernière charrette a pris du retard. Protégez le convoi jusqu’à Jérusalem !"},
+	"de": {"Nach Hattin: Geleit für die Flüchtlinge",
+		"Seit dem Tod Balduins IV. waren zwei Jahre vergangen. Am 4. Juli 1187 besiegte Saladin bei Hattin das Heer Jerusalems und nahm Guido von Lusignan gefangen. Als die Nachricht eintraf, strömten Flüchtlinge auf die Straße nach Jerusalem.",
+		"Führt Balian und geleitet die Flüchtlinge bis vor die Tore Jerusalems.",
+		"Der letzte Wagen ist zurückgefallen. Schützt den Zug bis nach Jerusalem!"},
+	"ja": {"ハッティンの敗北と避難民の護衛",
+		"ボードゥアン4世の死から2年。1187年7月4日、サラディンはハッティンでエルサレム王国軍を破り、ギー・ド・リュジニャンを捕らえた。敗報を聞いた避難民がエルサレムへの道に押し寄せた。",
+		"バリアンを率いて避難民の一行をエルサレムの城門まで護衛せよ。",
+		"最後尾の荷車が遅れている。一行を守りながらエルサレムへ向かうぞ！"},
+	"zh": {"哈丁战败与护送难民",
+		"鲍德温四世去世两年后，1187年7月4日，萨拉丁在哈丁击败耶路撒冷王国的军队，俘虏了吕西尼昂的居伊。败讯传来，难民纷纷涌上通往耶路撒冷的道路。",
+		"指挥巴利安，护送难民抵达耶路撒冷城门。",
+		"最后一辆马车掉队了。保护车队，一路前往耶路撒冷！"},
+}
