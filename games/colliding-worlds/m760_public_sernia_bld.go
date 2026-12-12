@@ -106,6 +106,11 @@ func serniaFitBuilding(m *Mesh, k BKind, c *SFBCtx, stretch bool) {
 	s := math.Min(tx/d.X, ty/d.Y)
 	sx, sy, sz := s, s, s
 	z0 := math.Max(lo.Z, -.05) // docks reach below the water line
+	// The circular rampart makes the keep wider than the town centre.
+	// Give the keep its own height target without altering the footprint.
+	if h := (hi.Z - z0) * s; (k == BCastle || k == BKrepost) && h > 0 {
+		sz *= math.Min(1.4, math.Max(1, 1.02*S/h))
+	}
 	if stretch && k != BDock {
 		sx = s * math.Min(tx/(d.X*s), serniaBldStretchXY)
 		sy = s * math.Min(ty/(d.Y*s), serniaBldStretchXY)
