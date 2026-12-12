@@ -41,12 +41,12 @@
    "edition": "public",
    "id": "colliding-worlds",
    "title": "The Colliding Worlds",
-   "version": "2.5.2-public.19",
+   "version": "2.5.2-public.20",
    "kind": "static",
    "entry": "index.html",
    "bytes": 70059294,
-   "sha256": "98a8985abb4cf60d7be6a193b06b49c3cc72bafe70567456f15fdaf0aff30e2e",
-   "file": "colliding-worlds-2.5.2-public.19.lgm"
+   "sha256": "32eb153e48164a2d614ff2e650cf6e8458bf82c5ed2978d6ddcf45aec0d96f01",
+   "file": "colliding-worlds-2.5.2-public.20.lgm"
   },
   {
    "edition": "public",
@@ -140,7 +140,7 @@
   "azure-voyage-v83-public.15.lgm",
   "bluewater-command-v32-public.11.lgm",
   "chronica-divina-v53-public.16.lgm",
-  "colliding-worlds-2.5.2-public.19.lgm",
+  "colliding-worlds-2.5.2-public.20.lgm",
   "dugout-manager-v42-public.19.lgm",
   "e-champion-manager-v27-public.19.lgm",
   "gridiron-manager-v36-public.20.lgm",
