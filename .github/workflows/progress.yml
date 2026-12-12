@@ -1,0 +1,47 @@
+name: Exercise browser careers in English and Japanese
+on:
+  push:
+    branches: [release/dec12-browser-qa]
+    paths: ['.github/workflows/progress.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        game: [pit-manager,dugout-manager,gridiron-manager,e-champion-manager,touchline-manager]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48971158097
+          name: management
+          path: /tmp/games
+      - name: Check progress and language switching
+        working-directory: web
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund
+          python3 build.py --modules /tmp/games --open all
+          npm install --prefix /tmp/test playwright
+          /tmp/test/node_modules/.bin/playwright install chromium
+          export PLAYWRIGHT_REQUIRE=/tmp/test/package.json
+          node tools/dev-server.mjs &
+          node ../tools/check-careers.mjs
+          sleep 2
+          node /tmp/progress.mjs http://127.0.0.1:8788 /tmp ${{ matrix.game }} -
+      - name: Save and import into a separate profile
+        if: always()
+        working-directory: web
+        run: |
+          export PLAYWRIGHT_REQUIRE=/tmp/test/package.json
+          node tools/dev-server.mjs 8790 &
+          sleep 2
+          node tests/play.mjs http://127.0.0.1:8790 /tmp ${{ matrix.game }} -
