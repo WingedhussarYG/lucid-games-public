@@ -1,0 +1,56 @@
+name: Check the deployed website and downloads
+on:
+  push:
+    branches: [release/dec12-browser-qa]
+    paths: ['.github/workflows/check-live.yml']
+permissions: {contents: read}
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: 'ee6b0176647bc7b61c32987b7cfd407d0bea065d'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Verify live catalogs and all retained downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          origin=$(jq -r .siteOrigin site.config.json)
+          echo "ORIGIN=$origin" >> "$GITHUB_ENV"
+          for i in {1..80};do
+            curl -fsSL "$origin/launcher/catalog.json?v=$GITHUB_RUN_ID-$i" -o /tmp/live.json || true
+            if python3 -c "import json;assert {m['id']:m['sha256'] for m in json.load(open('/tmp/live.json'))['modules']}=={m['id']:m['sha256'] for m in json.load(open('web/release-manifest.json'))['modules']}" 2>/dev/null;then break;fi
+            sleep 10
+          done
+          gh api repos/$GITHUB_REPOSITORY/releases/tags/public-latest > /tmp/published.json
+          gh release download public-latest -p SHA256SUMS.txt -D /tmp
+          curl -fsSL "$origin/_site/site-data.json?v=$GITHUB_RUN_ID" -o /tmp/site.json
+          python3 - <<'PY'
+          import json
+          spec=json.load(open('web/release-manifest.json'))
+          actual=json.load(open('/tmp/live.json'))['modules']
+          site=json.load(open('/tmp/site.json'))
+          assets={a['name']:a['digest'][7:] for a in json.load(open('/tmp/published.json'))['assets']}
+          sums={n:h for h,n in (l.split() for l in open('/tmp/SHA256SUMS.txt'))}
+          for n in spec['files']:
+              assert n in assets and (n=='SHA256SUMS.txt' or assets[n]==sums[n]),n
+          for m in spec['modules']:
+              row=next(x for x in actual if x['id']==m['id'])
+              assert row['sha256']==m['sha256']==assets[m['file']]
+              assert row['version']==m['version']==site['games'][m['id']]['version']
+              assert row['url'].endswith('/'+m['file'])
+              print(m['id'],row['version'],'OK')
+          print('all eleven games, archives and launcher downloads verified')
+          PY
+      - name: Open the website and exercise save restoration in Chromium
+        run: |
+          set -euo pipefail
+          npm install --prefix /tmp/test playwright
+          /tmp/test/node_modules/.bin/playwright install chromium
+          export PLAYWRIGHT_REQUIRE=/tmp/test/package.json
+          cd web
+          node tests/home.mjs "$ORIGIN" /tmp
+          node tests/play.mjs "$ORIGIN" /tmp pit-manager colliding-worlds
