@@ -22,7 +22,7 @@ export type SkillKey=typeof SKILLS[number];
 export const SKILL_LABEL:Record<SkillKey,string>={laning:'라인전',mechanics:'피지컬',teamfight:'교전',vision:'시야',macro:'운영',pool:'챔피언 폭'};
 /** Reaction speed (mechanics) peaks first; game knowledge (vision, macro) last. */
 export const SKILL_KIND:Record<SkillKey,AbilityKind>={mechanics:'physical',laning:'technical',teamfight:'technical',pool:'technical',vision:'mental',macro:'mental'};
-export const ESPORTS_CURVE:GrowthCurve={peak:{physical:[17,21],technical:[18,23],mental:[20,26]},rate:.45,decline:{physical:1.6,technical:.8,mental:.28}};
+export const ESPORTS_CURVE:GrowthCurve={peak:{physical:[17,21],technical:[18,23],mental:[20,26]},rate:.45,decline:{physical:1.92,technical:.96,mental:.33}};
 const clamp=(n:number,a=0,b=100)=>Math.max(a,Math.min(b,n));
 const r2=(n:number)=>Math.round(n*100)/100;
 function draw(token:string){let h=2166136261;for(let i=0;i<token.length;i++){h^=token.charCodeAt(i);h=Math.imul(h,16777619);}h^=h>>>16;h=Math.imul(h,0x85ebca6b);return ((h^(h>>>13))>>>0)/4294967296;}

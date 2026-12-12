@@ -1,0 +1,54 @@
+'use client';
+import {useEffect,useMemo,useState} from 'react';
+import {useLanguage,localiseText} from './language-provider';
+import {lexicon} from './market-words';
+import type {WorldMedia} from '@/lib/world-media';
+import './calendar-strip.css';
+const date=(time:number)=>new Date(time).toISOString().slice(0,10);
+const day=86400000;
+export function ClubCalendar({game:g}:{game:any}){
+ const today=typeof g.day==='number'?date(Date.UTC(g.year,0,1+g.day)):g.day;
+ return g.match?null:<DayStrip today={today} media={g.managerFeatures?.media}/>;
+}
+type EventRow={date:string;competition:string;home:string;away:string;score:string};
+export function DayStrip({today,media,results}:{today:string;media?:WorldMedia;results?:EventRow[]}){
+ const locale=useLanguage(),t=lexicon(locale),target=Date.parse(today),[cursor,move]=useState(target),[pick,choose]=useState(''),[index,rotate]=useState(0);
+ const weekday=useMemo(()=>new Intl.DateTimeFormat(locale,{weekday:'short',timeZone:'UTC'}),[locale]);
+ useEffect(()=>{choose('');rotate(0);},[today]);
+ useEffect(()=>{
+  const n=(target-cursor)/day;
+  if(!Number.isFinite(n)||n===0)return;
+  if(n<0||n>60||window.matchMedia('(prefers-reduced-motion: reduce)').matches){move(target);return;}
+  const timer=setTimeout(()=>move(c=>Math.min(target,c+day*Math.ceil(n/10))),Math.max(52,150/n));
+  return ()=>clearTimeout(timer);
+ },[cursor,target]);
+ const rows=useMemo(()=>{
+  const out:{when:string;line:string}[]=[];
+  const add=(when:string,line:string)=>{if(line&&when&&Math.abs(Date.parse(when)-target)<=10*day)out.push({when,line});};
+  for(const q of media?.press?.active||[])add(q.date,q.topic);
+  for(const r of results?.slice(-50)||[])add(r.date,[r.competition,r.home,r.score,r.away].join(' · '));
+  for(const a of media?.articles||[]){
+   if(a.template==='finance'||a.template==='season')continue;
+   if(a.template==='roundup'){for(const x of a.lines)add(a.date,[x.note,x.left,x.score,x.right].join(' · '));continue;}
+   if(a.template==='result'||a.template==='race'||a.template==='champion'||a.template==='progress'||a.template==='opening'||a.template==='operation'){
+    add(a.date,a.fields.filter(Boolean).slice(0,4).join(' · ').slice(0,175));
+   }
+  }
+  return out;
+ },[media,results,today,target]);
+ const on=pick||date(Number.isFinite(cursor)?cursor:0);
+ const feed=rows.filter(r=>r.when===on);
+ if(!feed.length&&!pick)feed.push(...rows.filter(r=>r.when<on).sort((a,b)=>b.when.localeCompare(a.when)).slice(0,12));
+ useEffect(()=>{if(feed.length<2)return;const h=setInterval(()=>rotate(i=>i+1),5200);return ()=>clearInterval(h);},[feed.length]);
+ if(!Number.isFinite(cursor))return null;
+ const current=feed[index%feed.length];
+ return <section className="club-strip" translate="no" aria-label={t('changes')}>
+  <div key={String(cursor)} className="club-week">{[-3,-2,-1,0,1,2,3].map(n=>{
+   const at=cursor+n*day,dt=date(at);
+   return <button type="button" key={dt} onClick={()=>{choose(on===dt?'':dt);rotate(0);}} aria-pressed={on===dt} aria-current={n===0?'date':undefined} title={dt} className={rows.some(r=>r.when===dt)?'club-event':''}><small>{n===0?t('today'):weekday.format(at)}</small><b>{dt.slice(5).replace('-','/')}</b></button>;
+  })}</div>
+  <details><summary><b>{t('changes')}</b><span>{current?current.when+'  '+localiseText(current.line):on+' · '+t('quiet')}</span><small>{feed.length||'–'} ▾</small></summary>
+   <div>{feed.map((r,i)=><p key={r.when+i}>{r.when} · {localiseText(r.line)}</p>)}</div>
+  </details>
+ </section>;
+}

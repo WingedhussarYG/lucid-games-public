@@ -57,5 +57,5 @@ export function healthDay(g:any,date=g.day){
 }
 export function healthAvailable(g:any,p:any){return !!p&&injuryFor(g,p)?.restriction!=='out';}
 export function healthSummary(g:any){const care=medicalCare(g);
- return {care,factors:medicalFactors(care),patients:injuredRoster(g).map(p=>{const r=injuryFor(g,p)!;return {name:p.name,id:p.id,...r,date:healthDate(r.until)};})};
+ return {clubGame:()=>g,care,factors:medicalFactors(care),patients:injuredRoster(g).map(p=>{const r=injuryFor(g,p)!;return {name:p.name,id:p.id,...r,date:healthDate(r.until)};})};
 }

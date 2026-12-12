@@ -1,3 +1,4 @@
+import {feeFor,onSigned} from './fa-rights';
 // Backlog AI-01 (baseball adapter of the shared club-plan module): every computer-run club keeps a three-season
 // roster and money plan, rebuilt every half season: needs by role group (ageing regulars, contracts running out,
 // quality below the club's target, thin depth), wage room, a trade-cash budget, players to sell and to renew, and an
@@ -62,9 +63,9 @@ export function aiPlanSignings(g:Game){
   const count=g.players.filter(p=>p.team===t.id).length;if(count>=(t.league==='GLB'?62:58))continue;
   const best=fas.filter(p=>p.team==='FA'&&!userTargets.has(p.id)&&(p.nation===t.nation||t.league==='GLB'||p.salary<300000)).map(p=>({p,s:fitFor(plan,{...p,salary:faAsk(p)},0)})).filter(x=>Number.isFinite(x.s)&&x.s>0).sort((a,b)=>b.s-a.s)[0];
   if(!best)continue;const p=best.p,salary=faAsk(p),years=p.age<30?2:1,cost=salary+salary*years*.04;
-  if(t.budget<cost||!roomFor(g,t,salary))continue;
+  if(t.budget<cost+feeFor(g,p.id,t)||!roomFor(g,t,salary))continue;
   try{configureSignedContract(g,p,t,t.league==='GLB'?'minor':'standard');}catch{continue;}
-  t.budget-=cost;recordCash(g,-salary,'players',p.name,true,t.id);recordCash(g,-(cost-salary),'agents',p.name,true,t.id);
+  onSigned(g,p,t);t.budget-=cost;recordCash(g,-salary,'players',p.name,true,t.id);recordCash(g,-(cost-salary),'agents',p.name,true,t.id);
   p.team=t.id;p.salary=salary;p.contractAav=salary;p.contractEnd=g.year+years-1+(g.day.slice(5)>='11-01'?1:0);p.level=t.league==='GLB'?'AAA':'reserve';p.returnDate='';
   logTransaction(g,{kind:'fa',from:'FA',to:t.id,players:[p.id],names:[p.name],cash:salary,ai:true});
   const need=plan.needs.find(x=>x.role===groupOf(p.pos));if(need&&need.why==='depth')need.priority=Math.max(0,need.priority-2);
