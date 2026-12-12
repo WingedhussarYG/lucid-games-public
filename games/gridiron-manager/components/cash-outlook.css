@@ -1,0 +1,21 @@
+.cash-outlook{display:flex;flex-direction:column;gap:12px;min-width:0}
+.cash-outlook .outlook-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.cash-outlook .outlook-head h2{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:800;margin:0}
+.cash-outlook h3{font-size:15px;font-weight:700;margin:6px 0 0}
+.outlook-note{margin:0;font-size:13px;color:var(--muted-foreground);line-height:1.5}
+.outlook-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:0}
+.outlook-tiles div{border:1px solid var(--border);border-radius:8px;padding:8px 10px;background:#0f1a2c}
+.outlook-tiles dt{font-size:12.5px;color:var(--muted-foreground)}
+.outlook-tiles dd{margin:2px 0 0;font-size:18px;font-variant-numeric:tabular-nums}
+.outlook-tiles .warn{border-color:#a8483c}.outlook-tiles .warn dd{color:#ff9a8a}
+.outlook-legend{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted-foreground)}
+.kind{display:inline-block;border-radius:999px;padding:0 7px;font-size:12px;border:1px solid;white-space:nowrap}
+.kind-confirmed{color:#bfe6a0;border-color:#4d6a3a}.kind-conditional{color:#ffd27a;border-color:#7a5f2c}.kind-assumed{color:#9fc7e6;border-color:#3b5a70}.kind-estimated{color:#d0bdf0;border-color:#5b4a73}
+.outlook-scroll{overflow-x:auto;max-width:100%}
+.outlook-table{border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums;min-width:100%}
+.outlook-table th,.outlook-table td{padding:5px 8px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
+.outlook-table th[scope=row],.outlook-table thead th:first-child{text-align:left;font-weight:500}
+.outlook-table thead th{color:var(--muted-foreground);font-weight:500}
+.outlook-table .neg{color:#ff9a8a}.outlook-table .warn-text{color:#ffd27a}
+.outlook-sum th,.outlook-sum td{border-top:1px solid var(--input);font-weight:700}
+.kind-reserved{color:#ffb98a;border-color:#7a4a2c}

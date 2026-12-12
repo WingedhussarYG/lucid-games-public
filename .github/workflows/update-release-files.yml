@@ -98,7 +98,12 @@ jobs:
           rel = importlib.util.module_from_spec(spec); spec.loader.exec_module(rel)
           files = sorted(p for p in whole.iterdir() if p.is_file())
           mods = [p for p in files if p.suffix == '.lgm']
-          launchers = [p for p in files if re.fullmatch(r'lucid-games-public-[0-9.]+-(windows-x64|linux-x64|macos-arm64|macos-x64)\.zip|lucid-games-public-[0-9.]+-(android\.apk|ios-unsigned\.ipa)', p.name)]
+          # old launchers stay in the release (players keep them for their saves); the collection carries only the newest per platform
+          newest = {}
+          for p in files:
+              m = re.fullmatch(r'lucid-games-public-([0-9.]+)-(windows-x64\.zip|linux-x64\.zip|macos-arm64\.zip|macos-x64\.zip|android\.apk|ios-unsigned\.ipa)', p.name)
+              if m and (m[2] not in newest or tuple(map(int, m[1].split('.'))) > newest[m[2]][0]): newest[m[2]] = (tuple(map(int, m[1].split('.'))), p)
+          launchers = sorted(p for _, p in newest.values())
           if len(mods) != 11 or not (whole / 'catalog.json').is_file(): raise SystemExit(f'collection: expected 11 modules and catalog.json, found {len(mods)}')
           members = [('Lucid Public Content/catalog.json', whole / 'catalog.json')] + [('Lucid Public Content/' + p.name, p) for p in mods]
           members += [(n, root / n) for n in ('LICENSE', 'CONTENT-LICENSE', 'THIRD-PARTY-NOTICES.txt', 'README.md') if (root / n).is_file()]

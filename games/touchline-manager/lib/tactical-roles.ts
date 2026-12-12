@@ -1,5 +1,6 @@
 import type {Tactics} from './game';
 import {tacticRoles,tacticPositions} from './formations';
+import {defencePoint} from './team-shape';
 export type TeamOrders={width:'narrow'|'standard'|'wide';tempo:'slow'|'normal'|'fast';line:'deep'|'standard'|'high';transition:'hold'|'counter'|'counterpress';focus:'mixed'|'central'|'wings'};
 export const DEFAULT_TEAM:TeamOrders={width:'standard',tempo:'normal',line:'standard',transition:'hold',focus:'mixed'};
 type TacticalRole={id:string;name:string;positions:string[];description:string;advance:number;infield:number;roam:number;press:number;receive:number;shoot:number};
@@ -40,7 +41,8 @@ const defaults:Record<string,string>={GK:'goalkeeper',CB:'centre_back',LB:'fullb
 export const rolesFor=(position:string)=>TACTICAL_ROLES.filter(r=>r.positions.includes(position));
 export function tacticalRole(t:Tactics,id:string,slot:number){const pos=tacticRoles(t)[slot]||'CM',chosen=TACTICAL_ROLES.find(r=>r.id===t.playerRoles?.[id]&&r.positions.includes(pos));return chosen||TACTICAL_ROLES.find(r=>r.id===defaults[pos])||TACTICAL_ROLES[0];}
 export function roleMovement(t:Tactics,id:string,slot:number,bx:number,by:number,attacking:boolean,phase=0):[number,number]{
- const role=tacticalRole(t,id,slot),team={...DEFAULT_TEAM,...t.team},[px,py]=tacticPositions(t)[slot]||[50,50],ins=t.instructions?.[id];
+ // FB-05: without the ball a player starts from his slot in the defensive shape (lib/team-shape.ts).
+ const role=tacticalRole(t,id,slot),team={...DEFAULT_TEAM,...t.team},[px,py]=!attacking&&slot>0?defencePoint(t,slot):tacticPositions(t)[slot]||[50,50],ins=t.instructions?.[id];
  let x=px,y=50+(py-50)*(team.width==='wide'?1.2:team.width==='narrow'?.78:1);
  if(slot===0)return [Math.max(4,Math.min(22,px+role.advance+(bx-50)*.045)),50+(by-50)*.14];
  x+=(team.line==='high'?5:team.line==='deep'?-5:0)+(bx-50)*.16;

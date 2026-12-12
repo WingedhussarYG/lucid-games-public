@@ -133,6 +133,7 @@ func NewGame(s Settings) *Game {
 		g.placeStart(p, starts[i])
 	}
 	g.genResources(starts, resv)
+	g.unblockStarts(starts)
 	g.dropIcedFish()
 	if g.Tac == nil {
 		g.genMegas(starts)

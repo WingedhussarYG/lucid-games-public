@@ -11,11 +11,12 @@ import type {Game} from './game';
 import {mySquad} from './game';
 import {sponsorInstalments} from './parent-support';
 import type {CashBook} from './accounting';
+import {reservedTotals} from './offer-ledger';
 
-export type OutlookKind='confirmed'|'conditional'|'assumed'|'estimated';
+export type OutlookKind='confirmed'|'conditional'|'assumed'|'estimated'|'reserved';
 export type OutlookLine={id:string;label:string;kind:OutlookKind;months:number[];total:number};
 export type SeasonBurden={season:string;players:number;wages:number;staff:number;payments:number;assumed:number};
-export const KIND_LABEL:Record<OutlookKind,string>={confirmed:'확정분',conditional:'조건부',assumed:'가정',estimated:'추정'};
+export const KIND_LABEL:Record<OutlookKind,string>={confirmed:'확정분',conditional:'조건부',assumed:'가정',estimated:'추정',reserved:'예약'};
 const WEEKS_PER_MONTH=52/12;
 const monthKey=(d:Date)=>d.toISOString().slice(0,7);
 const monthsFrom=(day:string,n:number)=>{const d=new Date(day.slice(0,7)+'-01T12:00:00Z');return [...Array(n)].map((_,i)=>{const x=new Date(d);x.setUTCMonth(d.getUTCMonth()+i);return monthKey(x);});};
@@ -47,6 +48,8 @@ export function cashOutlook(g:Game){
   if(c&&!c.loan){const open=(c.appearancePaid?0:c.appearance)+(c.goalPaid?0:c.goal);const i=months.indexOf(([seasonEnd(g),c.end].sort()[0]).slice(0,7));if(open&&i>=0)bonus[i]-=open;}}
  push('wages','선수 급여(계약 기록 있음)','confirmed',signed);
  push('wages-assumed','선수 급여(계약 기록 없음, 이번 시즌 말까지)','assumed',assumed);
+ // MK-01: cash due at signing for offers still open (not confirmed: the offer may be refused, withdrawn or expire).
+ if(!g.career?.sandbox)push('reserved','영입 제안 예약(서명 시 지급)','reserved',months.map((_,i)=>i===0?-reservedTotals(g.offers,g.teamId).cash:0));
  push('bonus','출전·득점 보너스(목표 달성 시)','conditional',bonus);
  const staffMonthly=(g.office?.staff||[]).reduce((a,s)=>a+s.salary/12,0);
  push('staff','직원 급여','confirmed',months.map(m=>booked(m)?0:-staffMonthly));

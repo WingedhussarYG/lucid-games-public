@@ -60,7 +60,7 @@ func init() {
 	project("kmn_pazadet", a, "sf_exu_kabilafleet.go")
 	a = v20RosterAbility("v20_tunnel", "항목", AbBlink, AtGround, 35, 12, "")
 	project("kmn_kifiza", a, "sf_exu_kabilafleet.go")
-	sfAddBurrower("kmn_nifati", SFDig{Move: true, Speed: .9, Name: "항목", Est: true, Add: true})
+	sfAddBurrower("kmn_nifati", SFDig{Move: true, Speed: .9, Est: true, Add: true})
 
 	a = v20RosterAbility("v20_mesiteb", "항목", AbCustom, AtSelf, 35, 0, "")
 	a.Unit, a.Count, a.Age = "kmf_panilog", 2, 2

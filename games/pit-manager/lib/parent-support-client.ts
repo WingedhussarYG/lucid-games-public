@@ -25,7 +25,7 @@ export type SupportCoupon = {
 };
 export type SupportFeed = { format: typeof SUPPORT_FORMAT; version: 1; edition: SupportEdition; issuer: { runId: string; company: string; week: number }; coupons: SupportCoupon[] };
 export type SupportReceipt = { id: string; status: 'claimed' | 'declined'; week?: number; amount?: number; purpose?: SupportPurpose };
-export type ParentSupport = { version: 1; receipts: SupportReceipt[] };
+export type ParentSupport = { version: 1; receipts: SupportReceipt[]; dividends?: DividendReceipt[] };
 // The save that is open now. `owned` = the user owns this club (owner career); anything else shows nothing.
 // `facilityKeys` = facility keys this game understands (default stadium/training/youth); a facility coupon for another key can only be declined.
 export type ClubContext = { edition: SupportEdition; game: string; mode: SupportMode; slot: number; clubId: string; owned?: boolean; facilityKeys?: readonly string[] };
@@ -90,7 +90,7 @@ export function ensureParentSupport(holder: { parentSupport?: unknown }): Parent
   const receipts = isObj(cur) && Array.isArray(cur.receipts)
     ? cur.receipts.filter((r): r is SupportReceipt => isObj(r) && str(r.id, SUPPORT_RULES.idMax) && (r.status === 'claimed' || r.status === 'declined'))
     : [];
-  const ps: ParentSupport = isObj(cur) && cur.version === 1 && Array.isArray(cur.receipts) && receipts.length === cur.receipts.length ? cur as ParentSupport : { version: 1, receipts };
+  const ps: ParentSupport = isObj(cur) && cur.version === 1 && Array.isArray(cur.receipts) && receipts.length === cur.receipts.length ? cur as ParentSupport : { version: 1, receipts, ...(isObj(cur) && Array.isArray(cur.dividends) ? { dividends: cur.dividends as DividendReceipt[] } : {}) };
   holder.parentSupport = ps;
   return ps;
 }
@@ -152,5 +152,46 @@ export function declineCoupon(ps: ParentSupport, c: SupportCoupon, ctx: ClubCont
   guard(ps, c, ctx);
   const r: SupportReceipt = { id: c.id, status: 'declined', ...(o.week !== undefined ? { week: o.week } : {}), amount: c.amount, purpose: c.purpose };
   pushReceipt(ps, r);
+  return r;
+}
+
+// ---- Parent dividend (spec section 9) ----
+// A club whose owner career has taken parent support (at least one claimed commitment) pays the parent a dividend at its
+// own season settlement: DIVIDEND_RULES.share of the season's net profit (operating + trading cash flow of the club's cash
+// book; owner funding such as parent capital is not profit), never taking cash below a reserve of `reserveMonths` of the
+// season's operating costs. No dividend in a loss season, below the reserve, under `blocked` (board or finance crisis), in
+// a sandbox save or for a manager career. The game takes the amount from its own cash and keeps the receipt below in its
+// own save; Sports Empire reads the receipts and credits each id once.
+export const DIVIDEND_RULES = { share: 0.1, reserveMonths: 3, minAmount: 10000, keep: 60, idMax: 120 };
+// Share of the season's net profit paid to the parent, by sport, following how real clubs pay owners: European football
+// clubs reinvest almost everything (Bayern pays its corporate shareholders a few million a season; listed clubs such as
+// Manchester United paid around GBP 20-34m a year); parent-owned baseball clubs (NPB/KBO) treat the club as advertising and
+// rarely pay out; NFL owners take regular distributions; F1 teams pay most of their profit out (Mercedes paid GBP 125m on
+// 2024 results); esports organisations seldom make a profit to distribute.
+export const DIVIDEND_SHARE: Record<string, number> = { 'touchline-manager': 0.1, 'dugout-manager': 0.1, 'gridiron-manager': 0.2, 'pit-manager': 0.4, 'e-champion-manager': 0.05 };
+export const dividendShare = (game?: string) => (game && DIVIDEND_SHARE[game]) || DIVIDEND_RULES.share;
+export type DividendReceipt = { id: string; kind: 'dividend'; season: number; amount: number; currency: string; edition: SupportEdition; game: string; mode: SupportMode; clubId: string; day?: string };
+// The career the receipt belongs to: `career` is anything stable for this save (its id), so a new career with the same club
+// in the same season gets a different id.
+export type DividendContext = { edition: SupportEdition; game: string; mode: SupportMode; clubId: string; owned?: boolean; career?: string };
+const fnv = (text: string) => { let h = 2166136261; for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return (h >>> 0).toString(36); };
+export const dividendId = (ctx: DividendContext, season: number) => `dv-${ctx.edition === 'public' ? 'pub' : 'prv'}-${fnv([ctx.game, ctx.mode, ctx.clubId, ctx.career || ''].join('|'))}-${season}`;
+export const hasParent = (ps: { receipts?: unknown } | undefined) => Array.isArray(ps?.receipts) && ps.receipts.some(r => isObj(r) && r.status === 'claimed');
+// The dividend for one season: 0 when there is none to pay.
+export function dividendAmount(net: number, cash: number, reserve: number, game?: string) {
+  if (!Number.isFinite(net) || !Number.isFinite(cash) || net <= 0) return 0;
+  const n = Math.floor(Math.min(net * dividendShare(game), cash - Math.max(0, reserve || 0)));
+  return n >= DIVIDEND_RULES.minAmount ? n : 0;
+}
+// Records the season's dividend receipt in holder.parentSupport and returns it (the game then takes `amount` from its cash
+// in the same save), or null. Once per season and career: a second call for the same season returns null.
+export function payDividend(holder: { parentSupport?: unknown }, ctx: DividendContext, o: { season: number; net: number; cash: number; reserve: number; currency: string; day?: string; blocked?: boolean }): DividendReceipt | null {
+  const cur = holder.parentSupport;
+  if (!isObj(cur) || !hasParent(cur as { receipts?: unknown }) || ctx.owned === false || ctx.mode !== 'player' || o.blocked || !Number.isInteger(o.season)) return null;
+  const ps = ensureParentSupport(holder), id = dividendId(ctx, o.season), list = Array.isArray(ps.dividends) ? ps.dividends : [];
+  if (list.some(d => d?.id === id)) return null;
+  const amount = dividendAmount(o.net, o.cash, o.reserve, ctx.game); if (!amount) return null;
+  const r: DividendReceipt = { id, kind: 'dividend', season: o.season, amount, currency: /^[A-Za-z]{2,5}$/.test(o.currency) ? o.currency : 'USD', edition: ctx.edition, game: ctx.game, mode: ctx.mode, clubId: ctx.clubId, ...(o.day ? { day: o.day.slice(0, 20) } : {}) };
+  ps.dividends = [...list, r].slice(-DIVIDEND_RULES.keep);
   return r;
 }

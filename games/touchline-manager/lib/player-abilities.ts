@@ -1,6 +1,7 @@
 import data from './data/abilities.json';
 import type {Player,RawPlayer,Team} from './game';
 import {canonicalPosition} from './formations';
+import {attributeGroup,groupExtra} from './player-growth';
 type Reference={previousRating?:number;attributes?:Record<string,number>;rating:number;potential:number;positions:string[];source:string;reference:string;value:number;wage:number};
 export const ABILITY_REVISION='2026-09-30.2';
 const references=data as Record<string,Reference>;
@@ -38,7 +39,9 @@ export function retiringSkill(p:Player,pick:number):{key:string;value:number}|un
  if(!values.length)values=[['rating',p.rating],['potential',p.potential]];
  const [key,value]=values[pick%values.length];return {key,value};
 }
-export function playerAttributes(p:Player){if(p.generatedSkills)return Object.entries(p.generatedSkills).map(([key,value])=>({name:youthLabels[key]||key,value}));const r=references[p.id];return r?.attributes?Object.entries(r.attributes).map(([key,value])=>({name:attributeNames[key]||key,value:Math.max(1,Math.min(100,value+p.rating-r.rating))})):[];}
+// DV-02: each value also carries its group's own growth or ageing (lib/player-growth.ts).
+const groupAdj=(p:Player,key:string)=>{const g=attributeGroup(key);return g?groupExtra(p,g):0;};
+export function playerAttributes(p:Player){if(p.generatedSkills)return Object.entries(p.generatedSkills).map(([key,value])=>({name:youthLabels[key]||key,value:Math.round(Math.max(1,Math.min(100,value+groupAdj(p,key))))}));const r=references[p.id];return r?.attributes?Object.entries(r.attributes).map(([key,value])=>({name:attributeNames[key]||key,value:Math.round(Math.max(1,Math.min(100,value+p.rating-r.rating+groupAdj(p,key))))})):[];}
 
 /** Raw detailed abilities for the match engine (same adjustment as the profile screen); undefined when there is no data. */
 export function abilityValues(p:Player):{shooting?:number;passing?:number;dribbling?:number;defending?:number;keeping?:number}|undefined{

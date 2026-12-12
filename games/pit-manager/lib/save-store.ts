@@ -1,5 +1,6 @@
 import type { Game } from './game';
 import {encodeGame,validateGame} from './saves';
+import {CAREER_OBJECT_META,careerObjectKey,packCareerObject,readCareerObject} from './career-object';
 import type { CloudSlot, SaveSummary } from './cloud-types';
 
 export class SaveError extends Error {
@@ -31,15 +32,15 @@ export class SaveStore {
     for (let attempt = 0; attempt < 2; attempt++) {
       const row = await this.row(owner, slot);
       const object = await this.bucket.get(row.object_key);
-      if (object) return { slot: metadata(row), game: validateGame(await object.json()) };
+      if (object) return { slot: metadata(row), game: validateGame(await readCareerObject(object)) };
     }
     throw new SaveError(503, '저장 데이터를 불러오지 못했습니다. 잠시 후 다시 시도하세요.');
   }
   private async upload(game: Game, operation?:string) {
     const revision = operation||crypto.randomUUID();
     // Object keys are unique per attempt, even when the operation ID is reused.
-    const key = `careers/${crypto.randomUUID()}.json`;
-    await this.bucket.put(key, encodeGame(game), { httpMetadata: { contentType: 'application/json' } });
+    const key = careerObjectKey();
+    await this.bucket.put(key, await packCareerObject(encodeGame(game)), CAREER_OBJECT_META);
     return { revision, key, summary: JSON.stringify(summarize(game)), now: new Date().toISOString() };
   }
   private async cleanup(key: string) {

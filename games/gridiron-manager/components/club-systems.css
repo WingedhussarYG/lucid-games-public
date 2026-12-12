@@ -1,0 +1,49 @@
+/* MK-02/04 trade talks, SC-01/02 scouting, DV-01/02/03 development, HR-01 promises, AI-01 plan summary */
+.cs-panel{display:flex;flex-direction:column;gap:10px;margin-bottom:18px;word-break:keep-all;overflow-wrap:anywhere}
+.cs-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.cs-head h3{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:800;margin:0}
+.cs-sub{font-size:15px;font-weight:700;margin:6px 0 0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cs-note{margin:0;font-size:13px;color:var(--muted-foreground);line-height:1.5}
+.cs-warn{color:#ffc27a}
+.cs-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px}
+.cs-list>li{border:1px solid var(--border);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;background:#0f1a2c;min-width:0}
+.cs-list>li.cs-agreed{border-color:#4d6a3a}.cs-list>li.cs-countered{border-color:#a8642c}.cs-list>li.cs-rejected{border-color:#8a4b3c}
+.cs-main{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cs-status{font-size:12px;border:1px solid var(--input);border-radius:999px;padding:0 8px}
+.cs-status-agreed{color:#bfe6a0;border-color:#4d6a3a}.cs-status-countered{color:#ffc27a;border-color:#a8642c}.cs-status-rejected,.cs-status-expired{color:#ff9a8a;border-color:#8a4b3c}
+.cs-terms{display:flex;gap:10px;flex-wrap:wrap;color:#c8d4e4}
+.cs-counter{margin:0;color:#ffd7b0}.cs-next{margin:0;color:#bfe6a0}
+.cs-actions{display:flex;gap:6px;flex-wrap:wrap}
+.cs-actions button,.cs-form button,.cs-more,.cs-mode button{border:1px solid var(--input);border-radius:6px;background:#17263b;color:var(--foreground);padding:5px 11px;font-size:13px}
+.cs-actions .cs-primary{border-color:var(--primary);color:#ffd7b0}
+.cs-actions button:disabled,.cs-form button:disabled{opacity:.5}
+.cs-form{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;font-size:12.5px}
+.cs-form label{display:flex;flex-direction:column;gap:2px;color:var(--muted-foreground);min-width:0}
+.cs-form input{width:76px}.cs-form select{max-width:260px}
+.cs-form input,.cs-form select{background:#0c1626;border:1px solid var(--input);border-radius:6px;color:var(--foreground);padding:4px 6px}
+.cs-more{align-self:flex-start}
+.cs-price{display:flex;flex-direction:column;gap:4px}
+.cs-factors{list-style:none;padding:0;margin:4px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:2px 14px;font-size:12px}
+.cs-factors li{display:flex;justify-content:space-between;gap:8px}
+.cs-scout{border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:16px;display:flex;flex-direction:column;gap:8px;background:#0f1a2c}
+.cs-ranges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.cs-ranges div{background:#ffffff0a;border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:2px}
+.cs-ranges span{font-size:11px;color:var(--muted-foreground)}.cs-ranges b{font-size:16px}
+.cs-advice{font-size:13px;padding:8px 10px;border-radius:8px;background:#ffffff0a;margin:0}
+.cs-advice.cs-sign b{color:#bfe6a0}.cs-advice.cs-pass b{color:#ff9a8a}.cs-advice.cs-scout b{color:#ffc27a}
+.cs-mode{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}
+.cs-mode>span{font-size:13px;color:var(--muted-foreground)}
+.cs-mode button.active{border-color:var(--primary);color:#ffd7b0}
+.cs-mode small{flex-basis:100%;font-size:12px}
+.cs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.cs-role{border:1px solid var(--border);border-radius:10px;padding:12px;font-size:13px;display:flex;flex-direction:column;gap:6px}
+.cs-role.sev-2{border-color:#8a4b3c}.cs-role.sev-1{border-color:#a8642c}
+.cs-role h4{font-size:14px;display:flex;justify-content:space-between;margin:0}
+.cs-role ul,.cs-log{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:3px}
+.cs-tags{display:flex;flex-wrap:wrap;gap:4px}.cs-tags span{font-size:11px;padding:2px 7px;border-radius:999px;background:#ffffff14}
+.cs-programs{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--border);padding-top:10px}
+.cs-table-wrap{overflow-x:auto}.cs-table{width:100%;font-size:13px;border-collapse:collapse}
+.cs-table th,.cs-table td{padding:4px 8px;border-bottom:1px solid var(--border);text-align:right}.cs-table th[scope=row],.cs-table thead th:first-child{text-align:left}
+.cs-plans{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.cs-plans>div{border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12.5px}
+@media(max-width:640px){.cs-actions button,.cs-form button,.cs-mode button{min-height:40px}.cs-list{grid-template-columns:1fr}.cs-ranges{grid-template-columns:1fr 1fr 1fr}}

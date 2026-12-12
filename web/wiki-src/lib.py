@@ -31,6 +31,7 @@ class Site:
         self.sizes = []
 
     def write(self, rel, text):
+        self.scan_hangul(rel, text)
         p = os.path.join(self.out, rel)
         os.makedirs(os.path.dirname(p), exist_ok=True)
         b = text.encode('utf-8')
@@ -39,6 +40,25 @@ class Site:
         self.nfiles += 1
         self.nbytes += len(b)
         self.sizes.append((len(b), rel))
+
+    # Korean left in a foreign-language page: a game string the game's own translator could not
+    # translate (it hands the Korean back), or wiki text that was never translated. Counted per
+    # language in report['untranslated_html'] so a miss cannot hide behind a "translated" entry.
+    def scan_hangul(self, rel, text):
+        lang = rel.split('/', 1)[0] if '/' in rel else 'ko'
+        if lang == 'ko' or lang not in LANGS:
+            return
+        if rel.endswith('.html'):
+            body = re.sub(r'<(script|style)\b.*?</\1>', '', text, flags=re.S)
+            frags = [html.unescape(m).strip() for m in re.findall(r'>([^<>]*[가-힣][^<>]*)<', body)]
+            frags += [html.unescape(m) for m in re.findall(r'(?:content|title|alt|placeholder|aria-label)="([^"]*[가-힣][^"]*)"', body)]
+        else:
+            frags = re.findall(r'"([^"]*[가-힣][^"]*)"', text)
+        frags = [f for f in frags if f and f != LANG_NAMES['ko']]
+        if frags:
+            miss = self.report.setdefault('untranslated_html', {}).setdefault(lang, {})
+            for f in frags:
+                miss.setdefault(f[:300], set()).add(rel.split('/', 1)[1])
 
     def write_search(self, ctx):
         self.write(ctx.prefix + 'search.json', json.dumps(ctx.search, ensure_ascii=False, separators=(',', ':')))
@@ -75,6 +95,8 @@ class Ctx:
             if HANGUL.search(ko):
                 self.missing[game].add(ko)
             return ko
+        if HANGUL.search(v):   # the game's translator only got part of it
+            self.missing[game].add(ko)
         return v
 
     def num(self, x, d=2):

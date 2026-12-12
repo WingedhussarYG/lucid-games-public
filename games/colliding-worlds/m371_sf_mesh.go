@@ -69,7 +69,9 @@ func sfUnitMesh(u *UnitData, civ *CivData, pc RGB, dir float64, anim, frame int)
 	defer func() { phOn = false }()
 	trader := sfLandTrader(su) || publicSummonCreature(su)
 	baked := false
-	if bu := bakedLookup(u.ID); bu != nil && su != nil && !(su.f == sfCheatFac && su.Key == "azuredragon") && !publicSernia(su) { // the winged 청룡 is drawn in code only (m731)
+	if bu := bakedLookup(u.ID); bu != nil && su != nil && !(su.f == sfCheatFac && su.Key == "azuredragon") && !publicSernia(su) && !sfLandTrader(su) {
+		// the winged 청룡 is drawn in code only (m731); land traders keep the hover trader body at the
+		// common armoured-transport size (2026-12-05 instruction, m730)
 		// v2 concept model (m750_baked_mesh.go), fitted to the bounds of the code-built model
 		ft, ok := bakedFitFor(u.ID, func() *Mesh {
 			t := NewMesh()
@@ -84,6 +86,9 @@ func sfUnitMesh(u *UnitData, civ *CivData, pc RGB, dir float64, anim, frame int)
 		})
 		if ok {
 			bakedEmit(m, bu, c, ft)
+			if publicSummonCreature(su) {
+				publicSummonFitBaked(m, bu, c, ft)
+			}
 			m.Own = ft.own
 			baked = true
 		}
@@ -104,6 +109,14 @@ func sfUnitMesh(u *UnitData, civ *CivData, pc RGB, dir float64, anim, frame int)
 	}
 	if publicUmarBig(su) {
 		scale.X, scale.Y = scale.X*publicUmarChunk, scale.Y*publicUmarChunk
+	}
+	if sfLandTrader(su) { // match the standard transport's body box (m730_trade_hover.go)
+		m.Transform(func(p V3) V3 { return publicScalePoint(p, scale).Mul(k) })
+		tradeFitRef(m)
+		if dir != 0 {
+			m.Transform(func(p V3) V3 { return rotZ(p, dir) })
+		}
+		return m
 	}
 	m.Transform(func(p V3) V3 { return rotZ(publicScalePoint(p, scale).Mul(k), dir) })
 	return m

@@ -108,7 +108,6 @@ games/dugout-manager/portable/licenses/three-LICENSE  MIT
 games/dugout-manager/portable/licenses/zod-LICENSE  MIT
 games/dugout-manager/public/fonts/OFL.txt  OFL-1.1
 games/dugout-manager/public/three-LICENSE.txt  MIT
-games/e-champion-manager/components/match3d/core/vendor/three-LICENSE  MIT
 games/e-champion-manager/portable/licenses/base-ui_react-LICENSE  MIT
 games/e-champion-manager/portable/licenses/class-variance-authority-LICENSE  Apache-2.0
 games/e-champion-manager/portable/licenses/clsx-license  MIT
@@ -120,10 +119,8 @@ games/e-champion-manager/portable/licenses/react-day-picker-LICENSE  MIT
 games/e-champion-manager/portable/licenses/react-dom-LICENSE  MIT
 games/e-champion-manager/portable/licenses/react-hook-form-LICENSE  MIT
 games/e-champion-manager/portable/licenses/recharts-LICENSE  MIT
-games/e-champion-manager/portable/licenses/three-LICENSE  MIT
 games/e-champion-manager/portable/licenses/zod-LICENSE  MIT
 games/e-champion-manager/public/fonts/OFL.txt  OFL-1.1
-games/e-champion-manager/public/three-LICENSE.txt  MIT
 games/gridiron-manager/components/match3d/core/vendor/three-LICENSE  MIT
 games/gridiron-manager/portable/licenses/base-ui_react-LICENSE  MIT
 games/gridiron-manager/portable/licenses/class-variance-authority-LICENSE  Apache-2.0

@@ -53,7 +53,14 @@ async function localCareers(){
  }
  return games;
 }
-const context={headers:new Headers(),mode:boot.mode,env:{...(boot.slug==='sports-empire'?{LOCAL_CAREERS:localCareers}:{}),DB:d1,BUCKET:bucket,DEVELOPER_BOOTSTRAP_EMAIL:'sandbox@portable.local',AZURE_DEVELOPER_EMAIL:'sandbox@portable.local',CHRONICA_DEVELOPER_EMAIL:'sandbox@portable.local',DEVELOPER_EMAILS:'sandbox@portable.local'}};
+// Parent-company support coupons for the manager games (support-coupon spec 5.1, env.PARENT_SUPPORT as on the website and the
+// desktop launcher): the app reads Sports Empire's save of this mode read-only and hands over only the pending coupons
+// issued to this game and mode (lib/support.dart). Never throws: no feed means the game hides the feature.
+async function parentSupport(){
+ try{const r=await realFetch('/__mobile/support',{headers:auth});if(!r.ok)return null;const feed=await r.json();return feed&&typeof feed==='object'&&!Array.isArray(feed)?feed:null;}
+ catch(e){console.warn('lgp: support coupons not read: '+e.message);return null;}
+}
+const context={headers:new Headers(),mode:boot.mode,env:{...(boot.slug==='sports-empire'?{LOCAL_CAREERS:localCareers}:{}),...(CAREER_GAMES.includes(boot.slug)&&!boot.transfer?{PARENT_SUPPORT:parentSupport}:{}),DB:d1,BUCKET:bucket,DEVELOPER_BOOTSTRAP_EMAIL:'sandbox@portable.local',AZURE_DEVELOPER_EMAIL:'sandbox@portable.local',CHRONICA_DEVELOPER_EMAIL:'sandbox@portable.local',DEVELOPER_EMAILS:'sandbox@portable.local'}};
 globalThis.__portableContext={getStore:()=>context};
 const api=await import('/__mobile/routes.mjs');
 // A save imported before the import kept the stored revision at or above the state's action guard

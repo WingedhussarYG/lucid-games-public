@@ -16,7 +16,8 @@ How it works
   3. The tactical-combat sections read each game's tactical balance file and tactical*.go
      directly from the live source, so it follows that mode as it is at the time of the run.
   4. Pages are written for the seven site languages; report.json lists counts, untranslated
-     game strings and facts in the wiki prose that no longer match the code.
+     game strings (also partly translated ones, and any Korean left in a foreign-language page,
+     under untranslated_html) and facts in the wiki prose that no longer match the code.
 
 Then include the wiki in the site build:  python3 build.py --modules <modules> --wiki <out folder>
 """
@@ -281,6 +282,9 @@ def main():
         site.write_search(ctx)
         report['untranslated'][lang] = {g: sorted(v) for g, v in ctx.missing.items()}
         log(lang, 'pages:', ctx.npages)
+    uh = report.pop('untranslated_html', {})
+    report['untranslated_html'] = {l: [{'text': t, 'pages': sorted(p)} for t, p in sorted(uh.get(l, {}).items())]
+                                   for l in a.langs.split(',') if l != 'ko'}
     report['counts'] = {'realms': R.counts, 'cw': C.counts, 'files': site.nfiles, 'bytes': site.nbytes, 'largest': sorted(site.sizes, reverse=True)[:5]}
     json.dump(report, open(os.path.join(a.work, 'report.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     if not a.keep_work:
@@ -292,6 +296,10 @@ def main():
     for w in report['fact_checks_failed']:
         log('FACT CHANGED:', w)
     log('untranslated game strings per language:', {l: sum(len(v) for v in m.values()) for l, m in report['untranslated'].items()})
+    log('Korean text left in foreign-language pages:', {l: len(v) for l, v in report['untranslated_html'].items()})
+    for l, v in report['untranslated_html'].items():
+        for x in v[:5]:
+            log('  %s: %s (%s)' % (l, x['text'][:120], ', '.join(x['pages'][:3])))
     log('report:', os.path.join(a.work, 'report.json'))
     return 0
 

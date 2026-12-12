@@ -1,0 +1,21 @@
+.cash-outlook{background:var(--card,#111d30);color:var(--foreground,#f3f5fb);border:1px solid var(--border,#2a3c55);border-radius:14px;padding:18px 22px;margin:20px 0;display:flex;flex-direction:column;gap:12px;min-width:0}
+.cash-outlook .outlook-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cash-outlook .outlook-head h2{display:flex;align-items:center;gap:7px;font-size:17px;font-weight:600;margin:0}
+.cash-outlook h3{font-size:14px;margin:6px 0 0}
+.outlook-sub,.outlook-note{margin:0;font-size:12.5px;color:var(--muted-foreground,#a8b9cf);line-height:1.6}
+.outlook-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:0}
+.outlook-tiles div{border:1px solid var(--border,#2a3c55);border-radius:8px;padding:8px 10px}
+.outlook-tiles dt{font-size:12px;color:var(--muted-foreground,#a8b9cf)}
+.outlook-tiles dd{margin:2px 0 0;font-size:17px;font-variant-numeric:tabular-nums}
+.outlook-tiles .warn{border-color:#8a4b3c}.outlook-tiles .warn dd{color:#ffc2c9}
+.outlook-legend{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted-foreground,#a8b9cf)}
+.cash-outlook .kind{display:inline-block;border-radius:999px;padding:0 7px;font-size:11.5px;border:1px solid;white-space:nowrap}
+.cash-outlook .kind-confirmed{color:#bdf0d4;border-color:#2f6b52}.cash-outlook .kind-conditional{color:#f6dd96;border-color:#7a6a2c}.cash-outlook .kind-assumed{color:#9fc7e6;border-color:#3b5a70}.cash-outlook .kind-estimated{color:#c9b6e6;border-color:#5b4a73}
+.outlook-scroll{overflow-x:auto;max-width:100%}
+.outlook-table{border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;min-width:100%}
+.outlook-table th,.outlook-table td{padding:5px 8px;border-bottom:1px solid var(--border,#2a3c55);text-align:right;white-space:nowrap}
+.outlook-table th[scope=row],.outlook-table thead th:first-child{text-align:left;font-weight:500}
+.outlook-table thead th{color:var(--muted-foreground,#a8b9cf);font-weight:500}
+.outlook-table .neg{color:#ffc2c9}.outlook-table .warn-text{color:#f6dd96}
+.outlook-sum th,.outlook-sum td{font-weight:600}
+@media(max-width:640px){.cash-outlook{padding:14px}}

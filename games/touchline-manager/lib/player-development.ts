@@ -1,7 +1,8 @@
 import type {Game,Player,Match} from './game';
 import {ADJACENT,canonicalPosition} from './formations';
+import {spendSession,techniqueSession,GROWTH_GROUPS,type GrowthGroup} from './player-growth';
 
-export type IndividualTraining={focus:'recovery'|'sharpness'|'technique'|'position';target?:string;from?:string};
+export type IndividualTraining={focus:'recovery'|'sharpness'|'technique'|'position';target?:string;from?:string;group?:GrowthGroup};
 const clamp=(n:number)=>Math.round(Math.max(0,Math.min(100,n))*10)/10;
 export const sharpness=(p:Player)=>p.sharpness??75;
 export const adjacentPositions=(p:Player)=>ADJACENT[canonicalPosition(p.pos)]||[];
@@ -28,7 +29,10 @@ export function matchMinutes(m:Match):Record<string,number>{
 export function trainPlayer(p:Player,focus:string,day:string):Player {
  if(p.injury||p.trainedDay===day||p.lastAppearance===day)return p;
  const plan=p.individualTraining,kind=plan?.focus||focus;
- let out={...p,trainedDay:day,sharpness:sharpness(p)};
+ // DV-02: every session costs part of the player's weekly hours; once the week is full the session is rest.
+ const spent=spendSession(p,kind,day);
+ let out={...spent.player,trainedDay:day,sharpness:sharpness(p)};
+ if(spent.rest)return out;
  if(kind==='recovery'||kind==='회복')return {...out,fitness:clamp(p.fitness+8),morale:clamp(p.morale+1)};
  if(p.fitness<30)return {...out,fitness:clamp(p.fitness+5)};
  if(kind==='sharpness'||kind==='실전'||kind==='체력')return {...out,fitness:clamp(p.fitness-4),sharpness:clamp(sharpness(p)+6),morale:clamp(p.morale+1)};
@@ -40,16 +44,16 @@ export function trainPlayer(p:Player,focus:string,day:string):Player {
   const skills={...p.positionSkills,[from]:clamp(Math.max(50,proficiency(p,from)-.4)),[target]:clamp(proficiency(p,target)+1.5)};
   return {...out,fitness:clamp(p.fitness-3),positionSkills:skills,...(skills[target]>=90?{pos:target,individualTraining:undefined}:{})};
  }
- const xp=p.xp+1;
- return {...out,fitness:clamp(p.fitness-3),xp:xp%8,rating:Math.min(p.potential,p.rating+(xp>=8?1:0)),morale:clamp(p.morale+2)};
+ return techniqueSession(p,out,plan?.focus==='technique'?plan.group:undefined);
 }
-export function setIndividualTraining(g:Game,id:string,focus:IndividualTraining['focus']|'team',target?:string):Game {
+export function setIndividualTraining(g:Game,id:string,focus:IndividualTraining['focus']|'team',target?:string,group?:GrowthGroup):Game {
  if(g.career?.mode==='owner'||g.career?.clubJob===null)throw Error('프로팀 감독직에서 개별 훈련을 지시할 수 있습니다.');
  if(g.match||g.career?.national?.match)throw Error('경기 결과를 확정한 뒤 훈련을 변경하세요.');
  const p=g.players.find(p=>p.id===id&&p.teamId===g.teamId);if(!p)throw Error('내 구단 선수를 선택하세요.');
  if(!['team','recovery','sharpness','technique','position'].includes(focus))throw Error('훈련 종류를 확인하세요.');
  if(focus==='position'&&(!target||!adjacentPositions(p).includes(target)))throw Error('주 포지션과 인접한 포지션만 선택할 수 있습니다.');
- return {...g,players:g.players.map(x=>x.id===id?{...x,individualTraining:focus==='team'?undefined:{focus,...(focus==='position'?{target,from:canonicalPosition(p.pos)}:{})}}:x)};
+ if(group!==undefined&&!GROWTH_GROUPS.includes(group))throw Error('훈련 분야를 확인하세요.');
+ return {...g,players:g.players.map(x=>x.id===id?{...x,individualTraining:focus==='team'?undefined:{focus,...(focus==='position'?{target,from:canonicalPosition(p.pos)}:{}),...(focus==='technique'&&group?{group}:{})}}:x)};
 }
 export function clubUnavailable(g:Game,p:Player,day=g.day){
  if(p.lastAppearance===day)return true;

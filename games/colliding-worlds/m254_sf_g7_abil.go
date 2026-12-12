@@ -788,7 +788,7 @@ func (g *Game) abTakeOver(e, t *Ent, dur float64, col RGB) {
 		s.CtrlT = 0
 	}
 	g.abSetOwner(t, e.Owner)
-	g.FX = append(g.FX, &FX{X: t.X, Y: t.Y, Z: 1, Dur: 1.5, Kind: 2, Text: "항목", Col: g.P[e.Owner].Color})
+	g.FX = append(g.FX, &FX{X: t.X, Y: t.Y, Z: 1, Dur: 1.5, Kind: 2, Text: "정신 지배", Col: g.P[e.Owner].Color})
 	if old == g.Human {
 		g.msg("유닛이 정신 지배당했습니다!", hexc(0xff8080))
 	}

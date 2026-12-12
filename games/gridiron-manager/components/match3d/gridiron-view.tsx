@@ -36,7 +36,6 @@ export function MatchViewHelp({view}:{view:MatchView}){
  if(view.mode!=='3d')return null;
  return <p className="match3d-help">3D 화면은 경기 기록을 바탕으로 연출한 장면입니다. 물리 시뮬레이션이 아니며, 경기 결과는 2D와 같습니다. 끌기: 회전 · 휠 또는 두 손가락: 확대 · 두 번 누르기: 원래대로</p>;
 }
-const shade=(hex:string)=>/^#[0-9a-f]{6}$/i.test(hex)?hex:'#345e70';
 export const GridironMatch3D=memo(function GridironMatch3D({g,view}:{g:Game;view:MatchView}){
  const box=useRef<HTMLDivElement|null>(null),latest=useRef(g),scene=useRef<GridironView|null>(null),[ready,setReady]=useState(false);
  latest.current=g;
@@ -58,11 +57,12 @@ export const GridironMatch3D=memo(function GridironMatch3D({g,view}:{g:Game;view
    const target=m.play.target?ids.indexOf(m.play.target):-1,actor=ids.indexOf(m.play.actor);frame.carrier=progress<.17?-1:target>=0&&progress>.6?target:actor;
    return frame;
   };
-  const team=(id:string)=>latest.current.teams.find(t=>t.id===id),hc=shade(team(home)?.color||''),ac=shade(team(away)?.color||'');
-  const near=(a:string,b:string)=>{const n=(h:string)=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const [x,y]=[n(a),n(b)];return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])<90;};
-  loadGridiron3D().then(({createGridironMatch3D})=>{
+  const team=(id:string)=>latest.current.teams.find(t=>t.id===id);
+  Promise.all([loadGridiron3D(),import('@/lib/kit-colours')]).then(([{createGridironMatch3D},{teamUniforms,matchUniforms}])=>{
    if(gone)return;
-   made=scene.current=createGridironMatch3D({container,camera:match3dPrefs.camera('broadcast'),tier:match3dPrefs.fixed()?0:match3dPrefs.tier(),giveUp:!match3dPrefs.keep(),adapt:!match3dPrefs.fixed(),home:{primary:hc,secondary:'#e8edee'},away:near(hc,ac)?{primary:'#eef1f4',secondary:ac}:{primary:ac,secondary:'#e8edee'},read,
+   // real club uniforms (a created club: the colours chosen at its founding); hosts dark, visitors white unless that clashes
+   const worn=matchUniforms(teamUniforms(team(home)),teamUniforms(team(away)));container.dataset.awayKit=worn.awayChoice;
+   made=scene.current=createGridironMatch3D({container,camera:match3dPrefs.camera('broadcast'),tier:match3dPrefs.fixed()?0:match3dPrefs.tier(),giveUp:!match3dPrefs.keep(),adapt:!match3dPrefs.fixed(),home:worn.home,away:worn.away,read,
     onTier:tier=>{match3dPrefs.setTier(tier);lowered();},onFail:reason=>fail(reason==='slow'?'slow':'unsupported')});
    (window as unknown as {__lucidMatch3D?:GridironView|null}).__lucidMatch3D=made;setReady(true);
   }).catch(error=>{console.warn('3D match view unavailable',error);if(!gone)fail('unsupported');});

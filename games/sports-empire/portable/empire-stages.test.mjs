@@ -10,7 +10,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 const here=path.dirname(fileURLToPath(import.meta.url)),root=path.dirname(here),require=createRequire(import.meta.url);
 const esbuild=process.env.PORTABLE_ESBUILD?require(process.env.PORTABLE_ESBUILD):require('esbuild');
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'se-stages-')),out=path.join(dir,'bundle.mjs'),lib=n=>JSON.stringify(path.join(root,'lib',n));
-fs.writeFileSync(path.join(dir,'entry.ts'),`export * from ${lib('parent-support.ts')};export * from ${lib('empire-finance.ts')};export * from ${lib('governance.ts')};export * from ${lib('support-coupons.ts')};export * from ${lib('empire-outlook.ts')};export {EDITION} from ${lib('edition.ts')};export {ensureState,initialState,operate,CATALOG} from ${lib('empire-game.ts')};export {SANDBOX_CLUBS} from ${lib('empire-sandbox.ts')};export {snapshotFromSlot,cleanCandidate} from ${lib('local-careers.ts')};`);
+fs.writeFileSync(path.join(dir,'entry.ts'),`export * from ${lib('parent-support.ts')};export * from ${lib('empire-finance.ts')};export * from ${lib('governance.ts')};export * from ${lib('support-coupons.ts')};export * from ${lib('empire-outlook.ts')};export {EDITION} from ${lib('edition.ts')};export {ensureState,initialState,operate,CATALOG} from ${lib('empire-game.ts')};export {SANDBOX_CLUBS} from ${lib('empire-sandbox.ts')};export {snapshotFromSlot,cleanCandidate,syncLinks} from ${lib('local-careers.ts')};`);
 await esbuild.build({entryPoints:[path.join(dir,'entry.ts')],outfile:out,bundle:true,format:'esm',platform:'node',tsconfig:path.join(root,'tsconfig.json'),logLevel:'error',nodePaths:(process.env.PORTABLE_NODE_PATH||'').split(path.delimiter).filter(Boolean)});
 const L=await import(pathToFileURL(out).href);fs.rmSync(dir,{recursive:true,force:true});
 const adv=(s,weeks=1)=>L.operate(s,{type:'advance',weeks});
@@ -79,12 +79,12 @@ test('B: owner cannot be dismissed; a loss-making CEO is warned, pressed, challe
 });
 test('C: issue (same conditions as plan A), escrow, duplicate ban, crisis stop, expiry refund, cancel, claim and decline receipts, edition',()=>{
  let s=rich();const cash=s.cash,q=L.couponQuote(s,s.links[0]);assert.equal(q.why,'');assert.equal(q.max,4e6);
- assert.match(L.couponQuote(rich(80),rich(80).links[0]).why,/발행 조건/);
+ assert.match(L.couponQuote(rich(80),rich(80).links[0]).why,/체결 조건/);
  s=L.operate(s,{type:'coupon',command:'issue',id:'a',purpose:'capital'});const c=s.coupons.list[0];
  assert.deepEqual(Object.keys(c).sort(),['amount','clubId','clubName','currency','edition','expiresWeek','game','id','issuedWeek','mode','purpose','se','seasonKey','slot','status'].sort());
  assert.equal(c.edition,L.EDITION);assert.equal(c.expiresWeek,c.issuedWeek+52);assert.equal(c.status,'pending');assert.equal(c.amount,4e6);assert.equal(c.currency,'EUR');assert.equal(c.mode,'player');
  assert.equal(s.cash,cash-4e6,'cash moved to escrow');assert.equal(L.couponEscrow(s),4e6);assert.equal(L.financeSnapshot(s).escrow,4e6);
- assert.throws(()=>L.operate(s,{type:'coupon',command:'issue',id:'a',purpose:'capital'}),/이미 발행/);
+ assert.throws(()=>L.operate(s,{type:'coupon',command:'issue',id:'a',purpose:'capital'}),/이미 체결/);
  s=L.operate(s,{type:'coupon',command:'issue',id:'b',purpose:'sponsor',years:3,amount:3e6});assert.equal(s.coupons.list.find(x=>x.clubId==='t-b').years,3);
  assert.throws(()=>L.operate(rich(),{type:'coupon',command:'issue',id:'a',purpose:'facility',facilityKey:'nope'}),/시설/);
  assert.equal(L.operate(rich(),{type:'coupon',command:'issue',id:'a',purpose:'facility',facilityKey:'youth'}).coupons.list[0].facilityKey,'youth');
@@ -96,12 +96,15 @@ test('C: issue (same conditions as plan A), escrow, duplicate ban, crisis stop, 
  const done=L.operate(claimed,{type:'autoStop',value:'on'}),ca=done.coupons.list.find(x=>x.clubId==='t-a'),cb=done.coupons.list.find(x=>x.clubId==='t-b');
  assert.equal(ca.status,'claimed');assert.equal(done.support.links.a.paid,4e6);assert.equal(cb.status,'declined');assert.equal(done.cash,cash-4e6,'declined coupon refunded, claimed one spent');assert.equal(L.couponEscrow(done),0);
  // expiry after 52 weeks: refund
- let e=structuredClone(s);e.coupons.list.forEach(x=>x.expiresWeek=e.week+1);const before=e.cash;e=adv(e);assert.ok(e.coupons.list.every(x=>x.status==='expired'));assert.ok(e.ledger.filter(l=>/기한 만료/.test(l.label)).reduce((n,l)=>n+l.amount,0)===7e6);assert.ok(e.cash>before);
+ let e=structuredClone(s);e.coupons.list.forEach(x=>x.expiresWeek=e.week+1);const before=e.cash;e=adv(e);assert.ok(e.coupons.list.every(x=>x.status==='expired'));assert.ok(e.ledger.filter(l=>/약정 만료/.test(l.label)).reduce((n,l)=>n+l.amount,0)===7e6);assert.ok(e.cash>before);
  // cancel, unlink, crisis recall, late claim honoured once
  const cancelled=L.operate(s,{type:'coupon',command:'cancel',id:c.id});assert.equal(cancelled.coupons.list.find(x=>x.id===c.id).status,'refunded');assert.equal(cancelled.cash,s.cash+4e6);
- assert.throws(()=>L.operate(cancelled,{type:'coupon',command:'issue',id:'a',purpose:'capital'}),/이미 발행/);
+ assert.throws(()=>L.operate(cancelled,{type:'coupon',command:'issue',id:'a',purpose:'capital'}),/이미 체결/);
  const late=structuredClone(cancelled);late.links[0].snapshot.supportReceipts=[{id:c.id,status:'claimed'}];const honoured=L.operate(late,{type:'autoStop',value:'on'});assert.equal(honoured.cash,cancelled.cash-4e6);assert.equal(L.operate(honoured,{type:'autoStop',value:'on'}).cash,honoured.cash);
- const un=L.operate(L.operate(s,{type:'unlink',id:'b'}),{type:'autoStop',value:'on'});assert.equal(un.coupons.list.find(x=>x.clubId==='t-b').se.reason,'unlinked');
+ // unlinking does not refund on the spot: the commitment waits in 'check needed' (still in committed funds, no longer offered)
+ const un=L.operate(L.operate(s,{type:'unlink',id:'b'}),{type:'autoStop',value:'on'}),ub=un.coupons.list.find(x=>x.clubId==='t-b');
+ assert.equal(ub.status,'pending');assert.equal(ub.se.hold,'unlinked');assert.equal(un.cash,s.cash,'no refund while unchecked');assert.equal(L.couponEscrow(un),L.couponEscrow(s));
+ assert.ok(!L.couponFeed(un,'touchline-manager','player').coupons.some(x=>x.id===ub.id),'a commitment in check needed is not offered to the club');
  const crisis=structuredClone(s);crisis.finance.distress={stage:1,since:crisis.week,deadline:crisis.week+12,cure:0,entryDebt:0};assert.throws(()=>L.operate(crisis,{type:'coupon',command:'issue',id:'a',purpose:'capital'}),/신규 차입|위기/);
  crisis.finance.distress.stage=2;crisis.finance.distress.repayTarget=0;const recalled=adv(crisis);assert.ok(recalled.coupons.list.every(x=>x.se.reason==='crisis'&&x.status==='refunded'));
  // receipts are read from the club game's own state; ids of the other edition are never matched
@@ -109,6 +112,58 @@ test('C: issue (same conditions as plan A), escrow, duplicate ban, crisis stop, 
  const snap=L.snapshotFromSlot('dugout-manager',slot,'abc');assert.deepEqual(snap.supportReceipts,[{id:c.id,status:'claimed'}]);
  assert.deepEqual(L.cleanCandidate({game:'dugout-manager',mode:'player',snapshot:snap},false).snapshot.supportReceipts,[{id:c.id,status:'claimed'}]);
  const other=structuredClone(s);other.coupons.list[0].edition=L.EDITION==='public'?'private':'public';assert.equal(L.couponFeed(other).coupons.length,1,'a coupon of the other edition is never handed out');
+ // 2026-12-12 rename: reports and ledger lines saved with the old '쿠폰' wording are rewritten to '지원 약정' on load
+ const legacy=structuredClone(s);legacy.reports=[{week:1,text:'A 지원 쿠폰 발행 · USD 4,000,000 · W60까지 수령 가능'},{week:1,text:'B 지원 쿠폰 수령 거절 · USD 3,000,000 환불'}];legacy.ledger=[{week:1,label:'A 지원 쿠폰 발행 · 지원 대기금 이체',amount:-4e6},{week:1,label:'B 지원 쿠폰 기한 만료 · 지원 대기금 환불',amount:3e6}];
+ L.migrateCouponWording(legacy);assert.deepEqual(legacy.reports.map(r=>r.text),['A 지원 약정 체결 · USD 4,000,000 · W60까지 이행 수령 가능','B 지원 약정 · 약정 거절 · USD 3,000,000 환불']);assert.deepEqual(legacy.ledger.map(l=>l.label),['A 지원 약정 체결 · 약정 대기금 이체','B 지원 약정 · 약정 만료 · 약정 대기금 환불']);
+});
+test('C2: check needed after unlink or a file link; relink, fresh snapshot, release, late receipt, crisis, season pool, sandbox escrow',()=>{
+ const later=(ms)=>new Date(Date.now()+ms).toISOString();
+ let s=rich();s=L.operate(s,{type:'coupon',command:'issue',id:'a',purpose:'capital'});s=L.operate(s,{type:'coupon',command:'issue',id:'b',purpose:'capital',amount:3e6});
+ const ca=s.coupons.list.find(x=>x.clubId==='t-a'),cb=s.coupons.list.find(x=>x.clubId==='t-b'),cash=s.cash,link=id=>structuredClone(s.links.find(l=>l.id===id));
+ // the club claimed, Sports Empire unlinked before reading the receipt: no refund; relinking with the receipt closes it as claimed, no cash moves
+ let u=L.operate(s,{type:'unlink',id:'a'});assert.equal(u.coupons.list.find(x=>x.id===ca.id).se.hold,'unlinked');assert.equal(u.cash,cash);
+ assert.throws(()=>L.operate(u,{type:'coupon',command:'cancel',id:ca.id}),/확인 없이 환불/);
+ const relinked=x=>{const l=link('a');l.syncedAt=later(1000);return l;};
+ let r=structuredClone(u);const la=relinked();la.snapshot.supportReceipts=[{id:ca.id,status:'claimed'}];r.links.push(la);r=L.operate(r,{type:'autoStop',value:'on'});
+ assert.equal(r.coupons.list.find(x=>x.id===ca.id).status,'claimed');assert.equal(r.cash,cash,'claimed after relink: no refund, no second charge');assert.equal(r.coupons.list.find(x=>x.id===ca.id).se.hold,undefined);
+ // relinked from this device (read after the hold) without a receipt: refunded once
+ r=structuredClone(u);r.links.push(relinked());r=L.operate(r,{type:'autoStop',value:'on'});const ra=r.coupons.list.find(x=>x.id===ca.id);
+ assert.equal(ra.status,'refunded');assert.equal(ra.se.reason,'unlinked');assert.equal(r.cash,cash+4e6);assert.equal(L.operate(r,{type:'autoStop',value:'on'}).cash,r.cash);
+ // a file link at expiry: held, not refunded; a file made from an older club save does not release it, a newer one does
+ let f=structuredClone(s);f.links.find(l=>l.id==='a').origin='file';f.links.find(l=>l.id==='a').snapshot.savedAt='2026-01-01T00:00:00.000Z';f.coupons.list.forEach(x=>x.expiresWeek=f.week+1);
+ const fcash=f.cash;f=adv(f);const fa=f.coupons.list.find(x=>x.id===ca.id),fb=f.coupons.list.find(x=>x.id===cb.id);
+ assert.equal(fa.status,'pending');assert.equal(fa.se.hold,'expired');assert.equal(fb.status,'expired','a device link expires and refunds as before');
+ assert.ok(f.ledger.filter(l=>/약정 만료/.test(l.label)).reduce((n,l)=>n+l.amount,0)===3e6);assert.ok(f.reports.some(x=>/확인 필요/.test(x.text)));
+ assert.ok(!L.couponFeed(f,'touchline-manager','player').coupons.length,'expired and held: not offered');
+ // the club had claimed before expiry; a re-import shows the receipt: claimed, the held money leaves for good
+ let g=structuredClone(f);g.links.find(l=>l.id==='a').snapshot.supportReceipts=[{id:ca.id,status:'claimed'}];g=L.operate(g,{type:'autoStop',value:'on'});assert.equal(g.coupons.list.find(x=>x.id===ca.id).status,'claimed');assert.equal(L.couponEscrow(g),0);
+ let old=L.operate(f,{type:'autoStop',value:'on'});assert.equal(old.coupons.list.find(x=>x.id===ca.id).se.hold,'expired','an older file proves nothing');
+ let fresh=structuredClone(f);fresh.links.find(l=>l.id==='a').snapshot.savedAt=later(1000);fresh=L.operate(fresh,{type:'autoStop',value:'on'});
+ assert.equal(fresh.coupons.list.find(x=>x.id===ca.id).status,'expired');assert.equal(L.couponEscrow(fresh),0);
+ // the player can release it without proof; a receipt seen later is settled once by the late-receipt rule
+ const rel=L.operate(f,{type:'coupon',command:'release',id:ca.id}),rc=rel.coupons.list.find(x=>x.id===ca.id);
+ assert.equal(rc.status,'expired');assert.equal(rc.se.reason,'unverified');assert.equal(rel.cash,f.cash+4e6);assert.throws(()=>L.operate(rel,{type:'coupon',command:'release',id:ca.id}),/확인 필요/);
+ const lateR=structuredClone(rel);lateR.links.find(l=>l.id==='a').snapshot.supportReceipts=[{id:ca.id,status:'claimed'}];const lr=L.operate(lateR,{type:'autoStop',value:'on'});
+ assert.equal(lr.cash,rel.cash-4e6);assert.equal(lr.coupons.list.find(x=>x.id===ca.id).status,'claimed');assert.equal(L.operate(lr,{type:'autoStop',value:'on'}).cash,lr.cash);
+ // creditors still recall held commitments
+ const cr=structuredClone(f);cr.finance.distress={stage:2,since:cr.week,deadline:cr.week+26,cure:0,entryDebt:0,repayTarget:0};const rec=adv(cr);
+ assert.equal(rec.coupons.list.find(x=>x.id===ca.id).se.reason,'crisis');assert.equal(L.couponEscrow(rec),0);
+ // a device link re-read after the hold (unchanged save) releases it through the sync
+ let d=structuredClone(f);d.links.find(l=>l.id==='a').origin='device';d.links.find(l=>l.id==='a').status='missing';
+ const cand={id:'a',game:'touchline-manager',mode:'player',snapshot:structuredClone(d.links.find(l=>l.id==='a').snapshot)};
+ assert.equal(L.syncLinks(d,[cand],later(2000)),true);d=L.operate(d,{type:'autoStop',value:'on'});assert.equal(d.coupons.list.find(x=>x.id===ca.id).status,'expired');assert.equal(L.syncLinks(d,[cand],later(3000)),false,'no rewrite once settled');
+ // season pool: commitments this season come out of the pool; plan A and new commitments share what is left
+ const p=rich();p.links.push(...['c','d','e'].map(id=>({...structuredClone(p.links[1]),id,snapshot:{...structuredClone(p.links[1].snapshot),teamId:'t-'+id,budget:50e6}})));
+ const pool=L.supportStatus(p).pool;let q=p;for(const id of ['b','c','d','e']){const m=L.couponQuote(q,q.links.find(l=>l.id===id)).max;if(m>=1e5)q=L.operate(q,{type:'coupon',command:'issue',id,purpose:'capital'});}
+ const issued=q.coupons.list.reduce((n,c)=>n+c.amount,0);assert.ok(issued<=pool,'total committed '+issued+' <= pool '+pool);assert.equal(L.supportStatus(q).committed,issued);
+ const qa=adv(q);assert.ok((qa.support.links.a?.paid||0)<=Math.max(0,pool-issued),'plan A gets only what is left');
+ // sandbox: cash never moves, so committed funds are not added to its assets
+ let sb=rich();sb.sandbox=true;const before=L.financeSnapshot(sb).assets;sb=L.operate(sb,{type:'coupon',command:'issue',id:'a',purpose:'capital'});
+ assert.equal(L.couponEscrow(sb),4e6);assert.equal(L.financeSnapshot(sb).assets,before);assert.equal(L.financeSnapshot(sb).escrow,0);
+});
+test('local careers: the link revision is the save time, stable across exports',()=>{
+ const slot={mode:'player',slot:1,savedAt:'2026-12-01T00:00:00Z',summary:{teamName:'T'},state:{teamId:'x',career:{mode:'owner',clubJob:true},teams:[{id:'x',name:'T',budget:1}]}};
+ assert.equal(L.snapshotFromSlot('dugout-manager',slot,'aaaa1111').revision,L.snapshotFromSlot('dugout-manager',slot,'bbbb2222').revision);
 });
 test('SE-02..04: outlook scenarios, decision preview, sport report, allocation reasons and snapshot freshness',()=>{
  const s=company(50e6,40e6),o=L.outlook(s);assert.ok(o.scenarios.conservative.points[3].cash<=o.scenarios.optimistic.points[3].cash);assert.equal(o.scenarios.base.points.length,4);

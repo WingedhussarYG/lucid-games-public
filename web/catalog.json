@@ -36,7 +36,7 @@
       "en": "Sports Empire",
       "langKey": "sports-suite-language-v1",
       "status": "ready",
-      "approvedSha256": "8f0eaee003d54e6ef92ed303e610888d350c3b26b2e1e5530b74d37bea24e319"
+      "approvedSha256": "aefd12b0603916c4571b67b6a7c304b6d9676624f631c1fb9010870d8a1b9764"
     },
     "touchline-manager": {
       "kind": "portable",
@@ -44,7 +44,7 @@
       "en": "Touchline Manager",
       "langKey": "sports-suite-language-v1",
       "status": "ready",
-      "approvedSha256": "fad6e222ad9ce63efe248c3848ea853611ae02e83dd48421cb98d8b7316416cd"
+      "approvedSha256": "69be0997502eca3e1b288364962a7e5d3618e447dd285194f50ab37201b4c8ab"
     },
     "dugout-manager": {
       "kind": "portable",
@@ -52,7 +52,7 @@
       "en": "Dugout Manager",
       "langKey": "sports-suite-language-v1",
       "status": "ready",
-      "approvedSha256": "65f6527c9746c0ff163f53fd0c5d0b390cc0fa79f416e95bb37e586216338c4f"
+      "approvedSha256": "b7adb47017301952555b11fa371231a277148f334025fe309049147c0a140a6a"
     },
     "gridiron-manager": {
       "kind": "portable",
@@ -61,7 +61,7 @@
       "langKey": "sports-suite-language-v1",
       "english": "en-US",
       "status": "ready",
-      "approvedSha256": "1fbb2459ed23686dcda5511eaeb3caec1dae076ccdb8619dc915497121e99156"
+      "approvedSha256": "fa9114b2d509fabe078f8b15bc62182c7e6d6787a595b4716447f96874d354f0"
     },
     "pit-manager": {
       "kind": "portable",
@@ -69,7 +69,7 @@
       "en": "Pit Manager",
       "langKey": "sports-suite-language-v1",
       "status": "ready",
-      "approvedSha256": "f1720af0d41bf7e04b2ac21219ece2edcc6e8ca186eb8734e36347a541662f1b"
+      "approvedSha256": "d4fdb18c337be5fa2e73fab24bf7696ab5aba72d4179c6f3c09f830337507079"
     },
     "e-champion-manager": {
       "kind": "portable",
@@ -77,7 +77,7 @@
       "en": "e-Champion Manager",
       "langKey": "sports-suite-language-v1",
       "status": "ready",
-      "approvedSha256": "0dce5109240af2ed8a962cdc545984d403fcbfcf1301ca92ea27afb1877316e0"
+      "approvedSha256": "81132472a9cc7143946942bbda969c15a38b1e295230e1c2ce6c85159c459aac"
     },
     "azure-voyage": {
       "kind": "portable",
@@ -123,7 +123,7 @@
       "ko": "충돌하는 세계",
       "en": "The Colliding Worlds",
       "status": "ready",
-      "approvedSha256": "7ce17f87152d394cbf04bd33aba385f20c44b253f4d0c5be47fbd4e1a2fd9c43"
+      "approvedSha256": "98a8985abb4cf60d7be6a193b06b49c3cc72bafe70567456f15fdaf0aff30e2e"
     }
   },
   "downloads": [

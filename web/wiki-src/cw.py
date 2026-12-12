@@ -288,6 +288,32 @@ def ability(ctx, a):
     return s
 
 
+def tierup(ctx, M, f):
+    """Tech level-up requirements: research (at which building) and the building condition,
+    as the game checks them (AgeReady / sfAgeReq in the game source)."""
+    t = ctx.t
+    rows = []
+    for a in f.get('ageReq') or []:
+        res = []
+        for r in a['techs'] or []:
+            rn = G(ctx, r['name'])
+            res.append(t('tierup_res', b=G(ctx, r['bld']), r=rn) if r['bld'] else t('tierup_res_nob', r=rn))
+        blds = []
+        if len(a['need']) >= 2:
+            blds.append(t('tierup_two', x=ctx.join(G(ctx, x) for x in a['need'])))
+            if a['castle']:
+                blds.append(t('tierup_or', x=G(ctx, a['castle'])))
+        elif a['castle']:     # fewer than two of the listed buildings exist for this faction: only the castle route is left
+            blds.append(t('tierup_one', x=G(ctx, a['castle'])))
+        elif a['need']:
+            blds.append(t('tierup_two', x=ctx.join(G(ctx, x) for x in a['need'])))
+        rows.append(([esc(level(ctx, M, a['age'])), '<br>'.join(esc(x) for x in res) or esc(G(ctx, '없음')), '<br>'.join(esc(x) for x in blds) or '—'], ''))
+    if not rows:
+        return ''
+    return '<h4>%s</h4><p class="note">%s</p>%s' % (esc(t('tierup')), esc(t('tierup_note')),
+                                                    table([t('level'), t('tierup_col_res'), t('tierup_col_bld')], rows))
+
+
 def faction_card(ctx, M, f, slug):
     t, n = ctx.t, ctx.num
     name = G(ctx, f['name'])
@@ -311,6 +337,7 @@ def faction_card(ctx, M, f, slug):
         rows.append(('<a href="cw-modes.html#tactical">%s</a>' % esc(t('p_tactical')), ' · '.join(bits)))
     out.append(kv(rows))
     out.append('<h4>%s</h4>%s' % (esc(t('howto')), ul(esc(x) for x in faction_notes(ctx, M, f))))
+    out.append(tierup(ctx, M, f))
     if f['supers']:
         srows = [([esc(strip_prefix(G(ctx, s['name']), name)), esc(G(ctx, s['desc'])), cost(ctx, M, s['cost']), n(s['cool']), n(s['dmg']), n(s['radius']),
                    esc(G(ctx, s['bldName'])), esc(level(ctx, M, s['age']))], 'class="it"') for s in f['supers']]

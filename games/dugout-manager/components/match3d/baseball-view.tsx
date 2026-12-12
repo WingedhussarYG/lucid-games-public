@@ -53,10 +53,12 @@ export const BaseballMatch3D=memo(function BaseballMatch3D({g,m,view}:{g:Game;m:
    frame.bases=m.bases.map(r=>r?.id||null);frame.nextBatter=m.orders[off][m.next[off]]||'';frame.finished=m.finished;
    return frame;
   };
-  const colour=(id:string)=>latest.current.g.teams.find(t=>t.id===id)?.color||'#345e70';
-  loadBaseball3D().then(({createBaseballMatch3D})=>{
+  Promise.all([loadBaseball3D(),import('@/lib/kit-colours')]).then(([{createBaseballMatch3D},{teamUniforms,matchUniforms}])=>{
    if(gone)return;
-   made=scene.current=createBaseballMatch3D({container,camera:match3dPrefs.camera('broadcast'),tier:match3dPrefs.fixed()?0:match3dPrefs.tier(),giveUp:!match3dPrefs.keep(),adapt:!match3dPrefs.fixed(),home:colour(home),away:colour(away),read,
+   // real club uniforms from the table (a created club: the colours chosen at its founding); visitors change top on a clash
+   const team=(id:string)=>latest.current.g.teams.find(t=>t.id===id),worn=matchUniforms(teamUniforms(team(home)),teamUniforms(team(away)));
+   container.dataset.awayKit=worn.awayChoice;
+   made=scene.current=createBaseballMatch3D({container,camera:match3dPrefs.camera('broadcast'),tier:match3dPrefs.fixed()?0:match3dPrefs.tier(),giveUp:!match3dPrefs.keep(),adapt:!match3dPrefs.fixed(),home:worn.home,away:worn.away,read,
     onTier:tier=>{match3dPrefs.setTier(tier);lowered();},onFail:reason=>fail(reason==='slow'?'slow':'unsupported')});
    (window as unknown as {__lucidMatch3D?:BaseballView|null}).__lucidMatch3D=made;setReady(true);
   }).catch(error=>{console.warn('3D game view unavailable',error);if(!gone)fail('unsupported');});

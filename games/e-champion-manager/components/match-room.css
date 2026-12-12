@@ -1,0 +1,5 @@
+/* Result overlay of a set or series. The set review and set records under the buttons can be taller than the map, so the
+   overlay scrolls instead of centring past its top edge: the result buttons stay right under the score, where they always were. */
+.arena>.victory{justify-content:flex-start;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.arena>.victory>:first-child{margin-top:auto}
+.arena>.victory>:last-child{margin-bottom:auto}

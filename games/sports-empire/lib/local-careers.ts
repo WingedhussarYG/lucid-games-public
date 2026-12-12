@@ -2,8 +2,8 @@
 // Input is always unified-save data: {<game id>:{saves:[slot envelopes]}}, the shape of the "games" field of a
 // .lpsave.json file. Everything here only reads that data; Sports Empire never writes another game's saves.
 import {GAMES,type ClubSnapshot,type TeamDesign} from './empire-protocol';
-import {readReceipts} from './support-coupons';
-const receipts=(raw:unknown)=>{const r=readReceipts(raw);return r?{supportReceipts:r}:{};};
+import {readReceipts,readDividends} from './support-coupons';
+const receipts=(raw:unknown)=>{const r=readReceipts(raw),d=readDividends(raw);return {...(r?{supportReceipts:r}:{}),...(d?{supportDividends:d}:{})};};
 import type {State,Link} from './empire-game';
 
 export const FILE_FORMAT='lucid-public-save',SLOT_FORMAT='lucid-public-slot',MAX_LINKS=20;
@@ -52,7 +52,9 @@ const facilities=(v:unknown)=>Object.fromEntries(Object.entries(isObj(v)?v:{}).f
 // One slot payload -> the owner club it runs, or null for manager careers, unemployed owners and unreadable data.
 export function snapshotFromSlot(game:string,payload:unknown,checksum='',nameOf?:(game:string,teamId:string)=>string|undefined):ClubSnapshot|null{
  if(!GAME_IDS.has(game)||!isObj(payload)||!['player','sandbox'].includes(payload.mode)||!Number.isInteger(payload.slot)||payload.slot<1||payload.slot>5||!isObj(payload.state))return null;
- const mode=payload.mode as CareerMode,base={sourceOwner:'local-'+mode,slot:payload.slot as number,revision:checksum.slice(0,16)||text(payload.savedAt,40),savedAt:text(payload.savedAt,40),sandbox:mode==='sandbox',mode:'owner' as const};
+ // The revision is the save time, as in the private edition: the envelope checksum covers exportedAt, which changes on
+ // every read, so it made every scan rewrite the profile (and every later 'link' fail with 409).
+ const mode=payload.mode as CareerMode,base={sourceOwner:'local-'+mode,slot:payload.slot as number,revision:text(payload.savedAt,40)||checksum.slice(0,16),savedAt:text(payload.savedAt,40),sandbox:mode==='sandbox',mode:'owner' as const};
  if(game==='e-champion-manager'){
   const s=payload.state;if(s.mode!=='owner'||typeof s.club!=='string')return null;
   const day=Number.isFinite(s.year)&&Number.isFinite(s.day)?new Date(Date.UTC(s.year,0,1)+s.day*86400000).toISOString().slice(0,10):'';
@@ -86,7 +88,7 @@ export function careerCandidates(games:UnifiedGames|null|undefined,sandbox:boole
 export function cleanCandidate(raw:unknown,sandbox:boolean):Candidate|null{
  if(!isObj(raw)||!GAME_IDS.has(raw.game)||!['player','sandbox'].includes(raw.mode)||!isObj(raw.snapshot))return null;const s=raw.snapshot,mode=raw.mode as CareerMode;
  if(mode==='sandbox'&&!sandbox||!Number.isInteger(s.slot)||s.slot<1||s.slot>5||typeof s.teamId!=='string'||!s.teamId||typeof s.name!=='string'||!s.name)return null;
- const own=s.founded?design(s.design):undefined,snapshot:ClubSnapshot={sourceOwner:'local-'+mode,slot:s.slot,revision:text(s.revision,40),name:text(s.name),teamId:text(s.teamId,160),day:text(s.day,40),league:text(s.league),budget:num(s.budget),currency:s.currency==='EUR'?'EUR':'USD',facilities:facilities(s.facilities),sandbox:mode==='sandbox',mode:'owner',savedAt:text(s.savedAt,40),founded:!!s.founded,...receipts({receipts:s.supportReceipts}),...(own?{design:own}:{}),affiliates:(Array.isArray(s.affiliates)?s.affiliates:[]).filter(isObj).slice(0,30).map((a:Obj)=>({teamId:text(a.teamId,160),name:text(a.name),league:text(a.league),ownership:['holding','subsidiary','consortium'].includes(a.ownership)?a.ownership:'holding',share:100}))};
+ const own=s.founded?design(s.design):undefined,snapshot:ClubSnapshot={sourceOwner:'local-'+mode,slot:s.slot,revision:text(s.revision,40),name:text(s.name),teamId:text(s.teamId,160),day:text(s.day,40),league:text(s.league),budget:num(s.budget),currency:s.currency==='EUR'?'EUR':'USD',facilities:facilities(s.facilities),sandbox:mode==='sandbox',mode:'owner',savedAt:text(s.savedAt,40),founded:!!s.founded,...receipts({receipts:s.supportReceipts,dividends:s.supportDividends}),...(own?{design:own}:{}),affiliates:(Array.isArray(s.affiliates)?s.affiliates:[]).filter(isObj).slice(0,30).map((a:Obj)=>({teamId:text(a.teamId,160),name:text(a.name),league:text(a.league),ownership:['holding','subsidiary','consortium'].includes(a.ownership)?a.ownership:'holding',share:100}))};
  return {id:linkId(raw.game,mode,s.slot),game:raw.game,mode,snapshot};
 }
 export const linkOrigin=(l:Link):LinkOrigin=>l.origin??'online';
@@ -100,11 +102,14 @@ export function addLinks(s:State,chosen:Candidate[],origin:'device'|'file',now:s
 }
 // Brings device links up to date with the saves on this device. A slot whose club changed, or that is gone, keeps its
 // last snapshot and is flagged; nothing is unlinked automatically. Returns true when the state changed.
+// A link with a support commitment in 'check needed' (support-coupons.ts) is also marked as read now, even when its save
+// did not change: reading the club's current save is the check that releases or closes that commitment.
+const awaitsCheck=(s:State,l:Link)=>(s.coupons?.list||[]).some(c=>c.status==='pending'&&c.se?.hold&&c.se.linkId===l.id&&(c.se.heldAt||'')>=(l.syncedAt||''));
 export function syncLinks(s:State,found:Candidate[],now:string){
  let changed=false;
  for(const l of s.links){if(linkOrigin(l)!=='device')continue;const c=found.find(x=>x.id===l.id);
   const status:Link['status']=!c?'missing':c.snapshot.teamId!==l.snapshot.teamId?'changed':undefined;
-  if(!status&&c&&(c.snapshot.revision!==l.snapshot.revision||c.snapshot.savedAt!==l.snapshot.savedAt||l.status)){l.snapshot=c.snapshot;l.syncedAt=now;delete l.status;changed=true;}
+  if(!status&&c&&(c.snapshot.revision!==l.snapshot.revision||c.snapshot.savedAt!==l.snapshot.savedAt||l.status||awaitsCheck(s,l))){l.snapshot=c.snapshot;l.syncedAt=now;delete l.status;changed=true;}
   else if(status&&l.status!==status){l.status=status;changed=true;}
  }
  return changed;

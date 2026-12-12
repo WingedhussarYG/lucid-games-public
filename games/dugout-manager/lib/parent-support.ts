@@ -20,7 +20,7 @@ export function supportState(g:Game):ParentSupportState{
 }
 export const pendingCoupons=(g:Game,slot:number,feed:SupportFeed|null)=>visibleCoupons(feed,supportContext(g,slot),g.parentSupport);
 const club=(g:Game):Team=>{const t=g.teams.find(t=>t.id===g.teamId);if(!t)throw Error('구단 정보를 찾지 못했습니다.');return t;};
-const fail=(e:unknown):never=>{if(e instanceof SupportError)throw Error(e.code==='duplicate'?'이미 처리한 지원입니다.':e.code==='unknown-facility'?'이 게임에 없는 시설이라 수령할 수 없습니다. 거절하면 모기업에 반환됩니다.':e.code==='not-claimable'?'만료된 지원입니다.':'이 커리어에서 받을 수 없는 지원입니다.');throw e;};
+const fail=(e:unknown):never=>{if(e instanceof SupportError)throw Error(e.code==='duplicate'?'이미 처리한 지원 약정입니다.':e.code==='unknown-facility'?'이 게임에 없는 시설이라 수령할 수 없습니다. 거절하면 모기업에 반환됩니다.':e.code==='not-claimable'?'만료된 지원 약정입니다.':'이 커리어에서 받을 수 없는 지원 약정입니다.');throw e;};
 /**
  * Accept one coupon. `feed` must be read again just before this call; the coupon is applied only while it is still
  * listed there for this save, so a coupon is never applied twice (the receipt list also refuses a repeated id).

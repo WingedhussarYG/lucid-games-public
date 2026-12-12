@@ -1,5 +1,5 @@
 import {SaveError,SaveStore} from './save-store';
-import {requireCareerAccess} from './account-access';
+import {requireCareerAccess} from './career-access';
 import {simulationStep,simulationTarget,simulationBusy,simulationSummary,type SimGame} from './simulation-engine';
 import {PERIODS,type Simulation,type SimPeriod} from './simulation-types';
 import {packGame,unpackGame} from './save-wire';

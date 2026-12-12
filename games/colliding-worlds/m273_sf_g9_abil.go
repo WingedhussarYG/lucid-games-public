@@ -120,11 +120,12 @@ func g9Desc(a *SFAbility) []string {
 	case "grav_snare":
 		return []string{fmt.Sprintf("반경 %.1f칸에 %.0f초 동안 중력 함정을 펼침", a.Radius, a.Dur), fmt.Sprintf("안에 든 적 지상 유닛의 이동 속도 %d%% 감소(길은 막지 않음)", int(math.Round((1-g9SnareSpd)*100)))}
 	case "decoy":
-		n := ""
+		// two whole sentences, so each translates as one template (a "%s" count read "(2기)" abroad)
+		head := fmt.Sprintf("고른 유닛을 본뜬 미끼 투영체를 %.0f초 동안 띄움", a.Dur)
 		if a.Count > 0 {
-			n = fmt.Sprintf("%d기", a.Count)
+			head = fmt.Sprintf("고른 유닛을 본뜬 미끼 투영체 %d기를 %.0f초 동안 띄움", a.Count, a.Dur)
 		}
-		return []string{fmt.Sprintf("고른 유닛을 본뜬 미끼 투영체 %s를 %.0f초 동안 띄움", n, a.Dur), "미끼는 피해를 주지 못하고 쉽게 흩어짐"}
+		return []string{head, "미끼는 피해를 주지 못하고 쉽게 흩어짐"}
 	case "spore_veil":
 		return []string{fmt.Sprintf("반경 %.1f칸에 %.0f초 동안 포자 안개를 깖", a.Radius, a.Dur), fmt.Sprintf("안개 속 아군 지상 유닛은 하늘에서 오는 공격에 피해를 %d%%만 받음", int(math.Round(a.Mul*100)))}
 	case "sapwell":

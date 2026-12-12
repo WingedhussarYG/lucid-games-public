@@ -1,6 +1,10 @@
 package main
 
-import "math"
+import (
+	"math"
+	"sort"
+	"sync"
+)
 
 // Land trade units of every SF faction (the units that run market trade routes) are hover
 // vehicles: they cross land and water alike, but cliffs, rocks, buildings and other blocked
@@ -180,4 +184,82 @@ func publicHoverTrader(m *Mesh, c *SFCtx, p publicArtProfile, u publicUniform, f
 			publicFin(m, v3(-.58, w*.75*s, .4), v3(-.42, w*.75*s, .4), v3(-.6, w*.75*s, .62), .02, u.trim)
 		}
 	}
+}
+
+// meshBodyExtent: the extent of a mesh along X, Y and Z, area-weighted and trimmed to the 1-99%
+// range, so thin parts (an aerial, a gun barrel) do not count as body.
+func meshBodyExtent(m *Mesh) V3 {
+	type wv struct {
+		v [3]float64
+		w float64
+	}
+	var all []wv
+	tot := 0.
+	for _, p := range m.Parts {
+		for _, f := range p.F {
+			a := 0.
+			for i := 1; i+1 < len(f.P); i++ {
+				a += f.P[i].Sub(f.P[0]).Cross(f.P[i+1].Sub(f.P[0])).Len() / 2
+			}
+			for _, q := range f.P {
+				all = append(all, wv{[3]float64{q.X, q.Y, q.Z}, a / float64(len(f.P))})
+				tot += a / float64(len(f.P))
+			}
+		}
+	}
+	var out [3]float64
+	for k := 0; k < 3; k++ {
+		sort.Slice(all, func(i, j int) bool { return all[i].v[k] < all[j].v[k] })
+		lo, hi, acc := 0., 0., 0.
+		for _, e := range all {
+			if acc < tot*.01 {
+				lo = e.v[k]
+			}
+			if acc < tot*.99 {
+				hi = e.v[k]
+			}
+			acc += e.w
+		}
+		out[k] = hi - lo
+	}
+	return v3(out[0], out[1], out[2])
+}
+
+var (
+	tradeRefBodyOnce sync.Once
+	tradeRefBodyV    V3
+)
+
+// tradeRefBody: the body box of the standard transport as drawn (its baked concept model when the
+// pack is in), measured once at rest.
+func tradeRefBody() V3 {
+	tradeRefBodyOnce.Do(func() {
+		for _, su := range sfUnitByID {
+			if su.Key == tradeRefKey && su.U != nil {
+				tradeRefBodyV = meshBodyExtent(sfUnitMesh(su.U, nil, playerColors[0], 0, 0, 0))
+				return
+			}
+		}
+	})
+	return tradeRefBodyV
+}
+
+// tradeFitRef fits a land trader (already at its display scale, facing +X) to the transport's body
+// box: as long as the transport, no wider and no taller, and not much lower. Each hull keeps
+// its own look; only its proportions follow the transport, so every trader reads as the same size.
+func tradeFitRef(m *Mesh) {
+	rb := tradeRefBody()
+	lo, hi := meshBounds(m)
+	d := hi.Sub(lo)
+	if rb.X <= 0 || d.X <= 0 || d.Y <= 0 || d.Z <= 0 {
+		return
+	}
+	sx := .97 * rb.X / d.X
+	sy := math.Min(1, rb.Y/d.Y)
+	sz := math.Min(1, rb.Z/d.Z)
+	if d.Z*sz < .9*rb.Z {
+		sz = .9 * rb.Z / d.Z
+	}
+	cx, cy := (lo.X+hi.X)/2, (lo.Y+hi.Y)/2
+	m.Transform(func(p V3) V3 { return v3(cx+(p.X-cx)*sx, cy+(p.Y-cy)*sy, lo.Z+(p.Z-lo.Z)*sz) })
 }

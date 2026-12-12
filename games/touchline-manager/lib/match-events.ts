@@ -5,6 +5,7 @@ import {z} from 'zod';
 import type {Match,Player,Tactics} from './game';
 import {matchSkills} from './match-plan';
 import {DEFAULT_TEAM,tacticalRole} from './tactical-roles';
+import {shapeChance,shapeExposure} from './team-shape';
 
 export type Zone='def'|'mid'|'att';
 export type Route='pass'|'carry'|'counter'|'press';
@@ -49,8 +50,8 @@ export function chooseAction(t:Tactics,p:Player|undefined,slot:number,id:string,
  return roll<clamp(lean,.06,.66)?'carry':'pass';
 }
 /** Chance that the action beats the nearest opponent. */
-export function actionSuccess(kind:'pass'|'carry',plan:Tactics,rival:Tactics,p:Player|undefined,defender:Player|undefined,defenderRole=1){
- const s=p?matchSkills(p):undefined,dsk=defender?matchSkills(defender).defending:55,press=pressLevel(rival)+(defenderRole-1)*.025;
+export function actionSuccess(kind:'pass'|'carry',plan:Tactics,rival:Tactics,p:Player|undefined,defender:Player|undefined,defenderRole=1,fit=1){
+ const s=p?matchSkills(p):undefined,dsk=defender?matchSkills(defender).defending*fit:55,press=pressLevel(rival)+(defenderRole-1)*.025;
  if(kind==='pass'){
   const style=plan.passing==='짧게'?.05:plan.passing==='길게'?-.1:0;
   return clamp(.8+((s?.passing??60)-dsk)/150+style-press,.42,.96);
@@ -67,6 +68,8 @@ export function chanceAfter(kind:'pass'|'carry',plan:Tactics,rival:Tactics,base:
  // Space behind the line: a long ball or a counter against a high line is a better chance, against a deep block a worse one.
  if(line==='high'&&(plan.passing==='길게'||o.transition==='counter'))mult+=.14;
  if(line==='deep')mult-=.06;
+ // FB-05: more attackers in the shape with the ball help; a deeper opposing block without it hurts.
+ mult+=shapeChance(plan,rival);
  return clamp(base*mult/.8,.05,.8);
 }
 /** After a ball loss in `zone` (of the side that lost it): chance the other side shoots in the same move. */
@@ -75,6 +78,8 @@ export function punishChance(lost:Tactics,won:Tactics,zone:Zone){
  let q=.055+(b.transition==='counter'?.05:0)+(a.line==='high'?.04:a.line==='deep'?-.02:0)-(a.transition==='counterpress'?.025:0);
  // A ball won high up the pitch is close to goal: pressing teams create chances from it.
  if(zone==='def')q+=.04+pressLevel(won)*1.2;else if(zone==='att')q-=.03;
+ // FB-05: the further the losing side moves between its two shapes, the more open it is on the counter.
+ q+=shapeExposure(lost);
  return clamp(q,.01,.3);
 }
 /** Teammate who receives a completed pass and finishes the move (never the passer, rarely the keeper). */

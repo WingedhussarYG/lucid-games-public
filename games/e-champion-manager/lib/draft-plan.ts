@@ -114,7 +114,7 @@ export function draftErrors(b:Battle):string[]{
 
 /* ---------- ES-05: draft AI ---------- */
 export type DraftNote={step:number;side:number;hero:string;type:'ban'|'pick';role?:Role;why:string[]};
-export type DraftContext={s:GameState;lineups:[Player[],Player[]]};
+export type DraftContext={s:GameState;lineups:[Player[],Player[]];/** AI-02 champion changes of the series' patch. */meta?:Record<string,number>;patch?:string};
 const ROLE_LABEL:Record<Role,string>={TOP:'탑',JGL:'정글',MID:'미드',ADC:'바텀',SUP:'서포터'};
 const STYLE_LABEL:Record<Tactics['style'],string>={balanced:'균형',aggressive:'초반 압박',scaling:'후반 성장',split:'사이드 운영'};
 type Term={v:number;why:string};
@@ -153,6 +153,7 @@ export function draftChoice(b:Battle,available:Hero[],ctx?:DraftContext|null):{i
    if(mine.length>=2&&(h.damage==='마법'?magic===0:phys===0))terms.push({v:3,why:h.damage==='마법'?'조합: 마법 피해 보완':'조합: 물리 피해 보완'});
    const cc=mine.reduce((n,x)=>n+x.cc,0)/Math.max(1,mine.length);if(mine.length>=2&&cc<52&&h.cc>=65)terms.push({v:2.4,why:'조합: 군중 제어 보강'});
    terms.push(curveTerm(h,plan));
+   const ms=ctx?.meta?.[h.id];if(ms)terms.push({v:ms*1.1,why:ms>0?`패치 ${ctx!.patch} 상향`:`패치 ${ctx!.patch} 하향`});
    // champions left: secure a role whose remaining options are scarce (fearless series especially)
    const scarce=left(role);if(scarce<=6)terms.push({v:(7-scarce)*.9,why:`남은 ${ROLE_LABEL[role]} 챔피언 ${scarce}명 확보`});
   }else{
@@ -163,6 +164,7 @@ export function draftChoice(b:Battle,available:Hero[],ctx?:DraftContext|null):{i
    const p=lineup(enemy,threatRole);terms.push({v:threatScore,why:p?`상대 ${p.handle} 숙련 ${Math.round(m(enemy,threatRole,h))}`:`상대 ${ROLE_LABEL[threatRole]} 위협`});
    const hurts=mine.filter(x=>x.kind===h.counter);if(hurts.length)terms.push({v:hurts.length*3,why:`우리 ${hurts[0].name} 카운터 차단`});
    terms.push({...curveTerm(h,enemyPlan),why:`상대 계획(${STYLE_LABEL[enemyPlan]}) 견제`});
+   const bs=ctx?.meta?.[h.id];if(bs&&bs>0)terms.push({v:bs*.8,why:`패치 ${ctx!.patch} 상향 견제`});
    const scarce=left(threatRole,h.id);if(scarce<=5)terms.push({v:(6-scarce)*.8,why:`상대 ${ROLE_LABEL[threatRole]} 선택지 축소`});
   }
   // a small seeded tie-break; it never outweighs the terms above by more than about one point

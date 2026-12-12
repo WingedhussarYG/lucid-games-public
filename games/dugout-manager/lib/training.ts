@@ -2,6 +2,7 @@ import {healthDay} from './health-adapter';
 import {canParticipate} from './contracts';
 import type {Game,Player,Position,Team,TrainingFocus,IndividualTraining} from './baseball-types';
 import {addDays,clamp,isPitcher,overall,random} from './rules';
+import {developmentDay} from './player-development';
 
 export const energy=(p:Player)=>clamp(100-p.fatigue,0,100);
 export const sharpness=(p:Player)=>p.sharpness??85;
@@ -71,11 +72,9 @@ export function advancePlayerDay(g:Game,date:string){
      if(success){p.secondary=[...new Set([...p.secondary.filter(pos=>pos!==plan.target),p.pos])];p.pos=plan.target;}
      if(p.team===g.career.clubJob||called.get(p.id)===g.career.nationalJob)g.news.unshift({date,text:`${p.name} · ${plan.target} 포지션 전환 ${success?'성공':'실패 — 기존 포지션 유지'}`});
     }
-   }else{
-    const gain=.035+team.facilities.training*.005+team.staff.coach/5000;
-    const keys:('contact'|'eye'|'power'|'fielding'|'speed'|'stuff'|'control')[]=focus==='contact'?['contact','eye']:focus==='power'?['power']:focus==='fielding'?['fielding','speed']:['stuff','control'];
-    for(const key of keys)if(p[key]<p.potential)p[key]=Math.min(p.potential,p[key]+gain);
    }
+   // DV-02: ability growth from the focus is applied once a week by developmentDay (hours, age curve, recovery)
   }
  }
+ developmentDay(g,date);
 }

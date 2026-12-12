@@ -5,7 +5,8 @@
 import {Stage,FigureSet,buildVenue,motion,P,newPose,type Shot,type ShotMaker} from '../core';
 import {BoxGeometry,CircleGeometry,CylinderGeometry,Group,Mesh,MeshBasicMaterial,MeshLambertMaterial,PlaneGeometry,SphereGeometry} from '../core/three';
 
-export type GridironColours={primary:string;secondary:string};
+/** One settled uniform per side (lib/kit-colours): helmet, jersey, pants, socks, numbers, and the club colour for the end zone. */
+export type GridironUniform={helmet:string;jersey:string;pants:string;socks:string;number:string;team:string};
 /** One frame of the play. Figures 0–10 are the offence, 11–21 the defence; x/y are field yards as drawn (0–120, 0–53.3). */
 export type GridironFrame={
  /** Changes when another match (or a restart of this one) begins. */
@@ -15,7 +16,7 @@ export type GridironFrame={
  homeBall:boolean;attackRight:boolean;los:number;firstDown:number;live:boolean;finished:boolean;touchdown:boolean;
  carrier:number;ids:string[];numbers:(string|number)[];names:string[];
 };
-export type GridironSetup={container:HTMLElement;camera:string;tier?:number;giveUp?:boolean;adapt?:boolean;home:GridironColours;away:GridironColours;read:()=>GridironFrame|null;onTier?:(tier:number)=>void;onFail?:(reason:'slow'|'context')=>void};
+export type GridironSetup={container:HTMLElement;camera:string;tier?:number;giveUp?:boolean;adapt?:boolean;home:GridironUniform;away:GridironUniform;read:()=>GridironFrame|null;onTier?:(tier:number)=>void;onFail?:(reason:'slow'|'context')=>void};
 export type GridironView={setCamera(mode:string):void;stats():Record<string,unknown>;dispose():void};
 export const GRIDIRON_CAMERAS=['broadcast','tactical','endzone'] as const;
 
@@ -24,7 +25,6 @@ const X=(x:number)=>(x-60)*YD,Z=(y:number)=>(y-26.665)*YD;
 const clamp=(v:number,a:number,b:number)=>v<a?a:v>b?b:v;
 const hash=(s:string)=>{let n=0;for(let i=0;i<s.length;i++)n=(n*31+s.charCodeAt(i))|0;return n>>>0;};
 const SKIN=['#f0c8a8','#e0ac86','#c68e68','#9c6a48','#6e4a32'];
-const lum=(hex:string)=>{const n=parseInt(hex.replace('#',''),16);return ((n>>16&255)*.3+(n>>8&255)*.59+(n&255)*.11)/255;};
 
 function paintField(home:string,away:string){return (g:CanvasRenderingContext2D)=>{
  const l=L/2,w=W/2,ez=10*YD;
@@ -38,7 +38,7 @@ function paintField(home:string,away:string){return (g:CanvasRenderingContext2D)
 
 export function createGridironMatch3D(setup:GridironSetup):GridironView{
  const N=22,home=setup.home,away=setup.away;
- const venue=buildVenue({length:L,width:W,margin:5,bands:12,colours:{surface:'#2f7d3a',band:'#35873f',surround:'#2a6c33'},paint:paintField(home.primary,away.primary),crowd:[home.primary,away.primary]});
+ const venue=buildVenue({length:L,width:W,margin:5,bands:12,colours:{surface:'#2f7d3a',band:'#35873f',surround:'#2a6c33'},paint:paintField(home.team,away.team),crowd:[home.team,away.team]});
  const figures=new FigureSet(N,1.25),props=new Group();
  // goal posts at both end lines
  const yellow=new MeshLambertMaterial({color:'#f2cf3a'});
@@ -57,7 +57,8 @@ export function createGridironMatch3D(setup:GridironSetup):GridironView{
  const x=figures.x,z=figures.z,yaw=figures.yaw,phase=new Float32Array(N),speed=new Float32Array(N),base=newPose();
  let key='',seq=-1,ids:string[]=[],numbers:(string|number)[]=[],homeBall=true,dir=1,cheer=0,bx=0,by=.2,bz=0;
  const kit=(i:number)=>{const offenseHome=homeBall,mine=i<11?offenseHome:!offenseHome,k=mine?home:away;return k;};
- const look=(i:number)=>{const k=kit(i),h=hash(ids[i]||'p'+i),dark=lum(k.primary)<.5;return {shirt:k.primary,sleeves:k.primary,shorts:k.secondary,socks:k.primary,skin:SKIN[h%SKIN.length],hair:k.primary,number:numbers[i],numberColour:dark?'#ffffff':'#111111'};};
+ // the helmet is drawn on the head
+ const look=(i:number)=>{const k=kit(i),h=hash(ids[i]||'p'+i);return {shirt:k.jersey,sleeves:k.jersey,shorts:k.pants,socks:k.socks,skin:SKIN[h%SKIN.length],hair:k.helmet,number:numbers[i],numberColour:k.number};};
  function snap(f:GridironFrame){for(let i=0;i<N;i++){x[i]=X(f.points[i*2]);z[i]=Z(f.points[i*2+1]);speed[i]=0;yaw[i]=(i<11?dir:-dir)*Math.PI/2;}stage.rig.jump();}
  // cameras follow the ball; the end-zone shot sits behind the offence
  const shots:Record<string,ShotMaker>={

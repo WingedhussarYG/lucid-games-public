@@ -1,7 +1,6 @@
 package main
 
 import (
-	"fmt"
 	"math"
 	"math/rand"
 )
@@ -947,7 +946,7 @@ func (g *Game) AddNature(k NatKind, x, y int, amount float64) *Ent {
 
 func ageNeedKinds(p *Player) []BKind {
 	if p.Civ.SF != nil {
-		return sfAgeNeedMerged(p.Civ.SF, map[int][]BKind{
+		return sfAgeNeedBuildable(p.Civ, p.Age, map[int][]BKind{
 			0: {BMill, BLumber, BMining, BBarracks, BDock, BNursery},
 			1: {BStable, BBlacksmith, BMarket, BAirbase, BArchery},
 			2: {BUniversity, BSiege, BMonastery, BSpecA},
@@ -965,7 +964,7 @@ func (g *Game) AgeReady(p *Player) (bool, string) {
 		return false, "최고 시대"
 	}
 	if miss := sfAgeReq(p); miss != "" {
-		return false, fmt.Sprintf("%s 연구 필요", miss)
+		return false, miss // "건물에서 연구명 연구가 필요" (m564_sf_techs.go)
 	}
 	need := ageNeedKinds(p)
 	have := map[BKind]bool{}
@@ -989,9 +988,6 @@ func (g *Game) AgeReady(p *Player) (bool, string) {
 	}
 	names := ""
 	for _, k := range need {
-		if p.Civ.SF != nil && !p.Civ.HasBuilding(sfBldData(k)) {
-			continue
-		}
 		if names != "" {
 			names += ", "
 		}

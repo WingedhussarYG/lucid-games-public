@@ -73,6 +73,11 @@ var (
 	bakedFits   = map[int]bakedFit{}
 )
 
+// bakedCodeDrawn: factions whose units are drawn in code only, so their pack is neither listed nor
+// fetched (세르니아 연방 since the 2026-12-12 remodel, m760_public_sernia.go; its old pack was
+// still downloaded for nothing whenever a Sernian player was in the game).
+var bakedCodeDrawn = map[string]bool{"synod": true}
+
 func bakedIndexLoad() {
 	if bakedPackOf != nil {
 		return
@@ -100,7 +105,7 @@ func bakedIndexLoad() {
 	}
 	for i := 0; i < n; i++ {
 		o := 4 + i*5
-		if k := int(b[o+4]); k < len(names) {
+		if k := int(b[o+4]); k < len(names) && !bakedCodeDrawn[names[k]] {
 			bakedPackOf[int(binary.LittleEndian.Uint32(b[o:]))] = names[k]
 		}
 	}

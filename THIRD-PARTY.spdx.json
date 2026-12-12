@@ -3,7 +3,7 @@
  "dataLicense": "CC0-1.0",
  "SPDXID": "SPDXRef-DOCUMENT",
  "name": "lucid-games-public-source",
- "documentNamespace": "urn:lucid-games-public:spdx:52addc90fbf4a4b49092d3ff3bfe3b5b",
+ "documentNamespace": "urn:lucid-games-public:spdx:805f056971acf415615425b958db8c4d",
  "creationInfo": {
   "created": "2026-01-01T00:00:00Z",
   "creators": [
@@ -2459,30 +2459,8 @@
    ]
   },
   {
-   "fileName": "./games/e-champion-manager/components/match3d/core/vendor/three-LICENSE",
-   "SPDXID": "SPDXRef-File-103",
-   "checksums": [
-    {
-     "algorithm": "SHA1",
-     "checksumValue": "e64e644435ab71c7a646b90d47843001ed4eecc3"
-    },
-    {
-     "algorithm": "SHA256",
-     "checksumValue": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454"
-    }
-   ],
-   "licenseConcluded": "MIT",
-   "licenseInfoInFiles": [
-    "MIT"
-   ],
-   "copyrightText": "NOASSERTION",
-   "fileTypes": [
-    "TEXT"
-   ]
-  },
-  {
    "fileName": "./games/e-champion-manager/portable/licenses/base-ui_react-LICENSE",
-   "SPDXID": "SPDXRef-File-104",
+   "SPDXID": "SPDXRef-File-103",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -2504,7 +2482,7 @@
   },
   {
    "fileName": "./games/e-champion-manager/portable/licenses/class-variance-authority-LICENSE",
-   "SPDXID": "SPDXRef-File-105",
+   "SPDXID": "SPDXRef-File-104",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -2526,7 +2504,7 @@
   },
   {
    "fileName": "./games/e-champion-manager/portable/licenses/clsx-license",
-   "SPDXID": "SPDXRef-File-106",
+   "SPDXID": "SPDXRef-File-105",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -2548,7 +2526,7 @@
   },
   {
    "fileName": "./games/e-champion-manager/portable/licenses/hookform_resolvers-LICENSE",
-   "SPDXID": "SPDXRef-File-107",
+   "SPDXID": "SPDXRef-File-106",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -2570,7 +2548,7 @@
   },
   {
    "fileName": "./games/e-champion-manager/portable/licenses/lucide-react-LICENSE",
-   "SPDXID": "SPDXRef-File-108",
+   "SPDXID": "SPDXRef-File-107",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -2592,7 +2570,7 @@
   },
   {
    "fileName": "./games/e-champion-manager/portable/licenses/radix-ui-LICENSE",
-   "SPDXID": "SPDXRef-File-109",
+   "SPDXID": "SPDXRef-File-108",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -2614,7 +2592,7 @@
   },
   {
    "fileName": "./games/e-champion-manager/portable/licenses/react-LICENSE",
-   "SPDXID": "SPDXRef-File-110",
+   "SPDXID": "SPDXRef-File-109",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -2636,7 +2614,7 @@
   },
   {
    "fileName": "./games/e-champion-manager/portable/licenses/react-day-picker-LICENSE",
-   "SPDXID": "SPDXRef-File-111",
+   "SPDXID": "SPDXRef-File-110",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -2658,7 +2636,7 @@
   },
   {
    "fileName": "./games/e-champion-manager/portable/licenses/react-dom-LICENSE",
-   "SPDXID": "SPDXRef-File-112",
+   "SPDXID": "SPDXRef-File-111",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -2680,7 +2658,7 @@
   },
   {
    "fileName": "./games/e-champion-manager/portable/licenses/react-hook-form-LICENSE",
-   "SPDXID": "SPDXRef-File-113",
+   "SPDXID": "SPDXRef-File-112",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -2702,7 +2680,7 @@
   },
   {
    "fileName": "./games/e-champion-manager/portable/licenses/recharts-LICENSE",
-   "SPDXID": "SPDXRef-File-114",
+   "SPDXID": "SPDXRef-File-113",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -2723,30 +2701,8 @@
    ]
   },
   {
-   "fileName": "./games/e-champion-manager/portable/licenses/three-LICENSE",
-   "SPDXID": "SPDXRef-File-115",
-   "checksums": [
-    {
-     "algorithm": "SHA1",
-     "checksumValue": "e64e644435ab71c7a646b90d47843001ed4eecc3"
-    },
-    {
-     "algorithm": "SHA256",
-     "checksumValue": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454"
-    }
-   ],
-   "licenseConcluded": "MIT",
-   "licenseInfoInFiles": [
-    "MIT"
-   ],
-   "copyrightText": "NOASSERTION",
-   "fileTypes": [
-    "TEXT"
-   ]
-  },
-  {
    "fileName": "./games/e-champion-manager/portable/licenses/zod-LICENSE",
-   "SPDXID": "SPDXRef-File-116",
+   "SPDXID": "SPDXRef-File-114",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -2768,7 +2724,7 @@
   },
   {
    "fileName": "./games/e-champion-manager/public/fonts/OFL.txt",
-   "SPDXID": "SPDXRef-File-117",
+   "SPDXID": "SPDXRef-File-115",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -2789,30 +2745,8 @@
    ]
   },
   {
-   "fileName": "./games/e-champion-manager/public/three-LICENSE.txt",
-   "SPDXID": "SPDXRef-File-118",
-   "checksums": [
-    {
-     "algorithm": "SHA1",
-     "checksumValue": "e64e644435ab71c7a646b90d47843001ed4eecc3"
-    },
-    {
-     "algorithm": "SHA256",
-     "checksumValue": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454"
-    }
-   ],
-   "licenseConcluded": "MIT",
-   "licenseInfoInFiles": [
-    "MIT"
-   ],
-   "copyrightText": "NOASSERTION",
-   "fileTypes": [
-    "TEXT"
-   ]
-  },
-  {
    "fileName": "./games/gridiron-manager/components/match3d/core/vendor/three-LICENSE",
-   "SPDXID": "SPDXRef-File-119",
+   "SPDXID": "SPDXRef-File-116",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -2834,7 +2768,7 @@
   },
   {
    "fileName": "./games/gridiron-manager/portable/licenses/base-ui_react-LICENSE",
-   "SPDXID": "SPDXRef-File-120",
+   "SPDXID": "SPDXRef-File-117",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -2856,7 +2790,7 @@
   },
   {
    "fileName": "./games/gridiron-manager/portable/licenses/class-variance-authority-LICENSE",
-   "SPDXID": "SPDXRef-File-121",
+   "SPDXID": "SPDXRef-File-118",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -2878,7 +2812,7 @@
   },
   {
    "fileName": "./games/gridiron-manager/portable/licenses/clsx-license",
-   "SPDXID": "SPDXRef-File-122",
+   "SPDXID": "SPDXRef-File-119",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -2900,7 +2834,7 @@
   },
   {
    "fileName": "./games/gridiron-manager/portable/licenses/hookform_resolvers-LICENSE",
-   "SPDXID": "SPDXRef-File-123",
+   "SPDXID": "SPDXRef-File-120",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -2922,7 +2856,7 @@
   },
   {
    "fileName": "./games/gridiron-manager/portable/licenses/lucide-react-LICENSE",
-   "SPDXID": "SPDXRef-File-124",
+   "SPDXID": "SPDXRef-File-121",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -2944,7 +2878,7 @@
   },
   {
    "fileName": "./games/gridiron-manager/portable/licenses/radix-ui-LICENSE",
-   "SPDXID": "SPDXRef-File-125",
+   "SPDXID": "SPDXRef-File-122",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -2966,7 +2900,7 @@
   },
   {
    "fileName": "./games/gridiron-manager/portable/licenses/react-LICENSE",
-   "SPDXID": "SPDXRef-File-126",
+   "SPDXID": "SPDXRef-File-123",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -2988,7 +2922,7 @@
   },
   {
    "fileName": "./games/gridiron-manager/portable/licenses/react-day-picker-LICENSE",
-   "SPDXID": "SPDXRef-File-127",
+   "SPDXID": "SPDXRef-File-124",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3010,7 +2944,7 @@
   },
   {
    "fileName": "./games/gridiron-manager/portable/licenses/react-dom-LICENSE",
-   "SPDXID": "SPDXRef-File-128",
+   "SPDXID": "SPDXRef-File-125",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3032,7 +2966,7 @@
   },
   {
    "fileName": "./games/gridiron-manager/portable/licenses/react-hook-form-LICENSE",
-   "SPDXID": "SPDXRef-File-129",
+   "SPDXID": "SPDXRef-File-126",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3054,7 +2988,7 @@
   },
   {
    "fileName": "./games/gridiron-manager/portable/licenses/recharts-LICENSE",
-   "SPDXID": "SPDXRef-File-130",
+   "SPDXID": "SPDXRef-File-127",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3076,7 +3010,7 @@
   },
   {
    "fileName": "./games/gridiron-manager/portable/licenses/three-LICENSE",
-   "SPDXID": "SPDXRef-File-131",
+   "SPDXID": "SPDXRef-File-128",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3098,7 +3032,7 @@
   },
   {
    "fileName": "./games/gridiron-manager/portable/licenses/zod-LICENSE",
-   "SPDXID": "SPDXRef-File-132",
+   "SPDXID": "SPDXRef-File-129",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3120,7 +3054,7 @@
   },
   {
    "fileName": "./games/gridiron-manager/public/fonts/OFL.txt",
-   "SPDXID": "SPDXRef-File-133",
+   "SPDXID": "SPDXRef-File-130",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3142,7 +3076,7 @@
   },
   {
    "fileName": "./games/gridiron-manager/public/three-LICENSE.txt",
-   "SPDXID": "SPDXRef-File-134",
+   "SPDXID": "SPDXRef-File-131",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3164,7 +3098,7 @@
   },
   {
    "fileName": "./games/pit-manager/components/match3d/core/vendor/three-LICENSE",
-   "SPDXID": "SPDXRef-File-135",
+   "SPDXID": "SPDXRef-File-132",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3186,7 +3120,7 @@
   },
   {
    "fileName": "./games/pit-manager/portable/licenses/base-ui_react-LICENSE",
-   "SPDXID": "SPDXRef-File-136",
+   "SPDXID": "SPDXRef-File-133",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3208,7 +3142,7 @@
   },
   {
    "fileName": "./games/pit-manager/portable/licenses/class-variance-authority-LICENSE",
-   "SPDXID": "SPDXRef-File-137",
+   "SPDXID": "SPDXRef-File-134",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3230,7 +3164,7 @@
   },
   {
    "fileName": "./games/pit-manager/portable/licenses/clsx-license",
-   "SPDXID": "SPDXRef-File-138",
+   "SPDXID": "SPDXRef-File-135",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3252,7 +3186,7 @@
   },
   {
    "fileName": "./games/pit-manager/portable/licenses/hookform_resolvers-LICENSE",
-   "SPDXID": "SPDXRef-File-139",
+   "SPDXID": "SPDXRef-File-136",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3274,7 +3208,7 @@
   },
   {
    "fileName": "./games/pit-manager/portable/licenses/lucide-react-LICENSE",
-   "SPDXID": "SPDXRef-File-140",
+   "SPDXID": "SPDXRef-File-137",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3296,7 +3230,7 @@
   },
   {
    "fileName": "./games/pit-manager/portable/licenses/radix-ui-LICENSE",
-   "SPDXID": "SPDXRef-File-141",
+   "SPDXID": "SPDXRef-File-138",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3318,7 +3252,7 @@
   },
   {
    "fileName": "./games/pit-manager/portable/licenses/react-LICENSE",
-   "SPDXID": "SPDXRef-File-142",
+   "SPDXID": "SPDXRef-File-139",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3340,7 +3274,7 @@
   },
   {
    "fileName": "./games/pit-manager/portable/licenses/react-day-picker-LICENSE",
-   "SPDXID": "SPDXRef-File-143",
+   "SPDXID": "SPDXRef-File-140",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3362,7 +3296,7 @@
   },
   {
    "fileName": "./games/pit-manager/portable/licenses/react-dom-LICENSE",
-   "SPDXID": "SPDXRef-File-144",
+   "SPDXID": "SPDXRef-File-141",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3384,7 +3318,7 @@
   },
   {
    "fileName": "./games/pit-manager/portable/licenses/react-hook-form-LICENSE",
-   "SPDXID": "SPDXRef-File-145",
+   "SPDXID": "SPDXRef-File-142",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3406,7 +3340,7 @@
   },
   {
    "fileName": "./games/pit-manager/portable/licenses/recharts-LICENSE",
-   "SPDXID": "SPDXRef-File-146",
+   "SPDXID": "SPDXRef-File-143",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3428,7 +3362,7 @@
   },
   {
    "fileName": "./games/pit-manager/portable/licenses/three-LICENSE",
-   "SPDXID": "SPDXRef-File-147",
+   "SPDXID": "SPDXRef-File-144",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3450,7 +3384,7 @@
   },
   {
    "fileName": "./games/pit-manager/portable/licenses/zod-LICENSE",
-   "SPDXID": "SPDXRef-File-148",
+   "SPDXID": "SPDXRef-File-145",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3472,7 +3406,7 @@
   },
   {
    "fileName": "./games/pit-manager/public/circuit-license.txt",
-   "SPDXID": "SPDXRef-File-149",
+   "SPDXID": "SPDXRef-File-146",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3494,7 +3428,7 @@
   },
   {
    "fileName": "./games/pit-manager/public/fonts/OFL.txt",
-   "SPDXID": "SPDXRef-File-150",
+   "SPDXID": "SPDXRef-File-147",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3516,7 +3450,7 @@
   },
   {
    "fileName": "./games/pit-manager/public/three-LICENSE.txt",
-   "SPDXID": "SPDXRef-File-151",
+   "SPDXID": "SPDXRef-File-148",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3538,7 +3472,7 @@
   },
   {
    "fileName": "./games/sports-empire/portable/licenses/base-ui_react-LICENSE",
-   "SPDXID": "SPDXRef-File-152",
+   "SPDXID": "SPDXRef-File-149",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3560,7 +3494,7 @@
   },
   {
    "fileName": "./games/sports-empire/portable/licenses/class-variance-authority-LICENSE",
-   "SPDXID": "SPDXRef-File-153",
+   "SPDXID": "SPDXRef-File-150",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3582,7 +3516,7 @@
   },
   {
    "fileName": "./games/sports-empire/portable/licenses/clsx-license",
-   "SPDXID": "SPDXRef-File-154",
+   "SPDXID": "SPDXRef-File-151",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3604,7 +3538,7 @@
   },
   {
    "fileName": "./games/sports-empire/portable/licenses/hookform_resolvers-LICENSE",
-   "SPDXID": "SPDXRef-File-155",
+   "SPDXID": "SPDXRef-File-152",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3626,7 +3560,7 @@
   },
   {
    "fileName": "./games/sports-empire/portable/licenses/lucide-react-LICENSE",
-   "SPDXID": "SPDXRef-File-156",
+   "SPDXID": "SPDXRef-File-153",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3648,7 +3582,7 @@
   },
   {
    "fileName": "./games/sports-empire/portable/licenses/radix-ui-LICENSE",
-   "SPDXID": "SPDXRef-File-157",
+   "SPDXID": "SPDXRef-File-154",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3670,7 +3604,7 @@
   },
   {
    "fileName": "./games/sports-empire/portable/licenses/react-LICENSE",
-   "SPDXID": "SPDXRef-File-158",
+   "SPDXID": "SPDXRef-File-155",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3692,7 +3626,7 @@
   },
   {
    "fileName": "./games/sports-empire/portable/licenses/react-day-picker-LICENSE",
-   "SPDXID": "SPDXRef-File-159",
+   "SPDXID": "SPDXRef-File-156",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3714,7 +3648,7 @@
   },
   {
    "fileName": "./games/sports-empire/portable/licenses/react-dom-LICENSE",
-   "SPDXID": "SPDXRef-File-160",
+   "SPDXID": "SPDXRef-File-157",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3736,7 +3670,7 @@
   },
   {
    "fileName": "./games/sports-empire/portable/licenses/react-hook-form-LICENSE",
-   "SPDXID": "SPDXRef-File-161",
+   "SPDXID": "SPDXRef-File-158",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3758,7 +3692,7 @@
   },
   {
    "fileName": "./games/sports-empire/portable/licenses/recharts-LICENSE",
-   "SPDXID": "SPDXRef-File-162",
+   "SPDXID": "SPDXRef-File-159",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3780,7 +3714,7 @@
   },
   {
    "fileName": "./games/sports-empire/portable/licenses/zod-LICENSE",
-   "SPDXID": "SPDXRef-File-163",
+   "SPDXID": "SPDXRef-File-160",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3802,7 +3736,7 @@
   },
   {
    "fileName": "./games/sports-empire/public/fonts/OFL.txt",
-   "SPDXID": "SPDXRef-File-164",
+   "SPDXID": "SPDXRef-File-161",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3824,7 +3758,7 @@
   },
   {
    "fileName": "./games/touchline-manager/components/match3d/core/vendor/three-LICENSE",
-   "SPDXID": "SPDXRef-File-165",
+   "SPDXID": "SPDXRef-File-162",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3846,7 +3780,7 @@
   },
   {
    "fileName": "./games/touchline-manager/portable/licenses/base-ui_react-LICENSE",
-   "SPDXID": "SPDXRef-File-166",
+   "SPDXID": "SPDXRef-File-163",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3868,7 +3802,7 @@
   },
   {
    "fileName": "./games/touchline-manager/portable/licenses/class-variance-authority-LICENSE",
-   "SPDXID": "SPDXRef-File-167",
+   "SPDXID": "SPDXRef-File-164",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3890,7 +3824,7 @@
   },
   {
    "fileName": "./games/touchline-manager/portable/licenses/clsx-license",
-   "SPDXID": "SPDXRef-File-168",
+   "SPDXID": "SPDXRef-File-165",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3912,7 +3846,7 @@
   },
   {
    "fileName": "./games/touchline-manager/portable/licenses/hookform_resolvers-LICENSE",
-   "SPDXID": "SPDXRef-File-169",
+   "SPDXID": "SPDXRef-File-166",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3934,7 +3868,7 @@
   },
   {
    "fileName": "./games/touchline-manager/portable/licenses/lucide-react-LICENSE",
-   "SPDXID": "SPDXRef-File-170",
+   "SPDXID": "SPDXRef-File-167",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3956,7 +3890,7 @@
   },
   {
    "fileName": "./games/touchline-manager/portable/licenses/radix-ui-LICENSE",
-   "SPDXID": "SPDXRef-File-171",
+   "SPDXID": "SPDXRef-File-168",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -3978,7 +3912,7 @@
   },
   {
    "fileName": "./games/touchline-manager/portable/licenses/react-LICENSE",
-   "SPDXID": "SPDXRef-File-172",
+   "SPDXID": "SPDXRef-File-169",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -4000,7 +3934,7 @@
   },
   {
    "fileName": "./games/touchline-manager/portable/licenses/react-day-picker-LICENSE",
-   "SPDXID": "SPDXRef-File-173",
+   "SPDXID": "SPDXRef-File-170",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -4022,7 +3956,7 @@
   },
   {
    "fileName": "./games/touchline-manager/portable/licenses/react-dom-LICENSE",
-   "SPDXID": "SPDXRef-File-174",
+   "SPDXID": "SPDXRef-File-171",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -4044,7 +3978,7 @@
   },
   {
    "fileName": "./games/touchline-manager/portable/licenses/react-hook-form-LICENSE",
-   "SPDXID": "SPDXRef-File-175",
+   "SPDXID": "SPDXRef-File-172",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -4066,7 +4000,7 @@
   },
   {
    "fileName": "./games/touchline-manager/portable/licenses/recharts-LICENSE",
-   "SPDXID": "SPDXRef-File-176",
+   "SPDXID": "SPDXRef-File-173",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -4088,7 +4022,7 @@
   },
   {
    "fileName": "./games/touchline-manager/portable/licenses/three-LICENSE",
-   "SPDXID": "SPDXRef-File-177",
+   "SPDXID": "SPDXRef-File-174",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -4110,7 +4044,7 @@
   },
   {
    "fileName": "./games/touchline-manager/portable/licenses/zod-LICENSE",
-   "SPDXID": "SPDXRef-File-178",
+   "SPDXID": "SPDXRef-File-175",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -4132,7 +4066,7 @@
   },
   {
    "fileName": "./games/touchline-manager/public/fonts/OFL.txt",
-   "SPDXID": "SPDXRef-File-179",
+   "SPDXID": "SPDXRef-File-176",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -4154,7 +4088,7 @@
   },
   {
    "fileName": "./games/touchline-manager/public/three-LICENSE.txt",
-   "SPDXID": "SPDXRef-File-180",
+   "SPDXID": "SPDXRef-File-177",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -4176,7 +4110,7 @@
   },
   {
    "fileName": "./games/world-of-realms/assets/FONT-LICENSE-OFL.txt",
-   "SPDXID": "SPDXRef-File-181",
+   "SPDXID": "SPDXRef-File-178",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -4198,7 +4132,7 @@
   },
   {
    "fileName": "./games/world-of-realms/vendor/github.com/ebitengine/gomobile/LICENSE",
-   "SPDXID": "SPDXRef-File-182",
+   "SPDXID": "SPDXRef-File-179",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -4220,7 +4154,7 @@
   },
   {
    "fileName": "./games/world-of-realms/vendor/github.com/ebitengine/hideconsole/LICENSE",
-   "SPDXID": "SPDXRef-File-183",
+   "SPDXID": "SPDXRef-File-180",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -4242,7 +4176,7 @@
   },
   {
    "fileName": "./games/world-of-realms/vendor/github.com/ebitengine/oto/v3/LICENSE",
-   "SPDXID": "SPDXRef-File-184",
+   "SPDXID": "SPDXRef-File-181",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -4264,7 +4198,7 @@
   },
   {
    "fileName": "./games/world-of-realms/vendor/github.com/ebitengine/oto/v3/internal/oboe/LICENSE-oboe",
-   "SPDXID": "SPDXRef-File-185",
+   "SPDXID": "SPDXRef-File-182",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -4286,7 +4220,7 @@
   },
   {
    "fileName": "./games/world-of-realms/vendor/github.com/ebitengine/purego/LICENSE",
-   "SPDXID": "SPDXRef-File-186",
+   "SPDXID": "SPDXRef-File-183",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -4308,7 +4242,7 @@
   },
   {
    "fileName": "./games/world-of-realms/vendor/github.com/go-text/typesetting/LICENSE",
-   "SPDXID": "SPDXRef-File-187",
+   "SPDXID": "SPDXRef-File-184",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -4330,7 +4264,7 @@
   },
   {
    "fileName": "./games/world-of-realms/vendor/github.com/go-text/typesetting/harfbuzz/LICENSE",
-   "SPDXID": "SPDXRef-File-188",
+   "SPDXID": "SPDXRef-File-185",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -4352,7 +4286,7 @@
   },
   {
    "fileName": "./games/world-of-realms/vendor/github.com/hajimehoshi/ebiten/v2/LICENSE",
-   "SPDXID": "SPDXRef-File-189",
+   "SPDXID": "SPDXRef-File-186",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -4374,7 +4308,7 @@
   },
   {
    "fileName": "./games/world-of-realms/vendor/github.com/hajimehoshi/ebiten/v2/NOTICE.md",
-   "SPDXID": "SPDXRef-File-190",
+   "SPDXID": "SPDXRef-File-187",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -4396,7 +4330,7 @@
   },
   {
    "fileName": "./games/world-of-realms/vendor/github.com/jfreymuth/pulse/LICENSE",
-   "SPDXID": "SPDXRef-File-191",
+   "SPDXID": "SPDXRef-File-188",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -4418,7 +4352,7 @@
   },
   {
    "fileName": "./games/world-of-realms/vendor/github.com/srwiley/rasterx/LICENSE",
-   "SPDXID": "SPDXRef-File-192",
+   "SPDXID": "SPDXRef-File-189",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -4440,7 +4374,7 @@
   },
   {
    "fileName": "./games/world-of-realms/vendor/golang.org/x/image/LICENSE",
-   "SPDXID": "SPDXRef-File-193",
+   "SPDXID": "SPDXRef-File-190",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -4462,7 +4396,7 @@
   },
   {
    "fileName": "./games/world-of-realms/vendor/golang.org/x/sync/LICENSE",
-   "SPDXID": "SPDXRef-File-194",
+   "SPDXID": "SPDXRef-File-191",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -4484,7 +4418,7 @@
   },
   {
    "fileName": "./games/world-of-realms/vendor/golang.org/x/sys/LICENSE",
-   "SPDXID": "SPDXRef-File-195",
+   "SPDXID": "SPDXRef-File-192",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -4506,7 +4440,7 @@
   },
   {
    "fileName": "./games/world-of-realms/vendor/golang.org/x/text/LICENSE",
-   "SPDXID": "SPDXRef-File-196",
+   "SPDXID": "SPDXRef-File-193",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -4528,7 +4462,7 @@
   },
   {
    "fileName": "./launcher-desktop/app/fonts/OFL.txt",
-   "SPDXID": "SPDXRef-File-197",
+   "SPDXID": "SPDXRef-File-194",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -4550,7 +4484,7 @@
   },
   {
    "fileName": "./launcher-mobile/assets/fonts/MaterialIcons-NOTICE.txt",
-   "SPDXID": "SPDXRef-File-198",
+   "SPDXID": "SPDXRef-File-195",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -4572,7 +4506,7 @@
   },
   {
    "fileName": "./launcher-mobile/assets/fonts/OFL.txt",
-   "SPDXID": "SPDXRef-File-199",
+   "SPDXID": "SPDXRef-File-196",
    "checksums": [
     {
      "algorithm": "SHA1",
@@ -5260,17 +5194,17 @@
    "relatedSpdxElement": "SPDXRef-File-115"
   },
   {
-   "spdxElementId": "SPDXRef-Package-games-e-champion-manager",
+   "spdxElementId": "SPDXRef-Package-games-gridiron-manager",
    "relationshipType": "CONTAINS",
    "relatedSpdxElement": "SPDXRef-File-116"
   },
   {
-   "spdxElementId": "SPDXRef-Package-games-e-champion-manager",
+   "spdxElementId": "SPDXRef-Package-games-gridiron-manager",
    "relationshipType": "CONTAINS",
    "relatedSpdxElement": "SPDXRef-File-117"
   },
   {
-   "spdxElementId": "SPDXRef-Package-games-e-champion-manager",
+   "spdxElementId": "SPDXRef-Package-games-gridiron-manager",
    "relationshipType": "CONTAINS",
    "relatedSpdxElement": "SPDXRef-File-118"
   },
@@ -5340,17 +5274,17 @@
    "relatedSpdxElement": "SPDXRef-File-131"
   },
   {
-   "spdxElementId": "SPDXRef-Package-games-gridiron-manager",
+   "spdxElementId": "SPDXRef-Package-games-pit-manager",
    "relationshipType": "CONTAINS",
    "relatedSpdxElement": "SPDXRef-File-132"
   },
   {
-   "spdxElementId": "SPDXRef-Package-games-gridiron-manager",
+   "spdxElementId": "SPDXRef-Package-games-pit-manager",
    "relationshipType": "CONTAINS",
    "relatedSpdxElement": "SPDXRef-File-133"
   },
   {
-   "spdxElementId": "SPDXRef-Package-games-gridiron-manager",
+   "spdxElementId": "SPDXRef-Package-games-pit-manager",
    "relationshipType": "CONTAINS",
    "relatedSpdxElement": "SPDXRef-File-134"
   },
@@ -5425,17 +5359,17 @@
    "relatedSpdxElement": "SPDXRef-File-148"
   },
   {
-   "spdxElementId": "SPDXRef-Package-games-pit-manager",
+   "spdxElementId": "SPDXRef-Package-games-sports-empire",
    "relationshipType": "CONTAINS",
    "relatedSpdxElement": "SPDXRef-File-149"
   },
   {
-   "spdxElementId": "SPDXRef-Package-games-pit-manager",
+   "spdxElementId": "SPDXRef-Package-games-sports-empire",
    "relationshipType": "CONTAINS",
    "relatedSpdxElement": "SPDXRef-File-150"
   },
   {
-   "spdxElementId": "SPDXRef-Package-games-pit-manager",
+   "spdxElementId": "SPDXRef-Package-games-sports-empire",
    "relationshipType": "CONTAINS",
    "relatedSpdxElement": "SPDXRef-File-151"
   },
@@ -5490,17 +5424,17 @@
    "relatedSpdxElement": "SPDXRef-File-161"
   },
   {
-   "spdxElementId": "SPDXRef-Package-games-sports-empire",
+   "spdxElementId": "SPDXRef-Package-games-touchline-manager",
    "relationshipType": "CONTAINS",
    "relatedSpdxElement": "SPDXRef-File-162"
   },
   {
-   "spdxElementId": "SPDXRef-Package-games-sports-empire",
+   "spdxElementId": "SPDXRef-Package-games-touchline-manager",
    "relationshipType": "CONTAINS",
    "relatedSpdxElement": "SPDXRef-File-163"
   },
   {
-   "spdxElementId": "SPDXRef-Package-games-sports-empire",
+   "spdxElementId": "SPDXRef-Package-games-touchline-manager",
    "relationshipType": "CONTAINS",
    "relatedSpdxElement": "SPDXRef-File-164"
   },
@@ -5570,17 +5504,17 @@
    "relatedSpdxElement": "SPDXRef-File-177"
   },
   {
-   "spdxElementId": "SPDXRef-Package-games-touchline-manager",
+   "spdxElementId": "SPDXRef-Package-games-world-of-realms",
    "relationshipType": "CONTAINS",
    "relatedSpdxElement": "SPDXRef-File-178"
   },
   {
-   "spdxElementId": "SPDXRef-Package-games-touchline-manager",
+   "spdxElementId": "SPDXRef-Package-games-world-of-realms",
    "relationshipType": "CONTAINS",
    "relatedSpdxElement": "SPDXRef-File-179"
   },
   {
-   "spdxElementId": "SPDXRef-Package-games-touchline-manager",
+   "spdxElementId": "SPDXRef-Package-games-world-of-realms",
    "relationshipType": "CONTAINS",
    "relatedSpdxElement": "SPDXRef-File-180"
   },
@@ -5650,34 +5584,19 @@
    "relatedSpdxElement": "SPDXRef-File-193"
   },
   {
-   "spdxElementId": "SPDXRef-Package-games-world-of-realms",
+   "spdxElementId": "SPDXRef-Package-launcher-desktop",
    "relationshipType": "CONTAINS",
    "relatedSpdxElement": "SPDXRef-File-194"
   },
   {
-   "spdxElementId": "SPDXRef-Package-games-world-of-realms",
+   "spdxElementId": "SPDXRef-Package-launcher-mobile",
    "relationshipType": "CONTAINS",
    "relatedSpdxElement": "SPDXRef-File-195"
   },
   {
-   "spdxElementId": "SPDXRef-Package-games-world-of-realms",
+   "spdxElementId": "SPDXRef-Package-launcher-mobile",
    "relationshipType": "CONTAINS",
    "relatedSpdxElement": "SPDXRef-File-196"
-  },
-  {
-   "spdxElementId": "SPDXRef-Package-launcher-desktop",
-   "relationshipType": "CONTAINS",
-   "relatedSpdxElement": "SPDXRef-File-197"
-  },
-  {
-   "spdxElementId": "SPDXRef-Package-launcher-mobile",
-   "relationshipType": "CONTAINS",
-   "relatedSpdxElement": "SPDXRef-File-198"
-  },
-  {
-   "spdxElementId": "SPDXRef-Package-launcher-mobile",
-   "relationshipType": "CONTAINS",
-   "relatedSpdxElement": "SPDXRef-File-199"
   }
  ]
 }

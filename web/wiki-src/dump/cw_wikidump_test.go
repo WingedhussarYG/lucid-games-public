@@ -129,9 +129,31 @@ func TestWikiDump(t *testing.T) {
 			}
 			supers = append(supers, wd{"name": s.Name, "desc": s.Desc, "cost": wdCost(s.Cost), "cool": s.Cool, "age": s.Age, "bldName": bn, "dmg": s.Dmg, "radius": s.Radius})
 		}
+		// tier-up requirements, as the game checks them (AgeReady, sfAgeReq, sfAgeUpDesc):
+		// the faction's required research, each with the building that researches it, and
+		// "2 of these buildings" (or a castle for the last level).
+		var ageReq []wd
+		for lv := 1; lv <= 3; lv++ {
+			p := &Player{Civ: c, Age: lv - 1}
+			var rs []wd
+			for _, id := range f.AgeReq[lv] {
+				rs = append(rs, wd{"id": id, "name": techNameFor(p, id), "bld": sfTechBldName(p, id)})
+			}
+			var need []string
+			for _, k := range ageNeedKinds(p) {
+				if c.HasBuilding(sfBldData(k)) {
+					need = append(need, sfBldName(f, k))
+				}
+			}
+			castle := ""
+			if lv == 3 && c.HasBuilding(sfBldData(BCastle)) {
+				castle = sfBldName(f, BCastle)
+			}
+			ageReq = append(ageReq, wd{"age": lv, "techs": rs, "need": need, "castle": castle})
+		}
 		facs = append(facs, wd{"key": f.Key, "name": f.Name, "nameEn": f.NameEn, "group": sfFranchiseName(f.Franchise), "family": family,
 			"desc": f.Desc, "origin": f.Origin, "bonuses": c.Bonuses, "team": c.Team, "wonder": c.Wonder.Name, "units": units, "lines": lines,
-			"blds": blds, "techs": techs, "supers": supers})
+			"blds": blds, "techs": techs, "supers": supers, "ageReq": ageReq})
 	}
 	out["factions"] = facs
 

@@ -7,7 +7,7 @@ import {money} from '@/lib/game';
 import {cashOutlook,contractBurden,lastMonthCheck,KIND_LABEL,type OutlookKind} from '@/lib/cash-outlook';
 import './cash-outlook.css';
 
-const NOTE:Record<OutlookKind,string>={confirmed:'계약·일정으로 정해진 금액',conditional:'목표를 채워야 지급',assumed:'계약 기록이 없어 이번 시즌 말까지로 가정',estimated:'최근 장부 평균으로 추정'};
+const NOTE:Record<OutlookKind,string>={confirmed:'계약·일정으로 정해진 금액',conditional:'목표를 채워야 지급',assumed:'계약 기록이 없어 이번 시즌 말까지로 가정',estimated:'최근 장부 평균으로 추정',reserved:'수락 전 영입 제안의 예약액 · 전망 합계에는 넣지 않음'};
 export function CashOutlook({g}:{g:Game}){
  const o=cashOutlook(g),burden=contractBurden(g),check=lastMonthCheck(g);
  return <section className="panel cash-outlook" aria-label="현금 전망">

@@ -8,9 +8,10 @@ import {money} from '@/lib/game';
 import type {View} from '@/lib/career-navigation';
 import {workItems,groupedMessages,delegation,setDelegation,STOP_LABEL,type Delegation} from '@/lib/work-items';
 import './work-home.css';
+import {WorkDirect} from './work-direct';
 
 type Filter='all'|'required'|'team'|'money';
-const TEAM=new Set(['lineup','injury','readiness','prep']),MONEY=new Set(['cash','cash-floor','payment','sponsor','contract','window']);
+const TEAM=new Set(['lineup','lineup-plan','injury','readiness','prep']),MONEY=new Set(['cash','cash-floor','payment','sponsor','contract','window','offer']);
 const FILTERS:[Filter,string][]=[['all','전체'],['required','필수'],['team','팀 운영'],['money','재정·계약']];
 export function WorkHome({g,go,act,disabled}:{g:Game;go:(v:View)=>void;act:(fn:(g:Game)=>Game,success?:string)=>void;disabled?:boolean}){
  const [filter,setFilter]=useState<Filter>('all'),[open,setOpen]=useState(false),[floor,setFloor]=useState('');
@@ -24,6 +25,7 @@ export function WorkHome({g,go,act,disabled}:{g:Game;go:(v:View)=>void;act:(fn:(
    <div className="work-main">{x.required&&<AlertTriangle size={14} aria-label="필수"/>}<strong>{x.title}</strong>{x.count>1&&<span className="work-count">×{x.count}</span>}<span className="work-detail">{x.detail}</span></div>
    <div className="work-meta"><span><span>담당</span> <b>{x.assignee}</b></span>{x.due&&<span><span>기한</span> <b>{x.due}</b></span>}</div>
    <p className="work-impact">{x.impact}</p>
+   <WorkDirect g={g} x={x} act={act} disabled={disabled}/>
    <div><button type="button" className="secondary" onClick={()=>go(x.action.view)}>{x.action.label}</button></div>
   </li>)}</ul>:<p className="work-empty">지금 처리할 일이 없습니다.</p>}
   {!!messages.length&&<div className="work-messages"><h3>최근 소식</h3><ul>{messages.map(m=><li key={m.title}><span className="work-day">{m.day}</span><span>{m.title}</span>{m.count>1&&<span className="work-count">×{m.count}</span>}</li>)}</ul></div>}

@@ -84,7 +84,7 @@ func rayAbCapture(g *Game, e *Ent, a *SFAbility, x, y float64, _ *Ent) bool {
 		}
 		return false
 	}
-	rayTakeBuilding(g, b, e.Owner, rayMind, "항목")
+	rayTakeBuilding(g, b, e.Owner, rayMind, "점령")
 	g.removeQuiet(e)
 	return true
 }
@@ -109,7 +109,7 @@ func rayAbBldControl(g *Game, e *Ent, a *SFAbility, x, y float64, _ *Ent) bool {
 	}
 	from := b.Owner
 	g.abFXAdd(afxBeam, e.X, e.Y, b.CX(), b.CY(), 0, rayMind, 0.8)
-	rayTakeBuilding(g, b, e.Owner, rayMind, "항목")
+	rayTakeBuilding(g, b, e.Owner, rayMind, "정신 지배")
 	zraV17St(g, b).Controller, zraV17St(g, b).ControlFrom = e.ID, from
 	ctl[e.ID] = []rayCtl{{b.ID, from}}
 	return true
@@ -190,7 +190,7 @@ func rayAbMC(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 		if u := g.E(k.id); u != nil && k.from >= 0 && k.from < len(g.P) && !g.P[k.from].Defeated {
 			zraV17St(g, u).Controller = 0
 			g.abSetOwner(u, k.from)
-			g.FX = append(g.FX, &FX{X: u.X, Y: u.Y, Z: 1, Dur: 1.2, Kind: 2, Text: "항목", Col: g.P[k.from].Color})
+			g.FX = append(g.FX, &FX{X: u.X, Y: u.Y, Z: 1, Dur: 1.2, Kind: 2, Text: "지배 해제", Col: g.P[k.from].Color})
 		}
 	}
 	from := t.Owner
@@ -270,7 +270,7 @@ func rayAbDrainOre(g *Game, e *Ent, a *SFAbility, x, y float64, _ *Ent) bool {
 		}
 	}
 	g.abFXAdd(afxBeam, b.CX(), b.CY(), e.X, e.Y, 0, a.Col, 1.2)
-	g.FX = append(g.FX, &FX{X: e.X, Y: e.Y, Z: 1.5, Dur: 1.4, Kind: 2, Text: "항목", Col: a.Col})
+	g.FX = append(g.FX, &FX{X: e.X, Y: e.Y, Z: 1.5, Dur: 1.4, Kind: 2, Text: "자원 탈취", Col: a.Col})
 	g.snd(sChime, e.X, e.Y, e.Owner)
 	return true
 }
@@ -615,7 +615,7 @@ func rayControlTick(g *Game, dt float64) {
 				if u := g.E(k.id); u != nil && !u.Dead && k.from >= 0 && k.from < len(g.P) && !g.P[k.from].Defeated && u.Owner != k.from {
 					zraV17St(g, u).Controller = 0
 					g.abSetOwner(u, k.from)
-					g.FX = append(g.FX, &FX{X: u.X, Y: u.Y, Z: 1, Dur: 1.2, Kind: 2, Text: "항목", Col: g.P[k.from].Color})
+					g.FX = append(g.FX, &FX{X: u.X, Y: u.Y, Z: 1, Dur: 1.2, Kind: 2, Text: "지배 해제", Col: g.P[k.from].Color})
 				}
 			}
 			delete(ctl, id)
@@ -717,7 +717,7 @@ func rayBuildingTick(g *Game, dt float64) {
 				p.Res[2] += c.G * 0.5
 				p.Res[3] += c.S * 0.5
 				g.removeQuiet(u)
-				g.FX = append(g.FX, &FX{X: b.CX(), Y: b.CY(), Z: 1.2, Dur: 1.2, Kind: 2, Text: "항목", Col: hexc(0xffb060)})
+				g.FX = append(g.FX, &FX{X: b.CX(), Y: b.CY(), Z: 1.2, Dur: 1.2, Kind: 2, Text: "재활용", Col: hexc(0xffb060)})
 			}
 			b.Inside = b.Inside[:0]
 		}

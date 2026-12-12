@@ -5,6 +5,8 @@ import {windowOpen} from './competition-rules';
 import {checkAfdSigning,attachAfdSigning} from './afd-budget';
 import {freeAgencyAt,offeredWage,playingClub,primeEnd,veteranAge} from './football-career-market';
 import {archiveRetirements} from './retired-footballers';
+import {askingPrice} from './market-value';
+import {ensurePlans,planFit} from './ai-plans';
 
 export type Economy={week:number;year:number;lastFreeReview?:string;budgets:Record<string,number>;activity:{day:string;player:string;from:string;to:string;fee:number}[]};
 const WEEK=604800000;
@@ -18,7 +20,7 @@ export function rivalBids(g:Game,p:Player){
  const e=economyOf(g),week=Math.floor(Date.parse(g.day)/WEEK),free=p.teamId==='FREE';
  return g.teams.filter(t=>t.id!==g.teamId&&t.id!==p.teamId&&playingClub(t)&&windowOpen(g.day,t.league)&&(e.budgets[t.id]||0)>=(free?offeredWage(p)*12:p.value*1.15)&&Math.abs(reputation(t)-p.rating)<17)
   .sort((a,b)=>hash(p.id+a.id+week)-hash(p.id+b.id+week)).slice(0,1+hash(p.id+week)%3)
-  .map(t=>({team:t,fee:free?0:Math.round(p.value*(1.10+(hash(t.id+p.id+week)%16)/100)),wage:Math.ceil(offeredWage(p)*(1+(hash(p.id+t.id+week)%13)/100)),expires:new Date((week+1)*WEEK).toISOString().slice(0,10)}));
+  .map(t=>({team:t,fee:free?0:Math.round(askingPrice(g,p,t.id).ask*(1.02+(hash(t.id+p.id+week)%12)/100)),wage:Math.ceil(offeredWage(p)*(1+(hash(p.id+t.id+week)%13)/100)),expires:new Date((week+1)*WEEK).toISOString().slice(0,10)}));
 }
 export function checkRivalBid(g:Game,p:Player,fee:number,wage:number){if(g.career?.sandbox)return;const bids=rivalBids(g,p),best=bids.sort((a,b)=>b.fee-a.fee||b.wage-a.wage)[0];if(best&&(fee<best.fee||wage<best.wage))throw Error(`${best.team.short}도 협상 중입니다. 이적료 ${money(best.fee)} · 주급 ${money(best.wage)} 이상 또는 다른 선수를 검토하세요.`);}
 
@@ -119,6 +121,7 @@ function matchFreeAgents(g:Game,e:Economy){
 export function settleAiMarket(original:Game):Game{
  const e=structuredClone(economyOf(original)),target=Math.floor(Date.parse(original.day)/WEEK),protectedIds=reserveOnPitch(original);
  let g=original;
+ let plans=ensurePlans(original,e.budgets);
  for(let w=e.week+1;w<=target;w++){
   const day=new Date(w*WEEK).toISOString().slice(0,10),year=Number(day.slice(0,4));g={...g,day};
   if(year>e.year){
@@ -129,12 +132,18 @@ export function settleAiMarket(original:Game):Game{
    }
    e.year=year;
   }
-  const teams=g.teams.filter(t=>t.id!==g.teamId&&playingClub(t)&&windowOpen(day,t.league)).sort((a,b)=>hash(a.id+w)-hash(b.id+w)).slice(0,8);
+  const teams=g.teams.filter(t=>t.id!==g.teamId&&playingClub(t)&&windowOpen(day,t.league)).sort((a,b)=>hash(a.id+w)-hash(b.id+w)).slice(0,11);
+  plans=ensurePlans({...g,clubPlans:plans},e.budgets);
   const rosters=squadSummary(g.players),clubsById=new Map(g.teams.map(t=>[t.id,t]));
   for(const t of teams){
    const squad=rosters.get(t.id)||emptySquad();if(squad.size>32)continue;
-   const need=(Object.keys(targets) as Role[]).sort((a,b)=>squad.counts[a]/targets[a]-squad.counts[b]/targets[b])[0];
+   const plan=plans[t.id],thin=(Object.keys(targets) as Role[]).sort((a,b)=>squad.counts[a]/targets[a]-squad.counts[b]/targets[b])[0];
+   // AI-01 + volume: the plan's needs in priority order first, then the thinnest role as an opportunistic signing that
+   // still respects the plan's wage room and transfer budget (no plan: the old ranking).
+   const roles=[...new Set([...(plan?.needs.filter(n=>n.role in targets).map(n=>n.role as Role)||[]),thin])].slice(0,3);
    const contracts=new Map(g.finance?.contracts.map(c=>[c.player,c]));
+   let pick:{p:Player;fee:number}|undefined,need:Role=thin;
+   for(const want of roles){need=want;
    const candidates=g.players.filter(p=>{
     const old=contracts.get(p.id),past=p.age-primeEnd(p);
     if(p.teamId===g.teamId||p.teamId===t.id||['FREE','INT-POOL'].includes(p.teamId)||p.teamId.startsWith('NT:')||p.injury||protectedIds.has(p.id)||role(p.pos)!==need||(rosters.get(p.teamId)?.size||0)<=22||p.value*1.15>(e.budgets[t.id]||0)||old?.loan||old&&Date.parse(day)-Date.parse(old.start)<90*86400000)return false;
@@ -142,13 +151,19 @@ export function settleAiMarket(original:Game):Game{
     const veteranCeiling=seller?Math.max(62,reputation(seller)-Math.min(4,Math.floor(past/2))):p.rating;
     return p.rating>=reputation(t)-20&&(past<=1||reputation(t)<=Math.min(veteranCeiling,p.rating-Math.min(7,past*.7)));
    }).sort((a,b)=>(b.rating+(b.age<24?5:0))-(a.rating+(a.age<24?5:0))||hash(a.id+t.id+w)-hash(b.id+t.id+w));
-   const p=candidates.slice(0,15).find(p=>canSign(g,p,t,offeredWage(p),Math.round(p.value*1.12),p.age>primeEnd(p)?1:3,0));
-   if(!p)continue;
-   g=acquire(g,e,p,t,offeredWage(p),Math.round(p.value*1.12),p.age>primeEnd(p)?1:3);
+   // AI-01: candidates ranked by the club's plan; MK-04: the fee is the seller's asking price, as for the user.
+   const priced=candidates.slice(0,40).map(p=>({p,fee:askingPrice(g,p,t.id).ask})).filter(x=>x.fee<=(e.budgets[t.id]||0));
+   const planned=!!plan?.needs.some(n=>n.role===need);
+   const ranked=plan&&planned?priced.map(x=>({...x,s:planFit(plan,{role:need,age:x.p.age,ability:x.p.rating,potential:x.p.potential,wage:offeredWage(x.p),fee:x.fee})})).filter(x=>Number.isFinite(x.s)).sort((a,b)=>b.s-a.s).slice(0,15)
+    :priced.filter(x=>!plan||offeredWage(x.p)<=Math.max(plan.wageRoom,0)*1.25&&x.fee<=Math.max(plan.transferBudget,(e.budgets[t.id]||0)*.35)).slice(0,15);
+   pick=ranked.find(x=>canSign(g,x.p,t,offeredWage(x.p),x.fee,x.p.age>primeEnd(x.p)?1:3,0));
+   if(pick)break;}
+   if(!pick)continue;const p=pick.p;
+   g=acquire(g,e,p,t,offeredWage(p),pick.fee,p.age>primeEnd(p)?1:3);
    squad.size++;squad.counts[need]++;rosters.set(t.id,squad);const seller=rosters.get(p.teamId)!;seller.size--;seller.counts[need]--;
   }
  }
  g=matchFreeAgents({...g,day:original.day},e);
  e.week=target;e.activity=e.activity.slice(0,100);
- return {...g,economy:e};
+ return {...g,economy:e,clubPlans:plans};
 }

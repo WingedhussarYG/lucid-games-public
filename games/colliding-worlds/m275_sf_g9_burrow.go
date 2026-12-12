@@ -119,9 +119,11 @@ func g9DigDesc(a *SFAbility) []string {
 	var out []string
 	if b.Mine != nil {
 		m := b.Mine
-		return []string{fmt.Sprintf("땅에 파고들어 무장(%.1f초) · 사거리 %.0f칸 안 첫 적을 %.2f초 겨눠 미사일: 피해 %.0f(보호막 +%.0f), 둘레 %.2f칸 피해 %.0f(보호막 +%.0f, 아군도 맞음)",
-			abOr(b.Down, 1), m.Range, m.Lock, m.Dmg, m.DmgSh, m.Splash, m.SplashDmg, m.SplashSh),
-			fmt.Sprintf("다시 쏘기까지 %.0f초 — 그동안 적에게 드러남 · 땅속 은신 중 못 움직임", m.Cool)}
+		// one entry per " · " piece: the joined description is translated piece by piece
+		return []string{fmt.Sprintf("땅에 파고들어 무장(%.1f초)", abOr(b.Down, 1)),
+			fmt.Sprintf("사거리 %.0f칸 안 첫 적을 %.2f초 겨눠 미사일: 피해 %.0f(보호막 +%.0f), 둘레 %.2f칸 피해 %.0f(보호막 +%.0f, 아군도 맞음)",
+				m.Range, m.Lock, m.Dmg, m.DmgSh, m.Splash, m.SplashDmg, m.SplashSh),
+			fmt.Sprintf("다시 쏘기까지 %.0f초 — 그동안 적에게 드러남", m.Cool), "땅속 은신 중 못 움직임"}
 	}
 	out = append(out, "땅속에 숨어 적에게 보이지 않음(탐지 유닛에는 드러남)")
 	switch {

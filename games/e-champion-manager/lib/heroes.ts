@@ -6,7 +6,17 @@ const kinds=['선봉대','추적자','비전술사','명사수','수호자'];
 const epithets=['새벽의 파수꾼','황혼의 사냥꾼','별빛의 직조자','잿빛의 저격수','꿈의 인도자','빙하의 방랑자','불씨의 수호자','잊힌 왕국의 후예'];
 /** Original champions keep their IDs ("hero-N") so saved drafts still resolve. Ones replaced
  * by story characters stay as hidden data: excluded from the draft pool only. */
-const ORIGINAL:Hero[]=names.map((name,i)=>({id:'hero-'+i,name,epithet:epithets[Math.floor(i/8)],role:ROLES[i%5],secondary:ROLES[(i+2)%5],kind:kinds[i%5],damage:(i%5===2||i%5===4?'마법':'물리'),early:54+(i*17)%40,late:54+(i*23)%40,cc:35+(i*13)%60,range:i%5===3?650:i%5===2?525:i%5===4?450:175,health:i%5===0?1600:i%5===4?1300:1050,icon:i,skills:[['파열의 일격','서리 발걸음','수호의 맹세','왕국의 부름'][i%4],['잔광 표식','그림자 질주','침묵의 결계','흩어지는 별'][i%4]],counter:kinds[(i+1)%5],source:'original' as const}));
+/** AOS-overlap audit (2026-12): originals whose name, look or concept sat too close to a champion of another
+ * AOS game were re-made as new originals. Ids, roles and stats stay put so saved drafts keep resolving;
+ * icon swaps reuse unused cells of the hidden part of the sheet. */
+const REVISED:Record<number,Partial<Pick<Hero,'name'|'epithet'|'skills'|'icon'>>>={
+ 12:{name:'하넬리'},16:{name:'카델린'},27:{name:'델페나'},37:{name:'오르니스'},39:{name:'시안테'},
+ 46:{name:'카스펠',epithet:'청록 회로의 추적자',skills:['회로 추적 신호','청록 섬광 돌입']},
+ 51:{name:'무르솔',epithet:'밤덤불의 표범',skills:['덤불 매복','그늘 발톱 연격'],icon:8},
+ 55:{name:'드루살',epithet:'금빛 계약의 용병',skills:['계약 이행 돌진','어깨 갑주 밀치기'],icon:2},
+ 56:{name:'아메틴',epithet:'깨어난 정동의 거인',skills:['정동 껍질 깨기','보랏빛 공명']},
+};
+const ORIGINAL:Hero[]=names.map((name,i)=>({id:'hero-'+i,name,epithet:epithets[Math.floor(i/8)],role:ROLES[i%5],secondary:ROLES[(i+2)%5],kind:kinds[i%5],damage:(i%5===2||i%5===4?'마법':'물리'),early:54+(i*17)%40,late:54+(i*23)%40,cc:35+(i*13)%60,range:i%5===3?650:i%5===2?525:i%5===4?450:175,health:i%5===0?1600:i%5===4?1300:1050,icon:i,skills:[['파열의 일격','서리 발걸음','수호의 맹세','왕국의 부름'][i%4],['잔광 표식','그림자 질주','침묵의 결계','흩어지는 별'][i%4]],counter:kinds[(i+1)%5],source:'original' as const,...REVISED[i]}));
 /** Characters from 신성 연대기 (portraits reuse that game's officer art; officer = its officer ID). */
 const CHRONICA:Hero[]=[
  {id:'cd-24',name:'트라톤 국왕',epithet:'신들과 화평한 거인왕',role:'TOP',secondary:'JGL',kind:'선봉대',damage:'물리',early:80,late:90,cc:62,range:175,health:1600,icon:0,skills:['거신의 낙성추','파열의 일격'],counter:'추적자',source:'chronica',sheet:'chronica',officer:24,replaces:'hero-0'},

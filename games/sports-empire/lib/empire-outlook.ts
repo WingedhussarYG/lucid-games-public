@@ -23,7 +23,8 @@ export function clubOutlook(s:State,c:NativeClub){
 // Recurring weekly cash of headquarters. Club profits stay in the clubs until the player withdraws them.
 export function hqFlow(s:State){
  const b=financeSnapshot(s),enterprise=s.enterprise?.lastProfit||0,overhead=100000+s.clubs.length*25000;
- const support=s.links.reduce((n,l)=>{const r=s.support?.links?.[l.id];return n+(r?.value&&!l.status?Math.round(r.value*SUPPORT_RULES.weeklyReturn):0);},0);
+ // The old weekly return on internal support was replaced by the clubs' own season dividends (irregular, not a weekly flow).
+ const support=0;
  return {enterprise,support,overhead,interest:b.interest,net:enterprise+support-overhead-b.interest};
 }
 export type Planned={week:number;label:string;amount:number;kind:'fixed'|'conditional'|'reserved';club?:string};
@@ -32,7 +33,7 @@ export function plannedEvents(s:State):Planned[]{
  const out:Planned[]=[];
  for(const c of native(s))if(c.acquisition?.expires&&!c.expired)out.push({week:c.acquisition.expires+1,label:'운영 계약 만료 · 주간 배분 종료',amount:0,kind:'fixed',club:c.name});
  for(const c of s.clubs)if(c.board)out.push({week:c.board.week+1,label:'공동 의결 · 부결 시 투자금 환급',amount:c.board.cost,kind:'conditional',club:c.name});
- for(const c of s.coupons?.list||[])if(c.status==='pending')out.push({week:c.expiresWeek,label:'지원 쿠폰 미수령 시 대기금 환불',amount:c.amount,kind:'reserved',club:c.clubName});
+ for(const c of s.coupons?.list||[])if(c.status==='pending')out.push(c.se?.hold?{week:Math.max(s.week,c.expiresWeek),label:'확인 필요 · 이행 기록이 없음을 확인하면 약정 대기금 환불',amount:c.amount,kind:'reserved',club:c.clubName}:{week:c.expiresWeek,label:'지원 약정 이행 수령이 없으면 약정 대기금 환불',amount:c.amount,kind:'reserved',club:c.clubName});
  const d=s.finance?.distress;if(d?.stage===2&&d.repayDue)out.push({week:d.repayDue,label:'채권단 상환 요구 기한',amount:-Math.max(0,(d.repayTarget||0)-(d.repaid||0)),kind:'fixed'});
  if(d)out.push({week:d.deadline,label:['','약정 위반 해소 기한','워크아웃 졸업 기한','회생 계획 종료'][d.stage],amount:0,kind:'fixed'});
  const g=s.governance;if(g?.mode==='ceo'&&g.voteWeek)out.push({week:g.voteWeek,label:'주주총회 표 대결',amount:0,kind:'fixed'});
@@ -141,7 +142,8 @@ export function cashBuckets(s:State,weeks=13){
  const running=(f.overhead+f.interest)*weeks,dated=planned.filter(e=>e.kind==='fixed'&&e.amount<0&&e.week<=until).reduce((n,e)=>n-e.amount,0);
  const est=f.enterprise+f.support,estimated={low:Math.round(scale(est,'conservative')*weeks),base:Math.round(est*weeks),high:Math.round(scale(est,'optimistic')*weeks)};
  const conditional=planned.filter(e=>e.kind==='conditional'&&e.week<=until).reduce((n,e)=>n+e.amount,0);
- const refunds=(s.coupons?.list||[]).filter(c=>c.status==='pending'&&c.expiresWeek<=until).reduce((n,c)=>n+c.amount,0);
+ // commitments in 'check needed' come back only once a fresh save is read, and the sandbox never moved the cash
+ const refunds=s.sandbox?0:(s.coupons?.list||[]).filter(c=>c.status==='pending'&&!c.se?.hold&&c.expiresWeek<=until).reduce((n,c)=>n+c.amount,0);
  return {weeks,cash:s.cash,reserved:b.escrow,refunds,fixed:running+dated,running,dated,estimated,conditional,shortfall:b.clubShortfall,
   // what is left after everything certain, before any estimate
   committedFree:Math.round(s.cash-b.clubShortfall-running-dated)};
@@ -152,7 +154,7 @@ export function cashBuckets(s:State,weeks=13){
 export function reconciliation(s:State,k:Scenario='base'){
  const p=projection(s,k),clubs=native(s),reserve=financeSnapshot(s).escrow;
  const at=(t:number,hq:number)=>{let cash=0,short=0;for(const c of clubs){const o=clubOutlook(s,c),v=o.treasury+scale(o.avg,k)*Math.min(t,o.weeksLeft);cash+=Math.max(0,v)*footballAssetShare(c);short+=Math.max(0,-v)*o.rate;}
-  const back=(s.coupons?.list||[]).filter(c=>c.status==='pending'&&c.expiresWeek<=s.week+t).reduce((n,c)=>n+c.amount,0);
+  const back=s.sandbox?0:(s.coupons?.list||[]).filter(c=>c.status==='pending'&&!c.se?.hold&&c.expiresWeek<=s.week+t).reduce((n,c)=>n+c.amount,0);
   return {week:s.week+t,hq:Math.round(hq),clubs:Math.round(cash),reserve,refundable:back,shortfall:Math.round(short),net:Math.round(hq+cash+reserve-short),liquidity:Math.round(hq-short)};};
  const now=at(0,s.cash),cols=p.points.map(x=>at(x.week-s.week,x.cash));
  // the projection and this table must agree on liquidity (headquarters cash less shortfall); `gap` is any difference

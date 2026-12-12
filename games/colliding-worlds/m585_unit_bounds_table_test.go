@@ -2,6 +2,9 @@ package main
 
 import (
 	"math"
+	"os"
+	"strconv"
+	"strings"
 	"testing"
 )
 
@@ -51,4 +54,52 @@ func TestUnitBoundsTable(t *testing.T) {
 	if bad > 0 {
 		t.Fatalf("%d units differ from unit-bounds.tsv; rebuild the table", bad)
 	}
+}
+
+// TestUnitBoundsTableRebuild rewrites assets/unit-bounds.tsv from fresh measurements of the
+// units already listed (CW_REBUILD_UNIT_BOUNDS=1 go test -run TestUnitBoundsTableRebuild).
+// Late-state units keep their start-up value. Run it after a change to unit models.
+func TestUnitBoundsTableRebuild(t *testing.T) {
+	if os.Getenv("CW_REBUILD_UNIT_BOUNDS") == "" {
+		t.Skip("set CW_REBUILD_UNIT_BOUNDS=1 to rebuild assets/unit-bounds.tsv")
+	}
+	loadGameData()
+	unitBoundsLoad()
+	var civ0 *CivData
+	if cs := sfCivs(); len(cs) > 0 {
+		civ0 = cs[0]
+	}
+	byKey := map[string]*SFUnit{}
+	for _, su := range sfUnitByID {
+		if byKey[su.Key] == nil {
+			byKey[su.Key] = su
+		}
+	}
+	num := func(v float64) string { return strconv.FormatFloat(v, 'g', -1, 64) }
+	var out []string
+	changed := 0
+	for _, ln := range strings.Split(strings.TrimRight(unitBoundsTSV, "\n"), "\n") {
+		f := strings.Split(ln, "\t")
+		su := byKey[f[min(1, len(f)-1)]]
+		switch {
+		case len(f) == 4 && f[0] == "f" && su != nil && !unitBoundsLateState[su.Key]:
+			got := sfV17MeasureFootprint(su)
+			ln = "f\t" + su.Key + "\t" + num(got.X) + "\t" + num(got.Y)
+		case len(f) == 3 && f[0] == "z" && su != nil && su.U != nil && !unitBoundsLateState[su.Key]:
+			civ := civ0
+			if su.f != nil && su.f.civ != nil {
+				civ = su.f.civ
+			}
+			lo, _ := meshBounds(sfUnitMesh(su.U, civ, RGB{}, 0, 0, 0))
+			ln = "z\t" + su.Key + "\t" + num(lo.Z)
+		}
+		if ln != strings.Join(f, "\t") {
+			changed++
+		}
+		out = append(out, ln)
+	}
+	if err := os.WriteFile("assets/unit-bounds.tsv", []byte(strings.Join(out, "\n")+"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("rewrote assets/unit-bounds.tsv: %d of %d lines changed", changed, len(out))
 }

@@ -1,0 +1,76 @@
+/* CM-04/05/08 work home, CM-07 cash outlook, MK-01/02 offer desk, CM-06 plan exceptions */
+.work-home,.cash-outlook,.offer-desk,.plan-exceptions{padding:20px 22px;margin:0 0 20px;display:flex;flex-direction:column;gap:12px}
+.work-home .panel-title,.cash-outlook .panel-title,.offer-desk .panel-title,.plan-exceptions .panel-title{padding:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.work-home h3,.cash-outlook h3,.offer-desk h3,.plan-exceptions h3{display:flex;align-items:center;gap:7px;margin:0;font-size:16px}
+.work-required-count{border-color:#6b3a36;color:#f2b6b0}
+.work-filters{display:flex;flex-wrap:wrap;gap:6px}
+.work-filters button,.work-home button,.offer-desk button,.work-rest select,.work-floor input{border:1px solid #354036;border-radius:5px;padding:6px 11px;font-size:13px;background:transparent;color:inherit;min-height:34px}
+.work-home button:not(.secondary),.offer-desk button:not(.secondary){background:#2b3e31;color:#dff0c8;border-color:#3d5a45}
+.work-filters button.active{background:#2b3e31;color:#dff0c8;border-color:#5b7f62}
+.work-home button:focus-visible,.offer-desk button:focus-visible,.work-filters button:focus-visible{outline:2px solid var(--color-ring,#8fbf7a);outline-offset:2px}
+.work-home button:disabled,.offer-desk button:disabled{opacity:.5;cursor:not-allowed}
+.work-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.work-list li{border:1px solid #2f3a3a;border-radius:6px;padding:11px 12px;display:flex;flex-direction:column;gap:5px}
+.work-list li.required{border-color:#6b3a36;background:rgba(75,46,45,.25)}
+.work-main{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.work-count{font-size:12px;color:#9da9a8}
+.work-detail,.work-impact,.work-note{margin:0;font-size:13px;color:#a9b5ac;line-height:1.5}
+.work-impact{color:#8c9a95;font-size:12px}
+.work-meta{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#8c9a95}
+.work-meta b{color:#dfe7dc;font-weight:550}
+.work-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.work-empty{margin:0;color:#8c9a95;font-size:13px}
+.work-news h4{margin:4px 0 6px;font-size:13px;color:#9da9a8}
+.work-news ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:13px}
+.work-news li{display:flex;gap:8px}
+.work-day{color:#7c8c86;font-variant-numeric:tabular-nums;min-width:44px}
+.work-delegation summary{cursor:pointer;display:flex;align-items:center;gap:6px;font-size:13px;color:#b3c2b7}
+.work-delegation[open]{display:flex;flex-direction:column;gap:10px}
+.work-toggles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;font-size:13px}
+.work-toggles label{display:flex;align-items:center;gap:7px}
+.work-toggles input{width:17px;height:17px}
+.work-floor,.work-rest{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px}
+.work-rest small{flex-basis:100%;color:#8c9a95;font-size:12px}
+.work-floor input{width:160px}
+.outlook-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.outlook-table{border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;min-width:100%}
+.outlook-table th,.outlook-table td{padding:5px 7px;border-bottom:1px solid #2a3333;text-align:right;white-space:nowrap}
+.outlook-table th:first-child,.outlook-table td:first-child{text-align:left;position:sticky;left:0;background:var(--color-card,#151a1a);white-space:normal;min-width:170px}
+.outlook-table tr.total td{font-weight:600;color:#dfe7dc}
+.outlook-kind{display:inline-block;font-size:11px;border-radius:4px;padding:1px 6px;margin-right:6px;border:1px solid #354036}
+.outlook-kind.confirmed{color:#cfe6ad;border-color:#3d5a45}.outlook-kind.reserved{color:#ecd98c;border-color:#5c5330}
+.outlook-kind.conditional{color:#b9c8f0;border-color:#3d4a6b}.outlook-kind.assumed{color:#d8c2ae;border-color:#5b4a3c}.outlook-kind.estimated{color:#a9b5ac}
+.outlook-metrics{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.outlook-metrics div{border:1px solid #2f3a3a;border-radius:6px;padding:9px 11px;display:flex;flex-direction:column;gap:3px}
+.outlook-metrics span{font-size:12px;color:#8c9a95}.outlook-metrics strong{font-size:17px;font-variant-numeric:tabular-nums}
+.negative{color:#f2b6b0}.positive{color:#cfe6ad}
+.offer-room{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:#a9b5ac}
+.offer-room b{color:#dfe7dc}
+.offer-row{border-top:1px solid #2a3333;padding-top:9px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px}
+.offer-row .offer-main{flex:1 1 260px;display:flex;flex-direction:column;gap:3px}
+.offer-row .offer-reason{color:#ecd98c;font-size:12px}
+.plan-exceptions ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13px}
+.plan-exceptions li{display:flex;flex-wrap:wrap;gap:4px 10px;border:1px solid #2f3a3a;border-radius:6px;padding:8px 10px}
+.contract-compare{width:100%;font-size:12px;border-collapse:collapse;margin:6px 0;font-variant-numeric:tabular-nums}
+.contract-compare th,.contract-compare td{padding:4px 6px;border-bottom:1px solid #2a3333;text-align:right}
+.contract-compare th:first-child,.contract-compare td:first-child{text-align:left}
+@media (max-width:640px){.work-home,.cash-outlook,.offer-desk,.plan-exceptions{padding:14px}.work-list{grid-template-columns:1fr}.work-actions button,.offer-row button{flex:1 1 auto;min-height:40px}}
+/* SC-01/02 scouting report in the player sheet */
+.scout-report{display:grid;gap:8px;margin-top:6px}
+.scout-report h3{font-size:15px;margin:0}
+.scout-report .scout-attrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 14px;margin:0}
+.scout-report .scout-attrs div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #2a332b;padding:4px 0;min-width:0}
+.scout-report .scout-attrs dt{opacity:.75;overflow-wrap:anywhere}.scout-report .scout-attrs dd{margin:0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scout-report button{border:1px solid #354036;border-radius:5px;padding:6px 11px;font-size:13px;background:transparent;color:inherit;min-height:34px}
+.scout-report button:focus-visible{outline:2px solid var(--color-ring,#8fbf7a);outline-offset:2px}
+.scout-report button:disabled{opacity:.5;cursor:not-allowed}
+.known-rating{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media (max-width:640px){.scout-report .work-actions button{flex:1 1 auto;min-height:40px}}
+.scout-observer{font-weight:600}
+/* DV-01 succession */
+.succession{display:grid;gap:10px}
+.succession-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.succession-role{border:1px solid #2f3a30;border-radius:6px;padding:10px;display:grid;gap:6px;min-width:0}
+.succession-role.sev-2{border-color:#7a4a3a}.succession-role.sev-1{border-color:#6b6236}
+.succession-role h4{margin:0;font-size:14px}.succession-role ul{margin:0;padding-left:16px;display:grid;gap:3px;font-size:13px}
+.succession-role p{margin:0;font-size:13px;overflow-wrap:anywhere}.succession-tags{display:flex;gap:4px;flex-wrap:wrap}

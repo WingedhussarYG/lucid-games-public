@@ -28,17 +28,17 @@ export function ParentSupportPanel({g,slot,act,save,disabled}:{g:Game;slot?:numb
   try{
    // read the channel again: a coupon cancelled or expired in Sports Empire meanwhile is not claimed
    const fresh=usableCoupons(await readFeed(g,slot),g,slot).feed;
-   act(x=>accept?claimCoupon(x,c,slot,fresh as SupportFeed|null):declineCoupon(x,c,slot,fresh as SupportFeed|null),accept?'지원금을 수령했습니다.':'지원을 거절했습니다. 모기업에 반환됩니다.');
+   act(x=>accept?claimCoupon(x,c,slot,fresh as SupportFeed|null):declineCoupon(x,c,slot,fresh as SupportFeed|null),accept?'지원 약정 이행을 수령했습니다.':'지원 약정을 거절했습니다. 모기업에 반환됩니다.');
    await save?.().catch(()=>{});setFeed(fresh);
   }finally{setBusy(false);}
  }
- return <section className="panel parent-support" aria-label="모기업 지원">
-  <div className="panel-head"><h2><Building2 size={17}/> 모기업 지원</h2>{checked?.issuer.company&&<span className="muted"><span>발행 그룹</span> · {checked.issuer.company}</span>}</div>
-  <p className="support-note">수령한 지원은 되돌릴 수 없습니다. 만료되면 모기업에 반환됩니다. 자본 출자와 시설 투자 지원은 구단주 출자로 기록되며 배당 가능한 이익에 포함되지 않습니다.</p>
+ return <section className="panel parent-support" aria-label="모기업 지원 약정">
+  <div className="panel-head"><h2><Building2 size={17}/> 모기업 지원 약정</h2>{checked?.issuer.company&&<span className="muted"><span>약정 체결 그룹</span> · {checked.issuer.company}</span>}</div>
+  <p className="support-note">이행 수령한 지원 약정은 되돌릴 수 없습니다. 약정이 만료되면 모기업에 반환됩니다. 자본 출자와 시설 투자 지원은 구단주 출자로 기록되며 배당 가능한 이익에 포함되지 않습니다.</p>
   <ul className="support-list">{coupons.map(c=>{const block=claimBlock(g,c,slot),facility=c.purpose==='facility'?FACILITIES.find(f=>f.id===(c.facilityKey==='youth'?'academy':c.facilityKey)):undefined;
    return <li key={c.id}><div className="support-main"><b>{PURPOSE[c.purpose]}</b><strong>{money(c.amount)}</strong></div>
-    <p className="support-detail">{c.purpose==='sponsor'&&c.years?`${c.years}년 분할 · 시즌당 ${money(sponsorInstalments(c.amount,c.years)[0])}`:c.purpose==='facility'?(facility?`대상 시설 · ${facility.name}`:''):'즉시 구단 잔고에 더해집니다.'} · <span>{`만료까지 ${weeksLeftOf(c,checked)}주`}</span></p>
+    <p className="support-detail">{c.purpose==='sponsor'&&c.years?`${c.years}년 분할 · 시즌당 ${money(sponsorInstalments(c.amount,c.years)[0])}`:c.purpose==='facility'?(facility?`대상 시설 · ${facility.name}`:''):'즉시 구단 잔고에 더해집니다.'} · <span>{`약정 만료까지 ${weeksLeftOf(c,checked)}주`}</span></p>
     {block&&<p className="support-block">{block}</p>}
-    <div className="support-actions"><button className="primary" disabled={disabled||busy||!!block} onClick={()=>void decide(c,true)}>수령</button><button className="secondary" disabled={disabled||busy} onClick={()=>void decide(c,false)}>거절</button></div></li>;})}</ul>
+    <div className="support-actions"><button className="primary" disabled={disabled||busy||!!block} onClick={()=>void decide(c,true)}>약정 이행 수령</button><button className="secondary" disabled={disabled||busy} onClick={()=>void decide(c,false)}>약정 거절</button></div></li>;})}</ul>
  </section>;
 }

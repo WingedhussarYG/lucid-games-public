@@ -850,6 +850,21 @@ T('group_lead', '진영군 «{g}»에 속한 진영 {n}개입니다.', 'The {n} 
 T('family', '계열', 'Family', 'Familia', '系統', '系别', 'Famille', 'Familie')
 T('fac_bonuses', '진영 보너스', 'Faction bonuses', 'Bonificaciones de facción', '陣営ボーナス', '阵营加成', 'Bonus de faction', 'Fraktionsboni')
 T('doctrines', '고유 연구', 'Faction research', 'Investigaciones de facción', '固有研究', '阵营研究', 'Recherches de faction', 'Fraktionsforschung')
+T('tierup', '기술 레벨 올리기 조건', 'Tech level-up requirements', 'Requisitos para subir de nivel tecnológico', '技術レベルを上げる条件', '提升科技等级的条件', 'Conditions pour monter de niveau technologique', 'Voraussetzungen für den Stufenaufstieg')
+T('tierup_note', '다음 기술 레벨로 올리려면 표의 연구를 모두 마치고 건물 조건도 채워야 합니다. 연구는 적힌 건물에서 합니다.',
+  'To advance to the next tech level, finish every research listed and meet the building condition. Each research is done at the building named.',
+  'Para subir al siguiente nivel tecnológico, completa todas las investigaciones indicadas y cumple la condición de edificios. Cada investigación se hace en el edificio indicado.',
+  '次の技術レベルへ上げるには、表の研究をすべて終え、建物の条件も満たす必要があります。研究は記載の建物で行います。',
+  '要升到下一科技等级，须完成表中列出的全部研究，并满足建筑条件。每项研究都在所列建筑中进行。',
+  'Pour passer au niveau technologique suivant, terminez toutes les recherches indiquées et remplissez la condition de bâtiments. Chaque recherche se fait dans le bâtiment indiqué.',
+  'Für die nächste Technologiestufe müssen alle aufgeführten Forschungen abgeschlossen und die Gebäudebedingung erfüllt sein. Jede Forschung erfolgt im genannten Gebäude.')
+T('tierup_col_res', '필요 연구', 'Required research', 'Investigación necesaria', '必要な研究', '所需研究', 'Recherche requise', 'Benötigte Forschung')
+T('tierup_col_bld', '필요 건물', 'Required buildings', 'Edificios necesarios', '必要な建物', '所需建筑', 'Bâtiments requis', 'Benötigte Gebäude')
+T('tierup_res', '{b}에서 {r} 연구', 'Research {r} at {b}', 'Investigar {r} en {b}', '{b}で{r}を研究', '在{b}研究{r}', 'Rechercher {r} dans {b}', '{r} in {b} erforschen')
+T('tierup_res_nob', '{r} 연구', 'Research {r}', 'Investigar {r}', '{r}を研究', '研究{r}', 'Rechercher {r}', '{r} erforschen')
+T('tierup_two', '다음 중 2개 필요: {x}', 'Requires 2 of these: {x}', 'Se necesitan 2 de estos: {x}', '次のうち2つが必要: {x}', '需要以下其中2个：{x}', '2 de ceux-ci requis : {x}', '2 davon erforderlich: {x}')
+T('tierup_one', '{x} 하나 필요', 'Requires a single {x}', 'Se necesita uno solo: {x}', '{x}1つが必要', '需要一座{x}', 'Un seul requis : {x}', 'Ein einzelnes {x} nötig')
+T('tierup_or', '또는 {x} 하나', 'or a single {x}', 'o bien uno solo: {x}', 'または{x}1つ', '或一座{x}', 'ou un seul : {x}', 'oder ein einzelnes {x}')
 T('supers', '전략 능력', 'Strategic powers', 'Poderes estratégicos', '戦略能力', '战略能力', 'Pouvoirs stratégiques', 'Strategische Fähigkeiten')
 T('cooldown', '재사용(초)', 'Cooldown (s)', 'Reutilización (s)', '再使用(秒)', '冷却(秒)', 'Rechargement (s)', 'Abklingzeit (s)')
 T('damage', '피해', 'Damage', 'Daño', 'ダメージ', '伤害', 'Dégâts', 'Schaden')

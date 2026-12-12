@@ -325,3 +325,38 @@ func (r *Renderer) publicDrawSummonAura(dst *ebiten.Image, e *Ent, su *SFUnit, z
 		drawGlow(dst, mx, my, (6+.8*h)*r.S, mouth, .5+.3*pulse)
 	}
 }
+
+var (
+	publicSummonBakedK   = map[string]float64{}
+	publicSummonBakedKMu sync.Mutex
+)
+
+// publicSummonFitBaked: a baked concept model is fitted to the code-built bounds with the geometric
+// mean of the three size ratios, so its largest side can come out longer than the code-built one.
+// A summoned creature's largest side is its boss size (the ring, aura and shadow follow it), so
+// the baked model is rescaled, by its resting pose, to the code-built model's largest side.
+func publicSummonFitBaked(m *Mesh, bu *bakedUnit, c *SFCtx, ft bakedFit) {
+	publicSummonBakedKMu.Lock()
+	k, ok := publicSummonBakedK[c.U.Key]
+	publicSummonBakedKMu.Unlock()
+	if !ok {
+		c0 := *c
+		c0.Anim, c0.Frame, c0.Walk, c0.Atk, c0.Fight = 0, 0, 0, 0, false
+		t := NewMesh()
+		bakedEmit(t, bu, &c0, ft)
+		lo, hi := meshBounds(t)
+		span := func(lo, hi V3) float64 { return math.Max(hi.Z-lo.Z, math.Max(hi.X-lo.X, hi.Y-lo.Y)) }
+		k = 1
+		if s := span(lo, hi); s > 0 {
+			k = span(ft.lo, ft.hi) / s
+		}
+		publicSummonBakedKMu.Lock()
+		publicSummonBakedK[c.U.Key] = k
+		publicSummonBakedKMu.Unlock()
+	}
+	if math.Abs(k-1) < 1e-9 {
+		return
+	}
+	cx, cy := (ft.lo.X+ft.hi.X)/2, (ft.lo.Y+ft.hi.Y)/2
+	m.Transform(func(a V3) V3 { return v3(cx+(a.X-cx)*k, cy+(a.Y-cy)*k, ft.lo.Z+(a.Z-ft.lo.Z)*k) })
+}

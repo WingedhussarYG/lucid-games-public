@@ -369,10 +369,10 @@ func (h *HUD) v21BuildingCommands(b *Ent, add func(Cmd)) {
 	g := h.g
 	p := g.P[b.Owner]
 	if v21BuildingMoves(p, b.BK) {
-		name, desc := "항목", ""
+		name, desc := "건물 이동", "건물을 걸어 다니는 형태로 바꿔 다른 곳으로 옮깁니다."
 		if p.Civ.SF.Key == "fva_nightwood" {
-			name = "항목"
-			desc = ""
+			name = "뿌리 걷기"
+			desc = "뿌리를 걷어 올려 건물을 걸어 다니는 형태로 바꿉니다."
 		}
 		add(Cmd{Name: name, Label: name, Desc: desc, OK: b.StunT <= g.Time, Pos: -1, Top: true, Do: func() {
 			for _, e := range h.ownSel() {
@@ -380,7 +380,7 @@ func (h *HUD) v21BuildingCommands(b *Ent, add func(Cmd)) {
 			}
 		}})
 	} else if b.BK == BTownCenter && v21LORUKey(p) != "" {
-		add(Cmd{Name: "항목", Label: "항목", Desc: "", OK: b.StunT <= g.Time, Pos: -1, Top: true, Do: func() {
+		add(Cmd{Name: "본부 접기", Label: "본부 접기", Desc: "본부를 이동 형태로 접어 다른 곳에 다시 펼칠 수 있게 합니다.", OK: b.StunT <= g.Time, Pos: -1, Top: true, Do: func() {
 			for _, e := range h.ownSel() {
 				g.v21PackLORU(e)
 			}

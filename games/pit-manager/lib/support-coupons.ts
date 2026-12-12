@@ -13,7 +13,7 @@ export function pitSupport(g:Game):PitSupport{return ensureParentSupport(g as {p
 export function supportList(g:Game,slot:number,feed:SupportFeed|null){return visibleCoupons(feed,supportContext(g,slot),(g as {parentSupport?:ParentSupport}).parentSupport);}
 /** Claim or decline one coupon that the runtime's feed still lists for this save. `credit` adds money to the club (owner's equity or income). */
 export function settleSupport(g:Game,slot:number,feed:SupportFeed|null,id:string,action:'claim'|'decline',credit:Credit,news:(text:string)=>void){
- const coupon=supportList(g,slot,feed).find(c=>c.id===id);if(!coupon)throw Error('이 지원 쿠폰은 더 이상 받을 수 없습니다. 목록을 새로 고치세요.');
+ const coupon=supportList(g,slot,feed).find(c=>c.id===id);if(!coupon)throw Error('이 지원 약정은 더 이상 이행받을 수 없습니다. 목록을 새로 고치세요.');
  const ctx=supportContext(g,slot),ps=pitSupport(g),week=feed?.issuer.week,company=feed?.issuer.company||'모기업';
  if(action==='decline'){declineCoupon(ps,coupon,ctx,{week});news(`${company} 지원 ${amountText(coupon)}을 사양했습니다.`);return coupon;}
  const effect=claimCoupon(ps,coupon,ctx,{week,feed:feed??undefined});

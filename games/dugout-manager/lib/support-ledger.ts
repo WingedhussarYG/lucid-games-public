@@ -15,7 +15,8 @@ const n=z.number().finite(),int=n.int().min(0);
 export const parentSupportSchema=z.object({version:z.literal(1),
  receipts:z.array(z.object({id:z.string().min(1).max(120),status:z.enum(['claimed','declined']),week:int.optional(),amount:n.min(0).optional(),purpose:z.enum(['capital','sponsor','facility']).optional()})).max(200),
  sponsors:z.array(z.object({id:z.string().max(120),company:z.string().max(120),payments:z.array(int).min(1).max(5),paid:int.max(5),start:int})).max(30).optional(),
- funds:z.object({stadium:n.min(0).optional(),training:n.min(0).optional(),medical:n.min(0).optional(),scouting:n.min(0).optional()}).optional()});
+ funds:z.object({stadium:n.min(0).optional(),training:n.min(0).optional(),medical:n.min(0).optional(),scouting:n.min(0).optional()}).optional(),
+ dividends:z.array(z.object({id:z.string().max(120).regex(/^dv-(pub|prv)-/),kind:z.literal('dividend'),season:z.number().int(),amount:z.number().finite().min(0).max(1e15),currency:z.string().max(5),edition:z.enum(['public','private']),game:z.string().max(60),mode:z.enum(['player','sandbox']),clubId:z.string().max(200),day:z.string().max(20).optional()})).max(60).optional()});
 
 /** Sponsor installments due by this season (first season on acceptance, then one per new season). */
 export function paySponsors(g:Game){

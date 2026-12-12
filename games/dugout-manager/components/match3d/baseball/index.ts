@@ -3,7 +3,7 @@
 // out identically whether it is watched in 2D, in 3D or not at all.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import {Stage,FigureSet,buildVenue,P,blend,newPose,motion,type Shot,type ShotMaker,type FigureLook} from '../core';
-import {BoxGeometry,CircleGeometry,Color,CylinderGeometry,Group,Mesh,MeshBasicMaterial,MeshLambertMaterial,SphereGeometry} from '../core/three';
+import {BoxGeometry,CircleGeometry,CylinderGeometry,Group,Mesh,MeshBasicMaterial,MeshLambertMaterial,SphereGeometry} from '../core/three';
 
 export type BaseballPath={id:string;from:number;to:number;out?:boolean};
 /** What the game hands over each frame. */
@@ -20,9 +20,11 @@ export type BaseballFrame={
  /** Runners now, and the batter due up, for the time between pitches. */
  bases:(string|null)[];batter:string;nextBatter:string;finished:boolean;
 };
+/** One settled uniform per side: cap and batting helmet, jersey, pants, undershirt sleeves, socks, lettering. */
+export type BaseballUniform={cap:string;helmet:string;jersey:string;pants:string;sleeves:string;socks:string;number:string};
 export type BaseballSetup={
  container:HTMLElement;camera:string;tier?:number;giveUp?:boolean;adapt?:boolean;
- home:string;away:string;
+ home:BaseballUniform;away:BaseballUniform;
  read:()=>BaseballFrame|null;
  onTier?:(tier:number)=>void;onFail?:(reason:'slow'|'context')=>void;
 };
@@ -63,15 +65,11 @@ function paintField(g:CanvasRenderingContext2D){
  g.beginPath();g.moveTo(HX-.22,-.22);g.lineTo(HX,-.22);g.lineTo(HX+.22,0);g.lineTo(HX,.22);g.lineTo(HX-.22,.22);g.closePath();g.fill();
  g.fillRect(HX+MOUND-.08,-.3,.16,.6);
 }
-const luminance=(c:any)=>.299*c.r+.587*c.g+.114*c.b;
-function uniforms(home:string,away:string){
- const c=(css:string,fallback:string)=>{const k=new Color(fallback);try{k.set(css);}catch{/* keep fallback */}return k;};
- const far=(a:any,b:any)=>Math.hypot(a.r-b.r,a.g-b.g,a.b-b.b),css=(k:any)=>'#'+k.getHexString();
- const h=c(home,'#b5343c');let a=c(away,'#2c5fa8');
- // the visitors wear grey when the colours clash, as road uniforms do
- if(far(h,a)<.3)a=c(luminance(h)>.45?'#28303c':'#a9adb3','#a9adb3');
- const make=(k:any,road:boolean)=>({shirt:css(k),sleeves:css(k),shorts:road?'#a9adb3':'#eeeeea',socks:css(k.clone().multiplyScalar(.6)),numberColour:luminance(k.clone().convertLinearToSRGB())>.55?'#14171c':'#ffffff'});
- return {home:make(h,false),away:make(a,true),umpire:{shirt:'#1d2430',sleeves:'#1d2430',shorts:'#7a7f87',socks:'#1d2430',numberColour:'#1d2430'}};
+// the two uniforms arrive settled (home whites, visitors' road or alternate top: lib/kit-colours); fielders wear the
+// cap, the batter and runners the batting helmet, both drawn on the head
+function uniforms(home:BaseballUniform,away:BaseballUniform){
+ const make=(u:BaseballUniform)=>({shirt:u.jersey,sleeves:u.sleeves,shorts:u.pants,socks:u.socks,numberColour:u.number,cap:u.cap,helmet:u.helmet});
+ return {home:make(home),away:make(away),umpire:{shirt:'#1d2430',sleeves:'#1d2430',shorts:'#7a7f87',socks:'#1d2430',numberColour:'#1d2430',cap:'#1d2430',helmet:'#1d2430'}};
 }
 
 // poses not in the shared set
@@ -104,7 +102,7 @@ function basePoint(from:number,to:number,u:number):[number,number]{
 }
 
 export function createBaseballMatch3D(setup:BaseballSetup):BaseballView{
- const venue=buildVenue({length:LENGTH,width:WIDTH,margin:6,paint:paintField,colours:{surface:'#3f8f3c',band:'#48993f',surround:'#2b5a33'},crowd:[setup.home,setup.away]},setup.tier&&setup.tier>1?0:1);
+ const venue=buildVenue({length:LENGTH,width:WIDTH,margin:6,paint:paintField,colours:{surface:'#3f8f3c',band:'#48993f',surround:'#2b5a33'},crowd:[setup.home.sleeves,setup.away.sleeves]},setup.tier&&setup.tier>1?0:1);
  const props=new Group();
  // outfield wall
  const wall=new MeshLambertMaterial({color:'#1f3d2a'});
@@ -120,10 +118,11 @@ export function createBaseballMatch3D(setup:BaseballSetup):BaseballView{
  const N=14,BATTER=9,UMP=13,figures=new FigureSet(N,1.2);
  const x=figures.x,z=figures.z,yaw=figures.yaw,phase=new Float32Array(N),pose=newPose(),extra=newPose();
  let stamp=-1,started=0,clock=0,key='',bx=HX+MOUND,by=1.8,bz=0,lastIds='';
- const look=(id:string,k:Omit<FigureLook,'skin'|'hair'>):FigureLook=>{const h=hash(id||'x');return {...k,skin:SKIN[h%SKIN.length],hair:HAIR[(h>>>4)%HAIR.length]};};
+ type Dress=Omit<FigureLook,'skin'|'hair'>&{cap:string;helmet:string};
+ const look=(id:string,{cap,helmet,...k}:Dress,batting=false):FigureLook=>{const h=hash(id||'x');return {...k,skin:SKIN[h%SKIN.length],hair:(batting?helmet:cap)||HAIR[(h>>>4)%HAIR.length]};};
  const dress=(f:BaseballFrame,ids:string[])=>{
   const fielding=f.bottom?kit.away:kit.home,batting=f.bottom?kit.home:kit.away,sig=(f.bottom?'b':'t')+ids.join();if(sig===lastIds)return;lastIds=sig;
-  for(let i=0;i<9;i++)figures.setLook(i,look('f'+i+(f.bottom?'b':'t'),fielding));for(let i=9;i<13;i++)figures.setLook(i,look(ids[i-9]||'r'+i,batting));figures.setLook(UMP,look('ump',kit.umpire));
+  for(let i=0;i<9;i++)figures.setLook(i,look('f'+i+(f.bottom?'b':'t'),fielding));for(let i=9;i<13;i++)figures.setLook(i,look(ids[i-9]||'r'+i,batting,true));figures.setLook(UMP,look('ump',kit.umpire));
  };
  const shots:Record<string,ShotMaker>={
   broadcast:(fx,fz,o:Shot)=>{o.x=HX-34;o.y=17;o.z=fz*.15;o.lookX=mix(HX+12,fx,.85);o.lookY=1;o.lookZ=fz*.8;o.fov=34;return o;},

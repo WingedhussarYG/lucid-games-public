@@ -1,9 +1,10 @@
 import {selectionHealthy} from './injury-status';
+import {clubUnavailable} from './player-development';
 import {nationalRoster,eventPool} from './national-eligibility';
 import {advanceDays,beginMatch,tickMatch,nextFixture,roundDate,notify,teamName,type Game} from './game';
 import {beginNational,tickNational,finishNational,completeClubRound,changeNational,careerOf,nationName} from './career';
 import {autoRegistration,eligibleXI,coverClubAbsences,healthyByMatch} from './registration';
-import {autoXI} from './game';
+import {autoXI} from './game';import {coverToday} from './lineup-plan';
 import {tacticRoles} from './formations';
 import {settleWorld} from './world';
 import {prepareNationalMatchSquad} from './match-squads';
@@ -19,11 +20,21 @@ function moveDate(g:Game,date:string):Game {
  g=settleWorld(g,date);
  return advanceDays(g,Math.max(0,Math.round((Date.parse(date)-Date.parse(g.day))/86400000)));
 }
+/** Last guard before a delegated club match: every starter healthy, registered and free on the match date; else a fresh eleven. */
+function fieldableXI(g:Game,target:string):Game{
+ const squad=g.players.filter(p=>p.teamId===g.teamId),ok=(id:string)=>squad.some(p=>p.id===id&&selectionHealthy(g,p)&&!clubUnavailable(g,p,target));
+ const xi=g.tactics.lineup;if(xi.length===11&&new Set(xi).size===11&&xi.every(ok))return g;
+ const fresh=eligibleXI(g);if(fresh.length===11&&fresh.every(ok))return {...g,tactics:{...g.tactics,lineup:fresh}};
+ // too few registered players are fit: register the fit ones again and pick from them
+ const again={...g,registrations:{...g.registrations,[g.teamId]:autoRegistration({...g,players:g.players.map(p=>p.teamId===g.teamId&&!ok(p.id)?{...p,injury:Math.max(p.injury,1)}:p)})}};
+ const last=eligibleXI(again);return last.length===11?{...again,tactics:{...again.tactics,lineup:last}}:g;
+}
 function coachMatch(g:Game,scope:MatchScope):Game {
  if(scope==='club'){
   const tactics=structuredClone(g.tactics),f=nextFixture(g);if(!f)return g;
   g={...g,registrations:{...g.registrations,[g.teamId]:autoRegistration(g)}};
-  g={...g,tactics:{...g.tactics,lineup:eligibleXI(g)}};
+  {const target=f.date||roundDate(g),cover=coverToday(g,target);g=cover.ok&&cover.game.tactics.lineup.length===11?{...g,tactics:cover.game.tactics}:{...g,tactics:{...g.tactics,lineup:eligibleXI(g)}};}// CM-06: keep the planned eleven, replace only who cannot play
+  g=fieldableXI(g,f.date||roundDate(g));
   g=beginMatch(g,false);
   while(!g.match!.finished){if(g.match!.half)g={...g,match:{...g.match!,half:false}};g=tickMatch(g);}
   const m=g.match!;g=completeClubRound(g);

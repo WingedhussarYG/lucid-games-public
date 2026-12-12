@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'common.dart';
 import 'language.dart';
+import 'support.dart';
 
 Database openGameDB(Directory data,Directory module){
  data.createSync(recursive:true);final db=sqlite3.open('${data.path}/saves.sqlite');
@@ -101,6 +102,19 @@ class GameHost{
     if(req.headers.value('X-Lucid-Key')!=key){res.statusCode=403;return;}
     if(p=='/__mobile/transfer'&&transferJob!=null){res.headers.contentType=ContentType.json;res.write(jsonEncode(transferJob));return;}
     if(p=='/__mobile/result'&&transferJob!=null&&req.method=='POST'){final result=jsonDecode(utf8.decode(await bytes(req,limit:256*1024*1024))) as Map<String,dynamic>;if(!transferResult.isCompleted)transferResult.complete(result);res.write('ok');return;}
+    // Parent-company support coupons (env.PARENT_SUPPORT in the bridge): a manager game gets, read-only, only the pending
+    // coupons Sports Empire issued to this game and this mode (lib/support.dart). Game and mode are this host's own, so a
+    // game can only ask about itself. No Sports Empire save for the mode: null, and the game hides the feature.
+    if(p=='/__mobile/support'&&req.method=='GET'&&careerGames.contains(slug)&&transferJob==null){
+     final file=childFile(Directory('${data.parent.parent.path}/sports-empire/$mode'),'saves.sqlite');
+     Map<String,dynamic>? feed;
+     if(file.existsSync()){
+      final peer=sqlite3.open(file.path,mode:OpenMode.readOnly);
+      try{feed=supportFromProfiles(peer.select('SELECT owner,state FROM empire_profiles').map((r)=><String,Object?>{'owner':r['owner'],'state':r['state']}),slug,mode);}
+      finally{peer.dispose();}
+     }
+     res.headers.contentType=ContentType.json;res.write(jsonEncode(feed));return;
+    }
     // Sports Empire reads the other manager games' saves on this device, read-only (SELECT on a read-only connection).
     if(slug=='sports-empire'&&(p=='/__mobile/peer'||p=='/__mobile/peer-sql'||p=='/__mobile/peer-object')){
      final game=req.uri.queryParameters['game'],peerMode=req.uri.queryParameters['mode'];

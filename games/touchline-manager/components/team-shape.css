@@ -1,0 +1,4 @@
+.shape-switch{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}
+.shape-switch button{padding:4px 12px;font-size:13px}
+.shape-switch small{color:#a9b5ac;font-size:12px;flex-basis:100%}
+@media (min-width:720px){.shape-switch small{flex-basis:auto}}

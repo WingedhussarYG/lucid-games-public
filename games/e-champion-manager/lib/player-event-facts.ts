@@ -184,6 +184,12 @@ function releaseReserves(g: Career) {
 export function compactCareer(g: Career) {
   for (const e of g.playerCareerEvents?.events || []) if (e.kind === 'retirement') e.teamId = '';
   if (g.history?.length) g.history = g.history.filter(h => h.year >= g.year - 1 || h.winner === g.club);
+  // Champion mastery of players who left the game (retired or released from the pool) is never read again.
+  const mastery = (g as { mastery?: Record<string, unknown> }).mastery;
+  if (mastery && typeof mastery === 'object') {
+    const ids = new Set(g.players.map(p => p.id));
+    for (const id of Object.keys(mastery)) if (!ids.has(id)) delete mastery[id];
+  }
   return g;
 }
 

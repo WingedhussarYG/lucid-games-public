@@ -1,5 +1,6 @@
 import {normalizeStoredProtection} from './forty-man';
 import {storageRetry} from './storage-retry';
+import {CAREER_OBJECT_META,careerObjectKey,packCareerObject,readCareerObject} from './career-object';
 import type { Game } from './game';
 import { careerOf, nationName } from './career';
 import type { CloudSlot, SaveSummary } from './cloud-types';
@@ -38,7 +39,7 @@ export class SaveStore {
     // Retry once if an update replaces an object between the row and object reads.
     for (let attempt = 0; attempt < 2; attempt++) {
       const row = await this.row(owner, slot);
-      const game = await storageRetry('read-career',async()=>{const object=await this.bucket.get(row.object_key);return object?await object.json<Game>():null;});
+      const game = await storageRetry('read-career',async()=>{const object=await this.bucket.get(row.object_key);return object?await readCareerObject<Game>(object):null;});
       if (game) { if(row.match_json)game.match=JSON.parse(row.match_json); return { slot: metadata(row), game:normalizeStoredProtection(game) }; }
     }
     throw new SaveError(503, '저장 데이터를 불러오지 못했습니다. 잠시 후 다시 시도하세요.');
@@ -46,8 +47,8 @@ export class SaveStore {
   private async upload(game: Game, operation?:string) {
     const revision = operation||crypto.randomUUID();
     // Retried/concurrent operations share a revision, never a mutable object key.
-    const key = `careers/${crypto.randomUUID()}.json`;
-    const data=JSON.stringify(game);await storageRetry('write-career',()=>this.bucket.put(key,data,{httpMetadata:{contentType:'application/json'}}));
+    const key = careerObjectKey();
+    const data=await packCareerObject(JSON.stringify(game));await storageRetry('write-career',()=>this.bucket.put(key,data,CAREER_OBJECT_META));
     return { revision, key, summary: JSON.stringify(summarize(game)), now: new Date().toISOString() };
   }
   private async cleanup(key: string) {

@@ -9,12 +9,12 @@ import {recordCash} from './accounting';
 import {financialEntry} from './financial-fairplay';
 import {EDITION} from './support-edition';
 import {readFeed,visibleCoupons,claimCoupon as recordClaim,declineCoupon as recordDecline,ensureParentSupport,claimBlock as helperBlock,sponsorPayments,SupportError,
- type SupportFeed,type SupportCoupon,type ClubContext,type SupportReceipt} from './parent-support-client';
+ type SupportFeed,type SupportCoupon,type ClubContext,type SupportReceipt,type DividendReceipt} from './parent-support-client';
 
 export const GAME_ID='touchline-manager';
 export type Coupon=SupportCoupon;
 export type SponsorDeal={id:string;company:string;total:number;years:number;paidYears:number;paid:number;nextDay:string};
-export type ParentSupport={version:1;receipts:SupportReceipt[];sponsors?:SponsorDeal[];facilityFunds?:Record<string,number>};
+export type ParentSupport={version:1;receipts:SupportReceipt[];sponsors?:SponsorDeal[];facilityFunds?:Record<string,number>;dividends?:DividendReceipt[]};
 /** Facility keys of an owner career (lib/career-types.ts FacilityKind); the spec's generic 'youth' is the academy here. */
 export const FACILITY_KEYS=['stadium','training','academy','medical','scouting','youth'] as const;
 const facilityOf=(key?:string)=>key==='youth'?'academy':key;
@@ -23,7 +23,8 @@ const cash=z.number().finite().min(0).max(1e15),day=z.string().regex(/^\d{4}-\d{
 export const parentSupportSchema=z.object({version:z.literal(1),
  receipts:z.array(z.object({id:cid,status:z.enum(['claimed','declined']),week:z.number().int().optional(),amount:cash.optional(),purpose:z.enum(['capital','sponsor','facility']).optional()})).max(MAX_KEEP),
  sponsors:z.array(z.object({id:cid,company:z.string().max(200),total:cash,years:z.number().int().min(2).max(5),paidYears:z.number().int().min(0).max(5),paid:cash,nextDay:day})).max(MAX_KEEP).optional(),
- facilityFunds:z.record(z.string().max(40),cash).optional()});
+ facilityFunds:z.record(z.string().max(40),cash).optional(),
+ dividends:z.array(z.object({id:z.string().max(120).regex(/^dv-(pub|prv)-/),kind:z.literal('dividend'),season:z.number().int(),amount:z.number().finite().min(0).max(1e15),currency:z.string().max(5),edition:z.enum(['public','private']),game:z.string().max(60),mode:z.enum(['player','sandbox']),clubId:z.string().max(200),day:z.string().max(20).optional()})).max(60).optional()});
 
 /** Old saves have no support state: an empty receipt list (spec §7.5). Never mutates the save. */
 export function supportState(g:Game):ParentSupport{const holder={parentSupport:g.parentSupport?structuredClone(g.parentSupport):undefined};return ensureParentSupport(holder) as ParentSupport;}
@@ -37,7 +38,7 @@ export function usableCoupons(raw:unknown,g:Game,slot:number):{coupons:Coupon[];
 }
 export const weeksLeftOf=(c:Coupon,feed:SupportFeed|null)=>Math.max(0,c.expiresWeek-(feed?.issuer.week??c.issuedWeek));
 export const sponsorInstalments=sponsorPayments;
-const MESSAGE:Record<string,string>={duplicate:'이미 처리한 지원입니다.',invalid:'이 구단에 발행된 지원이 아닙니다.','not-claimable':'수령 기한이 지난 지원입니다.','unknown-facility':'이 게임에 없는 시설이라 수령할 수 없습니다. 거절하면 모기업에 반환됩니다.'};
+const MESSAGE:Record<string,string>={duplicate:'이미 처리한 지원 약정입니다.',invalid:'이 구단과 체결된 지원 약정이 아닙니다.','not-claimable':'이행 수령 기한이 지난 지원 약정입니다.','unknown-facility':'이 게임에 없는 시설이라 약정 이행을 수령할 수 없습니다. 약정을 거절하면 모기업에 반환됩니다.'};
 const korean=(e:unknown)=>e instanceof SupportError?Error(MESSAGE[e.code]||e.message):e;
 /** Why a coupon can only be declined right now, or '' when it can be claimed. */
 export function claimBlock(g:Game,c:Coupon,slot:number){
@@ -45,7 +46,7 @@ export function claimBlock(g:Game,c:Coupon,slot:number){
  if(g.match||g.career?.national?.match)return '진행 중인 경기를 먼저 마치세요.';
  return '';
 }
-function ownerLog(g:Game,line:string):Game{const c=g.career!,o=c.owner!;return notify({...g,career:{...c,owner:{...o,log:[{day:g.day,text:line},...o.log].slice(0,60)}}},'모기업 지원',line);}
+function ownerLog(g:Game,line:string):Game{const c=g.career!,o=c.owner!;return notify({...g,career:{...c,owner:{...o,log:[{day:g.day,text:line},...o.log].slice(0,60)}}},'모기업 지원 약정',line);}
 /** Money in as the owner's contribution: equity, kept out of distributable profit, a contribution for fair play. */
 function contribute(g:Game,amount:number,label:string):Game{
  if(g.office)g={...g,office:{...g.office,capitalBasis:(g.office.capitalBasis??g.balance)+amount}};
@@ -73,8 +74,8 @@ export function claimCoupon(g:Game,c:Coupon,slot:number,feed?:SupportFeed|null):
  else if(effect.kind==='sponsor'){out=payInstalment(out,effect.payments[0],from);out={...out,parentSupport:{...ps,sponsors:[...(ps.sponsors||[]),{id:c.id,company:from,total:effect.amount,years:effect.years,paidYears:1,paid:effect.payments[0],nextDay:addYear(g.day)}].slice(-MAX_KEEP)}};}
  else{const key=facilityOf(effect.facilityKey)!;out={...out,parentSupport:{...ps,facilityFunds:{...(ps.facilityFunds||{}),[key]:(ps.facilityFunds?.[key]||0)+effect.amount}}};}
  const owner=out.career!.owner!;if(effect.kind!=='sponsor')out={...out,career:{...out.career!,owner:{...owner,invested:owner.invested+effect.amount}}};
- const line=effect.kind==='capital'?`${from}의 지원 ${money(effect.amount)}을 구단주 출자로 받았습니다.`:effect.kind==='sponsor'?`${from}와 ${effect.years}년 계열사 스폰서 계약을 맺었습니다. 총 ${money(effect.amount)}, 첫해 ${money(effect.payments[0])}.`
-  :`${from}의 시설 투자 지원 ${money(effect.amount)}을 받았습니다. 해당 시설 공사비로만 쓰입니다.`;
+ const line=effect.kind==='capital'?`${from}의 지원 약정 이행 ${money(effect.amount)}을 구단주 출자로 받았습니다.`:effect.kind==='sponsor'?`${from}와 ${effect.years}년 계열사 스폰서 계약을 맺었습니다. 총 ${money(effect.amount)}, 첫해 ${money(effect.payments[0])}.`
+  :`${from}의 시설 투자 지원 약정 이행 ${money(effect.amount)}을 받았습니다. 해당 시설 공사비로만 쓰입니다.`;
  return ownerLog(out,line);
 }
 export function declineCoupon(g:Game,c:Coupon,slot:number,feed?:SupportFeed|null):Game{

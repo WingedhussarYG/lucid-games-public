@@ -9,6 +9,7 @@ import {validateGame} from '../lib/saves';
 import {packGame,unpackGame} from '../lib/save-wire';
 import {modGame,modDatabase} from '../lib/mod-hooks';
 import {modText,modsOf,resetModsForTests} from '../lib/lucid-mods';
+import {addPublicRenameForTests} from '../lib/public-renames';
 const raw=JSON.parse(fs.readFileSync(path.join(process.env.GAME_ROOT!,'public','data','football.json'),'utf8')) as Database;
 const fresh=()=>thamesDatabase(clone(raw));
 const league=raw.leagues[0],[mine,rival,other]=league.teams;
@@ -43,7 +44,7 @@ check((saved as any).lucidMods?.mods?.[0]?.id==='sample-mod-fc'&&team(saved,riva
 fakePage('touchline-manager');resetModsForTests();
 const plain=modGame(clone(saved));
 check(team(plain,rival.id).name===stock.name&&team(plain,rival.id).logo===stock.logo,'without the mod the stock name and crest come back');
-check(plain.players.find((p:any)=>p.id===player.id).name===player.name,'the stock person name comes back');
+check(plain.players.find((p:any)=>p.id===player.id)!.name===player.name,'the stock person name comes back');
 check(plain.messages[0].body.startsWith(stock.name+' '),'text goes back to the stock name');
 check(team(plain,mine.id).name==='Created Test Club','the created club is still untouched');
 check(!('lucidMods' in plain)&&notices.length===1&&notices[0].includes('Sample Mod Pack 1.0.0'),'the mod record is removed and a notice names the missing mod');
@@ -65,8 +66,9 @@ let g3:any=modGame(createGame(fresh(),other.id,'Tester','Edited'));team(g3,rival
 fakePage('touchline-manager');resetModsForTests();g3=modGame(g3);
 check(team(g3,rival.id).short==='Edited By Game'&&team(g3,rival.id).name===stock.name,'only values that still hold the mod value are restored');
 // 8. order with the public rename table: mod data out → public renames → mod data in. The table never undoes a mod
-// name, and a stock name the table renames is renamed once the mod is gone. (The runner adds one test entry:
+// name, and a stock name the table renames is renamed once the mod is gone. (The test adds one entry itself:
 // "mod-test-person" named "Stock Person Old" becomes "Stock Person New".)
+addPublicRenameForTests('mod-test-person','Stock Person Old','Stock Person New');
 noPage();
 let g4:any=createGame(fresh(),other.id,'Tester','Renames');g4.players.push({...clone(g4.players[0]),id:'mod-test-person',name:'Stock Person Old',short:'Stock Person Old',teamId:rival.id});
 const renameMod=manifest('touchline-manager',{people:{'mod-test-person':{name:'Modded Person Name'}}},{id:'rename-order-test'});

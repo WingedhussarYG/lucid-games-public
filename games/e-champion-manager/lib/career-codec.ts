@@ -2,6 +2,8 @@ import type {GameState} from './types';
 
 export const CAREER_FILE_LIMIT=30*1024*1024;
 const INLINE_LIMIT=1_800_000;
+/** Below this, plain JSON is as small as its base64 gzip would be. */
+const SMALL=2048;
 const GZIP='career-gzip-v1:';
 const OBJECT='career-object-v1:';
 export type CareerBucket=Pick<R2Bucket,'get'|'put'|'delete'>;
@@ -9,8 +11,9 @@ export type CareerBucket=Pick<R2Bucket,'get'|'put'|'delete'>;
 function objectKey(value:string){return value.startsWith(OBJECT)?value.slice(OBJECT.length):undefined;}
 
 export async function encodeCareer(state:GameState,bucket?:CareerBucket):Promise<string>{
+ // Compressed unless tiny (about a tenth of the size); rows holding plain JSON from earlier versions still decode below.
  const raw=JSON.stringify(state),source=new Blob([raw]);
- if(source.size<=INLINE_LIMIT)return raw;
+ if(source.size<=SMALL)return raw;
  const compressed=new Uint8Array(await new Response(source.stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
  if(GZIP.length+4*Math.ceil(compressed.length/3)<=INLINE_LIMIT){
   let binary='';

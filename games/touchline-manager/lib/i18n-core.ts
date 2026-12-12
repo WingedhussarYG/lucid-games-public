@@ -1,3 +1,4 @@
+import {agreeCounts} from './plural-agreement';
 export type Catalog={locale:string;messages:Record<string,string>;identities?:Record<string,string>;sourceRevision?:string};
 type Template={pattern:RegExp;target:string;head:string;score:number;numeric:boolean[];anchor:string};
 type Prepared={templates:Template[];terms:RegExp|null;cache:Map<string,string>};
@@ -60,7 +61,9 @@ function translated(text:string,catalog:Catalog,state:Prepared,depth:number):str
  // Longest complete phrases win. Identity fields use the separate exact-name dictionary.
  return state.terms?text.replace(state.terms,word=>catalog.messages[word]??word):text;
 }
-export function translateWithCatalog(input:string,catalog?:Catalog):string{
+/** Translated text with counts in the right singular/plural form ("1 people" → "1 person"). */
+export function translateWithCatalog(input:string,catalog?:Catalog):string{const out=translateRaw(input,catalog);return catalog&&out!==input?agreeCounts(out,catalog.locale):out;}
+function translateRaw(input:string,catalog?:Catalog):string{
  if(!catalog||!input)return input;
  const space=input.match(/^(\s*)([\s\S]*?)(\s*)$/)!;const text=normal(space[2]);
  const direct=own(catalog.messages,text)??own(catalog.identities,text);if(direct!==undefined)return space[1]+direct+space[3];

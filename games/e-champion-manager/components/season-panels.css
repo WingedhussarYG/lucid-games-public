@@ -1,0 +1,11 @@
+/* DV-02/03, HR-01, AI-01/02 panels */
+.season-panel h4{margin:14px 0 6px;font-size:14px}
+.season-table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}
+.season-table th,.season-table td{padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left;white-space:nowrap}
+.season-table td:not(:first-child),.season-table th:not(:first-child){text-align:right}
+.season-panel{overflow-x:auto}
+.season-form{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.season-form .choice{min-width:160px}
+.season-tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.season-log{margin:4px 0 0;padding-left:16px;font-size:12px;opacity:.85}
+.promise-choice{display:flex;flex-direction:column;gap:4px}

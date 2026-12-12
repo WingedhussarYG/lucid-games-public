@@ -200,7 +200,7 @@ func kabuCapture(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 	old := b.Owner
 	g.convertOwner(b, e.Owner)
 	b.BQueue = nil
-	g.FX = append(g.FX, &FX{X: b.CX(), Y: b.CY(), Z: 1, Dur: 1.5, Kind: 2, Text: "항목", Col: p.Color})
+	g.FX = append(g.FX, &FX{X: b.CX(), Y: b.CY(), Z: 1, Dur: 1.5, Kind: 2, Text: "점령", Col: p.Color})
 	g.snd(sConvert, b.CX(), b.CY(), e.Owner)
 	if old == g.Human {
 		g.msg("건물을 빼앗겼습니다!", hexc(0xff8080))
@@ -283,7 +283,7 @@ func kabuInfiltrate(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 		return false
 	}
 	b.StunT = math.Max(b.StunT, g.Time+a.Dur)
-	g.FX = append(g.FX, &FX{X: b.CX(), Y: b.CY(), Z: 1, Dur: 1.5, Kind: 2, Text: "항목", Col: p.Color})
+	g.FX = append(g.FX, &FX{X: b.CX(), Y: b.CY(), Z: 1, Dur: 1.5, Kind: 2, Text: "잠입", Col: p.Color})
 	g.FX = append(g.FX, &FX{X: b.CX(), Y: b.CY(), Dur: 0.8, Kind: 5, Col: a.Col})
 	if b.Owner == g.Human {
 		g.msg("적 닌자가 건물에 잠입했습니다!", hexc(0xff8080))

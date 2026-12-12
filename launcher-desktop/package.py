@@ -63,7 +63,7 @@ def package(runtime,cache,out):
                 zi.create_system=info.create_system;zi.external_attr=info.external_attr;zi.compress_type=zipfile.ZIP_DEFLATED;zi._compresslevel=5
                 if mac and info.filename=='Electron.app/Contents/Info.plist':
                     p=plistlib.loads(src.read(info))
-                    p.update(CFBundleName='Lucid Games Public',CFBundleDisplayName='Lucid Games Public',CFBundleIdentifier=APP_ID,CFBundleVersion='5',CFBundleShortVersionString=VERSION,CFBundleIconFile='lucid.icns',LSApplicationCategoryType='public.app-category.games')
+                    p.update(CFBundleName='Lucid Games Public',CFBundleDisplayName='Lucid Games Public',CFBundleIdentifier=APP_ID,CFBundleVersion='6',CFBundleShortVersionString=VERSION,CFBundleIconFile='lucid.icns',LSApplicationCategoryType='public.app-category.games')
                     p.pop('ElectronAsarIntegrity',None)
                     dest.writestr(zi,plistlib.dumps(p))
                 elif arch=='win32-x64' and info.filename=='electron.exe':

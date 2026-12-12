@@ -126,7 +126,7 @@ func init() {
 		"poza_outpost":    "",
 		"poza_sinabul":    "",
 		"poza_slingpad":   "",
-		"poza_evacuate":   "항목",
+		"poza_evacuate":   "태운 병력을 모두 내려놓습니다.",
 		"poza_leech":      "",
 		"poza_labo":       "",
 		"poza_kesoroz":    "",
@@ -303,7 +303,7 @@ func pozaDoCapture(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 		}
 	}
 	g.dirty = true
-	g.FX = append(g.FX, &FX{X: b.CX(), Y: b.CY(), Z: 1, Dur: 1.6, Kind: 2, Text: "항목", Col: p.Color})
+	g.FX = append(g.FX, &FX{X: b.CX(), Y: b.CY(), Z: 1, Dur: 1.6, Kind: 2, Text: "점령", Col: p.Color})
 	if old == g.Human {
 		g.msg("건물을 빼앗겼습니다!", hexc(0xff8080))
 	}
@@ -382,7 +382,7 @@ func pozaDoBomb(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 	}
 	state := zraV17St(g, t)
 	state.Bombs = append(state.Bombs, zraV17Bomb{Owner: e.Owner, Caster: e.ID, At: g.Time + math.Max(.3, a.Dur), Damage: a.Dmg, Radius: a.Radius, Col: a.Col})
-	g.FX = append(g.FX, &FX{X: t.CX(), Y: t.CY(), Z: .5, Dur: 1.2, Kind: 2, Text: "항목", Col: a.Col})
+	g.FX = append(g.FX, &FX{X: t.CX(), Y: t.CY(), Z: .5, Dur: 1.2, Kind: 2, Text: "폭탄 설치", Col: a.Col})
 	return true
 }
 
@@ -445,7 +445,7 @@ func pozaDoLatch(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 		return false
 	}
 	s.DroneOwner, s.DroneUID, s.DroneDPS = e.Owner, e.U.ID, math.Max(10, t.St.HP*.06)
-	g.FX = append(g.FX, &FX{X: t.X, Y: t.Y, Z: 1, Dur: 1.4, Kind: 2, Text: "항목", Col: a.Col})
+	g.FX = append(g.FX, &FX{X: t.X, Y: t.Y, Z: 1, Dur: 1.4, Kind: 2, Text: "드론 부착", Col: a.Col})
 	g.removeQuiet(e)
 	return true
 }

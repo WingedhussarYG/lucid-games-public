@@ -26,7 +26,8 @@ export function financeSnapshot(s:State){
  const native=s.clubs.filter(c=>!linkedOwnership(s,c)),investments=enterpriseValue(s)+native.reduce((n,c)=>n+holdingValue(c),0)+supportValue(s);
  const clubCash=native.reduce((n,c)=>n+Math.max(0,c.treasury??0)*footballAssetShare(c),0);
  const clubShortfall=native.reduce((n,c)=>n+Math.max(0,-(c.treasury??0))*(c.acquisition?.kind==='management'?0:c.acquisition?.kind==='foundation'?1:distributionRate(c)),0);
- const escrow=couponEscrow(s),pending=s.pending.reduce((n,p)=>n+p.cost,0)+escrow,assets=Math.max(0,s.cash)+investments+clubCash+pending;
+ // The sandbox never takes committed amounts out of cash (its cash does not move), so they are not added to its assets either.
+ const escrow=s.sandbox?0:couponEscrow(s),pending=s.pending.reduce((n,p)=>n+p.cost,0)+escrow,assets=Math.max(0,s.cash)+investments+clubCash+pending;
  const liabilities=s.debt+Math.max(0,-s.cash)+clubShortfall,equity=assets-liabilities,debtRatio=assets>0?liabilities/assets:liabilities>0?1:0;
  const stage=distressStage(s),creditLimit=equity<=0?0:Math.floor(Math.min(FINANCE_RULES.maxCredit,20e6+equity*.5)/1e6)*1e6;
  const remainingCredit=Math.max(0,creditLimit-s.debt),loanAmount=stage?0:Math.min(FINANCE_RULES.loanStep,remainingCredit);
@@ -43,7 +44,8 @@ export function reconcileFinance(s:State){const f=ensureFinance(s);if(f.gameOver
 export function stageBlocks(s:State,a:{type:string;command?:string;side?:string}):string{
  const stage=distressStage(s);if(!stage)return '';
  const name=['','재무 약정 위반','채권단 관리(워크아웃)','회생 절차'][stage];
- const grow=a.type==='loan'||a.type==='acquire'||a.type==='coupon'||a.type==='enterprise'&&(a.command==='project'||(a.command==='stock'||a.command==='trade')&&a.side==='buy');
+ // Cancelling a commitment or releasing one in 'check needed' returns money to the group and stays allowed.
+ const grow=a.type==='loan'||a.type==='acquire'||a.type==='coupon'&&a.command!=='cancel'&&a.command!=='release'||a.type==='enterprise'&&(a.command==='project'||(a.command==='stock'||a.command==='trade')&&a.side==='buy');
  if(grow)return name+' 중에는 신규 차입·인수·신규 투자·계열 지원을 할 수 없습니다.';
  const spend=a.type==='upgrade'||a.type==='brandPromotion'||a.type==='rebrand'||a.type==='investorRelations'||a.type==='enterprise'&&['research','alliance','campaign','pr','respond'].includes(a.command||'');
  if(stage>=2&&spend)return name+' 중에는 채권단 지출 통제로 재량 지출(시설·홍보·연구·제휴·마케팅)을 할 수 없습니다.';

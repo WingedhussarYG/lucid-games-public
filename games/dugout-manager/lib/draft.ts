@@ -8,6 +8,7 @@ import {generatePlayer,positions} from './generation';
 import {random,overall,addDays,clamp,money} from './rules';
 import {standings} from './schedule';
 import {world,worldId,finance} from './world';
+import {compactHistory} from './save-compaction';
 import {retirePlayers,removePlayers,protectedPlayers,compactRetirements,reviewFreeAgents} from './retirements';
 export const DRAFT_RULES={
  GLB:{rounds:20,date:'07-12',name:'GLB Rule 4 드래프트',source:'',description:'고졸·전문대 1년·4년제 대학 3년 또는 21세 이상. 미국·캐나다·미국령 거주 후보. 상위 6순위 추첨, 총 20라운드.'},
@@ -62,7 +63,7 @@ export function processDraftDay(g:Game,force=false){for(const d of ensureDrafts(
 export function passDraft(g:Game,league:LeagueId){const d=ensureDrafts(g).find(d=>d.league===league)!;if(d.league==='GLB'||d.league==='KDL')throw Error('이 리그는 남은 지명을 스카우트에게 위임할 수 있습니다.');if(!g.career.clubJob||g.career.mode!=='manager'||!d.started||d.complete||d.queue[d.cursor]?.team!==g.career.clubJob)throw Error('내 지명 차례가 아닙니다.');d.passed.push(g.career.clubJob);return advanceDraft(g,league);}
 // Ratings keep two decimals: a full double on eight ratings cost about 0.1 KB per player in every save.
 const rating2=(v:number)=>Math.round(v*100)/100;
-export function rolloverPlayers(g:Game,outgoingClubs?:Map<string,string>){const w=world(g);for(const p of g.players){if(p.age>=30){const loss=(p.age-29)*.25;for(const key of ['contact','power','eye','speed','fielding','stuff','control','stamina'] as const)p[key]=rating2(clamp(p[key]-loss,1,100));}else if(overall(p)<p.potential){const gain=.7+random(g)*2;for(const key of ['contact','power','eye','speed','fielding','stuff','control','stamina'] as const)p[key]=rating2(clamp(p[key]+gain,1,Math.max(p.potential,p[key])));}}
+export function rolloverPlayers(g:Game,outgoingClubs?:Map<string,string>){const w=world(g);/* DV-02: yearly growth and ageing now come from the weekly development (player-development.ts) */
  // Aged players (45, or 35+ by chance) leave as before; about one in ten joins a club's staff, the rest keep only a name record.
  const retiring=g.players.filter(p=>p.age>=45||p.age>=35&&random(g)<clamp((p.age-34)*.065+(p.team==='FA'?.12:0),0,.9));for(const p of retiring)if(p.team===g.career.clubJob)g.news.unshift({date:g.day,text:`${p.name} · ${p.age}세 은퇴`});retirePlayers(g,retiring,p=>p.team==='FA'?(outgoingClubs?.get(p.id)||p.team):p.team);
  // Undrafted amateurs enter the free-agent pool; they never appear in an assigned squad without a transaction.
@@ -75,5 +76,5 @@ export function rolloverPlayers(g:Game,outgoingClubs?:Map<string,string>){const 
   // Release fringe reserve players to keep long careers bounded; active contracts are still paid this year.
   if(t.league!=='NAT'){const all=g.players.filter(p=>p.team===t.id).sort((a,b)=>(b.potential+overall(b))-(a.potential+overall(a)));for(const p of all.slice(t.league==='GLB'?100:75)){if(p.level==='active'||!canParticipate(p)||p.contract?.rule5&&!p.contract.rule5.complete||p.contract?.second&&!p.contract.second.complete)continue;makeFreeAgent(g,p);}}
  }
- w.lastYear=g.year;compactRetirements(g);reviewFreeAgents(g);
+ w.lastYear=g.year;compactRetirements(g);compactHistory(g);reviewFreeAgents(g);
 }

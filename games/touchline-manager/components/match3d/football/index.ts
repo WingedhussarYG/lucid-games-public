@@ -5,7 +5,8 @@
 import {Stage,FigureSet,buildVenue,P,blend,newPose,motion,type Shot,type ShotMaker,type FigureLook} from '../core';
 import {BoxGeometry,CanvasTexture,CircleGeometry,Color,CylinderGeometry,DoubleSide,Group,Mesh,MeshBasicMaterial,MeshLambertMaterial,PlaneGeometry,RepeatWrapping,RingGeometry,SRGBColorSpace,SphereGeometry} from '../core/three';
 
-export type FootballColours={primary:string;secondary:string;accent?:string};
+/** One settled strip per side (see lib/kit-colours): shirt, sleeves, shorts, socks and shirt-number colour. */
+export type FootballKit={shirt:string;sleeves?:string;shorts:string;socks:string;number:string};
 export type FootballEvent={kind:string;side?:'h'|'a';saved?:boolean;red?:boolean};
 /** What the game hands over each frame. Figures 0–10 are the home side, 11–21 the away side (0 and 11 keep goal). */
 export type FootballFrame={
@@ -23,7 +24,7 @@ export type FootballFrame={
 };
 export type FootballSetup={
  container:HTMLElement;camera:string;tier?:number;giveUp?:boolean;adapt?:boolean;
- home:FootballColours;away:FootballColours;
+ home:FootballKit;away:FootballKit;
  /** The end the viewer's own team defends, for the behind-the-goal camera: -1 = home end, 1 = away end. */
  ownEnd:number;
  read:()=>FootballFrame|null;
@@ -54,18 +55,19 @@ function paintPitch(g:CanvasRenderingContext2D){
 function netTexture(){const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d')!;g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=2;g.strokeRect(0,0,32,32);const t=new CanvasTexture(c);t.wrapS=t.wrapT=RepeatWrapping;return t;}
 function ballTexture(){const c=document.createElement('canvas');c.width=64;c.height=32;const g=c.getContext('2d')!;g.fillStyle='#f6f6f2';g.fillRect(0,0,64,32);g.fillStyle='#22252b';for(let i=0;i<8;i++){g.beginPath();g.arc(4+i*8,i%2?10:22,3.2,0,Math.PI*2);g.fill();}const t=new CanvasTexture(c);t.colorSpace=SRGBColorSpace;return t;}
 const luminance=(c:any)=>.299*c.r+.587*c.g+.114*c.b;
-function kits(home:FootballColours,away:FootballColours){
+function kits(home:FootballKit,away:FootballKit){
  const c=(css:string|undefined,fallback:string)=>{const k=new Color(fallback);try{if(css)k.set(css);}catch{}return k;};
  const far=(a:any,b:any)=>Math.hypot(a.r-b.r,a.g-b.g,a.b-b.b);
  const css=(k:any)=>'#'+k.getHexString();
  const make=(shirt:any,second:any)=>{const shorts=far(shirt,second)>.25?second:shirt.clone().multiplyScalar(.55);return {shirt:css(shirt),shorts:css(shorts),socks:css(shirt),numberColour:luminance(shirt.clone().convertLinearToSRGB())>.55?'#14171c':'#ffffff'};};
- const h1=c(home.primary,'#b5343c'),h2=c(home.secondary,'#f0f0f0'),a1=c(away.primary,'#2c5fa8'),a2=c(away.secondary,'#f0f0f0');
- // a clash is settled on the away side: its second colour, or plain white / dark
- let shirt=a1,second=a2;if(far(h1,a1)<.3){if(far(h1,a2)>.3){shirt=a2;second=a1;}else{shirt=c(luminance(h1)>.35?'#1d2430':'#f2f2f2','#f2f2f2');second=a1;}}
- const homeKit=make(h1,h2),awayKit=make(shirt,second);
- const pick=(options:string[])=>options.map(o=>c(o,o)).sort((p,q)=>Math.min(far(q,h1),far(q,shirt))-Math.min(far(p,h1),far(p,shirt)))[0];
- const k1=pick(['#e7c62e','#36c98a','#f08a24','#8d5bd6']),k2=pick(['#f08a24','#8d5bd6','#36c98a','#e7c62e'].filter(o=>'#'+c(o,o).getHexString()!==css(k1)));
- const official=pick(['#15181d','#3fd0d8','#f2e04a']);
+ // the two outfield strips arrive already settled (clash rule in lib/kit-colours); goalkeepers and officials are
+ // picked here so that they stand apart from both strips and from each other
+ const strip=(k:FootballKit,fallback:string)=>{const shirt=css(c(k.shirt,fallback));return {shirt,sleeves:css(c(k.sleeves||shirt,shirt)),shorts:css(c(k.shorts,shirt)),socks:css(c(k.socks,shirt)),numberColour:css(c(k.number,'#ffffff'))};};
+ const homeKit=strip(home,'#b5343c'),awayKit=strip(away,'#2c5fa8');
+ const h1=c(homeKit.shirt,'#b5343c'),shirt=c(awayKit.shirt,'#2c5fa8');
+ const pick=(options:string[],avoid:any[]=[])=>options.map(o=>c(o,o)).sort((p,q)=>Math.min(far(q,h1),far(q,shirt),...avoid.map(a=>far(q,a)))-Math.min(far(p,h1),far(p,shirt),...avoid.map(a=>far(p,a))))[0];
+ const k1=pick(['#e7c62e','#36c98a','#f08a24','#8d5bd6']),k2=pick(['#f08a24','#8d5bd6','#36c98a','#e7c62e'].filter(o=>'#'+c(o,o).getHexString()!==css(k1)),[k1]);
+ const official=pick(['#15181d','#3fd0d8','#f2e04a'],[k1,k2]);
  return {home:homeKit,away:awayKit,keeperHome:make(k1,k1.clone().multiplyScalar(.6)),keeperAway:make(k2,k2.clone().multiplyScalar(.6)),official:make(official,c('#15181d','#15181d'))};
 }
 

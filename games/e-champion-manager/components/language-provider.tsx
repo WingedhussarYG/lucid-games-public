@@ -1,5 +1,6 @@
 "use client";
 import registry from '../lib/public-bridge.json';
+import arenaCopy from '../lib/data/arena-map-copy.json';
 import {TeamName,InsideControl,isTeamIdentity,useTeamIdentity} from './team-links';
 import {Fragment, isValidElement, cloneElement, createElement, useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type ElementType} from 'react';
 import {localisePersonName,localiseNamedText,personSearchText} from '@/lib/person-localisation';
@@ -24,7 +25,8 @@ export async function setLanguage(locale:Locale,persist=true){
   if(!response.ok)throw new Error('Language file unavailable');
   const catalog=await response.json() as Catalog;
   if(catalog.locale!==locale||!catalog.messages||typeof catalog.messages!=='object'||Array.isArray(catalog.messages)||!Object.values(catalog.messages).every(value=>typeof value==='string'))throw new Error('Invalid language file');
-  catalogs.set(locale,catalog);
+  // match-map names and notes ship in their own file and fill in what the language file does not have
+  catalogs.set(locale,{...catalog,messages:{...arenaCopy[locale],...catalog.messages}});
  }
  if(ticket!==pending)return;
  selected=locale;version++;

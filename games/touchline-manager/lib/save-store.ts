@@ -2,6 +2,7 @@ import {restoreCupTeams} from './cups';
 import {migrateThames} from './thames';
 import {thamesSummary} from './thames-identity';
 import {packGame,unpackGame} from './save-wire';
+import {CAREER_OBJECT_META,careerObjectKey,packCareerObject,readCareerObject} from './career-object';
 import {seedBusiness} from './club-business';
 import type { Game } from './game';
 import { careerOf, nationName } from './career';
@@ -42,14 +43,14 @@ export class SaveStore {
     for (let attempt = 0; attempt < 2; attempt++) {
       const row = await this.row(owner, slot);
       const object = await this.bucket.get(row.object_key);
-      if (object) {const game=unpackGame(await object.json()) as Game;return {slot:metadata(row),game:migrateThames(game.world?restoreCupTeams(game):game)};}
+      if (object) {const game=unpackGame(await readCareerObject(object)) as Game;return {slot:metadata(row),game:migrateThames(game.world?restoreCupTeams(game):game)};}
     }
     throw new SaveError(503, '저장 데이터를 불러오지 못했습니다. 잠시 후 다시 시도하세요.');
   }
   private async upload(game: Game, operation?:string) {
     const revision = operation||crypto.randomUUID();
-    const key = `careers/${crypto.randomUUID()}.json`;
-    await this.bucket.put(key, JSON.stringify(packGame(game)), { httpMetadata: { contentType: 'application/json' } });
+    const key = careerObjectKey();
+    await this.bucket.put(key, await packCareerObject(JSON.stringify(packGame(game))), CAREER_OBJECT_META);
     return { revision, key, summary: JSON.stringify({...summarize(game),access:await accessOf(game)}), now: new Date().toISOString() };
   }
   async assertUpdateAccess(owner:string,slot:number,next:Game,isDeveloper:boolean){

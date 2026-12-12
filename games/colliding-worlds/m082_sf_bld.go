@@ -175,6 +175,9 @@ func sfBuildingMesh(k BKind, civ *CivData, pc RGB, age, v int) *Mesh {
 	m.Edges = true
 	m.SetMat(MatMetal)
 	c := sfBCtx(f, k, pc, age, v)
+	if serniaBuilding(m, k, c) { // 세르니아 연방: drawn in code, fitted to its old footprint (m760_public_sernia_bld.go)
+		return bldV1Apply(m, civ, "rts", int(k))
+	}
 	if !publicGrammarBuilding(m, k, c) && !portedBuilding(m, k, c) && !publicHDBuilding(m, k, c) && !publicCouncilBuilding(m, k, c) && !publicCityCenter(m, k, c) {
 		publicSettlement(m, k, c)
 	}

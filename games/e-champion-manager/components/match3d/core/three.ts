@@ -1,2 +1,0 @@
-// The one place that names what is taken from three.js, so the bundler keeps only these parts of it.
-export {WebGLRenderer,Scene,PerspectiveCamera,Mesh,PlaneGeometry,MeshLambertMaterial,MeshBasicMaterial,CylinderGeometry,SphereGeometry,CircleGeometry,RingGeometry,BoxGeometry,InstancedMesh,InstancedBufferAttribute,BufferGeometry,Float32BufferAttribute,Matrix4,Vector3,Euler,Color,HemisphereLight,DirectionalLight,CanvasTexture,Fog,Group,Object3D,DoubleSide,SRGBColorSpace,RepeatWrapping,DynamicDrawUsage} from './vendor/three.module.js';

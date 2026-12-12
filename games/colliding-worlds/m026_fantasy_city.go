@@ -23,7 +23,10 @@ func fantasyCityBuildDef(civ *CivData, kind int) ColonyBuildDef {
 			d.Name = r24cFactionMonumentName(civ)
 		}
 		d.Desc = strings.Replace(d.Desc, "역참 교역", "교역소·항구 교역", 1)
-		d.Desc += r24cMonumentBonusText(civ, kind)
+		// the faction bonus goes on its own line so the description and the bonus translate separately
+		if b := strings.TrimSpace(r24cMonumentBonusText(civ, kind)); b != "" {
+			d.Desc += "\n" + b
+		}
 		return d
 	}
 	switch kind {

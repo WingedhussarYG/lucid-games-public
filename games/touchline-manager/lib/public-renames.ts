@@ -3,6 +3,8 @@
 const RENAMES:Record<string,{old:string;name:string}>={pncbad:{old:'e6fe7e8c96d51f76',name:'Wessel Doornbos'}};
 function fnv(s:string,seed:number){let h=seed>>>0;for(const b of new TextEncoder().encode(s)){h^=b;h=Math.imul(h,0x01000193)>>>0;}return h;}
 const nameHash=(s:string)=>fnv(s,0x811c9dc5).toString(16).padStart(8,'0')+fnv(s,0x2f1a7c3b).toString(16).padStart(8,'0');
+// Tests only: add one rename entry (the mod-hook test uses it to check the rename order without a special runner).
+export function addPublicRenameForTests(id:string,oldName:string,name:string){RENAMES[id]={old:nameHash(oldName),name};}
 const isCreatedClub=(v:any)=>!!v&&typeof v==='object'&&!Array.isArray(v)&&!!v.foundation&&typeof v.foundation==='object'&&typeof v.foundation.design==='object';
 const LEAD=/^[^\p{L}]*/u,TRAIL=/[^\p{L}]*$/u;
 export function applyPublicRenames<T>(game:T):T{

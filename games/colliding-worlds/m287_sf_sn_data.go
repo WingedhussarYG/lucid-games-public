@@ -243,7 +243,7 @@ func qgBuildCouncilguard(f *SFFaction) {
 	u = qgUnit(f, "sn_bt_kazo", "항목", "kazo", RMelee, BBarracks, 1)
 	u.HP = 300
 	qgSpell(u, qgAmbush())
-	u.Dig = &SFDig{Attack: true, Cast: true, Name: "항목", Add: true}
+	u.Dig = &SFDig{Attack: true, Cast: true, Add: true}
 	u = qgUnit(f, "sn_bt_memu", "항목", "memu_councilguard", RGunship, BAirbase, 1)
 	u.HP = 330
 	qgSpell(u, qgFlash())

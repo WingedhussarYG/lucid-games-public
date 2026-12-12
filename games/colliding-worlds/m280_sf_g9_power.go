@@ -30,19 +30,19 @@ func g9PowerDesc(f *SFFaction) string {
 	case "kdaux":
 		return "" + eff + ""
 	case "hetebozan":
-		return "" + eff + "항목"
+		return "" + eff + ""
 	case "fallenhet":
-		return "" + eff + "항목"
+		return "" + eff + ""
 	case "pactguard":
-		return "" + eff + "항목"
+		return "" + eff + ""
 	case "automata":
-		return "" + eff + "항목"
+		return "" + eff + ""
 	case "capasia":
-		return "" + eff + "항목"
+		return "" + eff + ""
 	case "velokia":
-		return "" + eff + "항목"
+		return "" + eff + ""
 	case "eva":
-		return "" + eff + "항목"
+		return "" + eff + ""
 	}
 	return ""
 }

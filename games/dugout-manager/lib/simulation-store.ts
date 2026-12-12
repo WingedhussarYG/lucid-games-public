@@ -4,6 +4,7 @@ import {SaveError,SaveStore} from './save-store';
 import {requireCareerAccess} from './account-access';
 import {simulationStep,simulationTarget,nextSeasonOpening,simulationBusy,simulationSummary,type SimGame} from './simulation-engine';
 import {PERIODS,type Simulation,type SimPeriod} from './simulation-types';
+import {stopKeys,newStops} from './work-items';
 
 
 type Row={owner_id:string;slot:number;id:string;revision:string;base_revision:string;base_key:string;work_key:string;meta:string};
@@ -16,7 +17,7 @@ export class SimulationStore {
   if(meta.period==='season'&&!meta.openingGameTarget&&!meta.confirming){
    const work=await this.read(row.work_key);
    meta.target=nextSeasonOpening(work,Number(meta.target.slice(0,4)));
-   meta.done=meta.day>=meta.target;
+   meta.done=!!meta.stopped||meta.day>=meta.target;
    meta.openingGameTarget=true;
   }
   return meta;
@@ -31,7 +32,7 @@ export class SimulationStore {
   const {game,slot}=await this.saves.load(this.owner,this.slot);requireCareerAccess(game,this.developer);
   if(simulationBusy(game))throw new SaveError(400,'진행 중인 경기 결과를 먼저 확정하세요.');
   const id=crypto.randomUUID(),revision=crypto.randomUUID(),key=await this.put(game);
-  const meta:Simulation={id,revision,period,from:game.day,target:simulationTarget(game,period),openingGameTarget:period==='season'||undefined,day:game.day,attempt:1,done:false,results:[],summary:simulationSummary(game,[])};
+  const meta:Simulation={id,revision,period,from:game.day,target:simulationTarget(game,period),openingGameTarget:period==='season'||undefined,day:game.day,attempt:1,done:false,results:[],summary:simulationSummary(game,[]),known:stopKeys(game)};
   const added=await this.saves.db.prepare('INSERT OR IGNORE INTO career_simulations(owner_id,slot,id,revision,base_revision,base_key,work_key,meta) VALUES(?,?,?,?,?,?,?,?) RETURNING id').bind(this.owner,this.slot,id,revision,slot.revision,key,key,JSON.stringify(meta)).first();
   if(!added){await this.clean([key]);return this.status();}return meta;
  }
@@ -61,7 +62,7 @@ export class SimulationStore {
   if(current.revision!==row.base_revision)throw new SaveError(409,'다른 창에서 원본 커리어가 변경되었습니다. 자동 진행을 취소하고 최신 저장에서 시작하세요.');
   if(!['step','restart'].includes(action))throw new SaveError(400,'지원하지 않는 진행 명령입니다.');
   let game=await this.read(action==='restart'?row.base_key:row.work_key);requireCareerAccess(game,this.developer);
-  if(action==='restart'){meta.attempt++;meta.day=meta.from;meta.target=simulationTarget(game,meta.period);meta.done=false;meta.results=[];game.seed=(game.seed+104729*meta.attempt)>>>0;}
+  if(action==='restart'){meta.attempt++;meta.day=meta.from;meta.target=simulationTarget(game,meta.period);meta.done=false;meta.results=[];delete meta.stopped;game.seed=(game.seed+104729*meta.attempt)>>>0;}
   else if(!meta.done){
    const seen=new Set(meta.results.map(r=>r.id));
    const limit=calendarBudget(game);
@@ -70,6 +71,8 @@ export class SimulationStore {
     if(meta.period==='season'&&game.year!==previousYear)meta.target=nextSeasonOpening(game,game.year);
     for(const r of next.results)if(!seen.has(r.id)){seen.add(r.id);meta.results.push(r);}
     meta.day=game.day;meta.done=game.day>=meta.target;
+    // CM-05: a new decision outside the delegation scope ends the run on this day (the results so far can be confirmed).
+    if(!meta.done&&meta.known){const stops=newStops(game,meta.known);if(stops.length){meta.done=true;meta.stopped={day:game.day,items:stops};}}
     if(game.day<=before&&!meta.done)throw new SaveError(422,'일정이 진행되지 않았습니다. 원본은 보존되어 있습니다. 취소 후 일정을 확인하세요.');
     if(game.year!==previousYear)break;
    }

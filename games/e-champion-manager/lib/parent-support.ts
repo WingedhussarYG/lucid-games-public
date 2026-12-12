@@ -31,15 +31,15 @@ function apply(s:GameState,effect:SupportEffect,company:string,id:string){
 }
 /** Accept a coupon: the feed is the one just read again from the runtime, so an expired or withdrawn coupon fails. */
 export function acceptSupport(s:GameState,coupon:SupportCoupon,feed:SupportFeed){
- if(!supportOffers(s,feed).some(o=>o.coupon.id===coupon.id))throw Error('이 지원은 더 이상 수령할 수 없습니다. 목록을 새로 고치세요.');
+ if(!supportOffers(s,feed).some(o=>o.coupon.id===coupon.id))throw Error('이 지원 약정은 더 이상 이행 수령할 수 없습니다. 목록을 새로 고치세요.');
  const ps=ensureParentSupport(s as {parentSupport?:unknown});
  const effect=claimCoupon(ps,coupon,supportContext(s),{week:week(s),feed});
  apply(s,effect,feed.issuer.company,coupon.id);
- s.news.unshift({day:s.day,text:(feed.issuer.company||'모기업')+' 지원 수령'});s.news=s.news.slice(0,100);
+ s.news.unshift({day:s.day,text:(feed.issuer.company||'모기업')+' 지원 약정 이행 수령'});s.news=s.news.slice(0,100);
  return effect;
 }
 export function refuseSupport(s:GameState,coupon:SupportCoupon,feed:SupportFeed){
- if(!supportOffers(s,feed).some(o=>o.coupon.id===coupon.id))throw Error('이 지원은 더 이상 수령할 수 없습니다. 목록을 새로 고치세요.');
+ if(!supportOffers(s,feed).some(o=>o.coupon.id===coupon.id))throw Error('이 지원 약정은 더 이상 이행 수령할 수 없습니다. 목록을 새로 고치세요.');
  declineCoupon(ensureParentSupport(s as {parentSupport?:unknown}),coupon,supportContext(s),{week:week(s)});
 }
 /** New season: each group sponsor deal pays its next instalment (the first one was paid when it was accepted). */

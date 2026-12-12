@@ -185,11 +185,13 @@ func sfAgeReq(p *Player) string {
 			continue
 		}
 		if miss != "" {
-			miss += ", "
+			miss += "\n"
 		}
-		miss += techNameFor(p, id)
+		// "건물에서 연구명 연구": which building does the required research
 		if bn := sfTechBldName(p, id); bn != "" {
-			miss += "(" + bn + ")"
+			miss += fmt.Sprintf("%s에서 %s 연구가 필요", bn, techNameFor(p, id))
+		} else {
+			miss += fmt.Sprintf("%s 연구 필요", techNameFor(p, id))
 		}
 	}
 	return miss
@@ -237,7 +239,7 @@ func (g *Game) sfAgeUpDesc(p *Player) string {
 			g.count(p.ID, func(e *Ent) bool { return e.T == EBuilding && e.BK == t.Bld && e.Built }) == 0 {
 			st = fmt.Sprintf("미완료, %s 먼저 짓기", bn)
 		}
-		lines = append(lines, fmt.Sprintf("필요 연구: %s (%s) — %s", techNameFor(p, id), bn, st))
+		lines = append(lines, fmt.Sprintf("필요 연구: %s에서 %s 연구 — %s", bn, techNameFor(p, id), st))
 	}
 	have := map[BKind]bool{}
 	for _, e := range g.Kuli {

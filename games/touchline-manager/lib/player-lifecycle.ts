@@ -6,6 +6,7 @@ import {affiliationsFor} from './club-business';
 import {primeEnd,retirementAge} from './football-career-market';
 import {archiveRetirements,inheritOneSkill,removePlayers,type Lifecycle} from './retired-footballers';
 export type {Lifecycle} from './retired-footballers';
+import {compactHistory} from './save-compaction';
 export function nationalPlayerIds(g:Game){
  const ids=new Set(g.players.filter(p=>p.id.startsWith('natgen:')).map(p=>p.id));
  for(const record of g.lifecycle?.retired||[])ids.add(record.id);
@@ -98,5 +99,5 @@ export function settleLifecycle(g:Game):Game{
  const ids=new Set(out.players.map(p=>p.id));out={...out,lifecycle:l,shortlist:out.shortlist.filter(id=>ids.has(id)),registrations:undefined};
  out.tactics={...out.tactics,lineup:autoXI(out.players.filter(p=>p.teamId===out.teamId),out.tactics.formation,tacticRoles(out.tactics))};out.registrations={[out.teamId]:autoRegistration(out)};const valid=eligibleXI(out);if(valid.length===11)out.tactics.lineup=valid;
  if(out.career){const c=structuredClone(out.career);for(const [club,state]of Object.entries(c.clubArchive))state.tactics.lineup=autoXI(out.players.filter(p=>p.teamId===club),state.tactics.formation,tacticRoles(state.tactics));if(c.national){const n=c.national,pool=out.players.filter(p=>p.nation===n.country);n.squad=[...new Set([...autoXI(pool),...pool.sort((a,b)=>b.rating-a.rating).map(p=>p.id)])].slice(0,26);n.tactics.lineup=autoXI(pool.filter(p=>n.squad.includes(p.id)),n.tactics.formation,tacticRoles(n.tactics));}out={...out,career:c};}
- return notify(out,'아카데미·선수 세대 교체',`${year}년 선수단을 갱신했습니다. 은퇴 선수를 기록하고 각 구단의 유소년을 충원했습니다. 누적 생성 ${l.created.toLocaleString()}명.`+(released?` 다른 구단의 정원을 넘는, 출전 기록이 없는 유소년 ${released.toLocaleString()}명을 방출했습니다.`:''));
+ return compactHistory(notify(out,'아카데미·선수 세대 교체',`${year}년 선수단을 갱신했습니다. 은퇴 선수를 기록하고 각 구단의 유소년을 충원했습니다. 누적 생성 ${l.created.toLocaleString()}명.`+(released?` 다른 구단의 정원을 넘는, 출전 기록이 없는 유소년 ${released.toLocaleString()}명을 방출했습니다.`:'')));
 }

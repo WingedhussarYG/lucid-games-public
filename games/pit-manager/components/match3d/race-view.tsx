@@ -6,6 +6,7 @@ import type {Game,Track} from '@/lib/types';
 import {SIM_SECONDS_PER_REAL_SECOND,driverOf,teamOf} from '@/lib/game';
 import {localiseText} from '../language-provider';
 import {TrackView} from '../track-view';
+import {teamLivery} from '@/lib/car-livery';
 import {loadRace3D,race3dPrefs,webglSupported,type RaceViewMode} from './loader';
 import type {RaceFrame,RaceView as Scene} from './racing/index';
 import './match3d.css';
@@ -35,9 +36,6 @@ export function RaceScene({g,track}:{g:Game;track:Track}){
   {view.notice==='lower'&&<span className="match3d-note" role="status">기기 성능에 맞춰 3D 화질을 낮췄습니다.</span>}
  </div>{three?<><Race3D g={g} track={track} view={view}/><p className="match3d-help">3D 화면은 레이스 기록을 바탕으로 연출한 장면입니다. 물리 시뮬레이션이 아니며, 레이스 결과는 2D와 같습니다. 끌기: 회전 · 휠 또는 두 손가락: 확대 · 두 번 누르기: 원래대로</p></>:<TrackView g={g} track={track} enlarged/>}</div>;
 }
-// A 3D car is drawn far larger than its real size on this map scale, so the starting grid (8 m slots behind the
-// line) is stretched out to keep the cars from sitting inside each other; once over the line distances are true.
-const gridSpread=(distance:number)=>distance<0?distance*7:distance;
 const Race3D=memo(function Race3D({g,track,view}:{g:Game;track:Track;view:View}){
  const box=useRef<HTMLDivElement|null>(null),latest=useRef(g),received=useRef(Date.now()),scene=useRef<Scene|null>(null),[ready,setReady]=useState(false);
  if(latest.current!==g){latest.current=g;received.current=Date.now();}
@@ -50,12 +48,12 @@ const Race3D=memo(function Race3D({g,track,view}:{g:Game;track:Track;view:View})
    const g=latest.current,r=g.weekend?.race;if(!r)return null;
    frame.key=`${round}:${r.kind}:${r.initialSeed}`;frame.wet=r.weather.wetness;
    const live=!r.paused&&!r.finished&&r.flag!=='red',ahead=live?r.fraction+Math.min(.2,(Date.now()-received.current)/1000)*SIM_SECONDS_PER_REAL_SECOND*r.speed:0;
-   frame.cars=r.cars.filter(c=>c.status!=='dns').map(c=>{const running=live&&c.status==='running',pit=c.pit;return {id:c.driver,progress:gridSpread(c.distance+(running?c.speed*ahead:0))/track.length,offset:pit?Math.sin(Math.min(1,pit.elapsed/pit.duration)*Math.PI)*25:c.line,colour:teamOf(g,c.team).color,own:c.team===g.teamId,out:c.status==='retired'||c.status==='dsq',label:localiseText(driverOf(g,c.driver).short)};});
+   frame.cars=r.cars.filter(c=>c.status!=='dns').map(c=>{const running=live&&c.status==='running',pit=c.pit,driver=driverOf(g,c.driver);return {id:c.driver,progress:(c.distance+(running?c.speed*ahead:0))/track.length,line:c.line,pit:pit?Math.sin(Math.min(1,pit.elapsed/pit.duration)*Math.PI):0,livery:teamLivery(teamOf(g,c.team)),number:driver.number,seat:c.seat,tyre:pit?.serviced?pit.tyre:c.tyre,own:c.team===g.teamId,out:c.status==='retired'||c.status==='dsq',label:localiseText(driver.short)};});
    return frame;
   };
   loadRace3D().then(({createRace3D})=>{
    if(gone)return;
-   made=scene.current=createRace3D({container,camera:race3dPrefs.camera('tv'),tier:race3dPrefs.fixed()?0:race3dPrefs.tier(),giveUp:!race3dPrefs.keep(),adapt:!race3dPrefs.fixed(),points:track.points,read,
+   made=scene.current=createRace3D({container,camera:race3dPrefs.camera('tv'),tier:race3dPrefs.fixed()?0:race3dPrefs.tier(),giveUp:!race3dPrefs.keep(),adapt:!race3dPrefs.fixed(),points:track.points,length:track.length,read,
     onTier:tier=>{race3dPrefs.setTier(tier);lowered();},onFail:reason=>fail(reason==='slow'?'slow':'unsupported')});
    (window as unknown as {__lucidRace3D?:Scene|null}).__lucidRace3D=made;setReady(true);
   }).catch(error=>{console.warn('3D race view unavailable',error);if(!gone)fail('unsupported');});

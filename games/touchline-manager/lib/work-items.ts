@@ -11,7 +11,7 @@ import {boardTrustView} from './board-trust';
 import {readinessView} from './tactical-readiness';
 import {clubUnavailable} from './player-development';
 
-export type WorkKind='lineup'|'board'|'cash'|'cash-floor'|'injury'|'contract'|'window'|'payment'|'readiness'|'prep'|'sponsor';
+export type WorkKind='offer'|'lineup-plan'|'lineup'|'board'|'cash'|'cash-floor'|'injury'|'contract'|'window'|'payment'|'readiness'|'prep'|'sponsor';
 export type WorkOwner='감독'|'구단주'|'재무 담당'|'의료진'|'스카우트'|'이사회';
 export type WorkView='tactics'|'training'|'squad'|'transfers'|'finance'|'owner'|'home'|'office';
 export type WorkItem={id:string;kind:WorkKind;required:boolean;title:string;detail:string;due?:string;assignee:WorkOwner;impact:string;action:{view:WorkView;label:string};count:number;key?:string};
@@ -56,6 +56,12 @@ export function workItems(g:Game):WorkItem[]{
   if(changed.length)add({id:'readiness',kind:'readiness',required:false,title:'바뀐 전술 적응',detail:`${changed.length}개 부분 · 경기력 −${r.penalty.toFixed(1)}`,due:fday,assignee:'감독',impact:'전술 훈련이나 경기로 이해도가 오를 때까지 경기력이 조금 낮습니다.',action:{view:'training',label:'훈련'}});
   if(f&&fday&&daysBetween(g.day,fday)<=3){const opp=f.h===g.teamId?f.a:f.h;if(r.prep?.opponent!==opp)add({id:'prep',kind:'prep',required:false,title:'다음 경기 준비',detail:teamName(g.teams.find(t=>t.id===opp)),due:fday,assignee:'감독',impact:'경기 준비 훈련은 다음 상대에게만 효과가 있습니다.',action:{view:'training',label:'훈련'}});}}
  if(g.office&&owning(g)){const offers=g.office.sponsors.filter(s=>s.status==='offer');if(offers.length)add({id:'sponsor',kind:'sponsor',required:false,title:'스폰서 제안 검토',detail:`${offers.length}건`,assignee:'구단주',impact:'수락하지 않은 제안은 수입 전망에 넣지 않습니다.',action:{view:'office',label:'구단 사무국'},count:offers.length});}
+ // MK-01/02: offers that wait for the user (a counter to answer, an agreement to sign) or for the other side.
+ const offers=(g.offers?.offers||[]).filter(o=>o.club===g.teamId&&['countered','agreed','pending'].includes(o.status)),todo=offers.filter(o=>o.status!=='pending');
+ if(offers.length&&managing(g))add({id:'offer',kind:'offer',required:false,title:todo.length?'영입 제안 응답 필요':'영입 제안 답변 대기',detail:todo.length?`처리할 제안 ${todo.length}건 · 대기 ${offers.length-todo.length}건`:`대기 ${offers.length}건`,due:offers.map(o=>o.status==='agreed'?o.expires||o.deadline:o.deadline).sort()[0],key:'offer:'+todo.map(o=>o.id+':'+o.status+':'+o.round).sort().join(','),assignee:'스카우트',impact:todo.length?'기한 안에 서명하거나 답하지 않으면 제안이 만료되고 예약이 풀립니다.':'답변이 올 때까지 예약된 예산은 다른 영입에 쓸 수 없습니다.',action:{view:'transfers',label:'이적 시장'},count:offers.length});
+ // CM-06: today's exceptions to the planned eleven, with reasons
+ const exceptions=g.lineupPlan?.exceptions||[];
+ if(exceptions.length&&managing(g))add({id:'lineup-plan',kind:'lineup-plan',required:false,title:'오늘만 바뀐 선발',detail:`대체 ${exceptions.length}명 · 복귀하면 원래 계획으로`,assignee:'감독',impact:'원래 선발 계획은 보존됩니다. 빠진 선수가 다시 뛸 수 있으면 자동으로 돌아갑니다.',action:{view:'tactics',label:'전술 보기'},count:exceptions.length});
  return out.sort((a,b)=>Number(b.required)-Number(a.required)||(a.due||'9999').localeCompare(b.due||'9999'));
 }
 /** Recent messages with the same title folded into one line with a count (newest first). */
@@ -63,7 +69,7 @@ export function groupedMessages(g:Game,limit=8){const map=new Map<string,{title:
 const delegationOf=(g:Game)=>({...DEFAULT_DELEGATION,...g.delegation,stopOn:{...DEFAULT_DELEGATION.stopOn,...g.delegation?.stopOn}});
 /** Items that stop delegated auto-progress: every required item, plus the optional ones the user chose. The line-up is
  * not one of them: while the run is delegated the staff pick the eleven, as they always have. */
-export function stopItems(g:Game){const d=delegationOf(g);return workItems(g).filter(x=>x.kind!=='lineup'&&(x.required||(x.kind==='injury'&&d.stopOn.injury&&x.detail.includes('주전'))||(x.kind==='contract'&&d.stopOn.contract&&!!x.due&&daysBetween(g.day,x.due)<=30)||(x.kind==='window'&&d.stopOn.window&&!!x.due&&daysBetween(g.day,x.due)<=7)||(x.kind==='readiness'&&d.stopOn.readiness)));}
+export function stopItems(g:Game){const d=delegationOf(g);return workItems(g).filter(x=>x.kind!=='lineup'&&(x.required||(x.kind==='injury'&&d.stopOn.injury&&x.detail.includes('주전'))||(x.kind==='contract'&&d.stopOn.contract&&!!x.due&&daysBetween(g.day,x.due)<=30)||(x.kind==='window'&&d.stopOn.window&&!!x.due&&daysBetween(g.day,x.due)<=7)||(x.kind==='readiness'&&d.stopOn.readiness)||(x.kind==='offer'&&x.key!=='offer:')));}
 /** Keys of the stop items present when a run starts; only new ones (a new item, or a new player in a grouped one) stop it. */
 const keyOf=(x:WorkItem)=>x.key||x.id;
 export const stopKeys=(g:Game)=>stopItems(g).map(keyOf);

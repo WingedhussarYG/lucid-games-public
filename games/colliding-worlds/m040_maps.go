@@ -44,6 +44,7 @@ type mapCtx struct {
 	order  []int
 	fords  [][3]float64
 	lanes  []bool
+	linked bool // linkStarts joined the starts (m040_maps.go unblockStarts)
 	resv   []bool
 	a0     float64
 	biome  int
@@ -1380,11 +1381,11 @@ func (c *mapCtx) linkStarts() {
 		}
 		return 0
 	}
-	for pass := 0; pass < len(c.starts); pass++ {
+	search := func() (dist, from []int32) {
 		s0 := c.starts[0]
 		src := int32(m.I(s0.X+2, s0.Y+2))
-		dist := make([]int32, n*n)
-		from := make([]int32, n*n)
+		dist = make([]int32, n*n)
+		from = make([]int32, n*n)
 		for i := range dist {
 			dist[i] = 1 << 30
 		}
@@ -1421,6 +1422,10 @@ func (c *mapCtx) linkStarts() {
 				}
 			}
 		}
+		return dist, from
+	}
+	for pass := 0; pass < len(c.starts); pass++ {
+		dist, from := search()
 		fixed := false
 		for _, s := range c.starts[1:] {
 			t := int32(m.I(s.X+2, s.Y+2))
@@ -1440,6 +1445,103 @@ func (c *mapCtx) linkStarts() {
 					}
 				}
 			}
+			fixed = true
+			break
+		}
+		if !fixed {
+			break
+		}
+	}
+	c.linked = true
+}
+
+// unblockStarts runs after the resources are placed, on maps whose starts linkStarts joined.
+// linkStarts counts any non-forest land as open, so a narrow natural gap it relied on can be
+// plugged afterwards by a grove or a mine cluster, walling a start in (amazon, seed 90001).
+// The cheapest way through, counting each blocking tree or resource tile, is opened by removing
+// only those tiles; starts that are already joined are left exactly as generated.
+func (g *Game) unblockStarts(starts []Pt) {
+	if g.mctx == nil || !g.mctx.linked || len(starts) < 2 {
+		return
+	}
+	m := g.Map
+	n := m.W * m.H
+	nat := func(i int) *Ent {
+		if o := m.Occ[i]; o != 0 {
+			if e := g.byID[int(o)]; e != nil && e.T == ENature {
+				return e
+			}
+		}
+		return nil
+	}
+	cost := func(i int) int32 {
+		switch {
+		case m.T[i] == TWater:
+			return 1 << 20 // deep water: never (linkStarts already gave every start a land or ford route)
+		case m.Occ[i] == 0:
+			return 0
+		case nat(i) != nil:
+			return 1
+		}
+		return 0 // the start's own buildings
+	}
+	for pass := 0; pass < len(starts); pass++ {
+		src := m.I(starts[0].X+2, starts[0].Y+2)
+		dist := make([]int32, n)
+		from := make([]int32, n)
+		for i := range dist {
+			dist[i] = 1 << 30
+		}
+		dist[src], from[src] = 0, -1
+		front, dq := []int32{int32(src)}, []int32{}
+		for len(front) > 0 || len(dq) > 0 {
+			var cur int32
+			if len(front) > 0 {
+				cur, front = front[len(front)-1], front[:len(front)-1]
+			} else {
+				cur, dq = dq[0], dq[1:]
+			}
+			cx, cy := int(cur)%m.W, int(cur)/m.W
+			for _, d := range dirs8[:4] {
+				x, y := cx+d[0], cy+d[1]
+				if !m.In(x, y) {
+					continue
+				}
+				j := m.I(x, y)
+				w := cost(j)
+				if w >= 1<<20 || dist[cur]+w >= dist[j] {
+					continue
+				}
+				dist[j], from[j] = dist[cur]+w, cur
+				if w == 0 {
+					front = append(front, int32(j))
+				} else {
+					dq = append(dq, int32(j))
+				}
+			}
+		}
+		fixed := false
+		for _, s := range starts[1:] {
+			t := m.I(s.X+2, s.Y+2)
+			if dist[t] == 0 || dist[t] >= 1<<20 {
+				continue
+			}
+			drop := map[int]bool{}
+			for i := int32(t); i >= 0; i = from[i] {
+				if e := nat(int(i)); e != nil {
+					drop[e.ID] = true
+					m.Occ[i] = 0
+				}
+			}
+			out := g.Kuli[:0]
+			for _, e := range g.Kuli {
+				if drop[e.ID] {
+					delete(g.byID, e.ID)
+					continue
+				}
+				out = append(out, e)
+			}
+			g.Kuli = out
 			fixed = true
 			break
 		}

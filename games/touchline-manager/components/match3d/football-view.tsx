@@ -64,10 +64,14 @@ export const FootballMatch3D=memo(function FootballMatch3D({g,view}:{g:Game;view
    const now=performance.now();for(let i=0;i<22;i++){const p=matchPlacement(g,m,i,now);frame.targets[i*2]=p.x;frame.targets[i*2+1]=p.y;}
    return frame;
   };
-  const g0=latest.current,kit=(id:string)=>{const k=clubKit(g0.teams.find(t=>t.id===id));return {primary:k?.primary||'#345e70',secondary:k?.secondary||'#e8edee',accent:k?.accent};};
-  loadFootball3D().then(({createFootballMatch3D})=>{
+  const g0=latest.current;
+  Promise.all([loadFootball3D(),import('@/lib/kit-colours')]).then(([{createFootballMatch3D},{teamKits,matchKits}])=>{
    if(gone)return;
-   made=scene.current=createFootballMatch3D({container,camera:match3dPrefs.camera('broadcast'),tier:match3dPrefs.fixed()?0:match3dPrefs.tier(),giveUp:!match3dPrefs.keep(),adapt:!match3dPrefs.fixed(),home:kit(home),away:kit(away),ownEnd:own===away?1:-1,read,
+   // a created club wears the colours chosen at its founding; a fixed club identity (crest kit) wears that kit;
+   // every other club its real strips from the table, the visitors changing strip when the shirts clash
+   const kits=(id:string)=>{const t=g0.teams.find(t=>t.id===id),k=clubKit(t);return teamKits(t,t&&(t.foundation||k?.crest)?k:undefined);};
+   const worn=matchKits(kits(home),kits(away));container.dataset.awayKit=worn.awayChoice;
+   made=scene.current=createFootballMatch3D({container,camera:match3dPrefs.camera('broadcast'),tier:match3dPrefs.fixed()?0:match3dPrefs.tier(),giveUp:!match3dPrefs.keep(),adapt:!match3dPrefs.fixed(),home:worn.home,away:worn.away,ownEnd:own===away?1:-1,read,
     onTier:tier=>{match3dPrefs.setTier(tier);lowered();},onFail:reason=>fail(reason==='slow'?'slow':'unsupported')});
    (window as unknown as {__lucidMatch3D?:FootballView|null}).__lucidMatch3D=made;setReady(true);
   }).catch(error=>{console.warn('3D match view unavailable',error);if(!gone)fail('unsupported');});

@@ -564,7 +564,7 @@ def campaigns(ctx, M):
     rows = []
     for i, c in chrono:
         slug = slugs[c['cont']]
-        rows.append((['<a href="%s.html#k-%d">%s</a>' % (slug, i, esc(G(ctx, c['name']))), esc(c['era']),
+        rows.append((['<a href="%s.html#k-%d">%s</a>' % (slug, i, esc(G(ctx, c['name']))), esc(G(ctx, c['era'])),
                       '<a href="%s.html">%s</a>' % (slug, esc(G(ctx, c['cont']))), esc(G(ctx, c['civName'])), str(len(c['ms'])),
                       esc(G(ctx, c['desc']))], 'class="it"'))
     b.append('<section class="grp">%s%s</section>' % (
@@ -586,7 +586,7 @@ def campaigns(ctx, M):
             civ = ''
             if c['civName']:
                 civ = '<a href="%s.html#c-%s">%s</a>' % (CIV_SLUG[1 if c['civ'] in M.anc else 0], esc(c['civ']), esc(G(ctx, c['civName'])))
-            b.append(kv([(t('civ'), civ), (t('era'), esc(c['era'])), (t('desc'), esc(G(ctx, c['desc'])))]))
+            b.append(kv([(t('civ'), civ), (t('era'), esc(G(ctx, c['era']))), (t('desc'), esc(G(ctx, c['desc'])))]))
             ctx.add_search(name, '%s · %s · %s' % (ctx.titles[GAME], t('p_campaigns'), cn), '%s.html#k-%d' % (slug, i))
             for mi, m in enumerate(c['ms']):
                 title = G(ctx, m['title'])
@@ -605,7 +605,7 @@ def campaigns(ctx, M):
                     objs.append('<li%s>%s%s</li>' % (' class="%s"' % cls if cls else '', esc(G(ctx, o['text'])),
                                                     ' <small>(%s)</small>' % esc(ctx.join(marks)) if marks else ''))
                 b.append('<details class="m it" id="%s"><summary>%d. %s%s</summary>%s%s<h4>%s</h4><ul class="obj">%s</ul>%s</details>' % (
-                    mid, mi + 1, esc(title), ' <small>%s</small>' % esc(str(m['year'])) if m.get('year') else '',
+                    mid, mi + 1, esc(title), ' <small>%s</small>' % esc(G(ctx, str(m['year']))) if m.get('year') else '',
                     ''.join(p(esc(G(ctx, x))) for x in m['brief'] or []), kv(info), esc(t('objectives')), ''.join(objs),
                     ('<h4>%s</h4>%s' % (esc(t('tips')), ul(esc(G(ctx, x)) for x in m['guide']))) if m.get('guide') else ''))
                 ctx.add_search(title, '%s · %s' % (name, t('missions')), '%s.html#%s' % (slug, mid))

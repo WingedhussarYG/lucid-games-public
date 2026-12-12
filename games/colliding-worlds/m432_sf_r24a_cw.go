@@ -74,6 +74,64 @@ func sfAgeNeedMerged(f *SFFaction, kinds []BKind) []BKind {
 	return out
 }
 
+// sfAgeNeedSubs: buildings that stand in for the tier-up list when a faction can build fewer than
+// two of its entries (e.g. the 3→4 list for factions without a siege works, shrine or special hall).
+// Ordered from the most "late-tier" building down; only kinds the faction can build by then are used.
+var sfAgeNeedSubs = []BKind{BTech, BShieldGen, BAirbase, BPowerGen, BMarket, BBlacksmith, BStable, BArchery, BDock}
+
+// sfBldReachable: the civ can build k at this tier, and so can it build every prerequisite on the way.
+func sfBldReachable(c *CivData, age int, k BKind) bool {
+	for depth := 0; k >= 0 && depth < 8; depth++ {
+		if k != BTownCenter && !c.HasBuilding(sfBldData(k)) || bdefs[k].Age > age {
+			return false
+		}
+		req := bdefs[k].Req
+		if f := sfOf(c); f != nil {
+			if r, ok := f.BldReq[k]; ok {
+				req = r
+			}
+		}
+		k = req
+	}
+	return k < 0
+}
+
+// sfAgeNeedBuildable: the tier-up "2 of these" list an SF faction actually gets. The list shown and the
+// list AgeReady counts are both this one: kinds the civ cannot build (or not yet at this tier) are
+// dropped (prerequisites included), and if fewer than two remain, buildable substitutes are added so the requirement can be met
+// without falling back to the stronghold alternative.
+func sfAgeNeedBuildable(c *CivData, age int, kinds []BKind) []BKind {
+	if c == nil || len(kinds) == 0 {
+		return kinds
+	}
+	kinds = sfAgeNeedMerged(sfOf(c), kinds)
+	// an entry counts only when the faction can build it by this tier together with its own
+	// prerequisites: e.g. the 비룡 둥지 / 맹금 횃대 of fwc_talons, fwc_aurelian, fwc_transylvania and
+	// fwc_veinguard needs their shrine, a tier-3 building, so it is not offered for tier 2→3
+	f := sfOf(c)
+	can := func(k BKind) bool {
+		return c.HasBuilding(sfBldData(k)) && bdefs[k].Age <= age && sfBldReachable(c, age, k) && (f == nil || sfBldOK(f, k))
+	}
+	out := make([]BKind, 0, len(kinds)+2)
+	have := map[BKind]bool{}
+	for _, k := range kinds {
+		if can(k) && !have[k] {
+			have[k] = true
+			out = append(out, k)
+		}
+	}
+	for _, k := range sfAgeNeedSubs {
+		if len(out) >= 2 {
+			break
+		}
+		if can(k) && !have[k] {
+			have[k] = true
+			out = append(out, k)
+		}
+	}
+	return out
+}
+
 func init() {
 	for fac := range r24aFortress {
 		sfAddUnitsLast(fac, r24aZRAFinal)

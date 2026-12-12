@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"math"
 	"sort"
 )
@@ -209,7 +210,7 @@ func init() {
 			old := b.Owner
 			g.convertOwner(b, e.Owner)
 			b.BQueue = nil
-			g.FX = append(g.FX, &FX{X: b.CX(), Y: b.CY(), Z: 1, Dur: 1.5, Kind: 2, Text: "항목", Col: p.Color})
+			g.FX = append(g.FX, &FX{X: b.CX(), Y: b.CY(), Z: 1, Dur: 1.5, Kind: 2, Text: "점령", Col: p.Color})
 			if old == g.Human {
 				g.msg("엔지니어가 건물을 점령했습니다!", hexc(0xff8080))
 			}
@@ -359,7 +360,7 @@ func sofiInfiltrate(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 		return false
 	}
 	q := g.P[b.Owner]
-	txt := "항목"
+	txt := "잠입"
 	switch {
 	case b.BK == BMining || b.BK == BTownCenter || b.BK == BLumber || b.BK == BMill:
 
@@ -368,7 +369,7 @@ func sofiInfiltrate(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 			q.Res[i] -= v
 			p.Res[i] += v
 		}
-		txt = "항목"
+		txt = "자원 탈취"
 	case b.BK == BHouse:
 
 		for _, o := range g.Kuli {
@@ -376,7 +377,7 @@ func sofiInfiltrate(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 				o.StunT = math.Max(o.StunT, g.Time+20)
 			}
 		}
-		txt = "항목"
+		txt = "방어 시설 마비"
 	case b.BK == BTech:
 
 		if f := sfByKey["cw_allies"]; f != nil {
@@ -386,7 +387,7 @@ func sofiInfiltrate(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 				}
 			}
 		}
-		txt = "항목"
+		txt = "특공대 합류"
 	case b.BK == BUniversity || b.BK == BSpecA || b.BK == BSpecB || b.BK == BWonder || b.BK == BMarket:
 
 		for _, s := range sfSupers(q) {
@@ -397,17 +398,17 @@ func sofiInfiltrate(g *Game, e *Ent, a *SFAbility, x, y float64, t *Ent) bool {
 			}
 		}
 		g.abMarkVisible(e.Owner, b.CX(), b.CY(), 10)
-		txt = "항목"
+		txt = "지원 능력 초기화"
 	default:
 
 		b.StunT = math.Max(b.StunT, g.Time+30)
-		txt = "항목"
+		txt = "가동 정지"
 	}
 	g.FX = append(g.FX, &FX{X: b.CX(), Y: b.CY(), Z: 1, Dur: 1.6, Kind: 2, Text: txt, Col: p.Color})
 	if b.Owner == g.Human {
 		g.msg("적 스파이가 기지에 잠입했습니다!", hexc(0xff8080))
 	} else if e.Owner == g.Human {
-		g.msg("항목"+txt, sofiColGold)
+		g.msg(fmt.Sprintf("스파이 작전 성공: %s", txt), sofiColGold)
 	}
 	g.snd(sChime, b.CX(), b.CY(), e.Owner)
 	g.removeQuiet(e)

@@ -2,6 +2,8 @@
 // read the abilities of the players involved. Pure helpers; the tick itself stays in game.ts.
 import type {Game,Match,Player,Tactics} from './game';
 import {abilityValues} from './player-abilities';
+import {groupExtra} from './player-growth';
+import {aiShape} from './team-shape';
 import {canonicalPosition} from './formations';
 import {teamEffects} from './tactical-roles';
 
@@ -17,13 +19,13 @@ function fnv(s:string){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h
 const PROFILE:Record<string,[number,number,number,number]>={ // shooting, passing, dribbling, defending
  GK:[-45,-22,-40,-40],CB:[-27,-9,-14,5],LB:[-22,-5,-5,1],RB:[-22,-5,-5,1],LWB:[-19,-4,-3,-2],RWB:[-19,-4,-3,-2],
  DM:[-14,2,-5,1],CM:[-8,4,-1,-7],AM:[-3,5,3,-20],LM:[-7,2,3,-13],RM:[-7,2,3,-13],LW:[-1,-1,6,-27],RW:[-1,-1,6,-27],SS:[2,1,3,-28],ST:[5,-7,0,-32]};
-const cache=new WeakMap<Player,{rating:number;skills:Skills}>();
+const cache=new WeakMap<Player,{rating:number;growth?:Player['growth'];skills:Skills}>();
 /**
  * The five abilities the match engine reads, 1–99. Detailed ability data is used where the player has it;
  * otherwise the position profile plus a fixed personal trait (same player, same values, every time).
  */
 export function matchSkills(p:Player):Skills{
- const hit=cache.get(p);if(hit&&hit.rating===p.rating)return hit.skills;
+ const hit=cache.get(p);if(hit&&hit.rating===p.rating&&hit.growth===p.growth)return hit.skills;
  const pos=canonicalPosition(p.pos),profile=PROFILE[pos]||PROFILE.CM,known=abilityValues(p),keeper=pos==='GK';
  const trait=(key:string)=>fnv(p.id+':'+key)%13-6;
  // Personal traits balance out: a better finisher of the same rating is a weaker passer or carrier.
@@ -31,8 +33,11 @@ export function matchSkills(p:Player):Skills{
  const base=(i:number)=>p.rating+profile[i]+(keeper?0:traits[i]-mean);
  const skills:Skills={shooting:clamp(known?.shooting??base(0)),passing:clamp(known?.passing??base(1)),dribbling:clamp(known?.dribbling??base(2)),defending:clamp(known?.defending??base(3)),
   keeping:clamp(keeper?known?.keeping??p.rating+trait('keeping')/2:12)};
+ // DV-02: ability groups grow and age apart (lib/player-growth.ts).
+ if(!keeper){skills.shooting=clamp(skills.shooting+groupExtra(p,'attack'));skills.dribbling=clamp(skills.dribbling+groupExtra(p,'attack')*.7+groupExtra(p,'physical')*.3);skills.passing=clamp(skills.passing+groupExtra(p,'passing'));skills.defending=clamp(skills.defending+groupExtra(p,'defence'));}
+ else skills.keeping=clamp(skills.keeping+groupExtra(p,'keeping'));
  for(const k of MATCH_SKILLS)skills[k]=Math.round(skills[k]);
- cache.set(p,{rating:p.rating,skills});return skills;
+ cache.set(p,{rating:p.rating,growth:p.growth,skills});return skills;
 }
 const mean=(a:number[])=>a.length?a.reduce((s,x)=>s+x,0)/a.length:0;
 /**
@@ -63,7 +68,7 @@ export function aiResponse(g:Game,team:string,ids:string[],rivalIds:string[],byI
 /** Tactics of both sides for this match: [home, away]. The user's side is the saved plan; the other is `aiTactics`. */
 export function matchTactics(g:Game,m:Match,byId:Map<string,Player>):[Tactics,Tactics]{
  const userSide=(team:string)=>team===g.teamId&&g.career?.clubJob!==null,user=userSide(m.home)?g.tactics:userSide(m.away)?g.tactics:undefined;
- const side=(team:string,ids:string[],rival:string[])=>userSide(team)?g.tactics:aiTactics(g,team,ids,rival,byId,user);
+ const side=(team:string,ids:string[],rival:string[])=>userSide(team)?g.tactics:aiShape(aiTactics(g,team,ids,rival,byId,user));
  return [side(m.home,m.homeXI,m.awayXI),side(m.away,m.awayXI,m.homeXI)];
 }
 /** Strength bonus and in-match fitness drain of a plan; identical for the user and the opponent. */

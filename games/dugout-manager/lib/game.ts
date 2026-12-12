@@ -7,7 +7,12 @@ import {ensureContracts,processContractDay,canRegister,contractOf} from './contr
 import {ensureRedistribution,processRedistributionDay,pendingRedistribution} from './redistribution';
 import {migrateCareerRatings} from './player-career';
 import {ownerBudgetMultiplier} from './owner-profile';
-import {migratePeople,officeDay} from './office-adapter';
+import {migratePeople,officeDay,ensureGameOffice,officePort} from './office-adapter';
+import {officeEntry} from './club-office';
+import {supportContext} from './parent-support';
+import {seasonDividend} from './parent-dividend';
+import {EDITION as SUPPORT_EDITION} from './support-edition';
+import {SUPPORT_GAME} from './support-ledger';
 import {foundClub} from './club-founding';
 import type {TeamDesign} from './team-design';
 import type {Game,Database,Player,Team,Position,Fixture,LeagueId,Stats} from './baseball-types';
@@ -22,9 +27,13 @@ import {createMatch,finishMatch,commitResult} from './match';
 import {initializeWorld,recordFixture,world} from './world';
 import {ensureDrafts,processDraftDay,pendingDraft,rolloverPlayers} from './draft';
 import {accruePayroll,settleTax,monthlyOperations} from './finances';
+import {processFreeAgentOffers} from './fa-offers';
 import {ensureAffiliations,affiliateMonthly} from './affiliates';
 import {processAIMarket} from './ai-market';
 import {reviewFreeAgents} from './retirements';
+import {processTalks} from './trade-talks';
+import {promiseDay} from './role-promises';
+import {aiRenewals} from './ai-plans';
 
 export type Setup={nationalSquad?:NationalSquad;founding?:TeamDesign;manager:string;title:string;teamId:string;mode:'manager'|'owner';sandbox:boolean;job:'club'|'national'|'both';nation:string;wealth:number;ownerStyle:string};
 import {generatePlayer,positions} from './generation';
@@ -114,7 +123,7 @@ export function afterResult(g:Game,attended?:Fixture){
  }
  progressNationals(g);progressPlayoffs(g);settleBoard(g);g.news=g.news.slice(0,80);
 }
-export function nextDay(g:Game){initializeWorld(g);migrateCareerRatings(g);processContractDay(g);processRedistributionDay(g);if(pendingRedistribution(g))throw Error('이적 시장의 재분배 드래프트에서 지명하거나 위임하세요.');processDraftDay(g);if(pendingDraft(g))throw Error('신인 드래프트에서 지명을 완료하거나 스카우트에게 위임하세요.');if(g.match)throw Error('진행 중인 경기 결과부터 확정하세요.');const own=nextFixture(g);if(own&&own.date<=g.day)throw Error('오늘 배정된 경기를 먼저 진행하세요.');afterResult(g);accruePayroll(g);advancePlayerDay(g,g.day);g.day=addDays(g.day,1);for(const p of g.players)mirrorHealth(g,p);progressNationals(g);for(const p of g.players){if(p.contract?.status!=='normal')continue;const t=g.teams.find(t=>t.id===p.team);if(g.day.endsWith('-01')&&p.level!=='active'&&p.age<26&&overall(p)<p.potential){const gain=.4+(t?.facilities.training||1)*.15+(t?.staff.coach||60)/200;const grow=(v:number)=>Math.round(clamp(v+gain,1,p.potential)*100)/100;p.contact=grow(p.contact);p.power=grow(p.power);p.stuff=grow(p.stuff);p.control=grow(p.control);}}
+export function nextDay(g:Game){initializeWorld(g);migrateCareerRatings(g);processContractDay(g);processRedistributionDay(g);if(pendingRedistribution(g))throw Error('이적 시장의 재분배 드래프트에서 지명하거나 위임하세요.');processDraftDay(g);if(pendingDraft(g))throw Error('신인 드래프트에서 지명을 완료하거나 스카우트에게 위임하세요.');if(g.match)throw Error('진행 중인 경기 결과부터 확정하세요.');const own=nextFixture(g);if(own&&own.date<=g.day)throw Error('오늘 배정된 경기를 먼저 진행하세요.');afterResult(g);accruePayroll(g);advancePlayerDay(g,g.day);g.day=addDays(g.day,1);processFreeAgentOffers(g);processTalks(g);promiseDay(g);for(const p of g.players)mirrorHealth(g,p);progressNationals(g);/* DV-02: growth is the weekly development (player-development.ts) */
  if(g.day.endsWith('-01')){refreshOffers(g);monthlyOperations(g);affiliateMonthly(g);}
  processContractDay(g);processRedistributionDay(g);processAIMarket(g);processDraftDay(g);if(g.day===`${g.year}-12-01`)settleTax(g);
  for(const p of g.postings)if(p.status==='open'&&p.expires<g.day){p.status='expired';g.news.unshift({date:g.day,text:'포스팅 협상 기간이 종료되어 원소속팀에 잔류합니다.'});}reviewFreeAgents(g);officeDay(g);settleBoard(g);return g;}
@@ -147,6 +156,10 @@ export function advanceToNext(g:Game,maxDays=370,throughOffseason=false){
  }
  return g;
 }
-export function nextSeason(g:Game){if(g.match||g.fixtures.some(f=>!f.done&&f.date<=`${g.year}-12-31`))throw Error('남은 시즌 경기를 먼저 마치세요.');processDraftDay(g,true);settleTax(g);const opening=`${g.year+1}-03-01`;for(let day=g.day;day<opening;day=addDays(day,1)){g.day=day;processContractDay(g);processRedistributionDay(g);if(pendingRedistribution(g))return g;advancePlayerDay(g,day);if(day.endsWith('-01')){g.day=day;monthlyOperations(g);affiliateMonthly(g);officeDay(g);}}closeBoardSeason(g);for(const lid of ['GLB','KDL','JDL','TDL'] as LeagueId[])for(const r of standings(g,lid))g.history.push({year:g.year,...r});g.year++;g.day=opening;g.round=0;paySponsors(g);const outgoingClubs=new Map(g.players.map(p=>[p.id,p.team]));for(const p of g.players){mirrorHealth(g,p);p.age++;p.stats=ZERO();p.demotions=0;p.fatigue=0;const c=contractOf(g,p);if(c.league!=='GLB')p.service+=p.level==='active'?1:0;if(c.proDays>=90)c.fullSeasons++;if(!p.internationalOnly&&p.contractEnd<g.year&&c.status!=='restricted'&&!(c.rule5&&!c.rule5.complete)&&!(c.second&&!c.second.complete)){p.team='FA';p.level='reserve';p.forty=false;}}
+export function nextSeason(g:Game){if(g.match||g.fixtures.some(f=>!f.done&&f.date<=`${g.year}-12-31`))throw Error('남은 시즌 경기를 먼저 마치세요.');processDraftDay(g,true);settleTax(g);const opening=`${g.year+1}-03-01`;for(let day=g.day;day<opening;day=addDays(day,1)){g.day=day;processContractDay(g);processRedistributionDay(g);if(pendingRedistribution(g))return g;advancePlayerDay(g,day);if(day.endsWith('-01')){g.day=day;monthlyOperations(g);affiliateMonthly(g);officeDay(g);}}closeBoardSeason(g);payParentDividend(g);for(const lid of ['GLB','KDL','JDL','TDL'] as LeagueId[])for(const r of standings(g,lid))g.history.push({year:g.year,...r});aiRenewals(g);g.year++;g.day=opening;g.round=0;processFreeAgentOffers(g);processTalks(g);paySponsors(g);const outgoingClubs=new Map(g.players.map(p=>[p.id,p.team]));for(const p of g.players){mirrorHealth(g,p);p.age++;p.stats=ZERO();p.demotions=0;p.fatigue=0;const c=contractOf(g,p);if(c.league!=='GLB')p.service+=p.level==='active'?1:0;if(c.proDays>=90)c.fullSeasons++;if(!p.internationalOnly&&p.contractEnd<g.year&&c.status!=='restricted'&&!(c.rule5&&!c.rule5.complete)&&!(c.second&&!c.second.complete)){p.team='FA';p.level='reserve';p.forty=false;}}
  rolloverPlayers(g,outgoingClubs);ensureDrafts(g);for(const t of g.teams.filter(t=>t.league!=='NAT')){activateRoster(g,t);}
  g.playoffs=[];g.fixtures=makeSchedule(g.teams,g.year);seedTournaments(g);refreshOffers(g);g.news.unshift({date:g.day,text:`${g.year} 시즌 개막. 계약 만료·은퇴와 선수 육성을 반영했습니다. 새 신인은 리그별 드래프트에서 지명하세요.`});g.news=g.news.slice(0,80);officeDay(g);settleBoard(g);return g;}
+/** Season settlement: the parent dividend to the group that supports this owner career (parent-dividend.ts). Season = Mar–Feb. */
+function payParentDividend(g:Game){const y=g.year,p=officePort(g);
+ const r=seasonDividend(g,{edition:SUPPORT_EDITION,game:SUPPORT_GAME,mode:g.career?.sandbox?'sandbox':'player',clubId:g.teamId,owned:supportContext(g,0).owned,career:String(g.seed)},{season:y,from:`${y}-03-01`,to:`${y+1}-02-28`,cash:p.balance,day:g.day},(amount,label)=>officeEntry(ensureGameOffice(g),officePort(g),-amount,'모기업 배당',label));
+ if(r){g.news.unshift({date:g.day,text:`모기업 배당 지급 · ${y} 시즌 · ${r.amount.toLocaleString('en-US')} ${r.currency}`});g.news=g.news.slice(0,80);}}

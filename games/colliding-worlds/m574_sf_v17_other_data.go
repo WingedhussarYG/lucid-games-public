@@ -163,7 +163,7 @@ func init() {
 	a = custom("v17_cannibalise", "항목", "항목", AtGround, 8, 2)
 	a.Desc = ""
 	add("pactguard_pogako", a)
-	sfAddBurrower("pactguard_kkr_drone", SFDig{Down: 1, Up: .5, Cast: true, Name: "항목"})
+	sfAddBurrower("pactguard_kkr_drone", SFDig{Down: 1, Up: .5, Cast: true})
 	a = custom("lodage_jack", "항목", "항목", AtEnemy, 60, 1.5)
 	a.Only = OnlyMech
 	a.Desc = ""
