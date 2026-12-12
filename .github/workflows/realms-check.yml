@@ -1,0 +1,27 @@
+name: Validate the campaign and build the Realms module
+on:
+  push:
+    branches: [release/dec12-public-update]
+    paths: ['.github/workflows/realms-check.yml','games/world-of-realms/**']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  realms:
+    runs-on: ubuntu-24.04
+    env:
+      GOMAXPROCS: 3
+      GOMEMLIMIT: 8400MiB
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.25.5', cache: false}
+      - run: sudo apt-get update -qq && sudo apt-get install -y libasound2-dev libgl1-mesa-dev xorg-dev xvfb
+      - run: cd games/world-of-realms && xvfb-run -a go test -run 'Levant|Retired|Campaign' -timeout 30m .
+      - run: xvfb-run -a python3 tools/pack-game.py world-of-realms /tmp/realms && sha256sum /tmp/realms/*.lgm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: realms
+          path: /tmp/realms/*.lgm
+          compression-level: 0
+          retention-days: 3
