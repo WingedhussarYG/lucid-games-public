@@ -44,7 +44,7 @@
       "en": "Touchline Manager",
       "langKey": "sports-suite-language-v1",
       "status": "ready",
-      "approvedSha256": "97a624a6fdcc9fbb4687a431fb5264c45fd231cd3f260e18106c0b5148ce1147"
+      "approvedSha256": "fd503efc1bf720cd187134e8ced5210c1abb57133a7465e3b68f4bcf922233e7"
     },
     "dugout-manager": {
       "kind": "portable",

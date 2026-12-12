@@ -107,12 +107,12 @@
    "edition": "public",
    "id": "touchline-manager",
    "title": "Touchline Manager",
-   "version": "v55-public.24",
+   "version": "v55-public.25",
    "kind": "portable",
    "entry": "www/index.html",
-   "bytes": 8360506,
-   "sha256": "97a624a6fdcc9fbb4687a431fb5264c45fd231cd3f260e18106c0b5148ce1147",
-   "file": "touchline-manager-v55-public.24.lgm"
+   "bytes": 8360622,
+   "sha256": "fd503efc1bf720cd187134e8ced5210c1abb57133a7465e3b68f4bcf922233e7",
+   "file": "touchline-manager-v55-public.25.lgm"
   },
   {
    "edition": "public",
@@ -153,7 +153,7 @@
   "lucid-games-public-1.5.1-windows-x64.zip",
   "pit-manager-v34-public.20.lgm",
   "sports-empire-v28-public.19.lgm",
-  "touchline-manager-v55-public.24.lgm",
+  "touchline-manager-v55-public.25.lgm",
   "world-of-realms-6.0.2-public.15.lgm"
  ]
 }
