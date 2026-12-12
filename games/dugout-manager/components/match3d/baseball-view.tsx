@@ -83,13 +83,13 @@ export function Scorebug({g,m}:{g:Game;m:Match}){
  const batting=m.bottom?0:1,def=1-batting,arm=m.pitchers[def],at=m.orders[batting][m.next[batting]];
  const bat=g.players.find(x=>x.id===at),pitcher=g.players.find(x=>x.id===arm);
  const away=g.teams.find(x=>x.id===m.away),home=g.teams.find(x=>x.id===m.home);
- return <div className="tvscore" data-broadcast="baseball">
+ return <div className="tvscore" translate="no" data-broadcast="baseball">
   <div className="tvhead"><b>{m.finished?'FINAL':'LIVE'}</b><span>{m.bottom?'▼':'▲'} {m.inning}</span>
   <span className="tvbases">{[2,1,0].map(i=><i key={i} data-lit={!!m.bases[i]}/>)}</span>
   <span>{m.outs} OUT</span></div>
   <div className="tvline"><strong style={{borderColor:away?.color}}>{away?.short}</strong><b>{m.score[1]}</b>
   <span className="tvclock">{m.balls} – {m.strikes}</span><b>{m.score[0]}</b><strong style={{borderColor:home?.color}}>{home?.short}</strong></div>
   <div className="tvnote"><span>P · {pitcher?.name}　{m.pitchCounts[arm]||0}</span><span>#{m.next[batting]+1} · {bat?.name}</span></div>
-  {m.animation?.label&&m.animation.kind!=='ready'&&<span className="tvmessage" key={m.sequence}>{m.animation.label}</span>}
+  {m.animation?.label&&m.animation.kind!=='ready'&&<span className="tvmessage" key={'play-'+m.sequence}>{m.animation.label}</span>}
  </div>;
 }

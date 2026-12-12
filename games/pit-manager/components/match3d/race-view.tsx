@@ -69,11 +69,11 @@ import {raceOrder as broadcastOrder} from '@/lib/race';
 export function Scorebug({g}:{g:Game}){
  const r=g.weekend?.race;if(!r)return null;
  const order=broadcastOrder(r),top=order.filter((c,i)=>i<3||c.team===g.teamId);
- return <div className="tvscore tvranking" data-broadcast="racing">
+ return <div className="tvscore tvranking" translate="no" data-broadcast="racing">
  <div className="tvhead"><b>{r.finished?'FINISH':'LAP '+Math.min(r.targetLaps,r.leaderLaps+1)+' / '+r.targetLaps}</b><span data-flag={r.flag}>{r.flag.toUpperCase()}</span></div>
  {top.map(c=><div className="tvdriver" data-own={c.team===g.teamId} key={c.driver}>
   <b style={{borderColor:teamOf(g,c.team).color}}>{order.indexOf(c)+1}</b><strong>{driverOf(g,c.driver).short}</strong>
   <span>{c.pit?'PIT':c.status==='running'?c.tyre:c.status.toUpperCase()}</span></div>)}
- {r.events[0]&&r.elapsed-r.events[0].time<12&&<span className="tvmessage" key={r.events[0].time}>{r.events[0].text}</span>}
+ {r.events[0]&&r.elapsed-r.events[0].time<12&&<span className="tvmessage" key={'race-'+r.events[0].time}>{r.events[0].text}</span>}
  </div>;
 }
