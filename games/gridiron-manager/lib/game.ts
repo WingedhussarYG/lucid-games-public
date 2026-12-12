@@ -44,8 +44,8 @@ function replenish(g:Game,t:Team){fillRoster(g,t);let roster=g.players.filter(p=
 export function newSeason(original:Game){if(original.match)throw Error('진행 중인 경기를 먼저 마치세요.');if(original.day<`${original.year+1}-05-02`)throw Error('드래프트 이후 다음 시즌으로 이동할 수 있습니다.');if(!original.draft.complete)throw Error('신인 드래프트를 먼저 마치세요.');let g=advanceCalendar(original,original.day>`${original.year+1}-07-31`?original.day:`${original.year+1}-07-31`);closeBoardSeason(g);for(const t of g.teams.filter(t=>t.playable)){const r=record(g,t.id);g.history.push({year:g.year,team:t.id,w:r.w,l:r.l,t:r.t,pf:r.pf,pa:r.pa});}
  payParentDividend(g);g.year++;settleSponsorSeason(g);const agl=futureAGL(g),cfb=futureCollege(g),pre=g.fixtures.filter(f=>f.stage==='preseason').map((f,i)=>({...f,id:`${g.year}-AGL-pre-${i}`,date:addDays(`${g.year}-08-01`,Math.max(5,Number(f.date.slice(8))-1)),home:f.away,away:f.home,done:false,score:undefined,winner:undefined,box:undefined,quarters:undefined,actual:false}));g.fixtures=[...pre,...agl,...cfb].sort((a,b)=>a.date.localeCompare(b.date));g.playoffs=[];g.day=`${g.year}-08-01`;g.round=0;retirePlayers(g,g.players.filter(p=>p.age>=retirementAge(p)));removePlayers(g,new Set(g.players.filter(p=>['HS','PORTAL'].includes(p.team)&&p.age>=24).map(p=>p.id)));const clubs=new Set(g.teams.filter(t=>t.league==='AGL'||t.playable).map(t=>t.id));for(const p of g.players){if(p.year===0||!g.teams.some(t=>t.id===p.team&&t.league==='CFB'&&t.playable)&&p.team!=='HS')p.age++;p.stats=blankStats();p.fitness=100;p.sharpness=80;p.conditionDay=g.day;p.training.lastDay='';if(clubs.has(p.team)){
   // Veteran explosiveness tapers as the professional season turns over.
-  if(p.year===0&&p.age>=27&&p.rating>78){
-   const decline=Math.min(.95,(p.age-26)*.16,(p.rating-78)*.1);
+  if(p.year===0&&p.age>=26&&p.rating>78){
+   const decline=Math.min(1.55,(p.age-25)*.28,(p.rating-78)*.16);
    p.speed=clamp(p.speed-decline);p.rating=clamp(p.rating-decline);
   }
   continue;

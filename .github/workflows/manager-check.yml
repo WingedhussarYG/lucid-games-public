@@ -1,0 +1,55 @@
+name: Verify manager builds and seasons
+on:
+  push:
+    branches: [release/dec12-public-update]
+    paths: ['.github/workflows/manager-check.yml','games/*-manager/**','tools/release-ci/**']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  management:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Build and test five games
+        run: |
+          set -euo pipefail
+          npm install --prefix tools/release-ci --no-audit --no-fund --ignore-scripts
+          export TEST_DEPS="$PWD/tools/release-ci" PORTABLE_ESBUILD="$PWD/tools/release-ci/node_modules/esbuild"
+          for g in dugout-manager e-champion-manager gridiron-manager pit-manager touchline-manager;do
+            ln -s "$TEST_DEPS/node_modules" games/$g/node_modules
+            for t in national-limits health-wire returning kit-colours mod-hooks;do
+              f="games/$g/portable/$t.test.ts"
+              if [ -f "$f" ];then node tools/release-ci/check.mjs "$PWD/games/$g" "$f";fi
+            done
+            python3 tools/pack-game.py "$g" /tmp/mgmt
+          done
+          sha256sum /tmp/mgmt/*.lgm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: management
+          path: /tmp/mgmt/*.lgm
+          compression-level: 0
+          retention-days: 3
+
+  seasons:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        game: [touchline,gridiron,dugout]
+    timeout-minutes: 130
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Measure the save after twenty seasons
+        env: 
+          GAME: ${{ matrix.game }}
+        run: |
+          set -euo pipefail
+          npm install --prefix tools/release-ci --no-audit --no-fund --ignore-scripts
+          export TEST_DEPS="$PWD/tools/release-ci"
+          node tools/release-ci/check.mjs "$PWD/games/$GAME-manager" tools/release-ci/measure-$GAME.ts 20
