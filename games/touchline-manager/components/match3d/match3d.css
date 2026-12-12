@@ -10,3 +10,29 @@
 .match3d-label{position:absolute;left:0;top:0;padding:2px 7px;border-radius:9px;background:#0d1418cc;color:#fff;font-size:11px;font-weight:600;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s;will-change:transform}
 .match3d-help{margin:8px 20px 6px;color:#8f9a9d;font-size:11px;line-height:1.5}
 @media(max-width:760px){.match3d-bar{margin:0 12px 8px}.match3d-help{margin:8px 12px 6px}}
+
+/* A single, non-interactive television layer stays anchored to the WebGL viewport. */
+.match3d-box{container-type:inline-size;isolation:isolate}
+.match3d-box .tvscore{position:absolute;z-index:6;top:3%;left:2.6%;width:max-content;max-width:94%;display:flex;flex-direction:column;pointer-events:none;align-items:stretch;color:#f6f8ff;background:#081327ea;border-radius:4px;box-shadow:0 2px 8px #00102c4a;overflow:visible;font-family:system-ui,sans-serif;font-size:clamp(10px,1.56cqw,16px);font-variant-numeric:tabular-nums;line-height:1.15;letter-spacing:.015em;text-align:left;white-space:nowrap}
+.tvscore .tvline,.tvscore .tvhead,.tvscore .tvnote,.tvscore .tvdriver{display:flex;align-items:center;gap:.74em;justify-content:space-between;padding:.35em .62em;min-width:0}
+.tvscore .tvline{font-weight:800;padding:.35em .52em;gap:.7em}
+.tvscore .tvline strong{border-bottom:.24em solid;max-width:9em;overflow:hidden;text-overflow:ellipsis;padding:.22em .25em}
+.tvscore .tvline b{font-size:1.25em;letter-spacing:.05em;color:white}
+.tvscore .tvhead{font-weight:700;color:#fff;font-size:.88em;background:#12203a}
+.tvscore .tvhead b{color:#ffbd7a}
+.tvscore .tvnote{background:#1a2b41fa;color:#edf2fc;font-weight:600;font-size:.85em;gap:1.1em}
+.tvscore .tvnote span{max-width:12em;overflow:hidden;text-overflow:ellipsis}
+.tvscore .tvclock{font-weight:800;background:#f4f7ff;color:#121b31;padding:.32em .55em;border-radius:2px}
+.tvscore .tvmessage{position:absolute;top:calc(100% + 4px);left:0;display:block;width:max-content;max-width:78cqw;overflow:hidden;text-overflow:ellipsis;font-size:.94em;padding:.5em .7em;background:#0a192ee6;color:#f8fafc;border-left:.3em solid #56e0c7;animation:tvbrief 4.8s ease forwards}
+.tvscore .tvbases{display:inline-flex;gap:.24em;padding-top:.45em}
+.tvscore .tvbases i{display:block;width:.68em;height:.68em;transform:rotate(45deg);background:#687481}
+.tvscore .tvbases i:nth-child(2){transform:translateY(-.73em) rotate(45deg)}
+.tvscore .tvbases i[data-lit=true]{background:#fed94c}
+.tvscore .tvdriver{padding:.22em .48em;gap:.4em;font-size:.86em}
+.tvscore .tvdriver b{padding-left:.35em;border-left:.28em solid;width:2.35em}
+.tvscore .tvdriver strong{max-width:8em;overflow:hidden;text-overflow:ellipsis;flex:1}
+.tvscore .tvdriver[data-own=true]{background:#2c455e}
+.tvscore .tvdriver span{color:#ffe189}
+.tvscore [data-flag=green]{color:#5bebac}.tvscore [data-flag=red]{color:#ff8784}
+@keyframes tvbrief{0%,80%{opacity:1}100%{opacity:0}}
+@container (max-width:430px){.tvscore .tvline{gap:.48em}.tvscore .tvline strong{max-width:6.8em}.tvscore .tvnote{gap:.45em}.tvscore .tvdriver{padding:.19em .37em}.tvscore .tvnote span{max-width:11em}}

@@ -22,5 +22,6 @@ export function compactHistory(g:Game):Game{
  if(accounts?.entries.some(e=>e.date<cutoff))accounts.entries=accounts.entries.filter(e=>e.date>=cutoff);
  const office=g.office;
  if(office?.entries.some(e=>e.day<cutoff))office.entries=office.entries.filter(e=>e.day>=cutoff);
+ if(g.desk?.coverage)g.desk.coverage.picks=g.desk.coverage.picks.filter(p=>p.year>=g.year-2).slice(0,72);
  return g;
 }

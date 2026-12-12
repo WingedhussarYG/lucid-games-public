@@ -22,7 +22,7 @@ export type SkillKey=typeof SKILLS[number];
 export const SKILL_LABEL:Record<SkillKey,string>={laning:'라인전',mechanics:'피지컬',teamfight:'교전',vision:'시야',macro:'운영',pool:'챔피언 폭'};
 /** Reaction speed (mechanics) peaks first; game knowledge (vision, macro) last. */
 export const SKILL_KIND:Record<SkillKey,AbilityKind>={mechanics:'physical',laning:'technical',teamfight:'technical',pool:'technical',vision:'mental',macro:'mental'};
-export const ESPORTS_CURVE:GrowthCurve={peak:{physical:[17,21],technical:[18,23],mental:[20,26]},rate:.45,decline:{physical:2.5,technical:1.2,mental:.4}};
+export const ESPORTS_CURVE:GrowthCurve={peak:{physical:[17,21],technical:[18,23],mental:[20,26]},rate:.45,decline:{physical:1.6,technical:.8,mental:.28}};
 const clamp=(n:number,a=0,b=100)=>Math.max(a,Math.min(b,n));
 const r2=(n:number)=>Math.round(n*100)/100;
 function draw(token:string){let h=2166136261;for(let i=0;i<token.length;i++){h^=token.charCodeAt(i);h=Math.imul(h,16777619);}h^=h>>>16;h=Math.imul(h,0x85ebca6b);return ((h^(h>>>13))>>>0)/4294967296;}
@@ -100,6 +100,9 @@ export function developPlayer(s:GameState,p:Player,plan:TrainingWeek,rate=1){
 export function developmentWeek(s:GameState){
  const d=development(s);if(d.report.year!==s.year){d.last=d.report;d.report={year:s.year,rows:{}};}
  const byTeam=new Map<string,Player[]>();for(const p of s.players){const k=p.team||'';if(!byTeam.has(k))byTeam.set(k,[]);byTeam.get(k)!.push(p);}
+ // Consume pending practice time once, including practices on the last days of a season.
+ let practice=0;
+ for(const x of s.meta?.scrims||[])if(x.training===2){practice+=2;delete x.training;}
  const programs=new Map(activePrograms(s).map(x=>[x.player,x]));
  for(const [team,ps] of byTeam){
   const training:Training|'self'=!team?'self':team===s.club?s.tactics.training:coachTraining(ps);
@@ -107,7 +110,10 @@ export function developmentWeek(s:GameState){
   for(const p of ps){
    if(p.injuredUntil>s.day){delete p.dvMin;continue;}
    const prog=team===s.club?programs.get(p.id):undefined,age=devAge(s,p);
-   const src=developPlayer(s,p,weekFor(base,prog),team?clubRate(s,team,age):1);
+   const plan=weekFor(base,prog);
+   const scale=team===s.club?Math.max(0,1-practice/WEEKLY_HOURS):1;
+   const effective=scale===1?plan:{hours:Object.fromEntries(Object.entries(plan.hours).map(([k,v])=>[k,v*scale])),recovery:plan.recovery*scale};
+   const src=developPlayer(s,p,effective,team?clubRate(s,team,age):1);
    if(team===s.club){const row=d.report.rows[p.id]||(d.report.rows[p.id]=[0,0,0]);row[0]=r2(row[0]+src.training);row[1]=r2(row[1]+src.match);row[2]=r2(row[2]+src.ageing);}
    if(prog)programWeek(s,p,prog);
   }

@@ -1,3 +1,4 @@
+import {train,crewStats,service,drill} from './crew';
 import {healthDay,healthExposure} from './health-adapter';
 import {ensureRosters} from './game';
 import {captainEffects} from './manager-features';
@@ -37,6 +38,7 @@ export function aiPracticeProgram(track:Track,engineer:number):PracticeProgram{r
 export const wearSpread=(confidence:number)=>(1-confidence)*.25;
 export function insightOf(w:{insight?:Record<string,PracticeInsight>},team:string):PracticeInsight{return w.insight?.[team]??{program:'balanced',tyreConfidence:0,wearEstimate:1};}
 export function practice(g:Game){const w=g.weekend;if(!w||w.stage!=='practice')throw Error('연습 세션이 아닙니다.');
+ for(const t of g.teams){if(t.id!==g.teamId)drill(t).mode=(t.crewDrill?.fatigue||0)>52?'rest':g.round%2?'speed':'precision';train(t,g.day);}
  w.practiceTimes=g.teams.flatMap(t=>t.drivers.map(id=>({driver:id,time:paceTime(g,id)+random(g)*1.8}))).sort((a,b)=>a.time-b.time);
  const t=teamOf(g),tr=trackOf(g),programOf=(team:typeof t)=>team.id===t.id?w.practicePlan??'balanced':aiPracticeProgram(tr,staffSkill(g,team,'engineer')),truth=w.wearFactor??1;
  const setupValue=(skill:number,team:typeof t)=>Math.min(99,Math.round(78+skill*.16+random(g)*5+PRACTICE[programOf(team)].setup));
@@ -76,7 +78,7 @@ export const paceOffset=(pace:Strategy['pace'])=>pace==='push'?-.65:pace==='save
 /** Tyre wear per simulated second. Shared by raceTick and the strategy outlook; `factor` is the weekend's wear factor (or a team's estimate of it). */
 export function wearRate(tr:Track,car:Pick<Car,'chassis'>,tyre:Tyre,tyreManagement:number,pace:Strategy['pace'],factor:number,wet=0,sc=false){return 100/(TYRES[tyre].life*tr.lapTime)*tr.tyreWear/1.5*(1+(100-tyreManagement)*.006)*(pace==='push'?1.3:pace==='save'?.75:1)*(sc?.5:1)*(tyre==='I'&&wet<.15||tyre==='W'&&wet<.4?2.5:1)*factor*chassisWear(car,tr);}
 /** Seconds lost to a pit stop compared with staying out (the same terms as the pit duration in raceTick). */
-export function pitStopLoss(g:Game,team:string){const t=teamOf(g,team),tr=trackOf(g),v=Math.min(98,tr.length/tr.lapTime);return tr.pitLoss+(100-staffSkill(g,t,'pit'))*.045-(t.facilities.pitCentre-3)*.2+Math.max(0,v-80/3.6)**2/14/v;}
+export function pitStopLoss(g:Game,team:string){const t=teamOf(g,team),tr=trackOf(g),v=Math.min(98,tr.length/tr.lapTime);return crewStats(g,t).mean+tr.pitLoss+(100-staffSkill(g,t,'pit'))*.045-(t.facilities.pitCentre-3)*.2+Math.max(0,v-80/3.6)**2/14/v;}
 // (the last term: pulling away from the 80 km/h pit exit at the race's acceleration limit of 7 m/s per second)
 function event(r:Race,text:string,kind:'race'|'pit'|'flag'|'penalty'|'weather'='race'){r.events.unshift({time:r.elapsed,lap:r.leaderLaps+1,text,kind});if(r.events.length>120)r.events.length=120;}
 export function raceOrder(r:Race){return [...r.cars].sort((a,b)=>{if(a.status==='dsq'&&b.status!=='dsq')return 1;if(b.status==='dsq'&&a.status!=='dsq')return -1;if(a.status==='finished'&&b.status==='finished')return a.finishTime!-b.finishTime!;return b.distance-a.distance;});}
@@ -140,7 +142,7 @@ export function raceTick(g:Game){const r=g.weekend?.race;if(!r||r.finished)retur
    if(r.flag==='green'&&random(r)<.000007*hazard){c.status='retired';c.reason=random(r)<.5?'기계 고장':'충돌';c.speed=0;event(r,`${d.short} 리타이어 · ${c.reason}`,'flag');if(random(r)<.7){r.flag=random(r)<.68?'SC':'VSC';r.flagUntil=r.elapsed+(r.flag==='SC'?130:65);r.greenLapClean=false;r.greenStreak=0;event(r,r.flag==='SC'?'세이프티카 출동 · 추월 금지':'버추얼 세이프티카 · 감속','flag');}continue;}
    if(r.flag==='green'&&random(r)<.000003*(c.strategy.pace==='push'?2:1)){c.penalty+=5;event(r,`${d.short} 트랙 리밋 위반 · 5초 페널티`,'penalty');}
    if(wet>.92&&r.flag==='green'&&random(r)<.0008){r.flag='red';r.greenLapClean=false;r.greenStreak=0;r.flagUntil=r.elapsed+150;event(r,'폭우로 레드 플래그. 레이스 일시 중단.','flag');}
-   if(frac<.88&&((c.distance%tr.length)/tr.length)>=.88&&!r.checkered){const tyre=choosePit(c,r,tr);if(tyre){const lapIndex=Math.floor(c.distance/tr.length),entry=lapIndex*tr.length+tr.length*.88,exit=(lapIndex+1)*tr.length+tr.length*.06;const normal=(exit-entry)/(tr.length/Math.max(70,tr.lapTime));const crew=staffSkill(g,t,'pit');const pending=c.penalty-c.penaltyServed;let duration=normal+tr.pitLoss+(100-crew)*.045-(t.facilities.pitCentre-3)*.2+pending;const double=r.cars.find(o=>o.team===c.team&&o.driver!==c.driver&&o.pit&&o.pit.elapsed<o.pit.duration*.6);if(double)duration+=3;duration=Math.round(duration);c.pit={elapsed:0,duration,entry,exit,tyre,serviced:false};c.distance=entry;c.penaltyServed=c.penalty;c.strategy.pitNext=null;event(r,`${d.short} 피트 인 · ${TYRES[tyre].name}${pending?` · 페널티 ${pending}초 이행`:''}`,'pit');}}
+   if(frac<.88&&((c.distance%tr.length)/tr.length)>=.88&&!r.checkered){const tyre=choosePit(c,r,tr);if(tyre){const lapIndex=Math.floor(c.distance/tr.length),entry=lapIndex*tr.length+tr.length*.88,exit=(lapIndex+1)*tr.length+tr.length*.06;const normal=(exit-entry)/(tr.length/Math.max(70,tr.lapTime));const crew=staffSkill(g,t,'pit');const pending=c.penalty-c.penaltyServed;let duration=normal+tr.pitLoss+(100-crew)*.045-(t.facilities.pitCentre-3)*.2+pending;const double=r.cars.find(o=>o.team===c.team&&o.driver!==c.driver&&o.pit&&o.pit.elapsed<o.pit.duration*.6);if(double)duration+=3;duration+=service(g,t,r.initialSeed,c.seat,c.stops);duration=Math.round(duration);c.pit={elapsed:0,duration,entry,exit,tyre,serviced:false};c.distance=entry;c.penaltyServed=c.penalty;c.strategy.pitNext=null;event(r,`${d.short} 피트 인 · ${TYRES[tyre].name}${pending?` · 페널티 ${pending}초 이행`:''}`,'pit');}}
   }
   c.line+=(c.nextLine-c.line)*.22;
   const lap=Math.floor(Math.max(0,c.distance)/tr.length);
@@ -167,7 +169,17 @@ export function restartRace(g:Game,now=Date.now()){const w=g.weekend,r=w?.race;i
 export function confirmRace(g:Game){const w=g.weekend,r=w?.race;if(!w||!r||!r.finished||r.applied)throw Error('확정할 결과가 없습니다.');
  for(const row of r.results){const d=driverOf(g,row.driver),t=teamOf(g,row.team);for(const s of [d.stats,d.career,t.stats]){s.points+=row.points;if(r.kind==='race'){if(row.status!=='dns')s.starts++;if(row.classified){s.finishes[row.position-1]=(s.finishes[row.position-1]||0)+1;if(row.position===1)s.wins++;if(row.position<=3)s.podiums++;}if(row.status==='retired')s.dnfs++;if(row.fastest)s.fastest++;}else if(row.position===1&&row.classified)s.sprintWins++;}
   const car=r.cars.find(c=>c.driver===d.id)!;w.tyres[d.id]=car.stock;if(row.status==='dns')continue;d.fitness=clamp(d.fitness-(r.kind==='race'?8:3));d.sharpness=clamp(d.sharpness+5);d.morale=clamp(d.morale+(row.position<row.grid?2:-1));t.car.condition[car.seat]=clamp(t.car.condition[car.seat]-(r.kind==='race'?9:3)-(row.status==='retired'?20:0));if(r.kind==='race'){t.car.engineUses[car.seat]++;t.car.gridPenalty[car.seat]=0;}}
- g.day=r.kind==='sprint'?addDays(g.calendar[g.round].date,-1):g.calendar[g.round].date;g.calendar[g.round].results[r.kind]=structuredClone(r.results);r.applied=true;news(g,`${r.kind==='race'?'그랑프리':'스프린트'} 우승: ${driverOf(g,r.results.find(x=>x.classified)?.driver??r.results[0].driver).name}`);
+ g.day=r.kind==='sprint'?addDays(g.calendar[g.round].date,-1):g.calendar[g.round].date;g.calendar[g.round].results[r.kind]=structuredClone(r.results);r.applied=true;
+ for(const c of r.cars){
+  const t=teamOf(g,c.team),rec=drill(t);
+  for(let j=0;j<c.stops;j++){
+   const delta=service(g,t,r.initialSeed,c.seat,j);
+   rec.count=(rec.count||0)+1;rec.sum=(rec.sum||0)+delta;
+   if(delta>=2)rec.slow=(rec.slow||0)+1;
+  }
+ }
+ for(const t of g.teams){const d=drill(t);d.fatigue=Math.min(100,d.fatigue+4);d.date=g.day;}
+ news(g,`${r.kind==='race'?'그랑프리':'스프린트'} 우승: ${driverOf(g,r.results.find(x=>x.classified)?.driver??r.results[0].driver).name}`);
  healthDay(g);for(const car of r.cars)if(car.reason==='충돌')healthExposure(g,driverOf(g,car.driver),'collision:'+g.calendar[g.round].date+':'+r.kind,1,.22,'collision');
  if(r.kind==='sprint'){w.stage='qualifying';w.race=null;}else{w.stage='complete';g.calendar[g.round].done=true;g.day=g.calendar[g.round].date;g.round++;}
 }

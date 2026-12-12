@@ -5,7 +5,8 @@
 import {useState} from 'react';
 import {Binoculars,Scale} from 'lucide-react';
 import type {Game,Player} from '@/lib/game';
-import {money,isPitcher} from '@/lib/rules';
+import {allocation,interval,fund,SECTORS} from '@/lib/scouting';
+import {money,isPitcher,overall} from '@/lib/rules';
 import {infoMode,setInfoMode,scoutPlayer,knowledge,ratingText,potentialText,priceText,sortKey,advice,reportFor,reportAge,weeklyAllowance,usedThisWeek,SCOPE_LABEL,SCOPE_COST,MODE_LABEL,ATTR_LABEL,type Scope} from '@/lib/scouting';
 import {GROUP_LABEL,groupOf,ROLE_GROUPS,type RoleGroup} from '@/lib/player-market-value';
 import {Panel,EmptyState} from './game-ui';
@@ -14,6 +15,7 @@ import './club-desk.css';
 
 const SCOPES:Scope[]=['video','live','full'];
 export function ScoutDesk({g,mutate}:{g:Game;mutate:Mutate}){
+ const [split,setSplit]=useState(()=>allocation(g));
  const club=g.career.clubJob,[search,setSearch]=useState(''),[group,setGroup]=useState<RoleGroup|''>(''),[scope,setScope]=useState<Scope>('video'),[pick,setPick]=useState<string[]>([]),[known,setKnown]=useState(false),owner=g.career.mode==='owner';
  if(!club)return <EmptyState>클럽에 부임하면 스카우트 보고서를 쓸 수 있습니다.</EmptyState>;
  const mode=infoMode(g),used=usedThisWeek(g),allow=weeklyAllowance(g);
@@ -23,7 +25,15 @@ export function ScoutDesk({g,mutate}:{g:Game;mutate:Mutate}){
  const team=(p:Player)=>p.team==='FA'?'자유계약':g.teams.find(t=>t.id===p.team)?.short||p.team;
  const compared=pick.map(id=>g.players.find(p=>p.id===id)).filter((p):p is Player=>!!p);
  return <>
-  <Panel title="정보 방식" className="club-desk" aside={<Binoculars size={18}/>}><div className="p-5 desk-mode">
+  <Panel title="스카우트 예산 배분" className="club-desk"><div className="p-5">
+    <p>주간 총액 100% · 기존 보고서 자동 갱신은 하루 1건까지 관찰 여력을 사용합니다.</p>
+    <div style={{display:'flex',flexWrap:'wrap',gap:16}}>{SECTORS.map((x,i)=><label key={x}>{x} {split[i]}% · {interval(split[i])||'—'}일<br/>
+    <input type="range" min={0} max={100} step={5} value={split[i]} onChange={e=>setSplit(split.map((n,j)=>j===i?Number(e.target.value):n))}/></label>)}</div>
+    <button type="button" disabled={owner||split.reduce((a,b)=>a+b,0)!==100} onClick={()=>mutate(s=>fund(s,split),'배분 완료')}>적용 · {split.reduce((a,b)=>a+b,0)}%</button>
+    <details><summary>지명 당시 즉시 전력과 성장 평가 · 2년 후 비교</summary>
+    {g.desk?.coverage?.picks.map(x=>{const p=g.players.find(q=>q.id===x.id);return <p key={x.id}>{x.year} · {x.name} · {x.now} / {x.ceiling} → {p&&p.team===club?overall(p):'—'}</p>;})}</details>
+  </div></Panel>
+  <Panel title="정보 방식"  className="club-desk" aside={<Binoculars size={18}/>}><div className="p-5 desk-mode">
    <div role="group" aria-label="정보 방식" className="desk-seg">{(['full','reports'] as const).map(m=><button key={m} type="button" aria-pressed={mode===m} className={mode===m?'active':''} disabled={owner} onClick={()=>mutate(s=>setInfoMode(s,m),'정보 방식을 바꿨습니다.')}>{MODE_LABEL[m]}</button>)}</div>
    <p className="hint">{mode==='full'?'모든 선수의 실제 능력과 가격이 보입니다(기존 방식).':'다른 구단 선수와 자유계약 선수는 관찰 보고서의 추정 범위로만 보이고, 정렬·가격·추천도 보고서를 따릅니다. 내 구단과 제휴 구단 선수는 그대로 보입니다.'}</p>
    <p className="hint">이번 주 관찰 여력 {used}/{allow} · 영상 분석 1 · 경기 관찰 2 · 집중 관찰 3. 관찰은 능력을 바꾸지 않고, 같은 보고서는 다시 열어도 같은 값입니다. 관찰을 거듭하면 범위가 좁아집니다.</p>

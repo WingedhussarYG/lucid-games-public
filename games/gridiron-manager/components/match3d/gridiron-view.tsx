@@ -5,7 +5,7 @@ import {memo,useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import type {Game} from '@/lib/game';
 import {PLAY_MS} from '@/lib/match-clock';
 import {playPlacement} from '../play-placement';
-import {localiseText} from '../language-provider';
+import {localiseText,useLanguage} from '../language-provider';
 import {loadGridiron3D,match3dPrefs,webglSupported,type MatchViewMode} from './loader';
 import type {GridironFrame,GridironView} from './gridiron/index';
 import './match3d.css';
@@ -39,6 +39,7 @@ export function MatchViewHelp({view}:{view:MatchView}){
 export const GridironMatch3D=memo(function GridironMatch3D({g,view}:{g:Game;view:MatchView}){
  const box=useRef<HTMLDivElement|null>(null),latest=useRef(g),scene=useRef<GridironView|null>(null),[ready,setReady]=useState(false);
  latest.current=g;
+ const boardLang=useLanguage().split('-')[0];
  const {fail,lowered,camera}=view,home=g.match?.home,away=g.match?.away;
  useEffect(()=>{
   const container=box.current;if(!container||!home||!away)return;
@@ -61,14 +62,27 @@ export const GridironMatch3D=memo(function GridironMatch3D({g,view}:{g:Game;view
   Promise.all([loadGridiron3D(),import('@/lib/kit-colours')]).then(([{createGridironMatch3D},{teamUniforms,matchUniforms}])=>{
    if(gone)return;
    // real club uniforms (a created club: the colours chosen at its founding); hosts dark, visitors white unless that clashes
-   const worn=matchUniforms(teamUniforms(team(home)),teamUniforms(team(away)));container.dataset.awayKit=worn.awayChoice;
-   made=scene.current=createGridironMatch3D({container,camera:match3dPrefs.camera('broadcast'),tier:match3dPrefs.fixed()?0:match3dPrefs.tier(),giveUp:!match3dPrefs.keep(),adapt:!match3dPrefs.fixed(),home:worn.home,away:worn.away,read,
+   const worn=matchUniforms(teamUniforms(team(home)),teamUniforms(team(away)));container.dataset.boardLanguage=boardLang;container.dataset.awayKit=worn.awayChoice;
+   made=scene.current=createGridironMatch3D({container,lang:boardLang,camera:match3dPrefs.camera('broadcast'),tier:match3dPrefs.fixed()?0:match3dPrefs.tier(),giveUp:!match3dPrefs.keep(),adapt:!match3dPrefs.fixed(),home:worn.home,away:worn.away,read,
     onTier:tier=>{match3dPrefs.setTier(tier);lowered();},onFail:reason=>fail(reason==='slow'?'slow':'unsupported')});
    (window as unknown as {__lucidMatch3D?:GridironView|null}).__lucidMatch3D=made;setReady(true);
   }).catch(error=>{console.warn('3D match view unavailable',error);if(!gone)fail('unsupported');});
   // leaving the screen (or switching back to 2D) frees the renderer and every GPU resource
   return()=>{gone=true;made?.dispose();scene.current=null;(window as unknown as {__lucidMatch3D?:GridironView|null}).__lucidMatch3D=null;setReady(false);};
- },[home,away,fail,lowered]);
+ },[home,away,fail,lowered,boardLang]);
  useEffect(()=>{if(ready)scene.current?.setCamera(camera);},[camera,ready]);
- return <div ref={box} className="field-wrap match3d-box" data-match3d={ready?'ready':'loading'} role="img" aria-label="3D 경기 화면" style={{position:'relative',aspectRatio:'1200 / 573'}}>{!ready&&<span className="match3d-wait">3D 화면을 불러오는 중…</span>}</div>;
+ return <div ref={box} className="field-wrap match3d-box" data-match3d={ready?'ready':'loading'} role="img" aria-label="3D 경기 화면" style={{position:'relative',aspectRatio:'1200 / 573'}}>{ready&&<Scorebug g={g}/>}{!ready&&<span className="match3d-wait">3D 화면을 불러오는 중…</span>}</div>;
 });
+
+export function Scorebug({g}:{g:Game}){
+ const m=g.match;if(!m)return null;
+ const a=g.teams.find(x=>x.id===m.home),b=g.teams.find(x=>x.id===m.away);
+ const time=Math.max(0,Math.floor(m.seconds)),period=m.finished?'FINAL':m.quarter>4?'OT':'Q'+m.quarter;
+ const call=m.phase==='scrimmage'?(m.down+['','st','nd','rd','th'][m.down]+' & '+m.toGo):m.phase.toUpperCase();
+ return <div className="tvscore" data-broadcast="gridiron">
+  <div className="tvline"><strong style={{borderColor:a?.color}}>{!m.possession?'◆ ':''}{a?.short}</strong><b>{m.score[0]} – {m.score[1]}</b>
+   <strong style={{borderColor:b?.color}}>{m.possession?'◆ ':''}{b?.short}</strong><span className="tvclock">{period}　{Math.floor(time/60)}:{String(time%60).padStart(2,'0')}</span></div>
+  <div className="tvnote"><span>TO {m.timeouts[0]}</span><b>{call} · {m.yard} YD</b><span>TO {m.timeouts[1]}</span></div>
+  {m.play?.label&&m.play.kind!=='ready'&&<span className="tvmessage" key={m.sequence}>{m.play.label}</span>}
+ </div>;
+}

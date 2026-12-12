@@ -19,10 +19,23 @@ export function CircuitCard({g}:{g:Game}){
   <p className="small muted mt-4">부문 1점당 랩타임 단축</p><div className="grid2 small mt-1">{(Object.keys(COMPONENTS) as Component[]).map(a=><p key={a} className="row justify-between"><span className="muted">{COMPONENTS[a]}</span><b className="mono">{(v[a]).toFixed(3)}초</b></p>)}</div>
   <p className="small mt-4">이 서킷 차량 경쟁력 {rank}위 / {g.teams.length}팀 · 시즌 순위 {season}위</p><p className="small muted mt-1">모든 팀에 같은 기준을 적용합니다. 같은 개발 점수라도 서킷에 따라 이득이 달라집니다.</p></Panel>;
 }
+import {pairOutlook,crewStats} from '@/lib/crew';
+import {pitStopLoss} from '@/lib/race';
+export function PairPlan({g}:{g:Game}){
+ const t=teamOf(g),d=t.crewDrill,s=crewStats(g,t),plans=pairOutlook(g,pitStopLoss(g,t.id));
+ return <Panel><h3 className="panel-title">두 차량 정차 예상 · 2바퀴 기준</h3>
+ <p className="small">피로 {Math.round(d?.fatigue||0)}% · 실수 {(s.risk*100).toFixed(1)}% · 긴 정차 {d?.slow||0}/{d?.count||0} · 평균 증감 {((d?.sum||0)/(d?.count||1)).toFixed(2)}s</p>
+ <p className="small muted">노면·마모·손상 반영 · 두 차량의 정비 비용 포함</p>
+ {plans.map(x=><div key={x.i} className="row justify-between small"><span>{['동시 진입','1번 차 우선 · 1랩 차','2번 차 우선 · 1랩 차','1번 차만 진입','2번 차만 진입'][x.i]}</span><b>{x.total.toFixed(1)}s ({x.low.toFixed(1)}–{x.high.toFixed(1)})</b></div>)}
+ {!!d?.reserve&&<small>지난 시즌 장기 운영 적립 {d.reserve.toLocaleString()}</small>}</Panel>;
+}
 export function PracticePlanner({g,act,busy}:{g:Game;act:Act;busy:boolean}){
  const w=g.weekend!,done=w.practiceDone,mine=w.insight?.[g.teamId],chosen=w.practicePlan??'balanced';
  if(done&&mine){const spread=wearSpread(mine.tyreConfidence);return <Panel><h3 className="panel-title">연습 결과 · {PROGRAM_NAME[mine.program]}</h3><p className="small">타이어 마모 추정: 기준 대비 {Math.round(mine.wearEstimate*100)}% (±{Math.round(spread*mine.wearEstimate*100)}%p)</p><p className="small mt-1">정보 확신도 {pct(mine.tyreConfidence)} · 두 차량 세팅 {w.setup.join(' / ')}%</p><p className="small muted mt-3">추정치는 주말 동안 바뀌지 않습니다. 다른 팀도 같은 규칙으로 프로그램을 고르고 같은 비용을 치릅니다.</p></Panel>;}
- return <Panel><h3 className="panel-title">연습 프로그램</h3><div className="grid2">{PRACTICE_PROGRAMS.map(p=>{const x=PRACTICE[p],extra=Object.entries(x.extra).map(([tyre,n])=>`추가 타이어 ${TYRES[tyre as keyof typeof TYRES].name} ${n}세트`).join(', ');return <button type="button" key={p} className={`partner-choice ${chosen===p?'selected':''}`} aria-pressed={chosen===p} disabled={busy} onClick={()=>act({type:'practiceProgram',program:p})}><span className="block"><b>{PROGRAM_NAME[p]}</b><span className="block small muted mt-1">{PROGRAM_NOTE[p]}</span><span className="block small mt-1">마모 정보 확신도 {pct(x.confidence)} · 세팅 {x.setup>0?'+':''}{x.setup}</span><span className="block small muted">체력 −{x.fitness} · 차량 상태 −{x.condition}</span>{extra&&<span className="block small muted">{extra}</span>}</span></button>;})}</div><p className="small muted mt-2">선택: {PROGRAM_NAME[chosen]} · 연습 주행 버튼을 누르면 적용됩니다.</p></Panel>;
+ return <Panel><h3 className="panel-title">피트 크루 일정</h3>
+ <div className="row">{(['speed','precision','rest'] as const).map((mode,i)=><Button key={mode} disabled={busy||(teamOf(g).crewDrill?.mode||'precision')===mode} onClick={()=>act({type:'crewDrill',mode})}>{['속도','정확도','휴식'][i]}</Button>)}</div>
+ <p className="small muted">속도 훈련은 피로가 빠르게 쌓입니다. 연전에서는 휴식으로 실수를 줄일 수 있습니다.</p>
+ <h3 className="panel-title">연습 프로그램</h3><div className="grid2">{PRACTICE_PROGRAMS.map(p=>{const x=PRACTICE[p],extra=Object.entries(x.extra).map(([tyre,n])=>`추가 타이어 ${TYRES[tyre as keyof typeof TYRES].name} ${n}세트`).join(', ');return <button type="button" key={p} className={`partner-choice ${chosen===p?'selected':''}`} aria-pressed={chosen===p} disabled={busy} onClick={()=>act({type:'practiceProgram',program:p})}><span className="block"><b>{PROGRAM_NAME[p]}</b><span className="block small muted mt-1">{PROGRAM_NOTE[p]}</span><span className="block small mt-1">마모 정보 확신도 {pct(x.confidence)} · 세팅 {x.setup>0?'+':''}{x.setup}</span><span className="block small muted">체력 −{x.fitness} · 차량 상태 −{x.condition}</span>{extra&&<span className="block small muted">{extra}</span>}</span></button>;})}</div><p className="small muted mt-2">선택: {PROGRAM_NAME[chosen]} · 연습 주행 버튼을 누르면 적용됩니다.</p></Panel>;
 }
 export function StrategyOutlookPanel({g,id,act,disabled}:{g:Game;id:string;act:Act;disabled:boolean}){
  const o=strategyOutlook(g,id);if(!o||!o.options.length)return null;const d=driverOf(g,id),s=g.weekend!.strategies[id],info=insightOf(g.weekend!,d.team!);

@@ -59,7 +59,7 @@ export function scoutPlayer(g:Game,pid:string,scope:Scope):Game{
  const d=desk(g),s=d.scouting||{book:emptyReports('full'),week,used:0};
  const observer=scouts(g).sort((a,b)=>b.rating-a.rating)[0]?.name||'스카우트';
  const attrs:Record<string,number>=isPitcher(p)?{stuff:p.stuff,control:p.control,stamina:p.stamina}:{contact:p.contact,power:p.power,eye:p.eye,speed:p.speed,fielding:p.fielding};
- const book=observe(s.book,{club,player:p.id,observer,skill:scoutSkill(g),day:g.day,scope,seed:g.seed},{...truth(p),attrs});
+ const book=observe(s.book,{club,player:p.id,observer,skill:sectorSkill(g,p),day:g.day,scope,seed:g.seed},{...truth(p),attrs});
  d.scouting={book:{...book,mode:s.book.mode},week,used:used+SCOPE_COST[scope]};
  const r=reportOf(d.scouting.book,club,p.id)!;
  // trim the oldest reports beyond 400 so long careers stay small
@@ -68,3 +68,42 @@ export function scoutPlayer(g:Game,pid:string,scope:Scope):Game{
 }
 export const reportFor=(g:Game,pid:string)=>reportOf(g.desk?.scouting?.book,g.career.clubJob||g.teamId,pid);
 export const ATTR_LABEL:Record<string,string>={contact:'컨택',power:'파워',eye:'선구안',speed:'주력',fielding:'수비',stuff:'구위',control:'제구',stamina:'체력'};
+
+export const SECTORS=['1군','하부 리그','국제','아마추어'];
+type Snapshot={year:number;id:string;name:string;now:number;ceiling:number};
+export type Coverage={shares:number[];week:string;checked?:string;picks:Snapshot[]};
+export const allocation=(g:Game)=>g.desk?.coverage?.shares||[25,25,25,25];
+function coverage(g:Game):Coverage{return desk(g).coverage??={shares:[25,25,25,25],week:'',picks:[]};}
+export function fund(g:Game,shares:number[]){
+ if(shares.length!==4||shares.some(n=>!Number.isInteger(n)||n<0)||shares.reduce((a,b)=>a+b,0)!==100)throw Error('배분 합계를 100%로 맞춰 주세요.');
+ const c=coverage(g);if(c.week===weekOf(g.day))throw Error('다음 주에 변경할 수 있습니다.');
+ c.shares=[...shares];c.week=weekOf(g.day);return g;
+}
+export function sector(g:Game,p:Player){return p.nation&&p.nation!==clubOf(g)?.nation?2:p.level==='active'?0:1;}
+const skillAt=(g:Game,k:number)=>Math.max(10,Math.min(100,scoutSkill(g)+(allocation(g)[k]-25)*.7));
+const sectorSkill=(g:Game,p:Player)=>skillAt(g,sector(g,p));
+export const interval=(share:number)=>share?Math.max(3,Math.round(350/share)):0;
+// Existing reports refresh against a single, limited weekly field budget.
+export function refreshCoverage(g:Game){
+ const c=g.desk?.coverage;if(!c||!g.career.clubJob||g.career.mode==='owner'||c.checked===g.day)return;
+ c.checked=g.day;c.picks=c.picks.filter(x=>x.year>=g.year-2);
+ const book=g.desk?.scouting?.book;if(!book||usedThisWeek(g)>=weeklyAllowance(g)-1)return;
+ const rows=Object.values(book.reports).filter(x=>x.club===g.career.clubJob).sort((a,b)=>a.day.localeCompare(b.day));
+ for(const r of rows){
+  const p=g.players.find(x=>x.id===r.player);if(!p||p.team===g.career.clubJob)continue;
+  const gap=interval(c.shares[sector(g,p)]);
+  if(gap&&Math.round((Date.parse(g.day)-Date.parse(r.day))/86400000)>=gap){scoutPlayer(g,p.id,'video');break;}
+ }
+}
+export function amateurOpinion(g:Game,p:Player){
+ const share=allocation(g)[3],days=interval(share),cycle=days?Math.floor(Date.parse(g.day)/86400000/days):0;
+ let n=g.year;for(const x of p.id+'|'+cycle)n=Math.imul(n^x.charCodeAt(0),16777619);
+ const error=Math.max(2,Math.round(18-skillAt(g,3)*.15));
+ const estimate=(value:number,h:number)=>Math.max(1,Math.min(99,Math.round(value+((h>>>0)%201-100)*error/100)));
+ const a=estimate(overall(p),n),b=estimate(p.potential,Math.imul(n,113));
+ return {now:Math.round(.84*a+.16*b),ceiling:Math.round(.27*a+.73*b)};
+}
+export function recordPick(g:Game,p:Player){
+ const c=coverage(g);
+ c.picks=[{year:g.year,id:p.id,name:p.name,...amateurOpinion(g,p)},...c.picks.filter(x=>x.year>=g.year-2&&x.id!==p.id)].slice(0,72);
+}

@@ -115,13 +115,28 @@ export function OutlookPanel({s}:{s:State}){
 const GOALS:Record<string,string>={contend:'우승 도전',rebuild:'재건',growth:'성장',cash:'현금 창출'};
 const VERDICTS:Record<string,string>={early:'평가 전',onTrack:'순항',mixed:'보통 수준',behind:'미달'};
 const RISK_NOTES:Record<string,string>={concentration:'이 종목에 그룹 구단 가치의 절반 이상이 몰려 있습니다.',shortfall:'현금이 마이너스인 구단이 있습니다.',expiry:'26주 안에 끝나는 운영 계약이 있습니다.',seasonal:'수입의 절반 이상이 한 분기에 몰립니다. 비시즌 현금을 남겨 두세요.',loss:'주간 평균 손익이 적자입니다.'};
+import {ticketExperiment,type Objective} from '@/lib/empire-outlook';
+import {linkedOwnership} from '@/lib/enterprise';
+function GoalReview({c,act,busy}:{c:State['clubs'][number];act:Act;busy:boolean}){
+ const [goal,setGoal]=useState<Objective>(c.objective?.goal||'rebuild'),[weeks,setWeeks]=useState<13|26|52>(26);
+ const m=c.mandate;
+ return <details style={{width:'100%',padding:'8px 0'}}><summary>목표 협의 · 입장료 시뮬레이션</summary>
+ {!m?.accepted&&<><select aria-label="우선 목표" value={goal} onChange={e=>setGoal(e.target.value as Objective)}>{OBJECTIVES.map(k=><option key={k} value={k}>{GOALS[k]}</option>)}</select>
+ <select aria-label="기한" value={weeks} onChange={e=>setWeeks(Number(e.target.value) as 13|26|52)}>{[13,26,52].map(n=><option key={n} value={n}>{n}주</option>)}</select>
+ <button disabled={busy} onClick={()=>act({type:'reviseGoal',id:c.id,value:goal,weeks})}>제안</button></>}
+ {m&&<p>{GOALS[m.first.goal]} → {GOALS[m.revision.goal]} · {m.accepted?'기한 '+(m.revision.week+m.accepted)+'주차 · 분기 검토 '+(m.revision.week+13)+'주차':(['proposed','counter'] as const).map((a,i)=><button key={a} disabled={busy} onClick={()=>act({type:'reviseGoal',id:c.id,value:m.revision.goal,weeks:m.weeks as 13|26|52,accept:a})}>{i?'구단안':'본사안'} {i?m.counter:m.weeks}주 채택</button>)}</p>}
+ {c.reviews?.map(x=><p key={x.revision.week}>{x.check?.week}주 · {GOALS[x.first.goal]} {x.check?.before}% → {GOALS[x.revision.goal]} {x.check?.after}% · 지원 증감 {money(x.check?.extra||0)}</p>)}
+ <p>가격별 추정 · 최근 유료 경기 {ticketExperiment(c,0).n}건 · 관중 실적이 없으면 팬 수로 추산합니다.</p>
+ {[-10,0,10].map(k=>{const t=ticketExperiment(c,k);return <p key={k}>{money(t.price)} · 관중 {t.next} → {t.later} · 입장 수입 {money(t.gate)} · 13경기 {money(t.quarter)}</p>;})}
+ </details>;
+}
 export function SportReport({s,busy,act}:{s:State;busy:boolean;act:Act}){
- const r=sportReport(s),clubs=s.clubs.filter(c=>r.rows.some(x=>x.sport===c.sport));if(!r.rows.length)return null;
+ const r=sportReport(s),clubs=s.clubs.filter(c=>!linkedOwnership(s,c)&&r.rows.some(x=>x.sport===c.sport));if(!r.rows.length)return null;
  return <section className="panel padded mt" data-section="sport-report"><h2>종목별 경영 보고</h2><p className="muted mt">종목마다 투자한 돈, 돌아오는 속도, 몰린 위험을 비교합니다. 회수 기간은 투입액(인수 + 지원 − 회수)을 현재 주간 그룹 손익으로 나눈 값입니다. </p><p className="muted">{`종목 집중도 ${r.hhi} (10000이면 한 종목에 전부)`}</p>
   <div className="outlook-table"><table><thead><tr><th>종목</th><th>구단</th><th>투입액</th><th>평가액 비중</th><th>주간 그룹 손익</th><th>최근 52주</th><th>회수 기간</th><th>경영 목표</th><th>목표 달성도</th></tr></thead><tbody>{r.rows.map(x=><tr key={x.sport}><td>{SPORTS[x.sport]}</td><td>{x.clubs}</td><td>{money(x.invested+x.support-x.returned)}</td><td>{pct(x.share)}</td><td className={x.weekly<0?'negative':''}>{signed(x.weekly)}</td><td className={x.year<0?'negative':''}>{signed(x.year)}</td><td>{x.payback===null?'회수 불가':x.payback===0?'회수 완료':`${x.payback}주`}</td><td>{Object.keys(x.goals).length?OBJECTIVES.filter(g=>x.goals[g]).map(g=>`${GOALS[g]} ${x.goals[g]}`).join(' · '):'목표 없음'}</td><td>{x.progress===null?'평가 전':`${x.progress}%`}</td></tr>)}</tbody></table></div>
   {r.rows.filter(x=>x.risks.length).map(x=><p key={x.sport} className="fine-note"><b>{SPORTS[x.sport]}</b> · {x.risks.map(k=>RISK_NOTES[k]).join(' ')}</p>)}
   <h3 className="mt">구단별 경영 목표</h3><p className="muted">목표는 평가 기준만 정합니다. 경기 결과나 수입을 바꾸지 않으며, 정한 주부터의 변화로 평가합니다.</p>
-  <div className="sale-list">{clubs.map(c=>{const v=objectiveReview(c,s.week);return <div key={c.id} className="support-row" data-objective={c.id}><small><b>{c.name}</b>{' · '+(v?[GOALS[v.goal],`${v.weeks}주째`,`달성도 ${v.progress}%`,VERDICTS[v.verdict]].join(' · '):'목표 없음')}</small><select disabled={busy} value={c.objective?.goal||'none'} onChange={e=>act({type:'clubObjective',id:c.id,value:e.target.value as 'none'})} aria-label="경영 목표"><option value="none">목표 없음</option>{OBJECTIVES.map(g=><option key={g} value={g}>{GOALS[g]}</option>)}</select></div>;})}</div>
+  <div className="sale-list">{clubs.map(c=>{const v=objectiveReview(c,s.week);return <div key={c.id} className="support-row" data-objective={c.id}><small><b>{c.name}</b>{' · '+(v?[GOALS[v.goal],`${v.weeks}주째`,`달성도 ${v.progress}%`,VERDICTS[v.verdict]].join(' · '):'목표 없음')}</small><select disabled={busy||!!c.mandate?.accepted} value={c.objective?.goal||'none'} onChange={e=>act({type:'clubObjective',id:c.id,value:e.target.value as 'none'})} aria-label="경영 목표"><option value="none">목표 없음</option>{OBJECTIVES.map(g=><option key={g} value={g}>{GOALS[g]}</option>)}</select><GoalReview c={c} act={act} busy={busy}/></div>;})}</div>
  </section>;}
 
 export function FinancePanel({s,busy,act,onReset}:{s:State;busy:boolean;act:Act;onReset:()=>void}){

@@ -11,3 +11,58 @@
 .match3d-help{margin:8px 20px 6px;color:#8f9a9d;font-size:11px;line-height:1.5}
 @media(max-width:760px){.match3d-bar{margin:0 12px 8px}.match3d-help{margin:8px 12px 6px}}
 .match3d-box.field-wrap{background:#16202a;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;overflow:hidden}
+
+/* A single, non-interactive television layer stays anchored to the WebGL viewport. */
+.match3d-box{container-type:inline-size;isolation:isolate}
+.match3d-box .tvscore{position:absolute;z-index:6;top:3%;left:2.6%;width:max-content;max-width:94%;display:flex;flex-direction:column;pointer-events:none;align-items:stretch;color:#f6f8ff;background:#081327ea;border-radius:4px;box-shadow:0 2px 8px #00102c4a;overflow:visible;font-family:system-ui,sans-serif;font-size:clamp(10px,1.56cqw,16px);font-variant-numeric:tabular-nums;line-height:1.15;letter-spacing:.015em;text-align:left;white-space:nowrap}
+.tvscore .tvline,.tvscore .tvhead,.tvscore .tvnote,.tvscore .tvdriver{display:flex;align-items:center;gap:.74em;justify-content:space-between;padding:.35em .62em;min-width:0}
+.tvscore .tvline{font-weight:800;padding:.35em .52em;gap:.7em}
+.tvscore .tvline strong{border-bottom:.24em solid;max-width:9em;overflow:hidden;text-overflow:ellipsis;padding:.22em .25em}
+.tvscore .tvline b{font-size:1.25em;letter-spacing:.05em;color:white}
+.tvscore .tvhead{font-weight:700;color:#fff;font-size:.88em;background:#12203a}
+.tvscore .tvhead b{color:#ffbd7a}
+.tvscore .tvnote{background:#1a2b41fa;color:#edf2fc;font-weight:600;font-size:.85em;gap:1.1em}
+.tvscore .tvnote span{max-width:12em;overflow:hidden;text-overflow:ellipsis}
+.tvscore .tvclock{font-weight:800;background:#f4f7ff;color:#121b31;padding:.32em .55em;border-radius:2px}
+.tvscore .tvmessage{position:absolute;top:calc(100% + 4px);left:0;display:block;width:max-content;max-width:78cqw;overflow:hidden;text-overflow:ellipsis;font-size:.94em;padding:.5em .7em;background:#0a192ee6;color:#f8fafc;border-left:.3em solid #56e0c7;animation:tvbrief 4.8s ease forwards}
+.tvscore .tvbases{display:inline-flex;gap:.24em;padding-top:.45em}
+.tvscore .tvbases i{display:block;width:.68em;height:.68em;transform:rotate(45deg);background:#687481}
+.tvscore .tvbases i:nth-child(2){transform:translateY(-.73em) rotate(45deg)}
+.tvscore .tvbases i[data-lit=true]{background:#fed94c}
+.tvscore .tvdriver{padding:.22em .48em;gap:.4em;font-size:.86em}
+.tvscore .tvdriver b{padding-left:.35em;border-left:.28em solid;width:2.35em}
+.tvscore .tvdriver strong{max-width:8em;overflow:hidden;text-overflow:ellipsis;flex:1}
+.tvscore .tvdriver[data-own=true]{background:#2c455e}
+.tvscore .tvdriver span{color:#ffe189}
+.tvscore [data-flag=green]{color:#5bebac}.tvscore [data-flag=red]{color:#ff8784}
+@keyframes tvbrief{0%,80%{opacity:1}100%{opacity:0}}
+@container (max-width:430px){.tvscore .tvline{gap:.48em}.tvscore .tvline strong{max-width:6.8em}.tvscore .tvnote{gap:.45em}.tvscore .tvdriver{padding:.19em .37em}.tvscore .tvnote span{max-width:11em}}
+
+/* Wide game layout. Keep play calling and archived messages in normal document flow. */
+.arena-wide,.arena-wide>*{min-width:0;width:100%}
+.match-layout.arena-wide{display:block}
+.arena-wide .match3d-box{max-height:clamp(370px,73vh,960px);aspect-ratio:16/9;border-radius:0}
+.arena-wide .match-stage .diamond,.arena-wide .field-wrap svg{max-height:clamp(380px,70vh,840px);width:100%;margin-inline:auto}
+.arena-wide .match3d-bar{margin:6px 12px;gap:5px 12px}
+.arena-wide .match3d-help{margin:5px 14px}
+.arena-wide .match3d-bar button{min-height:34px}
+.arena-wide .match-tray{display:flex;flex-direction:column;gap:10px;margin:10px 0;min-width:0}
+.arena-wide .match-history{border-block:1px solid #ffffff24;padding:0 16px;min-width:0}
+.arena-wide .match-history summary{font-size:14px;cursor:pointer;padding:12px 2px;font-weight:bold}
+.arena-wide .match-history .play-log{max-height:270px}
+.arena-wide .main-score{margin:10px auto 4px}
+.arena-wide .score-numbers b,.arena-wide .scoreboard strong{font-size:28px}
+.arena-wide .scoreboard{padding:8px}
+.arena-wide .match-stage:has([data-match3d=ready]) :is(.main-score,.game-status),.arena-wide section:has([data-match3d=ready])>.scoreboard{display:none}
+.arena-wide .park-cast{position:relative;container-type:inline-size}
+.arena-wide .park-feed{display:flex;gap:7px;flex-direction:column;pointer-events:none;position:absolute;z-index:3;right:1.5%;top:64px;width:clamp(162px,20%,268px);font:500 clamp(11px,1.12cqw,15px)/1.4 system-ui,sans-serif;color:white;text-align:left}
+.park-feed>div,.park-feed>p{background:#061621df;padding:.65em .85em;border-left:3px solid #58cdb1;border-radius:3px;margin:0;overflow-wrap:anywhere}
+.park-feed>div:nth-child(2){border-color:#fac059}
+.park-feed>p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;background:#061621c9;border:0;padding-block:.38em}
+.park-feed small{display:block;color:#d9e7ec;font-size:.91em}
+.dugout-commands{display:grid;align-items:end;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:10px}
+.dugout-commands>div{min-width:0;flex-wrap:wrap}
+@container(max-width:780px){
+ .arena-wide .park-feed{position:static;width:auto;display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:4px 8px}
+ .park-feed>p{grid-column:1/-1}.park-feed>p+p{display:none}
+}

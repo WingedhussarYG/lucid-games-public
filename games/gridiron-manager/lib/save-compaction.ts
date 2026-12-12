@@ -9,6 +9,7 @@ export function detailCutoff(day:string){
  return `${start-1}-08-01`;
 }
 export function compactHistory(g:Game):Game{
+ if(g.draftReviews)g.draftReviews=g.draftReviews.filter(x=>x.year>=g.year-2).slice(0,64);
  if(!g||typeof g.day!=='string'||!/^\d{4}-\d{2}-\d{2}/.test(g.day))return g;
  const cutoff=detailCutoff(g.day),year=Number(g.day.slice(0,4)),m=g.management;
  if(m){

@@ -16,7 +16,7 @@ export type GridironFrame={
  homeBall:boolean;attackRight:boolean;los:number;firstDown:number;live:boolean;finished:boolean;touchdown:boolean;
  carrier:number;ids:string[];numbers:(string|number)[];names:string[];
 };
-export type GridironSetup={container:HTMLElement;camera:string;tier?:number;giveUp?:boolean;adapt?:boolean;home:GridironUniform;away:GridironUniform;read:()=>GridironFrame|null;onTier?:(tier:number)=>void;onFail?:(reason:'slow'|'context')=>void};
+export type GridironSetup={lang?:string;container:HTMLElement;camera:string;tier?:number;giveUp?:boolean;adapt?:boolean;home:GridironUniform;away:GridironUniform;read:()=>GridironFrame|null;onTier?:(tier:number)=>void;onFail?:(reason:'slow'|'context')=>void};
 export type GridironView={setCamera(mode:string):void;stats():Record<string,unknown>;dispose():void};
 export const GRIDIRON_CAMERAS=['broadcast','tactical','endzone'] as const;
 
@@ -38,8 +38,8 @@ function paintField(home:string,away:string){return (g:CanvasRenderingContext2D)
 
 export function createGridironMatch3D(setup:GridironSetup):GridironView{
  const N=22,home=setup.home,away=setup.away;
- const venue=buildVenue({length:L,width:W,margin:5,bands:12,colours:{surface:'#2f7d3a',band:'#35873f',surround:'#2a6c33'},paint:paintField(home.team,away.team),crowd:[home.team,away.team]});
- const figures=new FigureSet(N,1.25),props=new Group();
+ const venue=buildVenue({lang:setup.lang,length:L,width:W,margin:5,bands:12,colours:{surface:'#2f7d3a',band:'#35873f',surround:'#2a6c33'},paint:paintField(home.team,away.team),crowd:[home.team,away.team]});
+ const figures=new FigureSet(N,1.25,'gridiron'),props=new Group();
  // goal posts at both end lines
  const yellow=new MeshLambertMaterial({color:'#f2cf3a'});
  for(const s of [-1,1]){const base=new Mesh(new CylinderGeometry(.12,.12,3.05,8),yellow);base.position.set(s*HALF,1.52,0);props.add(base);

@@ -4,7 +4,7 @@
 import {memo,useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import type {Game,Track} from '@/lib/types';
 import {SIM_SECONDS_PER_REAL_SECOND,driverOf,teamOf} from '@/lib/game';
-import {localiseText} from '../language-provider';
+import {localiseText,useLanguage} from '../language-provider';
 import {TrackView} from '../track-view';
 import {teamLivery} from '@/lib/car-livery';
 import {loadRace3D,race3dPrefs,webglSupported,type RaceViewMode} from './loader';
@@ -39,6 +39,7 @@ export function RaceScene({g,track}:{g:Game;track:Track}){
 const Race3D=memo(function Race3D({g,track,view}:{g:Game;track:Track;view:View}){
  const box=useRef<HTMLDivElement|null>(null),latest=useRef(g),received=useRef(Date.now()),scene=useRef<Scene|null>(null),[ready,setReady]=useState(false);
  if(latest.current!==g){latest.current=g;received.current=Date.now();}
+ const boardLang=useLanguage().split('-')[0];
  const {fail,lowered,camera}=view,seed=g.weekend?.race?.initialSeed,round=g.round;
  useEffect(()=>{
   const container=box.current;if(!container)return;
@@ -53,13 +54,26 @@ const Race3D=memo(function Race3D({g,track,view}:{g:Game;track:Track;view:View})
   };
   loadRace3D().then(({createRace3D})=>{
    if(gone)return;
-   made=scene.current=createRace3D({container,camera:race3dPrefs.camera('tv'),tier:race3dPrefs.fixed()?0:race3dPrefs.tier(),giveUp:!race3dPrefs.keep(),adapt:!race3dPrefs.fixed(),points:track.points,length:track.length,read,
+   container.dataset.boardLanguage=boardLang;made=scene.current=createRace3D({container,lang:boardLang,camera:race3dPrefs.camera('tv'),tier:race3dPrefs.fixed()?0:race3dPrefs.tier(),giveUp:!race3dPrefs.keep(),adapt:!race3dPrefs.fixed(),points:track.points,length:track.length,read,
     onTier:tier=>{race3dPrefs.setTier(tier);lowered();},onFail:reason=>fail(reason==='slow'?'slow':'unsupported')});
    (window as unknown as {__lucidRace3D?:Scene|null}).__lucidRace3D=made;setReady(true);
   }).catch(error=>{console.warn('3D race view unavailable',error);if(!gone)fail('unsupported');});
   // leaving the screen (or switching back to 2D) frees the renderer and every GPU resource
   return()=>{gone=true;made?.dispose();scene.current=null;(window as unknown as {__lucidRace3D?:Scene|null}).__lucidRace3D=null;setReady(false);};
- },[track,seed,round,fail,lowered]);
+ },[track,seed,round,fail,lowered,boardLang]);
  useEffect(()=>{if(ready)scene.current?.setCamera(camera);},[camera,ready]);
- return <div ref={box} className="panel race3d-box match3d-box" data-race3d={ready?'ready':'loading'} role="img" aria-label="3D 레이스 화면">{!ready&&<span className="match3d-wait">3D 화면을 불러오는 중…</span>}</div>;
+ return <div ref={box} className="panel race3d-box match3d-box" data-race3d={ready?'ready':'loading'} role="img" aria-label="3D 레이스 화면">{ready&&<Scorebug g={g}/>}{!ready&&<span className="match3d-wait">3D 화면을 불러오는 중…</span>}</div>;
 });
+
+import {raceOrder as broadcastOrder} from '@/lib/race';
+export function Scorebug({g}:{g:Game}){
+ const r=g.weekend?.race;if(!r)return null;
+ const order=broadcastOrder(r),top=order.filter((c,i)=>i<3||c.team===g.teamId);
+ return <div className="tvscore tvranking" data-broadcast="racing">
+ <div className="tvhead"><b>{r.finished?'FINISH':'LAP '+Math.min(r.targetLaps,r.leaderLaps+1)+' / '+r.targetLaps}</b><span data-flag={r.flag}>{r.flag.toUpperCase()}</span></div>
+ {top.map(c=><div className="tvdriver" data-own={c.team===g.teamId} key={c.driver}>
+  <b style={{borderColor:teamOf(g,c.team).color}}>{order.indexOf(c)+1}</b><strong>{driverOf(g,c.driver).short}</strong>
+  <span>{c.pit?'PIT':c.status==='running'?c.tyre:c.status.toUpperCase()}</span></div>)}
+ {r.events[0]&&r.elapsed-r.events[0].time<12&&<span className="tvmessage" key={r.events[0].time}>{r.events[0].text}</span>}
+ </div>;
+}

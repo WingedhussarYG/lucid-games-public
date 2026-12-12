@@ -1,3 +1,4 @@
+import {devAge} from './player-growth';
 import {club} from './catalog';
 import {STAFF_JOBS} from './rules';
 import {medicalRole,staffCapacity} from './staff';
@@ -66,7 +67,7 @@ function newAcademyPlayer(g: Career, old: Player, sequence: number): Player {
   const tag = String(g.year).slice(-2) + sequence.toString(36).toUpperCase();
   const seed = g.id + ':' + g.year + ':' + old.id;
   const handle = stems[Math.floor(draw(seed + ':name') * stems.length)] + tag;
-  const rating = Math.round(49 + draw(seed + ':rating') * 17);
+  const rating = Math.round(62 + draw(seed + ':rating') * 15);
   return {id: 'academy:' + g.year + ':' + sequence, name: handle, handle, fictional: true,
     birthDate: String(g.year - 18 - Math.floor(draw(seed + ':age') * 3)) + '-01-01',
     nationality: old.nationality, residency: old.residency, homeRegion: old.homeRegion, native: old.native,
@@ -185,6 +186,7 @@ export function compactCareer(g: Career) {
   for (const e of g.playerCareerEvents?.events || []) if (e.kind === 'retirement') e.teamId = '';
   if (g.history?.length) g.history = g.history.filter(h => h.year >= g.year - 1 || h.winner === g.club);
   // Champion mastery of players who left the game (retired or released from the pool) is never read again.
+  if(g.meta) g.meta.scrims = g.meta.scrims.filter(x=>x.y>=g.year-1).slice(0,8);
   const mastery = (g as { mastery?: Record<string, unknown> }).mastery;
   if (mastery && typeof mastery === 'object') {
     const ids = new Set(g.players.map(p => p.id));
@@ -193,8 +195,7 @@ export function compactCareer(g: Career) {
   return g;
 }
 
-// A simulated decision on January 1 only; lack of a public birth date is never
-// interpreted as evidence of age or retirement. Real-world biographies stay intact.
+// Simulated career length for undated players uses their development clock only. No change to biography.
 export function settleEsportsRetirements(g: Career) {
   if (g.year <= 2026 || g.day !== 0 || journal(g).lastRollover === g.year) return;
   const log = journal(g);
@@ -202,14 +203,14 @@ export function settleEsportsRetirements(g: Career) {
   const ids = new Set(g.players.map(p => p.id));
   let nextId = 0;
   for (const p of [...g.players] as RosterPlayer[]) {
-    const age = ageAt(p, g);
-    if (age === null || p.loan || (p.team && !club(p.team))) continue;
+    const age = devAge(g, p);
+    if (p.id.startsWith(RESERVE) || p.loan || (p.team && !club(p.team))) continue;
     const signed = !!p.team;
-    const minAge = signed ? 32 : 28;
+    const minAge = 26;
     if (age < minAge) continue;
     const remainingContract = !!(signed && p.contractEnd && p.contractEnd >= date(g));
-    const chance = age >= (signed ? 42 : 37) ? 1
-      : Math.min(.85, (age - minAge + 1) * (signed ? .055 : .12)) * (remainingContract ? .45 : 1);
+    const chance = age >= (signed ? 34 : 33) ? 1
+      : Math.min(.85, (age - minAge + 1) * (signed ? .105 : .15)) * (remainingContract ? .45 : 1);
     if (draw(g.id + ':retirement:' + g.year + ':' + p.id) >= chance) continue;
     // Keep the last member of a real national role when a free agent would
     // leave it empty. A retiring contracted player has a like-for-like intake.

@@ -161,3 +161,29 @@ export function reconciliation(s:State,k:Scenario='base'){
  const gap=Math.max(0,...cols.map((c,i)=>Math.abs(c.liquidity-p.points[i].liquidity)));
  return {now,cols,gap,recoverable:clubs.reduce((n,c)=>n+clubDistribution(c).amount,0)};
 }
+
+// Local management goals and a read-only pricing scenario. No cash or link action.
+export type Mandate={first:ClubObjective;revision:ClubObjective;weeks:number;counter:number;accepted?:number;
+ support:number;check?:{week:number;before:number;after:number;extra:number;missed:boolean}};
+export function proposal(c:NativeClub,goal:Objective,week:number,weeks:number):Mandate{
+ const first=c.objective||objectiveBase(c,goal,week);
+ const stretch=goal==='contend'&&c.strength<75||goal==='rebuild'&&c.academy<3||goal==='cash'&&(c.lastProfit||0)<0;
+ return {first:{...first},revision:objectiveBase(c,goal,week),weeks,counter:weeks+(stretch?13:0),support:c.operations?.support||0};
+}
+export function closeQuarter(c:NativeClub,week:number){
+ const m=c.mandate;if(!m||!m.accepted||m.check||week<m.revision.week+13)return;
+ const before=objectiveReview({...c,objective:m.first},week)!,after=objectiveReview({...c,objective:m.revision},week)!;
+ m.check={week,before:before.progress,after:after.progress,extra:(c.operations?.support||0)-m.support,missed:before.verdict==='behind'};
+ c.reviews=[{...m},...(c.reviews||[])].slice(0,8);delete c.mandate;
+}
+export function ticketExperiment(c:NativeClub,delta:number){
+ const sample=(c.operations?.reports||[]).filter(r=>r.attendance>0).slice(0,8);
+ const loyalty=Math.max(.1,Math.min(.95,(c.morale+(c.operations?.popularity??50))/200));
+ const interest=(c.brand?.awareness??100)/100;
+ const crowd=sample.length?mean(sample.map(r=>r.attendance)):c.fans*.26*(.7+c.morale/200)*(.8+.2*interest);
+ const base=sample.length?mean(sample.map(r=>r.gate/r.attendance))||c.ticket:c.ticket;
+ const price=Math.max(1,Math.round(c.ticket*(1+delta/100))),change=(price-base)/Math.max(1,base);
+ const demand=Math.max(.2,1-change*(1.6-loyalty)),lag=Math.max(.45,1-change*(1-loyalty)*1.4);
+ const next=Math.round(crowd*demand),later=Math.round(next*lag);
+ return {price,loyalty,interest,n:sample.length,next,later,gate:next*price,quarter:Math.round((next+later)/2*price*13)};
+}

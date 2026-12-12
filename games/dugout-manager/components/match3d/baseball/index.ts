@@ -14,7 +14,7 @@ export type BaseballFrame={
  stamp:number;
  /** Seconds one pitch is staged for at the current speed. */
  duration:number;
- kind:string;field:number;bottom:boolean;
+ kind:string;field:number;bottom:boolean;score?:[number,number];inning?:number;fieldIds?:string[];numbers?:Map<string,number>;
  /** Runners on 1st-3rd when the pitch began, and the paths they (and the batter, from 0) ran. */
  startBases:(string|null)[];paths:BaseballPath[];
  /** Runners now, and the batter due up, for the time between pitches. */
@@ -23,7 +23,7 @@ export type BaseballFrame={
 /** One settled uniform per side: cap and batting helmet, jersey, pants, undershirt sleeves, socks, lettering. */
 export type BaseballUniform={cap:string;helmet:string;jersey:string;pants:string;sleeves:string;socks:string;number:string};
 export type BaseballSetup={
- container:HTMLElement;camera:string;tier?:number;giveUp?:boolean;adapt?:boolean;
+ lang?:string;container:HTMLElement;camera:string;tier?:number;giveUp?:boolean;adapt?:boolean;
  home:BaseballUniform;away:BaseballUniform;
  read:()=>BaseballFrame|null;
  onTier?:(tier:number)=>void;onFail?:(reason:'slow'|'context')=>void;
@@ -40,7 +40,7 @@ const hash=(s:string)=>{let n=0;for(let i=0;i<s.length;i++)n=(n*31+s.charCodeAt(
 const SKIN=['#f0c8a8','#e0ac86','#c68e68','#9c6a48','#6e4a32'],HAIR=['#1b1714','#2f221a','#5a3d28','#8a6a3c','#3a3a3e'];
 const BASES:[number,number][]=[[HX,0],[HX+D,D],[HX+2*D,0],[HX+D,-D],[HX,0]];
 // fielders in the engine's order: P, C, 1B, 2B, 3B, SS, LF, CF, RF
-const SPOTS:[number,number][]=[[HX+MOUND,0],[HX-1.4,0],[HX+D+4,D-3],[HX+2*D+3,8],[HX+D+4,-D+3],[HX+2*D+3,-8],[HX+74,-44],[HX+92,0],[HX+74,44]];
+const SPOTS:[number,number][]=[[HX+MOUND,0],[HX-1.3,0],[HX+D+4,D-3],[HX+2*D+3,8],[HX+D+4,-D+3],[HX+2*D+3,-8],[HX+74,-44],[HX+92,0],[HX+74,44]];
 const polar=(a:number,r:number):[number,number]=>[HX+Math.cos(a)*r,Math.sin(a)*r];
 
 function paintField(g:CanvasRenderingContext2D){
@@ -57,6 +57,11 @@ function paintField(g:CanvasRenderingContext2D){
  g.fillStyle='#48993f';g.beginPath();g.moveTo(HX+1.8,0);g.lineTo(HX+D,D-1.8);g.lineTo(HX+2*D-1.8,0);g.lineTo(HX+D,-D+1.8);g.closePath();g.fill();
  g.fillStyle='#b9875a';for(const [x,z] of BASES.slice(1,4)){g.beginPath();g.arc(x,z,2.8,0,Math.PI*2);g.fill();}
  g.beginPath();g.arc(HX+MOUND,0,2.75,0,Math.PI*2);g.fill();g.beginPath();g.arc(HX,0,3.96,0,Math.PI*2);g.fill();
+ // Turf contrast, batter boxes, chalk and the pitching rubber.
+ g.save();g.globalAlpha=.07;g.fillStyle='#e2f4de';g.beginPath();g.arc(HX,0,25,0,Math.PI*2);g.clip();
+ for(let x=-20;x<30;x+=5)g.fillRect(HX+x,-25,2.5,50);
+ g.restore();g.strokeStyle='#fff9f0';g.lineWidth=.068;
+ for(const side of [-1,1])g.strokeRect(HX-.92,side*.87-.5,1.84,1);
  // lines, bases, plate
  g.strokeStyle='rgba(255,255,255,.92)';g.lineWidth=.12;
  for(const s of [-1,1]){g.beginPath();g.moveTo(HX,0);const r=fence(s*Math.PI/4);g.lineTo(HX+Math.cos(Math.PI/4)*r,s*Math.sin(Math.PI/4)*r);g.stroke();}
@@ -73,10 +78,11 @@ function uniforms(home:BaseballUniform,away:BaseballUniform){
 }
 
 // poses not in the shared set
-function stance(o:any,time:number){o.fill(0);o[P.y]=-.06;o[P.hipL]=o[P.hipR]=.32;o[P.kneeL]=o[P.kneeR]=.55;o[P.lean]=.2;o[P.sideL]=o[P.sideR]=.18;o[P.twist]=-.45;o[P.shL]=o[P.shR]=1.1;o[P.armL]=.25;o[P.armR]=.55;o[P.elL]=o[P.elR]=1.5;o[P.spine]=Math.sin(time*2)*.02;return o;}
+function stance(o:any,time:number){o.fill(0);o[P.y]=-.06;o[P.hipL]=o[P.hipR]=.32;o[P.kneeL]=o[P.kneeR]=.55;o[P.lean]=.2;o[P.sideL]=o[P.sideR]=.18;o[P.twist]=-.64;o[P.shL]=1.24;o[P.shR]=.87;o[P.armL]=-.8;o[P.armR]=-.36;o[P.elL]=1.14;o[P.elR]=1.77;o[P.spine]=Math.sin(time*2)*.02;return o;}
 function swing(o:any,u:number,bunt:boolean){stance(o,0);if(bunt){o[P.twist]=0;o[P.shL]=o[P.shR]=1.35;o[P.elL]=o[P.elR]=.5;o[P.kneeL]=o[P.kneeR]=.8;return o;}const s=motion.smooth(u);o[P.twist]=mix(-.6,1.25,s);o[P.shL]=mix(1.1,1.5,s);o[P.shR]=mix(1.1,1.4,s);o[P.elL]=mix(1.5,.2,s);o[P.elR]=mix(1.5,.4,s);o[P.hipL]=mix(.32,.6,s);o[P.kneeR]=mix(.55,.9,s);return o;}
-function delivery(o:any,u:number){o.fill(0);const lift=motion.envelope(u/.55,.5,.5),drive=motion.smooth((u-.45)/.25);o[P.hipL]=1.25*lift;o[P.kneeL]=1.5*lift;o[P.twist]=mix(-.7*lift,.6,drive);o[P.shR]=mix(-1.2*lift,2.4,drive)-.6*motion.smooth((u-.75)/.25);o[P.armR]=.5;o[P.elR]=mix(1.2,.3,drive);o[P.shL]=.6*lift-.3*drive;o[P.armL]=.4;o[P.lean]=mix(0,.45,drive);o[P.y]=-.08*drive;return o;}
-function crouch(o:any,time:number){o.fill(0);o[P.y]=-.5;o[P.hipL]=o[P.hipR]=1.55;o[P.kneeL]=o[P.kneeR]=2.2;o[P.sideL]=o[P.sideR]=.35;o[P.lean]=.15;o[P.shL]=.9;o[P.elL]=.6;o[P.shR]=.3;o[P.spine]=Math.sin(time*1.5)*.02;return o;}
+function delivery(o:any,u:number){o.fill(0);const lift=motion.envelope(u/.55,.5,.5),drive=motion.smooth((u-.45)/.25);o[P.hipL]=1.25*lift;o[P.kneeL]=1.5*lift;o[P.twist]=mix(-.7*lift,.6,drive);o[P.shR]=mix(-1.2*lift,2.4,drive)-.6*motion.smooth((u-.75)/.25);o[P.armR]=.5;o[P.elR]=mix(1.2,.3,drive);o[P.shL]=.6*lift-.3*drive;o[P.armL]=.4;o[P.lean]=.26*drive;o[P.spine]=.49*drive;o[P.hipL]+=.84*drive;o[P.kneeL]+=.53*drive;
+ o[P.hipR]=-.86*drive;o[P.kneeR]=.72*drive;o[P.elL]=.9*lift+.16*drive;o[P.y]=-.135*drive;return o;}
+function crouch(o:any,time:number){o.fill(0);o[P.y]=-.548;o[P.hipL]=o[P.hipR]=1.8;o[P.kneeL]=o[P.kneeR]=2.48;o[P.sideL]=o[P.sideR]=.73;o[P.lean]=.27;o[P.shL]=.9;o[P.elL]=.6;o[P.shR]=.3;o[P.spine]=Math.sin(time*1.5)*.02;return o;}
 function throwing(o:any,u:number){o.fill(0);const s=motion.smooth(u);o[P.shR]=mix(-1.4,2.2,s);o[P.armR]=.4;o[P.elR]=mix(1.3,.2,s);o[P.twist]=mix(-.5,.5,s);o[P.hipL]=.4*(1-s);o[P.lean]=.25*s;return o;}
 function catching(o:any,high:boolean){o.fill(0);o[P.shL]=high?2.7:1.2;o[P.shR]=high?2.5:1.0;o[P.elL]=o[P.elR]=.3;o[P.kneeL]=o[P.kneeR]=high?.1:.7;o[P.hipL]=o[P.hipR]=high?0:.5;o[P.y]=high?.05:-.12;o[P.lean]=high?-.05:.3;return o;}
 
@@ -101,31 +107,44 @@ function basePoint(from:number,to:number,u:number):[number,number]{
  return [mix(a[0],b[0],k),mix(a[1],b[1],k)];
 }
 
+import {signs} from '../core/terrace';
 export function createBaseballMatch3D(setup:BaseballSetup):BaseballView{
- const venue=buildVenue({length:LENGTH,width:WIDTH,margin:6,paint:paintField,colours:{surface:'#3f8f3c',band:'#48993f',surround:'#2b5a33'},crowd:[setup.home.sleeves,setup.away.sleeves]},setup.tier&&setup.tier>1?0:1);
+ const venue=buildVenue({lang:setup.lang,length:LENGTH,width:WIDTH,margin:6,paint:paintField,colours:{surface:'#3f8f3c',band:'#48993f',surround:'#2b5a33'},crowd:[setup.home.sleeves,setup.away.sleeves]},setup.tier&&setup.tier>1?0:1);
  const props=new Group();
  // outfield wall
  const wall=new MeshLambertMaterial({color:'#1f3d2a'});
  for(let i=0;i<24;i++){const a0=-Math.PI/4+i*Math.PI/48,a1=a0+Math.PI/48,[x0,z0]=polar(a0,fence(a0)),[x1,z1]=polar(a1,fence(a1)),m=new Mesh(new BoxGeometry(Math.hypot(x1-x0,z1-z0)+.05,3,.4),wall);m.position.set((x0+x1)/2,1.5,(z0+z1)/2);m.rotation.y=-Math.atan2(z1-z0,x1-x0);props.add(m);}
  // mound bump and backstop
  const mound=new Mesh(new CylinderGeometry(2.6,2.9,.25,16),new MeshLambertMaterial({color:'#b9875a'}));mound.position.set(HX+MOUND,.12,0);props.add(mound);
- const backstop=new Mesh(new BoxGeometry(.4,3.5,24),new MeshLambertMaterial({color:'#2a3138'}));backstop.position.set(HX-18,1.75,0);props.add(backstop);
- const ball=new Mesh(new SphereGeometry(.16,10,8),new MeshBasicMaterial({color:'#f6f6f2'}));props.add(ball);
+ const backstop=new Mesh(new BoxGeometry(.4,1.55,38),new MeshLambertMaterial({color:'#173730'}));backstop.position.set(HX-20.6,.75,0);props.add(backstop);
+ const sponsor=signs(setup.lang);sponsor.run(HX-20.35,19,HX-20.35,-19,.13,1.26,3.8);
+ for(let i=0;i<24;i++){
+  const u=-Math.PI/4+i*Math.PI/48,v=u+Math.PI/48;
+  const [x,z]=polar(u,fence(u)-.29),[X,Z]=polar(v,fence(v)-.29);
+  sponsor.run(X,Z,x,z,.52,1.95,9);
+ }
+ const ribbons=sponsor.build();props.add(ribbons);
+ const rubber=new Mesh(new BoxGeometry(.18,.04,.68),new MeshBasicMaterial({color:'#fffdf4'}));
+ rubber.position.set(HX+MOUND,.26,0);props.add(rubber);
+ const ball=new Mesh(new SphereGeometry(.087,10,8),new MeshBasicMaterial({color:'#f6f6f2'}));props.add(ball);
  const ballShadow=new Mesh(new CircleGeometry(.22,10),new MeshBasicMaterial({color:0x000000,transparent:true,opacity:.3,depthWrite:false}));ballShadow.rotation.x=-Math.PI/2;props.add(ballShadow);
- const bat=new Mesh(new CylinderGeometry(.035,.022,.86,6),new MeshLambertMaterial({color:'#c79a5b'}));bat.geometry.translate(0,.43,0);props.add(bat);
+ const bat=new Mesh(new CylinderGeometry(.045,.019,1.04,8),new MeshLambertMaterial({color:'#c79a5b'}));bat.geometry.translate(0,.43,0);props.add(bat);
  const kit=uniforms(setup.home,setup.away);
  // 0-8 fielders, 9 batter, 10-12 runners on 1st-3rd, 13 plate umpire
- const N=14,BATTER=9,UMP=13,figures=new FigureSet(N,1.2);
+ const N=14,BATTER=9,UMP=13,figures=new FigureSet(N,1.2,'baseball');
  const x=figures.x,z=figures.z,yaw=figures.yaw,phase=new Float32Array(N),pose=newPose(),extra=newPose();
  let stamp=-1,started=0,clock=0,key='',bx=HX+MOUND,by=1.8,bz=0,lastIds='';
  type Dress=Omit<FigureLook,'skin'|'hair'>&{cap:string;helmet:string};
  const look=(id:string,{cap,helmet,...k}:Dress,batting=false):FigureLook=>{const h=hash(id||'x');return {...k,skin:SKIN[h%SKIN.length],hair:(batting?helmet:cap)||HAIR[(h>>>4)%HAIR.length]};};
  const dress=(f:BaseballFrame,ids:string[])=>{
-  const fielding=f.bottom?kit.away:kit.home,batting=f.bottom?kit.home:kit.away,sig=(f.bottom?'b':'t')+ids.join();if(sig===lastIds)return;lastIds=sig;
-  for(let i=0;i<9;i++)figures.setLook(i,look('f'+i+(f.bottom?'b':'t'),fielding));for(let i=9;i<13;i++)figures.setLook(i,look(ids[i-9]||'r'+i,batting,true));figures.setLook(UMP,look('ump',kit.umpire));
+  const fielding=f.bottom?kit.away:kit.home,batting=f.bottom?kit.home:kit.away,sig=(f.bottom?'b':'t')+ids.join()+'|'+(f.fieldIds||[]).join();if(sig===lastIds)return;lastIds=sig;
+  for(let i=0;i<9;i++){const id=f.fieldIds?.[i]||'f'+i;figures.setLook(i,{...look(id,fielding),number:f.numbers?.get(id)});}for(let i=9;i<13;i++)figures.setLook(i,{...look(ids[i-9]||'r'+i,batting,true),number:f.numbers?.get(ids[i-9])});figures.setLook(UMP,look('ump',kit.umpire));
  };
  const shots:Record<string,ShotMaker>={
-  broadcast:(fx,fz,o:Shot)=>{o.x=HX-34;o.y=17;o.z=fz*.15;o.lookX=mix(HX+12,fx,.85);o.lookY=1;o.lookZ=fz*.8;o.fov=34;return o;},
+  broadcast:(fx,fz,o:Shot)=>{const live=Math.hypot(fx-HX-9,fz)>15;
+   if(live){o.x=HX-21;o.y=27;o.z=fz*.18;o.lookX=fx;o.lookY=1.8;o.lookZ=fz*.78;o.fov=36;}
+   else{o.x=HX+81;o.y=8.6;o.z=-7.3;o.lookX=HX+7.5;o.lookY=1.54;o.lookZ=-.32;o.fov=7.45;}
+   return o;},
   center:(fx,fz,o:Shot)=>{const play=Math.hypot(fx-(HX+MOUND*.6),fz)>14;o.x=play?HX-20:HX+82;o.y=play?40:9;o.z=play?0:-3;o.lookX=play?fx:HX;o.lookY=1.2;o.lookZ=play?fz:0;o.fov=play?40:9;return o;},
   overhead:(fx,fz,o:Shot)=>{o.x=HX+20;o.y=125;o.z=1;o.lookX=HX+42;o.lookY=0;o.lookZ=0;o.fov=50;return o;},
  };
@@ -137,6 +156,7 @@ export function createBaseballMatch3D(setup:BaseballSetup):BaseballView{
  const towardsHome=(i:number)=>Math.atan2(HX-x[i],0-z[i]);
  function update(dt:number,time:number){
   const f=setup.read();if(!f){figures.commit();return;}
+  if(f.score)venue.setScore(f.score[0],f.score[1],f.inning||1);
   if(f.key!==key){key=f.key;stamp=-1;for(let i=0;i<9;i++){x[i]=SPOTS[i][0];z[i]=SPOTS[i][1];}}
   if(f.stamp!==stamp){stamp=f.stamp;started=time;}
   clock=time;const u=f.stamp&&f.kind!=='ready'?clamp((clock-started)/Math.max(.2,f.duration),0,1):1;
@@ -147,7 +167,7 @@ export function createBaseballMatch3D(setup:BaseballSetup):BaseballView{
   const pl=contact?play(kind,f.field):null,flyT=(u-.22)/.38,fielder=pl?.fielder??-1;
   // ---- ball
   if(!active){bx=HX+MOUND-.4;by=1.4;bz=.3;}
-  else if(u<.22){const t=u/.22;bx=mix(HX+MOUND-1,HX+.3,t);bz=mix(.3,0,t);by=mix(2,.8,t)+Math.sin(t*Math.PI)*.3;}
+  else if(u<.22){const t=clamp((u-.135)/.085,0,1);bx=mix(HX+MOUND-1.15,HX+.3,t);bz=mix(.36,0,t);by=mix(2.17,.86,t)+Math.sin(t*Math.PI)*.28;}
   else if(pl){
    if(u<.6){bx=mix(HX,pl.target[0],flyT);bz=mix(0,pl.target[1],flyT);by=pl.ground?.2+Math.abs(Math.sin(flyT*Math.PI*3))*(1-flyT)*.8:.8+Math.sin(flyT*Math.PI)*pl.height;}
    else if(kind==='homer'||kind==='foul'){bx=pl.target[0];bz=pl.target[1];by=.3;}
@@ -160,31 +180,36 @@ export function createBaseballMatch3D(setup:BaseballSetup):BaseballView{
   for(let i=0;i<9;i++){
    const p=figures.poses[i];let tx=SPOTS[i][0],tz=SPOTS[i][1];
    if(active&&i===fielder&&u>=.22&&kind!=='homer'&&kind!=='foul'){tx=pl!.target[0];tz=pl!.target[1];}
-   const amount=stand(i,tx,tz,dt,i===1?0:towardsHome(i),9);
-   if(i===0&&active&&u<.22){delivery(p,u/.22);continue;}
+   const amount=stand(i,tx,tz,dt,i===1?Math.PI/2:towardsHome(i),9);
+   if(i===0&&active&&u<.22){delivery(p,Math.min(1,u/.2));p[P.y]+=.21;continue;}
    if(i===1&&(!active||u<.25||!contact)){crouch(p,time);if(active&&u>.2&&u<.3){catching(extra,false);blend(p,p,extra,.4);}continue;}
    motion.locomotion(pose,phase[i],amount,time+i);
    if(amount<.15)blend(pose,pose,motion.ready(extra,time+i),i===0?.3:.6);
    if(active&&i===fielder&&u>.52&&u<.68)blend(pose,pose,catching(extra,!pl!.ground),.8);
    if(active&&i===fielder&&u>=.6&&u<.75&&kind!=='homer')blend(pose,pose,throwing(extra,(u-.6)/.15),.8);
-   p.set(pose);
+   p.set(pose);if(!i)p[P.y]+=.21;
   }
   // ---- batter and runners
   const paths=active?f.paths:[];
   const on=(id:string|null)=>paths.find(q=>q.id===id);
   {const i=BATTER,me=on(f.batter),p=figures.poses[i];
    if(active&&me&&u>.3){const [tx,tz]=basePoint(me.from,me.to,(u-.3)/.62*(me.out?.85:1));const amount=stand(i,tx,tz,dt,null,30);motion.locomotion(pose,phase[i],Math.max(amount,.7),time);p.set(pose);figures.show(i,!(me.out&&u>.95));}
-   else{x[i]=HX;z[i]=-1.1;yaw[i]=Math.PI/2;figures.show(i,!f.finished&&!(active&&me&&me.to===4&&u>.95));const swingNow=active&&(contact||kind==='strike'&&f.stamp%2===1);if(swingNow&&u>.17)swing(p,clamp((u-.17)/.1,0,1),kind==='sacrifice');else stance(p,time);}
+   else{x[i]=HX;z[i]=-1.1;yaw[i]=.55;figures.show(i,!f.finished&&!(active&&me&&me.to===4&&u>.95));const swingNow=active&&(contact||kind==='strike'&&f.stamp%2===1);if(swingNow&&u>.17)swing(p,clamp((u-.17)/.1,0,1),kind==='sacrifice');else stance(p,time);}
   }
   for(let b=0;b<3;b++){const i=10+b,id=runners[b],p=figures.poses[i];if(!id){figures.show(i,false);continue;}
    const me=on(id),[sx,sz]=BASES[b+1];
    if(me){const steal=kind==='steal'||kind==='caught',t=steal?u/.8:(u-.25)/.65,[tx,tz]=basePoint(me.from,me.to,t*(me.out?.85:1));const amount=stand(i,tx,tz,dt,null,30);motion.locomotion(pose,phase[i],Math.max(amount,t>0&&t<1?.75:0),time);p.set(pose);figures.show(i,!(u>.95&&(me.out||me.to===4)));}
    else{const lead=b<2?1.6:1.2,ax=sx+(BASES[b+2][0]-sx)/BASE*lead,az=sz+(BASES[b+2][1]-sz)/BASE*lead;stand(i,ax,az,1,towardsHome(i),30);x[i]=ax;z[i]=az;motion.ready(pose,time+b);p.set(pose);figures.show(i,true);}
   }
-  {const i=UMP;x[i]=HX-2.6;z[i]=.3;yaw[i]=Math.PI/2;crouch(figures.poses[i],time);figures.poses[i][P.y]=-.25;figures.poses[i][P.kneeL]=figures.poses[i][P.kneeR]=1.2;figures.poses[i][P.hipL]=figures.poses[i][P.hipR]=.9;}
+  {const i=UMP;x[i]=HX-2.6;z[i]=.08;yaw[i]=Math.PI/2;crouch(figures.poses[i],time);figures.poses[i][P.y]=-.25;figures.poses[i][P.kneeL]=figures.poses[i][P.kneeR]=1.2;figures.poses[i][P.hipL]=figures.poses[i][P.hipR]=.9;}
   figures.commit();
+  if(active&&u<.135){
+   const k=clamp((u-.117)/.018,0,1);
+   ball.position.set(mix(figures.hand[0],bx,k),mix(figures.hand[1],by,k),mix(figures.hand[2],bz,k));
+   ballShadow.position.set(ball.position.x,.04,ball.position.z);
+  }
   // bat in the batter's hands
-  const h=BATTER*3;bat.position.set(figures.hand[h],figures.hand[h+1],figures.hand[h+2]);const sw=figures.poses[BATTER][P.twist];bat.rotation.set(0,yaw[BATTER]+sw+Math.PI/2,-1.0-sw*.6,'YXZ');bat.visible=figures.x[BATTER]===HX&&!f.finished;
+  const h=BATTER*3;bat.position.set(figures.hand[h],figures.hand[h+1],figures.hand[h+2]);const sw=figures.poses[BATTER][P.twist];bat.rotation.set(.19,yaw[BATTER]+sw+Math.PI/2,-.95-sw*.82,'YXZ');bat.visible=figures.x[BATTER]===HX&&!f.finished;
   venue.cheer(kind==='homer'&&u>.4?1:contact&&u>.4?.35:0,time);
   stage.focusX+=(clamp(active&&pl?bx:HX+MOUND*.5,HX-5,HX+120)-stage.focusX)*Math.min(1,dt*3);stage.focusZ+=((active&&pl?clamp(bz,-60,60):0)-stage.focusZ)*Math.min(1,dt*3);
  }

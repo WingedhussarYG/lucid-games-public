@@ -148,8 +148,7 @@ function automatedTeamOperations(g:Game){
   }
  }
 }
-// AI owners retain working capital for next season. Commercial surplus funds
-// the parent company and infrastructure outside the racing cost cap.
+// Team operating reserves are settled locally after the existing parent ledger closes.
 export function settleAiReserve(team:Game['teams'][number],rank:number,field:number){
  const reserve=(160+Math.max(0,field-rank)*8)*1e6;
  const surplus=Math.max(0,team.budget-reserve);
@@ -164,7 +163,9 @@ export function newSeason(g:Game){if(g.round<g.calendar.length||g.weekend?.stage
   if(team.id===g.teamId&&g.managerFeatures?.paidAwards?.[key]!==undefined)continue;
   receive(g,team,clubPayout(g,i+1,team.id).regularAward,'시즌 성과 배당');
  }
- g.day=g.day>`${g.year}-12-31`?g.day:`${g.year}-12-31`;closeSeasonOffers(g);settleBusiness(g);payParentDividend(g);tr.forEach((team,i)=>{if(team.id!==g.teamId)settleAiReserve(team,i+1,tr.length);});const promised=new Set(g.drivers.filter(d=>d.nextContract).map(d=>d.id));g.career.invested=0;g.year++;g.day=`${g.year}-02-16`;g.round=0;g.weekend=null;g.calendar=TRACKS.map((t,i)=>({id:`${g.year}-${i+1}`,track:t.id,date:`${g.year}${t.date.slice(4)}`,sprint:t.sprint,done:false,results:{}}));
+ g.day=g.day>`${g.year}-12-31`?g.day:`${g.year}-12-31`;closeSeasonOffers(g);settleBusiness(g);payParentDividend(g);tr.forEach((team,i)=>{const amount=settleAiReserve(team,i+1,tr.length);
+ const rec=drill(team);rec.reserve=amount;rec.count=rec.slow=rec.sum=0;
+ if(team.id===g.teamId&&amount)news(g,'시즌 이월 한도 초과분 · 팀 시설 및 장기 운영 적립 '+amount.toLocaleString());});const promised=new Set(g.drivers.filter(d=>d.nextContract).map(d=>d.id));g.career.invested=0;g.year++;g.day=`${g.year}-02-16`;g.round=0;g.weekend=null;g.calendar=TRACKS.map((t,i)=>({id:`${g.year}-${i+1}`,track:t.id,date:`${g.year}${t.date.slice(4)}`,sprint:t.sprint,done:false,results:{}}));
  healthDay(g);ageDrivers(g);g.business.seasonIncome=0;g.business.seasonCosts=0;g.business.commercialIncome=0;g.business.commercialSpent=0;agePartnerDrivers(g);partnerYouthIntake(g);
  for(const t of g.teams){const contracted=g.drivers.filter(d=>d.team===t.id&&d.role==='race');if(contracted.length>2){const keep=contracted.sort((a,b)=>Number(promised.has(b.id))-Number(promised.has(a.id))||b.contractEnd-a.contractEnd||b.salary-a.salary).slice(0,2);for(const d of contracted)if(!keep.includes(d)){d.team=null;d.role='free';}}const reserves=g.drivers.filter(d=>d.team===t.id&&d.role==='reserve').sort((a,b)=>Number(promised.has(b.id))-Number(promised.has(a.id))||b.contractEnd-a.contractEnd);for(const d of reserves.slice(t.foundation?2:1)){d.team=null;d.role='free';}t.reserve=reserves[0]?.id??'';t.drivers=g.drivers.filter(d=>d.team===t.id&&d.role==='race').map(d=>d.id) as [string,string];t.stats=emptyStats();t.capSpent=60e6;t.projects=t.projects.filter(p=>p.type==='facility');for(const area of Object.keys(COMPONENTS) as Component[]){t.car[area]=clamp(t.car[area]*.96+t.research[area],40,99);t.research[area]=0;}t.car.name=`${t.short}-${String(g.year).slice(2)}`;t.car.condition=[100,100];t.car.engines=[1,1];t.car.engineUses=[0,0];t.car.gridPenalty=[0,0];t.car.spares=4;}
  reviewDriverPool(g);replenishDrivers(g,true);ensureRosters(g);pruneReports(g);settleBusiness(g);officeDay(g);boardSeasonOpen(g);supportSeason(g,(amount,label,equity)=>creditOwner(g,amount,label,equity));news(g,`${g.year} 시즌 개막 준비. 이후 시즌은 2026 개최지를 유지한 커리어용 달력을 사용합니다.`);
@@ -175,7 +176,15 @@ function payParentDividend(g:Game){const t=teamOf(g),y=g.year;
  if(r)news(g,`모기업 배당 지급 · ${y} 시즌 · ${r.amount.toLocaleString('en-US')} ${r.currency}`);}
 function text(v:unknown){if(typeof v!=='string'||v.length>100)throw Error('입력값을 확인하세요.');return v;}
 function number(v:unknown){if(typeof v!=='number'||!Number.isFinite(v))throw Error('숫자를 입력하세요.');return v;}
-export function applyCommand(g:Game,c:Command,isDeveloper=false,now=Date.now()){migratePeople(g);ensurePopulation(g);ensureBusiness(g);ensureBoardTrust(g);advanceRealtime(g,now);const t=teamOf(g),w=g.weekend;
+import {drill} from './crew';
+// A session may advance the display date. Settle every crossed day exactly once.
+// Scheduled simulation already settles these days before invoking a command.
+function session(g:Game,scheduled:boolean,fn:()=>void){
+ const from=g.day;fn();
+ const days=Math.round((Date.parse(g.day)-Date.parse(from))/86400000);
+ if(!scheduled&&days>0){g.day=from;advanceDays(g,days,true);}
+}
+export function applyCommand(g:Game,c:Command,isDeveloper=false,now=Date.now(),scheduled=false){migratePeople(g);ensurePopulation(g);ensureBusiness(g);ensureBoardTrust(g);advanceRealtime(g,now);const t=teamOf(g),w=g.weekend;
  if(jobSearch(g)&&!JOB_SEARCH_COMMANDS.has(c.type))throw Error('새 팀에 부임하기 전에는 구단 업무를 볼 수 없습니다. 인사·사업실에서 감독 제안을 확인하세요.');
  switch(c.type){
  case 'boardDifficulty':setBoardTrustDifficulty(g,text(c.value));break;
@@ -184,16 +193,20 @@ export function applyCommand(g:Game,c:Command,isDeveloper=false,now=Date.now()){
  case 'redesign':redesignClub(g,c.design as import('./team-design').TeamDesign);break;
  case 'nextWeekend':nextWeekend(g);break;
  case 'advanceDays':advanceDays(g,number(c.days));break;
+ case 'crewDrill':{
+  if(w?.stage!=='practice'||w.practiceDone||!['speed','precision','rest'].includes(String(c.mode)))throw Error('연습 전에 크루 일정을 선택하세요.');
+  drill(t).mode=c.mode as 'speed'|'precision'|'rest';break;
+ }
  case 'practiceProgram':{if(!w||w.stage!=='practice')throw Error('연습 주행 전에 프로그램을 고르세요.');const program=text(c.program) as PracticeProgram;if(!PRACTICE_PROGRAMS.includes(program))throw Error('연습 프로그램을 확인하세요.');w.practicePlan=program;break;}
- case 'practice':practice(g);break;
- case 'qualify':qualify(g);break;
- case 'start':startRace(g,now);break;
+ case 'practice':session(g,scheduled,()=>practice(g));break;
+ case 'qualify':session(g,scheduled,()=>qualify(g));break;
+ case 'start':session(g,scheduled,()=>startRace(g,now));break;
  case 'speed':{const r=w?.race;if(!r)throw Error('레이스를 먼저 시작하세요.');const speed=number(c.speed);if(![1,2,4,8,16,32,64].includes(speed))throw Error('지원하지 않는 배속입니다.');r.speed=speed;r.wallTime=now;break;}
  case 'pause':if(!w?.race||w.race.finished)throw Error('진행 중인 레이스가 없습니다.');w.race.paused=!w.race.paused;break;
  case 'sync':break;
  case 'delegation':setDelegation(g,(c.value&&typeof c.value==='object'?c.value:{}) as Record<string,unknown>);break;
  case 'media':syncMedia(g);applyMediaAction(g,c.action as MediaAction);break;
- case 'instant':{if(!w)nextWeekend(g);let guard=0;while(g.weekend&&guard++<8){const stage=g.weekend.stage;if(stage==='practice')practice(g);else if(stage==='qualifying'||stage==='sprintQualifying')qualify(g);else if(stage==='race'||stage==='sprint'){if(!g.weekend.race)startRace(g,now);instantRace(g);break;}else break;}break;}
+ case 'instant':{if(!w)nextWeekend(g);let guard=0;while(g.weekend&&guard++<8){const stage=g.weekend.stage;if(stage==='practice')session(g,scheduled,()=>practice(g));else if(stage==='qualifying'||stage==='sprintQualifying')session(g,scheduled,()=>qualify(g));else if(stage==='race'||stage==='sprint'){if(!g.weekend.race)session(g,scheduled,()=>startRace(g,now));instantRace(g);break;}else break;}break;}
  case 'restart':restartRace(g,now);break;
  case 'confirm':confirmRace(g);break;
  case 'captain':{appointCaptain(g,g.teamId,text(c.driver),g.drivers.filter(d=>d.team===g.teamId),!!w?.race&&!w.race.finished);break;}

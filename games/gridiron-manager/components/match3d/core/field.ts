@@ -1,9 +1,11 @@
 // A light venue for any field sport: one painted ground texture (mown stripes plus the sport's own lines),
-// perimeter boards and four sloped stands with a speckled crowd. All procedural; no image files.
+// perimeter boards and four sloped stands with seated supporters. All procedural; no image files.
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import {frontRows,signs,tierTexture} from './terrace';
 import {BoxGeometry,BufferGeometry,CanvasTexture,Float32BufferAttribute,Group,Mesh,MeshBasicMaterial,MeshLambertMaterial,PlaneGeometry,RepeatWrapping,SRGBColorSpace} from './three';
 
 export type FieldSpec={
+ lang?:string;
  /** Playing area in metres: `length` runs along x, `width` along z; the origin is the centre. */
  length:number;width:number;
  /** Grass (or court) around the playing area, in metres. */
@@ -35,26 +37,26 @@ export function buildVenue(spec:FieldSpec,detail=1):Venue{
  const ground=new Mesh(new PlaneGeometry(L,W),new MeshLambertMaterial({map:texture}));ground.rotation.x=-Math.PI/2;object.add(ground);
  // apron under the stands so the edge of the world is never visible
  const apron=new Mesh(new PlaneGeometry(L+140,W+140),new MeshLambertMaterial({color:'#20262b'}));apron.rotation.x=-Math.PI/2;apron.position.y=-.05;object.add(apron);
- // perimeter boards: plain colour bands, no lettering
- const boards=new Group(),tones=['#1f4e79','#b23a48','#e0e4e8','#2a7f62','#d9a441','#39424e'],boardMaterial=tones.map(c=>new MeshBasicMaterial({color:c}));
- const run=(x0:number,z0:number,x1:number,z1:number)=>{const n=Math.max(1,Math.round(Math.hypot(x1-x0,z1-z0)/9));for(let i=0;i<n;i++){const t=(i+.5)/n,along=Math.abs(x1-x0)>Math.abs(z1-z0);const m=new Mesh(new BoxGeometry(along?Math.abs(x1-x0)/n-.1:.25,.9,along?.25:Math.abs(z1-z0)/n-.1),boardMaterial[(i*5+n)%tones.length]);m.position.set(x0+(x1-x0)*t,.45,z0+(z1-z0)*t);boards.add(m);}};
- const bx=L/2-.6,bz=W/2-.6;run(-bx,-bz,bx,-bz);run(-bx,-bz,-bx,bz);run(bx,-bz,bx,bz);object.add(boards);
- // stands: a sloped slab on each side, textured with dots for spectators
- const crowdCanvas=document.createElement('canvas');crowdCanvas.width=256;crowdCanvas.height=128;
- const c=crowdCanvas.getContext('2d')!,palette=[...(spec.crowd||[]),...(spec.crowd||[]),'#d8d2c4','#2e3a4a','#a8443c','#39597a','#e8e2d0','#53606c','#b98b4a'];
- let seed=1234567;const rnd=()=>(seed=(seed*1103515245+12345)&0x7fffffff)/0x7fffffff;
- c.fillStyle='#1b2026';c.fillRect(0,0,256,128);
- for(let row=0;row<16;row++)for(let col=0;col<64;col++){if(rnd()<.08)continue;c.fillStyle=palette[Math.floor(rnd()*palette.length)];c.fillRect(col*4+rnd(),row*8+2,3,4.5);c.fillStyle='#c9a184';c.fillRect(col*4+.7+rnd()*.4,row*8,1.6,2);}
- const crowdTexture=new CanvasTexture(crowdCanvas);crowdTexture.colorSpace=SRGBColorSpace;crowdTexture.wrapS=crowdTexture.wrapT=RepeatWrapping;
+ // LED strips share an atlas and one draw call, even at both ends of the ground.
+ const ad=signs(spec.lang),bx=L/2-.5,bz=W/2-.5;
+ ad.run(-bx,-bz,bx,-bz);ad.run(bx,bz,-bx,bz);
+ ad.run(-bx,bz,-bx,-bz);ad.run(bx,-bz,bx,bz);
+ const boards=ad.build();object.add(boards);
+ const coloursInStands=spec.crowd||['#2351b7','#a42239'];
+ const crowdTexture=tierTexture(coloursInStands);
  const crowdMaterial=new MeshBasicMaterial({map:crowdTexture}),shell=new MeshLambertMaterial({color:'#2b3138'}),stands=new Group();
  const stand=(length:number,depth:number,height:number)=>{
   // a wedge: front edge low at the boards, back edge high
   const geometry=new BufferGeometry(),h0=1.4;
   geometry.setAttribute('position',new Float32BufferAttribute([-length/2,h0,0,length/2,h0,0,length/2,height,-depth,-length/2,height,-depth],3));
-  geometry.setAttribute('uv',new Float32BufferAttribute([0,0,length/14,0,length/14,depth/9,0,depth/9],2));geometry.setIndex([0,1,2,0,2,3]);geometry.computeVertexNormals();
+  geometry.setAttribute('uv',new Float32BufferAttribute([0,0,length/18,0,length/18,depth/11.3,0,depth/11.3],2));geometry.setIndex([0,1,2,0,2,3]);geometry.computeVertexNormals();
   const group=new Group();group.add(new Mesh(geometry,crowdMaterial));
   const wall=new Mesh(new BoxGeometry(length,h0,.4),shell);wall.position.set(0,h0/2,0);group.add(wall);
   const back=new Mesh(new BoxGeometry(length,height+3,.6),shell);back.position.set(0,(height+3)/2,-depth-.3);group.add(back);
+  const roof=new Mesh(new BoxGeometry(length,.45,depth*.57),shell);
+  roof.position.set(0,height+3,-depth*.74);group.add(roof);
+  const fascia=new Mesh(new BoxGeometry(length,.16,.24),shell);
+  fascia.position.set(0,h0+.06,-.4);group.add(fascia);
   return group;
  };
  if(spec.stands!==false){
@@ -64,8 +66,15 @@ export function buildVenue(spec:FieldSpec,detail=1):Venue{
   const right=stand(W+4,16,11);right.rotation.y=-Math.PI/2;right.position.set(L/2+1.5,0,0);stands.add(right);
   object.add(stands);
  }
+ const people=frontRows([
+  {x:0,z:-W/2-1.37,y:1.4,length:L,angle:0},
+  {x:0,z:W/2+1.37,y:1.4,length:L,angle:Math.PI},
+  {x:-L/2-1.37,z:0,y:1.4,length:W,angle:Math.PI/2},
+  {x:L/2+1.37,z:0,y:1.4,length:W,angle:-Math.PI/2}
+ ],coloursInStands);
+ if(spec.stands!==false)object.add(people);
  return {object,
   cheer(level,time){const v=Math.max(0,Math.min(1,level));crowdMaterial.color.setScalar(1+v*.5);crowdTexture.offset.y=v?Math.abs(Math.sin(time*9))*.018*v:0;},
-  setCrowd(on){stands.visible=on;},
-  dispose(){object.traverse((o:any)=>{o.geometry?.dispose?.();});texture.dispose();crowdTexture.dispose();crowdMaterial.dispose();shell.dispose();boardMaterial.forEach(m=>m.dispose());ground.material.dispose();apron.material.dispose();}};
+  setCrowd(on){people.visible=on;},
+  dispose(){object.traverse((o:any)=>{o.geometry?.dispose?.();});texture.dispose();crowdTexture.dispose();crowdMaterial.dispose();shell.dispose();people.geometry.dispose();people.material.dispose();people.dispose();boards.material.map.dispose();boards.material.dispose();ground.material.dispose();apron.material.dispose();}};
 }

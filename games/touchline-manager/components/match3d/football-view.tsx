@@ -9,6 +9,7 @@ import {localiseText} from '../language-provider';
 import {loadFootball3D,match3dPrefs,webglSupported,type MatchViewMode} from './loader';
 import type {FootballFrame,FootballView} from './football/index';
 import './match3d.css';
+import {boardLanguage} from './core/venue-language';
 
 type Notice=''|'unsupported'|'slow'|'lower';
 export type MatchView={mode:MatchViewMode;camera:string;notice:Notice;choose:(mode:MatchViewMode)=>void;setCamera:(name:string)=>void;fail:(reason:'unsupported'|'slow')=>void;lowered:()=>void};
@@ -45,6 +46,7 @@ export function MatchViewHelp({view}:{view:MatchView}){
 export const FootballMatch3D=memo(function FootballMatch3D({g,view}:{g:Game;view:MatchView}){
  const box=useRef<HTMLDivElement|null>(null),latest=useRef(g),scene=useRef<FootballView|null>(null),[ready,setReady]=useState(false);
  latest.current=g;
+ const boardLang=(()=>{const h=g.teams.find(t=>t.id===g.match?.home);return boardLanguage(h?.league||g.teams.find(t=>t.id===g.teamId)?.league||'',!!(g.match?.home.startsWith('NT:')||g.match?.away.startsWith('NT:')),h?.association);})();
  const {fail,lowered,camera}=view,home=g.match?.home,away=g.match?.away,own=g.teamId;
  useEffect(()=>{
   const container=box.current;if(!container||!home||!away)return;
@@ -70,14 +72,25 @@ export const FootballMatch3D=memo(function FootballMatch3D({g,view}:{g:Game;view
    // a created club wears the colours chosen at its founding; a fixed club identity (crest kit) wears that kit;
    // every other club its real strips from the table, the visitors changing strip when the shirts clash
    const kits=(id:string)=>{const t=g0.teams.find(t=>t.id===id),k=clubKit(t);return teamKits(t,t&&(t.foundation||k?.crest)?k:undefined);};
-   const worn=matchKits(kits(home),kits(away));container.dataset.awayKit=worn.awayChoice;
-   made=scene.current=createFootballMatch3D({container,camera:match3dPrefs.camera('broadcast'),tier:match3dPrefs.fixed()?0:match3dPrefs.tier(),giveUp:!match3dPrefs.keep(),adapt:!match3dPrefs.fixed(),home:worn.home,away:worn.away,ownEnd:own===away?1:-1,read,
+   const worn=matchKits(kits(home),kits(away));container.dataset.boardLanguage=boardLang;container.dataset.awayKit=worn.awayChoice;
+   made=scene.current=createFootballMatch3D({container,lang:boardLang,camera:match3dPrefs.camera('broadcast'),tier:match3dPrefs.fixed()?0:match3dPrefs.tier(),giveUp:!match3dPrefs.keep(),adapt:!match3dPrefs.fixed(),home:worn.home,away:worn.away,ownEnd:own===away?1:-1,read,
     onTier:tier=>{match3dPrefs.setTier(tier);lowered();},onFail:reason=>fail(reason==='slow'?'slow':'unsupported')});
    (window as unknown as {__lucidMatch3D?:FootballView|null}).__lucidMatch3D=made;setReady(true);
   }).catch(error=>{console.warn('3D match view unavailable',error);if(!gone)fail('unsupported');});
   // leaving the screen (or switching back to 2D) frees the renderer and every GPU resource
   return()=>{gone=true;made?.dispose();scene.current=null;(window as unknown as {__lucidMatch3D?:FootballView|null}).__lucidMatch3D=null;setReady(false);};
- },[home,away,own,fail,lowered]);
+ },[home,away,own,fail,lowered,boardLang]);
  useEffect(()=>{if(ready)scene.current?.setCamera(camera);},[camera,ready]);
- return <div ref={box} className="pitch live-pitch match3d-box" data-match3d={ready?'ready':'loading'} role="img" aria-label="3D 경기 화면">{!ready&&<span className="match3d-wait">3D 화면을 불러오는 중…</span>}</div>;
+ return <div ref={box} className="pitch live-pitch match3d-box" data-match3d={ready?'ready':'loading'} role="img" aria-label="3D 경기 화면">{ready&&<Scorebug g={g}/>}{!ready&&<span className="match3d-wait">3D 화면을 불러오는 중…</span>}</div>;
 });
+
+export function Scorebug({g}:{g:Game}){
+ const m=g.match;if(!m)return null;
+ const a=g.teams.find(x=>x.id===m.home),b=g.teams.find(x=>x.id===m.away);
+ const last=m.events[0],status=m.finished?'FT':m.half?'HT':m.minute>90?'ET':m.minute>45?'2H':'1H';
+ return <div className="tvscore" data-broadcast="football">
+  <div className="tvline"><strong style={{borderColor:a?.color}}>{a?.abbr||a?.short}</strong><b>{m.hg} – {m.ag}</b><strong style={{borderColor:b?.color}}>{b?.abbr||b?.short}</strong>
+   <span className="tvclock">{status}　{m.minute}′</span></div>
+  {last&&m.minute-last.minute<=2&&<span className="tvmessage" key={last.minute+last.text}>{last.text}</span>}
+ </div>;
+}

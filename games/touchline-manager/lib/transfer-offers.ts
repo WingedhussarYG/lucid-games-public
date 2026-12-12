@@ -73,7 +73,9 @@ export function answer(g:Game,o:Offer){
  return v.type==='counter'?{type:'counter' as const,terms:{...o.terms,wage:v.ask},reason:v.reason}:v;
 }
 /** Daily: answer due offers, close offers whose player moved, expire stale ones; one notice per change. */
+import {replies} from './club-preparation';
 export function settleOffers(g:Game):Game{
+ g=replies(g);
  if(!g.offers?.offers.some(isOpen))return g;
  let book=g.offers;const notes:string[]=[];
  const name=(o:Offer)=>g.players.find(p=>p.id===o.target)?.name||o.target;

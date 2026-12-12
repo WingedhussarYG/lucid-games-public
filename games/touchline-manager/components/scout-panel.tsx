@@ -22,8 +22,9 @@ export function ScoutPanel({g,p,act}:{g:Game;p:Player;act:Act}){
   <div className="scout-actions">{(['video','live','full'] as Scope[]).map(s=><button key={s} type="button" className="secondary" disabled={!!g.match||used+scopeCost[s]>allow} onClick={()=>act(x=>scoutPlayer(x,p.id,s),'관찰 보고서를 받았습니다.')}>{SCOPE_LABEL[s]} <small>{`(${scopeCost[s]})`}</small></button>)}</div>
  </section>;
 }
+import {Vacancy} from './preparation';
 export function InfoModeSetting({g,act,disabled}:{g:Game;act:Act;disabled?:boolean}){
  const mode=infoMode(g);
- return <div className="info-mode" role="group" aria-label="선수 정보 방식"><span>선수 정보</span>{(['full','reports'] as InfoMode[]).map(m=><button key={m} type="button" className={mode===m?'active':''} aria-pressed={mode===m} disabled={disabled} onClick={()=>act(x=>setInfoMode(x,m),'정보 방식을 바꿨습니다.')}>{MODE_LABEL[m]}</button>)}
-  <small className="muted">{mode==='reports'?'다른 구단 선수의 능력·가치는 관찰 보고서의 추정 범위로만 보입니다. 정렬·가격·추천도 보고서를 따릅니다.':'모든 선수의 실제 능력이 보입니다.'}</small></div>;
+ return <>{!disabled&&g.career?.mode!=='owner'&&g.career?.clubJob!==null&&<Vacancy g={g} act={act}/>}<div className="info-mode"  role="group" aria-label="선수 정보 방식"><span>선수 정보</span>{(['full','reports'] as InfoMode[]).map(m=><button key={m} type="button" className={mode===m?'active':''} aria-pressed={mode===m} disabled={disabled} onClick={()=>act(x=>setInfoMode(x,m),'정보 방식을 바꿨습니다.')}>{MODE_LABEL[m]}</button>)}
+  <small className="muted">{mode==='reports'?'다른 구단 선수의 능력·가치는 관찰 보고서의 추정 범위로만 보입니다. 정렬·가격·추천도 보고서를 따릅니다.':'모든 선수의 실제 능력이 보입니다.'}</small></div></>;
 }

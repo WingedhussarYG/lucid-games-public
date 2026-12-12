@@ -8,13 +8,13 @@
 // The meta report counts picks, wins and (for the user's series) bans by patch from recorded sets and always shows the
 // sample size. Scrims are practice series against another club on the current patch: they are simulated with the
 // match engine but never recorded as results; the report keeps the patch, the sets and the champions used.
-import {clone,simulateSeries,lineupFor,log} from './engine';
+import {practicePair,clone,simulateSeries,lineupFor,log} from './engine';
 import {nameOf} from './catalog';
 import type {Battle,Fixture,GameState} from './types';
 
 export const PATCH_DAYS=[0,75,150,225,300],KEEP_PATCHES=8,KEEP_SCRIMS=8,SCRIM_GAP=3,SMALL_SAMPLE=5;
 export type Patch={id:string;year:number;n:number;from:number;shifts:Record<string,number>};
-export type Scrim={id:string;y:number;d:number;patch:string;opp:string;sets:number;wins:number;ours:string[];theirs:string[]};
+export type Scrim={training?:number;pair?:ReturnType<typeof practicePair>;id:string;y:number;d:number;patch:string;opp:string;sets:number;wins:number;ours:string[];theirs:string[]};
 export type MetaBook={v:1;patches:Patch[];scrims:Scrim[]};
 export const BASE_PATCH='base';
 function draw(token:string){let h=2166136261;for(let i=0;i<token.length;i++){h^=token.charCodeAt(i);h=Math.imul(h,16777619);}h^=h>>>16;h=Math.imul(h,0x85ebca6b);return ((h^(h>>>13))>>>0)/4294967296;}
@@ -57,16 +57,18 @@ export function seasonPatches(s:GameState){const ids=new Set(s.fixtures.filter(f
 
 /* ---------- scrims ---------- */
 export function canScrim(s:GameState){const last=metaBook(s).scrims[0];return !last||last.y!==s.year||s.day-last.d>=SCRIM_GAP;}
-export function runScrim(s:GameState,opp:string,pool:string[]){
+export function runScrim(s:GameState,opp:string,pool:string[],key:'tempo'|'vision'='tempo'){
  if(s.mode!=='manager')throw Error('스크림은 감독이 잡습니다.');
  if(opp===s.club||!nameOf(opp))throw Error('상대 구단을 선택하세요.');
  if(!canScrim(s))throw Error(`스크림은 ${SCRIM_GAP}일에 한 번 잡을 수 있습니다.`);
  const lineup=lineupFor(s,s.club);if(lineup.length<5)throw Error('선발 5명이 있어야 스크림을 할 수 있습니다.');
  const patch=ensurePatch(s,pool).id;
  const t=clone(s);delete t.matchUndo;const f:Fixture={id:`scrim-${s.year}-${s.day}-${opp}`,comp:'scrim',day:s.day,home:s.club,away:opp,bo:3,fearless:false,round:'스크림',patch};
- t.fixtures.push(f);const r=simulateSeries(t,f);
+ t.fixtures.push(f);const seed=1+Math.floor(draw(s.id+f.id)*4294967294);
+ const pair=practicePair(t,f,seed,key);
+ const r=simulateSeries(t,f,seed);
  const ours=r.games.flatMap(g=>g.heroes.slice(0,5)),theirs=r.games.flatMap(g=>g.heroes.slice(5));
- const sc:Scrim={id:f.id,y:s.year,d:s.day,patch,opp,sets:r.games.length,wins:r.games.filter(g=>g.winner===0).length,ours,theirs};
+ const sc:Scrim={pair,training:2,id:f.id,y:s.year,d:s.day,patch,opp,sets:r.games.length,wins:r.games.filter(g=>g.winner===0).length,ours,theirs};
  const book=metaBook(s);book.scrims=[sc,...book.scrims].slice(0,KEEP_SCRIMS);
  for(const p of lineup)p.fitness=Math.max(0,p.fitness-2);
  log(s,`${nameOf(opp)} 상대 스크림 · ${sc.wins}승 ${sc.sets-sc.wins}패 (패치 ${patch})`);

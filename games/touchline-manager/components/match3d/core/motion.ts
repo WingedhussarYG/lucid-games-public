@@ -11,16 +11,25 @@ export function blend(out:Pose,a:Pose,b:Pose,w:number){for(let i=0;i<P.SIZE;i++)
 
 /** Standing, walking and running in one: `amount` 0 (still) … 1 (sprint), `phase` advances with the stride. */
 export function locomotion(o:Pose,phase:number,amount:number,time:number){
- const a=clamp(amount),s=Math.sin(phase),swing=a<.02?0:.22+.78*a;
+ const a=clamp(amount),s=Math.sin(phase),c=Math.cos(phase),stride=a<.02?0:.19+.56*a;
  o.fill(0);
- o[P.hipL]=s*swing;o[P.hipR]=-s*swing;
- o[P.kneeL]=(.5-.5*Math.cos(phase-1.1))*(.35+1.15*a)*(a<.02?0:1);
- o[P.kneeR]=(.5-.5*Math.cos(phase-1.1+Math.PI))*(.35+1.15*a)*(a<.02?0:1);
- o[P.shL]=-s*swing*.9;o[P.shR]=s*swing*.9;
- o[P.elL]=o[P.elR]=.25+1.15*a;
- o[P.armL]=o[P.armR]=.1;
- o[P.lean]=.04+.2*a;
- o[P.y]=Math.abs(s)*.05*a-.02*a+(a<.02?Math.sin(time*1.6)*.006:0);
+ o[P.lean]=.025+.14*a;
+ o[P.spine]=.05*a;
+ o[P.twist]=-.1*s*a;o[P.roll]=.025*c*a;
+ let support=0;
+ for(let i=0;i<2;i++){
+  const side=i?-1:1,reach=s*side*stride;
+  // Flex the recovering knee as it passes the planted leg. Opposite arm leads.
+  const knee=.06+a*(.24+1.12*Math.max(0,c*side-.3*s*side));
+  const hip=reach+knee*.46+o[P.lean];
+  o[P.hipL+i]=hip;o[P.kneeL+i]=knee;
+  o[P.shL+i]=-reach-.38*a;o[P.armL+i]=.12+.06*a;
+  o[P.elL+i]=.18+a*(.96-.21*side*s);
+  const thigh=hip-o[P.lean],shin=thigh-knee;
+  support=Math.max(support,.424*Math.cos(thigh)+.474*Math.cos(shin)+Math.max(-.09*Math.sin(shin),.21*Math.sin(shin)));
+ }
+ // Limit the vertical excursion during flight. Explicit jumps and falls have their own poses.
+ o[P.y]=Math.max(-.059,Math.min(.065,support-.898))+(a<.02?.004*Math.sin(time*1.7):0);
  return o;
 }
 /** Goalkeeper waiting for a shot: knees bent, arms out. */

@@ -23,7 +23,7 @@ export type FootballFrame={
  ids:string[];numbers:(string|number)[];names:string[];
 };
 export type FootballSetup={
- container:HTMLElement;camera:string;tier?:number;giveUp?:boolean;adapt?:boolean;
+ lang?:string;container:HTMLElement;camera:string;tier?:number;giveUp?:boolean;adapt?:boolean;
  home:FootballKit;away:FootballKit;
  /** The end the viewer's own team defends, for the behind-the-goal camera: -1 = home end, 1 = away end. */
  ownEnd:number;
@@ -77,7 +77,7 @@ type Sequence={update(dt:number):boolean;goal?:boolean};
 
 export function createFootballMatch3D(setup:FootballSetup):FootballView{
  const N=25,REF=22,KIT=kits(setup.home,setup.away);
- const venue=buildVenue({length:LENGTH,width:WIDTH,margin:6,bands:14,paint:paintPitch,crowd:[KIT.home.shirt,KIT.away.shirt]});
+ const venue=buildVenue({lang:setup.lang,length:LENGTH,width:WIDTH,margin:6,bands:14,paint:paintPitch,crowd:[KIT.home.shirt,KIT.away.shirt]});
  const figures=new FigureSet(N);
  // goals, corner flags, ball, possession ring, card
  const props=new Group(),white=new MeshLambertMaterial({color:'#f4f4f4'}),net=new MeshBasicMaterial({map:netTexture(),transparent:true,opacity:.55,side:DoubleSide,depthWrite:false});
@@ -234,6 +234,7 @@ export function createFootballMatch3D(setup:FootballSetup):FootballView{
  function update(dt:number,time:number){
   now=time;const f=frame=setup.read();
   if(!f){figures.commit();return;}
+  venue.setScore(f.score[0],f.score[1],f.minute);
   if(ids.length!==22||f.ids.some((id,i)=>id!==ids[i])||f.numbers.some((n,i)=>n!==numbers[i])){
    const fresh=f.key!==key||ids.length!==22,old=ids;ids=[...f.ids];numbers=[...f.numbers];
    for(let i=0;i<22;i++){figures.setLook(i,look(i));figures.show(i,!!ids[i]);
@@ -293,7 +294,7 @@ export function createFootballMatch3D(setup:FootballSetup):FootballView{
   if(name){const p=stage.project(x[owner],2.75,z[owner]);if(p){label.textContent=(numbers[owner]?numbers[owner]+' ':'')+name;label.style.transform=`translate(-50%,-100%) translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`;label.style.opacity='1';}else label.style.opacity='0';}else label.style.opacity='0';
  }
 
- const applyTier=(tier:number)=>{figures.setShadows(tier<2);ballShadow.visible=tier<2;};
+ const applyTier=(tier:number)=>{figures.setShadows(tier<2);ballShadow.visible=tier<2;venue.setCrowd(tier<2);};
  const stage=new Stage({container:setup.container,shots,camera:setup.camera,tier:setup.tier,giveUp:setup.giveUp,adapt:setup.adapt,frame:update,onTier:tier=>{applyTier(tier);setup.onTier?.(tier);},onFail:setup.onFail});
  stage.scene.add(venue.object,figures.object,props);applyTier(stage.tier);figures.size.fill(setup.camera==='tactical'?2.1:1.3);stage.start();
  return {

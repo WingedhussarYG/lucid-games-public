@@ -186,6 +186,14 @@ const kindCount=(units:EventUnit[],side:number,kind:string)=>units.filter(u=>u.s
 /** Edge for objective rolls (positive favours side 0): set-up from a won rotation, then vision control. */
 export function objectiveEdge(ops:SetOps|undefined){if(!ops)return 0;return (ops.setup===0?.12:ops.setup===1?-.12:0)+(ops.sight===0?.06:ops.sight===1?-.06:0);}
 /** Runs the vision, rotation and teamfight events for one 15-second step. `power` is the step's team power. */
+// Stable preferences affect decisions, never the result directly.
+export function decisionStyle(id:string){return (['lane','rotate','ward','safe'] as const)[hash(id+':decision')%4];}
+export function joinsRotation(id:string,role:Role,seconds:number,tempo:number,sight:boolean){
+ const style=decisionStyle(id);
+ const chance=(role==='JGL'||role==='SUP'?72:role==='MID'?55:28)+(tempo-50)*.4+
+   (style==='rotate'?24:style==='lane'?-25:style==='safe'?(sight?8:-33):6);
+ return hash(id+'@'+seconds)%100<chance;
+}
 export function tacticalStep(b:Battle&{units:EventUnit[]},ctx:Ctx,power:number[],minute:number,log:(text:string,side:number,kind:string)=>void,teams:[string,string]){
  const ops=b.ops||(b.ops=newOps()),U=b.units as EventUnit[],live=(side:number)=>U.filter(u=>u.side===side&&u.respawn<=0);
  const P=(u:EventUnit)=>ctx.players.get(u.player)!;const M=(u:EventUnit)=>masteryOf(ctx.s,P(u),u.hero);
@@ -194,16 +202,17 @@ export function tacticalStep(b:Battle&{units:EventUnit[]},ctx:Ctx,power:number[]
  const moment=(kind:string,side:number,swing:number)=>{ops.moments.push({t:b.seconds,kind,side,swing:Math.round(swing)});if(ops.moments.length>14)ops.moments.sort((a,c)=>Math.abs(c.swing)-Math.abs(a.swing)).splice(14);};
  // vision: abilities, the support's champion, guardians on the team and the plan's vision budget; wards cost gold
  if(minute>=3&&b.seconds%120===0){
-  const score=[0,1].map(side=>{const us=U.filter(u=>u.side===side),sup=role(side,'SUP');return avg(us.map(u=>P(u).skills.vision))*.5+b.tactics[side].vision*.35+(sup?M(sup):50)*.15+kindCount(U,side,'수호자')*4;});
-  for(const side of [0,1]){const cost=Math.round(b.tactics[side].vision*2.2);ops.spent[side]+=cost;for(const r of ['SUP','JGL'] as Role[]){const u=role(side,r);if(u)u.gold=Math.max(0,u.gold-cost/2);}}
+  const score=[0,1].map(side=>{const us=U.filter(u=>u.side===side),sup=role(side,'SUP');return us.filter(u=>u.respawn<=0&&decisionStyle(u.player)==='ward').length*2+avg(us.map(u=>P(u).skills.vision))*.5+b.tactics[side].vision*.35+(sup?M(sup):50)*.15+kindCount(U,side,'수호자')*4;});
+  for(const side of [0,1]){const cost=Math.round(b.tactics[side].vision*2.2+live(side).filter(u=>decisionStyle(u.player)==='ward').length*12);ops.spent[side]+=cost;for(const r of ['SUP','JGL'] as Role[]){const u=role(side,r);if(u)u.gold=Math.max(0,u.gold-cost/2);}}
   const w=rnd(b)<clamp(1/(1+Math.exp(-(score[0]-score[1])/7)),.15,.85)?0:1;ops.vision[w]++;ops.sight=w;
   log(`${teams[w]} 시야 장악`,w,'vision');
  }
  // rotation before an objective: macro, the jungler's champion, trackers and tempo decide who arrives first;
  // the roaming players give up farm either way
  if(minute>=4&&b.seconds%300===240){
-  const score=[0,1].map(side=>{const us=live(side),jgl=role(side,'JGL');return avg(us.map(u=>P(u).skills.macro))*.6+(jgl?M(jgl):50)*.25+b.tactics[side].tempo*.15+(ops.sight===side?6:0)+kindCount(U,side,'추적자')*3+(us.length-5)*6;});
-  for(const u of U)if(u.respawn<=0&&(u.role==='JGL'||u.role==='SUP'||u.role==='MID'))u.cs=Math.max(0,u.cs-2);
+  const rotating=U.filter(u=>u.respawn<=0&&joinsRotation(u.player,u.role,b.seconds,b.tactics[u.side].tempo,ops.sight===u.side));
+  const score=[0,1].map(side=>{const us=live(side),jgl=role(side,'JGL');return avg(us.map(u=>P(u).skills.macro))*.6+(jgl?M(jgl):50)*.25+b.tactics[side].tempo*.15+(ops.sight===side?6:0)+kindCount(U,side,'추적자')*3+(us.length-5)*6+(rotating.filter(u=>u.side===side).length-3)*3;});
+  for(const u of rotating){u.cs=Math.max(0,u.cs-2);u.gold=Math.max(0,u.gold-32);}
   const w=rnd(b)<clamp(1/(1+Math.exp(-(score[0]-score[1])/7)),.15,.85)?0:1;ops.joins[w]++;ops.setup=w;
   log(`${teams[w]} 오브젝트 합류 선점`,w,'rotate');
  }

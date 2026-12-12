@@ -17,7 +17,7 @@ export type PromiseKind='regular'|'rotation'|'closer'|'roster';
 export type PromiseEvent={day:string;event:'made'|'exempt'|'grace'|'renegotiated'|'kept'|'broken'|'cancelled';note?:string};
 export type RolePromise={id:string;player:string;kind:PromiseKind;made:string;until:string;share:number;days:number;met:number;exempt:number;pa0:number;games0:number;status:'active'|'grace'|'kept'|'broken'|'cancelled';renegotiated:number;history:PromiseEvent[]};
 export type DealCheck={id:string;day:string;label:string;expected:number;actual:number;salary:number};
-export type Desk={v:1;deals?:Record<string,TradePackage>;scouting?:{book:ReportBook;week:string;used:number};plans?:Record<string,ClubPlan>;
+export type Desk={v:1;coverage?:import('./scouting').Coverage;deals?:Record<string,TradePackage>;scouting?:{book:ReportBook;week:string;used:number};plans?:Record<string,ClubPlan>;
  dev?:{week:string;plans:Record<string,DevWeek>;last:Record<string,DevLine>};programs?:Program[];promises?:RolePromise[];checks?:DealCheck[];mood?:Record<string,number>};
 
 export function desk(g:Game):Desk{return g.desk??=({v:1});}
@@ -28,6 +28,8 @@ const report=z.object({player:id,club:id,observer:z.string().max(120),day,scope:
 const plan=z.object({club:id,made:day,years:n,goal:z.enum(['title','contend','mid','survive','develop']),targetLevel:n,needs:z.array(z.object({role:z.string().max(10),when:z.union([z.literal(0),z.literal(1),z.literal(2)]),why:z.enum(['age','contract','quality','depth']),priority:n})).max(12),sell:z.array(id).max(8),renew:z.array(id).max(8),wageRoom:n,transferBudget:n,minAge:n,maxAge:n});
 const week=z.object({hours:z.record(z.string().max(20),n.min(0).max(12)),recovery:n.min(0).max(12)});
 export const deskSchema=z.object({v:z.literal(1),
+ coverage:z.object({shares:z.array(z.number().int().min(0).max(100)).length(4).refine(a=>a.reduce((x,y)=>x+y,0)===100),week:z.string(),checked:z.string().optional(),
+ picks:z.array(z.object({year:z.number().int(),id:z.string(),name:z.string(),now:z.number(),ceiling:z.number()})).max(72)}).optional(),
  deals:z.record(id,z.object({out:z.array(id).max(3),in:z.array(id).max(3),cash:n.min(0)})).optional(),
  scouting:z.object({book:z.object({v:z.literal(1),mode:z.enum(['full','reports']),reports:z.record(z.string().max(300),report)}),week:day,used:n.min(0).max(100)}).optional(),
  plans:z.record(id,plan).optional(),

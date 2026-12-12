@@ -91,13 +91,20 @@ export function setScheduleFocus(g:Game,focus:Game['scheduleFocus']){
  if(focus==='club'&&!g.career.clubJob||focus==='national'&&!g.career.nationalJob)throw Error('해당 감독직이 없습니다.');
  g.scheduleFocus=focus;return g;
 }
-function poisson(g:Game,lambda:number){let k=0,p=1;const l=Math.exp(-lambda);do{k++;p*=random(g);}while(p>l);return k-1;}
-// Every professional game runs on the match engine, so a club's runs always equal its players' box-score lines (BB-01).
-// engineStats.fallbacks counts the games that could not be staged and were settled as a bare score instead.
+import {refreshCoverage} from './scouting';
 import {appointBoard,settleBoard,closeBoardSeason,boardBarred} from './board-trust';
-export const engineStats={fallbacks:0};
-function quickResult(g:Game,f:Fixture){if(f.done)return;try{const m=createMatch(g,f,0);finishMatch(g,m);commitResult(g,m,true);return;}catch{engineStats.fallbacks++;}for(const id of [f.home,f.away]){maintainAIRoster(g,id);repairLineup(g,id);}const h=g.teams.find(t=>t.id===f.home)!,a=g.teams.find(t=>t.id===f.away)!;const strength=(id:string)=>{const ps=roster(g,id);return ps.length?ps.reduce((s,p)=>s+selectionScore(p),0)/ps.length:60;};const diff=strength(h.id)-strength(a.id);let hs=poisson(g,clamp(4.3+diff*.045,1.5,7.5)),as=poisson(g,clamp(4.05-diff*.045,1.5,7.5));if(hs===as&&(f.league==='GLB'||f.league==='NAT'||random(g)<.84)){if(random(g)<.52)hs++;else as++;}f.done=true;f.score=[hs,as];f.winner=hs===as?undefined:hs>as?h.id:a.id;
- recordFixture(g,f);
+export const engineStats={fallbacks:0,retries:0};
+function quickResult(g:Game,f:Fixture){
+ if(f.done)return;
+ const play=()=>finishMatch(g,createMatch(g,f,0));
+ let m:ReturnType<typeof play>;
+ try{m=play();}catch{
+  // Only retry the simulation. A failure during settlement must never replay a fixture.
+  engineStats.retries++;
+  for(const id of [f.home,f.away]){maintainAIRoster(g,id);repairLineup(g,id);}
+  m=play();
+ }
+ commitResult(g,m,true);
 }
 export function refreshOffers(g:Game){const club=g.teams.filter(t=>t.league!=='NAT'&&t.id!==g.career.clubJob&&!boardBarred(g,t.id));const nationals=g.teams.filter(t=>t.league==='NAT'&&t.id!==g.career.nationalJob);g.offers=[...club.sort(()=>0).filter((_,i)=>i%6===Math.floor(random(g)*6)).slice(0,8).map(t=>({id:`club_${t.id}_${g.day}`,team:t.id,role:'club' as const,expires:addDays(g.day,30)})),...nationals.filter((_,i)=>i%4===0).map(t=>({id:`national_${t.id}_${g.day}`,team:t.id,role:'national' as const,expires:addDays(g.day,30)}))];}
 function coachResult(g:Game,f:Fixture){
@@ -112,6 +119,7 @@ function coachResult(g:Game,f:Fixture){
 }
 export function afterResult(g:Game,attended?:Fixture){
  if(g.match)return;
+ refreshCoverage(g);
  progressNationals(g);
  const focus=g.scheduleFocus||'both';const focusJob=focus==='club'?g.career.clubJob:focus==='national'?g.career.nationalJob:null;
  const pending=g.fixtures.filter(f=>!f.done&&f.date<=g.day).sort((a,b)=>a.date.localeCompare(b.date)||Number(b.league==='NAT')-Number(a.league==='NAT'));

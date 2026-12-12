@@ -67,6 +67,13 @@ function recruitingFit(p:Player,t:Team,s:Squad,e:Economy,wage:number){
  if(!prime&&p.rating<76&&need<=0&&!upgrade&&p.rating<rep-2)return -Infinity;
  return 35-Math.abs(rep-targetLevel)*1.6+Math.max(-6,Math.min(3,need))*3+(rich?2:0)+(upgrade?3:0);
 }
+// Count each buyer independently. Reserve a fourth place for free transfers.
+function intake(g:Game,today:string){
+ const since=new Date(Date.parse(today)-365*86400000).toISOString().slice(0,10);
+ const n=new Map<string,number>();
+ for(const x of g.transfers)if(x.day>since&&x.day<=today&&x.from!==g.teamId&&x.to!==g.teamId&&x.to!=='FREE')n.set(x.to,(n.get(x.to)||0)+1);
+ return n;
+}
 const FREE_AGENT_DAYS=365;
 function matchFreeAgents(g:Game,e:Economy){
  const free=g.players.filter(p=>p.teamId==='FREE');
@@ -78,8 +85,8 @@ function matchFreeAgents(g:Game,e:Economy){
  // Strong and prime-age players receive the first available offers across all eligible buyers.
  free.sort((a,b)=>b.rating-a.rating||b.potential-a.potential||a.id.localeCompare(b.id));
  const metadata=new Map<string,Player>();
-   const yearStart=new Date(Date.parse(today)-365*86400000).toISOString().slice(0,10);
-  let signings=g.transfers.filter(x=>x.day>yearStart&&x.day<=today&&x.from!==g.teamId&&x.to!==g.teamId&&x.to!=='FREE').length;
+ const signed=intake(g,today);
+ const eligible=new Map<string,Team[]>();
   for(const original of free){
   if(protectedIds.has(original.id))continue;
   const p=original.freeAgency?original:{...original,freeAgency:freeAgencyAt(g,original,today)};
@@ -89,14 +96,15 @@ function matchFreeAgents(g:Game,e:Economy){
   const wage=offeredWage(p),years=p.age>primeEnd(p)?1:3,bonus=wage*4;
   // On a long calendar jump review a missed window exactly once, up to its actual closing day.
   let buyer:Team|undefined;
-  if(signings<69&&!p.injury&&(!e.lastFreeReview||day>=e.lastFreeReview)){
-   const options=clubs.filter(t=>windowOpen(day,t.league)).map(t=>({t,score:recruitingFit(p,t,summary.get(t.id)||emptySquad(),e,wage)})).filter(v=>Number.isFinite(v.score))
+  if(!p.injury&&(!e.lastFreeReview||day>=e.lastFreeReview)){
+   if(!eligible.has(day))eligible.set(day,clubs.filter(t=>windowOpen(day,t.league)));
+   const options=eligible.get(day)!.filter(t=>(signed.get(t.id)||0)<4).map(t=>({t,score:recruitingFit(p,t,summary.get(t.id)||emptySquad(),e,wage)})).filter(v=>Number.isFinite(v.score))
     .sort((a,b)=>b.score-a.score||hash(a.t.id+p.id+day)-hash(b.t.id+p.id+day));
    const atDay={...g,day};
    buyer=options.find(({t})=>canSign(atDay,p,t,wage,0,years,bonus))?.t;
    if(buyer){
     g={...acquire(atDay,e,p,buyer,wage,0,years,bonus),day:today};
-    signings++;metadata.delete(p.id);
+    signed.set(buyer.id,(signed.get(buyer.id)||0)+1);metadata.delete(p.id);
     const group=role(p.pos) as Role,s=summary.get(buyer.id)||emptySquad();s.size++;s.counts[group]++;s.best[group]=Math.max(s.best[group],p.rating);summary.set(buyer.id,s);
    }
   }
@@ -134,15 +142,12 @@ export function settleAiMarket(original:Game):Game{
    }
    e.year=year;
   }
-  const teams=g.teams.filter(t=>t.id!==g.teamId&&playingClub(t)&&windowOpen(day,t.league)).sort((a,b)=>hash(a.id+w)-hash(b.id+w)).slice(0,11);
+  const teams=g.teams.filter(t=>t.id!==g.teamId&&playingClub(t)&&windowOpen(day,t.league)).sort((a,b)=>hash(a.id+w)-hash(b.id+w)).slice(0,Math.max(11,Math.ceil(g.teams.length/48)));
   plans=ensurePlans({...g,clubPlans:plans},e.budgets);
   const rosters=squadSummary(g.players),clubsById=new Map(g.teams.map(t=>[t.id,t]));
-  // Keep the AI market active across windows. Reserve room for free agents.
-  // User transactions never consume the AI hiring allowance.
-  const since=new Date(Date.parse(day)-365*86400000).toISOString().slice(0,10);
-  let windowMoves=g.transfers.filter(x=>x.day>since&&x.day<=day&&x.from!==g.teamId&&x.to!==g.teamId&&x.to!=='FREE').length;
+  const signed=intake(g,day);
   for(const t of teams){
-   if(windowMoves>=64)break;
+   if((signed.get(t.id)||0)>=3)continue;
    const squad=rosters.get(t.id)||emptySquad();if(squad.size>32)continue;
    const plan=plans[t.id],thin=(Object.keys(targets) as Role[]).sort((a,b)=>squad.counts[a]/targets[a]-squad.counts[b]/targets[b])[0];
    // AI-01 + volume: the plan's needs in priority order first, then the thinnest role as an opportunistic signing that
@@ -167,7 +172,7 @@ export function settleAiMarket(original:Game):Game{
    if(pick)break;}
    if(!pick)continue;const p=pick.p;
    g=acquire(g,e,p,t,offeredWage(p),pick.fee,p.age>primeEnd(p)?1:3);
-   windowMoves++;squad.size++;squad.counts[need]++;rosters.set(t.id,squad);const seller=rosters.get(p.teamId)!;seller.size--;seller.counts[need]--;
+   squad.size++;squad.counts[need]++;rosters.set(t.id,squad);const seller=rosters.get(p.teamId)!;seller.size--;seller.counts[need]--;
   }
  }
  g=matchFreeAgents({...g,day:original.day},e);

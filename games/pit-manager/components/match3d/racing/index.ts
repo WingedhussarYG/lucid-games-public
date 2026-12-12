@@ -11,7 +11,7 @@ export type RaceCar3D={id:string;/** Laps as a fraction: distance / circuit leng
  /** Team livery (grid scheme or the founded team's own design), race number, seat (0 / 1: camera colour) and tyre compound. */
  livery:CarLivery;number:number;seat:number;tyre:string;own:boolean;/** retired / disqualified cars are drawn faded and parked. */out:boolean;label:string};
 export type RaceFrame={key:string;cars:RaceCar3D[];wet:number};
-export type RaceSetup={container:HTMLElement;camera:string;tier?:number;giveUp?:boolean;adapt?:boolean;
+export type RaceSetup={lang?:string;container:HTMLElement;camera:string;tier?:number;giveUp?:boolean;adapt?:boolean;
  /** Circuit outline in the 2D map's units (1000 × 550 view box). */
  points:[number,number][];
  /** Real lap length in metres: sets the scale of the circuit. */
@@ -50,6 +50,8 @@ const LITE_BEYOND=110,MARK_FROM=200,MARK_MAX=9;
 /** Ground material: drawn on both sides, pulled towards the camera by `lift` steps so layers never flicker. */
 const ground=(colour:string,lift=0)=>new MeshLambertMaterial({color:new Color(colour),side:DoubleSide,polygonOffset:lift>0,polygonOffsetFactor:-lift,polygonOffsetUnits:-lift*2});
 
+import {frontRows,signs,tierTexture} from '../core/terrace';
+import {MeshBasicMaterial as ScreenMaterial} from '../core/three';
 export function createRace3D(setup:RaceSetup):RaceView{
  const pts=setup.points;
  // metres per map unit, from the real lap length
@@ -62,7 +64,7 @@ export function createRace3D(setup:RaceSetup):RaceView{
  const ocx=(minX+maxX)/2,ocz=(minZ+maxZ)/2,frame=Math.max((maxZ-minZ)*1.25,(maxX-minX)/1.45)*.5/Math.tan(21*Math.PI/180)+80;
  let follow={x:0,z:0,hx:1,hz:0};
  const shots:Record<string,ShotMaker>={
-  tv:(fx,fz,out)=>Object.assign(out,{x:fx+44,y:40,z:fz+60,lookX:fx,lookY:0,lookZ:fz,fov:28}) as Shot,
+  tv:(fx,fz,out)=>Object.assign(out,{x:fx+39,y:24,z:fz+53,lookX:fx,lookY:1.5,lookZ:fz,fov:25}) as Shot,
   chase:(fx,fz,out)=>Object.assign(out,{x:fx-follow.hx*15,y:4.6,z:fz-follow.hz*15,lookX:fx+follow.hx*14,lookY:.8,lookZ:fz+follow.hz*14,fov:46}) as Shot,
   overview:(_fx,_fz,out)=>Object.assign(out,{x:ocx,y:frame*.8,z:ocz+frame*.6,lookX:ocx,lookY:0,lookZ:ocz+(maxZ-minZ)*.06,fov:42}) as Shot,
  };
@@ -81,8 +83,47 @@ export function createRace3D(setup:RaceSetup):RaceView{
  const slot=new BoxGeometry(.3,.02,2.6);
  for(let i=0;i<24;i++){const back=i*8+4-3.2,lane=i%2===0?-4:4,g=pointAt(pts,-back/setup.length,lane/S),h=pointAt(pts,(-back+2)/setup.length,lane/S),m=new Mesh(slot,white);
   m.position.set(wx(g.x),.05,wz(g.y));m.rotation.y=-Math.atan2(wz(h.y)-wz(g.y),wx(h.x)-wx(g.x));world.add(m);}
- const stand=new Mesh(new BoxGeometry(160,14,18),new MeshLambertMaterial({color:new Color('#56606a')}));
- stand.position.set(wx(s0.x)+side.x*(TRACK/2+KERB+26),7,wz(s0.y)+side.z*(TRACK/2+KERB+26));stand.rotation.y=-head;world.add(stand);
+ // Start straight grandstand, covered hospitality tier and gantry.
+ const grand=new Group(),brands=signs(setup.lang),stands=['#be2635','#28409e','#fc9d2c','#e1dfdc'];
+ grand.position.set(wx(s0.x),0,wz(s0.y));grand.rotation.y=-head;world.add(grand);
+ const sideAt=TRACK/2+KERB+16;
+ const enclosure=(l:number,h:number,d:number,x:number,y:number,z:number,color:string)=>{
+  const b=new Mesh(new BoxGeometry(l,h,d),new MeshLambertMaterial({color:new Color(color)}));
+  b.position.set(x,y,z);grand.add(b);
+ };
+ enclosure(156,1.5,17,0,.7,sideAt+8,'#85909a');
+ enclosure(156,13,1,0,6.5,sideAt+16,'#485263');
+ enclosure(159,.8,20,0,13,sideAt+8,'#f6f8fa');
+ const spectators=tierTexture(stands);spectators.repeat.set(8,1.45);
+ const seats=new Mesh(new PlaneGeometry(156,18.8),new ScreenMaterial({map:spectators}));
+ seats.position.set(0,6.4,sideAt+8);seats.rotation.order='YXZ';seats.rotation.set(-1.02,Math.PI,0,'YXZ');grand.add(seats);
+ for(let x=-72;x<=72;x+=18){
+  enclosure(.47,12.5,.46,x,6.25,sideAt+15,'#d9dce4');
+  enclosure(.4,.5,16,x,12.47,sideAt+8,'#b8bbc2');
+ }
+ const people=frontRows([{x:0,y:1.4,z:sideAt,angle:Math.PI,length:152}],stands);
+ grand.add(people);
+ for(const sign of [-1,1])enclosure(1,7,1,0,3.5,sign*(TRACK/2+KERB+2),'#c8cccd');
+ enclosure(1.2,2.5,TRACK+2*KERB+5,0,7.25,0,'#202838');
+ brands.run(77,sideAt-.8,-77,sideAt-.8,.05,1.55,8);
+ const span=TRACK/2+KERB+2;
+ brands.run(.61,span,.61,-span,6.05,2.37,11);
+ brands.run(-.61,-span,-.61,span,6.05,2.37,11);
+ grand.add(brands.build());
+ // Follow the local track normal. Omit billboards near the pit lane and tight switchbacks.
+ const rails=signs(setup.lang),total=Math.max(1,Math.floor(setup.length/12));
+ const middle=Array.from({length:total},(_,i)=>pointAt(pts,i/total));
+ for(let i=0;i<total;i++){
+  const u=i/total;if(u<.09||u>.86||i%12>6)continue;
+  const side=(Math.floor(i/12)%2?1:-1)*(TRACK/2+KERB+5)/S;
+  const a=pointAt(pts,u,side),b=pointAt(pts,(i+1)/total,side);
+  if(middle.some(c=>Math.hypot(c.x-a.x,c.y-a.y)*S<TRACK/2+KERB+2))continue;
+  const ax=wx(a.x),az=wz(a.y),bx=wx(b.x),bz=wz(b.y);
+  if(Math.hypot(ax-bx,az-bz)>17)continue;
+  if((bx-ax)*(wz(middle[i].y)-az)-(bz-az)*(wx(middle[i].x)-ax)>0)rails.run(ax,az,bx,bz,0,1.42,8);
+  else rails.run(bx,bz,ax,az,0,1.42,8);
+ }
+ world.add(rails.build());
  const cars=new Map<string,{car:Car3D;shown:number}>(),labels=new Map<string,HTMLDivElement>();
  const cars3d=new Group();world.add(cars3d);
  let key='',wet=-1,followId='',isolate=false;const placed:{c:RaceCar3D;car:Car3D;x:number;z:number}[]=[];const sky=new Color('#9fc4e0'),rain=new Color('#7d8a96');
@@ -122,9 +163,9 @@ export function createRace3D(setup:RaceSetup):RaceView{
   if(Math.abs(camera.near-near)>near*.15){camera.near=near;camera.updateProjectionMatrix();}
   const w=f.wet>.25?1:0;if(w!==wet){wet=w;const c=w?rain:sky;stage.scene.background=c;stage.scene.fog=new Fog(c,(w?600:2200)+frame,(w?3200:7000)+frame);}
  }
- const stage=new Stage({container:setup.container,shots,camera:setup.camera,tier:setup.tier,giveUp:setup.giveUp,adapt:setup.adapt,frame:update,onTier:setup.onTier,onFail:setup.onFail});
+ const stage=new Stage({container:setup.container,shots,camera:setup.camera,tier:setup.tier,giveUp:setup.giveUp,adapt:setup.adapt,frame:update,onTier:tier=>{people.visible=tier<2;setup.onTier?.(tier);},onFail:setup.onFail});
  stage.rig.camera.far=Math.max(9000,frame*2.5);stage.rig.camera.updateProjectionMatrix();
- stage.scene.add(world);stage.start();
+ people.visible=stage.tier<2;stage.scene.add(world);stage.start();
  return {
   setCamera(mode:string){stage.rig.setMode(mode);stage.rig.jump();},
   closeUp(view){
@@ -135,6 +176,6 @@ export function createRace3D(setup:RaceSetup):RaceView{
     return Object.assign(out,{x:fx+dx/d*reach,y:height,z:fz+dz/d*reach,lookX:fx,lookY:.5,lookZ:fz,fov:34}) as Shot;},1e9);stage.rig.jump();
   },
   stats(){return {...stage.stats(),focus:`${stage.focusX.toFixed(1)},${stage.focusZ.toFixed(1)}`,followId,cars:cars.size,carTriangles:carTriangles(),liteTriangles:carTriangles(true)};},
-  dispose(){for(const l of labels.values())l.remove();labels.clear();for(const c of cars.values())c.car.dispose();cars.clear();stage.dispose();},
+  dispose(){people.dispose();for(const l of labels.values())l.remove();labels.clear();for(const c of cars.values())c.car.dispose();cars.clear();stage.dispose();},
  };
 }
