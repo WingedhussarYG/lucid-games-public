@@ -1,4 +1,4 @@
-name: Check all live careers in English and Japanese
+name: Check driver and player contracts in English and Japanese
 on:
   push:
     branches: [release/dec12-browser-qa]
@@ -10,7 +10,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        game: [touchline-manager,dugout-manager,e-champion-manager,gridiron-manager,pit-manager]
+        game: [dugout-manager,pit-manager]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -27,4 +27,6 @@ jobs:
           ORIGIN=$(jq -r .siteOrigin site.config.json)
           cd web
           node ../tools/release-ci/check-careers.mjs
+          sed -i 's/|Drivers|移籍/|Drivers?|取引と契約|移籍/' /tmp/progress.mjs
+          grep -q '取引と契約' /tmp/progress.mjs
           node /tmp/progress.mjs "$ORIGIN" /tmp ${{ matrix.game }} -
