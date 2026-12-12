@@ -44,7 +44,7 @@
       "en": "Touchline Manager",
       "langKey": "sports-suite-language-v1",
       "status": "ready",
-      "approvedSha256": "5ac1a0dd9849c5857e7d0a0c035ec0ad4dc3bd60cc8cc400985dfaf926ee7a7a"
+      "approvedSha256": "eeb6732771b92988efacf349623ef5f21ac51e0ac538d0bc54456f34d592b0f9"
     },
     "dugout-manager": {
       "kind": "portable",
@@ -52,7 +52,7 @@
       "en": "Dugout Manager",
       "langKey": "sports-suite-language-v1",
       "status": "ready",
-      "approvedSha256": "8f0b0cb526c39cb673a92a2e995ada7d4c8fb29e2a0cdd69570db4f1207371e5"
+      "approvedSha256": "1d111f5527252a457b2fa33a89659c4532efd6b11ff6dfac3d978074dd13d2ca"
     },
     "gridiron-manager": {
       "kind": "portable",
@@ -61,7 +61,7 @@
       "langKey": "sports-suite-language-v1",
       "english": "en-US",
       "status": "ready",
-      "approvedSha256": "d5fe1cf216af7fe728aeef196da912b2cbbecfda91295ce1d408ab547c0e29c5"
+      "approvedSha256": "310e3390d63945ec1dede5b418545e74ab3c45a44f19c3c90dcd7f7341671144"
     },
     "pit-manager": {
       "kind": "portable",
@@ -69,7 +69,7 @@
       "en": "Pit Manager",
       "langKey": "sports-suite-language-v1",
       "status": "ready",
-      "approvedSha256": "f6740584c4b052780f0841c31facf9686c843a419a25a8a2453d6369884b4817"
+      "approvedSha256": "c0d7d5cf211f0e352c4adfc5662f069b565eb9cc486e28345ff21305696f2d21"
     },
     "e-champion-manager": {
       "kind": "portable",
@@ -77,7 +77,7 @@
       "en": "e-Champion Manager",
       "langKey": "sports-suite-language-v1",
       "status": "ready",
-      "approvedSha256": "da62501d812d7e92b56b3cb2a12e687e3a8a0eee5f32ec109577f7cac4769a83"
+      "approvedSha256": "460ae90d86c4e6d1caae19e907d1b981f3e34ee96055671aa8ac54253bc30af5"
     },
     "azure-voyage": {
       "kind": "portable",
