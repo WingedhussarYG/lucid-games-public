@@ -88,8 +88,8 @@
    "version": "v34-public.20",
    "kind": "portable",
    "entry": "www/index.html",
-   "bytes": 2752571,
-   "sha256": "74eb05862d062c861a7877033a77ab12732d00345ba0f4e8b2b378361750cb03",
+   "bytes": 2752574,
+   "sha256": "a83b186b8906ae1d995fa1be47c1c662caeb568b8c5ae78e6f4735f2bbfffe87",
    "file": "pit-manager-v34-public.20.lgm"
   },
   {
