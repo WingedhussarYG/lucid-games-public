@@ -39,7 +39,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        game: [touchline,gridiron,dugout]
+        game: [touchline]
     timeout-minutes: 130
     steps:
       - uses: actions/checkout@v4

@@ -12,7 +12,7 @@ import type {ThamesState} from './thames';
 import {captainEffects} from './manager-features';
 import type {ManagerFeatures} from './manager-features';
 import {canonicalNation} from './nation-catalog';
-import {prepareAiMatchSquad} from './match-squads';
+import {prepareAiMatchSquad,prepareOwnerRegistration} from './match-squads';
 import {prepareOwnerMatch} from './career';
 import {officeEntry} from './club-office';import {officePort} from './office-adapter';
 import {officeDay} from './office-adapter';
@@ -141,15 +141,12 @@ export function transfer(g:Game,pid:string,fee:number,wage:number,to?:string){if
  g=ensureFairplay(g);checkRecruitment(g,p,dest);if(!selling){checkFinancialSigning(g,p,wage,fee,3);g=registerAsset(g,p,fee,0,0,3);}g=recordRecruitment(g,p,dest);if(!selling)checkRivalBid(g,p,fee,wage);checkAfdSigning(g,p,wage,dest);const from=p.teamId;const players=g.players.map(x=>x.id===pid?{...x,teamId:dest,freeAgency:undefined,wage,fitness:100,morale:85}:x);const delta=selling?fee:-fee;recordCash(g,delta,selling?'playerSales':'playerPurchases',p.name,false);const updated={...g,players,budget:g.career?.sandbox?g.budget:g.budget+delta,balance:g.career?.sandbox?g.balance:g.balance+delta,transfers:[{player:p.name,from,to:dest,fee,day:g.day},...g.transfers]};updated.tactics={...g.tactics,lineup:selling?autoXI(players.filter(p=>p.teamId===g.teamId),g.tactics.formation):g.tactics.lineup};return notify(attachAfdSigning(selling?settleSale(updated,p,fee):updated,{...p,teamId:dest,wage},dest),`${p.name} · ${selling?'매각':'영입'} 완료`,`${money(fee)}의 이적료로 계약을 완료했습니다.`);
 }
 export function beginMatch(g:Game,syncCalendar=true):Game{if(g.match)return g;if(syncCalendar)g=prepareCareerMatch(g,'club');g=advanceDays(g,Math.max(0,Math.ceil((Date.parse(roundDate(g))-Date.parse(g.day))/86400000)));g=prepareOwnerMatch(g);
- // Only the delegated coach may replace starters after the final day of training.
+ // Only delegated fixtures may call up academy cover if a legal XI is impossible.
  if(!syncCalendar){
-  const date=nextFixture(g)?.date||roundDate(g),squad=mySquad(g);
-  const fit=(id:string)=>squad.some(p=>p.id===id&&selectionHealthy(g,p)&&!clubUnavailable(g,p,date));
-  if(g.tactics.lineup.length!==11||!g.tactics.lineup.every(fit)){
-   const available={...g,players:g.players.map(p=>p.teamId===g.teamId&&!fit(p.id)?{...p,injury:Math.max(p.injury,1)}:p)};
-   const registrations={...g.registrations,[g.teamId]:autoRegistration(available)};
-   const xi=eligibleXI({...available,registrations});
-   if(xi.length===11&&xi.every(fit))g={...g,registrations,tactics:{...g.tactics,lineup:xi}};
+  const date=nextFixture(g)?.date||roundDate(g),squad=mySquad(g),ids=g.tactics.lineup;
+  if(ids.length!==11||new Set(ids).size!==11||ids.some(id=>!squad.some(p=>p.id===id&&selectionHealthy(g,p)&&!clubUnavailable(g,p,date)))){
+   g=prepareOwnerRegistration(g,true);
+   g={...g,tactics:{...g.tactics,lineup:eligibleXI(g)}};
   }
  }
  if(!g.registrations?.[g.teamId])g={...g,registrations:{...g.registrations,[g.teamId]:autoRegistration(g)}};validateLineup(g);if(g.career?.clubJob===null)throw Error('프로팀 감독직이 없습니다.');if(g.career?.national?.match)throw Error('국가대표 경기를 먼저 마치세요.');if(g.match&&!g.match.finished)return g;const f=nextFixture(g);if(!f)throw Error('이번 라운드는 휴식입니다. 라운드를 진행하세요.');const roster=mySquad(g),target=f.date||roundDate(g);if(g.tactics.lineup.length!==11||new Set(g.tactics.lineup).size!==11||g.tactics.lineup.some(id=>!roster.some(p=>p.id===id&&selectionHealthy(g,p)&&!clubUnavailable(g,p,target))))throw Error('부상 선수를 제외하고 선발 11명을 구성하세요.');if(role(roster.find(p=>p.id===g.tactics.lineup[0])!.pos)!=='GK')throw Error('골키퍼를 첫 번째 포지션에 배치하세요.');const days=Math.max(0,Math.ceil((Date.parse(target)-Date.parse(g.day))/86400000));g=advanceDays(g,days);const competition=g.world?.competitions[f.competition!];g=prepareAiMatchSquad(g,f.h===g.teamId?f.a:f.h,competition);const xi=(id:string)=>id===g.teamId?g.tactics.lineup:autoXI((needsTournamentList(competition)?tournamentPlayers(g,competition!,id):g.players.filter(p=>p.teamId===id)).filter(p=>!clubUnavailable(g,p,g.day)));return {...g,match:{bench:matchdayBench(g),startingXI:[...g.tactics.lineup],home:f.h,away:f.a,minutes:{},minute:0,hg:0,ag:0,shots:[0,0],onTarget:[0,0],possession:[0,0],events:[{minute:0,text:'주심의 휘슬! 전반전이 시작됩니다.',kind:'info'}],homeXI:xi(f.h),awayXI:xi(f.a),subs:0,off:[],seed:g.seed,half:false,finished:false,scorers:[],ball:[50,50],owner:6}};}
