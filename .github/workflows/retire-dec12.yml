@@ -1,0 +1,53 @@
+name: Remove the eight verified former modules
+on:
+  push:
+    branches: [release/dec12-touchline]
+    paths: ['.github/workflows/retire-dec12.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency: public-latest-assets
+jobs:
+  retire:
+    runs-on: ubuntu-24.04
+    if: github.repository == 'WingedhussarYG/lucid-games-public' && !github.event.repository.private
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '96286087b9460add88cc064258359fb6767cc875'}
+      - name: Confirm all new files and delete only the eight former game modules
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)" = '96286087b9460add88cc064258359fb6767cc875'
+          curl -fsSL "$(jq -r .siteOrigin site.config.json)/launcher/catalog.json?v=$GITHUB_RUN_ID" > /tmp/live.json
+          gh api repos/$GITHUB_REPOSITORY/releases/tags/public-latest >/tmp/published.json
+          gh release download public-latest -D /tmp -p SHA256SUMS.txt
+          python3 - <<'PY'
+          import json
+          spec=json.load(open('web/release-manifest.json'))
+          actual=json.load(open('/tmp/live.json'))['modules']
+          assets={a['name']:a for a in json.load(open('/tmp/published.json'))['assets']}
+          sums={n:h for h,n in (l.split() for l in open('/tmp/SHA256SUMS.txt'))}
+          assert len(actual)==11
+          assert set(sums)==set(spec['files'])-{'SHA256SUMS.txt'}
+          for f,h in sums.items():assert assets[f]['digest']=='sha256:'+h, f
+          for x in spec['modules']:
+              row=next(m for m in actual if m['id']==x['id'])
+              assert row['version']==x['version'] and row['sha256']==x['sha256']==sums[x['file']]
+          previous={"touchline-manager-v55-public.24.lgm":{"id":869988396,"sha":"sha256:97a624a6fdcc9fbb4687a431fb5264c45fd231cd3f260e18106c0b5148ce1147"},"colliding-worlds-2.5.2-public.20.lgm":{"id":869356450,"sha":"sha256:32eb153e48164a2d614ff2e650cf6e8458bf82c5ed2978d6ddcf45aec0d96f01"},"dugout-manager-v42-public.19.lgm":{"id":869277475,"sha":"sha256:b7adb47017301952555b11fa371231a277148f334025fe309049147c0a140a6a"},"e-champion-manager-v27-public.19.lgm":{"id":869277545,"sha":"sha256:81132472a9cc7143946942bbda969c15a38b1e295230e1c2ce6c85159c459aac"},"gridiron-manager-v36-public.20.lgm":{"id":869277548,"sha":"sha256:fa9114b2d509fabe078f8b15bc62182c7e6d6787a595b4716447f96874d354f0"},"pit-manager-v34-public.19.lgm":{"id":869277549,"sha":"sha256:d4fdb18c337be5fa2e73fab24bf7696ab5aba72d4179c6f3c09f830337507079"},"touchline-manager-v55-public.23.lgm":{"id":869277609,"sha":"sha256:69be0997502eca3e1b288364962a7e5d3618e447dd285194f50ab37201b4c8ab"},"world-of-realms-6.0.2-public.14.lgm":{"id":867199629,"sha":"sha256:76db166321fa6d0fe4240dd2ed32ac7c024303b0515015cba175a9c709d23229"}}
+          assert len(previous)==8 and not set(previous)&set(spec['files'])
+          assert set(assets)-set(spec['files'])<=set(previous)
+          with open('/tmp/retire','w') as out:
+              for n,v in previous.items():
+                  assert n.endswith('.lgm') and any(n.startswith(m['id']+'-') for m in actual)
+                  if n in assets:
+                      assert assets[n]['id']==v['id'] and assets[n]['digest']==v['sha']
+                      print(n,file=out)
+          PY
+          while read -r n;do
+            [[ "$n" == *.lgm ]]
+            gh release delete-asset public-latest "$n" -R "$GITHUB_REPOSITORY" --yes
+          done < /tmp/retire
+          gh api repos/$GITHUB_REPOSITORY/releases/tags/public-latest --jq '.assets[].name'|sort >/tmp/names
+          diff -u <(jq -r '.files[]' web/release-manifest.json|sort) /tmp/names
