@@ -1,3 +1,4 @@
+import {compactHealth} from './health';
 import {injurySchema} from './health';
 import {syncMedia} from './media-adapter';
 import {managerFeaturesSchema} from './manager-features';
@@ -68,7 +69,7 @@ export function validateMatchUpdate(previous:Game,value:Game):Game{
  return g;
 }
 function compactStats(stats:Stats){const result:Partial<Stats>={};for(const key of Object.keys(stats) as (keyof Stats)[])if(stats[key]!==0)result[key]=stats[key];return result;}
-function compactGame(g:Game){return {...g,players:g.players.map(p=>({...p,stats:compactStats(p.stats),careerStats:compactStats(p.careerStats)}))};}
+function compactGame(g:Game){return {...compactHealth(g),players:g.players.map(p=>({...p,stats:compactStats(p.stats),careerStats:compactStats(p.careerStats)}))};}
 export function encodeGame(value:unknown){
  // Native stringify avoids invoking a JS replacer for millions of primitives.
  if(value&&typeof value==='object'){

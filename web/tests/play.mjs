@@ -17,7 +17,7 @@ async function open(page, slug, query = '') {
 // "7일 진행" hands the next week to the staff; the result is kept with "경기 결과 확정" (touchline, dugout)
 async function delegate7(frame) {
   await frame.getByRole('button', { name: /^(7일 진행|Advance 7 days)$/ }).first().click();
-  await frame.getByRole('button', { name: /경기 결과 확정|Confirm results/ }).first().click({ timeout: 180000 });
+  await frame.getByRole('button', { name: /경기 결과 확정|Confirm (?:match |game )?results?/ }).first().click({ timeout: 180000 });
 }
 // Dugout: "대회 일정 · 대진표" -> the league's "· 포스트시즌" competition -> "라운드별 대진표"; opens with no page error, and with
 // rounds drawn when the season has reached its postseason (needRounds: the converted sample ends with the regular season)
@@ -41,7 +41,7 @@ const GAMES = {
     await frame.locator('input[type=text], input:not([type])').first().fill('E2E');
     await frame.getByRole('button', { name: /커리어 시작|Start career/ }).click(); }, advance: delegate7 },
   'gridiron-manager': { dateLabel: { lang: 'de', re: /Gespeichert \d{1,2}\.\d{1,2}\.\d{4}/, open: f => f.locator('[role=tab], button').filter({ hasText: /^Speichern$/ }).first().click() }, api: '/api/saves', english: 'en-US', async start(frame) {   // name if asked, then "start career" with the default team
-    await frame.getByPlaceholder(/이름 입력|Enter (your )?name|Name/).first().fill('E2E');
+    await frame.getByPlaceholder(/이름 입력|Enter (your |a )?name|Name/).first().fill('E2E');
     await frame.getByRole('button', { name: /커리어 시작|Start career/ }).click(); }, advance: delegate7,
     tabs: [/^(구단·국가 정보|Teams & countries)$/] },   // the Teams & countries tab crashed before v36-public.9
   'dugout-manager': { dateLabel: { lang: 'de', re: /Gespeichert \d{1,2}\.\d{1,2}\.\d{4}/, open: f => f.locator('button, [role=tab], a').filter({ hasText: /^Karriere-Speicherst/ }).first().click() }, api: '/api/saves', async start(frame) {     // name, then "start career" with the default club
@@ -49,7 +49,7 @@ const GAMES = {
     await frame.getByRole('button', { name: /커리어 시작|Start career/ }).click(); }, advance: delegate7, view: postseason },
   'touchline-manager': { api: '/api/saves', async start(frame) {  // slot 1, then take the default club job
     await frame.getByRole('button', { name: /SLOT 01/ }).click();
-    await frame.getByRole('button', { name: /감독으로 부임하기|Take the job|Become manager/ }).click(); }, advance: delegate7,
+    await frame.getByRole('button', { name: /감독으로 부임하기|Take the job|Take charge as manager|Become manager/ }).click(); }, advance: delegate7,
     async roster(frame, team) {   // "전체 로스터·등번호", then the club's squad
       await frame.getByRole('button', { name: /^(전체 로스터·등번호|Full rosters?.*)$/ }).first().click(); await frame.page().waitForTimeout(2000);
       const pick = frame.locator('select').filter({ has: frame.locator(`option[value="${team}"]`) }).first();
@@ -60,7 +60,7 @@ const GAMES = {
     // "자동 진행" with the 7-day period, then "결과 적용" in the results dialog; twice
     played: 'two weeks played', async advance(frame) {
       for (let k = 0; k < 2; k++) {
-        await frame.getByRole('button', { name: /^(자동 진행|Auto advance)$/ }).first().click();
+        await frame.getByRole('button', { name: /^(자동 진행|Auto advance|Advance time)$/ }).first().click();
         await frame.getByRole('button', { name: /^(결과 적용|Apply results)$/ }).first().click({ timeout: 300000 }); await frame.page().waitForTimeout(3000);
       } },
     async enView(frame) {   // "Fixtures · Results": each played match labelled with the winner's short name ("LN win")

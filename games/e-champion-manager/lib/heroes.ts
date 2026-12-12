@@ -63,8 +63,10 @@ const CHRONICA:Hero[]=[
 /** Characters from 마지막 기사단 go here with source:'lastknights' and a replaces:'hero-N' of the same role. */
 const LAST_KNIGHTS:Hero[]=[];
 export const HERO_SOURCES:Record<HeroSource,string>={chronica:'신성 연대기',lastknights:'마지막 기사단',original:'독자 창작'};
-const STORY=[...CHRONICA,...LAST_KNIGHTS];
-const REPLACED=new Set(STORY.map(h=>h.replaces).filter(Boolean));
+// One original per role returns to the draft. Keep both sets of IDs for ongoing series.
+const RETURNING=new Set(['hero-25', 'hero-26', 'hero-17', 'hero-28', 'hero-24']);
+const STORY=[...CHRONICA,...LAST_KNIGHTS].map(h=>h.replaces&&RETURNING.has(h.replaces)?{...h,hidden:true}:h);
+const REPLACED=new Set(STORY.filter(h=>!h.hidden).map(h=>h.replaces).filter(Boolean));
 export const HEROES:Hero[]=[...STORY,...ORIGINAL.map(h=>REPLACED.has(h.id)?{...h,hidden:true}:h)];
 /** The champions offered in ban/pick. Hidden champions remain resolvable through hero(id). */
 export const DRAFT_POOL:Hero[]=HEROES.filter(h=>!h.hidden);

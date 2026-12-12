@@ -21,19 +21,24 @@ function selectionPool(g:Game,tour:Tournament,team:string,preferred:string[]=[])
  const young=pool.filter(p=>!overAge(g,p)),over=pool.filter(p=>overAge(g,p));
  // Spend wildcard slots on missing fielders before filling an already deep bullpen.
  const chosen=[...young];for(let i=0;i<3&&over.length;i++){
-  const needC=!chosen.some(p=>p.pos==='C'),needB=chosen.filter(p=>!isPitcher(p)).length<9,needP=chosen.filter(isPitcher).length<3;
+  const needC=chosen.filter(p=>p.pos==='C').length<2,needB=chosen.filter(p=>!isPitcher(p)).length<rosterLimit(tour)-pitcherQuota(tour),needP=chosen.filter(isPitcher).length<pitcherQuota(tour);
   const index=over.findIndex(p=>needC?p.pos==='C':needB?!isPitcher(p):needP?isPitcher(p):true);
   chosen.push(over.splice(index<0?0:index,1)[0]);
  }
  return chosen.sort((a,b)=>rank(b)-rank(a)||a.id.localeCompare(b.id));
 }
-function ensureNationalDepth(g:Game,tour:Tournament,team:string,preferred:string[]){
+export function ensureNationalDepth(g:Game,tour:Tournament,team:string,preferred:string[]){
  const t=g.teams.find(t=>t.id===team)!;let pool=selectionPool(g,tour,team,preferred);
  const add=(pos:Position)=>{const before=pool.length,p=generatePlayer(g,t,0,g.year,true,{id:worldId(g,'national-cover'),pos,age:20,source:'게임 진행용 대표팀 예비 선수'});setSquadPlayer(p,tour.squad||'SENIOR');g.players.push(p);pool=selectionPool(g,tour,team,preferred);if(pool.length<=before)throw Error('국가대표 예비 선수의 출전 자격을 확인하세요.');};
- // Last resort only: enough eligible players to play, not a new full squad.
- while(pool.filter(p=>!isPitcher(p)).length<9){const pos=(['C','SS','CF','2B','3B','1B','LF','RF','DH'] as Position[]).find(pos=>!pool.some(p=>p.pos===pos))||'DH';add(pos);}
- while(pool.filter(isPitcher).length<minimumPitchers(tour))add('SP');
- if(tour.squad){while(pool.filter(p=>p.pos==='C').length<2)add('C');while(pool.length<rosterLimit(tour))add('DH');}
+ // Fill missing positions only. The federation can draw on professional
+ // players without creating a separate national copy of each player.
+ const quota=pitcherQuota(tour),batters=rosterLimit(tour)-quota;
+ while(pool.filter(p=>p.pos==='C').length<2)add('C');
+ while(pool.filter(p=>!isPitcher(p)).length<batters){
+  const spots:Position[]=['SS','CF','2B','3B','1B','LF','RF','DH'];
+  add(spots.find(pos=>!pool.some(p=>p.pos===pos))||spots[pool.length%spots.length]);
+ }
+ while(pool.filter(isPitcher).length<quota)add(pool.filter(p=>p.pos==='SP').length<Math.min(5,quota)?'SP':'RP');
  return pool;
 }
 export function prepareNationalTeam(g:Game,team:string){
@@ -50,13 +55,13 @@ export function automaticNationalRoster(g:Game,tour:Tournament,team:string,prefe
  const coverage=autoLineup(pool).order.map(id=>pool.find(p=>p.id===id)!).filter(p=>p&&!used.has(p.id));
  const fielders=[...new Map([...coverage,...pool.filter(p=>!isPitcher(p)&&!used.has(p.id))].map(p=>[p.id,p])).values()].slice(0,count-used.size);
  const selected=[...pitchers,...catchers,...fielders];recordNationalCallups(g,tour,team,selected);tour.rosters[team]=selected.map(p=>p.id);
- const t=g.teams.find(t=>t.id===team)!;if(team!==g.career.nationalJob||!t.lineup.order.length)t.lineup=autoLineup(selected,t.lineup.strategy);
+ const t=g.teams.find(t=>t.id===team)!;if(team!==g.career.nationalJob||!t.lineup.order.length||[...t.lineup.order,...t.lineup.rotation].some(id=>!tour.rosters[team].includes(id)))t.lineup=autoLineup(selected,t.lineup.strategy);
 }
 export function ensureNationalRoster(g:Game,tour:Tournament,team:string){
  const ids=tour.rosters[team]||[],pool=nationalPool(g,team,tour),selected=pool.filter(p=>ids.includes(p.id));
  const max=rosterLimit(tour);
  const playable=selected.filter(p=>!isPitcher(p)).length>=9&&selected.filter(isPitcher).length>=minimumPitchers(tour);
- if(playable&&new Set(ids).size===ids.length&&selected.length===ids.length&&ids.length<=max&&(tour.kind!=='APDC'||selected.filter(p=>overAge(g,p)).length<=3))return;
+ if(playable&&selected.filter(isPitcher).length>=pitcherQuota(tour)&&selected.filter(p=>p.pos==='C').length>=2&&new Set(ids).size===ids.length&&selected.length===ids.length&&ids.length===max&&(tour.kind!=='APDC'||selected.filter(p=>overAge(g,p)).length<=3))return;
  // Repair legacy rosters and injury vacancies, retaining valid picks where possible.
  automaticNationalRoster(g,tour,team,selected.map(p=>p.id));
 }

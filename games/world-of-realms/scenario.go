@@ -766,6 +766,7 @@ func scnSetup(g *Game, m *Mission) {
 	m.setupAncient56(g)
 	m.ensureTargets(g)
 	m.setupRagnar59(g)
+	g.connectStartingFleets()
 	// 유물 목표: 지도에 유물을 더 놓는다
 	for _, o := range sc.Objs {
 		if o.Kind == "relics" {
@@ -1623,6 +1624,71 @@ func (g *Game) buildWallLine(pid int, a, b fpt, kind int) {
 			gt := g.PlaceBuildingA(pid, gk, x, y, true, ax)
 			gt.Locked = true // 적에게 길을 내주지 않는다
 			g.occupy(gt, true)
+		}
+	}
+}
+
+// Bases created late in setup can split an inlet. Check the finished coastline
+// before the first tick, leaving fleets alone when they already share a sea.
+func (g *Game) connectStartingFleets() {
+	var ships []*Ent
+	for _, e := range g.Ents {
+		if !e.Dead && e.IsShip() && g.Map.In(int(e.X), int(e.Y)) {
+			ships = append(ships, e)
+		}
+	}
+	if len(ships) == 0 {
+		return
+	}
+	m := g.Map
+	comp, sizes := g.waterComps()
+	at := func(e *Ent) int { return m.I(int(e.X), int(e.Y)) }
+	used := map[int]bool{}
+	var largest, home int32
+	for i, n := range sizes {
+		if n > sizes[largest] {
+			largest = int32(i)
+		}
+	}
+	if sizes[largest] < 300 {
+		return
+	}
+	shared := false
+	for _, e := range ships {
+		used[at(e)] = true
+		c := comp[at(e)]
+		if e.Owner == g.Human && sizes[c] >= 300 && sizes[c] > sizes[home] {
+			home = c
+		}
+	}
+	for _, e := range ships {
+		if home != 0 && e.Owner != g.Human && g.P[e.Owner].Diplomacy[g.Human] == 0 && comp[at(e)] == home {
+			shared = true
+		}
+	}
+	for _, e := range ships {
+		c := comp[at(e)]
+		stranded := home != 0 && !shared && e.Owner != g.Human && g.P[e.Owner].Diplomacy[g.Human] == 0
+		if sizes[c] >= 300 && !stranded {
+			continue
+		}
+		target := home
+		if target == 0 {
+			target = largest
+		}
+		best, dist := -1, m.W*m.W+m.H*m.H+1
+		for i, id := range comp {
+			if id != target || used[i] || !m.Passable(i%m.W, i/m.W, true) {
+				continue
+			}
+			dx, dy := i%m.W-int(e.X), i/m.W-int(e.Y)
+			if d := dx*dx + dy*dy; d < dist {
+				best, dist = i, d
+			}
+		}
+		if best >= 0 {
+			used[best] = true
+			e.X, e.Y = float64(best%m.W)+.5, float64(best/m.W)+.5
 		}
 	}
 }

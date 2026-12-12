@@ -33,7 +33,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..', '..'))
-GAMES = os.path.join(ROOT, 'src', 'games')
+GAMES = os.path.abspath(os.path.join(HERE, '..', '..', 'games'))
 CACHE = os.path.join(HERE, '.cache')
 DUMP = os.path.join(HERE, 'dump')
 

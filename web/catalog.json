@@ -44,7 +44,7 @@
       "en": "Touchline Manager",
       "langKey": "sports-suite-language-v1",
       "status": "ready",
-      "approvedSha256": "69be0997502eca3e1b288364962a7e5d3618e447dd285194f50ab37201b4c8ab"
+      "approvedSha256": "97a624a6fdcc9fbb4687a431fb5264c45fd231cd3f260e18106c0b5148ce1147"
     },
     "dugout-manager": {
       "kind": "portable",
@@ -52,7 +52,7 @@
       "en": "Dugout Manager",
       "langKey": "sports-suite-language-v1",
       "status": "ready",
-      "approvedSha256": "b7adb47017301952555b11fa371231a277148f334025fe309049147c0a140a6a"
+      "approvedSha256": "0d068e41f3cc010ddeb4ecaa35f867cefefe800a43c2835c6236ea3f8ca124cd"
     },
     "gridiron-manager": {
       "kind": "portable",
@@ -61,7 +61,7 @@
       "langKey": "sports-suite-language-v1",
       "english": "en-US",
       "status": "ready",
-      "approvedSha256": "fa9114b2d509fabe078f8b15bc62182c7e6d6787a595b4716447f96874d354f0"
+      "approvedSha256": "63a0a8dfe40dfba42054ef3ec36604d04134e9e91d738963d0b5ebea78e93f3d"
     },
     "pit-manager": {
       "kind": "portable",
@@ -69,7 +69,7 @@
       "en": "Pit Manager",
       "langKey": "sports-suite-language-v1",
       "status": "ready",
-      "approvedSha256": "d4fdb18c337be5fa2e73fab24bf7696ab5aba72d4179c6f3c09f830337507079"
+      "approvedSha256": "a83b186b8906ae1d995fa1be47c1c662caeb568b8c5ae78e6f4735f2bbfffe87"
     },
     "e-champion-manager": {
       "kind": "portable",
@@ -77,7 +77,7 @@
       "en": "e-Champion Manager",
       "langKey": "sports-suite-language-v1",
       "status": "ready",
-      "approvedSha256": "81132472a9cc7143946942bbda969c15a38b1e295230e1c2ce6c85159c459aac"
+      "approvedSha256": "bb6525408abcef81bf187b6293e799ef9e31dc6ca1a7d3fcab1f0121a6f1c587"
     },
     "azure-voyage": {
       "kind": "portable",
@@ -115,7 +115,7 @@
       "ko": "왕국의 세계",
       "en": "World of Realms",
       "status": "ready",
-      "approvedSha256": "76db166321fa6d0fe4240dd2ed32ac7c024303b0515015cba175a9c709d23229"
+      "approvedSha256": "f04383b135bc2fc96033dc1fb76f9695db3ebe612c214b8b3e6a6d58ebc14b7e"
     },
     "colliding-worlds": {
       "kind": "static",
@@ -123,7 +123,7 @@
       "ko": "충돌하는 세계",
       "en": "The Colliding Worlds",
       "status": "ready",
-      "approvedSha256": "32eb153e48164a2d614ff2e650cf6e8458bf82c5ed2978d6ddcf45aec0d96f01"
+      "approvedSha256": "47615346fd176ecc24e7796ddae6d8ebccdb3ad735aa2b603d6c99da96fac5f9"
     }
   },
   "downloads": [

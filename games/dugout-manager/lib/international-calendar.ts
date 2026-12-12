@@ -63,7 +63,15 @@ export function ensureNationalTeams(g:Game){
   const t:Team={id:nationalId(nation),name:name+' 국가대표',short:name,league:'NAT',nation,division:'국가대표',color:'#679cc0',stadium:'국제대회 구장',budget:0,strength:50,manager:'대표팀 감독',training:'recovery',lineup:{order:[],positions:[],rotation:[],strategy:DEFAULT_STRATEGY()},facilities:{training:2,medical:2,scouting:2,stadium:2},staff:{manager:65,coach:60,scout:60}};g.teams.push(t);
  }
 }
-export const rosterLimit=(t?:Tournament)=>t?.rosterSize??(t?.kind==='WDC'?30:t?.kind==='ASIAN'?24:28);
+export const rosterLimit=(t?:Tournament)=>t?.rosterSize??(t?.kind==='WDC'?30:t?.kind==='ASIAN'||t?.kind==='ASIA_CHAMP'?24:28);
+// Distinguish the federation shortlist from the final roster. Where the
+// organiser does not prescribe a shortlist, use a small replacement group.
+export function reserveLimit(t?:Tournament,day=''){
+ if(!t)return 35;
+ if(t.kind==='WDC')return day&&Date.parse(t.date)-Date.parse(day)>95*86400000?50:35;
+ if(t.kind==='TOP12')return 60;
+ return rosterLimit(t)+(t.squad&&t.squad!=='SENIOR'?4:6);
+}
 export const pitcherQuota=(t?:Tournament)=>t?.kind==='WDC'?14:t?.squad&&t.squad!=='SENIOR'?Math.min(9,rosterLimit(t)-9):rosterLimit(t)===24?10:13;
 export const INTERNATIONAL_COVERAGE=[
  {name:'세계·아시아·미주·유럽',status:'대회 진행 지원',detail:'WDC, 톱12와 예선, 범아시아 대회, 아시아선수권, APDC, 범아메리카 대회, 유럽선수권, 중미·카리브 대회, 중미 야구컵.'},

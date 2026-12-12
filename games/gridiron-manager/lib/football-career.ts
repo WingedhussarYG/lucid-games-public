@@ -21,7 +21,19 @@ const last=['Williams','Johnson','Walker','Carter','Davis','Reed','Brooks','Mitc
 export function generatedPlayer(g:Game,team:string,pos:Position,age=21):Player{
  const seed=(rand(g)*0xffffffff)>>>0,raw=1+Math.floor(rand(g)*100),potential=Math.max(raw,1+Math.floor(rand(g)*100)),rating=raw;
  const serial=++ensureManagement(g).generatorSerial;
- return normalizeGenerated({id:`generated-${g.year}-${serial}-${seed}`,name:first[(seed>>>8)%first.length]+' '+last[(seed>>>16)%last.length],team,pos,number:seed%99,age,rating,potential,speed:1+Math.floor(rand(g)*100),power:1+Math.floor(rand(g)*100),skill:rating,fitness:100,sharpness:75,conditionDay:g.day,injuryUntil:'',status:'active',salary:0,bonus:0,bonusAnnual:0,contractStart:capYear(g),guarantee:0,contractEnd:capYear(g)+3,year:team==='FA'||team.startsWith('agl-')?0:1,eligibility:team==='FA'||team.startsWith('agl-')?0:4,seasons:0,redshirtUsed:false,generated:true,training:{focus:'team',target:null,lastDay:'',xp:0},skills:{[pos]:100},stats:blankStats(),careerStats:blankStats()},'football-us',g.year,55);
+ const prospect:Player=normalizeGenerated({id:`generated-${g.year}-${serial}-${seed}`,name:first[(seed>>>8)%first.length]+' '+last[(seed>>>16)%last.length],team,pos,number:seed%99,age,rating,potential,speed:1+Math.floor(rand(g)*100),power:1+Math.floor(rand(g)*100),skill:rating,fitness:100,sharpness:75,conditionDay:g.day,injuryUntil:'',status:'active',salary:0,bonus:0,bonusAnnual:0,contractStart:capYear(g),guarantee:0,contractEnd:capYear(g)+3,year:team==='FA'||team.startsWith('agl-')?0:1,eligibility:team==='FA'||team.startsWith('agl-')?0:4,seasons:0,redshirtUsed:false,generated:true,training:{focus:'team',target:null,lastDay:'',xp:0},skills:{[pos]:100},stats:blankStats(),careerStats:blankStats()},'football-us',g.year,55);
+ // The shared academy generator models 12-15 year olds. College intake has already
+ // passed high-school selection. Preserve the positional profile and growth room.
+ prospect.age=age;
+ if(team==='HS'||g.teams.some(t=>t.id===team&&t.league==='CFB')){
+  const base=prospect.rating, ceiling=prospect.potential;
+  const ready=Math.round(61+(base-30)*.45+(ceiling-40)*.13);
+  const shift=ready-base;
+  prospect.rating=ready;
+  prospect.potential=Math.min(99,Math.max(ceiling,ready+3+seed%6));
+  for(const key of ['speed','power','skill'] as const)prospect[key]=clamp(prospect[key]+shift);
+ }
+ return prospect;
 }
 export function makePools(g:Game){for(let i=0;i<52;i++){const p=generatedPlayer(g,'FA',POSITIONS[i%13],23+Math.floor(rand(g)*7));p.salary=Math.round(900000+Math.pow(Math.max(0,p.rating-58),2)*28000);g.players.push(p);}for(let i=0;i<170;i++)g.players.push(generatedPlayer(g,'HS',POSITIONS[i%13],18));}
 // Yearly intake. Expiring AGL contracts, college graduates, early entrants and portal exits used to be replaced only up to two
@@ -76,7 +88,12 @@ export function cutAGLRoster(g:Game,t:Team){
 export function offseason(g:Game){
  if(g.day>=aglCutdownDay(g.year)&&g.processed.cutdownYear<g.year){for(const t of g.teams.filter(t=>t.league==='AGL'))cutAGLRoster(g,t);g.processed.cutdownYear=g.year;news(g,'AGL 등록 마감 · 활성 선수 53명과 연습 선수단 16명으로 정리했습니다.');}
  const next=g.year+1;
- if(g.day>=`${next}-01-26`&&g.processed.collegeExit<g.year){for(const p of g.players){if(!g.teams.some(t=>t.id===p.team&&t.league==='CFB'&&t.playable))continue;p.seasons++;if(p.status==='redshirt'&&!p.redshirtUsed&&p.stats.games<=4)p.redshirtUsed=true;else p.eligibility--;p.year++;p.age++;p.status='active';if(p.eligibility<=0||p.year>=4&&p.rating>=83){p.sourceTeam=p.team;p.team='DRAFT';}}g.processed.collegeExit=g.year;news(g,'대학 시즌 종료 · 졸업생과 조기 진출 선수가 AGL 드래프트에 참가합니다.');}
+ if(g.day>=`${next}-01-26`&&g.processed.collegeExit<g.year){for(const p of g.players){if(!g.teams.some(t=>t.id===p.team&&t.league==='CFB'&&t.playable))continue;p.seasons++;if(p.status==='redshirt'&&!p.redshirtUsed&&p.stats.games<=4)p.redshirtUsed=true;else p.eligibility--;p.year++;p.age++;p.status='active';if(p.eligibility<=0||p.year>=4&&p.rating>=83){p.sourceTeam=p.team;p.team='DRAFT';
+ // Translate college production to a first-year pro projection once, before
+ // draft evaluation. Preserve the athlete's physical traits and ceiling.
+ const transition=Math.min(2.5,Math.max(0,p.rating-72)*.18);
+ p.rating=clamp(p.rating-transition);p.skill=clamp(p.skill-transition);
+ }}g.processed.collegeExit=g.year;news(g,'대학 시즌 종료 · 졸업생과 조기 진출 선수가 AGL 드래프트에 참가합니다.');}
  // Open the portal before the next January deadline; playoff players remain with their teams until elimination.
  if(g.day>=`${next}-01-02`&&g.processed.recruitYear<next){for(const p of g.players){const t=g.teams.find(t=>t.id===p.team&&t.league==='CFB'&&t.playable);if(t&&!g.fixtures.some(f=>!f.done&&f.date>=g.day&&(f.home===t.id||f.away===t.id))&&p.year<4&&rand(g)<.10){p.sourceTeam=p.team;p.team='PORTAL';}}g.processed.recruitYear=next;news(g,'대학 전학 포털 모집 기간 시작 · 1월 2~16일');}
  if(g.day>=`${next}-02-15`&&g.draft.year<next)prepareDraft(g);

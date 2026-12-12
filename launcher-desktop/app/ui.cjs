@@ -43,7 +43,7 @@ async function modsPanel(id,t){
  notice.className='mods-notice';notice.textContent=w.notice;head.className='mods-head';tools.className='actions';
  const disabled=running;
  const close=document.createElement('button');close.textContent=w.close;close.onclick=()=>{openMods=null;render();};
- head.append(h,close);panel.append(head,notice);
+ const icon=document.createElement('img');icon.src='icons/'+id+'.svg';icon.alt='';icon.width=48;icon.height=48;head.append(icon,h,close);panel.append(head,notice);
  if(!info.installed||!info.supported){const p=document.createElement('p');p.textContent=info.installed?w.unsupported:w.notInstalled;panel.append(p);return panel;}
  tools.append(button(w.import,async()=>{if(!confirm(w.notice+'\n\n'+w.confirmImport))return;const r=await api.modImport(id);if(r)info2(fill(w.imported,r.name+' '+r.version));},disabled,true),
   button(w.folder,()=>api.modFolder(id),disabled),button(w.template,async()=>{const r=await api.modTemplate(id);if(r)info2(fill(w.templateDone,r));},disabled));

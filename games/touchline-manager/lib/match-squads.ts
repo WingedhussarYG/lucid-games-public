@@ -55,8 +55,8 @@ function addReserves(g:Game,team:string,available:Player[],requiredKeepers=1,pos
  }
  return {...g,players:[...g.players,...additions]};
 }
-export function prepareAiMatchSquad(g:Game,team:string,competition?:Competition):Game{
- if(team===g.teamId&&g.career?.mode!=='owner'||team.startsWith('NT:'))return g;
+export function prepareAiMatchSquad(g:Game,team:string,competition?:Competition,delegated=false):Game{
+ if(!delegated&&team===g.teamId&&g.career?.mode!=='owner'||team.startsWith('NT:'))return g;
  const available=g.players.filter(p=>p.teamId===team&&selectionHealthy(g,p)&&!clubUnavailable(g,p,g.day));
  const owner=team===g.teamId&&g.career?.mode==='owner',keepers=available.filter(p=>p.pos==='GK').length,minimum=owner?2:1;
  let out=available.length-keepers<10||keepers<minimum?addReserves(g,team,available,minimum):g;
@@ -81,10 +81,10 @@ export function prepareAiMatchSquad(g:Game,team:string,competition?:Competition)
 }
 
 /** Owner careers delegate registration as well as tactics to their hired coach. */
-export function prepareOwnerRegistration(g:Game):Game{
- if(g.career?.mode!=='owner'||g.match)return g;
+export function prepareOwnerRegistration(g:Game,delegated=false):Game{
+ if((!delegated&&g.career?.mode!=='owner')||g.match)return g;
  const before=g,cup=nextClubCompetition(g),key=cup?tournamentListKey(cup,g.teamId):'',oldList=g.world?.tournamentLists?.[key];
- let out=prepareAiMatchSquad(g,g.teamId,cup);
+ let out=prepareAiMatchSquad(g,g.teamId,cup,delegated);
  const register=(game:Game)=>({...game,registrations:{...game.registrations,[game.teamId]:autoRegistration(game)}});
  out=register(out);
  if(!needsTournamentList(cup)){

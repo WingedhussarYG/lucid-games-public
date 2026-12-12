@@ -33,7 +33,7 @@ var retiredPublicSamples = []struct{ kind, old, now string }{
 	{"pmission", "테노치티틀란의 마지막 날들\x1f둑길 위의 탈출", "슬픈 밤"},
 	{"pmission", "예루살렘 왕국의 방어전\x1f몽기사르의 접근로", "몽기사르"},
 	{"pmission", "예루살렘 왕국의 방어전\x1f여울의 교두보", "야곱의 여울"},
-	{"pmission", "예루살렘 왕국의 방어전\x1f왕위 계승기의 호송", "문둥왕의 죽음"},
+	{"pmission", "예루살렘 왕국의 방어전\x1f왕위 계승기의 호송", "하틴 패전과 피란민 호위"},
 	{"pmission", "예루살렘 왕국의 방어전\x1f예루살렘 방어선", "예루살렘 공성전"},
 }
 

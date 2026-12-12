@@ -340,6 +340,10 @@ func LoadGameFrom(file string) (*Game, error) {
 		g.refreshTeamBonuses58()
 	}
 	for _, se := range sg.Ents {
+		// A save from the first four seconds of the former mission can still contain the king.
+		if sg.HasCamp && !sg.CampaignLegacyLevant62 && sg.MI == 5 && sg.CI >= 0 && sg.CI < len(campData) && campData[sg.CI].Name == levantName62 && se.E.Hero && se.E.Label == "보두앵 4세" {
+			continue
+		}
 		e := new(Ent)
 		*e = se.E
 		if sg.RulesRevision < 52 && e.Owner >= 0 && e.Owner < len(g.P) {
