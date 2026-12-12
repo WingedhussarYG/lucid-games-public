@@ -1,4 +1,4 @@
-name: Check the deployed games and downloads 36
+name: Check the deployed games and downloads 37
 on:
   push:
     branches: [management/verify-broadcast35]
@@ -10,7 +10,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-        with: {ref: 'caaf2f1dd99ce57754333931de7946c2ab911d6a'}
+        with: {ref: '6df9f19ff6bfac3ca0be5a219b7d83db5f65bb93'}
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
       - name: Verify live catalogs and all retained downloads
@@ -445,6 +445,15 @@ jobs:
            await go(/메일함.*팬 SNS/);
            console.log('mail', (await frame.locator('.club-mail').first().innerText()).slice(0,540));
            await frame.locator('.club-mail details[data-brief="contract"] summary').first().click();
+           if(P==='dugout-manager'){
+             const minors=frame.locator('.club-mail [data-brief="farm"]').first();
+             await minors.locator('summary').click();
+             const rows=await minors.locator('p').allInnerTexts();
+             console.log("reserve lines",rows.length,rows.slice(0,3));
+             check(rows.length>1&&rows.some(r=>/PA|IP/.test(r)),'reserve season statistics');
+             await minors.locator('summary').click();
+           }
+           check(await frame.locator('.club-mail [data-brief="scout"]').count()>0,'scout briefing');
            await frame.locator('.pr-room').first().scrollIntoViewIfNeeded();
            
            for(const n of [2,1,3]){
