@@ -1,0 +1,74 @@
+name: Verify driver programme localisation and final games
+on:
+  push:
+    branches: [release/dec12-public-update]
+    paths: ['.github/workflows/final-games.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  management:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Build and test five games
+        run: |
+          set -euo pipefail
+          npm install --prefix tools/release-ci --no-audit --no-fund --ignore-scripts
+          export TEST_DEPS="$PWD/tools/release-ci" PORTABLE_ESBUILD="$PWD/tools/release-ci/node_modules/esbuild"
+          for g in dugout-manager e-champion-manager gridiron-manager pit-manager touchline-manager;do
+            ln -s "$TEST_DEPS/node_modules" games/$g/node_modules
+            for t in national-limits health-wire returning kit-colours mod-hooks;do
+              f="games/$g/portable/$t.test.ts"
+              if [ -f "$f" ];then node tools/release-ci/check.mjs "$PWD/games/$g" "$f";fi
+            done
+            python3 tools/pack-game.py "$g" /tmp/mgmt
+          done
+          sha256sum /tmp/mgmt/*.lgm
+          wc -c /tmp/mgmt/*.lgm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: management
+          path: /tmp/mgmt/*.lgm
+          compression-level: 0
+          retention-days: 3
+
+  browser:
+    needs: management
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        game: [pit-manager]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/download-artifact@v4
+        with:
+          name: management
+          path: /tmp/games
+      - name: Check progress and language switching
+        working-directory: web
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund
+          python3 build.py --modules /tmp/games --open all
+          npm install --prefix /tmp/test playwright
+          /tmp/test/node_modules/.bin/playwright install chromium
+          export PLAYWRIGHT_REQUIRE=/tmp/test/package.json
+          node tools/dev-server.mjs &
+          node ../tools/release-ci/check-careers.mjs
+          sleep 2
+          node /tmp/progress.mjs http://127.0.0.1:8788 /tmp ${{ matrix.game }} -
+      - name: Save and import into a separate profile
+        if: always()
+        working-directory: web
+        run: |
+          export PLAYWRIGHT_REQUIRE=/tmp/test/package.json
+          node tools/dev-server.mjs 8790 &
+          sleep 2
+          node tests/play.mjs http://127.0.0.1:8790 /tmp ${{ matrix.game }} -

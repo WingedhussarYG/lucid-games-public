@@ -2,6 +2,7 @@
 // CM-06 line-up plan and today's exceptions, DV-01 seat succession, DV-02 weekly training plan, DV-03 special
 // programmes and HR-01 race-start promises: each panel says what happens next, by when, what it changes and how sure it is.
 import {useState} from 'react';
+import {localiseText,useLanguage} from './language-provider';
 import {Button} from '@/components/ui/button';import {Input} from '@/components/ui/input';
 import type {Game} from '@/lib/types';
 import {money,teamOf} from '@/lib/common';
@@ -31,11 +32,12 @@ export function TrainingPlanPanel({g,act,busy,locked}:{g:Game;act:Act;busy:boole
  </Panel>;}
 
 export function ProgrammePanel({g,act,busy,locked}:{g:Game;act:Act;busy:boolean;locked:boolean}){
+ useLanguage();
  const t=teamOf(g),own=g.drivers.filter(d=>d.team===t.id&&!d.retiredYear),[driver,setDriver]=useState(own[0]?.id||''),[kind,setKind]=useState<ProgrammeKind>('wet');
  const d=own.find(x=>x.id===driver),running=runningProgrammes(g),list=(g.training.programmes||[]).slice(0,6),info=PROGRAMMES[kind];
  return <Panel><div className="row justify-between mb-3"><h3 className="panel-title">특별 육성 프로그램</h3><span className="small muted">정원 {running.length}/{PROGRAMME_SLOTS} · {PROGRAMME_WEEKS}주 · 주간 {PROGRAMME_HOURS}시간</span></div>
   <div className="grid2"><Pick label="드라이버" value={driver} options={own.map(x=>({value:x.id,label:`${x.name} · ${x.age}세 · ${currentAbility(x)}/${x.potential}`}))} onChange={setDriver} disabled={busy||locked}/><Pick label="과정" value={kind} options={Object.entries(PROGRAMMES).map(([value,p])=>({value,label:`${p.label} · ${money(p.cost)}`}))} onChange={v=>setKind(v as ProgrammeKind)} disabled={busy||locked}/></div>
-  {d&&<p className="small mt-3">대상 능력 {SKILL_LABEL[info.skill]} {d[info.skill].toFixed(1)} · 성공 가능성 약 {Math.round(programmeChance(d)*100)}% · 기회비용: 참가 기간 동안 이 드라이버의 일반 훈련 시간이 {PROGRAMME_HOURS}시간 줄어듭니다. 결과는 성공·소폭 향상·변화 없음 중 하나이며 비용은 환급되지 않습니다.</p>}
+  {d&&<p className="small mt-3">대상 능력 {localiseText(SKILL_LABEL[info.skill])} {d[info.skill].toFixed(1)} · 성공 가능성 약 {Math.round(programmeChance(d)*100)}% · 기회비용: 참가 기간 동안 이 드라이버의 일반 훈련 시간이 {PROGRAMME_HOURS}시간 줄어듭니다. 결과는 성공·소폭 향상·변화 없음 중 하나이며 비용은 환급되지 않습니다.</p>}
   <Button className="mt-3" size="sm" disabled={busy||locked||!d||running.length>=PROGRAMME_SLOTS||!!(d&&activeProgramme(g,d.id))} onClick={()=>act({type:'programme',driver,kind},'프로그램을 시작했습니다.')}>프로그램 시작 · {money(info.cost)}</Button>
   {list.length>0&&<div className="stack mt-4">{list.map(p=><div key={p.id} className="news-item"><div className="row justify-between"><b>{nameOf(g,p.driver)} · {PROGRAMMES[p.kind].label}</b><span className="small">{PROGRAMME_STATUS[p.status]}{p.gain?` +${p.gain}`:''}</span></div><p className="small muted">{p.done}/{p.weeks}주 · {p.reports.at(-1)?.text}</p>{p.status==='running'&&<Button size="sm" variant="outline" disabled={busy} onClick={()=>act({type:'programmeCancel',id:p.id},'프로그램을 중단했습니다.')}>중단</Button>}<details className="small"><summary className="muted">진행 보고</summary>{p.reports.map((r,i)=><p key={i} className="muted">{r.day} · {r.text}</p>)}</details></div>)}</div>}
  </Panel>;}
