@@ -1,4 +1,4 @@
-name: Publish six verified public sports games
+name: Publish five verified public sports games
 on:
   push:
     branches: [management/verify-broadcast35]
@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
-      RELEASE_COMMIT: c19d7bb55ff1ee0f6b6959d1a1bdfaeab9968596
+      RELEASE_COMMIT: caaf2f1dd99ce57754333931de7946c2ab911d6a
       TAG: public-latest
     steps:
       - uses: actions/checkout@v4
@@ -22,7 +22,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: management
-          run-id: 49036717513
+          run-id: 49039558499
           github-token: ${{ github.token }}
           path: /tmp/modules
       - name: Confirm all games, source, launchers and manifests
@@ -31,7 +31,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)" = "$RELEASE_COMMIT"
-          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -D /tmp/modules -p 'azure-voyage-v83-public.15.lgm' -p 'bluewater-command-v32-public.11.lgm' -p 'chronica-divina-v53-public.16.lgm' -p 'colliding-worlds-2.5.2-public.21.lgm' -p 'world-of-realms-6.0.2-public.15.lgm'
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -D /tmp/modules -p 'sports-empire-v28-public.20.lgm' -p 'azure-voyage-v83-public.15.lgm' -p 'bluewater-command-v32-public.11.lgm' -p 'chronica-divina-v53-public.16.lgm' -p 'colliding-worlds-2.5.2-public.21.lgm' -p 'world-of-realms-6.0.2-public.15.lgm'
           gh release download "$TAG" -R "$GITHUB_REPOSITORY" -D /tmp/launch -p 'lucid-games-public-1.5.1-*' -p 'lucid-games-public-1.4.1-*'
           jq -r '.modules[]|.sha256+"  "+.file' web/release-manifest.json > /tmp/pins
           (cd /tmp/modules && sha256sum -c /tmp/pins)
@@ -75,7 +75,7 @@ jobs:
           cat > /tmp/notes.md <<'EOF'
           Lucid Games — public edition. Desktop launchers, the Android and iOS apps, the eleven game content modules and the source code.
           
-          Six management games have been updated. The sports broadcasts now show game data, new crowds and localised venue signs. See [the release overview](https://github.com/WingedhussarYG/lucid-games-public/blob/main/docs/broadcast/README.md) for screenshots and changes.
+          Five managers now have interactive press conferences, fan replies, a weekly calendar and roster reports. Baseball, American football, racing and esports also have a free agency desk. The sports broadcasts now show game data, new crowds and localised venue signs. See [the release overview](https://github.com/WingedhussarYG/lucid-games-public/blob/main/docs/broadcast/README.md) for screenshots and changes.
           
           Play in the browser: https://lucid-games-public.patriot1225.workers.dev
           
@@ -103,7 +103,7 @@ jobs:
           
           **2026년 12월 13일 업데이트**
           
-          매니지먼트 6종의 운영 기능을 확장했습니다. 축구·야구·미식축구·포뮬러의 경기 중계와 관중석, 광고판을 개편하고 야구와 미식축구 경기 화면을 넓혔습니다.
+          터치라인, 더그아웃, 그리드아이언, 피트, e-챔피언에 기자회견·팬 SNS, 달력과 구단 보고를 추가했습니다. 더그아웃·그리드아이언·피트·e-챔피언에 FA 협상 화면을 추가했습니다. 축구·야구·미식축구·포뮬러의 경기 중계와 관중석, 광고판을 개편하고 야구와 미식축구 경기 화면을 넓혔습니다.
           
           데스크톱 1.5.1과 모바일 1.4.1에서 모기업 지원·배당을 사용할 수 있습니다. 이전 런처는 세이브 이전을 위해 남겨 두었습니다.
           
@@ -120,7 +120,7 @@ jobs:
             done
             gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.assets[]|[.name,.digest]|@tsv' | grep -Fx "$f"$'\t'"$want"
           }
-          for f in touchline-manager-*.lgm dugout-manager-*.lgm gridiron-manager-*.lgm e-champion-manager-*.lgm pit-manager-*.lgm sports-empire-*.lgm Lucid-Games-Public-Source.zip Lucid-Games-Public-Collection.zip catalog.json SHA256SUMS.txt; do upload "$f";done
+          for f in touchline-manager-*.lgm dugout-manager-*.lgm gridiron-manager-*.lgm e-champion-manager-*.lgm pit-manager-*.lgm Lucid-Games-Public-Source.zip Lucid-Games-Public-Collection.zip catalog.json SHA256SUMS.txt; do upload "$f";done
           gh api repos/$GITHUB_REPOSITORY/releases/tags/$TAG > /tmp/published.json
           python3 - <<'PY'
           import json
@@ -133,7 +133,7 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           was=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq .object.sha)
           if [ "$was" != "$RELEASE_COMMIT" ]; then
-            test "$was" = "96286087b9460add88cc064258359fb6767cc875"
+            test "$was" = "c19d7bb55ff1ee0f6b6959d1a1bdfaeab9968596"
             gh api -X PATCH repos/$GITHUB_REPOSITORY/git/refs/tags/$TAG -f sha="$RELEASE_COMMIT" -F force=false
           fi
           gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --target "$RELEASE_COMMIT" --notes-file /tmp/notes.md --latest
