@@ -1,10 +1,10 @@
-import {CUP_RULES} from '@game/lib/cup-rules';
+import {CUP_RULES} from '../lib/cup-rules';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import {beginMatch,nextFixture} from '@game/lib/game';
-import {startCareer} from '@game/lib/career';
-import {eligibleXI,validateLineup} from '@game/lib/registration';
-import {autoTournamentList,tournamentListKey,validateTournamentList,nextClubCompetition} from '@game/lib/tournament-registration';
+import {beginMatch,nextFixture} from '../lib/game';
+import {startCareer} from '../lib/career';
+import {eligibleXI,validateLineup} from '../lib/registration';
+import {autoTournamentList,tournamentListKey,validateTournamentList,nextClubCompetition} from '../lib/tournament-registration';
 const db=JSON.parse(fs.readFileSync(process.env.GAME_ROOT+'/public/data/football.json','utf8'));
 const team=db.leagues.find((l:any)=>l.id==='eng.1').teams.find((t:any)=>db.rosters[t.id]?.filter((p:any)=>p.pos==='G').length>=2&&db.rosters[t.id].length>=20)
 let g=startCareer(db,team.id,'Bench','Test',{mode:'manager',job:'club',nation:'KORS',style:'corporate',wealth:3} as any)

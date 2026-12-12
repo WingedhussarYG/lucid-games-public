@@ -6,7 +6,7 @@ import {automaticNationalRoster,ensureNationalRoster,tournamentCalendar} from '.
 import {ensureTournamentTeams} from '../lib/national-squads';
 import {rosterLimit,pitcherQuota,reserveLimit} from '../lib/international-calendar';
 const db=JSON.parse(fs.readFileSync(process.env.GAME_ROOT!+'/public/data/baseball.json','utf8'));
-const g:any=createGame(db,{manager:'QA',title:'t',teamId:db.teams[0].id,mode:'manager',sandbox:false,job:'club',nation:'KOR',wealth:2,ownerStyle:'대기업 오너'} as any,777);
+const g=createGame(db,{manager:'QA',title:'t',teamId:db.teams[0].id,mode:'manager',sandbox:false,job:'club',nation:'KOR',wealth:2,ownerStyle:'대기업 오너'} as any,777);
 const done=new Set();
 for(let y=2026;y<=2029;y++){
  g.year=y;g.tournaments=tournamentCalendar(y,g);ensureTournamentTeams(g,g.tournaments);
