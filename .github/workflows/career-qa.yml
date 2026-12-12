@@ -1,0 +1,30 @@
+name: Check all live careers in English and Japanese
+on:
+  push:
+    branches: [release/dec12-browser-qa]
+    paths: ['.github/workflows/career-qa.yml']
+permissions: {contents: read}
+jobs:
+  live:
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        game: [touchline-manager,dugout-manager,e-champion-manager,gridiron-manager,pit-manager]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '96286087b9460add88cc064258359fb6767cc875'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Visit the live site and play a new career with no linked user
+        run: |
+          set -euo pipefail
+          npm install --prefix /tmp/test playwright
+          /tmp/test/node_modules/.bin/playwright install chromium
+          export PLAYWRIGHT_REQUIRE=/tmp/test/package.json
+          ORIGIN=$(jq -r .siteOrigin site.config.json)
+          cd web
+          node ../tools/release-ci/check-careers.mjs
+          node /tmp/progress.mjs "$ORIGIN" /tmp ${{ matrix.game }} -
