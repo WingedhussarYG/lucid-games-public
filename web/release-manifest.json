@@ -55,8 +55,8 @@
    "version": "v42-public.21",
    "kind": "portable",
    "entry": "www/index.html",
-   "bytes": 5230051,
-   "sha256": "dfe1cf80ec762ddaf32f4fba9353e8f8cef7ca99a7f3bd9941a82341f512d2d6",
+   "bytes": 5230066,
+   "sha256": "8f0b0cb526c39cb673a92a2e995ada7d4c8fb29e2a0cdd69570db4f1207371e5",
    "file": "dugout-manager-v42-public.21.lgm"
   },
   {
@@ -66,8 +66,8 @@
    "version": "v27-public.21",
    "kind": "portable",
    "entry": "www/index.html",
-   "bytes": 5118502,
-   "sha256": "c274ca2a4fc0b69bc9940207fc40f68a065bf940dfaa29d7f08a1cbbad546802",
+   "bytes": 5118510,
+   "sha256": "da62501d812d7e92b56b3cb2a12e687e3a8a0eee5f32ec109577f7cac4769a83",
    "file": "e-champion-manager-v27-public.21.lgm"
   },
   {
@@ -77,8 +77,8 @@
    "version": "v36-public.22",
    "kind": "portable",
    "entry": "www/index.html",
-   "bytes": 7271851,
-   "sha256": "ec3b06b39f7ae89ed4c102f8beb5bd2477c39154a6fe817d6b93e444d977d99b",
+   "bytes": 7272009,
+   "sha256": "d5fe1cf216af7fe728aeef196da912b2cbbecfda91295ce1d408ab547c0e29c5",
    "file": "gridiron-manager-v36-public.22.lgm"
   },
   {
@@ -88,8 +88,8 @@
    "version": "v34-public.21",
    "kind": "portable",
    "entry": "www/index.html",
-   "bytes": 2759864,
-   "sha256": "45fc3d4ce9686b8a30976f2ab9a0f6316f511a20d177d82da38270bb745b879d",
+   "bytes": 2759879,
+   "sha256": "f6740584c4b052780f0841c31facf9686c843a419a25a8a2453d6369884b4817",
    "file": "pit-manager-v34-public.21.lgm"
   },
   {
@@ -99,8 +99,8 @@
    "version": "v28-public.20",
    "kind": "portable",
    "entry": "www/index.html",
-   "bytes": 2580440,
-   "sha256": "c113bec76a39200fbf8e19bacd2d82d4817e1cc7b4f1d5af02086eac8346eb54",
+   "bytes": 2580450,
+   "sha256": "845c59c57fcc51fed276a99d592918cf6a83bd2f77e5723f83e5cd8012531121",
    "file": "sports-empire-v28-public.20.lgm"
   },
   {
@@ -110,8 +110,8 @@
    "version": "v55-public.26",
    "kind": "portable",
    "entry": "www/index.html",
-   "bytes": 8373116,
-   "sha256": "ffc2912e70947512123d801c3f639e68106c30d164bd6abe92766ebd5f072409",
+   "bytes": 8373125,
+   "sha256": "5ac1a0dd9849c5857e7d0a0c035ec0ad4dc3bd60cc8cc400985dfaf926ee7a7a",
    "file": "touchline-manager-v55-public.26.lgm"
   },
   {

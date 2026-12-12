@@ -79,10 +79,10 @@ export function Scorebug({g}:{g:Game}){
  const a=g.teams.find(x=>x.id===m.home),b=g.teams.find(x=>x.id===m.away);
  const time=Math.max(0,Math.floor(m.seconds)),period=m.finished?'FINAL':m.quarter>4?'OT':'Q'+m.quarter;
  const call=m.phase==='scrimmage'?(m.down+['','st','nd','rd','th'][m.down]+' & '+m.toGo):m.phase.toUpperCase();
- return <div className="tvscore" data-broadcast="gridiron">
+ return <div className="tvscore" translate="no" data-broadcast="gridiron">
   <div className="tvline"><strong style={{borderColor:a?.color}}>{!m.possession?'◆ ':''}{a?.short}</strong><b>{m.score[0]} – {m.score[1]}</b>
    <strong style={{borderColor:b?.color}}>{m.possession?'◆ ':''}{b?.short}</strong><span className="tvclock">{period}　{Math.floor(time/60)}:{String(time%60).padStart(2,'0')}</span></div>
   <div className="tvnote"><span>TO {m.timeouts[0]}</span><b>{call} · {m.yard} YD</b><span>TO {m.timeouts[1]}</span></div>
-  {m.play?.label&&m.play.kind!=='ready'&&<span className="tvmessage" key={m.sequence}>{m.play.label}</span>}
+  {m.play?.label&&m.play.kind!=='ready'&&<span className="tvmessage" key={'play-'+m.sequence}>{m.play.label}</span>}
  </div>;
 }
