@@ -1,0 +1,54 @@
+name: Remove the sixteen verified former modules
+on:
+  push:
+    branches: [management/verify-broadcast35]
+    paths: ['.github/workflows/retire-dec12.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency: public-latest-assets
+jobs:
+  retire:
+    runs-on: ubuntu-24.04
+    if: github.repository == 'WingedhussarYG/lucid-games-public' && !github.event.repository.private
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '6df9f19ff6bfac3ca0be5a219b7d83db5f65bb93'}
+      - name: Confirm all new files and delete only the sixteen former game modules
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)" = '6df9f19ff6bfac3ca0be5a219b7d83db5f65bb93'
+          curl -fsSL "$(jq -r .siteOrigin site.config.json)/launcher/catalog.json?v=$GITHUB_RUN_ID" > /tmp/live.json
+          gh api repos/$GITHUB_REPOSITORY/releases/tags/public-latest >/tmp/published.json
+          gh release download public-latest -D /tmp -p SHA256SUMS.txt
+          python3 - <<'PY'
+          import json
+          spec=json.load(open('web/release-manifest.json'))
+          actual=json.load(open('/tmp/live.json'))['modules']
+          assets={a['name']:a for a in json.load(open('/tmp/published.json'))['assets']}
+          sums={n:h for h,n in (l.split() for l in open('/tmp/SHA256SUMS.txt'))}
+          assert len(actual)==11
+          assert len([n for n in assets if n.startswith('lucid-games-public-1')])==13
+          assert set(sums)==set(spec['files'])-{'SHA256SUMS.txt'}
+          for f,h in sums.items():assert assets[f]['digest']=='sha256:'+h, f
+          for x in spec['modules']:
+              row=next(m for m in actual if m['id']==x['id'])
+              assert row['version']==x['version'] and row['sha256']==x['sha256']==sums[x['file']]
+          previous={"dugout-manager-v42-public.20.lgm":{"id":869987852,"sha":"sha256:0d068e41f3cc010ddeb4ecaa35f867cefefe800a43c2835c6236ea3f8ca124cd"},"e-champion-manager-v27-public.20.lgm":{"id":869988009,"sha":"sha256:bb6525408abcef81bf187b6293e799ef9e31dc6ca1a7d3fcab1f0121a6f1c587"},"gridiron-manager-v36-public.21.lgm":{"id":869988142,"sha":"sha256:63a0a8dfe40dfba42054ef3ec36604d04134e9e91d738963d0b5ebea78e93f3d"},"pit-manager-v34-public.20.lgm":{"id":869988273,"sha":"sha256:a83b186b8906ae1d995fa1be47c1c662caeb568b8c5ae78e6f4735f2bbfffe87"},"sports-empire-v28-public.19.lgm":{"id":869277593,"sha":"sha256:aefd12b0603916c4571b67b6a7c304b6d9676624f631c1fb9010870d8a1b9764"},"touchline-manager-v55-public.25.lgm":{"id":870052984,"sha":"sha256:fd503efc1bf720cd187134e8ced5210c1abb57133a7465e3b68f4bcf922233e7"},"dugout-manager-v42-public.21.lgm":{"id":872109445,"sha":"sha256:8f0b0cb526c39cb673a92a2e995ada7d4c8fb29e2a0cdd69570db4f1207371e5"},"e-champion-manager-v27-public.21.lgm":{"id":872109604,"sha":"sha256:da62501d812d7e92b56b3cb2a12e687e3a8a0eee5f32ec109577f7cac4769a83"},"gridiron-manager-v36-public.22.lgm":{"id":872109528,"sha":"sha256:d5fe1cf216af7fe728aeef196da912b2cbbecfda91295ce1d408ab547c0e29c5"},"pit-manager-v34-public.21.lgm":{"id":872109714,"sha":"sha256:f6740584c4b052780f0841c31facf9686c843a419a25a8a2453d6369884b4817"},"touchline-manager-v55-public.26.lgm":{"id":872109361,"sha":"sha256:5ac1a0dd9849c5857e7d0a0c035ec0ad4dc3bd60cc8cc400985dfaf926ee7a7a"},"dugout-manager-v42-public.22.lgm":{"id":872207428,"sha":"sha256:1d111f5527252a457b2fa33a89659c4532efd6b11ff6dfac3d978074dd13d2ca"},"e-champion-manager-v27-public.22.lgm":{"id":872207581,"sha":"sha256:460ae90d86c4e6d1caae19e907d1b981f3e34ee96055671aa8ac54253bc30af5"},"gridiron-manager-v36-public.23.lgm":{"id":872207515,"sha":"sha256:310e3390d63945ec1dede5b418545e74ab3c45a44f19c3c90dcd7f7341671144"},"pit-manager-v34-public.22.lgm":{"id":872207668,"sha":"sha256:c0d7d5cf211f0e352c4adfc5662f069b565eb9cc486e28345ff21305696f2d21"},"touchline-manager-v55-public.27.lgm":{"id":872207327,"sha":"sha256:eeb6732771b92988efacf349623ef5f21ac51e0ac538d0bc54456f34d592b0f9"}}
+          assert len(previous)==16 and not set(previous)&set(spec['files'])
+          assert set(assets)-set(spec['files'])<=set(previous)
+          with open('/tmp/retire','w') as out:
+              for n,v in previous.items():
+                  assert n.endswith('.lgm') and any(n.startswith(m['id']+'-') for m in actual)
+                  if n in assets:
+                      assert assets[n]['id']==v['id'] and assets[n]['digest']==v['sha']
+                      print(n,file=out)
+          PY
+          while read -r n;do
+            [[ "$n" == *.lgm ]]
+            gh release delete-asset public-latest "$n" -R "$GITHUB_REPOSITORY" --yes
+          done < /tmp/retire
+          gh api repos/$GITHUB_REPOSITORY/releases/tags/public-latest --jq '.assets[].name'|sort >/tmp/names
+          diff -u <(jq -r '.files[]' web/release-manifest.json|sort) /tmp/names
