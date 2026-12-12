@@ -1,0 +1,177 @@
+name: Publish verified public games and launchers
+on:
+  push:
+    branches: [release/dec12-touchline]
+    paths: ['.github/workflows/publish-dec12.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency: public-latest-assets
+jobs:
+  publish:
+    if: github.repository == 'WingedhussarYG/lucid-games-public' && !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      RELEASE_COMMIT: 96286087b9460add88cc064258359fb6767cc875
+      TAG: public-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_COMMIT }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: management
+          run-id: 48974632679
+          github-token: ${{ github.token }}
+          path: /tmp/modules
+      - uses: actions/download-artifact@v4
+        with:
+          name: realms
+          run-id: 48971327176
+          github-token: ${{ github.token }}
+          path: /tmp/modules
+      - uses: actions/download-artifact@v4
+        with:
+          name: colliding
+          run-id: 48970183221
+          github-token: ${{ github.token }}
+          path: /tmp/modules
+      - uses: actions/download-artifact@v4
+        with:
+          name: launchers
+          run-id: 48970183221
+          github-token: ${{ github.token }}
+          path: /tmp/launch
+      - uses: actions/download-artifact@v4
+        with:
+          name: wiki
+          run-id: 48971006273
+          github-token: ${{ github.token }}
+          path: /tmp/wiki
+      - name: Assemble game, source and launcher downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)" = "$RELEASE_COMMIT"
+          gh release download public-latest -R "$GITHUB_REPOSITORY" -D /tmp/modules -p 'azure-voyage-v83-public.15.lgm' -p 'bluewater-command-v32-public.11.lgm' -p 'chronica-divina-v53-public.16.lgm' -p 'sports-empire-v28-public.19.lgm'
+          (cd /tmp/modules && sha256sum -c <<'EOF'
+          4ebd072ef4c68db9c2c0efce964541d3d2ea0c0ed08794f78006202570c94a26  azure-voyage-v83-public.15.lgm
+          5e4749863af803441b5433b51ec4e50893b095e41f1dd7b81dfdd24e5d77ac67  bluewater-command-v32-public.11.lgm
+          f424d5255d3f8ff0d42aedd3cade54e3452adb3402a89604236c5f953f3373b0  chronica-divina-v53-public.16.lgm
+          aefd12b0603916c4571b67b6a7c304b6d9676624f631c1fb9010870d8a1b9764  sports-empire-v28-public.19.lgm
+          EOF
+          )
+          (cd /tmp/launch && sha256sum -c <<'EOF'
+          5f95bc4d73ce6c75143713e8e99f2c0908632e0c6ed2e3fca5f8e999401312f6  lucid-games-public-1.4.1-android.aab
+          62126b9cd479b385cfdb0503fe21fbf7b2b0eba78115474d4448d14ad94c1e5c  lucid-games-public-1.4.1-android.apk
+          2fbc4a0d807481bd5687509bd742784d03191cc35ba71a4601c6a9a6d9a3c135  lucid-games-public-1.4.1-ios-unsigned.ipa
+          6dbc541b5da83e9f695683bde067f28a5d8c15b383aaeca236e9b80cc533b523  lucid-games-public-1.5.1-linux-x64.zip
+          5d81c948377bedb1647b943b6a2bf566a8e2406ff5ecbdc80d8c44ff55de8bb8  lucid-games-public-1.5.1-macos-arm64.zip
+          2044de8d6146a924c94d8ee708dd843570bbefd959eab149d692be8b645e2106  lucid-games-public-1.5.1-macos-x64.zip
+          466dbac716f76ad1432327efbf611c3e020a49e8c4aaac7ae5533e42f87bda64  lucid-games-public-1.5.1-windows-x64.zip
+          EOF
+          )
+          test "$(find /tmp/modules -name '*.lgm'|wc -l)" = 11
+          test "$(find /tmp/launch -type f | wc -l)" = 7
+          python3 tools/notices.py --check
+          python3 tools/site-settings.py --lint
+          python3 tools/release.py --ready-only --modules /tmp/modules --desktop /tmp/launch --mobile /tmp/launch --output /tmp/release --require-all --link
+          gh api repos/$GITHUB_REPOSITORY/releases/tags/$TAG > /tmp/before.json
+          python3 - <<'PY'
+          from pathlib import Path
+          import json,zipfile
+          d=Path('/tmp/release')
+          rel=json.load(open('web/release-manifest.json'))
+          assert rel['modules']==json.load(open(d/'catalog.json'))['modules']
+          current={a['name']:a['digest'][7:] for a in json.load(open('/tmp/before.json'))['assets']}
+          old={"lucid-games-public-1.4.0-android.apk":"9c0922ea2b460364bf566166b07a71ebb8bae79246dc328784fae5bf38b21939","lucid-games-public-1.4.0-ios-unsigned.ipa":"7d401f35e4691977a096781efbda63c6637d1518cc61ba34e64dea7a00715bc8","lucid-games-public-1.5.0-linux-x64.zip":"91ad046e4117d5b2574b335fd1716c70661fe864770f7f7ea27828c89d1e117f","lucid-games-public-1.5.0-macos-arm64.zip":"23b672aec47db64c67e48d74e4b5b4f43fb8520baaba6e7e297af225ce4bea96","lucid-games-public-1.5.0-macos-x64.zip":"190e5a27c2ccdc7a25f08e4222f58ea7fffba3e5c42908214a94ef3d3be94499","lucid-games-public-1.5.0-windows-x64.zip":"0ae14f9b90136a5b3f075f7a78ace010af328424c7abeb4afaff1b32d225bf66"}
+          assert all(current[k]==v for k,v in old.items())
+          assert {x.name for x in d.iterdir()}|set(old)==set(rel['files'])
+          for z in d.glob('Lucid*.zip'):
+              with zipfile.ZipFile(z) as x: assert x.testzip() is None
+          sums=d/'SHA256SUMS.txt'
+          sums.write_text(sums.read_text()+''.join(v+'  '+k+'\n' for k,v in sorted(old.items())))
+          PY
+          cd web
+          npm ci --no-audit --no-fund
+          python3 build.py --modules /tmp/modules --wiki /tmp/wiki --require-all
+          jq -e '[.downloads[].url|select(test("1[.]5[.]1-|1[.]4[.]1-"))]|length==6' dist/assets/_site/site-data.json
+          (cd dist && find . -type f -print0 | sort -z | xargs -0 sha256sum > /tmp/final-tree.sha)
+          sha256sum /tmp/final-tree.sha
+      - uses: actions/upload-artifact@v4
+        with:
+          name: public-site
+          path: web/dist
+          include-hidden-files: true
+          compression-level: 0
+          retention-days: 2
+      - name: Publish new files and verify every digest while retaining prior downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)" = "$RELEASE_COMMIT"
+          cat > /tmp/notes.md <<'EOF'
+          Lucid Games — public edition. Desktop launchers, the Android and iOS apps, the eleven game content modules and the source code.
+          
+          This update adds competition-specific national team lists in Dugout, a rebalanced college pipeline in Gridiron, more stable AI finances in Pit and automatic goalkeeper registration checks and emergency squad cover in Touchline. Five champions return to e-Champion's 64-character pool. World of Realms adds the 1187 refugee escort after Hattin and corrects blocked fleet starts. Colliding Worlds adjusts the Sernian citadel. The new desktop and mobile launchers support parent-company transactions. Earlier launcher downloads remain available for existing saves.
+          
+          Play in the browser: https://lucid-games-public.patriot1225.workers.dev
+          
+          ## Files
+          | File | What it is |
+          |---|---|
+          | `lucid-games-public-1.5.1-windows-x64.zip` | Desktop launcher, Windows 64-bit |
+          | `lucid-games-public-1.5.1-macos-arm64.zip` | Desktop launcher, macOS (Apple silicon) |
+          | `lucid-games-public-1.5.1-macos-x64.zip` | Desktop launcher, macOS (Intel) |
+          | `lucid-games-public-1.5.1-linux-x64.zip` | Desktop launcher, Linux 64-bit |
+          | `lucid-games-public-1.4.1-android.apk` | Android launcher (signed APK for direct installation; not on Google Play) |
+          | `lucid-games-public-1.4.1-ios-unsigned.ipa` | iOS / iPadOS launcher, unsigned: install it by sideloading (Sideloadly or AltStore, signed with your own Apple ID; a free Apple ID needs re-signing every 7 days). Steps: https://lucid-games-public.patriot1225.workers.dev/ios/ |
+          | `lucid-games-public-1.4.1-android.aab` | Android App Bundle |
+          | `*.lgm` | The eleven game content modules. The launchers download them on their own; these copies are for offline installation. |
+          | `Lucid-Games-Public-Collection.zip` | Everything in one file: the eleven modules with `catalog.json`, the desktop launchers, the Android APK and the iOS IPA, and the licence files |
+          | `Lucid-Games-Public-Source.zip` | Source code (the same as this repository at this release) |
+          | `catalog.json`, `SHA256SUMS.txt` | Module list and SHA-256 checksums for every file |
+          
+          Saves: https://lucid-games-public.patriot1225.workers.dev/saves/ (browser storage by default; optional Google Drive sync).
+          
+          ## Licence
+          Code: MIT (`LICENSE`). Game content (text, art, music, data): all rights reserved (`CONTENT-LICENSE`). Third-party components: `THIRD-PARTY-NOTICES.txt`.
+          
+          ---
+          
+          **2026년 12월 12일 업데이트**
+          
+          더그아웃은 대회별 대표팀 명단을 적용했고 그리드아이언 대학팀의 전력 하락, 피트 AI 팀의 예산 누적, 터치라인 위임 경기의 선발 인원 및 대회 등록 골키퍼 부족을 보정했습니다. e-챔피언은 포지션별 1명씩 5명이 복귀해 총 64명이 출전합니다. 왕국의 세계 6번 임무는 1187년 하틴 패전 이후의 피란민 호위로 변경됐습니다. 충돌하는 세계의 세르니아 성채 높이도 조정했습니다.
+          
+          데스크톱 1.5.1과 모바일 1.4.1에서 모기업 지원·배당을 사용할 수 있습니다. 이전 런처는 세이브 이전을 위해 남겨 두었습니다.
+          
+          루시드 게임 공개판입니다. 데스크톱 런처, 안드로이드 앱, 게임 콘텐츠 모듈 11종, 소스 코드가 들어 있습니다. 모듈·런처·앱을 한 파일로 묶은 통합본은 `Lucid-Games-Public-Collection.zip`입니다. 안드로이드 APK는 정식 서명된 직접 설치용 파일입니다(구글 플레이 미등록). 이전 테스트판이 설치돼 있으면 "통합 세이브 내보내기" 후 삭제하고 설치하세요. iOS는 서명 없는 IPA를 Sideloadly·AltStore로 본인 애플 ID로 서명해 설치합니다(무료 애플 ID는 7일마다 재서명, 설치 방법: 사이트 /ios/). 세이브 저장 방식은 사이트 /saves/ 에 있습니다. 구글 계정 없이 웹으로 플레이하면 세이브는 그 브라우저에만 있으며, 브라우저 데이터를 지우거나 시크릿 창을 닫거나 다른 브라우저·컴퓨터를 쓰면 세이브가 없습니다. 각 파일의 체크섬은 `SHA256SUMS.txt`에 있습니다.
+          
+          EOF
+          cd /tmp/release
+          upload(){
+            local f="$1" want
+            want="sha256:$(sha256sum "$f"|cut -d' ' -f1)"
+            for n in 1 2 3;do
+              if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.assets[]|[.name,.digest]|@tsv' | grep -Fxq "$f"$'\t'"$want";then echo "verified $f";return;fi
+              gh release upload "$TAG" -R "$GITHUB_REPOSITORY" "$f" --clobber || sleep 5
+            done
+            gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.assets[]|[.name,.digest]|@tsv' | grep -Fx "$f"$'\t'"$want"
+          }
+          for f in *.lgm lucid-games-public-* Lucid-Games-Public-Source.zip Lucid-Games-Public-Collection.zip catalog.json SHA256SUMS.txt; do upload "$f";done
+          gh api repos/$GITHUB_REPOSITORY/releases/tags/$TAG > /tmp/published.json
+          python3 - <<'PY'
+          import json
+          assets={a['name']:a['digest'][7:] for a in json.load(open('/tmp/published.json'))['assets']}
+          for line in open('SHA256SUMS.txt'):
+              h,n=line.split()
+              assert assets[n]==h,n
+          print('verified all module, launcher and archive digests')
+          PY
+          cd "$GITHUB_WORKSPACE"
+          git tag -f "$TAG" "$RELEASE_COMMIT"
+          git push -f origin "refs/tags/$TAG"
+          gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --target "$RELEASE_COMMIT" --notes-file /tmp/notes.md --latest
