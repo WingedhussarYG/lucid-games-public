@@ -1,0 +1,32 @@
+name: Check the live Colliding Worlds fortress and save
+on:
+  push:
+    branches: [release/dec12-browser-qa]
+    paths: ['.github/workflows/fortress.yml']
+permissions: {contents: read}
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: 'ee6b0176647bc7b61c32987b7cfd407d0bea065d'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Run the live skirmish at software rendering speed
+        run: |
+          set -euo pipefail
+          npm install --prefix /tmp/test playwright
+          /tmp/test/node_modules/.bin/playwright install chromium
+          export PLAYWRIGHT_REQUIRE=/tmp/test/package.json
+          ORIGIN=$(jq -r .siteOrigin site.config.json)
+          mkdir -p /tmp/shots
+          cd web
+          sed -i -e 's/page.mouse.click(x, y + top)/page.mouse.click(x, y + top, {delay:240})/' -e "s/page.keyboard.press(k)/page.keyboard.press(k,{delay:240})/" -e "s/press('q')/press('q',{delay:300})/" -e "s/press('Enter')/press('Enter',{delay:300})/g" -e "s/delay: 40/delay: 110/" -e 's/waitForTimeout(6000)/waitForTimeout(12000)/g' -e '/for (const k of F.keys)/a\    await page.screenshot({path: work + "/rts-4d-select.png"});' tests/rts.mjs
+          node tests/rts.mjs "$ORIGIN" /tmp/shots colliding-worlds
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: skirmish
+          path: /tmp/shots/*.png
+          retention-days: 1
