@@ -1,0 +1,25 @@
+name: Verify mod installation on both public launchers
+on:
+  push:
+    branches: [release/dec12-browser-qa]
+    paths: ['.github/workflows/mod-integration.yml','tools/mod-integration.cjs','tools/release-ci/check-installed.ts','launcher-mobile/test/install_test.dart']
+permissions: {contents: read}
+jobs:
+  mods:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: node tools/mod-integration.cjs
+      - uses: subosito/flutter-action@v2
+        with: {flutter-version: '3.29.3', channel: stable, cache: true}
+      - working-directory: launcher-mobile
+        run: |
+          printf '\ndev_dependencies:\n  flutter_test:\n    sdk: flutter\n' >> pubspec.yaml
+          flutter pub get
+          flutter test test/install_test.dart
+      - run: |
+          npm install --prefix tools/release-ci --no-audit --no-fund --ignore-scripts
+          export TEST_DEPS="$PWD/tools/release-ci"
+          node tools/release-ci/check.mjs "$PWD/games/touchline-manager" tools/release-ci/check-installed.ts
