@@ -22,12 +22,12 @@ const (
 )
 
 var publicCityOf = map[string]publicCity{
-	"Eva Empire": publicCityHuman, "Kingdom of Capasia": publicCityHuman, "Kingdom of Bellokia": publicCityHuman,
-	"Legion of Enforcement": publicCityHuman, "Iron Cohort of Enforcement": publicCityHuman, "Krasian Republic": publicCityHuman,
+	"Eva Empire": publicCityHuman, "Kingdom of Capasia": publicCityHuman, "New Velokia": publicCityHuman,
+	"Legion of Enforcement": publicCityHuman, "Krasian Republic Hector": publicCityHuman, "Krasian Republic Parliamentary Private Army": publicCityHuman,
 	"Kingdom of Leonard": publicCityHuman,
 	"ELTHA Alliance":     publicCityEltha, "Dimensional Council": publicCityEltha, "Frontier League of the Dimensional Council": publicCityEltha,
-	"Dimensional Reconstruction Corps": publicCityEltha, "Dimensional Free Squadron": publicCityEltha, "Etrurian Empire": publicCityEltha,
-	"Etrurian Crown Squadron": publicCityEltha, "Etrurian Liberation Front": publicCityEltha, "Etrurian March Guard": publicCityEltha,
+	"Dimensional Reconstruction Corps": publicCityEltha, "Sons of Liberty": publicCityEltha, "Etrurian Empire": publicCityEltha,
+	"Old Velokia": publicCityEltha, "Haram Empire": publicCityEltha, "United Kingdom of Mankpi": publicCityEltha,
 	"Gabin Theocratic Kingdom": publicCityEltha,
 	"Irkein":                   publicCityIrkein,
 	"Supernova League":         publicCitySupernova, "Supernova Rebels": publicCitySupernova, "Umar Old Kingdom": publicCitySupernova,
@@ -35,7 +35,7 @@ var publicCityOf = map[string]publicCity{
 	"Kabila Vanguard":           publicCityKabila, "Kabila Main Fleet": publicCityKabila, "Kabila Harvesters": publicCityKabila,
 	"Mir Dragon Empire": publicCityKabila,
 	"Hetebozan Empire":  publicCityHetebozan, "Fallen Hetebozan Rebels": publicCityHetebozan, "Hetebozan Pact Guard": publicCityHetebozan,
-	"Hetebozan Astral Synod": publicCityHetebozan, "Hetebozan Exile Fleet": publicCityHetebozan,
+	"Sernian Federation": publicCityHetebozan, "Hetebozan Exile Fleet": publicCityHetebozan,
 	"Kingdom Main Fleet": publicCityKingdom, "Kingdom Auxiliaries": publicCityKingdom,
 	"Space Barbarians":           publicCityBarbarian,
 	"Yamin Tribal Confederation": publicCityBrena,

@@ -258,7 +258,7 @@ func LoadGameFrom(file string) (*Game, error) {
 
 	for i, sp := range sg.Players {
 		p := g.newPlayer(i, PlayerSetup{CivKey: sp.CivKey, Human: sp.Human, Team: sp.Team, Color: sp.ColorIdx})
-		p.Name = sp.Name
+		p.Name = pubCurrentFactionName(sp.Name)
 		if sp.IsAI && p.AI == nil {
 			p.AI = newAI(g, p, sp.AIDiff)
 		}

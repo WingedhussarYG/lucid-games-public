@@ -253,6 +253,9 @@ func trFind(s string, depth int) (string, bool) {
 	if t, ok := trDict[s]; ok {
 		return t, true
 	}
+	if t, ok := publicAffiliationTr(s, depth); ok { // unit names (m758_public_unit_affiliation.go)
+		return t, true
+	}
 
 	if ts := strings.TrimSpace(s); ts != s && ts != "" {
 		if t, ok := trFind(ts, depth); ok {

@@ -39,9 +39,11 @@ export function battingOrder(lineup:Lineup,players:Player[]):Lineup{
  while(slots.length)choose(p=>p.contact*.6+p.power*.4);
  return {...lineup,order:result.map(s=>s.id),positions:result.map(s=>s.pos)};
 }
-export function autoLineup(players:Player[],strategy=DEFAULT_STRATEGY()):Lineup{
+// `vs`: throwing hand of the opposing starter; batters with the platoon edge are preferred (BB-03).
+export function autoLineup(players:Player[],strategy=DEFAULT_STRATEGY(),vs?:'L'|'R'):Lineup{
  const positions:Position[]=['C','SS','CF','2B','3B','1B','LF','RF','DH'];const used=new Set<string>();
- const order=positions.map(pos=>{const fit=(p:Player)=>(pos==='DH'?0:p.pos===pos?28:p.secondary.includes(pos)?24:0)+selectionScore(p);const p=players.filter(p=>!isPitcher(p)&&!used.has(p.id)).sort((a,b)=>fit(b)-fit(a)||a.id.localeCompare(b.id))[0];if(p)used.add(p.id);return p?.id||'';});
+ const edge=(p:Player)=>!vs?0:(p.bats==='S'?2:p.bats!==vs?3:-2)*2;
+ const order=positions.map(pos=>{const fit=(p:Player)=>(pos==='DH'?0:p.pos===pos?28:p.secondary.includes(pos)?24:0)+selectionScore(p)+edge(p);const p=players.filter(p=>!isPitcher(p)&&!used.has(p.id)).sort((a,b)=>fit(b)-fit(a)||a.id.localeCompare(b.id))[0];if(p)used.add(p.id);return p?.id||'';});
  const score=(p:Player)=>(p.pos==='SP'||p.secondary.includes('SP')?22:0)+p.stamina*.2+selectionScore(p);
  const rotation=players.filter(p=>isPitcher(p)||p.secondary.includes('SP')).sort((a,b)=>score(b)-score(a)).slice(0,6).map(p=>p.id);
  return battingOrder({order,positions,rotation,strategy},players);
@@ -52,7 +54,7 @@ export function autoSelectLineup(g:Game,team:string,orderOnly=false){
  if(![g.career.clubJob,g.career.nationalJob].includes(team))throw Error('지휘 중인 팀이 아닙니다.');
  const t=g.teams.find(t=>t.id===team)!,ps=roster(g,team);
  if(orderOnly&&t.lineup.order.some(id=>!ps.some(p=>p.id===id)))throw Error('출전 가능한 선수를 먼저 자동 선발하세요.');
- t.lineup=orderOnly?battingOrder(t.lineup,ps):{...autoLineup(ps,t.lineup.strategy),...(t.lineup.rotationPolicy?{rotationPolicy:t.lineup.rotationPolicy}:{})};return g;
+ t.lineup=orderOnly?battingOrder(t.lineup,ps):carryPlan({...t.lineup,rotation:[]},autoLineup(ps,t.lineup.strategy),new Set(ps.map(p=>p.id)));return g;
 }
 export function maintainAIRoster(g:Game,team:string,delegate=false){
  const t=g.teams.find(t=>t.id===team);if(!t||t.league==='NAT'||team===g.career.clubJob&&g.career.mode!=='owner'&&!delegate)return;
@@ -162,7 +164,7 @@ export function readyStarter(g:Game,team:string,limit?:number,pitchRule?:YouthPi
 // Keep the manager's rotation plan when a lineup is rebuilt (assistant games, roster refresh, auto-select).
 export function carryPlan(from:Lineup,to:Lineup,valid?:Set<string>):Lineup{
  const rot=[...new Set(valid?from.rotation.filter(id=>valid.has(id)):from.rotation)];
- return {...to,...(rot.length>=3?{rotation:rot}:{}),...(from.rotationPolicy?{rotationPolicy:from.rotationPolicy}:{}),...(from.nextStarter?{nextStarter:from.nextStarter}:{}),...(from.starterNote?{starterNote:from.starterNote}:{})};
+ return {...to,...(rot.length>=3?{rotation:rot}:{}),...(from.vsL?{vsL:from.vsL}:{}),...(from.depth?{depth:from.depth}:{}),...(from.bullpen?{bullpen:from.bullpen}:{}),...(from.subs?{subs:from.subs}:{}),...(from.dayNote?{dayNote:from.dayNote}:{}),...(from.rotationPolicy?{rotationPolicy:from.rotationPolicy}:{}),...(from.nextStarter?{nextStarter:from.nextStarter}:{}),...(from.starterNote?{starterNote:from.starterNote}:{})};
 }
 export function setRotationPolicy(g:Game,team:string,policy:RotationPolicy){
  if(g.match)throw Error('경기 결과를 확정한 후 라인업을 변경하세요.');if(g.career.mode==='owner')throw Error('구단주 모드에서는 감독이 라인업을 결정합니다.');

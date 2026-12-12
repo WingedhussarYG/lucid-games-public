@@ -32,6 +32,9 @@ export function trainPlayer(p:Player,focus:string,day:string):Player {
  if(kind==='recovery'||kind==='회복')return {...out,fitness:clamp(p.fitness+8),morale:clamp(p.morale+1)};
  if(p.fitness<30)return {...out,fitness:clamp(p.fitness+5)};
  if(kind==='sharpness'||kind==='실전'||kind==='체력')return {...out,fitness:clamp(p.fitness-4),sharpness:clamp(sharpness(p)+6),morale:clamp(p.morale+1)};
+ // FB-04: a tactical session teaches the plan (lib/tactical-readiness.ts), not technique; preparation studies the next opponent.
+ if(kind==='전술')return {...out,fitness:clamp(p.fitness-2),morale:clamp(p.morale+1)};
+ if(kind==='경기 준비')return {...out,fitness:clamp(p.fitness-1),sharpness:clamp(sharpness(p)+1)};
  if(kind==='position'&&plan?.target){
   const from=plan.from||canonicalPosition(p.pos),target=plan.target;
   const skills={...p.positionSkills,[from]:clamp(Math.max(50,proficiency(p,from)-.4)),[target]:clamp(proficiency(p,target)+1.5)};

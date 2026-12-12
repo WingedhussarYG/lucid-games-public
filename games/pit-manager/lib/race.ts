@@ -2,7 +2,8 @@ import {healthDay,healthExposure} from './health-adapter';
 import {ensureRosters} from './game';
 import {captainEffects} from './manager-features';
 import {coachProfile} from './coaching-profiles';
-import type {Game,QualifyingResult,Race,RaceCar,RaceResult,Strategy,Tyre} from './types';
+import type {Car,Game,PracticeInsight,PracticeProgram,QualifyingResult,Race,RaceCar,RaceResult,Strategy,Track,Tyre} from './types';
+import {carScore,chassisWear} from './circuit';
 import {TYRES,defaultStrategy} from './data';
 import {addDays,clamp,driverControl,driverOf,news,random,staffSkill,teamOf,trackOf} from './common';
 export const SIM_SECONDS_PER_REAL_SECOND=12;
@@ -13,18 +14,38 @@ export function prepareWeekend(g:Game){
  healthDay(g);ensureRosters(g);
  const track=trackOf(g),sprint=g.calendar[g.round].sprint,wet=random(g)<track.rainChance*.5,tyres:Record<string,Record<Tyre,number>>={},strategies:Record<string,Strategy>={};
  for(const t of g.teams)for(const id of t.drivers){tyres[id]={S:sprint?6:8,M:sprint?4:3,H:2,I:sprint?6:5,W:2};strategies[id]=defaultStrategy(track.laps,false,wet);}
- g.weekend={round:g.round,stage:'practice',practiceDone:false,setup:[55,55],grid:[],sprintGrid:[],practiceTimes:[],tyres,strategies,wet,race:null};
+ // GP-03: the weekend's true tyre wear varies; every team only knows its practice estimate of it.
+ const wearFactor=Math.round((.88+random(g)*.24)*1000)/1000;
+ g.weekend={round:g.round,stage:'practice',practiceDone:false,setup:[55,55],grid:[],sprintGrid:[],practiceTimes:[],tyres,strategies,wet,race:null,wearFactor};
  news(g,`${track.name} 주말에 도착했습니다.`);
 }
 /** Lap time lost to an imperfect setup. Weekends saved before the shared rule keep the old behaviour until they end. */
 export function setupLoss(w:{setup:[number,number];setups?:Record<string,[number,number]>},team:string,seat:number,own:boolean){const value=w.setups?w.setups[team]?.[seat]??w.setup[seat]:own?w.setup[seat]:100;return (100-value)*.02;}
-function paceTime(g:Game,id:string,qualifying=false){const d=driverOf(g,id),t=teamOf(g,d.team!),tr=trackOf(g),car=t.car;const skill=qualifying?d.qualifying:d.pace;const score=car.aero*.32+car.chassis*.25+car.power*.3+car.reliability*.03+skill*.1;return tr.lapTime+(95-score)*.17+(95-skill)*.07+(100-d.fitness)*.018+(100-d.sharpness)*.012;}
+// GP-02: the car's areas are weighed by the circuit (lib/circuit.ts); the same rule for every team.
+export function paceTime(g:Game,id:string,qualifying=false){const d=driverOf(g,id),t=teamOf(g,d.team!),tr=trackOf(g),car=t.car;const skill=qualifying?d.qualifying:d.pace;const score=carScore(car,tr)+skill*.1;return tr.lapTime+(95-score)*.17+(95-skill)*.07+(100-d.fitness)*.018+(100-d.sharpness)*.012;}
+/** GP-03 practice programmes. One table for every team: what the programme buys (setup, tyre information, sharpness) and what it costs (tyre sets, fitness, car wear). */
+export const PRACTICE:Record<PracticeProgram,{setup:number;confidence:number;sharpness:number;fitness:number;condition:number;extra:Partial<Record<Tyre,number>>}>={
+ balanced:{setup:0,confidence:.55,sharpness:4,fitness:2,condition:0,extra:{}},
+ setup:{setup:4,confidence:.35,sharpness:4,fitness:3,condition:1,extra:{}},
+ longRun:{setup:-2,confidence:.9,sharpness:4,fitness:4,condition:3,extra:{M:1}},
+ qualifying:{setup:0,confidence:.3,sharpness:8,fitness:2,condition:0,extra:{S:1}},
+};
+export const PRACTICE_PROGRAMS=Object.keys(PRACTICE) as PracticeProgram[];
+/** Rivals (and an owner's hired director) choose by the circuit and their engineer, then pay the same costs. */
+export function aiPracticeProgram(track:Track,engineer:number):PracticeProgram{return track.tyreWear>=1.7?'longRun':track.overtaking<.45?'qualifying':engineer<72?'setup':'balanced';}
+/** Wear-factor uncertainty left after practice: the true factor lies within estimate ± this share. */
+export const wearSpread=(confidence:number)=>(1-confidence)*.25;
+export function insightOf(w:{insight?:Record<string,PracticeInsight>},team:string):PracticeInsight{return w.insight?.[team]??{program:'balanced',tyreConfidence:0,wearEstimate:1};}
 export function practice(g:Game){const w=g.weekend;if(!w||w.stage!=='practice')throw Error('연습 세션이 아닙니다.');
  w.practiceTimes=g.teams.flatMap(t=>t.drivers.map(id=>({driver:id,time:paceTime(g,id)+random(g)*1.8}))).sort((a,b)=>a.time-b.time);
- const t=teamOf(g),skill=staffSkill(g,t,'engineer');w.setup=[Math.round(78+skill*.16+random(g)*5),Math.round(78+skill*.16+random(g)*5)];
+ const t=teamOf(g),tr=trackOf(g),programOf=(team:typeof t)=>team.id===t.id?w.practicePlan??'balanced':aiPracticeProgram(tr,staffSkill(g,team,'engineer')),truth=w.wearFactor??1;
+ const setupValue=(skill:number,team:typeof t)=>Math.min(99,Math.round(78+skill*.16+random(g)*5+PRACTICE[programOf(team)].setup));
+ const skill=staffSkill(g,t,'engineer');w.setup=[setupValue(skill,t),setupValue(skill,t)];
  // Same rule for every team: the race engineer's skill plus the same spread. The user's cars are no longer the only ones with a setup loss.
- w.setups={};for(const team of g.teams){const s=staffSkill(g,team,'engineer');w.setups[team.id]=team.id===t.id?[w.setup[0],w.setup[1]]:[Math.round(78+s*.16+random(g)*5),Math.round(78+s*.16+random(g)*5)];}
- for(const id of Object.keys(w.tyres)){const supply=w.tyres[id];if(g.calendar[g.round].sprint){supply.S-=1;supply.M-=1;}else{supply.S-=4;supply.M-=1;supply.H-=1;}const d=driverOf(g,id);d.sharpness=clamp(d.sharpness+4);d.fitness=clamp(d.fitness-2);}
+ w.setups={};w.insight={};for(const team of g.teams){const s=staffSkill(g,team,'engineer');w.setups[team.id]=team.id===t.id?[w.setup[0],w.setup[1]]:[setupValue(s,team),setupValue(s,team)];
+  const program=programOf(team),p=PRACTICE[program];w.insight[team.id]={program,tyreConfidence:p.confidence,wearEstimate:Math.round(truth*(1+(random(g)*2-1)*wearSpread(p.confidence))*1000)/1000};
+  team.drivers.forEach((_,seat)=>{team.car.condition[seat]=clamp(team.car.condition[seat]-p.condition);});}
+ for(const id of Object.keys(w.tyres)){const supply=w.tyres[id];if(g.calendar[g.round].sprint){supply.S-=1;supply.M-=1;}else{supply.S-=4;supply.M-=1;supply.H-=1;}const d=driverOf(g,id),p=PRACTICE[w.insight[d.team??'']?.program??'balanced'];for(const [tyre,n] of Object.entries(p.extra))supply[tyre as Tyre]=Math.max(1,supply[tyre as Tyre]-(n??0));d.sharpness=clamp(d.sharpness+p.sharpness);d.fitness=clamp(d.fitness-p.fitness);}
  w.practiceDone=true;w.stage=g.calendar[g.round].sprint?'sprintQualifying':'qualifying';if(!g.calendar[g.round].sprint)g.day=addDays(g.calendar[g.round].date,-1);healthDay(g);news(g,'주행 데이터를 확보했습니다. 엔지니어가 두 차량의 기본 세팅을 조정했습니다.');
 }
 export function qualify(g:Game){const w=g.weekend;if(!w||!['qualifying','sprintQualifying'].includes(w.stage))throw Error('예선 순서가 아닙니다.');const sprint=w.stage==='sprintQualifying';healthDay(g);ensureRosters(g);
@@ -44,11 +65,19 @@ export function startRace(g:Game,now=Date.now(),seed?:number){const w=g.weekend;
  const grid=[...(kind==='sprint'?w.sprintGrid:w.grid)].sort((a,b)=>(a.position+a.penalty)-(b.position+b.penalty)||a.position-b.position);
  const initialSeed=seed??Math.floor(random(g)*4294967295),rng={seed:initialSeed};const wetness=w.wet?.58:0;
  const cars:RaceCar[]=grid.map((q,i)=>{const t=teamOf(g,q.team),seat=t.drivers.indexOf(q.driver),stock=structuredClone(w.tyres[q.driver]);let tyre:Tyre=wetness>.25?'I':kind==='sprint'?'M':i%6===0?'S':'M';
-  const controlled=t.id===g.teamId&&driverControl(g);if(controlled)tyre=w.strategies[q.driver].startTyre;if(stock[tyre]<=0)tyre=(['M','H','S','I','W'] as Tyre[]).find(x=>stock[x]>0)??'H';stock[tyre]--;const strategy=structuredClone(w.strategies[q.driver]);if(kind==='sprint')strategy.plan=[];if(!controlled){const skill=staffSkill(g,t,'principal'),head=t.id===g.teamId?g.office?.staff.find(p=>p.role==='manager'):undefined,profile=coachProfile(head?.name||g.staff.find(s=>s.team===t.id&&s.role==='principal')?.name,head?.style);strategy.plan=kind==='sprint'?[]:[{lap:clamp(Math.round(laps*(.48-(profile.risk-.5)*.16+(100-skill)*.0015)),4,laps-3),tyre:tyre==='H'?'M':'H'}];strategy.pace=profile.risk>.7?'push':profile.risk<.35?'save':'balanced';strategy.energy=profile.risk>.75?'deploy':'balanced';strategy.autoPit=true;}
+  const controlled=t.id===g.teamId&&driverControl(g);if(controlled)tyre=w.strategies[q.driver].startTyre;if(stock[tyre]<=0)tyre=(['M','H','S','I','W'] as Tyre[]).find(x=>stock[x]>0)??'H';stock[tyre]--;const strategy=structuredClone(w.strategies[q.driver]);if(kind==='sprint')strategy.plan=[];if(!controlled){const skill=staffSkill(g,t,'principal'),head=t.id===g.teamId?g.office?.staff.find(p=>p.role==='manager'):undefined,profile=coachProfile(head?.name||g.staff.find(s=>s.team===t.id&&s.role==='principal')?.name,head?.style);const estimate=clamp(insightOf(w,t.id).wearEstimate,.8,1.25);strategy.plan=kind==='sprint'?[]:[{lap:clamp(Math.round(laps*(.48-(profile.risk-.5)*.16+(100-skill)*.0015)/estimate),4,laps-3),tyre:tyre==='H'?'M':'H'}];strategy.pace=profile.risk>.7?'push':profile.risk<.35?'save':'balanced';strategy.energy=profile.risk>.75?'deploy':'balanced';strategy.autoPit=true;}
   if(kind==='race'&&tyre==='S'&&t.id!==g.teamId)strategy.plan=[{lap:Math.round(laps*.28),tyre:'H'},{lap:Math.round(laps*.72),tyre:'M'}];
   return {driver:q.driver,team:q.team,seat,grid:i+1,distance:-i*8-4,previousDistance:-i*8-4,speed:0,lap:0,lapStarted:0,lastLap:0,bestLap:0,sectors:[],tyre,wear:100,used:[tyre],stock,setsUsed:1,stintLaps:0,stops:0,pit:null,penalty:0,penaltyServed:0,status:q.eligible===false?'dns':'running',reason:q.eligible===false?'107% 예선 기준 초과':'',finishTime:null,energy:100,fuel:kind==='race'?100:35,damage:Math.max(0,50-t.car.condition[seat]),strategy,overtakeReady:false,line:i%2===0?-4:4,nextLine:0};});
  w.race={kind,seed:rng.seed,initialSeed,elapsed:0,wallTime:now,fraction:0,speed:4,paused:false,finished:false,applied:false,cars,events:[{time:0,lap:1,text:'소등. 레이스가 시작됐습니다.',kind:'race'}],weather:{wetness,target:wetness,nextChange:500+random(rng)*1000},flag:'green',flagUntil:0,redTotal:0,greenLaps:0,greenStreak:0,greenLapClean:true,leaderLaps:0,targetLaps:laps,checkered:false,results:[],checkpoint:structuredClone(cars),initialWetness:wetness};
 }
+/** Lap time added by the tyre: compound pace plus the wear cliff. Shared by raceTick and the strategy outlook. */
+export function tyreLoss(tyre:Tyre,wear:number){return TYRES[tyre].pace+Math.max(0,75-wear)*.05+Math.max(0,25-wear)*.2;}
+export const paceOffset=(pace:Strategy['pace'])=>pace==='push'?-.65:pace==='save'?.95:0;
+/** Tyre wear per simulated second. Shared by raceTick and the strategy outlook; `factor` is the weekend's wear factor (or a team's estimate of it). */
+export function wearRate(tr:Track,car:Pick<Car,'chassis'>,tyre:Tyre,tyreManagement:number,pace:Strategy['pace'],factor:number,wet=0,sc=false){return 100/(TYRES[tyre].life*tr.lapTime)*tr.tyreWear/1.5*(1+(100-tyreManagement)*.006)*(pace==='push'?1.3:pace==='save'?.75:1)*(sc?.5:1)*(tyre==='I'&&wet<.15||tyre==='W'&&wet<.4?2.5:1)*factor*chassisWear(car,tr);}
+/** Seconds lost to a pit stop compared with staying out (the same terms as the pit duration in raceTick). */
+export function pitStopLoss(g:Game,team:string){const t=teamOf(g,team),tr=trackOf(g),v=Math.min(98,tr.length/tr.lapTime);return tr.pitLoss+(100-staffSkill(g,t,'pit'))*.045-(t.facilities.pitCentre-3)*.2+Math.max(0,v-80/3.6)**2/14/v;}
+// (the last term: pulling away from the 80 km/h pit exit at the race's acceleration limit of 7 m/s per second)
 function event(r:Race,text:string,kind:'race'|'pit'|'flag'|'penalty'|'weather'='race'){r.events.unshift({time:r.elapsed,lap:r.leaderLaps+1,text,kind});if(r.events.length>120)r.events.length=120;}
 export function raceOrder(r:Race){return [...r.cars].sort((a,b)=>{if(a.status==='dsq'&&b.status!=='dsq')return 1;if(b.status==='dsq'&&a.status!=='dsq')return -1;if(a.status==='finished'&&b.status==='finished')return a.finishTime!-b.finishTime!;return b.distance-a.distance;});}
 function availableTyre(c:RaceCar,target:Tyre):Tyre|null{if(c.stock[target]>0)return target;return (['H','M','S','I','W'] as Tyre[]).find(t=>c.stock[t]>0&&((target==='I'||target==='W')?t==='I'||t==='W':t==='S'||t==='M'||t==='H'))??null;}
@@ -80,9 +109,8 @@ export function raceTick(g:Game){const r=g.weekend?.race;if(!r||r.finished)retur
   }else{
    const frac=((Math.max(0,c.distance)%tr.length)/tr.length),profile=tr.profile[Math.floor(frac*tr.profile.length)%tr.profile.length];
    const wet=r.weather.wetness,wetLoss=c.tyre==='I'?(wet<.12?8:wet>.8?5:0):c.tyre==='W'?(wet<.4?13:wet<.7?5:0):wet*35;
-   const tyreLoss=TYRES[c.tyre].pace+Math.max(0,75-c.wear)*.05+Math.max(0,25-c.wear)*.2;
-   const own=c.team===g.teamId;const pace=c.strategy.pace==='push'?-.65:c.strategy.pace==='save'?.95:0;
-   let lap=paceTime(g,c.driver)+tyreLoss+wetLoss+pace+c.damage*.045+setupLoss(g.weekend!,c.team,c.seat,own)+(c.fuel/100)*1.4;
+   const own=c.team===g.teamId;const pace=paceOffset(c.strategy.pace);
+   let lap=paceTime(g,c.driver)+tyreLoss(c.tyre,c.wear)+wetLoss+pace+c.damage*.045+setupLoss(g.weekend!,c.team,c.seat,own)+(c.fuel/100)*1.4;
    const leadership=captainEffects(g,c.team,g.drivers.filter(d=>d.team===c.team),r.cars.filter(x=>x.team===c.team&&x.status==='running').map(x=>x.driver)).leadership;let desired=(tr.length/lap)*profile*(1+leadership*.000035);const ahead=prior[index-1];const gap=ahead?(old.get(ahead.driver)!-old.get(c.driver)!)/Math.max(25,c.speed):10;
    // Detection is sampled at the final part of each lap, rather than granting a permanent boost.
    if(frac>.97)c.overtakeReady=gap>0&&gap<=1&&r.leaderLaps>=2&&r.flag==='green';
@@ -106,7 +134,7 @@ export function raceTick(g:Game){const r=g.weekend?.race;if(!r||r.finished)retur
    // Blue flags: a backmarker leaves a separate line and yields to a faster lead-lap car.
    for(const other of r.cars){if(other.driver===c.driver||other.status!=='running'||other.pit||other.distance-c.distance<tr.length*.8)continue;const local=((other.distance-c.distance)%tr.length+tr.length)%tr.length;if(local>tr.length-45){c.nextLine=-5;c.speed*=.88;next=Math.min(next,c.distance+c.speed);break;}}
    c.distance=Math.max(oldDistance,next);
-   const wearPerSecond=100/(TYRES[c.tyre].life*tr.lapTime)*tr.tyreWear/1.5*(1+(100-d.tyreManagement)*.006)*(c.strategy.pace==='push'?1.3:c.strategy.pace==='save'?.75:1)*(r.flag==='SC'?.5:1)*(c.tyre==='I'&&wet<.15||c.tyre==='W'&&wet<.4?2.5:1);c.wear=clamp(c.wear-wearPerSecond);
+   const wearPerSecond=wearRate(tr,t.car,c.tyre,d.tyreManagement,c.strategy.pace,g.weekend!.wearFactor??1,wet,r.flag==='SC');c.wear=clamp(c.wear-wearPerSecond);
    c.fuel=Math.max(0,c.fuel-100/(tr.laps*tr.lapTime)*(c.strategy.pace==='push'?1.015:.98));
    const hazard=(1+(100-t.car.reliability)*.04+c.damage*.08+Math.max(0,t.car.engineUses[c.seat]-5)*.4)*(c.strategy.pace==='push'?1.35:.85)*(wet>.2?1.4:1);
    if(r.flag==='green'&&random(r)<.000007*hazard){c.status='retired';c.reason=random(r)<.5?'기계 고장':'충돌';c.speed=0;event(r,`${d.short} 리타이어 · ${c.reason}`,'flag');if(random(r)<.7){r.flag=random(r)<.68?'SC':'VSC';r.flagUntil=r.elapsed+(r.flag==='SC'?130:65);r.greenLapClean=false;r.greenStreak=0;event(r,r.flag==='SC'?'세이프티카 출동 · 추월 금지':'버추얼 세이프티카 · 감속','flag');}continue;}

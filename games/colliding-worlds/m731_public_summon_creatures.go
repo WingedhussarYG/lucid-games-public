@@ -2,11 +2,12 @@ package main
 
 import (
 	"math"
+	"sync"
 
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
-// The cheat-summoned creatures 청룡 (a long serpentine eastern dragon) and 심연포식자 (a massive
+// The cheat-summoned creatures 청룡 (a winged Western dragon in azure) and 심연포식자 (a massive
 // abyssal beast) are living creatures, not vessels: they get their own models, no thruster glow
 // (a creature aura and a breath attack instead) and boss scale, larger than the biggest regular
 // unit, with the display size, selection ring, collision radius and shadow all following one value.
@@ -38,6 +39,27 @@ func publicBossSummons() {
 	}
 }
 
+// publicSummonRestBounds: the bounds of a creature in its resting pose (no move, no attack).
+func publicSummonRestBounds(c *SFCtx) (V3, V3) {
+	publicSummonRestMu.Lock()
+	defer publicSummonRestMu.Unlock()
+	if b, ok := publicSummonRest[c.U.Key]; ok {
+		return b[0], b[1]
+	}
+	c0 := *c
+	c0.Anim, c0.Frame, c0.Walk, c0.Atk, c0.Fight = 0, 0, 0, 0, false
+	t := NewMesh()
+	publicSummonModel(t, &c0)
+	lo, hi := meshBounds(t)
+	publicSummonRest[c.U.Key] = [2]V3{lo, hi}
+	return lo, hi
+}
+
+var (
+	publicSummonRest   = map[string][2]V3{}
+	publicSummonRestMu sync.Mutex
+)
+
 // publicSummonModel draws a summoned creature (normalised by the caller).
 func publicSummonModel(m *Mesh, c *SFCtx) {
 	if c.U.Key == "azuredragon" {
@@ -47,90 +69,159 @@ func publicSummonModel(m *Mesh, c *SFCtx) {
 	}
 }
 
-// publicAzureDragon: a long, wingless eastern dragon that swims through the air in S-curves, with
-// a pale belly, a white mane along the spine, antler horns, whiskers and four small clawed legs.
-// The body undulates with the move cycle; attacking opens the jaw and lights the breath.
+// publicAzureDragon: a Western dragon in the azure colours: a deep-chested body on four clawed
+// legs (tucked under it in flight), a long neck rising to the V2 dragon head (m754), a long
+// tapering tail ending in a spade, a row of spines along the back, and two huge bat wings, each
+// an arm with four long finger bones and a scalloped membrane stretched to the flank. The wings
+// flap with the move cycle; attacking opens the jaw and lights the breath. Facing +X, z up.
 func publicAzureDragon(m *Mesh, c *SFCtx) {
-	body, body2 := hexc(0x2b74ba), hexc(0x3d91d4)
-	belly, mane := hexc(0xe3d59c), hexc(0xeef6ff)
-	horn, claw := hexc(0xe6d6a4), hexc(0xd6cdb4)
-	eye, breath := hexc(0xffd24a), hexc(0xb4f2ff)
-	ph := .9 * c.Walk
-	rear := .1 * c.Atk
-	const n = 26
-	spine := func(t float64) V3 {
-		amp := .17 * (1 - .55*t)
-		return v3(-1+1.9*t, amp*math.Sin(2*math.Pi*1.6*t+ph), .5+.13*math.Sin(2*math.Pi*1.1*t+.7*ph)+rear*t*t)
+	body, dark := hexc(0x2b74ba), hexc(0x1d4f86)
+	belly, spine := hexc(0xd9d2a4), hexc(0xcfe6f6)
+	membrane, bone := hexc(0x3f86c8), hexc(0x24609e)
+	claw, breath := hexc(0xe6dcc4), hexc(0xb4f2ff)
+	flap := .55 * c.Walk
+	sway := .06 * c.Walk
+
+	// one continuous spine: tail tip -> hips -> chest -> neck end
+	ctrl := []V3{
+		v3(-1.55, .10*math.Sin(1.3+2*sway), .44), v3(-1.25, .07, .43), v3(-.95, .03+sway*.5, .47), v3(-.65, 0, .53),
+		v3(-.35, 0, .58), v3(-.05, 0, .60), v3(.25, 0, .62), v3(.45, 0, .70),
+		v3(.60, 0, .84), v3(.70, 0, .99), v3(.80, 0, 1.10), v3(.90, 0, 1.16),
 	}
-	radius := func(t float64) float64 {
-		return .025 + .095*math.Pow(math.Sin(math.Pi*math.Min(1, .18+t*.95)), .6)
+	var pts []V3
+	for i := 0; i+1 < len(ctrl); i++ { // Catmull-Rom so the tube bends smoothly
+		p0, p1, p2, p3 := ctrl[max(i-1, 0)], ctrl[i], ctrl[i+1], ctrl[min(i+2, len(ctrl)-1)]
+		for k := 0; k < 4; k++ {
+			t := float64(k) / 4
+			t2, t3 := t*t, t*t*t
+			pts = append(pts, p0.Mul(-.5*t3+t2-.5*t).Add(p1.Mul(1.5*t3-2.5*t2+1)).Add(p2.Mul(-1.5*t3+2*t2+.5*t)).Add(p3.Mul(.5*t3-.5*t2)))
+		}
 	}
+	pts = append(pts, ctrl[len(ctrl)-1])
+	// radius along the spine (0 = tail tip, 1 = neck end)
+	rad := func(t float64) float64 {
+		switch {
+		case t < .36: // tail
+			return .012 + .1*math.Pow(t/.36, 1.4)
+		case t < .62: // body: belly bulge
+			u := (t - .36) / .26
+			return .112 + .062*math.Sin(math.Pi*u)
+		default: // neck, thinning to the head
+			u := (t - .62) / .38
+			return .112 - .058*math.Pow(u, .7)
+		}
+	}
+	m.Begin(1)
 	m.SetMat(MatSkin)
-	pts := make([]V3, n+1)
-	for i := range pts {
-		pts[i] = spine(float64(i) / n)
+	rvTubeR(m, pts, rad, 14, body, false)
+	n := len(pts) - 1
+	// pale belly plates under body and neck, dark scale bands on the back
+	for i := 6; i < n-1; i += 2 {
+		t := float64(i) / float64(n)
+		r := rad(t)
+		a, b := pts[i-1], pts[i+1]
+		m.Ellipsoid(a.Add(v3(0, 0, -r*.5)), b.Add(v3(0, 0, -r*.5)), r*.62, 10, belly)
+		m.Ellipsoid(a.Add(v3(0, 0, r*.42)), b.Add(v3(0, 0, r*.42)), r*.6, 10, dark)
 	}
-	for i := 1; i < n; i++ {
-		t := float64(i) / n
-		r := radius(t)
-		col := body
-		if i%2 == 1 {
-			col = body2
+	// spines down the back and tail
+	for i := 3; i < n-2; i += 2 {
+		t := float64(i) / float64(n)
+		r := rad(t)
+		top := pts[i].Add(v3(0, 0, r*.92))
+		h := .035 + .06*math.Sin(math.Pi*math.Min(1, t*1.25))
+		publicFin(m, top.Add(v3(-.045, 0, 0)), top.Add(v3(-.06, 0, h)), top.Add(v3(.03, 0, 0)), .01, spine)
+	}
+	// spade at the tail tip (both faces)
+	tip := pts[0]
+	sp := []V3{tip.Add(v3(.06, 0, 0)), tip.Add(v3(-.02, .09, .01)), tip.Add(v3(-.16, 0, .02)), tip.Add(v3(-.02, -.09, .01))}
+	m.Face(dark, sp...)
+	m.Face(dark, sp[3], sp[2], sp[1], sp[0])
+
+	// four legs; the hind pair is the stronger one. In flight they hang folded under the body.
+	leg := func(hip V3, s, k float64, fore bool) {
+		swing := .05 * c.Walk * s
+		knee := hip.Add(v3(ternF(fore, .1, .12)+swing, .06*s, -.15*k))
+		ankle := knee.Add(v3(ternF(fore, .02, -.2)-swing, .01*s, ternF(fore, -.12, -.06)*k))
+		foot := ankle.Add(v3(ternF(fore, .06, -.04), 0, -.05*k))
+		rvTubeR(m, []V3{hip.Add(v3(0, 0, .03)), knee}, func(t float64) float64 { return (.075 - .03*t) * k }, 10, body, false)
+		m.Ellipsoid(hip.Add(v3(-.05, 0, .02)), hip.Add(v3(.06, 0, -.04)), .08*k, 10, body)
+		rvTubeR(m, []V3{knee, ankle}, func(t float64) float64 { return (.045 - .015*t) * k }, 8, body, false)
+		m.Ellipsoid(ankle, foot, .03*k, 8, dark)
+		for j := -1; j <= 1; j++ {
+			publicBeam(m, foot, foot.Add(v3(ternF(fore, .07, -.03), .03*float64(j), -.05)), .012*k, .002, claw)
 		}
-		m.Ellipsoid(pts[i-1], pts[i+1], r, 8, col)
-		m.Ellipsoid(pts[i-1].Add(v3(0, 0, -r*.45)), pts[i+1].Add(v3(0, 0, -r*.45)), r*.72, 7, belly)
-		if i%2 == 0 && i < n-1 {
-			top := pts[i].Add(v3(0, 0, r*.85))
-			publicFin(m, top.Add(v3(-.04, 0, 0)), top.Add(v3(-.07, 0, .07+.03*math.Sin(float64(i)+ph))), top.Add(v3(.04, 0, 0)), .008, mane)
-		}
 	}
-	// tail tuft
-	tail := pts[0]
-	for _, s := range []float64{-1, 0, 1} {
-		publicBeam(m, tail, tail.Add(v3(-.16, .07*s, .05+.03*s*s)), .03, .004, mane)
-	}
-	// four clawed legs
-	for _, t := range []float64{.36, .74} {
-		i := int(t * n)
-		p := pts[i]
-		for _, s := range []float64{-1, 1} {
-			sw := .05 * s * c.Walk
-			knee := p.Add(v3(.02+sw, .14*s, -.1))
-			foot := p.Add(v3(.08+sw, .17*s, -.22))
-			publicBeam(m, p.Add(v3(0, .04*s, -.03)), knee, .035, .026, body)
-			publicBeam(m, knee, foot, .026, .02, body2)
-			for k := -1; k <= 1; k++ {
-				publicBeam(m, foot, foot.Add(v3(.06, .03*float64(k)+.02*s, -.03)), .012, .002, claw)
-			}
-		}
-	}
-	// head
-	h := pts[n]
-	m.SetMat(MatSkin)
-	m.Ellipsoid(h.Add(v3(-.08, 0, .01)), h.Add(v3(.16, 0, .03)), .085, 8, body)
-	m.Ellipsoid(h.Add(v3(.08, 0, 0)), h.Add(v3(.31, 0, -.02)), .052, 8, body2)
-	m.Ellipsoid(h.Add(v3(.1, 0, .04)), h.Add(v3(.29, 0, .03)), .03, 6, belly)
-	jaw := .06 + .1*c.Atk
-	publicBeam(m, h.Add(v3(.02, 0, -.04)), h.Add(v3(.27, 0, -.04-jaw)), .04, .022, belly)
 	for _, s := range []float64{-1, 1} {
-		// teeth
-		publicBeam(m, h.Add(v3(.22, .025*s, -.03)), h.Add(v3(.23, .025*s, -.06)), .008, .001, mane)
-		// antler horns with a branch
-		base := h.Add(v3(.02, .04*s, .07))
-		tip := h.Add(v3(-.22, .12*s, .22))
-		publicBeam(m, base, tip, .018, .004, horn)
-		mid := base.Add(tip.Sub(base).Mul(.5))
-		publicBeam(m, mid, mid.Add(v3(.02, .04*s, .08)), .01, .002, horn)
-		// whiskers sweeping back
-		publicBeam(m, h.Add(v3(.27, .035*s, -.01)), h.Add(v3(.1, .26*s, -.1+.04*c.Walk)), .007, .001, mane)
-		publicBeam(m, h.Add(v3(.1, .26*s, -.1+.04*c.Walk)), h.Add(v3(-.1, .3*s, -.06)), .004, .001, mane)
-		// cheek mane
-		publicFin(m, h.Add(v3(-.04, .06*s, .02)), h.Add(v3(-.2, .17*s, .05)), h.Add(v3(-.08, .07*s, -.05)), .008, mane)
-		m.GlowDot(eye, h.Add(v3(.11, .06*s, .06)), .015)
+		leg(v3(-.33, .12*s, .52), s, 1.15, false)
+		leg(v3(.27, .11*s, .52), s, .95, true)
 	}
+
+	// bat wings: arm (humerus, forearm) to the wrist, a thumb claw, four finger bones and a
+	// scalloped membrane between them and back to the flank.
+	for _, s := range []float64{-1, 1} {
+		root := v3(.18, .1*s, .72)
+		fold := .12 * math.Max(0, -c.Walk) // wings fold in a little on the down stroke
+		rot := func(p V3) V3 {
+			d := p.Sub(root)
+			a := flap * s
+			ca, sa := math.Cos(a), math.Sin(a)
+			return root.Add(v3(d.X, d.Y*ca-d.Z*sa, d.Y*sa+d.Z*ca))
+		}
+		elbow := rot(v3(.02, .5*s, .86))
+		wrist := rot(v3(.24, (.98-fold)*s, .95))
+		fingers := []V3{
+			rot(v3(-.02, (1.5-fold)*s, .84)),
+			rot(v3(-.42, (1.38-fold)*s, .74)),
+			rot(v3(-.70, (1.05-fold*.6)*s, .66)),
+			rot(v3(-.80, .62*s, .60)),
+		}
+		flank := v3(-.55, .1*s, .6)
+		m.SetMat(MatSkin)
+		rvTubeR(m, []V3{root, elbow}, func(t float64) float64 { return .05 - .015*t }, 10, bone, false)
+		rvTubeR(m, []V3{elbow, wrist}, func(t float64) float64 { return .035 - .012*t }, 8, bone, false)
+		m.Ellipsoid(elbow.Add(v3(-.02, 0, 0)), elbow.Add(v3(.02, 0, 0)), .04, 8, bone)
+		publicBeam(m, wrist, wrist.Add(rot(v3(.34, (1.02-fold)*s, 1.02)).Sub(rot(v3(.24, (.98-fold)*s, .95)))), .02, .003, claw)
+		for _, f := range fingers {
+			mid := wrist.Add(f.Sub(wrist).Mul(.5)).Add(v3(0, 0, .03))
+			rvTubeR(m, []V3{wrist, mid, f}, func(t float64) float64 { return .02 - .016*t }, 6, bone, false)
+		}
+		// membrane panels: wrist -> finger i -> scallop -> finger i+1, then the last finger back to
+		// the flank and along the arm to the shoulder. Both windings, the membrane is thin.
+		panel := func(col RGB, ps ...V3) {
+			m.Face(col, ps...)
+			rev := make([]V3, len(ps))
+			for i := range ps {
+				rev[len(ps)-1-i] = ps[i]
+			}
+			m.Face(col.Scale(.82), rev...)
+		}
+		m.SetMat(MatFlat)
+		scallop := func(a, b V3) V3 {
+			mid := a.Add(b).Mul(.5)
+			return mid.Add(wrist.Sub(mid).Mul(.2))
+		}
+		for i := 0; i+1 < len(fingers); i++ {
+			col := membrane
+			if i%2 == 1 {
+				col = membrane.Scale(.92)
+			}
+			panel(col, wrist, fingers[i], scallop(fingers[i], fingers[i+1]), fingers[i+1])
+		}
+		last := fingers[len(fingers)-1]
+		panel(membrane.Scale(.9), wrist, last, scallop(last, flank), flank, root.Add(v3(-.12, 0, -.06)), elbow)
+		panel(membrane.Scale(.95), wrist, elbow, root)
+	}
+
+	// the V2 head at the end of the neck
+	m.SetMat(MatSkin)
+	const hs = 2.0
+	open := .25 + .6*c.Atk
+	neckEnd := ctrl[len(ctrl)-1]
+	rvDragonHead(m, neckEnd, hs, .5, body, hexc(0xe6d6a4), open, .22)
 	if c.Atk > 0 {
-		m.GlowDot(breath, h.Add(v3(.37, 0, -.06-jaw*.5)), .04+.07*c.Atk)
-		m.GlowDot(hexc(0xffffff), h.Add(v3(.35, 0, -.06-jaw*.5)), .02+.03*c.Atk)
+		mouth := neckEnd.Add(v3(.1*hs*.5+.02*hs+.15*hs*.95, 0, .1*hs*.5-.07))
+		m.GlowDot(breath, mouth, .05+.08*c.Atk)
+		m.GlowDot(hexc(0xffffff), mouth, .025+.035*c.Atk)
 	}
 	m.SetMat(MatMetal)
 }

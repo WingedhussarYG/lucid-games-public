@@ -4,6 +4,7 @@ import {footballTactics} from './coaching-profiles';
 import {recordClubResult} from './football-management';
 import type {Fixture,Game,Match,Play,PlayCall,Player,Stats} from './football-types';
 import {blankStats,clamp,hash,lineup,autoDepth,rand,readiness,teamOf,available} from './football-common';
+import {situationOf,planCall,offensePackage,defensePackage,setUnits,coverageFor,unitStrength,predictability,recordSnap,recordTendencies,tallyOf,coverageEffect,type Situation} from './football-plan';
 const playerCache=new WeakMap<Match,Map<string,Player>>();
 const captainCache=new WeakMap<Match,(Player|undefined)[]>();
 const other=(i:0|1)=>(1-i) as 0|1;
@@ -54,20 +55,29 @@ export function chooseCall(g:Game,m:Match):PlayCall{
  if(m.quarter===4&&m.seconds<100&&diff>0&&m.timeouts[other(m.possession)]===0)return 'kneel';
  if((m.quarter===2||m.quarter===4)&&m.seconds<12&&m.yard>57)return 'fieldgoal';
  const passChance=tactics.style==='air'?.78:tactics.style==='ground'?.36:.58;
- if(rand(m)<passChance+(m.toGo>8&&m.down>=3?.2:0))return m.toGo>13?'deep':rand(m)<.2?'screen':rand(m)<.25?'deep':'short';return rand(m)<.65?'inside':'outside';
+ const free=():PlayCall=>{if(rand(m)<passChance+(m.toGo>8&&m.down>=3?.2:0))return m.toGo>13?'deep':rand(m)<.2?'screen':rand(m)<.25?'deep':'short';return rand(m)<.65?'inside':'outside';};
+ // AF-01: the situation plan (stored, or the coach's default for computer teams) decides most snaps
+ return planCall(t,m,situationOf(m,m.possession),free);
 }
 export function stepPlay(g:Game,m:Match){
  if(m.finished)return;finishPeriod(m);if(m.finished)return;
  const initialPhase=m.phase;const offense=m.possession,defense=other(offense),tid=ids(m),team=teamOf(g,tid[offense]),defTeam=teamOf(g,tid[defense]);
  let map=playerCache.get(m);if(!map){map=new Map(g.players.filter(p=>p.team===m.home||p.team===m.away).map(p=>[p.id,p]));playerCache.set(m,map);}
+ const commanded=tid[offense]===g.career.job&&g.career.mode==='manager';
+ // AF-01/02: situation → call → personnel packages → the eleven on each side for this snap
+ let situation:Situation|undefined,pkg:string|undefined,preCall:PlayCall|undefined;
+ if(m.phase==='scrimmage'&&!(m.league==='CFB'&&m.otRound>=3)){situation=situationOf(m,offense);preCall=commanded&&m.instruction!=='auto'?m.instruction:chooseCall(g,m);if(!['punt','fieldgoal','kneel','spike'].includes(preCall)){const opk=offensePackage(team,situation,preCall),dpk=defensePackage(defTeam,situation,opk);setUnits(g,m,offense,opk,dpk);pkg=opk+'/'+dpk;}}
  const at=(id:string)=>map.get(id)!;const o=m.lineups[offense],d=m.defenses[defense],qb=at(o[5]),rb=at(o[6]),receivers=o.slice(7).map(at);const defender=at(d[Math.floor(rand(m)*d.length)]);
  const onside=m.phase==='kickoff'&&tid[defense]===g.career.job&&g.career.mode==='manager'&&m.instruction==='onside';
- const commanded=tid[offense]===g.career.job&&g.career.mode==='manager';let call=commanded&&m.instruction!=='auto'?m.instruction:chooseCall(g,m);m.instruction='auto';
- const defenseCall=tid[defense]===g.career.job&&m.defensiveCall!=='auto'?m.defensiveCall:defTeam.tactics.coverage;
+ let call=preCall??(commanded&&m.instruction!=='auto'?m.instruction:chooseCall(g,m));m.instruction='auto';
+ const defenseCall=situation?coverageFor(g,m,defTeam,team,situation,tid[defense]===g.career.job&&g.career.mode==='manager'?m.defensiveCall:'auto'):tid[defense]===g.career.job&&m.defensiveCall!=='auto'?m.defensiveCall:defTeam.tactics.coverage;
+ if(situation)recordSnap(m,offense,situation,call,defenseCall);
  const start=m.yard,down=m.down,oldSeconds=m.seconds,oldQuarter=m.quarter;let kind:Play['kind']='run',label='',gain=0,actor=rb.id,target='',complete=true,duration=6,stopped=false,intercepted=false;
  const average=(arr:string[])=>arr.reduce((s,id)=>s+(at(id)?.rating??60)*(.55+(at(id)?.fitness??90)/280+(at(id)?.sharpness??80)/900),0)/arr.length;
  const blocks=o.filter(id=>team.tactics.assignments?.[id]?.role==='block').length,pressure=d.filter(id=>defTeam.tactics.assignments?.[id]?.role==='rush').length,contain=d.filter(id=>defTeam.tactics.assignments?.[id]?.role==='contain').length;let captains=captainCache.get(m);if(!captains){const pool=[...map.values()];captains=tid.map(team=>captainFor(g,team,pool.filter(p=>p.team===team)));captainCache.set(m,captains);}const captainBoost=(side:number)=>captainEffects(g,tid[side],captains![side]?[captains![side]!]:[],[...m.lineups[side],...m.defenses[side],...Object.values(m.special[side])]).multiplier;const advantage=(average(o)*captainBoost(offense)-average(d)*captainBoost(defense))/100+(team.staff.manager-defTeam.staff.manager)/600+blocks*.008-pressure*.006;
- const emit=(side=offense)=>{m.sequence++;const p:Play={seq:m.sequence,kind,offense:side,start,end:clamp(start+gain,0,100),yards:gain,actor,target,defender:defender.id,label,call,formation:team.tactics.offense,complete,clock:oldSeconds,quarter:oldQuarter};m.play=p;m.log.push(p);if(m.log.length>300)m.log.shift();snapHealth(g,m,kind,side,initialPhase);};
+ // AF-03: unit match-ups for this snap, and the edge a side earns by reading the other side's repetition
+ const u=unitStrength(at,o,d),tl=tallyOf(m),read=predictability(tl[defense],false)*.35-predictability(tl[offense],true)*.35;
+ const emit=(side=offense)=>{m.sequence++;const p:Play={seq:m.sequence,kind,offense:side,start,end:clamp(start+gain,0,100),yards:gain,actor,target,defender:defender.id,label,call,formation:team.tactics.offense,complete,clock:oldSeconds,quarter:oldQuarter,...(situation?{situation,cover:defenseCall}:{}),...(pkg?{pkg}:{})};m.play=p;m.log.push(p);if(m.log.length>300)m.log.shift();snapHealth(g,m,kind,side,initialPhase);};
  if(m.phase==='kickoff'){
   kind='kickoff';actor=m.special[offense].returner;call=onside?'onside':'auto';
   // A declared onside kick is available to the kicking team at any score in 2026.
@@ -101,13 +111,14 @@ export function stepPlay(g:Game,m:Match){
   const passing=['short','deep','screen'].includes(call);const weights=receivers.map(p=>{const a=team.tactics.assignments?.[p.id];return (a?.usage??2)*(a?.role==='block'?.25:a?.role===call?1.7:1);});let ticket=rand(m)*weights.reduce((a,b)=>a+b,0),receiver=receivers[receivers.length-1];for(let i=0;i<receivers.length;i++){ticket-=weights[i];if(ticket<=0){receiver=receivers[i];break;}}
   if(call==='kneel'){kind='kneel';actor=qb.id;gain=-1;box(m,actor).rushAtt++;box(m,actor).rushYds-- ;label='니 다운';}
   else if(passing){actor=qb.id;target=receiver.id;duration=call==='deep'?8:6;
-   if(rand(m)<.055+(defenseCall==='blitz'?.035:0)+pressure*.005-blocks*.005-advantage*.07){kind='sack';gain=-Math.floor(3+rand(m)*7);box(m,defender.id).sacks++;if(m.league==='CFB'){box(m,qb.id).rushAtt++;box(m,qb.id).rushYds+=gain;}label=`${defender.name} 색 · ${gain}야드`;}
-   else{box(m,qb.id).passAtt++;box(m,receiver.id).targets++;const risk=team.tactics.assignments?.[qb.id]?.aggression==='safe'?.75:team.tactics.assignments?.[qb.id]?.aggression==='aggressive'?1.25:1;const pickChance=.022*risk+(call==='deep'?.025:0)-advantage*.035+(defenseCall==='zone'?.008:0);
+   if(rand(m)<clamp(.062+coverageEffect(defenseCall,call,u).sack+(u.rush-u.prot)*.0045+pressure*.005-blocks*.005-advantage*.05-read*.1-(call==='screen'?.03:0),.012,.22)){kind='sack';gain=-Math.floor(3+rand(m)*7);box(m,defender.id).sacks++;if(m.league==='CFB'){box(m,qb.id).rushAtt++;box(m,qb.id).rushYds+=gain;}label=`${defender.name} 색 · ${gain}야드`;}
+   else{box(m,qb.id).passAtt++;box(m,receiver.id).targets++;const risk=team.tactics.assignments?.[qb.id]?.aggression==='safe'?.75:team.tactics.assignments?.[qb.id]?.aggression==='aggressive'?1.25:1;const pickChance=.022*risk+(call==='deep'?.025:0)-advantage*.035+(defenseCall==='zone'?.008:0)+(u.cover-u.recv)*.0006+(defenseCall==='man'&&call==='deep'?-u.speedGap*.0008:0)-read*.03;
+    const fx=coverageEffect(defenseCall,call,u),cov=fx.cmp;const matchup=(u.recv-u.cover)*.006+cov-(u.dbs-5)*.025+read*.4;
     if(rand(m)<pickChance){intercepted=true;kind='interception';box(m,qb.id).interceptions++;box(m,defender.id).defInt++;m.teamStats[offense].turnovers++;gain=Math.min(100-start,Math.floor(5+rand(m)*25));label=`${defender.name} 인터셉트`;const returned=rand(m)<.055?start+gain:Math.floor(rand(m)*15);box(m,defender.id).returnYds+=returned;if(returned>=start+gain){box(m,defender.id).returnTD++;actor=defender.id;kind='touchdown';label+=' · 수비 터치다운!';touchdown(m,defense);}else finishDrive(m,start+gain>=100&&returned===0?20:Math.max(1,100-start-gain+returned));stopped=true;}
-    else if(rand(m)>(call==='deep'?.42:call==='screen'?.82:.66)+advantage*.55+(qb.skill-75)/250){kind='incomplete';complete=false;gain=0;label=`${qb.name} → ${receiver.name} 패스 실패`;stopped=true;}
-    else{kind='pass';gain=Math.floor((call==='deep'?15+rand(m)*25:call==='screen'?-2+rand(m)*13:3+rand(m)*14)+advantage*15);if(rand(m)<(team.tactics.assignments?.[receiver.id]?.aggression==='safe'?.02:team.tactics.assignments?.[receiver.id]?.aggression==='aggressive'?.08:.05))gain+=Math.floor(rand(m)*35);gain=Math.min(gain,100-start);box(m,qb.id).passCmp++;box(m,qb.id).passYds+=gain;box(m,receiver.id).receptions++;box(m,receiver.id).recYds+=gain;label=`${qb.name} → ${receiver.name} · ${gain}야드`;if(rand(m)<.17)stopped=true;}
+    else if(rand(m)>(call==='deep'?.42:call==='screen'?.82:.66)+advantage*.55+(qb.skill-75)/250+matchup){kind='incomplete';complete=false;gain=0;label=`${qb.name} → ${receiver.name} 패스 실패`;stopped=true;}
+    else{kind='pass';gain=Math.floor((call==='deep'?15+rand(m)*25:call==='screen'?-2+rand(m)*13:3+rand(m)*14)+advantage*15+fx.gain+(u.recv-u.cover)*.08);if(rand(m)<(team.tactics.assignments?.[receiver.id]?.aggression==='safe'?.02:team.tactics.assignments?.[receiver.id]?.aggression==='aggressive'?.08:.05))gain+=Math.floor(rand(m)*35);gain=Math.min(gain,100-start);box(m,qb.id).passCmp++;box(m,qb.id).passYds+=gain;box(m,receiver.id).receptions++;box(m,receiver.id).recYds+=gain;label=`${qb.name} → ${receiver.name} · ${gain}야드`;if(rand(m)<.17)stopped=true;}
    }
-  }else{kind='run';actor=rb.id;gain=Math.floor(-3+rand(m)*12+advantage*15+(call==='outside'?(rb.speed-75)/14-contain*.25:0));if(rand(m)<.065)gain+=Math.floor(8+rand(m)*32);gain=Math.min(gain,100-start);box(m,rb.id).rushAtt++;box(m,rb.id).rushYds+=gain;label=`${rb.name} ${call==='outside'?'바깥쪽':'중앙'} 러시 · ${gain}야드`;duration=5+Math.floor(rand(m)*5);if(rand(m)<.08)stopped=true;}
+  }else{kind='run';actor=rb.id;gain=Math.floor(-3+rand(m)*12+advantage*15+(call==='outside'?(rb.speed-75)/14-contain*.25:0)+(u.runBlock-u.runDef)*.14+(6-u.box)*1.1+(defenseCall==='blitz'?(rand(m)<.45?-4:1.5):defenseCall==='zone'?.7:0)+read*6);if(rand(m)<.065)gain+=Math.floor(8+rand(m)*32);gain=Math.min(gain,100-start);box(m,rb.id).rushAtt++;box(m,rb.id).rushYds+=gain;label=`${rb.name} ${call==='outside'?'바깥쪽':'중앙'} 러시 · ${gain}야드`;duration=5+Math.floor(rand(m)*5);if(rand(m)<.08)stopped=true;}
   if(!intercepted){
    const gained=kind==='incomplete'?0:gain;m.yard+=gained;m.toGo-=gained;m.teamStats[offense].yards+=gained;box(m,defender.id).tackles+=kind==='incomplete'?0:1;
    if(m.yard>=100){m.teamStats[offense].firstDowns++;if(down===3)m.teamStats[offense].third++;kind='touchdown';label+=' · 터치다운!';if(passing){box(m,qb.id).passTD++;box(m,receiver.id).recTD++;}else box(m,actor).rushTD++;touchdown(m,offense);}
@@ -134,5 +145,5 @@ export function commitResult(g:Game,m:Match){
  for(const p of g.players){const s=m.box[p.id];if(!s)continue;s.games=1;if(!m.preseason)for(const k of Object.keys(s) as (keyof Stats)[]){p.stats[k]+=s[k];p.careerStats[k]+=s[k];}p.fitness=clamp(p.fitness-Math.min(30,s.snaps*.27));p.sharpness=clamp(p.sharpness+Math.min(16,s.snaps*.25));p.conditionDay=g.day;}
  commitSnapHealth(g,m);
  const job=g.career.job;if(job&&(f.home===job||f.away===job)){const current=g.career.history.findLast(h=>h.team===job&&!h.to);if(current&&!m.preseason){if(!f.winner)current.t++;else if(f.winner===job)current.w++;else current.l++;}g.career.reputation=clamp(g.career.reputation+(f.winner===job?1:-.4));}
- recordClubResult(g,f);g.match=null;g.checkpoint=null;g.round++;
+ recordTendencies(g,m);recordClubResult(g,f);g.match=null;g.checkpoint=null;g.round++;
 }

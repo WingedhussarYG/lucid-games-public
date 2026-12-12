@@ -969,6 +969,9 @@ func (r *Renderer) unitSprite(g *Game, e *Ent, zb int) (*Sprite, bool) {
 		}
 	}
 	k := sprKey{k: 0, id: int32(e.U.ID), civ: int16(p.Civ.Index), col: int8(p.ColorIdx), dir: d, anim: anim, fr: fr, age: mode, zb: int8(zb)}
+	if e.U.ID == sheepUnitID { // a captured map animal looks like the planet's herd animal, not like its owner
+		k.civ, k.col = int16(-1-sfPlanetIdx()), 0
+	}
 	s := r.sprite(k, func() *Mesh {
 		if mode == 10 {
 			return v19GliderMesh(e.U, p.Civ, p.Color, float64(d)*math.Pi/8)

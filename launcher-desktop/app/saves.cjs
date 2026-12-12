@@ -88,6 +88,14 @@ function readGame(slug,root) {
   }
   return {saves};
 }
+// Parent-company support coupons (scratch/shared-sports/support-coupon-spec.md 5.1): a manager game is handed, read-only,
+// the pending coupons Sports Empire issued to that game and mode, with the issuer summary. Nothing else leaves the save.
+const EDITION='public',COUPON_PREFIX='sc-pub-';
+function supportFeed(state,game,mode) {
+  const list=Array.isArray(state?.coupons?.list)?state.coupons.list:[];
+  const coupons=list.filter(c=>c&&typeof c==='object'&&c.status==='pending'&&c.edition===EDITION&&c.game===game&&c.mode===mode&&typeof c.id==='string'&&c.id.startsWith(COUPON_PREFIX)&&c.id.length<=120).slice(0,200).map(({se,...c})=>c);
+  return {format:'lucid-support-coupons',version:1,edition:EDITION,issuer:{runId:String(state?.runId||'legacy').slice(0,80),company:String(state?.name||'').slice(0,120),week:Number.isSafeInteger(state?.week)?state.week:0},coupons};
+}
 function checkRecord(id,record) {
   if(RTS.has(id)) {
     if(!record?.files || typeof record.files!=='object' || Array.isArray(record.files) || Object.keys(record.files).length>5000)throw Error('Invalid RTS snapshot');
@@ -137,6 +145,14 @@ class Archive {
     const meta=this.selection(),out={};
     for(const id of CAREER_GAMES){try{const entry=unify(id,readGame(id,this.root(id,meta)),this.pending(id,meta));if(entry.saves.length)out[id]=entry;}catch(e){console.warn('careers: '+id+': '+e.message);}}
     return out;
+  }
+  // The coupon feed for one manager game and mode (null: no Sports Empire save for that mode). A pending import of
+  // Sports Empire not yet applied counts as its save, as for careers().
+  parentSupport(game,mode) {
+    if(!CAREER_GAMES.includes(game)||!['player','sandbox'].includes(mode))throw Error('Invalid request');
+    const meta=this.selection(),entry=unify('sports-empire',readGame('sports-empire',this.root('sports-empire',meta)),this.pending('sports-empire',meta));
+    const slot=entry.saves.find(e=>e?.payload?.mode===mode);
+    return slot?.payload?.state&&typeof slot.payload.state==='object'?supportFeed(slot.payload.state,game,mode):null;
   }
   async stage(id,record,meta) {
     const moduleRoot=this.modules(id);
@@ -256,4 +272,4 @@ class Archive {
     return this.root(id,meta);
   }
 }
-module.exports={Archive,RTS,rtsName,readGame,checkRecord,migrationHook};
+module.exports={Archive,RTS,rtsName,readGame,checkRecord,migrationHook,supportFeed};

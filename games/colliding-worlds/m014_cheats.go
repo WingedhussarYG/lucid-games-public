@@ -183,6 +183,13 @@ func specialMesh(u *UnitData, civ *CivData, pc RGB, walk, atk float64, fight boo
 		}
 	case "PROTOTANK", "PROTOSPG", "RECONCAR", "HEAVYTANK":
 		cheatVehicleMesh(m, u.Int, pc, atk)
+	case "SHEEP":
+		// a captured map animal (updateHerds) keeps the look it had on the map
+		sm := natMesh(NSheep, 0)
+		if walk != 0 {
+			sm.Transform(func(p V3) V3 { return p.Add(v3(0, 0, math.Abs(walk)*0.02)) })
+		}
+		return sm
 	default:
 		return nil
 	}

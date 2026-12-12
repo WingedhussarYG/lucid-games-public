@@ -1,8 +1,16 @@
 import {employeeSchema} from './club-office';
+import {readinessSchema} from './tactical-readiness';
+import {delegationSchema} from './delegation';
+import {matchReviewSchema} from './match-review';
+import {parentSupportSchema} from './parent-support';
 import {z} from 'zod';
 const id=z.string().max(100),s=z.string().max(500),num=z.number().finite(),cash=num.min(0).max(1e15),day=z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const pct=num.min(0).max(100),stageName=z.enum(['stable','observe','vote','ultimatum','dismissed','crisis']);
 export const expansionSchema={
+ delegation:delegationSchema.optional(),
+ readiness:readinessSchema.optional(),
+ matchReview:matchReviewSchema.optional(),
+ parentSupport:parentSupportSchema.optional(),
  rules:z.number().int().min(1).max(999).optional(),
  boardConfidence:z.object({version:z.literal(1),difficulty:z.enum(['off','lenient','standard','strict']),score:pct,stage:stageName,stageSince:day,reviews:num.int().min(0).max(100000),factors:z.object({performance:pct,finance:pct,fans:pct,objectives:pct}),
   expectation:z.object({season:s,teams:num.int().min(2).max(1000),rank:num.int().min(1).max(1000),band:z.enum(['title','contend','upper','mid','survive','promotion']),setOn:day}).nullable(),

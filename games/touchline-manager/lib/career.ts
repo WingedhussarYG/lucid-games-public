@@ -16,6 +16,9 @@ import {MORE_NATIONS} from './nation-catalog';
 import {syncNationalCalendar} from './cups';
 import {finishWorldMinute,aggregateBefore,decideFixture} from './world';
 import {prepareCareerMatch} from './career-calendar';
+import {buildMatchReview} from './match-review';
+import {afterMatch} from './tactical-readiness';
+import {useFacilityFund} from './parent-support';
 import {appearanceCondition,matchMinutes,selectionScore} from './player-development';
 import {tacticRoles} from './formations';
 import {selectionSlots,autoRegistration,eligibleXI} from './registration';
@@ -181,7 +184,7 @@ export function dismissStaff(g:Game,roleName:StaffRole):Game {const o=ownerOf(g)
 export function facilityCost(g:Game,kind:FacilityKind){const o=ownerOf(g),def=FACILITIES.find(f=>f.id===kind)!;return Math.round(def.base*(o.facilities[kind]+1)*(o.style==='property'&&kind==='stadium'?.75:o.style==='empire'&&kind==='scouting'?.7:1));}
 export function buildFacility(g:Game,kind:FacilityKind):Game {
  const o=ownerOf(g);if(o.facilities[kind]>=5)throw Error('시설은 최대 5레벨입니다.');if(o.projects.some(p=>p.kind===kind))throw Error('이미 건설 중입니다.');const cost=facilityCost(g,kind);
- return ownerChange(charge(g,cost,'facilities'),{...o,projects:[...o.projects,{kind,finishRound:g.round+3,cost}]},`${FACILITIES.find(f=>f.id===kind)!.name} ${o.facilities[kind]?'확충':'설립'} 착공 · 3라운드 후 완공 · ${money(cost)}.`);
+ return ownerChange(charge(useFacilityFund(g,kind,cost),cost,'facilities'),{...o,projects:[...o.projects,{kind,finishRound:g.round+3,cost}]},`${FACILITIES.find(f=>f.id===kind)!.name} ${o.facilities[kind]?'확충':'설립'} 착공 · 3라운드 후 완공 · ${money(cost)}.`);
 }
 export function ownerRecruit(g:Game):Game {
  const o=ownerOf(g),manager=o.staff.find(s=>s.role==='manager'),scout=o.staff.find(s=>s.role==='scout');if(!manager||!scout)throw Error('감독과 스카우트를 먼저 채용하세요.');if(o.lastRecruitRound===g.round)throw Error('이번 라운드 영입 검토를 이미 진행했습니다.');if(!inWindow(g))throw Error('이적 시장이 열릴 때 영입을 지시할 수 있습니다.');if(g.match)throw Error('경기 후에 영입 검토를 진행하세요.');
@@ -236,7 +239,7 @@ export function generateOffers(g:Game):Game {
  if(nations.length)out=requestOffer(out,'national',nations[hash(g.id+g.round+'nation')%nations.length].code) as typeof out;
  return out;
 }
-export function completeClubRound(g:Game):Game {return {...settleBoardTrust(generateOffers(ownerAfterRound(g,finishRound(g)))),rules:MATCH_RULES};}
+export function completeClubRound(g:Game):Game {const review=g.match?.finished?buildMatchReview(g,g.match):undefined;const out=settleBoardTrust(generateOffers(ownerAfterRound(g,finishRound(g))));return {...(review?{...afterMatch(out),matchReview:review}:out),rules:MATCH_RULES};}
 export function simulateUnemployedRound(g:Game):Game {if(hasClub(g))throw Error('프로팀 경기를 진행하세요.');if(nationalDue(g))throw Error('국가대표 경기를 먼저 진행하세요.');return generateOffers(finishRound(g));}
 export function renewNationalSeason(g:Game):Game {
  const c=careerOf(g),national=c.national?{...makeNational(g,c.national.country),results:c.national.results,confidence:c.national.confidence}:null;

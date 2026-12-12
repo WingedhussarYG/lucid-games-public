@@ -1,4 +1,5 @@
 import {advanceRealtime} from '@/lib/match-clock';
+import {keepReceipts} from '@/lib/parent-support';
 import { json, readGame, revisionOf, slotNumber, withSaveAccount } from '@/lib/save-api';
 import { requireCareerAccess, requireSameCareerMode } from '@/lib/account-access';
 export const dynamic = 'force-dynamic';
@@ -15,6 +16,7 @@ export async function PUT(request: Request, context: Context) {
     const slot=slotNumber((await context.params).slot),revision=revisionOf(request),game=await readGame(request);
     const prior=await store.load(user.userId,slot);
     requireCareerAccess(game,user.isDeveloper);requireCareerAccess(prior.game,user.isDeveloper);requireSameCareerMode(prior.game,game);
+    keepReceipts(prior.game,game);
     const op=request.headers.get('x-gridiron-operation');const operation=op&&/^[a-f0-9-]{36}$/.test(op)?op:undefined;
     return json({slot:await store.update(user.userId,slot,revision,game,operation)});
   });

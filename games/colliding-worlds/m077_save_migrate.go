@@ -436,6 +436,10 @@ func migConvertSave(meta *SaveMeta, sg *SaveGame) int {
 // migMeta converts the list-screen strings of a previous-release save.
 func migMeta(file string, m *SaveMeta) {
 	pubRename(&m.Mode)
+	m.Civ = pubCurrentFactionName(m.Civ)
+	for i := range m.Players {
+		m.Players[i] = pubCurrentFactionName(m.Players[i])
+	}
 	if !strings.HasPrefix(file, migMark) {
 		if _, ok := migLookup("civname", m.Civ); !ok {
 			return

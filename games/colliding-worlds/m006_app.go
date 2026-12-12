@@ -1008,7 +1008,9 @@ func pickerCivs() []*CivData {
 		if theApp != nil {
 			family = theApp.cfg.FactionFamily
 		}
-		return v22FamilyCivs(family)
+		cs := v22FamilyCivs(family)
+		pickerSortCivs(cs) // alphabetical in the interface language (m755_faction_order.go)
+		return cs
 	}
 	ancient := theApp != nil && theApp.cfg.Ancient
 	var out []*CivData

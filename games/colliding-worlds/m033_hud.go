@@ -2036,7 +2036,11 @@ func (h *HUD) drawInfo(dst *ebiten.Image, u *UI, ir rect) {
 		u.tooltip = append(u.tooltip[:0], "클릭하면 화면을 옮깁니다.")
 	}
 	tx := ir.X + pic + 24*u.Sc
-	u.textB(dst, e.Name(), tx, ir.Y+10*u.Sc, 17, colGold, alignLeft)
+	nameW := ir.X + ir.W - tx - 12*u.Sc
+	if g.garrisonCap(e) > 0 && e.Owner == g.Human {
+		nameW = ir.X + ir.W*0.56 - tx - 10*u.Sc
+	}
+	publicFitName(dst, u, e.Name(), tx, ir.Y+10*u.Sc, nameW)
 	r24zNameBadge(dst, u, e, tx, ir.Y+10*u.Sc)
 	u.text(dst, owner, tx, ir.Y+36*u.Sc, 13, colTextDim, alignLeft)
 	if e.T == EUnit && modRT != nil {

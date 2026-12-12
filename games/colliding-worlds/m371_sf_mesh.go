@@ -69,7 +69,7 @@ func sfUnitMesh(u *UnitData, civ *CivData, pc RGB, dir float64, anim, frame int)
 	defer func() { phOn = false }()
 	trader := sfLandTrader(su) || publicSummonCreature(su)
 	baked := false
-	if bu := bakedLookup(u.ID); bu != nil && su != nil {
+	if bu := bakedLookup(u.ID); bu != nil && su != nil && !(su.f == sfCheatFac && su.Key == "azuredragon") && !publicSernia(su) { // the winged 청룡 is drawn in code only (m731)
 		// v2 concept model (m750_baked_mesh.go), fitted to the bounds of the code-built model
 		ft, ok := bakedFitFor(u.ID, func() *Mesh {
 			t := NewMesh()
@@ -99,8 +99,11 @@ func sfUnitMesh(u *UnitData, civ *CivData, pc RGB, dir float64, anim, frame int)
 		}
 	}
 	scale := v3(1, 1, 1)
-	if dim, ok := publicForms[publicFormKey{'u', u.ID, 0}]; ok && !m.Own && !trader {
+	if dim, ok := publicForms[publicFormKey{'u', u.ID, 0}]; ok && !m.Own && !trader && !publicSernia(su) {
 		scale = dim.factor
+	}
+	if publicUmarBig(su) {
+		scale.X, scale.Y = scale.X*publicUmarChunk, scale.Y*publicUmarChunk
 	}
 	m.Transform(func(p V3) V3 { return rotZ(publicScalePoint(p, scale).Mul(k), dir) })
 	return m

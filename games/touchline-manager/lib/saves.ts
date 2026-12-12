@@ -14,6 +14,7 @@ import {foundationSchema} from './team-design';
 import {ensurePolicy} from './competition-policy';
 import {ensureTournamentLists} from './tournament-registration';
 import {expansionSchema} from './expansion-schema';
+import {matchDetailSchema} from './match-events';
 import {settleWorld,compactWorldPools} from './world';
 import {slimRetirement} from './retired-footballers';
 /** Retired players are kept by name only (see slimRetirement); older saves stored their whole career line. */
@@ -37,7 +38,7 @@ const penalty=z.tuple([num.int().min(0).max(110),num.int().min(0).max(110)]);
 const discipline=z.tuple([num.int().min(0).max(500),num.int().min(0).max(500)]);
 const stage=z.enum(['wildcard','round1','semifinal','conference-final','cup']);
 const fixture=z.object({...fixtureRules,stage:stage.optional(),tie:id.optional(),leg:num.int().min(1).max(3).optional(),pens:penalty.optional(),discipline:discipline.optional(),h:id,a:id,hg:num.min(0).max(100).nullable(),ag:num.min(0).max(100).nullable()});
-const match=z.object({healthEvents:z.array(injurySchema).max(44).optional(),bench:z.array(id).max(20).optional(),startingXI:z.array(id).max(11).optional(),minutes:z.record(id,num.int().min(0).max(120)).optional(),clock:clockSchema.optional(),subWindows:z.array(num).max(4).optional(),pens:penalty.optional(),discipline:discipline.optional(),home:id,away:id,minute:num.min(0).max(120),hg:num.min(0).max(100),ag:num.min(0).max(100),shots:z.tuple([num,num]),onTarget:z.tuple([num,num]),possession:z.tuple([num,num]),events:z.array(event).max(300),homeXI:z.array(id).max(11),awayXI:z.array(id).max(11),subs:num.int().min(0).max(6),off:z.array(id).max(44),seed:num,half:z.boolean(),finished:z.boolean(),scorers:z.array(id).max(200),ball:z.tuple([num,num]),owner:num});
+const match=z.object({detail:matchDetailSchema.optional(),healthEvents:z.array(injurySchema).max(44).optional(),bench:z.array(id).max(20).optional(),startingXI:z.array(id).max(11).optional(),minutes:z.record(id,num.int().min(0).max(120)).optional(),clock:clockSchema.optional(),subWindows:z.array(num).max(4).optional(),pens:penalty.optional(),discipline:discipline.optional(),home:id,away:id,minute:num.min(0).max(120),hg:num.min(0).max(100),ag:num.min(0).max(100),shots:z.tuple([num,num]),onTarget:z.tuple([num,num]),possession:z.tuple([num,num]),events:z.array(event).max(300),homeXI:z.array(id).max(11),awayXI:z.array(id).max(11),subs:num.int().min(0).max(6),off:z.array(id).max(44),seed:num,half:z.boolean(),finished:z.boolean(),scorers:z.array(id).max(200),ball:z.tuple([num,num]),owner:num});
 const afd=z.object({version:z.literal(1),regularRounds:z.literal(34),phase:z.enum(['regular','wildcard','round1','semifinal','conference-final','cup','complete']),eastSeeds:z.array(id).max(15),westSeeds:z.array(id).max(15),shield:id.nullable(),champion:id.nullable()});
 const rawPlayer=player.partial({rating:true,potential:true,fitness:true,sharpness:true,morale:true,value:true,wage:true,goals:true,apps:true,injury:true,xp:true});
 const registration=z.object({players:z.array(id).max(100),exempt:z.array(id).max(100),trained:z.array(id).max(100),clubTrained:z.array(id).max(100)});

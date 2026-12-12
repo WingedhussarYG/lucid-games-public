@@ -127,7 +127,10 @@ func sfBldAA(k BKind) int {
 }
 
 func sfBldName(f *SFFaction, k BKind) string {
-	if n, ok := f.BldName[k]; ok {
+	if n, ok := f.BldName[k]; ok && !publicBldPlaceholder(n) {
+		return n
+	}
+	if n, ok := publicStructureTitle(f, k); ok { // m757_public_bld_desc.go
 		return n
 	}
 	if n, ok := sfBldNames[k]; ok {
@@ -141,7 +144,9 @@ func sfBldDesc(f *SFFaction, k BKind) string {
 	if !ok {
 		d = sfBldDescs[k]
 	}
-	return g8DescMore(f, k, relicStoreDesc(k, g6DescMore(f, k, d)))
+	return publicBldDesc(f, k, d, func(d string) string { // m757_public_bld_desc.go
+		return g8DescMore(f, k, relicStoreDesc(k, g6DescMore(f, k, d)))
+	})
 }
 
 func sfArtStyle(f *SFFaction) *ArtStyle {

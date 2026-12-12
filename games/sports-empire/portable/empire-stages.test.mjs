@@ -122,3 +122,26 @@ test('SE-02..04: outlook scenarios, decision preview, sport report, allocation r
  const al=L.supportAllocation(r);assert.equal(al.rows[0].fresh.level,'stale');assert.equal(al.rows[1].fresh.level,'fresh');assert.equal(al.rows[0].reason,'cap');assert.equal(al.rows[0].amount,4e6);
  assert.equal(L.supportAllocation(rich(80)).rows[0].reason,'streak');
 });
+
+test('SE-02 reconciliation, CM-07 cash buckets, withdrawal cap and objectives per sport',()=>{
+ // a normal group with clubs: buy two catalogue clubs, run a few weeks
+ let s=company(400e6);for(const c of L.SANDBOX_CLUBS.slice(0,2))s=L.operate(s,{type:'acquire',id:c.id});s=adv(s,4);
+ assert.ok(s.clubs.length>=1,'clubs bought: '+s.clubs.length);const r=L.reconciliation(s);assert.equal(r.cols.length,4);assert.equal(r.gap,0,'reconciliation agrees with the projection on liquidity');
+ for(const c of [r.now,...r.cols])assert.equal(c.net,c.hq+c.clubs+c.reserve-c.shortfall,'group net = hq + clubs + reserve - shortfall');
+ assert.equal(r.now.hq,s.cash);assert.ok(Math.abs(r.now.clubs-L.financeSnapshot(s).clubCash)<=s.clubs.length,'club cash now = finance snapshot');
+ // decision split: a club grant moves money from headquarters to the club; a coupon to the reserve
+ const g=L.previewDecision(s,'clubSupport',5e6);assert.equal(g.split.hq[1]-g.split.hq[0],-5e6);assert.equal(g.split.clubs[1]-g.split.clubs[0],5e6);
+ const w=L.previewDecision(s,'withdraw',1e12);assert.equal(w.amount,w.recoverable,'withdrawal capped at what clubs can pay out');assert.equal(w.cash,s.cash+w.recoverable);
+ // CM-07: certain payments are overhead and interest only; estimates are a range; conditional events are kept apart
+ const debt=company(80e6,40e6),b=L.cashBuckets(debt,13),f=L.hqFlow(debt);
+ assert.equal(b.running,(f.overhead+f.interest)*13);assert.equal(b.dated,0);assert.ok(b.estimated.low<=b.estimated.base&&b.estimated.base<=b.estimated.high);
+ assert.equal(b.committedFree,debt.cash-b.shortfall-b.running);
+ const wk=company(80e6,40e6);wk.finance=L.ensureFinance(wk);wk.finance.distress={stage:2,since:1,deadline:30,cure:0,entryDebt:40e6,repayTarget:10e6,repaid:2e6,repayDue:wk.week+6};
+ assert.equal(L.cashBuckets(wk,13).dated,8e6,'a creditor repayment due inside the window is a certain payment');assert.equal(L.cashBuckets(wk,4).dated,0,'outside the window it is not');
+ // an expired operating contract earns nothing in the outlook
+ if(s.clubs[0]){const e=structuredClone(s);e.clubs[0].expired=true;assert.equal(L.clubOutlook(e,e.clubs[0]).weeksLeft,0);}
+ // objectives per sport
+ let sb=L.initialState(true);for(const c of [...L.CATALOG,...L.SANDBOX_CLUBS].slice(0,3))sb=L.operate(sb,{type:'acquire',id:c.id});
+ sb=L.operate(sb,{type:'clubObjective',id:sb.clubs[0].id,value:'cash'});sb=adv(sb,26);
+ const row=L.sportReport(sb).rows.find(x=>x.sport===sb.clubs[0].sport);assert.equal(row.goals.cash,1);assert.ok(row.progress===null||row.progress>=0&&row.progress<=100);
+});

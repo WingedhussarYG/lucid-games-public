@@ -476,7 +476,7 @@ func sfFitAltitudes() {
 		if su.f != nil && su.f.civ != nil {
 			civ = su.f.civ
 		}
-		if loZ := sfUnitLoZ(su, civ); loZ < 0 {
+		if loZ := sfUnitLoZ(su, civ) * publicRealismScale(su); loZ < 0 { // the bounds table predates m759
 			ud.Alt -= loZ * (1 - 1/sz)
 		}
 	}

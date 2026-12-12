@@ -32,7 +32,7 @@ ipcMain.on('lucid:rts-storage',(event,action,name,data)=>{
 function validLocal(address,origin){
   try{return new URL(address).origin===origin&&!new URL(address).username&&!new URL(address).password;}catch{return false;}
 }
-async function portableServer(root,saves,mode,onGameExit,careers,mods){
+async function portableServer(root,saves,mode,onGameExit,careers,mods,support=null){
   const env={...process.env,PORTABLE_NO_BROWSER:'1',LUCID_DESKTOP:'1',LUCID_GAMES_SAVE_ROOT:saves};
   for(const variable of ['PORTABLE_PORT','PORTABLE_TEST_TOKEN_FILE','NODE_OPTIONS','NODE_PATH','ELECTRON_RUN_AS_NODE','LUCID_MODS_MANIFEST','LUCID_MODS_DIR'])delete env[variable];
   // enabled user mods (mods.cjs prepare): the module's server.mjs serves them read-only
@@ -47,6 +47,7 @@ async function portableServer(root,saves,mode,onGameExit,careers,mods){
       child.on('message',info=>{
         if(info?.type==='lucid-exit-request'){onGameExit(null);return;}
         if(info?.type==='lucid-careers-request'&&typeof info.id==='string'){answerCareers(child,info.id,careers);return;}
+        if(info?.type==='lucid-coupons-request'&&typeof info.id==='string'){answerCoupons(child,info,support);return;}
         if(info?.type!=='lucid-ready')return;
         clearTimeout(timer);
         if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(info.origin)||!validLocal(info.launchURL,info.origin)){reject(Error('Unexpected game origin'));return;}
@@ -67,6 +68,15 @@ function answerCareers(child,id,careers){
   let reply;try{reply=careers?{type:'lucid-careers',id,games:careers()}:{type:'lucid-careers',id,error:'Unavailable'};}catch(e){reply={type:'lucid-careers',id,error:String(e.message)};}
   try{child.postMessage(reply);}catch{}
 }
+// A manager game asks for the parent-company support coupons Sports Empire issued to it (read-only feed, see saves.cjs
+// parentSupport). `support` is bound to the game this process runs, so a process can only ask about itself.
+function answerCoupons(child,info,support){
+  if(!/^[0-9a-f]{24}$/.test(info.id))return;
+  let reply;
+  try{reply=support&&['player','sandbox'].includes(info.mode)?{type:'lucid-coupons',id:info.id,feed:support(info.game,info.mode)}:{type:'lucid-coupons',id:info.id,error:'Unavailable'};}
+  catch(e){reply={type:'lucid-coupons',id:info.id,error:String(e.message)};}
+  try{child.postMessage(reply);}catch{}
+}
 function mountReturn(label){
   if(document.getElementById('lucid-return'))return;
   const link=document.createElement('a');
@@ -74,7 +84,8 @@ function mountReturn(label){
   Object.assign(link.style,{position:'fixed',right:'10px',bottom:'8px',zIndex:'2147483647',padding:'5px 10px',borderRadius:'5px',background:'#14212c',color:'#fff',font:'13px system-ui',lineHeight:'20px',textDecoration:'none',boxShadow:'0 0 0 1px #617480'});
   document.body.append(link);
 }
-async function openGame(record,root,saveRoot,mode,finished,labels={},careers=null,mods=null) {
+const SUPPORT_GAMES=['touchline-manager','dugout-manager','gridiron-manager','pit-manager','e-champion-manager'];
+async function openGame(record,root,saveRoot,mode,finished,labels={},careers=null,mods=null,support=null) {
   const stat=record.kind==='static';
   let win,game,closing=false,closed=false;
   async function close(){
@@ -112,7 +123,8 @@ async function openGame(record,root,saveRoot,mode,finished,labels={},careers=nul
       }
       selected=prefs[key];
     }
-    game=stat?await staticServer(root,record.entry,mods):await portableServer(root,saveRoot,mode,unexpected,record.id==='sports-empire'?careers:null,mods);
+    game=stat?await staticServer(root,record.entry,mods):await portableServer(root,saveRoot,mode,unexpected,record.id==='sports-empire'?careers:null,mods,
+      support&&SUPPORT_GAMES.includes(record.id)?(game,m)=>{if(game!==record.id)throw Error('Unavailable');return support(game,m);}:null);
     const modded=(stat?game.modded:mods?.mods?.length)?' · '+(labels.modded||'Modded')+' ('+(stat?game.modded:mods.mods.length)+')':'';
     win=new BrowserWindow({width:1440,height:920,show:false,title:record.title+modded,backgroundColor:'#11151c',
       webPreferences:{partition:'lucid-game-'+randomUUID(),contextIsolation:true,nodeIntegration:false,sandbox:true,

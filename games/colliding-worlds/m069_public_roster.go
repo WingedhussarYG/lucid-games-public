@@ -44,126 +44,7 @@ var publicRoleTitles = map[Role]string{
 	RHarvester:  "중량 채집대",
 }
 
-var publicCodenames = [...]string{
-	"서리",
-	"불씨",
-	"송곳니",
-	"발톱",
-	"혜성",
-	"유성",
-	"천둥",
-	"번개",
-	"폭풍",
-	"회오리",
-	"새벽",
-	"황혼",
-	"자정",
-	"정오",
-	"강철",
-	"흑요",
-	"청동",
-	"백은",
-	"황금",
-	"호박",
-	"비취",
-	"홍옥",
-	"청옥",
-	"수정",
-	"매",
-	"독수리",
-	"까마귀",
-	"올빼미",
-	"늑대",
-	"곰",
-	"멧돼지",
-	"황소",
-	"사슴",
-	"여우",
-	"범",
-	"표범",
-	"살쾡이",
-	"독사",
-	"전갈",
-	"말벌",
-	"상어",
-	"고래",
-	"거북",
-	"학",
-	"제비",
-	"참새",
-	"봉화",
-	"등불",
-	"횃불",
-	"방패",
-	"망치",
-	"도끼",
-	"창끝",
-	"화살",
-	"쐐기",
-	"닻",
-	"돛",
-	"바위",
-	"절벽",
-	"협곡",
-	"화산",
-	"빙하",
-	"사막",
-	"밀림",
-	"파도",
-	"해일",
-	"안개",
-	"그림자",
-	"메아리",
-	"북극성",
-	"샛별",
-	"은하",
-	"성운",
-	"태양",
-	"달",
-	"일식",
-	"극광",
-	"섬광",
-	"화염",
-	"용암",
-	"가시",
-	"덩굴",
-	"참나무",
-	"소나무",
-	"버들",
-	"연꽃",
-	"매화",
-	"국화",
-	"장미",
-	"엉겅퀴",
-	"철쭉",
-	"용담",
-	"천칭",
-	"나침",
-	"모루",
-	"보루",
-	"성문",
-	"봉우리",
-}
-
 var publicTierMarks = [...]string{"", "", " II", " III", " IV", " V", " VI", " VII", " VIII"}
-
-func publicCodenameOrder(key string) []int {
-	h := uint32(2166136261)
-	for i := 0; i < len(key); i++ {
-		h ^= uint32(key[i])
-		h *= 16777619
-	}
-	order := make([]int, len(publicCodenames))
-	for i := range order {
-		order[i] = i
-	}
-	for i := len(order) - 1; i > 0; i-- {
-		h = h*1664525 + 1013904223
-		j := int(h>>8) % (i + 1)
-		order[i], order[j] = order[j], order[i]
-	}
-	return order
-}
 
 func publicRosterTitles(f *SFFaction) {
 	type family struct {
@@ -173,19 +54,32 @@ func publicRosterTitles(f *SFFaction) {
 	type series struct{ code, tier int }
 	lanes := map[family]series{}
 	next := map[Role]int{}
-	order := publicCodenameOrder(f.Key)
-	cursor := 0
-	taken := map[string]bool{}
-	pick := func(role Role) string {
-		for tries := 0; tries < len(order); tries++ {
-			name := publicCodenames[order[cursor%len(order)]] + " " + publicRoleTitles[role]
-			cursor++
-			if !taken[name] {
-				taken[name] = true
-				return name
-			}
+	// 이름 = 소속 진영(약칭) + [특성] + 역할 (+ 형식 번호). 예전의 동식물·사물 코드명은 쓰지 않는다 (2026-12 지시).
+	var order []family
+	first := map[family]*SFUnit{}
+	for _, u := range f.Units {
+		if u.U == nil {
+			continue
 		}
-		return publicCodenames[order[0]] + " " + publicRoleTitles[role]
+		line := u.Line
+		if line == "" {
+			line = u.Key
+		}
+		group := family{u.Role, line}
+		if _, ok := first[group]; !ok {
+			first[group] = u
+			order = append(order, group)
+		}
+	}
+	byRole := map[Role][]*SFUnit{}
+	for _, g := range order {
+		byRole[g.role] = append(byRole[g.role], first[g])
+	}
+	stemOf := map[*SFUnit]string{}
+	for role, us := range byRole {
+		for i, st := range publicAffiliationStems(f, role, us) {
+			stemOf[us[i]] = st
+		}
 	}
 	stems := map[family]string{}
 	for _, u := range f.Units {
@@ -205,15 +99,16 @@ func publicRosterTitles(f *SFFaction) {
 		entry.tier++
 		stem, ok := stems[group]
 		if !ok {
-			stem = pick(u.Role)
+			stem = stemOf[first[group]]
 			stems[group] = stem
 		}
-		title := stem
+		mark := ""
 		if entry.tier < len(publicTierMarks) {
-			title += publicTierMarks[entry.tier]
+			mark = publicTierMarks[entry.tier]
 		} else {
-			title += " " + strconv.Itoa(entry.tier)
+			mark = " " + strconv.Itoa(entry.tier)
 		}
+		title := publicAffiliationTitle(stem, mark)
 		if special, ok := publicChassisTitles[u.Key]; ok {
 			title = special
 		}

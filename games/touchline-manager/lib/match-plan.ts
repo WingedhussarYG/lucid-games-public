@@ -6,7 +6,7 @@ import {canonicalPosition} from './formations';
 import {teamEffects} from './tactical-roles';
 
 /** Bumped when match calculations change. A match in progress continues under the current rules from its next minute. */
-export const MATCH_RULES=2;
+export const MATCH_RULES=3;
 export const MATCH_SKILLS=['shooting','passing','dribbling','defending','keeping'] as const;
 export type MatchSkill=typeof MATCH_SKILLS[number];
 export const MATCH_SKILL_LABEL:Record<MatchSkill,string>={shooting:'슈팅',passing:'패스',dribbling:'운반',defending:'수비',keeping:'골키핑'};
@@ -36,18 +36,34 @@ export function matchSkills(p:Player):Skills{
 }
 const mean=(a:number[])=>a.length?a.reduce((s,x)=>s+x,0)/a.length:0;
 /**
- * Plan of a club the user does not manage, in the same fields as the user's tactics. It depends only on the two
+ * Plan of a club the user does not manage, in the same fields as the user's tactics. It depends on the two
  * elevens' ratings and a club habit: the stronger side presses and attacks, the weaker one sits deeper and counters.
+ * FB-03: when the rival's plan is known the club answers it with the same levers the user has: a long ball over a
+ * hard press, a counter into the space behind a high line, a deeper line against an all-out attack.
  */
-export function aiTactics(g:Game,team:string,ids:string[],rivalIds:string[],byId:Map<string,Player>):Tactics{
+export function aiTactics(g:Game,team:string,ids:string[],rivalIds:string[],byId:Map<string,Player>,rivalPlan?:Tactics):Tactics{
  const rating=(list:string[])=>mean(list.map(id=>byId.get(id)?.rating||60)),gap=rating(ids)-rating(rivalIds),habit=fnv(team+':plan')%6;
- const mentality=gap>4?'공격':gap<-5?'수비':'균형',press=gap>2&&habit!==0?'강하게':'보통',passing=habit<2?'짧게':habit===5||gap<-5?'길게':'혼합';
- return {formation:'4-3-3',mentality,press,passing,lineup:ids,team:{width:habit%3===1?'wide':'standard',tempo:press==='강하게'?'fast':gap<-6?'slow':'normal',line:press==='강하게'?'high':gap<-5?'deep':'standard',
-  transition:gap<-5?'counter':press==='강하게'&&habit>3?'counterpress':'hold',focus:habit===2?'central':habit===4?'wings':'mixed'}};
+ const mentality=gap>4?'공격':gap<-5?'수비':'균형',press=gap>2&&habit!==0?'강하게':'보통';let passing=habit<2?'짧게':habit===5||gap<-5?'길게':'혼합';
+ let line=press==='강하게'?'high':gap<-5?'deep':'standard',transition=gap<-5?'counter':press==='강하게'&&habit>3?'counterpress':'hold';
+ const rival=rivalPlan?{line:rivalPlan.team?.line||'standard',press:rivalPlan.press,mentality:rivalPlan.mentality}:undefined;
+ if(rival){
+  if(rival.press==='강하게'&&passing==='짧게')passing='혼합';
+  if(rival.press==='강하게'&&gap<0)passing='길게';
+  if(rival.line==='high'&&transition==='hold')transition='counter';
+  if(rival.mentality==='공격'&&gap<2&&line==='high')line='standard';
+ }
+ return {formation:'4-3-3',mentality,press,passing,lineup:ids,team:{width:habit%3===1?'wide':'standard',tempo:press==='강하게'?'fast':gap<-6?'slow':'normal',line:line as 'high'|'standard'|'deep',
+  transition:transition as 'hold'|'counter'|'counterpress',focus:habit===2?'central':habit===4?'wings':'mixed'}};
+}
+/** Which fields of the opponent's plan answer the rival's plan (shown in the match review as an observation). */
+export function aiResponse(g:Game,team:string,ids:string[],rivalIds:string[],byId:Map<string,Player>,rivalPlan:Tactics){
+ const plain=aiTactics(g,team,ids,rivalIds,byId),answer=aiTactics(g,team,ids,rivalIds,byId,rivalPlan);
+ return (['passing','line','transition'] as const).filter(k=>(k==='passing'?plain.passing!==answer.passing:plain.team?.[k]!==answer.team?.[k]));
 }
 /** Tactics of both sides for this match: [home, away]. The user's side is the saved plan; the other is `aiTactics`. */
 export function matchTactics(g:Game,m:Match,byId:Map<string,Player>):[Tactics,Tactics]{
- const side=(team:string,ids:string[],rival:string[])=>team===g.teamId&&g.career?.clubJob!==null?g.tactics:aiTactics(g,team,ids,rival,byId);
+ const userSide=(team:string)=>team===g.teamId&&g.career?.clubJob!==null,user=userSide(m.home)?g.tactics:userSide(m.away)?g.tactics:undefined;
+ const side=(team:string,ids:string[],rival:string[])=>userSide(team)?g.tactics:aiTactics(g,team,ids,rival,byId,user);
  return [side(m.home,m.homeXI,m.awayXI),side(m.away,m.awayXI,m.homeXI)];
 }
 /** Strength bonus and in-match fitness drain of a plan; identical for the user and the opponent. */

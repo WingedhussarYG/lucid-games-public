@@ -636,23 +636,20 @@ func publicHDModel(m *Mesh, c *SFCtx, p publicArtProfile, u publicUniform, r Rol
 	return true
 }
 
-// phUmarBig reports the vehicle and ship roles that Umar builds about 30% larger.
-func phUmarBig(r Role) bool {
-	return r >= RLightVeh && r <= RMobileAA && r != RWalker && r != RSuper || r >= RFighter && r <= RFisher || r == RTrader || r == RHarvester || r == RDetector
-}
-
 // publicHDBuildings enables the sample buildings (Mir palace).
 var publicHDBuildings = true
 
-// Umar (giant) vehicles and ships are drawn 20% larger and collide 12.5% wider.
+// Umar is a giant race: every Umar unit (infantry too, since 2026-12) is drawn 20% larger and
+// collides 12.5% wider, and is drawn 12% broader for its height (chunkier limbs, armour and hulls).
 const (
-	publicUmarDraw = 1.2
-	publicUmarHit  = 1.125
+	publicUmarDraw  = 1.2
+	publicUmarHit   = 1.125
+	publicUmarChunk = 1.12
 )
 
 func publicUmarBig(su *SFUnit) bool {
 	// land traders keep the shared transport size (sfUnifyTraders)
-	return su != nil && su.f != nil && su.f.Key == "sn_council" && phUmarBig(su.Role) && !sfLandTrader(su)
+	return su != nil && su.f != nil && su.f.Key == "sn_council" && !sfLandTrader(su)
 }
 
 // publicHDAll applies the high-detail models to every unit.

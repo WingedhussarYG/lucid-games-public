@@ -151,6 +151,12 @@ const eligible=result.slots.filter(acceptsSlotMode);
     const result=await api<{game:Game;slot:CloudSlot}>(`/${slot.slot}/sandbox`, {method:'POST',headers:{'Content-Type':'application/json','If-Match':slot.revision},body:JSON.stringify({playerId})});
     activate(validateGame(result.game),result.slot);
   }), [exclusive, save, activate]);
+  const supportCoupons=useCallback(async()=>{const slot=activeRef.current;if(!slot)return null;try{return await api<{available:boolean;issuer?:{company:string;week:number};coupons:import('./parent-support').CouponView[]}>(`/${slot.slot}/support`);}catch{return null;}},[]);
+  const decideSupport=useCallback((id:string,decision:'claim'|'decline')=>exclusive(async()=>{
+    await save();const slot=activeRef.current;if(!slot)throw Error('활성 슬롯이 없습니다.');
+    try{const result=await api<{game:Game;slot:CloudSlot}>(`/${slot.slot}/support`,{method:'POST',headers:{'Content-Type':'application/json','If-Match':slot.revision},body:JSON.stringify({id,decision})});activate(validateGame(result.game),result.slot);}
+    catch(error){if(error instanceof HttpError&&error.status===409){const latest=await api<{game:Game;slot:CloudSlot}>(`/${slot.slot}`);activate(validateGame(latest.game),latest.slot);}throw error;}
+  }),[exclusive,save,activate]);
   const runMatch=useCallback((command:MatchCommand)=>exclusive(async()=>{
     await save();const slot=activeRef.current,base=savedRef.current;if(!slot||!base)throw Error('활성 슬롯이 없습니다.');
     try{
@@ -167,6 +173,6 @@ const eligible=result.slots.filter(acceptsSlotMode);
       }else activate(validateGame(result.game),result.slot);
     }catch(error){if(error instanceof HttpError&&error.status===409){const latest=await api<{game:Game;slot:CloudSlot}>(`/${slot.slot}`);activate(validateGame(latest.game),latest.slot);}throw error;}
   }),[exclusive,save,activate]);
-  return { runMatch, db, g, setG, slots, active, account, ready, error, authRequired, status, problem, busy, save, switchSlot, create, remove, refresh, recruitSandbox };
+  return { runMatch, db, g, setG, slots, active, account, ready, error, authRequired, status, problem, busy, save, switchSlot, create, remove, refresh, recruitSandbox, supportCoupons, decideSupport };
 }
 export type Careers = ReturnType<typeof useCloudCareers>;

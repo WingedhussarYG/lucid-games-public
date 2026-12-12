@@ -163,6 +163,41 @@ func (a *App) shotG8() {
 		sel(lev)
 		h.zoom = 0.55
 		a.r.CenterOn(x+rng*0.6, y-4)
+	case "herdcap":
+		// a map animal captured by a worker (it must stay an animal) next to
+		// the faction's own grazing herd unit.
+		var w *Ent
+		for _, e := range g.Kuli {
+			if !e.Dead && e.T == EUnit && e.Owner == p.ID && e.IsVillager() {
+				w = e
+				break
+			}
+		}
+		if w == nil {
+			return
+		}
+		before := len(g.Kuli)
+		for k := 0; k < 3; k++ {
+			g.AddNature(NSheep, int(w.X)+1+k, int(w.Y)+1, 100)
+		}
+		g.updateHerds()
+		var caught []*Ent
+		for _, e := range g.Kuli[before:] {
+			if e.IsHerd() && e.Owner == p.ID && !e.Dead {
+				caught = append(caught, e)
+			}
+		}
+		if id := p.Civ.SF.Herd; id != 0 {
+			g.SpawnUnit(p.ID, id, w.X-1.5, w.Y+1)
+		}
+		if len(caught) > 0 {
+			sel(caught[0])
+		}
+		if su := p.Civ.SF.byKey[os.Getenv("SHOT_UNITS")]; su != nil {
+			sel(g.SpawnUnit(p.ID, su.ID, w.X+2, w.Y-1))
+		}
+		h.zoom = 1.6
+		a.r.CenterOn(w.X+1, w.Y+1)
 	case "navy":
 		m := g.Map
 		best, bd := Pt{}, math.Inf(1)

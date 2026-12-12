@@ -60,10 +60,13 @@ func g9RadiusOf(su *SFUnit) float64 {
 		mx = g9RadMaxAir
 	}
 	r = math.Max(g9RadMin, math.Min(mx, r))
+	limit := mx * publicMirAirScale(su)
 	if publicUmarBig(su) {
 		r *= publicUmarHit
+		limit *= publicUmarHit
 	}
-	return r
+	// Mir air and the realism table (m759) grow the ring with the drawing, under the same caps
+	return math.Min(limit, r*publicMirAirScale(su)*publicRealismScale(su))
 }
 
 func g9UnitRadius(e *Ent) (float64, bool) {

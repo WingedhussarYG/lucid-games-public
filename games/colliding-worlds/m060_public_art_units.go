@@ -11,6 +11,14 @@ func publicUniformFor(c *SFCtx, p publicArtProfile) publicUniform {
 }
 
 func publicUnitModel(m *Mesh, c *SFCtx) {
+	if publicSernia(c.U) { // 세르니아 연방: cephalopods drawn in code, in the old model's bounds (m760_public_sernia.go)
+		serniaDraw(m, c)
+		return
+	}
+	publicUnitModelStd(m, c)
+}
+
+func publicUnitModelStd(m *Mesh, c *SFCtx) {
 	m.ZBuf = true
 	r := RTrooper
 	h := 1.
@@ -38,6 +46,11 @@ func publicUnitModel(m *Mesh, c *SFCtx) {
 			h *= tradeBodyFit
 		}
 		lo, hi := meshBounds(m)
+		if creature && c.U.Key == "azuredragon" {
+			// flapping wings change the bounds every frame: size by the resting pose so the
+			// dragon does not pulse (m731_public_summon_creatures.go)
+			lo, hi = publicSummonRestBounds(c)
+		}
 		if span := math.Max(hi.Z-lo.Z, math.Max(hi.X-lo.X, hi.Y-lo.Y)); span > 0 {
 			m.Transform(func(a V3) V3 { return v3(a.X*h/span, a.Y*h/span, (a.Z-lo.Z)*h/span) })
 		}

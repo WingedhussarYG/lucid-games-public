@@ -1,3 +1,4 @@
+import {facilityFund,useFacilityFund} from './parent-support';
 import {periodShare} from './league-payouts';
 import {clubPayout} from './club-payout';
 import {recordCash,openAccounts} from './accounting';
@@ -120,4 +121,4 @@ export function dailyFinance(s:GameState){
  s.sponsor=f.contracts.find(c=>c.kind==='main'&&c.status==='active')?.brand||null;
  if(paused)financeNotice(s,'운영 예산이 부족해 이번 주 마케팅 집행을 중단했습니다.');
 }
-export function upgradeFacility(s:GameState,key:keyof GameState['facilities']){if(!Object.hasOwn(s.facilities,key))throw Error('시설을 선택하세요.');const level=s.facilities[key],cost=350000*level;if(level>=5)throw Error('이미 최대 레벨입니다.');if(!s.sandbox&&s.cash<cost)throw Error('투자 예산이 부족합니다.');postMoney(s,-cost,'시설 확장','investment');s.facilities[key]++;financeNotice(s,'시설 확장을 완료했습니다.');}
+export function upgradeFacility(s:GameState,key:keyof GameState['facilities']){if(!Object.hasOwn(s.facilities,key))throw Error('시설을 선택하세요.');const level=s.facilities[key],cost=350000*level;if(level>=5)throw Error('이미 최대 레벨입니다.');if(!s.sandbox&&s.cash+facilityFund(s,key)<cost)throw Error('투자 예산이 부족합니다.');useFacilityFund(s,key,cost);postMoney(s,-cost,'시설 확장','investment');s.facilities[key]++;financeNotice(s,'시설 확장을 완료했습니다.');}

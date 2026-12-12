@@ -3,6 +3,9 @@ import {ensureFinance} from '@/lib/finance';
 import {developerAccount} from '@/lib/account-access';
 import {normaliseStaff} from '@/lib/staff';
 import {capitalBasis} from '@/lib/empire-state';
+import {env} from 'cloudflare:workers';
+import {loadFeed} from '@/lib/parent-support-client';
+import {newCapitalClaims,claimsNewCapital} from '@/lib/parent-support';
 import {getPlayerUser} from '@/app/player-identity';
 import {careerRow,database,readCareer,writeCareer} from '@/lib/storage';
 import {CAREER_FILE_LIMIT} from '@/lib/career-codec';
@@ -51,6 +54,7 @@ export async function POST(req:Request){
   if(old && Boolean(old.state.sandbox)!==Boolean(state.sandbox))return json({error:'기존 슬롯의 플레이 모드는 변경할 수 없습니다.'},{status:409});
   normaliseStaff(state);ensureFinance(state);syncMedia(state);
   state.empireCapitalBasis=old?.state.id===state.id?capitalBasis(old.state):Math.max(0,state.cash);
+  if(old?.state.id===state.id&&claimsNewCapital(old.state,state))state.empireCapitalBasis=capitalBasis(old.state)+newCapitalClaims(old.state,state,await loadFeed(env as unknown as {PARENT_SUPPORT?:unknown}).catch(()=>null));
   const now=new Date().toISOString(),db=database(),name=String(state.name).slice(0,120);
   const committed=await writeCareer(state,previous?.state,async value=>{
    const statement=revision===0

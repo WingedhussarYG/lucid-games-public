@@ -7,6 +7,7 @@ import {financeSnapshot,distressStage,ownerShare,STAGE_RULES} from './empire-fin
 import {linkedOwnership} from './enterprise';
 import {holdingValue,distributionRate} from './empire-sandbox';
 import {clubDistribution} from './empire-clubs';
+import {footballAssetShare} from './football-rules';
 import {SUPPORT_RULES,supportStatus,supportCap,supportEfficiency,supportActive} from './parent-support';
 export const OUTLOOK_RULES={band:.3,sample:26,horizons:[4,13,26,52],runwayWarn:4,contractWarn:4,log:26,fresh:7,aging:30};
 export type Scenario='conservative'|'base'|'optimistic';
@@ -53,14 +54,21 @@ export function outlook(s:State){
 export type DecisionKind='loan'|'repay'|'acquire'|'coupon'|'clubSupport'|'withdraw';
 // The same numbers the finance screen shows, after a decision of this size, without taking it.
 export function previewDecision(s:State,kind:DecisionKind,amount:number){
- const n=Math.max(0,Math.round(Number(amount)||0)),b=financeSnapshot(s);
+ const asked=Math.max(0,Math.round(Number(amount)||0)),b=financeSnapshot(s),recoverable=native(s).reduce((t,c)=>t+clubDistribution(c).amount,0);
+ // a withdrawal can only bring back what the clubs can pay out now
+ const n=kind==='withdraw'?Math.min(asked,recoverable):asked;
  const cash={loan:n,repay:-n,acquire:-n,coupon:-n,clubSupport:-n,withdraw:n}[kind],debt=kind==='loan'?n:kind==='repay'?-Math.min(n,s.debt):0;
  // Buying a club or setting money aside turns cash into another asset; a club grant leaves the books; a withdrawal moves club cash to headquarters.
  const assets=b.assets+(kind==='loan'?n:kind==='repay'?-n:0),liabilities=Math.max(0,b.liabilities+debt),equity=assets-liabilities,ratio=assets>0?liabilities/assets:liabilities>0?1:0;
  const before=projection(s,'base'),after=projection(s,'base',{cash,debt}),R=STAGE_RULES.covenant;
  const affordable=kind==='loan'?n<=b.loanAmount||!!s.sandbox:kind==='withdraw'||!!s.sandbox||s.cash+cash>=0;
  const risk=distressStage(s)?'stage':after.runway!==null&&after.runway<=OUTLOOK_RULES.runwayWarn?'runway':ratio>=R.debtRatio&&s.debt+debt>0?'covenant':ratio>=R.cureDebtRatio?'ratio':'';
- return {amount:n,affordable,cash:s.cash+cash,liquidity:b.liquidity+cash,debt:s.debt+debt,equity,debtRatio:ratio,interest:Math.round((s.debt+debt)*b.weeklyRate),runwayBefore:before.runway,runwayAfter:after.runway,weeklyAfter:after.weekly,risk};
+ // SE-02: where the money sits before and after: headquarters, the group's share of club cash, coupons set aside.
+ const club=kind==='clubSupport'?n:kind==='withdraw'?-n:0,reserve=kind==='coupon'?n:0,before13=before.points[1],after13=after.points[1];
+ const split={hq:[s.cash,s.cash+cash],clubs:[b.clubCash,Math.max(0,b.clubCash+club)],reserve:[b.escrow,b.escrow+reserve],hq13:[before13.cash,after13.cash],
+  // what leaves the group for good: a club grant stays in the club (group share), an acquisition becomes an asset, a coupon leaves once claimed
+  becomes:kind==='acquire'?'asset':kind==='coupon'?'reserve':kind==='clubSupport'?'club':kind==='withdraw'?'hq':kind==='loan'?'debt':'debtDown'};
+ return {amount:n,asked,recoverable,split,affordable,cash:s.cash+cash,liquidity:b.liquidity+cash,debt:s.debt+debt,equity,debtRatio:ratio,interest:Math.round((s.debt+debt)*b.weeklyRate),runwayBefore:before.runway,runwayAfter:after.runway,weeklyAfter:after.weekly,risk};
 }
 // SE-03: one row per sport. Payback is the weeks until what the group put in comes back at the current weekly group profit.
 export const OBJECTIVES=['contend','rebuild','growth','cash'] as const;
@@ -75,13 +83,14 @@ export function objectiveReview(c:NativeClub,week:number){
  return {goal:o.goal,weeks,progress,verdict,rate,fans,value,levels,back};
 }
 export function sportReport(s:State){
- const rows=new Map<Sport,{sport:Sport;clubs:number;invested:number;value:number;weekly:number;year:number;returned:number;support:number;negative:number;expiring:number;peak:number}>();
- for(const c of native(s)){const o=c.operations,reports=o?.reports||[],r=rows.get(c.sport)??{sport:c.sport,clubs:0,invested:0,value:0,weekly:0,year:0,returned:0,support:0,negative:0,expiring:0,peak:0};
+ const rows=new Map<Sport,{sport:Sport;clubs:number;invested:number;value:number;weekly:number;year:number;returned:number;support:number;negative:number;expiring:number;peak:number;goals:Partial<Record<Objective,number>>;progress:number[]}>();
+ for(const c of native(s)){const o=c.operations,reports=o?.reports||[],r=rows.get(c.sport)??{sport:c.sport,clubs:0,invested:0,value:0,weekly:0,year:0,returned:0,support:0,negative:0,expiring:0,peak:0,goals:{},progress:[]};
+  const review=objectiveReview(c,s.week);if(c.objective)r.goals[c.objective.goal]=(r.goals[c.objective.goal]||0)+1;if(review&&review.verdict!=='early')r.progress.push(review.progress);
   const year=reports.slice(0,52),quarters=[0,13,26,39].map(i=>year.slice(i,i+13).reduce((n,x)=>n+Math.max(0,x.revenue),0)),total=quarters.reduce((n,x)=>n+x,0);
   r.clubs++;r.invested+=c.acquisition?.cost??c.price;r.value+=holdingValue(c);r.weekly+=mean(reports.slice(0,OUTLOOK_RULES.sample).map(x=>x.groupProfit));r.year+=year.reduce((n,x)=>n+x.groupProfit,0);r.returned+=o?.distributed||0;r.support+=o?.support||0;
   if((c.treasury??0)<0)r.negative++;if(c.acquisition?.expires&&!c.expired&&c.acquisition.expires-s.week<=26)r.expiring++;r.peak=Math.max(r.peak,total>0?Math.max(...quarters)/total:0);rows.set(c.sport,r);}
  const list=[...rows.values()],total=list.reduce((n,r)=>n+r.value,0)||1;
- const out=list.map(r=>{const net=r.invested+r.support-r.returned,share=r.value/total;return {...r,weekly:Math.round(r.weekly),share,payback:r.weekly>0&&net>0?Math.ceil(net/r.weekly):net<=0?0:null,risks:[share>=.5&&list.length>1||share>=.999&&r.clubs>1?'concentration':'',r.negative?'shortfall':'',r.expiring?'expiry':'',r.peak>=.5?'seasonal':'',r.weekly<0?'loss':''].filter(Boolean)};}).sort((a,b)=>b.value-a.value);
+ const out=list.map(r=>{const net=r.invested+r.support-r.returned,share=r.value/total;return {...r,progress:r.progress.length?Math.round(mean(r.progress)):null,weekly:Math.round(r.weekly),share,payback:r.weekly>0&&net>0?Math.ceil(net/r.weekly):net<=0?0:null,risks:[share>=.5&&list.length>1||share>=.999&&r.clubs>1?'concentration':'',r.negative?'shortfall':'',r.expiring?'expiry':'',r.peak>=.5?'seasonal':'',r.weekly<0?'loss':''].filter(Boolean)};}).sort((a,b)=>b.value-a.value);
  return {rows:out,hhi:Math.round(out.reduce((n,r)=>n+r.share*r.share,0)*10000),linked:s.links.length};
 }
 // SE-04: why each linked club gets what it gets from the internal support, and how old its snapshot is.
@@ -123,3 +132,30 @@ export function afterWeek(prev:State,next:State,from:number,requested:number,las
  next.halt={week:next.week,from,requested,reasons};return !last;
 }
 export const groupOwnerValue=(s:State)=>Math.round(financeSnapshot(s).equity*ownerShare(s));
+
+// CM-07 as it applies to the group: what is cash now, what is set aside, what will certainly be paid, and what is only an
+// estimate, over the next `weeks`. Income that depends on no contract (club profits, which stay in the clubs) and
+// conditional events are not counted as certain; an operating contract earns nothing after it ends.
+export function cashBuckets(s:State,weeks=13){
+ const f=hqFlow(s),b=financeSnapshot(s),until=s.week+weeks,planned=plannedEvents(s);
+ const running=(f.overhead+f.interest)*weeks,dated=planned.filter(e=>e.kind==='fixed'&&e.amount<0&&e.week<=until).reduce((n,e)=>n-e.amount,0);
+ const est=f.enterprise+f.support,estimated={low:Math.round(scale(est,'conservative')*weeks),base:Math.round(est*weeks),high:Math.round(scale(est,'optimistic')*weeks)};
+ const conditional=planned.filter(e=>e.kind==='conditional'&&e.week<=until).reduce((n,e)=>n+e.amount,0);
+ const refunds=(s.coupons?.list||[]).filter(c=>c.status==='pending'&&c.expiresWeek<=until).reduce((n,c)=>n+c.amount,0);
+ return {weeks,cash:s.cash,reserved:b.escrow,refunds,fixed:running+dated,running,dated,estimated,conditional,shortfall:b.clubShortfall,
+  // what is left after everything certain, before any estimate
+  committedFree:Math.round(s.cash-b.clubShortfall-running-dated)};
+}
+// SE-02: headquarters and clubs side by side for the base scenario. Group net cash = headquarters cash + the group's share
+// of club cash + coupons set aside - what the group must cover for clubs in deficit. Moving money between headquarters and
+// a club (support, withdrawal) changes the two sides and leaves the total as it was, apart from the owner's share.
+export function reconciliation(s:State,k:Scenario='base'){
+ const p=projection(s,k),clubs=native(s),reserve=financeSnapshot(s).escrow;
+ const at=(t:number,hq:number)=>{let cash=0,short=0;for(const c of clubs){const o=clubOutlook(s,c),v=o.treasury+scale(o.avg,k)*Math.min(t,o.weeksLeft);cash+=Math.max(0,v)*footballAssetShare(c);short+=Math.max(0,-v)*o.rate;}
+  const back=(s.coupons?.list||[]).filter(c=>c.status==='pending'&&c.expiresWeek<=s.week+t).reduce((n,c)=>n+c.amount,0);
+  return {week:s.week+t,hq:Math.round(hq),clubs:Math.round(cash),reserve,refundable:back,shortfall:Math.round(short),net:Math.round(hq+cash+reserve-short),liquidity:Math.round(hq-short)};};
+ const now=at(0,s.cash),cols=p.points.map(x=>at(x.week-s.week,x.cash));
+ // the projection and this table must agree on liquidity (headquarters cash less shortfall); `gap` is any difference
+ const gap=Math.max(0,...cols.map((c,i)=>Math.abs(c.liquidity-p.points[i].liquidity)));
+ return {now,cols,gap,recoverable:clubs.reduce((n,c)=>n+clubDistribution(c).amount,0)};
+}

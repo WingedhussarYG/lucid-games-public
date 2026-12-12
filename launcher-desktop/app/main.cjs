@@ -83,7 +83,7 @@ async function start(){
       const saveRoot=await profiles.archive().activate(id);
       // the enabled mods, checked again now; the game reads them from this manifest (null: none)
       const mods=modStore.prepare(id,moduleInfo(id));
-      game=await openGame(installed(id),moduleRoot(id),saveRoot,mode,()=>{game=null;activeId=null;if(!win.isDestroyed()){win.show();win.focus();notify();}},labels,()=>profiles.archive().careers(),mods);
+      game=await openGame(installed(id),moduleRoot(id),saveRoot,mode,()=>{game=null;activeId=null;if(!win.isDestroyed()){win.show();win.focus();notify();}},labels,()=>profiles.archive().careers(),mods,(id,m)=>profiles.archive().parentSupport(id,m));
       win.hide();
     }catch(e){activeId=null;throw e;}
   }));

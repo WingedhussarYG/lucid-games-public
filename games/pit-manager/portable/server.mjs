@@ -15,6 +15,11 @@ const config=JSON.parse(fs.readFileSync(path.join(root,'config.json'),'utf8'));
 const saveRoot=process.env.LUCID_GAMES_SAVE_ROOT||path.join(os.homedir(),'Lucid Games Public',config.slug);
 const stores=new Map();
 const launchToken=randomBytes(32).toString('hex');
+// Parent-company support coupons: ask the desktop launcher for Sports Empire's feed (read-only); no launcher, no feature.
+const supportAsks=new Map();
+function launcherParentSupport(mode){return new Promise((resolve,reject)=>{const id=randomBytes(12).toString('hex'),timer=setTimeout(()=>{supportAsks.delete(id);reject(Error('Launcher did not answer'));},15000);supportAsks.set(id,{resolve,reject,timer});process.parentPort.postMessage({type:'lucid-coupons-request',id,game:config.slug,mode});});}
+if(process.parentPort)process.parentPort.on('message',event=>{const m=event.data;if(m?.type!=='lucid-coupons'||!supportAsks.has(m.id))return;const ask=supportAsks.get(m.id);supportAsks.delete(m.id);clearTimeout(ask.timer);m.error?ask.reject(Error(m.error)):ask.resolve(m.feed&&typeof m.feed==='object'?m.feed:null);});
+
 const sessionCookie='lucid_'+config.slug.replaceAll('-','_');
 globalThis.__portableContext=new AsyncLocalStorage();
 const api=await import('./routes.mjs');
@@ -101,7 +106,7 @@ const server=http.createServer(async(req,res)=>{
    if(u.pathname==='/api/config')return json(res,{googleClientId:''});
    if(u.pathname.startsWith('/api/portable'))return json(res,{error:'다운로드는 웹 샌드박스에서 이용하세요.'},404);
    const store=storage(mode),h=localHeaders(req,mode);
-   const variables={DB:store.d1,BUCKET:store.bucket,DEVELOPER_BOOTSTRAP_EMAIL:'sandbox@portable.local',AZURE_DEVELOPER_EMAIL:'sandbox@portable.local',CHRONICA_DEVELOPER_EMAIL:'sandbox@portable.local',DEVELOPER_EMAILS:'sandbox@portable.local'};
+   const variables={...(process.parentPort?{PARENT_SUPPORT:()=>launcherParentSupport(mode)}:{}),DB:store.d1,BUCKET:store.bucket,DEVELOPER_BOOTSTRAP_EMAIL:'sandbox@portable.local',AZURE_DEVELOPER_EMAIL:'sandbox@portable.local',CHRONICA_DEVELOPER_EMAIL:'sandbox@portable.local',DEVELOPER_EMAILS:'sandbox@portable.local'};
    if(['azure-voyage','chronica-divina'].includes(config.slug))u.searchParams.set('mode',mode);
    if(config.slug==='sports-empire')u.searchParams.set('mode',mode==='sandbox'?'sandbox':'normal');
    let payload=['GET','HEAD'].includes(req.method)?undefined:await body(req);

@@ -162,8 +162,9 @@ for (const m of manifest.migrations) {
 let dirty = !saved, saving = Promise.resolve(), timer = 0, failed = false;
 // Another tab's Sports Empire re-reads linked careers when a manager game saves (sent only by the manager games).
 const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('lgp-saves') : null;
-const announce = () => { try { if (['touchline-manager', 'dugout-manager', 'gridiron-manager', 'pit-manager', 'e-champion-manager'].includes(slug) && !boot.transfer) channel?.postMessage({ slug, mode }); } catch {} };
-if (slug === 'sports-empire' && channel) channel.onmessage = () => dispatchEvent(new Event('lgp:careers-changed'));
+// Sports Empire announces its saves too, so an open manager game can refresh its parent-company support coupons.
+const announce = () => { try { if (['touchline-manager', 'dugout-manager', 'gridiron-manager', 'pit-manager', 'e-champion-manager', 'sports-empire'].includes(slug) && !boot.transfer) channel?.postMessage({ slug, mode }); } catch {} };
+if (channel) channel.onmessage = e => { const from = e.data?.slug; if (slug === 'sports-empire' && from !== 'sports-empire') dispatchEvent(new Event('lgp:careers-changed')); else if (slug !== 'sports-empire' && from === 'sports-empire' && e.data?.mode === mode) dispatchEvent(new Event('lgp:support-changed')); };
 const persist = () => saving = saving.then(async () => {
   if (!dirty || stopped) return; dirty = false; notify('stSaving');
   const image = db.export(); pragma();
@@ -269,7 +270,38 @@ async function localCareers() {
   }
   return games;
 }
-const context = { headers: new Headers(), mode, env: { ...(slug === 'sports-empire' ? { LOCAL_CAREERS: localCareers } : {}), DB: d1, BUCKET: bucket, DEVELOPER_BOOTSTRAP_EMAIL: localMail, AZURE_DEVELOPER_EMAIL: localMail, CHRONICA_DEVELOPER_EMAIL: localMail, DEVELOPER_EMAILS: localMail } };
+// Parent-company support coupons, the other direction: a manager game reads Sports Empire's save of the same mode in this
+// browser, read-only, and gets only the pending coupons issued to this game and mode (scratch/shared-sports/support-coupon-spec.md
+// 5.1). Sports Empire's state is one row of empire_profiles; nothing else of that save is handed over.
+const EDITION = 'public';
+function supportFeed(state, game, peerMode) {
+  const list = Array.isArray(state?.coupons?.list) ? state.coupons.list : [];
+  const coupons = list.filter(c => c && typeof c === 'object' && c.status === 'pending' && c.edition === EDITION && c.game === game && c.mode === peerMode && typeof c.id === 'string' && c.id.startsWith('sc-pub-') && c.id.length <= 120).slice(0, 200).map(({ se, ...c }) => c);
+  return { format: 'lucid-support-coupons', version: 1, edition: EDITION, issuer: { runId: String(state?.runId || 'legacy').slice(0, 80), company: String(state?.name || '').slice(0, 120), week: Number.isSafeInteger(state?.week) ? state.week : 0 }, coupons };
+}
+async function decodeEmpire(text) {
+  const PREFIX = 'empire-gzip-v1:';
+  if (!text.startsWith(PREFIX)) return JSON.parse(text);
+  const bytes = Uint8Array.from(atob(text.slice(PREFIX.length)), c => c.charCodeAt(0));
+  return JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+}
+async function parentSupport() {
+  const peer = await peerDatabase('lgp-game-sports-empire-' + mode); if (!peer) return null;
+  let mem;
+  try {
+    const image = await new Promise((res, rej) => { const q = peer.transaction('kv', 'readonly').objectStore('kv').get('sqlite'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+    if (!image) return null;
+    mem = new SQL.Database(new Uint8Array(image));
+    const rows = mem.exec('SELECT owner, state FROM empire_profiles')[0]?.values || [];
+    // this runtime's local player (dispatch below): 'portable-<mode>', with the 'sandbox:' prefix Sports Empire puts on sandbox profiles
+    const own = mode === 'sandbox' ? 'sandbox:portable-sandbox' : 'portable-player';
+    const row = rows.find(r => r[0] === own) || rows.find(r => String(r[0]).startsWith('sandbox:') === (mode === 'sandbox'));
+    if (!row || typeof row[1] !== 'string') return null;
+    return supportFeed(await decodeEmpire(row[1]), slug, mode);
+  } catch (e) { console.warn('lgp: support coupons not read: ' + (e?.message || e)); return null; }
+  finally { try { mem?.close(); } catch {} peer.close(); }
+}
+const context = { headers: new Headers(), mode, env: { ...(slug === 'sports-empire' ? { LOCAL_CAREERS: localCareers } : {}), ...(CAREER_GAMES.includes(slug) && !boot.transfer ? { PARENT_SUPPORT: parentSupport } : {}), DB: d1, BUCKET: bucket, DEVELOPER_BOOTSTRAP_EMAIL: localMail, AZURE_DEVELOPER_EMAIL: localMail, CHRONICA_DEVELOPER_EMAIL: localMail, DEVELOPER_EMAILS: localMail } };
 globalThis.__portableContext = { getStore: () => context, run: (_s, fn) => fn() };
 const api = await import(BASE + '/../routes.mjs');
 let queue = Promise.resolve(), flush = async () => {};

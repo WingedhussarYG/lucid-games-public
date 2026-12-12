@@ -47,9 +47,24 @@ func sfInitDisplaySizes() {
 				size *= sfFootDisplayMul
 			}
 		}
+		if k := publicMirAirScale(su) * publicRealismScale(su); k != 1 {
+			size *= k
+			if su.U.Radius > 0 {
+				su.U.Radius *= k
+			}
+		}
 		su.displaySize = size
 		su.U.SFH = su.H * size
 	}
+}
+
+// publicMirAirScale: every air unit of the Mir Dragon Empire (amberhivers) is drawn about 30%
+// larger, with its selection ring and collision radius (g9RadiusOf) following. Stats are unchanged.
+func publicMirAirScale(su *SFUnit) float64 {
+	if su != nil && su.f != nil && su.f.Key == "amberhivers" && su.U != nil && su.U.Fly {
+		return 1.3
+	}
+	return 1
 }
 
 func sfDisplaySize(su *SFUnit) float64 {

@@ -31,7 +31,9 @@ func TestPublicDoctrinesAndNames(t *testing.T) {
 			if u.U == nil {
 				continue
 			}
-			if _, special := publicChassisTitles[u.Key]; !special && (strings.Contains(u.Name, f.Name) || strings.Contains(u.Name, " · ")) {
+			if _, special := publicChassisTitles[u.Key]; !special && (strings.HasPrefix(u.Name, f.Name+" · ") || strings.Contains(u.Name, " · ")) {
+				// 2026-12-11: unit names now carry the faction's (short) affiliation
+				// by request; only the old "Faction · Role N" form is forbidden.
 				t.Fatal(f.Key, "unit keeps the faction-role-number title:", u.Name)
 			}
 			if names[u.Name] {
