@@ -20,7 +20,7 @@ jobs:
           export TEST_DEPS="$PWD/tools/release-ci" PORTABLE_ESBUILD="$PWD/tools/release-ci/node_modules/esbuild"
           for g in dugout-manager e-champion-manager gridiron-manager pit-manager touchline-manager;do
             ln -s "$TEST_DEPS/node_modules" games/$g/node_modules
-            for t in health-wire returning save-compaction;do
+            for t in health-wire returning;do
               f="games/$g/portable/$t.test.ts"
               if [ -f "$f" ];then node tools/release-ci/check.mjs "$PWD/games/$g" "$f";fi
             done

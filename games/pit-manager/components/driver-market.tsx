@@ -24,11 +24,11 @@ export function MarketDesk({g,act,busy,locked}:{g:Game;act:Act;busy:boolean;lock
  const tMarket=lexicon(useMarketLanguage());
  const rows:Listing[]=g.drivers.filter(d=>!d.retiredYear&&!d.nextContract&&(!d.team||d.contractEnd<=g.year+1)).map(d=>{
   const v=offerPreview(g,d,{salary:d.salary,bonus:signingBonus(d.salary),start:'next',role:'race',years:2,fee:0,promise:0});
-  return {id:d.id,tab:d.team?'watch':'market',name:d.name,pos:d.role,age:d.age,own:d.team===g.teamId,rating:knownCells(g,d).current,end:d.team?d.contractEnd:undefined,ask:[...new Set(v.salary.map(n=>money(n)))].join('–'),detail:(g.teams.find(t=>t.id===d.team)?.name||'')+' · '+d.stats.points+' PTS',status:v.offer?.status};
+  return {id:d.id,tab:d.team?'watch':'market',name:d.name,pos:tMarket(d.role),age:d.age,own:d.team===g.teamId,rating:knownCells(g,d).current,end:d.team?d.contractEnd:undefined,ask:[...new Set(v.salary.map(n=>money(n)))].join('–'),detail:(g.teams.find(t=>t.id===d.team)?.name||'')+' · '+d.stats.points+' PTS',status:v.offer?.status};
  });
  const offers=myOffers(g),t=teamOf(g),reserved=offers.filter(isOpen).reduce((a,o)=>a+o.reserve.cash,0),mode=infoMode(g);
  return <Panel className="market-desk"><div className="row justify-between mb-3"><h3 className="panel-title">계약 제안 장부</h3><span className="small muted">진행 중 {offers.filter(isOpen).length}건 · 응답 {OFFER_RULES.responseDays}일 · 서명 기한 {OFFER_RULES.completeDays}일 · 협상 {OFFER_RULES.maxRounds}회까지</span></div>
-  <Agency rows={rows.concat(offers.filter(o=>!o.target.startsWith('staff:')).map((o):Listing=>({id:o.id,tab:isOpen(o)?'mine':'results',name:offerTargetName(g,o.target),pos:dealOf(o.terms).role,ask:money(o.terms.wage)+' × '+o.terms.years,status:o.status,deadline:isOpen(o)?o.expires||o.deadline:'',rivals:o.rival?1:0})))} detail={r=>{
+  <Agency rows={rows.concat(offers.filter(o=>!o.target.startsWith('staff:')).map((o):Listing=>({id:o.id,tab:isOpen(o)?'mine':'results',name:offerTargetName(g,o.target),pos:tMarket(dealOf(o.terms).role),ask:money(o.terms.wage)+' × '+o.terms.years,status:o.status,deadline:isOpen(o)?o.expires||o.deadline:'',rivals:o.rival?1:0})))} detail={r=>{
     const o=offers.find(x=>x.id===r.id||x.target===r.id&&isOpen(x)),d=g.drivers.find(x=>x.id===r.id);
     return o?<OfferRow g={g} o={o} act={act} busy={busy} locked={locked}/>:d?<><small>{tMarket('years')} 2 · {tMarket('bonus')} {money(signingBonus(d.salary))}</small><div><OfferDialog g={g} driver={d} act={act} disabled={busy||locked}/></div></>:null;
   }}/>

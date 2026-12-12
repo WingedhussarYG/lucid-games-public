@@ -34,6 +34,15 @@ export async function setLanguage(locale:Locale,persist=true){
  try{const url=new URL(location.href);if(url.searchParams.has('lang')){url.searchParams.set('lang',locale);history.replaceState(history.state,'',url);}}catch{/* Embedded contexts can restrict history access. */}
  listeners.forEach(fn=>fn());
 }
+// Translate team identities separately from the matchup, score and league separators.
+export function mediaLabel(value:string){
+ return value.split(/( vs | · | [0-9]+–[0-9]+ )/u).map((part,i)=>{
+  if(!part||i%2)return part;
+  const mod=modText(part,selected);if(mod!==undefined)return mod;
+  const ids=catalogs.get(selected)?.identities;
+  return selected!=='ko-KR'&&ids&&Object.hasOwn(ids,part)?ids[part]:localiseText(part);
+ }).join('');
+}
 export function localiseText(value:unknown):string{
  const modded=typeof value==='string'||typeof value==='number'?modText(String(value),selected):undefined;if(modded!==undefined)return modded;
  const text=String(value??''),catalog=catalogs.get(selected),key=text.replace(/\s+/g,' ').trim();const source=selected!=='ko-KR'&&catalog&&Object.hasOwn(catalog.messages,key)?translateWithCatalog(text,catalog):text;return isTeamIdentity(text)?(selected==='ko-KR'?text:translateIdentity(text,catalogs.get(selected))):localiseNamedText(source,selected,value=>selected==='ko-KR'?value:translateWithCatalog(value,catalogs.get(selected)));
