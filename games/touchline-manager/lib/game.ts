@@ -22,7 +22,7 @@ import {type FinancialFairplay,ensureFairplay,accrueFinance,checkFinancialSignin
 import {ARMY,type RecruitmentPolicy,ensureRecruitment,settleMilitary,checkRecruitment,recordRecruitment} from './recruitment-policy';
 import {type TeamOrders,roleMovement,tacticalRole,teamEffects} from './tactical-roles';
 import type {Foundation,TeamDesign} from './team-design';
-import {needsTournamentList,tournamentPlayers} from './tournament-registration';
+import {needsTournamentList,tournamentPlayers,nextClubCompetition} from './tournament-registration';
 import {settleLifecycle,type Lifecycle} from './player-lifecycle';
 import {settleAiMarket,type Economy,checkRivalBid} from './ai-market';
 import {settleBusiness,seedBusiness,type Business} from './club-business';
@@ -144,7 +144,13 @@ export function beginMatch(g:Game,syncCalendar=true):Game{if(g.match)return g;if
  // Only delegated fixtures may call up academy cover if a legal XI is impossible.
  if(!syncCalendar){
   const date=nextFixture(g)?.date||roundDate(g),squad=mySquad(g),ids=g.tactics.lineup;
-  if(ids.length!==11||new Set(ids).size!==11||ids.some(id=>!squad.some(p=>p.id===id&&selectionHealthy(g,p)&&!clubUnavailable(g,p,date)))){
+  // A valid starting eleven may still be on a stale competition list after
+  // a transfer, retirement or call-up. Recheck the full list as well.
+  let needsCover=ids.length!==11||new Set(ids).size!==11||ids.some(id=>!squad.some(p=>p.id===id&&selectionHealthy(g,p)&&!clubUnavailable(g,p,date)));
+  if(!needsCover&&needsTournamentList(nextClubCompetition(g))){
+   try{validateLineup(g);}catch{needsCover=true;}
+  }
+  if(needsCover){
    g=prepareOwnerRegistration(g,true);
    g={...g,tactics:{...g.tactics,lineup:eligibleXI(g)}};
   }
