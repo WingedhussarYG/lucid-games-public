@@ -79,7 +79,15 @@
     for (const sel of root.querySelectorAll('select[data-lgp-lang]')) {
       if (!sel.options.length) for (const c of codes) sel.add(new Option(c === 'en' && sel.dataset.english ? sel.dataset.english : names[c], c));
       sel.value = l; sel.setAttribute('aria-label', t('language', l));
-      sel.onchange = () => { try { localStorage.setItem(KEY, sel.value); } catch {} apply(); document.dispatchEvent(new CustomEvent('lgp:language', { detail: sel.value })); };
+      sel.onchange = () => {
+        const link = new URL(location.href);
+        if (link.searchParams.has('lang')) {
+          link.searchParams.set('lang', sel.value);
+          history.replaceState(history.state, '', link.href);
+        }
+        try { localStorage.setItem(KEY, sel.value); } catch {}
+        apply(); document.dispatchEvent(new CustomEvent('lgp:language', { detail: sel.value }));
+      };
     }
   }
   window.lgpI18n = { codes, names, lang, t, title, apply, extend: more => Object.assign(T, more), setTitles: more => Object.assign(titles, more) };
