@@ -40,7 +40,7 @@ export {boardTrustView,boardTrustPreview} from './board-trust';
 const JOB_SEARCH_COMMANDS=new Set(['nextWeekend','advanceDays','practice','qualify','start','speed','pause','sync','media','instant','restart','confirm','newSeason','jobAccept']);
 /** A new job: the office, accounts, partnerships and affiliations belong to the club, not the person. */
 function rebuildClub(g:Game){(g as {office?:Game['office']}).office=undefined;g.business=undefined as unknown as Game['business'];if(g.managerFeatures)g.managerFeatures.affiliations=[];migratePeople(g);ensureBusiness(g);ensureRosters(g);}
-export function createGame(o:CreateOptions,seed=Date.now()>>>0):Game{const g=createGameBase(o,seed);ensureBoardTrust(g);g.offers=emptyBook();ensureScouting(g,'reports');return g;}
+export function createGame(o:CreateOptions,seed=Date.now()>>>0):Game{const g=createGameBase(o,seed);ensureBoardTrust(g);g.offers=emptyBook();ensureScouting(g,'reports');return syncMedia(g);}
 function createGameBase(o:CreateOptions,seed:number):Game{
  if(o.foundingCountry!==undefined&&(!o.founding||o.mode!=='owner'))throw Error('창단 팀 국적은 구단주 모드의 새 팀 창단에서 선택하세요.');
  if(!['manager','owner'].includes(o.mode))throw Error('커리어 모드를 선택하세요.');const world=initialWorld();if(!world.teams.some(t=>t.id===o.team))throw Error('팀을 선택하세요.');

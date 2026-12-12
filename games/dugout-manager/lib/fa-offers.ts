@@ -1,3 +1,4 @@
+import {expireClaims,feeFor} from './fa-rights';
 // Backlog MK-01 (offer states + reserved budget) and the free-agent part of MK-02 (staged answer, counter, competing
 // signings) for Dugout, on the shared offer ledger (scratch/shared-sports/offer-ledger.ts, copied as lib/offer-ledger.ts).
 // A free-agent contract is no longer signed on the spot: the club sends an offer, the player answers within three days
@@ -44,19 +45,20 @@ export function offerFreeAgent(g:Game,id:string,salary:number,years:number,kind?
  // registration rules (roster space, signing freezes, league contract types) are checked now, on a copy, so the user
  // does not negotiate a contract that could never be registered
  {const copy=structuredClone(g),ct=copy.teams.find(x=>x.id===t.id)!,cp=copy.players.find(x=>x.id===p.id)!;configureSignedContract(copy,cp,ct,chosen);}
- const cost=faCost(salary,years),free=freeBudget(g,t);if(cost>free)throw Error(`예약 후 남은 예산이 부족합니다. 사용 가능 ${money(Math.max(0,free))}`);
+ const cost=faCost(salary,years)+feeFor(g,id,t),free=freeBudget(g,t);if(cost>free)throw Error(`예약 후 남은 예산이 부족합니다. 사용 가능 ${money(Math.max(0,free))}`);
  const r=submitOffer(g.offerBook,{club:t.id,target:p.id,seller:'FA',day:g.day,stages:['player'],terms:{fee:0,wage:salary,years,bonus:0,extra:{kind:FA_KINDS.indexOf(chosen)}},reserve:{budget:0,cash:g.career.sandbox?0:cost}});
  g.offerBook=r.book;return g;
 }
 /** New terms for a pending or countered offer (one round each, capped by the ledger). */
 export function reviseFreeAgent(g:Game,offerId:string,salary:number,years:number):Game{
  const t=userClub(g),o=g.offerBook?.offers.find(o=>o.id===offerId&&o.club===t.id);if(!o)throw Error('제안을 찾을 수 없습니다.');
- checkTerms(t,salary,years,offerKind(o));const cost=faCost(salary,years),free=freeBudget(g,t,o.id);if(!g.career.sandbox&&cost>free)throw Error(`예약 후 남은 예산이 부족합니다. 사용 가능 ${money(Math.max(0,free))}`);
+ checkTerms(t,salary,years,offerKind(o));const cost=faCost(salary,years)+feeFor(g,o.target,t),free=freeBudget(g,t,o.id);if(!g.career.sandbox&&cost>free)throw Error(`예약 후 남은 예산이 부족합니다. 사용 가능 ${money(Math.max(0,free))}`);
  g.offerBook=reviseOffer(g.offerBook,o.id,g.day,{...o.terms,wage:salary,years},{budget:0,cash:g.career.sandbox?0:cost}).book;return g;
 }
 export function withdrawFreeAgent(g:Game,offerId:string):Game{const t=userClub(g);if(!g.offerBook?.offers.some(o=>o.id===offerId&&o.club===t.id))throw Error('제안을 찾을 수 없습니다.');g.offerBook=withdrawOffer(g.offerBook,offerId,g.day).book;return g;}
 /** Daily: offers for players who are no longer free agents close, due answers are given, overdue offers expire. */
 export function processFreeAgentOffers(g:Game){
+ expireClaims(g);
  if(!g.offerBook?.offers.length)return g;let book:OfferBook=g.offerBook;const club=g.career.clubJob;
  for(const o of openOffers(book).filter(o=>o.seller==='FA')){const p=g.players.find(p=>p.id===o.target);if(!p||p.team!=='FA'){book=closeTarget(book,o.target,g.day,p&&p.team!=='FA'?'signed-elsewhere':'target-gone',undefined,p?.team);
   if(o.club===club)g.news.unshift({date:g.day,text:`FA 제안 종료 · ${p?.name||o.target} · ${reasonText(p&&p.team!=='FA'?'signed-elsewhere':'target-gone')}`});}}

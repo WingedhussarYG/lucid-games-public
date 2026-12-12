@@ -1,4 +1,10 @@
 'use client';
+import {Agency,Bid,type Listing} from './free-agency';
+import {lexicon} from './market-words';
+import {useLanguage as useMarketLanguage} from './language-provider';
+import {wageDemand} from '@/lib/market-offers';
+import {knownOf} from '@/lib/scouting';
+
 // Backlog MK-01/02: the offers this manager sent. Open offers with their reserved fee and answer day; answers with
 // the reason; withdraw, or offer again at the wage the player named (at most three rounds per player and season).
 import {Handshake} from 'lucide-react';
@@ -13,9 +19,23 @@ import './work-home.css';
 type Props={game:GameState;change:(fn:(s:GameState)=>void,notice?:string)=>void;disabled?:boolean};
 export function OfferDesk({game:s,change,disabled}:Props){
  const list=(s.offers?.list||[]).filter(o=>o.year===s.year).slice(0,20);
- if(s.mode!=='manager'||!list.length)return null;
+ const t=lexicon(useMarketLanguage());
+ if(s.mode!=='manager')return null;
+ const pool=s.players.filter(p=>!p.team||p.team===s.club||Number(p.contractEnd?.slice(0,4))===s.year);
+ const rows:Listing[]=pool.map(p=>{
+  const k=knownOf(s,p),own=p.team===s.club,active=s.offers?.list.find(o=>o.player===p.id&&o.status==='pending');
+  return {id:p.id,tab:p.team?'watch':'market',name:p.handle,pos:p.role,rating:String(k.current??k.range?.join('–')??'?'),own,end:p.contractEnd||'',ask:usd(wageDemand(s,p,own?'renew':'transfer')),status:active?.status,detail:p.team?nameOf(p.team):'',rivals:active?.rival?1:0};
+ });
+ for(const o of s.offers?.list||[])if(o.year===s.year&&(!o.from||o.kind==='renew'))rows.push({id:o.id,tab:o.status==='pending'?'mine':'results',name:o.handle,pos:s.players.find(p=>p.id===o.player)?.role||'—',status:o.status,ask:usd(o.salary)+' × '+o.years,detail:o.reason||'',deadline:o.status==='pending'?dateLabel({year:s.year,day:o.respondBy}):undefined,rivals:o.rival?1:0});
  const room=offerRoom(s),unread=answeredOffers(s).length,day=(d:number)=>dateLabel({year:s.year,day:d});
  return <section className="panel offer-desk" aria-label="영입 제안" data-offers={list.length}>
+  <Agency rows={rows} detail={r=>{
+   const o=s.offers?.list.find(v=>v.id===r.id),p=s.players.find(v=>v.id===(o?.player||r.id));
+   if(o?.status==='pending')return <button type="button" disabled={disabled} onClick={()=>change(g=>withdrawOffer(g,o.id))}>{t('retract')}</button>;
+   if(!p||r.status==='pending'||(p.team&&p.team!==s.club)||o&&o.status!=='rejected')return null;
+   const own=p.team===s.club,kind=own?'renew':'transfer';
+   return <Bid salary={o?.ask||wageDemand(s,p,kind)} own={own} es disabled={disabled} onOffer={(salary,years,b,pr)=>change(g=>{makeOffer(g,p.id,kind,salary,years,pr===1?'rotation':pr===2?'starter':pr===3?'prospect':undefined);})}/>;
+  }}/>
   <div className="panel-title"><h3><Handshake size={17}/> 영입 제안</h3><span className="tag">답변 대기 {room.reserved.count} / {MAX_PENDING}</span>{unread>0&&<button type="button" className="secondary" disabled={disabled} onClick={()=>change(markOffersSeen,'답변을 확인했습니다.')}>답변 {unread}건 확인 완료</button>}</div>
   {!s.sandbox&&<div className="offer-room"><span>예약된 금액 <b>{usd(room.reserved.fee)}</b></span><span>예약 뒤 쓸 수 있는 잔액 <b>{usd(room.cash)}</b></span><span>예약 뒤 영입 예산 <b>{usd(Math.max(0,room.budget))}</b></span><span>예약 뒤 급여 여유 <b>{usd(room.wageRoom)}</b></span></div>}
   {list.map(o=><div key={o.id} className="offer-row" data-offer-status={o.status}>

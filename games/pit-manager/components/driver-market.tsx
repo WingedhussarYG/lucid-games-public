@@ -1,4 +1,9 @@
 'use client';
+import {Agency,Bid,type Listing} from './free-agency';
+import {lexicon} from './market-words';
+import {useLanguage as useMarketLanguage} from './language-provider';
+
+
 // MK-01/02/03/04 + SC-01/02 screens: open offers with their stage, deadline, reservation and answers; the offer dialog
 // with the estimated asks from what is known (report ranges), the cash it reserves and how the process works; observation
 // controls and the information setting.
@@ -16,8 +21,17 @@ const EVENT_LABEL:Record<string,string>={submitted:'제안',revised:'조건 변�
 const range=(r?:[number,number])=>r?`${Math.round(r[0])}–${Math.round(r[1])}`:'—';
 /** Funds, info setting and the list of the user's offers with every action the stage allows. */
 export function MarketDesk({g,act,busy,locked}:{g:Game;act:Act;busy:boolean;locked:boolean}){
+ const tMarket=lexicon(useMarketLanguage());
+ const rows:Listing[]=g.drivers.filter(d=>!d.retiredYear&&!d.nextContract&&(!d.team||d.contractEnd<=g.year+1)).map(d=>{
+  const v=offerPreview(g,d,{salary:d.salary,bonus:signingBonus(d.salary),start:'next',role:'race',years:2,fee:0,promise:0});
+  return {id:d.id,tab:d.team?'watch':'market',name:d.name,pos:d.role,age:d.age,own:d.team===g.teamId,rating:knownCells(g,d).current,end:d.team?d.contractEnd:undefined,ask:[...new Set(v.salary.map(n=>money(n)))].join('–'),detail:(g.teams.find(t=>t.id===d.team)?.name||'')+' · '+d.stats.points+' PTS',status:v.offer?.status};
+ });
  const offers=myOffers(g),t=teamOf(g),reserved=offers.filter(isOpen).reduce((a,o)=>a+o.reserve.cash,0),mode=infoMode(g);
  return <Panel className="market-desk"><div className="row justify-between mb-3"><h3 className="panel-title">계약 제안 장부</h3><span className="small muted">진행 중 {offers.filter(isOpen).length}건 · 응답 {OFFER_RULES.responseDays}일 · 서명 기한 {OFFER_RULES.completeDays}일 · 협상 {OFFER_RULES.maxRounds}회까지</span></div>
+  <Agency rows={rows.concat(offers.filter(o=>!o.target.startsWith('staff:')).map((o):Listing=>({id:o.id,tab:isOpen(o)?'mine':'results',name:offerTargetName(g,o.target),pos:dealOf(o.terms).role,ask:money(o.terms.wage)+' × '+o.terms.years,status:o.status,deadline:isOpen(o)?o.expires||o.deadline:'',rivals:o.rival?1:0})))} detail={r=>{
+    const o=offers.find(x=>x.id===r.id||x.target===r.id&&isOpen(x)),d=g.drivers.find(x=>x.id===r.id);
+    return o?<OfferRow g={g} o={o} act={act} busy={busy} locked={locked}/>:d?<><small>{tMarket('years')} 2 · {tMarket('bonus')} {money(signingBonus(d.salary))}</small><div><OfferDialog g={g} driver={d} act={act} disabled={busy||locked}/></div></>:null;
+  }}/>
   <div className="stat-grid"><Stat label="운영 자본" value={g.career.sandbox?'무제한':money(t.budget)}/><Stat label="제안 예약액" value={money(reserved)} sub="서명 시 지급 · 그 전에는 다른 지출에 쓸 수 없음"/><Stat label="사용 가능" value={g.career.sandbox?'무제한':money(t.budget-reserved)}/><Stat label="선수 정보 방식" value={<span className="text-base">{MODE_LABEL[mode]}</span>} sub={mode==='reports'?`이번 주 관찰 ${usedThisWeek(g)}/${WEEKLY_CAPACITY}`:'모든 드라이버의 실제 능력이 보입니다.'}/></div>
   <div className="row mt-3 small"><span className="muted">정보 방식</span><Button size="sm" variant={mode==='reports'?'default':'outline'} disabled={busy||mode==='reports'} onClick={()=>act({type:'infoMode',value:'reports'},'정보 방식을 바꿨습니다.')}>관찰 보고서 기반</Button><Button size="sm" variant={mode==='full'?'default':'outline'} disabled={busy||mode==='full'} onClick={()=>act({type:'infoMode',value:'full'},'정보 방식을 바꿨습니다.')}>완전 정보</Button></div>
   {!offers.length?<p className="small muted mt-4">진행 중인 제안이 없습니다. 아래 드라이버 계약 표에서 계약 제안을 보내면 이곳에서 답변과 기한을 확인합니다.</p>:<div className="stack mt-4">{offers.slice(0,12).map(o=><OfferRow key={o.id} g={g} o={o} act={act} busy={busy} locked={locked}/>)}</div>}

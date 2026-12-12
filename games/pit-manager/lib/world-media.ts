@@ -1,3 +1,4 @@
+import {answerPress,refreshPress,pressSchema,type PressAction} from './press-room';
 import type {Bulletin} from './season-bulletin';
 import {enrichMedia} from './media-editorial';
 import {z} from 'zod';
@@ -7,11 +8,11 @@ export type MediaTemplate='season'|'opening'|'result'|'roundup'|'progress'|'cham
 export type MediaLine={left:string;right:string;score:string;note:string};
 export type NewsArticle={id:string;season:number;date:string;category:MediaCategory;template:MediaTemplate;fields:string[];lines:MediaLine[];read:boolean;eventKey?:string;competitionId?:string;paragraphs?:{key:string;fields:string[]}[]};
 export type FanPost={id:string;article:string;season:number;date:string;author:string;reaction:'win'|'loss'|'draw'|'champion'|'opening'|'finance'|'world';fields:string[];likes:number;variant?:string};
-export type WorldMedia={version:1;season:number;articles:NewsArticle[];posts:FanPost[];scraps:NewsArticle[]};
-export type MediaAction={type:'read'|'readAll'|'scrap';id?:string};
+export type WorldMedia={press?:z.infer<typeof pressSchema>;version:1;season:number;articles:NewsArticle[];posts:FanPost[];scraps:NewsArticle[]};
+export type MediaAction=PressAction|{type:'read'|'readAll'|'scrap';id?:string};
 export type MediaMatch={id:string;date:string;competition:string;home:string;away:string;homeName:string;awayName:string;score:[number,number];winner?:string;mvp?:string;round?:string};
 export type MediaCompetition={id:string;name:string;season:number;start:string;end:string;national:boolean;complete:boolean;champion?:string;championId?:string;runnerUpId?:string;runnerUpName?:string;margin?:number;international?:boolean;mvp?:string;leader?:string;played:number;scheduled:number};
-export type MediaSnapshot={milestones?:Bulletin[];seasonStart:string;year:number;date:string;club:string;clubName:string;national:string[];balance:number;currency:string;matches:MediaMatch[];competitions:MediaCompetition[];finance?:{period:string;operating:number;business:number};sport?:string;fixtures?:{id:string;date:string;home:string;away:string;homeName:string;awayName:string;competition:string}[];operations:{id:string;date:string;title:string;body:string;kind?:string}[];races?:{id:string;date:string;name:string;winner:string;team:string;winnerTeamId?:string;podium:string[];ownPosition?:number}[]};
+export type MediaSnapshot={nextRace?:{id:string;date:string;name:string};milestones?:Bulletin[];seasonStart:string;year:number;date:string;club:string;clubName:string;national:string[];balance:number;currency:string;matches:MediaMatch[];competitions:MediaCompetition[];finance?:{period:string;operating:number;business:number};sport?:string;fixtures?:{id:string;date:string;home:string;away:string;homeName:string;awayName:string;competition:string}[];operations:{id:string;date:string;title:string;body:string;kind?:string}[];races?:{id:string;date:string;name:string;winner:string;team:string;winnerTeamId?:string;podium:string[];ownPosition?:number}[]};
 type MediaHost={managerFeatures?:{media?:WorldMedia;[key:string]:unknown}};
 const small=z.string().max(500),id=z.string().max(220),date=z.string().max(30),year=z.number().int().min(1900).max(3000);
 const article=z.object({eventKey:z.string().max(60).optional(),competitionId:id.optional(),id,season:year,date,category:z.enum(['club','league','international','world','finance','operations']),template:z.enum(['season','opening','result','roundup','progress','champion','finance','operation','race','ownerReview','managerReview']),fields:z.array(z.string().max(4000)).max(12),lines:z.array(z.object({left:small,right:small,score:small,note:small})).max(64),read:z.boolean(),paragraphs:z.array(z.object({key:z.string().max(80),fields:z.array(small).max(12)})).max(8).optional()});
@@ -26,7 +27,7 @@ export function compactWorldMedia(media:WorldMedia, today?:string){
  media.posts=media.posts.filter(p=>kept.has(p.article)).sort(newest).slice(0,2400);
  return media;
 }
-export const worldMediaSchema=z.object({version:z.literal(1),season:year,articles:z.array(article),posts:z.array(z.object({id,article:id,season:year,date,author:small,variant:z.string().max(80).optional(),reaction:z.enum(['win','loss','draw','champion','opening','finance','world']),fields:z.array(small).max(8),likes:z.number().int().min(0).max(9999)})),scraps:z.array(article).max(2000)}).transform(media=>compactWorldMedia(media));
+export const worldMediaSchema=z.object({press:pressSchema.optional(),version:z.literal(1),season:year,articles:z.array(article),posts:z.array(z.object({id,article:id,season:year,date,author:small,variant:z.string().max(80).optional(),reaction:z.enum(['win','loss','draw','champion','opening','finance','world']),fields:z.array(small).max(8),likes:z.number().int().min(0).max(9999)})),scraps:z.array(article).max(2000)}).transform(media=>compactWorldMedia(media));
 const digest=(value:string)=>{let h=2166136261;for(const c of value)h=Math.imul(h^c.charCodeAt(0),16777619);return (h>>>0).toString(36);};
 export const mediaKey=digest;
 
@@ -36,6 +37,7 @@ export function refreshWorldMedia(host:MediaHost,s:MediaSnapshot):WorldMedia{
  let m=f.media;
  if(!m)m=f.media={version:1,season:s.year,articles:[],posts:[],scraps:[]};
  if(m.season!==s.year){m.season=s.year;m.articles=[];m.posts=[];}
+ refreshPress(m,s);
  const byId=new Map(m.articles.map(a=>[a.id,a])),posts=new Map(m.posts.map(p=>[p.id,p])),competitions=new Map(s.competitions.map(c=>[c.id,c]));
  const add=(key:string,date:string,category:MediaCategory,template:MediaTemplate,fields:string[],lines:MediaLine[]=[])=>{
   const articleId=s.year+':'+key,old=byId.get(articleId);
@@ -90,6 +92,7 @@ export function refreshWorldMedia(host:MediaHost,s:MediaSnapshot):WorldMedia{
 }
 export function applyMediaAction(host:MediaHost,action:MediaAction){
  const m=host.managerFeatures?.media;if(!m)throw Error('메일함을 먼저 여세요.');
+ if(action.type==='press'){answerPress(host,m,action);return;}
  if(action.type==='readAll'){for(const a of m.articles)a.read=true;return;}
  const a=m.articles.find(a=>a.id===action.id)||m.scraps.find(a=>a.id===action.id);if(!a)throw Error('기사를 찾을 수 없습니다.');
  if(action.type==='read'){a.read=true;return;}
