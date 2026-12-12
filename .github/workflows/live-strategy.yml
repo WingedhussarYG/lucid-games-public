@@ -1,0 +1,32 @@
+name: Test deployed strategy games and phones
+on:
+  push:
+    branches: [release/dec12-browser-qa]
+    paths: ['.github/workflows/live-strategy.yml']
+permissions: {contents: read}
+jobs:
+  strategy:
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [world-of-realms,colliding-worlds,device]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: 'ee6b0176647bc7b61c32987b7cfd407d0bea065d'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Exercise browser gameplay and persistence on the live site
+        working-directory: web
+        run: |
+          set -euo pipefail
+          npm install --prefix /tmp/test playwright
+          /tmp/test/node_modules/.bin/playwright install chromium
+          export PLAYWRIGHT_REQUIRE=/tmp/test/package.json
+          origin=$(jq -r .siteOrigin ../site.config.json)
+          if [[ "${{ matrix.check }}" == "device" ]]; then
+            node tests/device.mjs "$origin" /tmp languages,saves
+          else
+            node tests/rts.mjs "$origin" /tmp "${{ matrix.check }}"
+          fi
