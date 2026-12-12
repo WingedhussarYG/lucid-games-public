@@ -1,0 +1,81 @@
+name: Synchronise the two checked test files in public source
+on:
+  push:
+    branches: [management/verify-broadcast35]
+    paths: ['.github/workflows/sync-test-source.yml']
+permissions: {contents: write}
+concurrency: public-latest-assets
+jobs:
+  tests:
+    if: github.repository == 'WingedhussarYG/lucid-games-public' && !github.event.repository.private
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: 'db500ac623fc8e059420d5781b99459fbcd8093e', persist-credentials: false}
+      - name: Check that only the two test files differ and preserve all game and launcher downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)" = "db500ac623fc8e059420d5781b99459fbcd8093e"
+          gh api repos/$GITHUB_REPOSITORY/releases/tags/public-latest > /tmp/old-assets
+          gh release download public-latest -R "$GITHUB_REPOSITORY" -D /tmp/before -p 'Lucid-Games-Public-Source.zip' -p SHA256SUMS.txt
+          cd /tmp/before
+          echo '26e7bf2862e64f8767bd78e945ea0906ca2375fe74dbc9f8c621c1cf3b056490  Lucid-Games-Public-Source.zip'|sha256sum -c -
+          echo 'faed1daa0c0a7a8c827e3852a72366959fa4bb308e049a01b06348031cb847be  SHA256SUMS.txt'|sha256sum -c -
+          cd "$GITHUB_WORKSPACE"
+          python3 - <<'PY'
+          import zipfile, hashlib, json, shutil
+          from pathlib import Path
+          d=Path('/tmp/before')
+          out=Path('/tmp/updated')
+          out.mkdir()
+          src='Lucid-Games-Public-Source.zip'
+          changed={'games/dugout-manager/portable/national-limits.test.ts','games/touchline-manager/portable/registered-goalkeepers.test.ts'}
+          sums={n:h for h,n in [x.split() for x in (d/'SHA256SUMS.txt').read_text().splitlines()]}
+          old={v['name']:v['digest'][7:] for v in json.load(open('/tmp/old-assets'))['assets']}
+          assert len(old)==28 and all(old[n]==h for n,h in sums.items())
+          assert set(sums)==set(old)-{'SHA256SUMS.txt'}
+          with zipfile.ZipFile(d/src) as before, zipfile.ZipFile(out/src,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as update:
+              touched=set()
+              for fi in before.infolist():
+                  a=fi.filename
+                  assert a.startswith('lucid-games-public/')
+                  p=a.split('/',1)[1]
+                  if p in changed:
+                      raw=Path(p).read_bytes()
+                      prev=before.read(a)
+                      assert prev!=raw and prev.replace(b'@game/lib/',b'../lib/').replace(b'const g:any=createGame(',b'const g=createGame(')==raw
+                      touched.add(p)
+                      update.writestr(fi,raw)
+                  else:
+                      with before.open(a) as r,update.open(fi,'w',force_zip64=True) as w:
+                          shutil.copyfileobj(r,w,1<<20)
+              assert changed==touched
+          with zipfile.ZipFile(out/src) as a:
+              assert a.testzip() is None
+              for p in changed:assert a.read('lucid-games-public/'+p)==Path(p).read_bytes()
+          with (out/src).open('rb') as f:sums[src]=hashlib.file_digest(f,'sha256').hexdigest()
+          (out/'SHA256SUMS.txt').write_text(''.join(h+'  '+n+'\n' for n,h in sorted(sums.items())))
+          PY
+          cd /tmp/updated
+          test "$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)" = "db500ac623fc8e059420d5781b99459fbcd8093e"
+          for name in Lucid-Games-Public-Source.zip SHA256SUMS.txt;do
+            for attempt in 1 2 3; do
+              if gh release upload public-latest -R "$GITHUB_REPOSITORY" "$name" --clobber; then break;fi
+              sleep 4
+            done
+          done
+          gh api repos/$GITHUB_REPOSITORY/releases/tags/public-latest > /tmp/new-assets
+          python3 - <<'PY'
+          import json,hashlib
+          def read(p):return {v['name']:(v['id'],v['digest'][7:]) for v in json.load(open('/tmp/'+p+'-assets'))['assets']}
+          old=read('old')
+          current=read('new')
+          assert old.keys()==current.keys()
+          for name in current:
+              if name in ('Lucid-Games-Public-Source.zip','SHA256SUMS.txt'):
+                  with open(name,'rb') as f:assert current[name][1]==hashlib.file_digest(f,'sha256').hexdigest()
+              else:assert current[name]==old[name]
+          print('Source and checksums verified. All other 26 downloads unchanged.')
+          PY
