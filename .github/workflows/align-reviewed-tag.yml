@@ -1,0 +1,41 @@
+name: Align public game source and release notes with the published games
+on:
+  push:
+    branches: [campaign/levant-39]
+    paths: ['.github/workflows/align-reviewed-tag.yml']
+permissions: {contents: write}
+concurrency: public-latest-assets
+jobs:
+  release:
+    if: github.repository == 'WingedhussarYG/lucid-games-public' && !github.event.repository.private
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check the active build and fast-forward the public source tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          base="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$base/commits/main" --jq .sha)" = "9608401b87733b26e70045c5cdd005d6a958dbdc"
+          gh api "$base/releases/tags/public-latest" > /tmp/release.json
+          python3 - <<'PY'
+          import json
+          data=json.load(open('/tmp/release.json'))
+          assert data['id']==467568478 and not data['draft']
+          files={x['name']:x['digest'][7:] for x in data['assets']}
+          assert all(files.get(n)==h for n,h in {"dugout-manager-v42-public.24.lgm":"b687b2bf6494e12c3a35a2c1e2292ea8b0a8aea4ed880ae08cf666bb78d18c70","e-champion-manager-v27-public.24.lgm":"a475694fcd1b0cf53257d80003780e27ff89c99b452f6013cde68ebfedd8dfd5","gridiron-manager-v36-public.25.lgm":"5ee273bc8297c043063b58eba360f1a81ab19e67597c2e85599105b6913cfe52","pit-manager-v34-public.24.lgm":"e568679356190a0a98bd76172dda125e56ed83c61041fb300ee8c60f55f2b7c8","touchline-manager-v55-public.29.lgm":"026701ad8d2be8e83966070cf15b44e91693d285f4127ccc07075c3df532d377","world-of-realms-6.0.2-public.16.lgm":"33b2ad992cb3bc131a42fee4a847be4fa3c1325afb634644361f9719be19cb3f"}.items())
+          note=data['body']
+          first="All four 3D broadcasts"
+          line="**2026년 12월 13일 업데이트**"
+          assert note.count(first)==1 and note.count(line)==1
+          if "6.0.2-public.16" not in note:
+              note=note.replace(first,"World of Realms 6.0.2-public.16 shortens the historical introductions in all seven Kingdom of Heaven missions. In mission 6, **After Hattin**, Balian escorts refugees to Jerusalem after the defeat in 1187. Progress saved under earlier titles carries over.\n\n"+first).replace(line,line+"\n\n왕국의 세계 6.0.2-public.16에서 한글 캠페인 제목을 **천상의 왕국**으로 정리하고 일곱 임무의 배경을 한두 문장으로 줄였습니다. 6번 **하틴 그 이후**에서는 1187년 하틴 패전 뒤 발리앙이 피란민을 예루살렘까지 호위합니다. 이전 제목으로 저장한 기록도 이어서 플레이할 수 있습니다.")
+          json.dump({'body':note},open('/tmp/body.json','w'))
+          PY
+          current=$(gh api "$base/git/ref/tags/public-latest" --jq .object.sha)
+          if [ "$current" = "9b18161f33965bc270d30abbf766f290deb4e501" ];then
+            gh api "$base/compare/$current...9608401b87733b26e70045c5cdd005d6a958dbdc?per_page=1" --jq .status|grep -x ahead
+            gh api --method PATCH "$base/git/refs/tags/public-latest" -f sha=9608401b87733b26e70045c5cdd005d6a958dbdc -F force=false --jq .object.sha
+          fi
+          test "$(gh api "$base/git/ref/tags/public-latest" --jq .object.sha)" = "9608401b87733b26e70045c5cdd005d6a958dbdc"
+          gh api --method PATCH "$base/releases/467568478" --input /tmp/body.json --jq .html_url
