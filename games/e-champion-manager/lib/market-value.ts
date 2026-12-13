@@ -15,6 +15,6 @@ export function needFactor(depth:number){return depth<=1?1:depth===2?.9:.8;}
 export function askingFee(s:GameState,p:Player){if(!p.team)return 0;return Math.round(p.buyout*Math.min(1,contractFactor(contractDaysLeft(s,p))*needFactor(depthWithout(s,p)))/1000)*1000;}
 /** Why the price is what it is, for the contract screen. */
 export function feeBasis(s:GameState,p:Player){const days=contractDaysLeft(s,p),depth=depthWithout(s,p);return {buyout:p.buyout,days,contract:contractFactor(days),depth,need:needFactor(depth),fee:askingFee(s,p)};}
-const hasGm=(s:GameState)=>s.staff.some(x=>x.team===s.club&&x.job==='단장');
+const hasGm=(s:GameState,buyer:string)=>s.staff.some(x=>x.team===buyer&&x.job==='단장');
 /** Fee of a contract: what engine.transfer charges and what an open offer reserves. */
-export function contractCost(s:GameState,p:Player,kind:'transfer'|'loan'|'renew'|'release',salary:number){if(kind==='release')return 0;return Math.round((kind==='renew'?salary*.1:kind==='loan'?p.salary*.25:p.team?askingFee(s,p):salary*.15)*(hasGm(s)?.95:1));}
+export function contractCost(s:GameState,p:Player,kind:'transfer'|'loan'|'renew'|'release',salary:number,buyer=s.club){if(kind==='release')return 0;return Math.round((kind==='renew'?salary*.1:kind==='loan'?p.salary*.25:p.team?askingFee(s,p):salary*.15)*(hasGm(s,buyer)?.95:1));}

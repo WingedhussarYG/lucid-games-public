@@ -60,6 +60,9 @@ func setLang(code string) {
 			d := map[string]string{}
 			if json.Unmarshal(b, &d) == nil && len(d) > 0 {
 
+				for k, v := range novel41[code] {
+					d[k] = v
+				}
 				for ko, t := range d {
 					k, t2 := strings.TrimSpace(ko), strings.TrimSpace(t)
 					if k != ko && k != "" {

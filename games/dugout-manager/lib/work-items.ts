@@ -106,7 +106,7 @@ export function stopItems(g:Game){const d=delegation(g),until=(x:WorkItem,n:numb
 const keysOf=(x:WorkItem)=>x.keys||[x.key||x.id];
 export const stopKeys=(g:Game)=>stopItems(g).flatMap(keysOf);
 export function newStops(g:Game,known:string[]){const seen=new Set(known);return stopItems(g).filter(x=>keysOf(x).some(k=>!seen.has(k))).map(x=>({kind:x.kind,title:x.title,detail:x.detail}));}
-export function setDelegation(g:Game,patch:Partial<Delegation['stopOn']>&{cashFloor?:number}):Game{
- const d=delegation(g),{cashFloor,...stop}=patch;if(cashFloor!==undefined&&(!Number.isFinite(cashFloor)||cashFloor<0))throw Error('최소 잔고를 확인하세요.');
- g.delegation={v:1,stopOn:{...d.stopOn,...stop},cashFloor:cashFloor??d.cashFloor};return g;
+export function setDelegation(g:Game,patch:Partial<Delegation['stopOn']>&{rules?:Delegation['rules'];cashFloor?:number}):Game{
+ const d=delegation(g),{rules,cashFloor,...stop}=patch;if(cashFloor!==undefined&&(!Number.isFinite(cashFloor)||cashFloor<0))throw Error('최소 잔고를 확인하세요.');
+ g.delegation={...d,...(rules?{rules}:{}),v:1,stopOn:{...d.stopOn,...stop},cashFloor:cashFloor??d.cashFloor};return g;
 }

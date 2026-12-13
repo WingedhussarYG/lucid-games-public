@@ -115,7 +115,7 @@ export function visibleCoupons(feed: SupportFeed | null | undefined, ctx: ClubCo
   const seen = new Set<string>();
   return feed.coupons.filter(c => {
     if (seen.has(c.id)) return false; seen.add(c.id);
-    return matches(c, feed, ctx) && !hasReceipt(ps, c.id) && feed.issuer.week < c.expiresWeek;
+    return consistent(c,feed) && matches(c, feed, ctx) && !hasReceipt(ps, c.id) && feed.issuer.week < c.expiresWeek;
   });
 }
 
@@ -128,9 +128,13 @@ export function sponsorPayments(amount: number, years: number): number[] {
 }
 
 const pushReceipt = (ps: ParentSupport, r: SupportReceipt) => { ps.receipts.push(r); if (ps.receipts.length > SUPPORT_RULES.keepReceipts) ps.receipts.splice(0, ps.receipts.length - SUPPORT_RULES.keepReceipts); };
+function consistent(c:SupportCoupon,feed:SupportFeed){
+ const rows=feed.coupons.filter(x=>x.id===c.id);
+ return rows.length>0&&rows.every(x=>x.amount===c.amount&&x.purpose===c.purpose&&x.currency===c.currency&&x.edition===c.edition&&x.slot===c.slot&&x.clubId===c.clubId&&x.mode===c.mode&&x.game===c.game&&x.issuedWeek===c.issuedWeek&&x.expiresWeek===c.expiresWeek&&x.seasonKey===c.seasonKey&&x.years===c.years&&x.facilityKey===c.facilityKey);
+}
 function guard(ps: ParentSupport, c: SupportCoupon, ctx: ClubContext, feed?: SupportFeed) {
   if (!readCoupon(c) || c.edition !== ctx.edition || c.game !== ctx.game || c.mode !== ctx.mode || c.slot !== ctx.slot || c.clubId !== ctx.clubId || ctx.owned === false) throw new SupportError('invalid');
-  if (feed && (feed.edition !== ctx.edition || feed.issuer.week >= c.expiresWeek)) throw new SupportError('not-claimable');
+  if (feed && (!consistent(c,feed) || feed.edition !== ctx.edition || feed.issuer.week >= c.expiresWeek)) throw new SupportError('not-claimable');
   if (hasReceipt(ps, c.id)) throw new SupportError('duplicate');
 }
 

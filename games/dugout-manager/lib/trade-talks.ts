@@ -1,3 +1,5 @@
+import {evaluate,record as recordDecision} from './mandate';
+import {healthAvailable} from './health-adapter';
 // Backlog MK-02 beyond free agents (baseball): trades and contract extensions are negotiated in stages on the shared
 // offer ledger instead of being settled on the spot. A trade proposal goes to the other club ('club' stage), which
 // answers within three days with accept, a counter (more cash) or a rejection with a reason; an extension goes to the
@@ -140,3 +142,28 @@ export function processTalks(g:Game):Game{
  g.news=g.news.slice(0,300);return g;
 }
 export const tradeDeadlineSoon=(g:Game,o:Offer)=>!!o.deadline&&o.deadline<=addDays(g.day,2);
+
+// Only a manager can opt in. Read every outstanding reservation again after each signature.
+export function runMandates(g:Game):Game{
+ if(!g.delegation?.rules||g.career?.mode!=='manager')return g;
+ const club=g.career.clubJob;if(!club)return g;
+ const current=()=>(g.offerBook?.offers||[]).filter(o=>o.club===club&&['pending','countered','agreed'].includes(o.status));
+ for(const item of current()){
+  const o=current().find(v=>v.id===item.id&&v.target===item.target&&v.status==='agreed');
+  if(!o||o.target.startsWith('staff:'))continue;
+  const move=talkKind(o)==='trade',task=move?'move':'sign';
+  if(!g.delegation?.rules?.[task])continue;
+  const p=g.players.find(p=>p.id===o.target);if(!p)continue;
+  const other=current().filter(y=>y!==o).reduce((a,y)=>a+y.reserve.cash,0);
+  const due=o.reserve.cash,cash=g.teams.find(t=>t.id===club)?.budget??-1,years=o.terms.years,wage=o.terms.wage;
+  const x={id:o.id,date:g.day,until:o.expires||o.deadline,person:p.name,cash,due,other,wage,old:p.salary,years,total:due+wage*Math.max(0,years-(talkKind(o)==='fa'?1:0)),eligible:healthAvailable(g,p)&&!(p.injuryUntil>g.day)&&(!move||!!packageOf(g,o)?.in.every(id=>g.players.some(y=>y.id===id&&y.team===o.seller&&!(y.injuryUntil>g.day)&&healthAvailable(g,y))))};
+  const decision=evaluate(g.delegation,task,x);
+  if(decision!=='auto'){recordDecision(g.delegation,task,x,decision);continue;}
+  try{const copy=structuredClone(g);
+    if(move)signTrade(copy,o.id);else if(talkKind(o)==='fa')signFreeAgentDeal(copy,o.id);else signExtension(copy,o.id);
+    Object.assign(g,copy);
+   recordDecision(g.delegation!,task,x,'auto');
+  }catch{recordDecision(g.delegation!,task,x,'rules');}
+ }
+ return g;
+}

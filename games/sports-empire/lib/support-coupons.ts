@@ -12,9 +12,9 @@ export type CouponPurpose='capital'|'sponsor'|'facility';
 export type CouponStatus='pending'|'claimed'|'declined'|'expired'|'refunded';
 // The fields the club games read are exactly these. `se` is Sports Empire's own bookkeeping and is not part of the contract.
 export type Coupon={id:string;seasonKey:string;edition:'public'|'private';mode:'player'|'sandbox';game:string;slot:number;clubId:string;clubName:string;amount:number;currency:string;purpose:CouponPurpose;issuedWeek:number;expiresWeek:number;status:CouponStatus;years?:number;facilityKey?:string;
- se?:{linkId:string;closedWeek?:number;reason?:'declined'|'expired'|'cancelled'|'unlinked'|'crisis'|'unverified';late?:boolean;hold?:'unlinked'|'expired';heldAt?:string}};
+ se?:{linkId:string;closedWeek?:number;reason?:'declined'|'expired'|'cancelled'|'unlinked'|'crisis'|'unverified';late?:boolean;conflict?:boolean;hold?:'unlinked'|'expired';heldAt?:string}};
 export type CouponBook={version:1;seq:number;list:Coupon[]};
-export type Receipt={id:string;status:'claimed'|'declined'};
+export type Receipt={amount?:number;purpose?:string;id:string;status:'claimed'|'declined'};
 type Book=(label:string,amount:number)=>void;
 export function ensureCoupons(s:State):CouponBook{const b=s.coupons??={version:1,seq:0,list:[]};b.list??=[];b.seq??=0;return b;}
 const hash=(t:string)=>{let n=2166136261;for(const c of t)n=Math.imul(n^c.charCodeAt(0),16777619);return (n>>>0).toString(36);};
@@ -79,13 +79,18 @@ export function reconcileCoupons(s:State,book:Book,now=new Date().toISOString())
  const b=s.coupons;if(!b?.list.length)return false;let changed=false;
  for(const c of b.list){
   const l=s.links.find(x=>x.id===c.se?.linkId),same=sameClub(c,l);
-  const r=same?(l!.snapshot.supportReceipts||[]).find(x=>x.id===c.id):undefined;
+  const receipts:Receipt[]=same?(l!.snapshot.supportReceipts||[]).filter(x=>x.id===c.id):[];
+  const r=receipts[0];
+  if(c.edition!==EDITION||receipts.some(v=>v.status!==r.status||(v.amount!==undefined&&v.amount!==c.amount)||(v.purpose!==undefined&&v.purpose!==c.purpose))){
+   if(c.status==='pending'&&!c.se?.conflict){hold(s,c,'unlinked',now);c.se!.conflict=true;changed=true;}
+   continue;
+  }
   if(c.status==='pending'){
    if(r?.status==='claimed'){unhold(c);claim(s,c,l);changed=true;}
    else if(r?.status==='declined'){unhold(c);refund(s,c,'declined','declined',book,'약정 거절');changed=true;}
    else if(c.se?.hold){
     // a snapshot read after the hold, with no receipt: the club never received it (it was no longer offered after the hold)
-    const held=Date.parse(c.se.heldAt||'');if(same&&Number.isFinite(held)&&readAt(l!)>held){const why=c.se.hold;unhold(c);refund(s,c,why==='expired'?'expired':'refunded',why,book,why==='expired'?'약정 만료':'연결 해제');changed=true;}
+    const held=Date.parse(c.se.heldAt||'');if(!c.se.conflict&&same&&Number.isFinite(held)&&readAt(l!)>held){const why=c.se.hold;unhold(c);refund(s,c,why==='expired'?'expired':'refunded',why,book,why==='expired'?'약정 만료':'연결 해제');changed=true;}
    }
    else if(!l){hold(s,c,'unlinked',now);changed=true;}
   }else if(c.status!=='claimed'&&r?.status==='claimed'&&!c.se?.late){
@@ -115,7 +120,7 @@ export function couponFeed(s:State,game?:string,mode?:'player'|'sandbox'){
 // Receipts as a club game stores them in its own state: parentSupport.receipts = [{id,status,...}]. Anything else is ignored.
 export function readReceipts(raw:unknown):Receipt[]|undefined{
  const list=(raw as {receipts?:unknown})?.receipts;if(!Array.isArray(list))return;const out:Receipt[]=[];
- for(const r of list.slice(-60)){const x=r as {id?:unknown;status?:unknown};if(typeof x?.id==='string'&&x.id.length<=120&&/^sc-(pub|prv)-/.test(x.id)&&(x.status==='claimed'||x.status==='declined'))out.push({id:x.id,status:x.status});}
+ for(const r of list.slice(-60)){const x=r as {amount?:number;purpose?:string;id?:unknown;status?:unknown};if(typeof x?.id==='string'&&x.id.length<=120&&/^sc-(pub|prv)-/.test(x.id)&&(x.status==='claimed'||x.status==='declined'))out.push({id:x.id,status:x.status,...(x.amount!==undefined?{amount:x.amount}:{}),...(x.purpose!==undefined?{purpose:x.purpose}:{})});}
  return out.length?out:undefined;
 }
 
@@ -125,7 +130,7 @@ export function readReceipts(raw:unknown):Receipt[]|undefined{
 // once, by id: the ids already credited are kept here, so a rescan, a reopened save or a relink never credits it again.
 export const DIVIDEND_RULES={keepIds:3000,history:60};
 export type Dividend={id:string;kind:'dividend';season:number;amount:number;currency:string;edition:'public'|'private';game:string;mode:'player'|'sandbox';clubId:string};
-export type DividendBook={version:1;seen:string[];total:number;byLink?:Record<string,number>;history:{week:number;link:string;name:string;season:number;amount:number;currency:string}[]};
+export type DividendBook={blocked?:string[];version:1;seen:string[];total:number;byLink?:Record<string,number>;history:{week:number;link:string;name:string;season:number;amount:number;currency:string}[]};
 export function readDividends(raw:unknown):Dividend[]|undefined{
  const list=(raw as {dividends?:unknown})?.dividends;if(!Array.isArray(list))return;const out:Dividend[]=[],tag=EDITION==='public'?'pub':'prv';
  for(const r of list.slice(-60)){const x=r as Record<string,unknown>;
@@ -140,13 +145,24 @@ export function ensureDividends(s:State):DividendBook{const d=s.dividends??={ver
 // (same game, club, and player mode) counts; sandbox careers never pay one.
 export function creditDividends(s:State,book:Book){
  let changed=false;const seen=new Set(s.dividends?.seen||[]);
+ // Reject all conflicting claims before applying any one of them, regardless of link order.
+ const signatures=new Map<string,string>(),blocked=new Set(s.dividends?.blocked||[]);
+ for(const l of s.links)for(const d of l.snapshot.supportDividends||[]){
+  if(d.edition!==EDITION||d.game!==l.game||d.clubId!==l.snapshot.teamId||d.mode!=='player'||l.snapshot.sandbox)continue;
+  const signature=JSON.stringify([d.game,d.clubId,d.season,d.amount,d.currency]);
+  if(signatures.has(d.id)&&signatures.get(d.id)!==signature&&!blocked.has(d.id)){
+   blocked.add(d.id);ensureDividends(s).blocked=[...blocked];changed=true;
+   s.reports.unshift({week:s.week,text:l.snapshot.name+' · '+d.id+' · ⚠'});
+  }
+  signatures.set(d.id,signature);
+ }
  for(const l of s.links){const list=l.snapshot.supportDividends;if(!list?.length)continue;const mode=l.snapshot.sandbox?'sandbox':'player';
-  for(const d of list){if(seen.has(d.id)||d.game!==l.game||d.clubId!==l.snapshot.teamId||d.mode!==mode||d.mode!=='player'||d.edition!==EDITION)continue;
+  for(const d of list){if(blocked.has(d.id)||!Number.isSafeInteger(d.amount)||d.amount<=0||seen.has(d.id)||d.game!==l.game||d.clubId!==l.snapshot.teamId||d.mode!==mode||d.mode!=='player'||d.edition!==EDITION)continue;
    const b=ensureDividends(s);seen.add(d.id);b.seen.push(d.id);b.total+=d.amount;(b.byLink??={})[l.id]=(b.byLink[l.id]||0)+d.amount;changed=true;
    book(`${l.snapshot.name} 모기업 배당 · ${d.season} 시즌`,d.amount);
    b.history.unshift({week:s.week,link:l.id,name:l.snapshot.name,season:d.season,amount:d.amount,currency:d.currency});
    s.reports.unshift({week:s.week,text:`${l.snapshot.name} 모기업 배당 수령 · ${d.season} 시즌 · ${d.currency} ${d.amount.toLocaleString('en-US')}`});}}
- if(changed){const b=s.dividends!;b.seen=b.seen.slice(-DIVIDEND_RULES.keepIds);b.history=b.history.slice(0,DIVIDEND_RULES.history);}
+ if(changed){const b=s.dividends!;b.history=b.history.slice(0,DIVIDEND_RULES.history);}
  return changed;
 }
 // Plan A, now through commitments: once a season, when the group meets the support conditions, a capital commitment is

@@ -169,13 +169,24 @@ const RESERVE = 'medicalreserve:';
  *  The user's club and national team keep theirs; they are recreated on demand by ensureNationalMatchDepth. */
 function releaseReserves(g: Career) {
   const own = new Set([g.club, 'national:' + g.national]), held = heldByUser(g), covered = new Set<string>(), kept = new Set<string>(), ids = new Set<string>();
+  // A legal lineup needs three local roles. Keep only the reserve slots
+  // actually needed to cover missing roles or the remaining residency quota.
+  const domestic = new Map<string, Set<string>>();
   for (const p of g.players) if (!p.id.startsWith(RESERVE)) {
-    if (p.team && p.native) covered.add(p.team + '|' + p.role);
+    if (p.team) {
+      if (!domestic.has(p.team)) domestic.set(p.team,new Set());
+      if (p.native) domestic.get(p.team)!.add(p.role);
+      covered.add(p.team + '|' + p.role);
+    }
     if (p.nationality) covered.add('national:' + p.nationality + '|' + p.role);
   }
   for (const p of g.players.filter(p => p.id.startsWith(RESERVE)).sort((a, b) => b.rating - a.rating || (a.id < b.id ? -1 : 1))) {
     if (own.has(p.team) || held.has(p.id) || p.loan) continue;
     const key = p.team + '|' + p.role;
+    const local=domestic.get(p.team);
+    if (local && local.size<3 && !local.has(p.role) && p.native) {
+      local.add(p.role); kept.add(key); continue;
+    }
     if (covered.has(key) || kept.has(key)) ids.add(p.id); else kept.add(key);
   }
   removePlayers(g, ids);
@@ -221,6 +232,10 @@ export function settleEsportsRetirements(g: Career) {
     if (signed) {
       do { nextId++; } while (ids.has('academy:' + g.year + ':' + nextId));
       successor = newAcademyPlayer(g, p, nextId); ids.add(successor.id);
+      const owner=club(p.team);
+      if(owner && p.team!==g.club && !p.native && g.players.filter(q=>q.team===p.team&&q.native&&!q.id.startsWith(RESERVE)).length<4){
+        successor.homeRegion=owner.league;successor.nationality=owner.nation;successor.residency=owner.nation;successor.native=true;
+      }
       g.players.push(successor);
     }
     const alternate = other && (!successor || other.rating >= successor.rating) ? other : successor;

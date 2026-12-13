@@ -11,6 +11,7 @@ import {officeOverview} from './board-adapter';
 import {financialCrisis,jobSearch} from './board-trust';
 import {contractCost} from './market-value';
 export {contractCost};
+import {aiQuote,settleSigning} from './ai-plans';
 import {CLUBS,nameOf} from './catalog';
 import {makePromise,promiseWageCut,PROMISE_RULE,type PromiseKind} from './role-promises';
 
@@ -38,7 +39,7 @@ const rounds=(s:GameState,id:string)=>list(s).filter(o=>o.player===id&&o.year===
 /** A rival club interested in the same player: AI clubs with room in their budget and a weaker player in his role. */
 function rivalFor(s:GameState,p:Player,kind:OfferKind,salary:number){
  if(kind==='renew'||p.rating<74)return;const pick=hash(s.id+':rival:'+p.id+':'+s.year);if(pick>.4)return;
- const rivals=CLUBS.filter(c=>c.id!==s.club&&c.id!==p.team&&!c.guest&&c.cash>salary*2&&s.players.filter(q=>q.team===c.id&&q.role===p.role).every(q=>q.rating<p.rating-2));
+ const rivals=CLUBS.filter(c=>c.id!==s.club&&c.id!==p.team&&!c.guest&&aiQuote(s,p,c.id,Math.max(salary,wageDemand(s,p,kind)),kind)&&s.players.filter(q=>q.team===c.id&&q.role===p.role).every(q=>q.rating<p.rating-2));
  return rivals.length?rivals[Math.floor(hash(s.id+':club:'+p.id)*rivals.length)].id:undefined;}
 export function makeOffer(s:GameState,id:string,kind:OfferKind,salary:number,years:number,promise?:PromiseKind){
  if(promise!==undefined&&!(promise in PROMISE_RULE))throw Error('출전 약속을 확인하세요.');
@@ -71,30 +72,45 @@ function close(s:GameState,o:Offer,status:OfferStatus,reason?:string){o.status=s
 export function withdrawOffer(s:GameState,id:string){const o=pendingOffers(s).find(x=>x.id===id);if(!o)throw Error('철회할 제안을 찾지 못했습니다.');close(s,o,'withdrawn','감독이 철회');o.seen=true;log(s,`${o.handle} 제안 철회 · 예약 해제`);}
 export function markOffersSeen(s:GameState){for(const o of answeredOffers(s))o.seen=true;}
 /** The answer of one offer on its answer day. Deterministic for the save (no reroll by reloading). */
-function answer(s:GameState,o:Offer){
+import {evaluate,record as recordDecision} from './mandate';
+import {healthAvailable} from './health-adapter';
+export function approveOffer(s:GameState,id:string){
+ const o=pendingOffers(s).find(v=>v.id===id);
+ if(!o||s.day<o.respondBy||s.mode!=='manager'||s.year!==o.year)return;
+ answer(s,o,true);
+}
+function answer(s:GameState,o:Offer,approved=false){
  const p=s.players.find(x=>x.id===o.player);
  if(!p){close(s,o,'rejected','선수 정보가 없습니다.');return;}
  if(o.kind==='renew'?p.team!==s.club:p.team!==o.from){close(s,o,'rejected',p.team===s.club?'이미 우리 구단과 계약했습니다.':`${p.team?nameOf(p.team):'자유계약'} 상태로 바뀌어 협상이 끝났습니다.`);return;}
+ if(p.loan){close(s,o,'rejected','임대 중인 선수는 원소속 구단과 협상할 수 없습니다.');return;}
  if(o.kind!=='renew'&&p.team&&s.players.filter(q=>q.team===p.team&&q.role===p.role&&q.id!==p.id).length===0){close(s,o,'rejected','상대 구단이 포지션 대체 선수가 없어 거절했습니다.');return;}
  // HR-01: a promise of playing time is worth part of the wage to the player
  const demand=Math.round(wageDemand(s,p,o.kind)*(1-promiseWageCut(o.promise))/1000)*1000;
- if(o.rival){const rivalWage=Math.round(demand*(1+hash(o.id+':bid')*.15)/1000)*1000;
-  if(o.salary<rivalWage){const rival=o.rival;
+ if(o.rival&&o.kind!=='renew'){const rivalWage=Math.round(wageDemand(s,p,o.kind)*(1+hash(o.id+':bid')*.15)/1000)*1000;
+  if(o.salary<rivalWage&&settleSigning(s,p,o.rival,rivalWage,o.kind,o.id)){const rival=o.rival;
    // the rival signs him: every other open offer for this player closes with the same reason
-   p.team=rival;p.salary=rivalWage;p.contractEnd=(s.year+2)+'-11-16';p.contractLabel=p.contractEnd;delete p.loan;
+
    for(const x of pendingOffers(s).filter(x=>x.player===p.id))close(s,x,'rejected',`경쟁 구단 ${nameOf(rival)}의 조건을 선택했습니다.`);
    log(s,`${p.handle} ${nameOf(rival)} 이적 · 경쟁 제안`);return;}}
  if(o.salary<demand){close(s,o,'rejected',`연봉 조건 거절 · 요구 연봉 ${usd(demand)}`);o.ask=demand;return;}
+ const task=o.kind==='renew'||!o.from?'sign':'move',d=s.delegation;
+ const x={id:o.id,date:String(s.day).padStart(3,'0'),until:String(Math.min(365,o.respondBy+7)).padStart(3,'0'),person:p.handle,cash:s.cash,due:o.fee,other:reserved(s).fee-o.fee,wage:o.salary,old:p.salary,years:o.years,total:o.fee+o.salary*o.years,eligible:s.mode==='manager'&&p.injuredUntil<=s.day&&healthAvailable(s,p)};
+ if(d?.rules?.[task]){
+  if(x.date>x.until){close(s,o,'expired');return;}
+  const vote=evaluate(d,task,x);
+  if(!approved&&vote!=='auto'){recordDecision(d,task,x,vote);return;}
+ }
  // accepted: release the reservation and sign through the same rules as before (budget, registration window)
  close(s,o,'accepted');
- try{transfer(s,o.player,o.kind,o.salary,o.years,false,o.fee);if(o.promise)makePromise(s,p,o.promise);}
+ try{transfer(s,o.player,o.kind,o.salary,o.years,false,o.fee);if(o.promise)makePromise(s,p,o.promise);if(!approved&&d?.rules?.[task])recordDecision(d,task,x,'auto');}
  catch(e){o.status='rejected';o.reason=(e as Error).message;delete o.ask;}
 }
 /** Daily step (engine.dayEconomy): answer the offers whose day has come; close offers for players who moved. */
 export function marketDay(s:GameState){
  if(!s.offers)return;
  for(const o of s.offers.list)if(o.status==='pending'&&o.buyer&&o.buyer!==s.club)close(s,o,'expired','시즌이 끝나 제안이 만료되었습니다.');
- for(const o of pendingOffers(s)){if(o.year!==s.year){close(s,o,'expired','시즌이 끝나 제안이 만료되었습니다.');continue;}if(s.day>=o.respondBy)answer(s,o);}
+ for(const o of pendingOffers(s)){if(o.status!=='pending')continue;if(o.year!==s.year){close(s,o,'expired','시즌이 끝나 제안이 만료되었습니다.');continue;}if(s.day>=o.respondBy)answer(s,o);}
 }
 /** Season close: every open offer expires and its reservation is released. */
 export function expireOffers(s:GameState){for(const o of pendingOffers(s))close(s,o,'expired','시즌이 끝나 제안이 만료되었습니다.');if(s.offers)s.offers.list=s.offers.list.slice(0,60);}
