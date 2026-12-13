@@ -33,20 +33,20 @@
       "version": "v53-public.17",
       "kind": "portable",
       "entry": "www/index.html",
-      "bytes": 260995296,
-      "sha256": "6dd85445130a9d1b0ca709bcdf2a8aceab37710d12868f3da49787e3d9495d7d",
+      "bytes": 260995624,
+      "sha256": "a852c5c2e37983d654059e73f61ca7eabe0fdd2fec97b3fc72883fbfc36b0732",
       "file": "chronica-divina-v53-public.17.lgm"
     },
     {
       "edition": "public",
       "id": "colliding-worlds",
       "title": "The Colliding Worlds",
-      "version": "2.5.2-public.21",
+      "version": "2.5.2-public.22",
       "kind": "static",
       "entry": "index.html",
-      "bytes": 69984641,
-      "sha256": "47615346fd176ecc24e7796ddae6d8ebccdb3ad735aa2b603d6c99da96fac5f9",
-      "file": "colliding-worlds-2.5.2-public.21.lgm"
+      "bytes": 70016087,
+      "sha256": "e19ae5a82f4c9af1a9c937481fbb29d3bafd281924e360c5c780e30cf8f84286",
+      "file": "colliding-worlds-2.5.2-public.22.lgm"
     },
     {
       "edition": "public",
@@ -134,7 +134,7 @@
     "bluewater-command-v32-public.11.lgm",
     "catalog.json",
     "chronica-divina-v53-public.17.lgm",
-    "colliding-worlds-2.5.2-public.21.lgm",
+    "colliding-worlds-2.5.2-public.22.lgm",
     "dugout-manager-v42-public.26.lgm",
     "e-champion-manager-v27-public.26.lgm",
     "gridiron-manager-v36-public.27.lgm",
