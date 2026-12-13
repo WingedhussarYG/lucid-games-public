@@ -1,0 +1,40 @@
+name: Growth decomposition and recruitment coverage through season 20 (public)
+on:
+  push:
+    branches: [qa/public-trend42]
+permissions: {contents: read}
+jobs:
+  seasons:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 155
+    strategy:
+      fail-fast: false
+      matrix:
+        sport: [e-champion, touchline]
+    defaults:
+      run:
+        working-directory: tools/release-ci
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Two independent careers
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund --ignore-scripts
+          export TEST_DEPS="$PWD"
+          g="${{ matrix.sport }}"
+          root="$GITHUB_WORKSPACE/games/$g-manager"
+          ln -s "$TEST_DEPS/node_modules" "$root/node_modules"
+          if [ "$g" = "touchline" ]; then
+            node check.mjs "$root" qa42/recruit.ts
+          else
+            python3 qa42/observe.py "$root"
+            node check.mjs "$root" qa42/trend.ts 0 20 & a=$!
+            node check.mjs "$root" qa42/trend.ts 1 20 & b=$!
+            bad=0
+            wait "$a" || bad=1
+            wait "$b" || bad=1
+            exit "$bad"
+          fi
