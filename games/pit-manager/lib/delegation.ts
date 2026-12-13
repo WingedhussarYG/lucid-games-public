@@ -1,3 +1,4 @@
+import {respond} from './staff-desk';
 // Backlog CM-05: the user's delegation scope for auto-progress (kept apart from work-items so the save check has no game imports).
 import {rulesOf,type Mandate} from './mandate';
 export type Delegation=Mandate&{v:1;stopOn:{injury:boolean;contract:boolean;research:boolean;cap:boolean};cashFloor:number};
@@ -11,6 +12,7 @@ export function readDelegation(raw:unknown):Delegation{
 }
 /** Change the scope from a command (only known flags and a finite floor are taken). */
 export function setDelegation<G extends {delegation?:Delegation}>(g:G,patch:Record<string,unknown>):G{
+ if('response' in patch){respond(g,patch.response);return g;}
  const d=readDelegation(g.delegation),stop={...d.stopOn};for(const k of Object.keys(stop) as (keyof Delegation['stopOn'])[])if(typeof patch[k]==='boolean')stop[k]=patch[k] as boolean;
  let floor=d.cashFloor;if(patch.cashFloor!==undefined){const v=Number(patch.cashFloor);if(!Number.isFinite(v)||v<0||v>1e12)throw Error('최소 잔고를 확인하세요.');floor=Math.round(v);}
  g.delegation={...d,...(patch.rules?{rules:rulesOf(patch.rules)}:{}),v:1,stopOn:stop,cashFloor:floor};return g;

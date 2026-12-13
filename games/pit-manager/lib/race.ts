@@ -104,6 +104,12 @@ export function raceTick(g:Game){const r=g.weekend?.race;if(!r||r.finished)retur
  if(r.elapsed>=r.weather.nextChange){r.weather.nextChange=r.elapsed+650+random(r)*1500;const before=r.weather.target;r.weather.target=random(r)<tr.rainChance?clamp(random(r)*1.1,0,1):0;if(Math.abs(before-r.weather.target)>.2)event(r,r.weather.target>.2?'빗방울이 굵어집니다. 젖은 노면 전략을 확인하세요.':'비가 잦아들고 노면이 마르기 시작합니다.','weather');}
  r.weather.wetness+=clamp(r.weather.target-r.weather.wetness,-.0008,.0015);
  if(r.flag!=='green'&&r.elapsed>=r.flagUntil){event(r,'그린 플래그. 레이스가 재개됩니다.','flag');r.flag='green';}
+ // A weather interruption belongs to the track, irrespective of how many drivers are still running.
+ if(r.weather.wetness<.82&&r.weather.interrupted)delete r.weather.interrupted;
+ if(r.flag==='green'&&r.weather.wetness>.92&&!r.weather.interrupted&&random(r)<.0008){
+  r.weather.interrupted=true;r.flag='red';r.greenLapClean=false;r.greenStreak=0;r.flagUntil=r.elapsed+150;
+  event(r,'폭우로 레드 플래그. 레이스 일시 중단.','flag');
+ }
  if(r.flag==='red'){r.redTotal++;if(r.elapsed>=(r.kind==='sprint'?5400:10800))finishRace(g,true);return;}
  const prior=[...r.cars].filter(c=>c.status==='running').sort((a,b)=>b.distance-a.distance),old=new Map(r.cars.map(c=>[c.driver,c.distance]));
  for(let index=0;index<prior.length;index++){
@@ -145,7 +151,6 @@ export function raceTick(g:Game){const r=g.weekend?.race;if(!r||r.finished)retur
    const hazard=(1+(100-t.car.reliability)*.04+c.damage*.08+Math.max(0,t.car.engineUses[c.seat]-5)*.4)*(c.strategy.pace==='push'?1.35:.85)*(wet>.2?1.4:1);
    if(r.flag==='green'&&random(r)<.000007*hazard){c.status='retired';c.reason=random(r)<.5?'기계 고장':'충돌';c.speed=0;event(r,`${d.short} 리타이어 · ${c.reason}`,'flag');if(random(r)<.7){r.flag=random(r)<.68?'SC':'VSC';r.flagUntil=r.elapsed+(r.flag==='SC'?130:65);r.greenLapClean=false;r.greenStreak=0;event(r,r.flag==='SC'?'세이프티카 출동 · 추월 금지':'버추얼 세이프티카 · 감속','flag');}continue;}
    if(r.flag==='green'&&random(r)<.000003*(c.strategy.pace==='push'?2:1)){c.penalty+=5;event(r,`${d.short} 트랙 리밋 위반 · 5초 페널티`,'penalty');}
-   if(wet>.92&&r.flag==='green'&&random(r)<.0008){r.flag='red';r.greenLapClean=false;r.greenStreak=0;r.flagUntil=r.elapsed+150;event(r,'폭우로 레드 플래그. 레이스 일시 중단.','flag');}
    if(frac<.88&&((c.distance%tr.length)/tr.length)>=.88&&!r.checkered){const tyre=choosePit(c,r,tr);if(tyre){const lapIndex=Math.floor(c.distance/tr.length),entry=lapIndex*tr.length+tr.length*.88,exit=(lapIndex+1)*tr.length+tr.length*.06;const normal=(exit-entry)/(tr.length/Math.max(70,tr.lapTime));const crew=staffSkill(g,t,'pit');const pending=c.penalty-c.penaltyServed;let duration=normal+tr.pitLoss+(100-crew)*.045-(t.facilities.pitCentre-3)*.2+pending;const serviceDelta=service(g,t,r.initialSeed,c.seat,c.stops);
      const arrival=(duration-pending-3)*.5,stall=r.cars.find(o=>o.team===c.team&&o.driver!==c.driver&&o.pit)?.pit;
      const wait=stall?queueDelay(arrival,(stall.ready??(stall.duration-3)*.5)+3-stall.elapsed):0;

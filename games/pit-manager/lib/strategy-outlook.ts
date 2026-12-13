@@ -1,3 +1,4 @@
+import {forecastField} from './field-outlook';
 // Pit / tyre / weather / traffic strategy outlook (backlog GP-04).
 // It drives the same lap and wear functions as the race (race.ts tyreLoss, wearRate, paceOffset, pitStopLoss, setupLoss)
 // over a dry race, with the team's own practice estimate of tyre wear — never the hidden true value — and reports a
@@ -7,7 +8,7 @@ import {crewStats} from './crew';
 import type {CompoundPlan,Game,Tyre} from './types';
 import {driverOf,teamOf,trackOf} from './common';
 import {insightOf,paceOffset,paceTime,pitStopLoss,setupLoss,tyreLoss,wearRate,wearSpread} from './race';
-export type OutlookOption={rainTime?:number;scTime?:number;vscTime?:number;wait?:number;teamLoss?:number;key:string;start:Tyre;plan:CompoundPlan[];stops:number;/** Race time (s) with the central wear estimate. */time:number;low:number;high:number;/** Lowest tyre condition reached with the slow wear estimate. */minWear:number;/** false: the race would call the car in for an extra stop the plan does not list. */valid:boolean};
+export type OutlookOption={expected?:number;queue?:number;joint?:number;rainTime?:number;scTime?:number;vscTime?:number;wait?:number;teamLoss?:number;key:string;start:Tyre;plan:CompoundPlan[];stops:number;/** Race time (s) with the central wear estimate. */time:number;low:number;high:number;/** Lowest tyre condition reached with the slow wear estimate. */minWear:number;/** false: the race would call the car in for an extra stop the plan does not list. */valid:boolean};
 export type Outlook={driver:string;options:OutlookOption[];best:number;confidence:number;wearEstimate:number;spread:number;rain:number;safetyCar:number;traffic:number;pitLoss:number;wet:boolean};
 const SEQUENCES:Tyre[][]=[['M','H'],['H','M'],['S','H'],['S','M'],['M','H','M'],['S','M','H'],['S','H','M'],['M','H','H'],['H','M','S']];
 /** Three-stop plans from the sets this driver still has, only tried when no plan above gets through the race
@@ -89,6 +90,7 @@ export function strategyOutlook(g:Game,id:string):Outlook|null{
  for(const seq of SEQUENCES)consider(seq);
  if(!options.some(o=>o.valid))for(const seq of threeStop(stock))consider(seq);
  options.sort((a,b)=>Number(b.valid)-Number(a.valid)||a.time-b.time);
+ const field=forecastField(g,id);
  for(const option of options.slice(0,5)){
   const trial=(event:Scenario)=>scenarioPlan(g,id,option.start,option.plan,event);
   const L=tr.laps,mid=option.plan[0]?.lap??Math.round(L/2);
@@ -96,11 +98,11 @@ export function strategyOutlook(g:Game,id:string):Outlook|null{
   const sc=trial({flag:[mid,mid+1,'SC'],trafficGap:3});
   const vsc=trial({flag:[mid,mid,'VSC'],trafficGap:2}),stack=trial({});
   Object.assign(option,{rainTime:rain.time,scTime:sc.time,vscTime:vsc.time,wait:stack.wait,teamLoss:stack.teamLoss});
-  // The recorded finish time can be one lap shorter when the leader takes the flag.
-  const straightShare=tr.profile.filter(x=>x>1.12).length/tr.profile.length;
-  const quickLap=option.time/L;
-  option.low=Math.min(option.low,sc.time,vsc.time,stack.time,(option.time-quickLap)/(1+.035*straightShare+(w.strategies[id]?.energy==="deploy"?.025:0)));
-  option.high=Math.max(option.high,sc.time,vsc.time,stack.time,...(tr.rainChance||w.wet?[rain.time]:[]));
+  const projection=field.estimate(option.start,option.plan);
+  option.expected=projection.expected;option.queue=projection.queue;option.joint=projection.joint;
+  option.low=Math.min(projection.lower,option.time-traffic*option.stops);
+  option.high=Math.max(projection.upper,option.time,sc.time,vsc.time,stack.time);
  }
- return {driver:id,options:options.slice(0,5),best:options[0]?.time??0,confidence:info.tyreConfidence,wearEstimate:estimate,spread,rain:tr.rainChance,safetyCar:SAFETY_CAR,traffic,pitLoss:pitStopLoss(g,d.team),wet:w.wet};
+ const recommended=options.slice(0,5);
+ return {driver:id,options:recommended,best:recommended[0]?.expected??0,confidence:info.tyreConfidence,wearEstimate:estimate,spread,rain:tr.rainChance,safetyCar:field.flagRate,traffic,pitLoss:pitStopLoss(g,d.team),wet:w.wet};
 }

@@ -89,3 +89,27 @@ test('incompatible restored receipts are held, never reissued',()=>{
  const cash=[];L.creditDividends(a,(l,x)=>cash.push(x));a.links[0].snapshot.supportDividends=[d];
  L.creditDividends(a,(l,x)=>cash.push(x));assert.equal(cash.length,0);
 });
+
+test('two device journals converge through reordered claim, decline, expiry and cancellation',()=>{
+ const copy=x=>JSON.parse(JSON.stringify(x));
+ for(const action of ['cancel','expire','none'])for(const state of ['claimed','declined'])for(const first of [true,false]){
+  const ledger=[],book=(_,v)=>ledger.push(v);
+  const seed=group();L.setSupportPolicy(seed,'b','off');L.autoCommitments(seed,book);
+  const id=issued(seed,'a')[0].id,amount=issued(seed,'a')[0].amount;
+  let a=copy(seed),b=copy(seed);
+  b.links[0].snapshot.supportReceipts=[{id,status:state,amount}];
+  const sync=()=>{a=copy(a);a.links[0].snapshot=copy(b.links[0].snapshot);L.reconcileCoupons(a,book)};
+  if(first)sync();
+  if(action==='cancel'&&!first)L.cancelCoupon(a,id,book);
+  if(action==='expire'){a.week=issued(a,'a')[0].expiresWeek+1;L.settleCoupons(a,book)}
+  sync();a.links[0].snapshot=copy(seed.links[0].snapshot);L.reconcileCoupons(a,book);sync();sync();
+  assert.equal(ledger.reduce((n,v)=>n+v,0),state==='claimed'?-amount:0);
+  assert.equal(a.support?.links.a?.paid||0,state==='claimed'?amount:0);
+  assert.equal(L.couponFeed(a).coupons.filter(x=>x.id===id).length,0);
+ }
+});
+test('surviving receipts rebuild an incomplete dividend index without crediting twice',()=>{
+ const a=group(),book=[],post=(_,n)=>book.push(n);a.links[0].snapshot.supportDividends=[dv('dv-pub-x-2026',2026,341000)];
+ L.creditDividends(a,post);const b=JSON.parse(JSON.stringify(a));b.dividends.seen=[];
+ L.creditDividends(b,post);L.creditDividends(b,post);assert.deepEqual(book,[341000]);assert.equal(b.dividends.seen.length,1);
+});
