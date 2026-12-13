@@ -38,7 +38,7 @@ export function available(g:Game,club=g.teamId,except?:string){
  const t=teamOf(g,club),r=reservedTotals(g.faOffers,club,except),cap=capBreakdown(g,club),trades=reservedTotals(g.tradeTalks?.book,club).budget;
  return g.career.sandbox&&club===g.teamId?{budget:Infinity,cash:Infinity,reserved:r}:{budget:Math.max(0,cap.limit-cap.total-r.budget-trades),cash:Math.max(0,t.budget-r.cash),reserved:r};
 }
-function checkTerms(t:OfferTerms){if(!Number.isInteger(t.years)||t.years<1||t.years>4)throw Error('계약 기간은 1~4년입니다.');if(t.wage<MIN_SALARY)throw Error('연봉은 리그 최저 연봉 이상이어야 합니다.');if(t.bonus<0||t.bonus>t.wage*t.years)throw Error('계약금을 확인하세요.');}
+function checkTerms(t:OfferTerms){if(!Number.isSafeInteger(t.wage)||!Number.isSafeInteger(t.bonus)||!Number.isInteger(t.years)||t.years<1||t.years>4)throw Error('계약 기간은 1~4년입니다.');if(t.wage<MIN_SALARY)throw Error('연봉은 리그 최저 연봉 이상이어야 합니다.');if(t.bonus<0||t.bonus>t.wage*t.years)throw Error('계약금을 확인하세요.');}
 function userClub(g:Game){if(g.match)throw Error('진행 중인 경기를 먼저 확정하세요.');if(g.career.mode==='owner')throw Error('구단 운영 모드에서는 선수 영입을 감독과 스카우트진에 맡기세요.');if(!g.career.job||g.career.job!==g.teamId)throw Error('먼저 팀에 부임하세요.');const t=teamOf(g);if(t.league!=='AGL')throw Error('AGL 자유계약 선수만 선택하세요.');return t;}
 export function submitFaOffer(g:Game,playerId:string,t?:OfferTerms):Game{
  const team=userClub(g),p=g.players.find(x=>x.id===playerId);if(!p||p.team!=='FA')throw Error('AGL 자유계약 선수만 선택하세요.');
@@ -46,15 +46,18 @@ export function submitFaOffer(g:Game,playerId:string,t?:OfferTerms):Game{
  g.faOffers=submitOffer(g.faOffers,{club:team.id,target:p.id,seller:'FA',day:g.day,terms:offer,reserve:reserveOf(offer),stages:STAGES,available:available(g)}).book;
  return g;
 }
-export function reviseFaOffer(g:Game,id:string,t:OfferTerms):Game{userClub(g);const offer={...t,fee:0};checkTerms(offer);g.faOffers=reviseOffer(g.faOffers,id,g.day,offer,reserveOf(offer),available(g,g.teamId,id)).book;return g;}
-export function withdrawFaOffer(g:Game,id:string):Game{userClub(g);g.faOffers=withdrawOffer(g.faOffers,id,g.day).book;return g;}
+export function reviseFaOffer(g:Game,id:string,t:OfferTerms):Game{userClub(g);const original=g.faOffers?.offers.find(x=>x.id===id&&x.club===g.teamId);
+ if(!original||!g.players.some(x=>x.id===original.target&&x.team==='FA'))throw Error('제안을 찾을 수 없습니다.');
+ const offer={...t,fee:0};checkTerms(offer);g.faOffers=reviseOffer(g.faOffers,id,g.day,offer,reserveOf(offer),available(g,g.teamId,id)).book;return g;}
+export function withdrawFaOffer(g:Game,id:string):Game{userClub(g);if(!g.faOffers?.offers.some(x=>x.id===id&&x.club===g.teamId))throw Error('제안을 찾을 수 없습니다.');g.faOffers=withdrawOffer(g.faOffers,id,g.day).book;return g;}
 /** Sign an agreed offer: the reservation is released and the bonus is paid in the same update. */
 export function signFaOffer(g:Game,id:string):Game{
- userClub(g);const o=(g.faOffers?.offers||[]).find(x=>x.id===id);if(!o||o.status!=='agreed')throw Error('합의된 제안만 계약할 수 있습니다.');
+ userClub(g);const o=(g.faOffers?.offers||[]).find(x=>x.id===id);if(!o||o.club!==g.teamId||o.status!=='agreed')throw Error('합의된 제안만 계약할 수 있습니다.');
+ const completed=completeOffer(g.faOffers,id,g.day).book;
  // A failed signing throws before anything changes, and the caller discards the draft: the offer stays agreed.
  signFreeAgent(g,o.target,o.terms.years,{salary:o.terms.wage,bonus:o.terms.bonus});
  const promised=o.terms.extra?.promise,signed=g.players.find(p=>p.id===o.target);if(signed&&promised)addPromise(g,signed,promised===2?'starter':'rotation','fa');
- g.faOffers=completeOffer(g.faOffers,id,g.day).book;return g;
+ g.faOffers=completed;return g;
 }
 /** Computer clubs at the same cap and cash rules: the best one that needs the position and can afford the ask. */
 function rivalFor(g:Game,p:Player,o:Offer){

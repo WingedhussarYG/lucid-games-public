@@ -20,7 +20,7 @@ function useRaceView():View{
  useEffect(()=>{setCameraState(race3dPrefs.camera('tv'));if(race3dPrefs.view()==='3d'){if(webglSupported())setMode('3d');else setNotice('unsupported');}},[]);
  const choose=useCallback((next:RaceViewMode)=>{if(next==='3d'&&!webglSupported()){setNotice('unsupported');setMode('2d');return;}setNotice('');setMode(next);race3dPrefs.setView(next);},[]);
  const setCamera=useCallback((name:string)=>{setCameraState(name);race3dPrefs.setCamera(name);},[]);
- const fail=useCallback((reason:'unsupported'|'slow')=>{setMode('2d');setNotice(reason);race3dPrefs.setView('2d');},[]);
+ const fail=useCallback((reason:'unsupported'|'slow')=>{setMode('2d');setNotice(reason);},[]);
  const lowered=useCallback(()=>setNotice('lower'),[]);
  return useMemo(()=>({mode,camera,notice,choose,setCamera,fail,lowered}),[mode,camera,notice,choose,setCamera,fail,lowered]);
 }

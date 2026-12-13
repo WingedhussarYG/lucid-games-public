@@ -1,11 +1,11 @@
 import {mediaKey as digest,type WorldMedia} from './world-media';
-import {farmLine} from './development-league';
+import {farmLine,farmReport} from './development-league';
 import {knowledge} from '@/lib/scouting';
 const sport:string='D',goals:Record<string,number>={SP:5,RP:7,C:2,'1B':1,'2B':1,'3B':1,SS:1,LF:1,CF:1,RF:1,DH:1};
 const assess=(g:any,p:any,prospect:any):any=>knowledge(g,p);
 const unit=(p:any):any=>p.pos;
 const group=(p:any):any=>['AAA','AA','A','Rookie','reserve'].includes(p.level)?p.level:'';
-const expiry=(g:any,p:any,terms:any,team:any):any=>p.team==='FA'?'':(p.contractEnd+1)+'-02-28';
+const expiry=(g:any,p:any,terms:any,team:any):any=>p.team==='FA'?'':new Date(Date.UTC(p.contractEnd+1,2,0)).toISOString().slice(0,10);
 const foreign=(p:any,team:any,g:any):any=>!!team&&!!p.nation&&p.nation!==team.nation;
 const historyOf=(p:any):any=>p.pos==='SP'||p.pos==='RP'?Math.floor(p.stats.outs/3)+'.'+p.stats.outs%3+' IP · '+p.stats.ks+' K':p.stats.pa+' PA · '+p.stats.hr+' HR';
 const applicants=(g:any,team:any):any=>(g.world?.drafts||[]).filter((d:any)=>!d.complete&&d.league===team?.league&&d.year===g.year).flatMap((d:any)=>d.candidates.filter((c:any)=>!c.selectedBy).map((c:any)=>c.player));
@@ -55,11 +55,12 @@ export function report(g:any,locale:string,localiseText:(v:any)=>string,t:(k:str
   if(promote)used.add(p.role);
   return (promote?'↑ '+t('next')+' · ':'')+t(p.farm)+' · '+ownedStats(p)+(p.available?'':' · —');
  });
+ reserves.unshift(...farmReport(g,club).map(r=>t(r.level)+' · '+r.summary));
  const horizon=(n:number)=>{const date=new Date(now);const day=date.getUTCDate();date.setUTCDate(1);date.setUTCMonth(date.getUTCMonth()+n);date.setUTCDate(Math.min(day,new Date(Date.UTC(date.getUTCFullYear(),date.getUTCMonth()+1,0)).getUTCDate()));return date.toISOString().slice(0,10);};
  const bounds=[1,3,6,12].map(n=>({n,end:horizon(n)}));
  const renew=mine.filter(p=>p.end&&p.end>=now&&p.end<=bounds[3].end&&!p.locked).sort((a,b)=>a.end.localeCompare(b.end)).map(p=>{
   const left=Math.ceil((Date.parse(p.end)-Date.parse(now))/86400000);
-  return t('m'+bounds.find(b=>p.end<=b.end)!.n)+' · '+line(p)+' · '+p.end+' ('+left+t('days')+')'+(['D','F','P'].includes(sport)?' · '+t('estimate'):'');
+  return t('m'+bounds.find(b=>p.end<=b.end)!.n)+' · '+line(p)+' · '+p.end+' ('+left+t('days')+')';
  });
  const youth=mine.filter(p=>(p.age&&p.age<=(sport==='E'?20:sport==='P'?23:22))||p.id.startsWith('academy:')&&p.age<=21).sort((a,b)=>b.potential-a.potential||b.ability-a.ability);
  const top=candidates.filter(p=>p.ability>0&&((urgent(p)?.lack||0)>0||p.ability>=(urgent(p)?.best||0)-4));
@@ -103,7 +104,7 @@ export function dispatchReports(g:any,m:WorldMedia,today:string,club:string){
    const when=prev&&prev<at?at:today;
    const key=when+'|m'+n;
    const group=alerts.get(key)||[];
-   group.push([p.handle||p.name,p.pos||p.role,due].join(' · ')+(['D','P','F'].includes(sport)?' · ~':''));alerts.set(key,group);
+   group.push([p.handle||p.name,p.pos||p.role,due].join(' · '));alerts.set(key,group);
    if(!prev||prev>=at)break;
   }
  }

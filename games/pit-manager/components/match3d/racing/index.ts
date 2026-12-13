@@ -50,7 +50,7 @@ const LITE_BEYOND=110,MARK_FROM=200,MARK_MAX=9;
 /** Ground material: drawn on both sides, pulled towards the camera by `lift` steps so layers never flicker. */
 const ground=(colour:string,lift=0)=>new MeshLambertMaterial({color:new Color(colour),side:DoubleSide,polygonOffset:lift>0,polygonOffsetFactor:-lift,polygonOffsetUnits:-lift*2});
 
-import {frontRows,signs,tierTexture} from '../core/terrace';
+import {upperRows,frontRows,signs,tierTexture} from '../core/terrace';
 import {MeshBasicMaterial as ScreenMaterial} from '../core/three';
 export function createRace3D(setup:RaceSetup):RaceView{
  const pts=setup.points;
@@ -113,7 +113,8 @@ export function createRace3D(setup:RaceSetup):RaceView{
   enclosure(.4,.5,16,x,12.47,sideAt+8,'#b8bbc2');
  }
  const people=frontRows([{x:0,y:1.4,z:sideAt,angle:Math.PI,length:152}],stands);
- grand.add(people);
+ const upper=upperRows([{x:0,y:1.4,z:sideAt,angle:Math.PI,length:152,depth:15.7,slope:.625}],stands);
+ grand.add(people,upper);
  for(const sign of [-1,1])enclosure(1,7,1,0,3.5,sign*(TRACK/2+KERB+2),'#c8cccd');
  enclosure(1.2,2.5,TRACK+2*KERB+5,0,7.25,0,'#202838');
  brands.run(77,sideAt-.8,-77,sideAt-.8,.05,1.55,8);
@@ -142,10 +143,10 @@ export function createRace3D(setup:RaceSetup):RaceView{
   if(middle.some(m=>{const x=wx(m.x)-cx,z=wz(m.y)-cz;return Math.abs(x*co+z*si)<96&&Math.abs(z*co-x*si-sideAt-8)<21;}))continue;
   const block=new Group();block.position.set(cx,0,cz);block.rotation.y=-yaw;
   for(const obj of grand.children){
-   if(obj===people||obj===grand.children[grand.children.length-1]||obj.position.z<sideAt)continue;
+   if(obj===people||obj===upper||obj===grand.children[grand.children.length-1]||obj.position.z<sideAt)continue;
    block.add(obj.clone());
   }
-  const guests=people.clone();galleries.push(guests);block.add(guests);world.add(block);
+  const guests=upper.clone();galleries.push(guests);block.add(people.clone(),guests);world.add(block);
  }
  const cars=new Map<string,{car:Car3D;shown:number}>(),labels=new Map<string,HTMLDivElement>();
  const cars3d=new Group();world.add(cars3d);
@@ -205,9 +206,9 @@ export function createRace3D(setup:RaceSetup):RaceView{
   if(Math.abs(camera.near-near)>near*.15){camera.near=near;camera.updateProjectionMatrix();}
   const w=f.wet>.25?1:0;if(w!==wet){wet=w;const c=w?rain:sky;stage.scene.background=c;stage.scene.fog=new Fog(c,(w?600:2200)+frame,(w?3200:7000)+frame);}
  }
- const stage=new Stage({container:setup.container,shots,camera:setup.camera,tier:setup.tier,giveUp:setup.giveUp,adapt:setup.adapt,frame:update,onTier:tier=>{people.count=tier<2?people.userData.fullSeats:Math.ceil(people.userData.fullSeats/2);for(const group of galleries)group.count=people.count;setup.onTier?.(tier);},onFail:setup.onFail});
+ const stage=new Stage({container:setup.container,shots,camera:setup.camera,tier:setup.tier,giveUp:setup.giveUp,adapt:setup.adapt,frame:update,onTier:tier=>{for(const group of [upper,...galleries])group.count=tier<2?group.userData.fullSeats:group.userData.low;setup.onTier?.(tier);},onFail:setup.onFail});
  stage.rig.camera.far=Math.max(9000,frame*2.5);stage.rig.camera.updateProjectionMatrix();
- people.count=stage.tier<2?people.userData.fullSeats:Math.ceil(people.userData.fullSeats/2);stage.scene.add(world);stage.start();
+ for(const group of [upper,...galleries])group.count=stage.tier<2?group.userData.fullSeats:group.userData.low;stage.scene.add(world);stage.start();
  return {
   setCamera(mode:string){stage.rig.setMode(mode);stage.rig.jump();},
   closeUp(view){

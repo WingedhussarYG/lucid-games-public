@@ -1,7 +1,7 @@
 // A light venue for any field sport: one painted ground texture (mown stripes plus the sport's own lines),
 // perimeter boards and four sloped stands with seated supporters. All procedural; no image files.
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import {scoreboard,frontRows,signs,tierTexture} from './terrace';
+import {scoreboard,upperRows,frontRows,signs,tierTexture} from './terrace';
 import {BoxGeometry,BufferGeometry,CanvasTexture,Float32BufferAttribute,Group,Mesh,MeshBasicMaterial,MeshLambertMaterial,PlaneGeometry,RepeatWrapping,SRGBColorSpace} from './three';
 
 export type FieldSpec={
@@ -66,18 +66,20 @@ export function buildVenue(spec:FieldSpec,detail=1):Venue{
   const right=stand(W+4,16,11);right.rotation.y=-Math.PI/2;right.position.set(L/2+1.5,0,0);stands.add(right);
   object.add(stands);
  }
- const people=frontRows([
+ const seats=[
   {x:0,z:-W/2-1.37,y:1.4,length:L,angle:0},
   {x:0,z:W/2+1.37,y:1.4,length:L,angle:Math.PI},
   {x:-L/2-1.37,z:0,y:1.4,length:W,angle:Math.PI/2},
   {x:L/2+1.37,z:0,y:1.4,length:W,angle:-Math.PI/2}
- ],coloursInStands);
- if(spec.stands!==false)object.add(people);
+ ];
+ const people=frontRows(seats,coloursInStands);
+ const upper=upperRows(seats.map((r,i)=>({...r,depth:[20,14,16,16][i],slope:[.58,7.6/14,.6,.6][i]})),coloursInStands);
+ if(spec.stands!==false)object.add(people,upper);
  const display=scoreboard(spec.lang,false);
  display.panel.position.set(0,5.6,-W/2-6);
  if(spec.stands!==false)object.add(display.panel);
  return {object,setScore:display.set,
-  cheer(level,time){const v=Math.max(0,Math.min(1,level));crowdMaterial.color.setScalar(1+v*.5);crowdTexture.offset.y=v?Math.abs(Math.sin(time*9))*.018*v:0;},
-  setCrowd(on){people.count=on?people.userData.fullSeats:Math.ceil(people.userData.fullSeats/2);},
-  dispose(){display.dispose();object.traverse((o:any)=>{o.geometry?.dispose?.();});texture.dispose();crowdTexture.dispose();crowdMaterial.dispose();shell.dispose();people.geometry.dispose();people.material.dispose();people.dispose();boards.material.map.dispose();boards.material.dispose();ground.material.dispose();apron.material.dispose();}};
+  cheer(level,time){const v=Math.max(0,Math.min(1,level));crowdMaterial.color.setScalar(1+v*.5);upper.position.y=v?Math.abs(Math.sin(time*9))*.15*v:0;},
+  setCrowd(on){upper.count=on?upper.userData.fullSeats:upper.userData.low;},
+  dispose(){display.dispose();object.traverse((o:any)=>{o.geometry?.dispose?.();});texture.dispose();crowdTexture.dispose();crowdMaterial.dispose();shell.dispose();people.geometry.dispose();people.material.dispose();people.dispose();upper.geometry.dispose();upper.material.dispose();upper.dispose();boards.material.map.dispose();boards.material.dispose();ground.material.dispose();apron.material.dispose();}};
 }

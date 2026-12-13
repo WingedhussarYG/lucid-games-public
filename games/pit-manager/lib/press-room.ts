@@ -2,11 +2,11 @@ import {z} from 'zod';
 import type {MediaSnapshot,WorldMedia} from './world-media';
 const int=(max:number,min=0)=>z.number().int().min(min).max(max);
 const reply=z.object({choice:int(6),tone:int(2),fans:int(5,-5),room:int(5,-5)});
-const session=z.object({id:z.string().max(50),year:int(3000,1900),date:z.string().max(30),topic:z.string().max(130),sport:z.string().max(20),result:z.enum(['pre','win','loss','draw','season']),seed:int(65535),national:z.boolean(),replies:z.array(reply).max(3),pledge:z.boolean().optional(),asked:z.string().max(30).optional()});
+const session=z.object({id:z.string().max(50),year:int(3000,1900),date:z.string().max(30),topic:z.string().max(130),sport:z.string().max(20),result:z.enum(['pre','win','loss','draw','season']),seed:int(65535),national:z.boolean(),replies:z.array(reply).max(5),limit:int(5,3).optional(),pledge:z.boolean().optional(),asked:z.string().max(30).optional()});
 export const pressSchema=z.object({contacts:z.array(int(10,-10)).length(5).optional(),year:int(3000,1900).optional(),fans:int(100),room:int(100),budget:int(4),press:int(10,-10),active:z.array(session).max(2),past:z.array(session).max(8)});
 export type Briefing=z.infer<typeof session>;
 export type PressAction={type:'press';id:string;step:number;choice:number;tone:number};
-export const closed=(q:Briefing)=>q.replies.length>=3||q.replies.some(r=>r.choice===5);
+export const closed=(q:Briefing)=>q.replies.length>=(q.limit??3)||q.replies.some(r=>r.choice===5);
 function hash(s:string){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;}
 export function refreshPress(m:WorldMedia,s:MediaSnapshot){
  const p=m.press??={fans:50,room:50,budget:4,press:0,active:[],past:[]} as z.infer<typeof pressSchema>;
@@ -46,6 +46,9 @@ export function answerPress(host:unknown,m:WorldMedia,a:PressAction){
  const repeat=step>0&&q.replies[step-1].choice===c;
  const fans=clamp([loss?-2:2,loss?0:1,win?-2:1,loss?3:1,-2,0,1][c]+(t===1&&c<=1?1:t===2&&c!==2?-1:0)-(repeat?1:0)-(loss&&q.pledge&&step===0&&c!==3?1:0),5,-5);
  const room=clamp([loss?-1:1,2,-2,1,-1,0,1][c]+(t===2?-1:0)-(repeat?1:0),5,-5);
+ // Only a new controversial exchange opens the floor again. Completed legacy interviews stay closed.
+ if(c!==5&&((step===2&&(c===4||t===2||q.replies[0]?.choice===6||p.press<=-3))||
+    (step===3&&(t===2||c===2||c===4))))q.limit=step+2;
  q.replies.push({choice:c,tone:t,fans,room});
  p.fans=clamp(p.fans+fans);p.room=clamp(p.room+room);
  const contacts=p.contacts??=[0,0,0,0,0],who=(q.seed+step)%5;

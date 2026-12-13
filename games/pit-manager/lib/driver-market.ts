@@ -102,9 +102,10 @@ const nameOf=(g:Game,target:string)=>target.startsWith('staff:')?staffCatalog('r
 /** Sign an agreed offer: the contract with exactly the agreed terms; the reservation ends in the same update. */
 export function signDriverOffer(g:Game,id:string){
  const o=g.offers?.offers.find(y=>y.id===id);if(!o||o.status!=='agreed')throw Error('합의된 제안만 계약할 수 있습니다.');
- if(o.expires&&g.day>o.expires)throw Error(STATUS_LABEL.expired);
+ if(g.day>(o.expires||o.deadline))throw Error(STATUS_LABEL.expired);
  if(o.club===g.teamId)idleOnly(g);
  const d=driverOf(g,o.target),x=dealOf(o.terms),t=teamOf(g,o.club);checkDeal(g,o.club,d,x);
+ if((d.team??'FREE')!==o.seller)throw Error(STATUS_LABEL.expired);
  const before=t.budget;executeContract(g,t,d,x);
  const r=completeOffer(g.offers,id,g.day),paid=Math.max(0,before-t.budget);
  const done=r.book.offers.find(y=>y.id===id)!;done.history[done.history.length-1].note=`paid:${Math.round(paid)}`;g.offers=r.book;
