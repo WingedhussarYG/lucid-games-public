@@ -25,9 +25,19 @@ for(let s=0;s<seeds;s++){
  const seed=1000+s*7919;let g=createGame(db,{manager:'테스트',title:'t',teamId:db.teams[(s*5)%db.teams.length].id,mode:'manager',sandbox:false,job:'club',nation:'KOR',wealth:2,ownerStyle:'대기업 오너'} as any,seed);
  const start=snapshot(g);console.log(`seed ${seed} start`,JSON.stringify({...start,mean:r1(start.mean),sd:r1(start.sd),pm:r1(start.pm),age:r1(start.age),user:r1(start.user)}));
  let prev=start;
- for(let y=0;y<seasons;y++){const target=nextSeasonOpening(g);let n=0;const tx0=prev.tx;
-  while(g.day<target&&n<2000){const r=simulationStep(g,target);g=r.game;n++;if((r as any).done)break;}
-  const now=snapshot(g),trades=now.tx.trade-tx0.trade,signings=now.tx.fa-tx0.fa;
+ for(let y=0;y<seasons;y++){const target=nextSeasonOpening(g);let n=0,trades=0,signings=0;
+  // The transaction list is a sliding window. Count each new event once,
+  // before the next day can compact or evict older rows. No counters in saves.
+  const known=new Set(g.world?.transactions.map(t=>t.id));
+  while(g.day<target&&n<2000){const r=simulationStep(g,target);g=r.game;n++;
+   for(const tx of g.world?.transactions||[]){
+    if(known.has(tx.id))break;
+    known.add(tx.id);
+    if(tx.ai&&tx.kind==='trade')trades++;
+    if(tx.ai&&tx.kind==='fa')signings++;
+   }
+   if((r as any).done)break;}
+  const now=snapshot(g);
   console.log(`seed ${seed} season ${y+1}`,JSON.stringify({mean:r1(now.mean),sd:r1(now.sd),pm:r1(now.pm),age:r1(now.age),thin:now.thin,broke:now.broke,fa:now.fa,players:now.players,user:r1(now.user),aiTrades:trades,aiSignings:signings}));
   check(`seed ${seed} y${y+1} no club below 26 players`,now.thin===0,String(now.thin));
   check(`seed ${seed} y${y+1} league strength stable (±3)`,Math.abs(now.mean-prev.mean)<=3,`${r1(prev.mean)} → ${r1(now.mean)}`);

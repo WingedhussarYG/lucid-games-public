@@ -140,12 +140,20 @@ export function createBaseballMatch3D(setup:BaseballSetup):BaseballView{
   const fielding=f.bottom?kit.away:kit.home,batting=f.bottom?kit.home:kit.away,sig=(f.bottom?'b':'t')+ids.join()+'|'+(f.fieldIds||[]).join();if(sig===lastIds)return;lastIds=sig;
   for(let i=0;i<9;i++){const id=f.fieldIds?.[i]||'f'+i;figures.setLook(i,{...look(id,fielding),number:f.numbers?.get(id)});}for(let i=9;i<13;i++)figures.setLook(i,{...look(ids[i-9]||'r'+i,batting,true),number:f.numbers?.get(ids[i-9])});figures.setLook(UMP,look('ump',kit.umpire));
  };
+ // Broadcast cuts refer to the play phase, not distance from home.
+ let shot='pitch',lensX=0,lensZ=0,air=0;
  const shots:Record<string,ShotMaker>={
-  broadcast:(fx,fz,o:Shot)=>{const live=Math.hypot(fx-HX-9,fz)>15;
-   if(live){o.x=HX-21;o.y=27;o.z=fz*.18;o.lookX=fx;o.lookY=1.8;o.lookZ=fz*.78;o.fov=36;}
-   else{o.x=HX+81;o.y=8.6;o.z=-7.3;o.lookX=HX+7.5;o.lookY=1.54;o.lookZ=-.32;o.fov=7.45;}
-   return o;},
-  center:(fx,fz,o:Shot)=>{const play=Math.hypot(fx-(HX+MOUND*.6),fz)>14;o.x=play?HX-20:HX+82;o.y=play?40:9;o.z=play?0:-3;o.lookX=play?fx:HX;o.lookY=1.2;o.lookZ=play?fz:0;o.fov=play?40:9;return o;},
+  broadcast:(fx,fz,o:Shot)=>{
+   if(shot==='pitch')return Object.assign(o,{x:HX+95,y:11.9,z:-10.1,lookX:HX+6,lookY:1.91,lookZ:-.32,fov:4.9});
+   if(shot==='field'){
+    const sign=lensZ>0?1:-1,reach=Math.hypot(lensX-HX+9,lensZ-sign*18);
+    return Object.assign(o,{x:HX-9,y:10,z:sign*18,lookX:lensX,lookZ:lensZ,lookY:1.12,fov:clamp(650/reach,6,24)});
+   }
+   // High home follows the ball and opens just enough to keep its landing area in frame.
+   return Object.assign(o,{x:HX-17,y:26,z:0,lookX:fx,lookY:air,lookZ:fz,
+     fov:shot==='relay'?25:clamp(39-(fx-HX)*.195,17,40)});
+  },
+  center:(_fx,_fz,o:Shot)=>Object.assign(o,{x:HX+96,y:13,z:-5,lookX:HX+7,lookY:1.5,lookZ:0,fov:7.5}),
   overhead:(fx,fz,o:Shot)=>{o.x=HX+20;o.y=125;o.z=1;o.lookX=HX+42;o.lookY=0;o.lookZ=0;o.fov=50;return o;},
  };
  function stand(i:number,tx:number,tz:number,dt:number,face:number|null,limit=8){
@@ -171,7 +179,7 @@ export function createBaseballMatch3D(setup:BaseballSetup):BaseballView{
   else if(pl){
    if(u<.6){bx=mix(HX,pl.target[0],flyT);bz=mix(0,pl.target[1],flyT);by=pl.ground?.2+Math.abs(Math.sin(flyT*Math.PI*3))*(1-flyT)*.8:.8+Math.sin(flyT*Math.PI)*pl.height;}
    else if(kind==='homer'||kind==='foul'){bx=pl.target[0];bz=pl.target[1];by=.3;}
-   else{const t=(u-.6)/.35,to=pl.ground?BASES[1]:BASES[2];bx=mix(pl.target[0],to[0],t);bz=mix(pl.target[1],to[1],t);by=1.5+Math.sin(clamp(t,0,1)*Math.PI)*2;}
+   else{const t=clamp((u-.72)/.24,0,1),to=pl.ground?BASES[1]:BASES[2];bx=mix(pl.target[0],to[0],t);bz=mix(pl.target[1],to[1],t);by=(pl.ground||pl.carry?mix(.45,1.5,(u-.6)/.12):1.5)+Math.sin(t*Math.PI)*2;}
   }
   else if(kind==='steal'||kind==='caught'){const t=clamp((u-.25)/.45,0,1);bx=mix(HX,BASES[2][0],t);bz=0;by=1.6+Math.sin(t*Math.PI)*2;}
   else{const t=(u-.22)/.78;bx=mix(HX-.6,HX+MOUND-1,motion.smooth(t));bz=0;by=1.2+Math.sin(clamp(t,0,1)*Math.PI)*3;}
@@ -180,13 +188,20 @@ export function createBaseballMatch3D(setup:BaseballSetup):BaseballView{
   for(let i=0;i<9;i++){
    const p=figures.poses[i];let tx=SPOTS[i][0],tz=SPOTS[i][1];
    if(active&&i===fielder&&u>=.22&&kind!=='homer'&&kind!=='foul'){tx=pl!.target[0];tz=pl!.target[1];}
-   const amount=stand(i,tx,tz,dt,i===1?Math.PI/2:towardsHome(i),9);
+   // Time-compress the approach with the replay, including at high playback speeds.
+   const fields=active&&i===fielder&&u>=.22&&kind!=='homer'&&kind!=='foul';
+   if(fields){
+    const start=SPOTS[i],run=motion.smooth(clamp(flyT,0,1));
+    x[i]=mix(start[0],tx,run);z[i]=mix(start[1],tz,run);
+   }
+   let amount=stand(i,tx,tz,dt,i===1?Math.PI/2:towardsHome(i),9);
+   if(fields&&u<.58){yaw[i]=Math.atan2(tx-x[i],tz-z[i]);amount=.89;phase[i]+=dt*12;}
    if(i===0&&active&&u<.22){delivery(p,Math.min(1,u/.2));p[P.y]+=.21;continue;}
    if(i===1&&(!active||u<.25||!contact)){crouch(p,time);if(active&&u>.2&&u<.3){catching(extra,false);blend(p,p,extra,.4);}continue;}
    motion.locomotion(pose,phase[i],amount,time+i);
    if(amount<.15)blend(pose,pose,motion.ready(extra,time+i),i===0?.3:.6);
-   if(active&&i===fielder&&u>.52&&u<.68)blend(pose,pose,catching(extra,!pl!.ground),.8);
-   if(active&&i===fielder&&u>=.6&&u<.75&&kind!=='homer')blend(pose,pose,throwing(extra,(u-.6)/.15),.8);
+   if(active&&i===fielder&&u>.52&&u<.68)blend(pose,pose,catching(extra,!pl!.ground&&!pl!.carry),.8);
+   if(active&&i===fielder&&fields&&u>=.65&&u<.8)blend(pose,pose,throwing(extra,(u-.65)/.15),.8);
    p.set(pose);if(!i)p[P.y]+=.21;
   }
   // ---- batter and runners
@@ -211,14 +226,22 @@ export function createBaseballMatch3D(setup:BaseballSetup):BaseballView{
   // bat in the batter's hands
   const h=BATTER*3;bat.position.set(figures.hand[h],figures.hand[h+1],figures.hand[h+2]);const sw=figures.poses[BATTER][P.twist];bat.rotation.set(.19,yaw[BATTER]+sw+Math.PI/2,-.95-sw*.82,'YXZ');bat.visible=figures.x[BATTER]===HX&&!f.finished;
   venue.cheer(kind==='homer'&&u>.4?1:contact&&u>.4?.35:0,time);
-  stage.focusX+=(clamp(active&&pl?bx:HX+MOUND*.5,HX-5,HX+120)-stage.focusX)*Math.min(1,dt*3);stage.focusZ+=((active&&pl?clamp(bz,-60,60):0)-stage.focusZ)*Math.min(1,dt*3);
+  const steal=kind==='steal'||kind==='caught',retrievable=pl&&kind!=='homer'&&kind!=='foul';
+  shot=active&&u>.22&&pl ? (retrievable&&u>=.55&&u<.735?'field':retrievable&&u>=.735?'relay':'flight')
+    :active&&steal&&u>.25?'relay':'pitch';
+  lensX=pl?x[fielder]:bx;lensZ=pl?z[fielder]:bz;
+  const lead=pl&&shot==='flight'?Math.min(.15,Math.max(0,.6-u)):0;
+  stage.focusX=pl?mix(bx,pl.target[0],lead):bx;stage.focusZ=pl?mix(bz,pl.target[1],lead):bz;
+  air=Math.max(1,by*.79);
+  if(stage.rig.getMode()==='broadcast')stage.rig.jump();
+  ball.scale.setScalar(shot==='flight'?1.7:shot==='relay'?1.35:1);
  }
  const applyTier=(tier:number)=>{figures.setShadows(tier<2);ballShadow.visible=tier<2;venue.setCrowd(tier<2);};
  const stage=new Stage({container:setup.container,shots,camera:setup.camera,tier:setup.tier,giveUp:setup.giveUp,adapt:setup.adapt,background:'#9fc4e0',frame:update,onTier:tier=>{applyTier(tier);setup.onTier?.(tier);},onFail:setup.onFail});
  stage.scene.add(venue.object,figures.object,props);applyTier(stage.tier);stage.focusX=HX+MOUND*.5;stage.start();
  return {
-  setCamera:mode=>stage.rig.setMode(mode),
-  stats:()=>({...stage.stats(),stamp,camera:stage.rig.getMode(),ball:[+bx.toFixed(2),+by.toFixed(2),+bz.toFixed(2)]}),
+  setCamera:mode=>{stage.rig.setMode(mode);stage.rig.jump();},
+  stats:()=>({...stage.stats(),stamp,shot,camera:stage.rig.getMode(),ball:[+bx.toFixed(2),+by.toFixed(2),+bz.toFixed(2)]}),
   dispose(){stage.dispose();},
  };
 }

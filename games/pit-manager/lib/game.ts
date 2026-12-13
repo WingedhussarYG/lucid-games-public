@@ -149,8 +149,8 @@ function automatedTeamOperations(g:Game){
  }
 }
 // Team operating reserves are settled locally after the existing parent ledger closes.
-export function settleAiReserve(team:Game['teams'][number],rank:number,field:number){
- const reserve=(160+Math.max(0,field-rank)*8)*1e6;
+export function settleAiReserve(team:Game['teams'][number],rank:number,field:number,ai=false){
+ const reserve=(160+(ai?72*Math.max(0,field-rank)/Math.max(1,field-1):Math.max(0,field-rank)*8))*1e6;
  const surplus=Math.max(0,team.budget-reserve);
  const distribution=Math.round(surplus*.97);
  team.budget-=distribution;
@@ -163,7 +163,7 @@ export function newSeason(g:Game){if(g.round<g.calendar.length||g.weekend?.stage
   if(team.id===g.teamId&&g.managerFeatures?.paidAwards?.[key]!==undefined)continue;
   receive(g,team,clubPayout(g,i+1,team.id).regularAward,'시즌 성과 배당');
  }
- g.day=g.day>`${g.year}-12-31`?g.day:`${g.year}-12-31`;closeSeasonOffers(g);settleBusiness(g);payParentDividend(g);tr.forEach((team,i)=>{const amount=settleAiReserve(team,i+1,tr.length);
+ g.day=g.day>`${g.year}-12-31`?g.day:`${g.year}-12-31`;closeSeasonOffers(g);settleBusiness(g);payParentDividend(g);tr.forEach((team,i)=>{const amount=settleAiReserve(team,i+1,tr.length,team.id!==g.teamId);
  const rec=drill(team);rec.reserve=amount;rec.count=rec.slow=rec.sum=0;
  if(team.id===g.teamId&&amount)news(g,'시즌 이월 한도 초과분 · 팀 시설 및 장기 운영 적립 '+amount.toLocaleString());});const promised=new Set(g.drivers.filter(d=>d.nextContract).map(d=>d.id));g.career.invested=0;g.year++;g.day=`${g.year}-02-16`;g.round=0;g.weekend=null;g.calendar=TRACKS.map((t,i)=>({id:`${g.year}-${i+1}`,track:t.id,date:`${g.year}${t.date.slice(4)}`,sprint:t.sprint,done:false,results:{}}));
  healthDay(g);ageDrivers(g);g.business.seasonIncome=0;g.business.seasonCosts=0;g.business.commercialIncome=0;g.business.commercialSpent=0;agePartnerDrivers(g);partnerYouthIntake(g);

@@ -75,6 +75,6 @@ export function buildVenue(spec:FieldSpec,detail=1):Venue{
  if(spec.stands!==false)object.add(people);
  return {object,
   cheer(level,time){const v=Math.max(0,Math.min(1,level));crowdMaterial.color.setScalar(1+v*.5);crowdTexture.offset.y=v?Math.abs(Math.sin(time*9))*.018*v:0;},
-  setCrowd(on){people.visible=on;},
+  setCrowd(on){people.count=on?people.userData.fullSeats:Math.ceil(people.userData.fullSeats/2);},
   dispose(){object.traverse((o:any)=>{o.geometry?.dispose?.();});texture.dispose();crowdTexture.dispose();crowdMaterial.dispose();shell.dispose();people.geometry.dispose();people.material.dispose();people.dispose();boards.material.map.dispose();boards.material.dispose();ground.material.dispose();apron.material.dispose();}};
 }

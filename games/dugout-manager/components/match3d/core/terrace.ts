@@ -94,19 +94,29 @@ export function frontRows(rows:Row[],shirts:string[]){
  const geo=new BufferGeometry();geo.setAttribute('position',new Float32BufferAttribute(p,3));geo.setAttribute('color',new Float32BufferAttribute(col,3));
  geo.setIndex(idx);geo.computeVertexNormals();
  const colors=[...shirts,...shirts,'#f9f9f9','#9eaecc','#425178','#b87d40','#7e4151'],rand=randomStream();
- const mesh=new InstancedMesh(geo,new MeshLambertMaterial({vertexColors:true}),rows.reduce((n,r)=>n+Math.ceil(r.length/1.16),0));
+ const bank=rows;
+ rows=[];
+ for(let step=0;step<2;step++){
+  for(const r of bank){
+   const offset=step*1.26;
+   rows.push({...r,x:r.x-Math.sin(r.angle)*offset,z:r.z-Math.cos(r.angle)*offset,y:r.y+offset*.60});
+  }
+ }
+ const mesh=new InstancedMesh(geo,new MeshLambertMaterial({vertexColors:true}),rows.reduce((n,r)=>n+Math.ceil(r.length/.93),0));
  const matrix=new Matrix4();let n=0;
  for(const r of rows){
   const sin=Math.sin(r.angle),cos=Math.cos(r.angle);
-  for(let u=-r.length/2+.5;u<r.length/2;u+=1.16){
+  for(let u=-r.length/2+.5;u<r.length/2;u+=.93){
    if(rand()<.12||Math.abs(u%16)<.95)continue;
-   const scale=.9+rand()*.18;
+   const scale=.99+rand()*.16;
    matrix.makeRotationY(r.angle+(rand()-.5)*.38);
    matrix.scale({x:scale,y:scale,z:scale});matrix.setPosition(r.x+u*cos,r.y,r.z-u*sin);
    mesh.setMatrixAt(n,matrix);mesh.setColorAt(n++,c.set(colors[Math.floor(rand()*colors.length)]));
   }
  }
  mesh.count=n;
+ mesh.userData.fullSeats=n;
+ mesh.frustumCulled=true;
  // Tint jerseys only; keep the skin and trousers independent of team colour.
  mesh.material.onBeforeCompile=(shader:{vertexShader:string})=>{shader.vertexShader=shader.vertexShader.replace('#include <color_vertex>','vColor = color * (color.r > .99 ? instanceColor : vec3(1.0));');};
  return mesh;
@@ -115,13 +125,20 @@ export function frontRows(rows:Row[],shirts:string[]){
 // Only repaint the in-stadium display when the clock, inning or score changes.
 export function scoreboard(language='en',baseball=false){
  const words=venueWords[language]||venueWords.en;
- const ctx=canvas(768,144),map=texture(ctx);
- const panel=new Mesh(new PlaneGeometry(10.4,1.95),new MeshBasicMaterial({map}));
+ const ctx=canvas(1152,576),map=texture(ctx);
+ const panel=new Mesh(new PlaneGeometry(38,19),new MeshBasicMaterial({map}));
  let lastHome=-1,lastAway=-1,lastTime=-1;
  function set(home:number,away:number,time:number){
   if(home===lastHome&&away===lastAway&&time===lastTime)return;
   lastHome=home;lastAway=away;lastTime=time;
-  ctx.fillStyle='#101621';ctx.fillRect(0,0,768,144);
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.fillStyle='#101621';ctx.fillRect(0,0,1152,576);
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#75d7b8';ctx.font='bold 36px sans-serif';
+  ctx.fillText('L U C I D    •    B A S E B A L L',576,65);
+  ctx.fillStyle='#ffc352';ctx.fillRect(30,114,1092,5);ctx.fillRect(30,452,1092,5);
+  ctx.font='bold 34px monospace';
+  for(let i=1;i<=9;i++){ctx.fillStyle=i===time?'#ffc352':'#819cb9';ctx.fillText(String(i),76+i*100,514);}
+  ctx.setTransform(1.5,0,0,2,0,144);
   ctx.fillStyle='#243449';ctx.fillRect(6,6,756,132);
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 33px sans-serif';ctx.fillStyle='#f2f7ff';
   ctx.fillText(words[0],136,38,228);ctx.fillText(words[1],632,38,228);

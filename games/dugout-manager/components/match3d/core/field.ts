@@ -67,16 +67,21 @@ export function buildVenue(spec:FieldSpec,detail=1):Venue{
   object.add(stands);
  }
  const people=frontRows([
-  // The close broadcast shot looks into the lower bowl behind the plate.
+  {x:0,z:-W/2-1.37,y:1.4,length:L,angle:0},
+  {x:0,z:W/2+1.37,y:1.4,length:L,angle:Math.PI},
   {x:-L/2-1.37,z:0,y:1.4,length:W,angle:Math.PI/2},
-
+  {x:L/2+1.37,z:0,y:1.4,length:W,angle:-Math.PI/2}
  ],coloursInStands);
  if(spec.stands!==false)object.add(people);
  const display=scoreboard(spec.lang,true);
- display.panel.position.set(-78.9,3.26,2.45);display.panel.rotation.y=Math.PI/2;
- if(spec.stands!==false)object.add(display.panel);
+ // Centre field is +X, home plate is at -55. Keep the batter's eye unobstructed.
+ const tower=new Group();tower.position.set(L/2+19,0,-26);tower.rotation.y=-Math.PI/2+.17;
+ const frame=new Mesh(new BoxGeometry(39.4,20.4,1.25),shell);frame.position.set(0,26,0);tower.add(frame);
+ for(const x of [-15,15]){const pier=new Mesh(new BoxGeometry(1.4,17,1.6),shell);pier.position.set(x,8.5,0);tower.add(pier);}
+ display.panel.position.set(0,26,.66);tower.add(display.panel);
+ if(spec.stands!==false)object.add(tower);
  return {object,setScore:display.set,
   cheer(level,time){const v=Math.max(0,Math.min(1,level));crowdMaterial.color.setScalar(1+v*.5);crowdTexture.offset.y=v?Math.abs(Math.sin(time*9))*.018*v:0;},
-  setCrowd(on){people.visible=on;},
+  setCrowd(on){people.count=on?people.userData.fullSeats:Math.ceil(people.userData.fullSeats/2);},
   dispose(){display.dispose();object.traverse((o:any)=>{o.geometry?.dispose?.();});texture.dispose();crowdTexture.dispose();crowdMaterial.dispose();shell.dispose();people.geometry.dispose();people.material.dispose();people.dispose();boards.material.map.dispose();boards.material.dispose();ground.material.dispose();apron.material.dispose();}};
 }

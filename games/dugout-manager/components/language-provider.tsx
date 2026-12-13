@@ -44,6 +44,7 @@ export function mediaLabel(value:string){
  }).join('');
 }
 export function localiseText(value:unknown):string{
+ if(value==='트레이드 · 계약')return ({"en": "Trades & Contracts", "es": "Traspasos y contratos", "ja": "トレード・契約", "zh": "交易与合同", "de": "Trades und Verträge", "fr": "Échanges et contrats"} as Record<string,string>)[selected.slice(0,2)]||value;
  const modded=typeof value==='string'||typeof value==='number'?modText(String(value),selected):undefined;if(modded!==undefined)return modded;
  const text=String(value??''),catalog=catalogs.get(selected),key=text.replace(/\s+/g,' ').trim();const source=selected!=='ko-KR'&&catalog&&Object.hasOwn(catalog.messages,key)?translateWithCatalog(text,catalog):text;return isTeamIdentity(text)?(selected==='ko-KR'?text:translateIdentity(text,catalogs.get(selected))):localiseNamedText(source,selected,value=>selected==='ko-KR'?value:translateWithCatalog(value,catalogs.get(selected)));
 }

@@ -63,9 +63,20 @@ export function createRace3D(setup:RaceSetup):RaceView{
  if(!Number.isFinite(minX)){minX=minZ=-500*S;maxX=maxZ=500*S;}
  const ocx=(minX+maxX)/2,ocz=(minZ+maxZ)/2,frame=Math.max((maxZ-minZ)*1.25,(maxX-minX)/1.45)*.5/Math.tan(21*Math.PI/180)+80;
  let follow={x:0,z:0,hx:1,hz:0};
+ // Fixed trackside positions. Only the head and optical zoom move during a shot.
+ const sectors=Math.max(8,Math.min(40,Math.round(setup.length/174)));
+ const stations=Array.from({length:sectors},(_,i)=>{
+  const t=(i+.68)/sectors,sign=i%2?1:-1;
+  const p=pointAt(pts,t,sign*(24+i%3*5)/S);
+  return {x:wx(p.x),y:[12,6.5,17,9][i%4],z:wz(p.y)};
+ });
+ let station=0,director='',until=0;
  const shots:Record<string,ShotMaker>={
-  tv:(fx,fz,out)=>Object.assign(out,{x:fx+39,y:24,z:fz+53,lookX:fx,lookY:1.5,lookZ:fz,fov:25}) as Shot,
-  chase:(fx,fz,out)=>Object.assign(out,{x:fx-follow.hx*15,y:4.6,z:fz-follow.hz*15,lookX:fx+follow.hx*14,lookY:.8,lookZ:fz+follow.hz*14,fov:46}) as Shot,
+  tv:(fx,fz,out)=>{
+   const pad=stations[station],d=Math.hypot(fx-pad.x,fz-pad.z,pad.y);
+   return Object.assign(out,pad,{lookX:fx,lookY:.95,lookZ:fz,fov:Math.max(7,Math.min(54,360/Math.PI*Math.atan((10+Math.min(d*.028,5))/d)))}) as Shot;
+  },
+  chase:(fx,fz,out)=>Object.assign(out,{x:fx+39,y:24,z:fz+53,lookX:fx,lookY:1.5,lookZ:fz,fov:25}) as Shot,
   overview:(_fx,_fz,out)=>Object.assign(out,{x:ocx,y:frame*.8,z:ocz+frame*.6,lookX:ocx,lookY:0,lookZ:ocz+(maxZ-minZ)*.06,fov:42}) as Shot,
  };
  const world=new Group();
@@ -124,12 +135,24 @@ export function createRace3D(setup:RaceSetup):RaceView{
   else rails.run(bx,bz,ax,az,0,1.42,8);
  }
  world.add(rails.build());
+ const galleries:typeof people[]=[];
+ for(let i=1;i<6;i++){
+  const at=i/6,p=pointAt(pts,at),q=pointAt(pts,at+5/setup.length),yaw=Math.atan2(q.y-p.y,q.x-p.x);
+  const cx=wx(p.x),cz=wz(p.y),co=Math.cos(yaw),si=Math.sin(yaw);
+  if(middle.some(m=>{const x=wx(m.x)-cx,z=wz(m.y)-cz;return Math.abs(x*co+z*si)<96&&Math.abs(z*co-x*si-sideAt-8)<21;}))continue;
+  const block=new Group();block.position.set(cx,0,cz);block.rotation.y=-yaw;
+  for(const obj of grand.children){
+   if(obj===people||obj===grand.children[grand.children.length-1]||obj.position.z<sideAt)continue;
+   block.add(obj.clone());
+  }
+  const guests=people.clone();galleries.push(guests);block.add(guests);world.add(block);
+ }
  const cars=new Map<string,{car:Car3D;shown:number}>(),labels=new Map<string,HTMLDivElement>();
  const cars3d=new Group();world.add(cars3d);
  let key='',wet=-1,followId='',isolate=false;const placed:{c:RaceCar3D;car:Car3D;x:number;z:number}[]=[];const sky=new Color('#9fc4e0'),rain=new Color('#7d8a96');
  function update(dt:number){
   const f=setup.read();if(!f)return;
-  if(f.key!==key){key=f.key;for(const c of cars.values())c.car.dispose();cars.clear();for(const l of labels.values())l.remove();labels.clear();}
+  if(f.key!==key){key=f.key;director="";until=0;for(const c of cars.values())c.car.dispose();cars.clear();for(const l of labels.values())l.remove();labels.clear();}
   const k=Math.min(1,dt*10);let best:{x:number;z:number;hx:number;hz:number}|null=null,bestProgress=-1e9,bestId='';
   for(const c of f.cars){
    let car=cars.get(c.id);
@@ -144,8 +167,27 @@ export function createRace3D(setup:RaceSetup):RaceView{
    model.position.set(x,0,z);model.rotation.y=-Math.atan2(hz,hx);car.car.setFaded(c.out);placed.push({c,car:car.car,x,z});
    if(c.own&&!c.out&&c.progress>bestProgress){bestProgress=c.progress;best={x,z,hx:hx/d,hz:hz/d};bestId=c.id;}
   }
+  const tv=stage.rig.getMode()==='tv'&&!isolate;
+  // Hold a battle for several camera positions, then select a fresh close pair or the leader.
+  if(tv||!best){
+   let subject=placed.find(v=>v.c.id===director&&!v.c.out);
+   if(!subject||subject.c.progress>=until||subject.c.progress+1<until){
+    const order=placed.filter(v=>!v.c.out).sort((a,b)=>b.c.progress-a.c.progress);
+    subject=order[0];let gap=32;
+    for(let i=1;i<order.length;i++){
+     const dist=(order[i-1].c.progress-order[i].c.progress)*setup.length;
+     if(dist<gap&&order[i].c.id!==director){gap=dist;subject=order[i];}
+    }
+    if(subject){director=subject.c.id;until=subject.c.progress+3/sectors;}
+   }
+   if(subject){bestId=subject.c.id;const pos=cars.get(bestId)!.shown;
+    station=Math.floor((((pos%1)+1)%1)*sectors)%sectors;
+    const ahead=pointAt(pts,pos+4/Math.max(1,setup.length)),q=pointAt(pts,pos),dx=wx(ahead.x)-wx(q.x),dz=wz(ahead.y)-wz(q.y),dist=Math.hypot(dx,dz)||1;
+    best={x:subject.x,z:subject.z,hx:dx/dist,hz:dz/dist};
+   }
+  }
   followId=bestId;
-  if(best){const e=Math.min(1,dt*3);let hx=follow.hx+(best.hx-follow.hx)*e,hz=follow.hz+(best.hz-follow.hz)*e;const h=Math.hypot(hx,hz);if(h<.2){hx=best.hx;hz=best.hz;}else{hx/=h;hz/=h;}follow={x:best.x,z:best.z,hx,hz};stage.focusX=best.x;stage.focusZ=best.z;}
+  if(best){const e=Math.min(1,dt*3);let hx=follow.hx+(best.hx-follow.hx)*e,hz=follow.hz+(best.hz-follow.hz)*e;const h=Math.hypot(hx,hz);if(h<.2){hx=best.hx;hz=best.hz;}else{hx/=h;hz/=h;}follow={x:best.x,z:best.z,hx,hz};stage.focusX=best.x+(tv?best.hx*2:0);stage.focusZ=best.z+(tv?best.hz*2:0);}
   // cars cover a hundred metres or more between frames at race speed, far more than the rig's easing can keep up
   // with, and their positions are already eased above: the camera follows rigidly. The camera is placed now, so sizes and
   // labels are worked out from where it is this frame, not where it was last frame.
@@ -163,9 +205,9 @@ export function createRace3D(setup:RaceSetup):RaceView{
   if(Math.abs(camera.near-near)>near*.15){camera.near=near;camera.updateProjectionMatrix();}
   const w=f.wet>.25?1:0;if(w!==wet){wet=w;const c=w?rain:sky;stage.scene.background=c;stage.scene.fog=new Fog(c,(w?600:2200)+frame,(w?3200:7000)+frame);}
  }
- const stage=new Stage({container:setup.container,shots,camera:setup.camera,tier:setup.tier,giveUp:setup.giveUp,adapt:setup.adapt,frame:update,onTier:tier=>{people.visible=tier<2;setup.onTier?.(tier);},onFail:setup.onFail});
+ const stage=new Stage({container:setup.container,shots,camera:setup.camera,tier:setup.tier,giveUp:setup.giveUp,adapt:setup.adapt,frame:update,onTier:tier=>{people.count=tier<2?people.userData.fullSeats:Math.ceil(people.userData.fullSeats/2);for(const group of galleries)group.count=people.count;setup.onTier?.(tier);},onFail:setup.onFail});
  stage.rig.camera.far=Math.max(9000,frame*2.5);stage.rig.camera.updateProjectionMatrix();
- people.visible=stage.tier<2;stage.scene.add(world);stage.start();
+ people.count=stage.tier<2?people.userData.fullSeats:Math.ceil(people.userData.fullSeats/2);stage.scene.add(world);stage.start();
  return {
   setCamera(mode:string){stage.rig.setMode(mode);stage.rig.jump();},
   closeUp(view){
@@ -175,7 +217,7 @@ export function createRace3D(setup:RaceSetup):RaceView{
    stage.rig.reset();stage.rig.highlight((fx,fz,out)=>{const hx=follow.hx,hz=follow.hz,dx=along*hx-across*hz,dz=along*hz+across*hx,d=Math.hypot(dx,dz)||1;
     return Object.assign(out,{x:fx+dx/d*reach,y:height,z:fz+dz/d*reach,lookX:fx,lookY:.5,lookZ:fz,fov:34}) as Shot;},1e9);stage.rig.jump();
   },
-  stats(){return {...stage.stats(),focus:`${stage.focusX.toFixed(1)},${stage.focusZ.toFixed(1)}`,followId,cars:cars.size,carTriangles:carTriangles(),liteTriangles:carTriangles(true)};},
-  dispose(){people.dispose();for(const l of labels.values())l.remove();labels.clear();for(const c of cars.values())c.car.dispose();cars.clear();stage.dispose();},
+  stats(){return {...stage.stats(),focus:`${stage.focusX.toFixed(1)},${stage.focusZ.toFixed(1)}`,followId,station,camera:stage.rig.getMode(),cars:cars.size,carTriangles:carTriangles(),liteTriangles:carTriangles(true)};},
+  dispose(){for(const group of galleries)group.dispose();people.dispose();for(const l of labels.values())l.remove();labels.clear();for(const c of cars.values())c.car.dispose();cars.clear();stage.dispose();},
  };
 }

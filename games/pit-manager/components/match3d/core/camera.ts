@@ -33,7 +33,7 @@ export class CameraRig{
   // the viewer's own turn / tilt / zoom, applied around the point being watched
   let dx=a.x-a.lookX,dy=a.y-a.lookY,dz=a.z-a.lookZ;
   const cos=Math.cos(this.turn),sin=Math.sin(this.turn),rx=dx*cos-dz*sin,rz=dx*sin+dz*cos;dx=rx;dz=rz;
-  const flat=Math.hypot(dx,dz)||1,distance=Math.hypot(flat,dy),angle=Math.max(.12,Math.min(1.5,Math.atan2(dy,flat)+this.tilt)),reach=distance/this.zoom;
+  const flat=Math.hypot(dx,dz)||1,distance=Math.hypot(flat,dy),angle=Math.max(this.mode==='tv'&&!this.tilt?.008:.12,Math.min(1.5,Math.atan2(dy,flat)+this.tilt)),reach=distance/this.zoom;
   dy=Math.sin(angle)*reach;const f=Math.cos(angle)*reach/flat;dx*=f;dz*=f;
   const camera=this.camera;camera.position.set(a.lookX+dx,a.lookY+dy,a.lookZ+dz);camera.lookAt(this.v.set(a.lookX,a.lookY,a.lookZ));
   // keep the horizontal view on narrow (portrait) screens by widening the vertical angle

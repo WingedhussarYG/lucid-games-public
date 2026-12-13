@@ -8,7 +8,8 @@ export type MediaTemplate='season'|'opening'|'result'|'roundup'|'progress'|'cham
 export type MediaLine={left:string;right:string;score:string;note:string};
 export type NewsArticle={id:string;season:number;date:string;category:MediaCategory;template:MediaTemplate;fields:string[];lines:MediaLine[];read:boolean;eventKey?:string;competitionId?:string;paragraphs?:{key:string;fields:string[]}[]};
 export type FanPost={id:string;article:string;season:number;date:string;author:string;reaction:'win'|'loss'|'draw'|'champion'|'opening'|'finance'|'world';fields:string[];likes:number;variant?:string};
-export type WorldMedia={press?:z.infer<typeof pressSchema>;version:1;season:number;articles:NewsArticle[];posts:FanPost[];scraps:NewsArticle[]};
+const dispatchSchema=z.object({club:z.string().max(220),date:z.string().max(30),tag:z.string().max(30),items:z.array(z.object({kind:z.string().max(24),id:z.string().max(30),date:z.string().max(30),read:z.boolean(),lines:z.array(z.string().max(320)).min(1).max(5)})).max(48)});
+export type WorldMedia={dispatch?:z.infer<typeof dispatchSchema>;press?:z.infer<typeof pressSchema>;version:1;season:number;articles:NewsArticle[];posts:FanPost[];scraps:NewsArticle[]};
 export type MediaAction=PressAction|{type:'read'|'readAll'|'scrap';id?:string};
 export type MediaMatch={id:string;date:string;competition:string;home:string;away:string;homeName:string;awayName:string;score:[number,number];winner?:string;mvp?:string;round?:string};
 export type MediaCompetition={id:string;name:string;season:number;start:string;end:string;national:boolean;complete:boolean;champion?:string;championId?:string;runnerUpId?:string;runnerUpName?:string;margin?:number;international?:boolean;mvp?:string;leader?:string;played:number;scheduled:number};
@@ -27,7 +28,7 @@ export function compactWorldMedia(media:WorldMedia, today?:string){
  media.posts=media.posts.filter(p=>kept.has(p.article)).sort(newest).slice(0,2400);
  return media;
 }
-export const worldMediaSchema=z.object({press:pressSchema.optional(),version:z.literal(1),season:year,articles:z.array(article),posts:z.array(z.object({id,article:id,season:year,date,author:small,variant:z.string().max(80).optional(),reaction:z.enum(['win','loss','draw','champion','opening','finance','world']),fields:z.array(small).max(8),likes:z.number().int().min(0).max(9999)})),scraps:z.array(article).max(2000)}).transform(media=>compactWorldMedia(media));
+export const worldMediaSchema=z.object({dispatch:dispatchSchema.optional(),press:pressSchema.optional(),version:z.literal(1),season:year,articles:z.array(article),posts:z.array(z.object({id,article:id,season:year,date,author:small,variant:z.string().max(80).optional(),reaction:z.enum(['win','loss','draw','champion','opening','finance','world']),fields:z.array(small).max(8),likes:z.number().int().min(0).max(9999)})),scraps:z.array(article).max(2000)}).transform(media=>compactWorldMedia(media));
 const digest=(value:string)=>{let h=2166136261;for(const c of value)h=Math.imul(h^c.charCodeAt(0),16777619);return (h>>>0).toString(36);};
 export const mediaKey=digest;
 
@@ -93,7 +94,8 @@ export function refreshWorldMedia(host:MediaHost,s:MediaSnapshot):WorldMedia{
 export function applyMediaAction(host:MediaHost,action:MediaAction){
  const m=host.managerFeatures?.media;if(!m)throw Error('메일함을 먼저 여세요.');
  if(action.type==='press'){answerPress(host,m,action);return;}
- if(action.type==='readAll'){for(const a of m.articles)a.read=true;return;}
+ if(action.type==='read'&&action.id?.startsWith('desk-')){const mail=m.dispatch?.items.find(v=>v.id===action.id);if(mail)mail.read=true;return;}
+ if(action.type==='readAll'){for(const v of m.dispatch?.items||[])v.read=true;for(const a of m.articles)a.read=true;return;}
  const a=m.articles.find(a=>a.id===action.id)||m.scraps.find(a=>a.id===action.id);if(!a)throw Error('기사를 찾을 수 없습니다.');
  if(action.type==='read'){a.read=true;return;}
  if(action.type!=='scrap')throw Error('지원하지 않는 메일함 작업입니다.');

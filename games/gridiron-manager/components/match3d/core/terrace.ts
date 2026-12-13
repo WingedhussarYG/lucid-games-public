@@ -94,19 +94,29 @@ export function frontRows(rows:Row[],shirts:string[]){
  const geo=new BufferGeometry();geo.setAttribute('position',new Float32BufferAttribute(p,3));geo.setAttribute('color',new Float32BufferAttribute(col,3));
  geo.setIndex(idx);geo.computeVertexNormals();
  const colors=[...shirts,...shirts,'#f9f9f9','#9eaecc','#425178','#b87d40','#7e4151'],rand=randomStream();
- const mesh=new InstancedMesh(geo,new MeshLambertMaterial({vertexColors:true}),rows.reduce((n,r)=>n+Math.ceil(r.length/1.16),0));
+ const bank=rows;
+ rows=[];
+ for(let step=0;step<2;step++){
+  for(const r of bank){
+   const offset=step*1.26;
+   rows.push({...r,x:r.x-Math.sin(r.angle)*offset,z:r.z-Math.cos(r.angle)*offset,y:r.y+offset*.60});
+  }
+ }
+ const mesh=new InstancedMesh(geo,new MeshLambertMaterial({vertexColors:true}),rows.reduce((n,r)=>n+Math.ceil(r.length/.93),0));
  const matrix=new Matrix4();let n=0;
  for(const r of rows){
   const sin=Math.sin(r.angle),cos=Math.cos(r.angle);
-  for(let u=-r.length/2+.5;u<r.length/2;u+=1.16){
+  for(let u=-r.length/2+.5;u<r.length/2;u+=.93){
    if(rand()<.12||Math.abs(u%16)<.95)continue;
-   const scale=.9+rand()*.18;
+   const scale=.99+rand()*.16;
    matrix.makeRotationY(r.angle+(rand()-.5)*.38);
    matrix.scale({x:scale,y:scale,z:scale});matrix.setPosition(r.x+u*cos,r.y,r.z-u*sin);
    mesh.setMatrixAt(n,matrix);mesh.setColorAt(n++,c.set(colors[Math.floor(rand()*colors.length)]));
   }
  }
  mesh.count=n;
+ mesh.userData.fullSeats=n;
+ mesh.frustumCulled=true;
  // Tint jerseys only; keep the skin and trousers independent of team colour.
  mesh.material.onBeforeCompile=(shader:{vertexShader:string})=>{shader.vertexShader=shader.vertexShader.replace('#include <color_vertex>','vColor = color * (color.r > .99 ? instanceColor : vec3(1.0));');};
  return mesh;
