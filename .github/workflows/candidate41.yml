@@ -1,0 +1,64 @@
+name: Build and inspect public release 41
+on:
+  push:
+    branches: [qa/release41]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.25.5', cache: false}
+      - name: Build public manager packages
+        run: |
+          set -euo pipefail
+          mkdir /tmp/modules
+          (cd tools/release-ci && npm install --no-audit --no-fund --ignore-scripts)
+          export PORTABLE_ESBUILD="$PWD/tools/release-ci/node_modules/esbuild" PORTABLE_NODE_PATH="$PWD/tools/release-ci/node_modules"
+          ln -s tools/release-ci/node_modules node_modules
+          for g in touchline-manager dugout-manager gridiron-manager e-champion-manager pit-manager sports-empire; do
+            python3 tools/pack-game.py "$g" /tmp/modules
+          done
+          sha256sum /tmp/modules/*.lgm
+      - name: Validate sizes on registered units and package the offline game
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y libasound2-dev libgl1-mesa-dev xorg-dev xvfb
+          cd games/colliding-worlds
+          xvfb-run -a go test -mod=vendor -run 'TestAirDisplay41|TestSummonCreaturesBossScale' -v .
+          cd ../..
+          xvfb-run -a python3 tools/pack-game.py colliding-worlds /tmp/modules
+          sha256sum /tmp/modules/*.lgm
+          stat -c '%s %n' /tmp/modules/*.lgm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: public41
+          path: /tmp/modules/*.lgm
+          compression-level: 0
+          retention-days: 3
+  recovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: |
+          set -euo pipefail
+          cd tools/release-ci
+          npm install --no-audit --no-fund --ignore-scripts
+          export TEST_DEPS="$PWD" PORTABLE_ESBUILD="$PWD/node_modules/esbuild"
+          for g in touchline-manager e-champion-manager pit-manager gridiron-manager dugout-manager;do
+            root="$GITHUB_WORKSPACE/games/$g"
+            for f in "$root"/portable/*41.test.ts;do node check.mjs "$root" "$f";done
+          done
+          root="$GITHUB_WORKSPACE/games/touchline-manager"
+          node check.mjs "$root" "$root/portable/auto-progress-save.test.ts"
