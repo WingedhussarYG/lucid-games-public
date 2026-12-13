@@ -6,7 +6,7 @@ import {prepareWeekend,practice,qualify,startRace,instantRace,queueDelay} from '
 import {scenarioPlan,strategyOutlook,projectPlan} from '../lib/strategy-outlook';
 assert.equal(queueDelay(2,3),1);assert.equal(queueDelay(5,3),0);
 let N=0,err=0,hit=0;
-for(const seed of [17,42,99]){
+for(const seed of [17,42,99,11,29,34,52,60,79,105,141,157,169,187,200]){
  const g=createGame({manager:'Test',team:TEAM_CHOICES[0].id,mode:'manager'},seed);g.calendar[0].sprint=false;
  prepareWeekend(g);practice(g);qualify(g);
  const [one,two]=teamOf(g).drivers,w=g.weekend!;

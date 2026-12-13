@@ -92,7 +92,7 @@ export const properNames = `
 트라톤 국왕|King Traton
 이니그마 여왕|Queen Enigma
 이졸데 여제|Empress Isolde
-카리우스 섭정|Regent Carius
+카리우스 섭정|Regent Karius
 이준서|Lee Junseo
 윤서진|Yoon Seojin
 마야 브룩스|Maya Brooks
@@ -146,13 +146,13 @@ export const properNames = `
 아르카스|Arkas
 벨루아|Belua
 제이미 코르비누스|Jamie Corvinus
-뱅상 디토마소|Vincent Di Tommaso
+뱅상 디토마소|Vancsang Di Tommaso
 브랜든|Brandon
-데카르|Descart
-세위카를|Sewikarl
-이세벨|Isabel
+데카르|Dekar
+세위카를|Seo’yi’kaar
+이세벨|Jezebel
 제노아|Genoa
-란 에브|Ran Eve
+란 에브|Lahn Ev
 사이린|Sairin
 빅토리아 애쉬포드|Victoria Ashford
 아엘도르|Aeldor
@@ -273,26 +273,26 @@ HMS 빅토리|HMS Victory
 아우렐리안 성약회|Aurelian Covenant
 제로 합의체|Zero Consensus
 붉은 송곳니 군벌|Red Fang Warlords
-엘다 유산 연합|ELTHA Heritage Union
-카빌라 군체|Kabila Hive
+엘다 유산 연합|Elda Heritage Union
+카빌라 군체|Kavila Hive
 야민 부족 연맹|Yamin Tribal Confederation
 테라 변경 공화국|Terran Frontier Republic
 우마르 고왕국|Umar Old Kingdom
 미르 용제국|Mir Dragon Empire
 자유 항성 약탈단|Free Star Raiders
 에바 제국|Eva Empire
-벨로키아 왕국|Kingdom of Velokia
-크라시아 공화국|Krasia Republic
+벨로키아 왕국|Kingdom of Bellokia
+크라시아 공화국|Krasian Republic
 오르도스 연방|Ordos Federation
-카파시아 왕국|Kingdom of Kapasia
+카파시아 왕국|Kingdom of Capacia
 레오나드 왕국|Kingdom of Leonard
 집행 전단|Legion of Enforcement
-자유의 아들들|Sons of Freedom
+자유의 아들들|Sons of Liberty
 차원 의회|Dimensional Council
 에트루리아 제국|Etrurian Empire
-가빈 신성 제국|Holy Gavin Empire
+가빈 신성 제국|Holy Gabin Empire
 원로원 직할령|Senatorial Dominion
-헤테보잔 자치령|Hetebozan Dominion
+헤테보잔 자치령|Hetebozan Autonomous Territory
 킹덤의 아이들|Children of Kingdom
 항성 개척국|Stellar Pioneer State
 자유 행성 공동체|Free Planetary Commonwealth

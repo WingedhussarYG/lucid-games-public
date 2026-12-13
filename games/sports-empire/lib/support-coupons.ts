@@ -12,7 +12,7 @@ export type CouponPurpose='capital'|'sponsor'|'facility';
 export type CouponStatus='pending'|'claimed'|'declined'|'expired'|'refunded';
 // The fields the club games read are exactly these. `se` is Sports Empire's own bookkeeping and is not part of the contract.
 export type Coupon={id:string;seasonKey:string;edition:'public'|'private';mode:'player'|'sandbox';game:string;slot:number;clubId:string;clubName:string;amount:number;currency:string;purpose:CouponPurpose;issuedWeek:number;expiresWeek:number;status:CouponStatus;years?:number;facilityKey?:string;
- se?:{linkId:string;closedWeek?:number;reason?:'declined'|'expired'|'cancelled'|'unlinked'|'crisis'|'unverified';late?:boolean;hold?:'unlinked'|'expired';heldAt?:string}};
+ se?:{linkId:string;closedWeek?:number;reason?:'declined'|'expired'|'cancelled'|'unlinked'|'crisis'|'unverified';late?:boolean;conflict?:boolean;hold?:'unlinked'|'expired';heldAt?:string}};
 export type CouponBook={version:1;seq:number;list:Coupon[]};
 export type Receipt={amount?:number;purpose?:string;id:string;status:'claimed'|'declined'};
 type Book=(label:string,amount:number)=>void;
@@ -82,7 +82,7 @@ export function reconcileCoupons(s:State,book:Book,now=new Date().toISOString())
   const receipts:Receipt[]=same?(l!.snapshot.supportReceipts||[]).filter(x=>x.id===c.id):[];
   const r=receipts[0];
   if(c.edition!==EDITION||receipts.some(v=>v.status!==r.status||(v.amount!==undefined&&v.amount!==c.amount)||(v.purpose!==undefined&&v.purpose!==c.purpose))){
-   if(c.status==='pending'&&!couponHeld(c)){hold(s,c,'unlinked',now);changed=true;}
+   if(c.status==='pending'&&!c.se?.conflict){hold(s,c,'unlinked',now);c.se!.conflict=true;changed=true;}
    continue;
   }
   if(c.status==='pending'){
@@ -90,7 +90,7 @@ export function reconcileCoupons(s:State,book:Book,now=new Date().toISOString())
    else if(r?.status==='declined'){unhold(c);refund(s,c,'declined','declined',book,'약정 거절');changed=true;}
    else if(c.se?.hold){
     // a snapshot read after the hold, with no receipt: the club never received it (it was no longer offered after the hold)
-    const held=Date.parse(c.se.heldAt||'');if(liveLink(c,l)&&Number.isFinite(held)&&readAt(l!)>held&&!!l!.snapshot.supportReceipts?.length){const why=c.se.hold;unhold(c);refund(s,c,why==='expired'?'expired':'refunded',why,book,why==='expired'?'약정 만료':'연결 해제');changed=true;}
+    const held=Date.parse(c.se.heldAt||'');if(!c.se.conflict&&same&&Number.isFinite(held)&&readAt(l!)>held){const why=c.se.hold;unhold(c);refund(s,c,why==='expired'?'expired':'refunded',why,book,why==='expired'?'약정 만료':'연결 해제');changed=true;}
    }
    else if(!l){hold(s,c,'unlinked',now);changed=true;}
   }else if(c.status!=='claimed'&&r?.status==='claimed'&&!c.se?.late){

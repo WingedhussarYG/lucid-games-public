@@ -51,10 +51,10 @@ function record(s:GameState,m:Omit<AiMove,'y'|'d'>){const a=aiClubs(s);a.moves=[
 // A rival and a routine AI bid use the same live budget and roster checks.
 export function aiQuote(s:GameState,p:Player,to:string,wage:number,kind:'transfer'|'loan'){
  const from=p.team,a=aiClubs(s),buyer=club(to);
- if(!buyer||buyer.guest||to===s.club||from===to||from===s.club||p.loan||p.injuredUntil>s.day+28)return;
+ if(!buyer||p.id.startsWith("medicalreserve:")||to===s.club||from===to||from===s.club||p.loan||p.injuredUntil>s.day+28)return;
  if(!Number.isFinite(wage)||wage<Math.max(30000,Math.round(p.salary*.8))||wage>5e7)return;
  if(kind==='loan'&&(!from||s.day>=364))return;
- if(from&&(!Number.isFinite(a.cash[from])||!roster(s,from).some(q=>q.role===p.role&&q.id!==p.id)))return;
+ if(from&&(!Number.isFinite(a.cash[from])||!roster(s,from).some(q=>q.role===p.role&&q.id!==p.id&&!q.id.startsWith("medicalreserve:"))))return;
  const squad=s.players.filter(q=>q.team===to);
  if(squad.length>=MAX_SQUAD)return;
  const fee=contractCost(s,p,kind,wage,to),bill=squad.reduce((v,q)=>v+q.salary,0)+wage;
@@ -94,10 +94,14 @@ export function aiMarketDay(s:GameState){
   const pl=plan(id),need=pl.needs.find(n=>n.when<=1);if(!need)continue;
   let best:{p:Player;fee:number;wage:number;score:number}|null=null;
   for(const p of s.players){
-   if(p.role!==need.role||p.team===s.club||p.team===id||busy.has(p.id)||p.loan||p.injuredUntil>s.day+28)continue;
+   if(p.id.startsWith("medicalreserve:")||p.role!==need.role||p.team===s.club||p.team===id||busy.has(p.id)||p.loan||p.injuredUntil>s.day+28)continue;
    if(p.team&&!club(p.team))continue;
-   if(p.team){const sellerDepth=roster(s,p.team).filter(q=>q.role===p.role&&q.id!==p.id).length;if(sellerDepth<1)continue;if(!plan(p.team).sell.includes(p.id)&&sellerDepth<2)continue;}
+   if(p.team){const sellerDepth=roster(s,p.team).filter(q=>q.role===p.role&&q.id!==p.id&&!q.id.startsWith("medicalreserve:")).length;if(sellerDepth<1)continue;if(!plan(p.team).sell.includes(p.id)&&sellerDepth<2)continue;}
    const wage=Math.round(Math.max(30000,p.salary*(p.team?1.1:1))/1000)*1000;
+   // Preserve the club's domestic depth. Temporary medical cover cannot fill a long-term vacancy.
+   const domestic=(q:Player)=>q.native&&!q.id.startsWith("medicalreserve:");
+   if((!p.native||p.homeRegion!==club(id)?.league)&&!squad.some(q=>q.role===need.role&&domestic(q))&&new Set(squad.filter(domestic).map(q=>q.role)).size<3)continue;
+   if(p.team&&p.native&&new Set(roster(s,p.team).filter(q=>q!==p&&domestic(q)).map(q=>q.role)).size<3)continue;
    const fee=contractCost(s,p,"transfer",wage,id);
    const sc=planFit(pl,{role:p.role,age:devAge(s,p),ability:p.rating,potential:potentialOf(p,s),wage:wage/52,fee});
    if(sc>-Infinity&&(!best||sc>best.score))best={p,fee,wage,score:sc};
@@ -110,7 +114,7 @@ export function aiMarketDay(s:GameState){
 }
 /** An AI player's contract has ended (engine.dayEconomy): renew by the plan or let him go to free agency. */
 export function aiContractEnd(s:GameState,p:Player){
- const id=p.team,pl=planFor(s,id),others=roster(s,id).filter(q=>q.role===p.role&&q.id!==p.id),age=devAge(s,p);
+ const id=p.team,pl=planFor(s,id),others=roster(s,id).filter(q=>q.role===p.role&&q.id!==p.id&&!q.id.startsWith("medicalreserve:")),age=devAge(s,p);
  const keep=pl.renew.includes(p.id)||!others.length||(!pl.sell.includes(p.id)&&p.rating>=pl.targetLevel-8&&age<=PEAK+4);
  if(!keep&&roster(s,id).length>MIN_SQUAD){rememberDepartingClub(p as Player&{lastClubId?:string});p.team='';p.contractEnd=null;p.contractLabel='공개 계약 정보 미확인';record(s,{id:p.id,handle:p.handle,from:id,to:'',fee:0,kind:'release'});return false;}
  const over=payroll(s,id)>(aiClubs(s).income[id]??350000);p.salary=Math.round(Math.max(30000,p.salary*(1+Math.max(-.15,Math.min(over?0:.2,(p.rating-pl.targetLevel)*.02))))/1000)*1000;

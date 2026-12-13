@@ -96,7 +96,10 @@ export function strategyOutlook(g:Game,id:string):Outlook|null{
   const sc=trial({flag:[mid,mid+1,'SC'],trafficGap:3});
   const vsc=trial({flag:[mid,mid,'VSC'],trafficGap:2}),stack=trial({});
   Object.assign(option,{rainTime:rain.time,scTime:sc.time,vscTime:vsc.time,wait:stack.wait,teamLoss:stack.teamLoss});
-  option.low=Math.min(option.low,sc.time,vsc.time,stack.time);
+  // The recorded finish time can be one lap shorter when the leader takes the flag.
+  const straightShare=tr.profile.filter(x=>x>1.12).length/tr.profile.length;
+  const quickLap=option.time/L;
+  option.low=Math.min(option.low,sc.time,vsc.time,stack.time,(option.time-quickLap)/(1+.035*straightShare+(w.strategies[id]?.energy==="deploy"?.025:0)));
   option.high=Math.max(option.high,sc.time,vsc.time,stack.time,...(tr.rainChance||w.wet?[rain.time]:[]));
  }
  return {driver:id,options:options.slice(0,5),best:options[0]?.time??0,confidence:info.tyreConfidence,wearEstimate:estimate,spread,rain:tr.rainChance,safetyCar:SAFETY_CAR,traffic,pitLoss:pitStopLoss(g,d.team),wet:w.wet};

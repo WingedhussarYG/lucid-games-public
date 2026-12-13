@@ -30,12 +30,12 @@
       "edition": "public",
       "id": "chronica-divina",
       "title": "Chronica Divina",
-      "version": "v53-public.16",
+      "version": "v53-public.17",
       "kind": "portable",
       "entry": "www/index.html",
-      "bytes": 260999287,
-      "sha256": "f424d5255d3f8ff0d42aedd3cade54e3452adb3402a89604236c5f953f3373b0",
-      "file": "chronica-divina-v53-public.16.lgm"
+      "bytes": 260995296,
+      "sha256": "6dd85445130a9d1b0ca709bcdf2a8aceab37710d12868f3da49787e3d9495d7d",
+      "file": "chronica-divina-v53-public.17.lgm"
     },
     {
       "edition": "public",
@@ -66,8 +66,8 @@
       "version": "v27-public.26",
       "kind": "portable",
       "entry": "www/index.html",
-      "bytes": 5160157,
-      "sha256": "8b5a915bb5569b0735d8e1f0576bb5a04a430183783bef420850902997cbf6f9",
+      "bytes": 5160373,
+      "sha256": "1a34f7e561b7faf515b083d6c591ed61869c94841e01bb3ccc3fe28fc1637d4a",
       "file": "e-champion-manager-v27-public.26.lgm"
     },
     {
@@ -88,8 +88,8 @@
       "version": "v34-public.26",
       "kind": "portable",
       "entry": "www/index.html",
-      "bytes": 2802206,
-      "sha256": "3fe6feef200a4cf2e49d88215e8f1c46805ee74df6e139de0fc3e8d7c98e6d57",
+      "bytes": 2802290,
+      "sha256": "afcd98f88c42df543714199d19b84de2d8104a53bf074128a73a540bb3b557a0",
       "file": "pit-manager-v34-public.26.lgm"
     },
     {
@@ -99,8 +99,8 @@
       "version": "v28-public.21",
       "kind": "portable",
       "entry": "www/index.html",
-      "bytes": 2580879,
-      "sha256": "bf7686b59537894839f72f22194729ae46fec237515a35e38390dcd91c60fb4c",
+      "bytes": 2580906,
+      "sha256": "c1417f44c8950b265a5109922d2cb0b8db9ed2f5df58f24840125b4cc44fd4b2",
       "file": "sports-empire-v28-public.21.lgm"
     },
     {
@@ -133,7 +133,7 @@
     "azure-voyage-v83-public.15.lgm",
     "bluewater-command-v32-public.11.lgm",
     "catalog.json",
-    "chronica-divina-v53-public.16.lgm",
+    "chronica-divina-v53-public.17.lgm",
     "colliding-worlds-2.5.2-public.21.lgm",
     "dugout-manager-v42-public.26.lgm",
     "e-champion-manager-v27-public.26.lgm",
