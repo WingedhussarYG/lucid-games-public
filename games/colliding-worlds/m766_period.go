@@ -73,7 +73,7 @@ func periodUnit41(u *UnitData, civ *CivData, pc RGB, dir float64, anim, frame in
 		for _, y := range sides {
 			bar(v3(-.4, 0, .06), v3(-.5, .17*y, .08), .045, steel)
 		}
-	case u.Fly:
+	case u.Fly || s.Key == "poza_siege_d":
 		paint.aircraft(s)
 	case u.Cat == "ship" || s.Bld == BDock:
 		deck := steel.Mix(white, .32)
@@ -81,6 +81,7 @@ func periodUnit41(u *UnitData, civ *CivData, pc RGB, dir float64, anim, frame in
 			deck = steel.Mix(trim, .45)
 		}
 		width := .13 + j*.035
+		paint.ships42(s, width)
 		box(-.085, 0, .02, .8, width*2, .145, steel)
 		for _, y := range sides {
 			bar(v3(.30, width*y, .13), v3(.54, 0, .13), .035, steel)
@@ -186,4 +187,57 @@ func periodUnit41(u *UnitData, civ *CivData, pc RGB, dir float64, anim, frame in
 
 	m.Transform(func(p V3) V3 { return rotZ(p.Mul(k), dir) })
 	return m
+}
+
+func (p fieldPainter) ships42(s *SFUnit, w float64) {
+	m := p.m
+	for _, k := range flank42 {
+		p.plate(p.shade, .068, v3(.307, k*w, .158), v3(.535, 0, .158), v3(.282, k*w*.34, .158))
+		p.rod(v3(.283, k*w, .198), v3(.52, 0, .198), .005, p.ivory)
+		for j := 0; j < 4; j++ {
+			x := -.314 + .132*float64(j)
+			p.rod(v3(x, k*w, .047), v3(x+.044, k*w, .047), .011, p.band)
+		}
+		p.bevel(-.376, k*w*.765, .165, .155, .059, .052, .018, p.shade)
+	}
+	switch s.Key {
+	case "sofi_carrier":
+		p.rod(v3(-.152, 0, .205), v3(-.152, 0, .424), .026, p.metal)
+		p.panel(-.145, .118, .351, .254, .122, .026, p.band)
+		p.panel(0, -.156, .207, .974, .01, .006, p.ivory)
+		for j := 0; j < 9; j++ {
+			p.panel(-.408+.104*float64(j), -.101, .21, .058, .008, .007, hexc(0xf6be58))
+		}
+		for j := 0; j < 3; j++ {
+			x := .092 + .137*float64(j)
+			p.plate(p.ivory, .014, v3(x+.051, .075, .241), v3(x-.041, .02, .241), v3(x-.04, .137, .241))
+			p.panel(x, .075, .234, .119, .016, .015, p.metal)
+		}
+	case "sofi_hydrofoil", "poza_stingray":
+		for _, k := range flank42 {
+			for _, x := range flank42 {
+				p.rod(v3(x*.223, .103*k, .081), v3(x*.223, .222*k, .022), .021, p.metal)
+			}
+			p.bevel(.011, k*.223, .012, .738, .077, .052, .034, p.shade)
+		}
+	case "poza_rulisi", "sofi_sisugos":
+		for _, k := range flank42 {
+			for j := 0; j < 3; j++ {
+				x := -.039 + .087*float64(j)
+				m.Rod(v3(x, .113*k, .163), v3(x+.083, .123*k, .306), .041, .041, 8, p.shade)
+			}
+		}
+	case "poza_zodatu", "sofi_destroyer":
+		for _, x := range []float64{-.33, -.25} {
+			m.Frustum(x, 0, .164, .207, .065, .048, 9, p.metal)
+			m.Cylinder(x, 0, .362, .021, .049, 9, p.dark)
+		}
+		m.Torus(v3(.193, 0, .217), v3(0, 0, 1), .081, .008, 10, 4, p.shade)
+	case "poza_dozusa":
+		m.Dome(-.12, 0, .412, .084, .107, 10, p.ivory)
+	case "poza_bulwark":
+		for _, k := range flank42 {
+			p.rod(v3(.068, k*.091, .255), v3(.319, k*.091, .317), .021, p.dark)
+		}
+	}
 }

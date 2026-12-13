@@ -66,6 +66,7 @@ func (y yard42) pipe(x, b, z, x2, b2, z2 float64) {
 	}
 }
 func (y yard42) trimLot(k BKind, age int, east bool) {
+	y.landmarks(k, east)
 	m := y.m
 	for _, q := range []float64{.056, .94} {
 		y.panel(.497, q, .04, .887, .011, .009, y.shade)
@@ -329,4 +330,144 @@ func easternWorks42(m *Mesh, c *SFBCtx) {
 	}
 	part.Transform(func(pt V3) V3 { return pt.Mul(c.S) })
 	m.Append(part)
+}
+
+func (y yard42) landmarks(k BKind, east bool) {
+	m := y.m
+	ring := func(x, b, z, r float64, col RGB) { m.Torus(v3(x, b, z), v3(0, 0, 1), r, .012, 18, 5, col) }
+	if east {
+		switch k {
+		case BRANuclear:
+			for _, x := range []float64{.334, .706} {
+				m.Frustum(x, .352, .32, .77, .114, .064, 12, y.metal)
+				m.Dome(x, .352, 1.074, .074, .097, 10, y.band)
+				for i := 0; i < 4; i++ {
+					ring(x, .352, .592+.128*float64(i), .097-.008*float64(i), y.band)
+				}
+			}
+			y.panel(.512, .349, .855, .415, .083, .045, y.band)
+		case BRAVacuum:
+			for i := 0; i < 3; i++ {
+				ring(.503, .497, .69+.105*float64(i), .307-.053*float64(i), y.band)
+			}
+			for _, x := range flank42 {
+				y.rod(v3(.505+x*.284, .5, .37), v3(.505+x*.206, .5, .909), .021, y.metal)
+			}
+			m.Dome(.504, .497, .645, .194, .27, 13, y.canopy)
+		case BDefAir:
+			for _, x := range flank42 {
+				y.rod(v3(.491, .5+.137*x, .63), v3(.673, .5+.165*x, .996), .076, y.band)
+				y.rod(v3(.654, .5+.162*x, .959), v3(.695, .5+.165*x, 1.042), .057, y.metal)
+			}
+		case BDefVeh:
+			y.bevel(.502, .5, .674, .259, .272, .224, .031, y.metal)
+			y.rod(v3(.505, .5, .841), v3(.939, .5, .937), .059, y.band)
+		case BDefInf:
+			ring(.5, .5, .79, .208, y.band)
+			m.Dome(.5, .5, .785, .171, .13, 12, y.metal)
+		case BWonder:
+			for _, x := range []float64{.211, .789} {
+				y.bevel(x, .53, .14, .19, .183, .86, .027, y.base)
+				m.Frustum(x, .53, .99, .368, .138, .009, 5, y.band)
+				for i := 0; i < 5; i++ {
+					y.panel(x, .629, .488+.121*float64(i), .144, .018, .053, y.canopy)
+				}
+			}
+		case BMonastery:
+			m.Dome(.512, .497, .516, .204, .294, 10, hexc(0xbb9149))
+			y.beacon(.512, .497, .806)
+		}
+		return
+	}
+	switch k {
+	case BMining:
+		for _, x := range []float64{.259, .655} {
+			for _, t := range flank42 {
+				y.rod(v3(x+t*.112, .397, .048), v3(x, .26, .669), .022, y.metal)
+			}
+			m.Rod(v3(x, .151, .622), v3(x, .362, .622), .107, .107, 12, y.shade)
+			m.Torus(v3(x, .365, .622), v3(0, 1, 0), .084, .012, 16, 5, y.base)
+		}
+		for i := 0; i < 6; i++ {
+			f := float64(i) * .06
+			y.bevel(.493+f, .27+1.48*f, .495-.96*f, .142, .134, .021, .01, y.metal)
+		}
+		y.workshop(.097, .475, .294, .274, .139)
+		y.panel(.244, .612, .042, .293, .274, .138, y.shade)
+	case BDock:
+		for _, b := range []float64{.144, .828} {
+			y.bevel(.311, b, .464, .174, .129, .119, .014, y.canopy)
+			for j := 0; j < 5; j++ {
+				x := .295 + .065*float64(j)
+				z := .598 + .042*float64(j)
+				y.rod(v3(x, b, z), v3(x+.05, b, z+.129), .009, y.metal)
+			}
+			y.rod(v3(.263, b, .695), v3(.646, b, .935), .012, y.band)
+			y.panel(.743, b, .172, .109, .144, .089, y.shade)
+			for j := 0; j < 6; j++ {
+				x := .125 + .143*float64(j)
+				y.panel(x, b+.049, .114, .082, .014, .015, y.ivory)
+			}
+			y.light(.645, b, .935, .02, hexc(0xffb16b))
+		}
+	case BUniversity:
+		for j := 0; j < 6; j++ {
+			x := .124 + .083*float64(j)
+			y.panel(x, .873, .109, .054, .015, .156, y.canopy)
+			y.panel(x, .872, .269, .063, .019, .026, y.base)
+		}
+		y.panel(.434, .494, .348, .685, .814, .016, y.metal)
+	case BTower, BAirbase:
+		x, b, r, z := .5, .5, .244, .71
+		if k == BAirbase {
+			x, b, r, z = .721, .736, .15, .526
+		}
+		ring(x, b, z, r+.011, y.base)
+		for i := 0; i < 10; i++ {
+			a := math.Pi * .2 * float64(i)
+			q, t := x+r*math.Cos(a), b+r*math.Sin(a)
+			y.rod(v3(q, t, z), v3(q, t, z+.131), .011, y.metal)
+		}
+		for i := 0; i < 4; i++ {
+			ring(x, b, z*(.23+.175*float64(i)), r*.557, y.shade)
+		}
+	case BDefVeh:
+		y.bevel(.491, .5, .394, .38, .377, .056, .052, y.metal)
+		m.Cylinder(.381, .566, .45, .035, .085, 9, y.shade)
+		for _, b := range []float64{.243, .755} {
+			for i := 0; i < 5; i++ {
+				y.bevel(.265+.111*float64(i), b, .193, .092, .116, .134, .023, y.metal)
+			}
+		}
+	case BDefInf:
+		ring(.5, .5, .213, .374, y.band)
+		for j := 0; j < 10; j++ {
+			a := math.Pi * .2 * float64(j)
+			x, b := .5+.325*math.Cos(a), .5+.325*math.Sin(a)
+			y.column(x, b, .203, .123, .043, y.base)
+		}
+		y.bevel(.546, .508, .405, .219, .127, .074, .018, y.shade)
+		for _, b := range []float64{.472, .538} {
+			y.rod(v3(.502, b, .456), v3(.865, b, .502), .023, y.dark)
+		}
+	case BDefAir:
+		ring(.5, .5, .271, .328, y.band)
+		for _, b := range []float64{.31, .69} {
+			y.rod(v3(.72, b, .645), v3(.741, b, .666), .079, y.dark)
+			for j := 0; j < 3; j++ {
+				f := float64(j) * .125
+				y.rod(v3(.338+f, b, .329+f*.83), v3(.365+f, b, .352+f*.83), .107, y.metal)
+			}
+		}
+	case BTech:
+		for i := 0; i < 14; i++ {
+			a := float64(i) * math.Pi / 7
+			y.column(.441+.355*math.Cos(a), .457+.355*math.Sin(a), .062, .341, .023, y.band)
+		}
+	case BPowerGen:
+		for _, b := range []float64{.266, .715} {
+			ring(.298, b, .594, .151, y.metal)
+			ring(.298, b, .489, .132, y.band)
+		}
+	}
 }

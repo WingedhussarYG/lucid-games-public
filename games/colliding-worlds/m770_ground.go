@@ -99,6 +99,7 @@ func (p fieldPainter) ground(s *SFUnit, j float64) {
 	}
 	c := p.base
 	edge := p.shade
+	p.fittings(s, l, w, !wheeled, c)
 	if id == "sofi_shimmer" || r == RBeast {
 		c = c.Mix(p.metal, .63)
 	}
@@ -158,6 +159,11 @@ func (p fieldPainter) ground(s *SFUnit, j float64) {
 		p.bevel(x, 0, .376, .221, w-.019, .081, .026, p.canopy)
 		p.panel(x+.114, 0, .364, .017, .017, .104, edge)
 		p.bevel(x, 0, .455, .257, w+.012, .028, .026, c)
+		if mobile {
+			for i := 0; i < 5; i++ {
+				p.panel(x-.083+.042*float64(i), 0, .485, .018, w-.062, .011, edge)
+			}
+		}
 		for q := 0; q < 4; q++ {
 			p.panel(x+.124, 0, .276+.021*float64(q), .009, .17, .01, p.dark)
 		}
@@ -322,6 +328,138 @@ func (p fieldPainter) ground(s *SFUnit, j float64) {
 		if id == "sofi_shimmer" {
 			p.rod(v3(-.189, 0, z), v3(-.167, 0, z+.178), .02, p.metal)
 			p.panel(-.168, 0, z+.169, .112, .223, .021, c)
+		}
+	}
+}
+
+// Fit different mission bodies on top of the common chassis. Details that span
+// a moving part stay in its coordinate frame and do not change the game stats.
+func (p fieldPainter) fittings(s *SFUnit, l, w float64, tracked bool, c RGB) {
+	id := s.Key
+	m := p.m
+	for _, k := range flank42 {
+		y := k * (w*.5 + .022)
+		if tracked {
+			for i := 0; i < 7; i++ {
+				x := -.022 + (float64(i)-3)*l/7
+				p.bevel(x, y, .254, l/7-.019, .099, .014, .012, c.Scale(.79+.11*float64(i%3)))
+				p.panel(x+.026, y+.026*k, .268, .01, .024, .006, p.metal)
+				p.panel(x, y+.079*k, .173, .071, .011, .019, p.metal)
+			}
+			for i := 0; i < 3; i++ {
+				x := l*.298 + .053*float64(i)
+				p.rod(v3(x, k*.038, .282), v3(x-.049, k*.165, .282), .009, p.shade)
+			}
+			m.Cylinder(l*.33, k*.129, .28, .008, .022, 8, p.metal)
+			p.rod(v3(l*.42, k*.159, .278), v3(l*.422, k*.051, .279), .01, c.Scale(1.27))
+		} else if s.Role != RMobileAA && id != "poza_v3" && id != "poza_v4" {
+			p.panel(.25, 0, .484, .191, w-.048, .006, p.shade)
+			for i := 0; i < 5; i++ {
+				p.panel(.186+.034*float64(i), 0, .49, .01, w-.093, .008, c.Scale(1.19))
+			}
+			p.panel(.252, y*.925, .279, .148, .022, .016, p.metal)
+			p.rod(v3(.299, y*.941, .348), v3(.31, y*.98, .468), .008, p.shade)
+			p.panel(.335, y*1.194, .406, .025, .017, .052, p.dark)
+			p.panel(.267, y*.86, .485, .08, .033, .015, p.band)
+		}
+		p.panel(-l*.46, y, .138, .024, .048, .031, hexc(0xc1452e))
+	}
+	switch id {
+	case "poza_drone":
+		for _, k := range flank42 {
+			for i := 0; i < 3; i++ {
+				x := float64(i-1) * .222
+				m.TubePath([]V3{v3(.47*x, k*.13, .31), v3(x, k*.319, .327), v3(1.38*x, k*.403, .036)}, .036, .019, 6, p.metal)
+				p.bevel(x, k*.319, .311, .084, .071, .049, .021, p.band)
+			}
+		}
+	case "poza_dovagi":
+		for _, k := range flank42 {
+			p.bevel(-.095, k*.165, .288, .232, .102, .113, .031, p.shade)
+		}
+		m.Torus(v3(0, 0, .385), v3(0, 0, 1), .143, .014, 12, 5, p.metal)
+	case "poza_maserar":
+		for i := -1; i <= 1; i++ {
+			y := float64(i) * .097
+			m.Rod(v3(-.394, y, .443), v3(.074, y, .443), .048, .048, 9, p.metal)
+		}
+		for _, x := range []float64{-.32, -.004} {
+			p.panel(x, 0, .489, .043, .319, .019, p.band)
+		}
+	case "sofi_loru", "poza_loru":
+		x := -.246
+		p.bevel(x, 0, .396, .22, .234, .088, .028, c)
+		p.rod(v3(x, 0, .459), v3(-.056, 0, .684), .042, p.metal)
+		p.rod(v3(-.056, 0, .684), v3(-.396, 0, .658), .029, p.band)
+		p.rod(v3(-.397, 0, .657), v3(-.398, 0, .511), .007, p.dark)
+		m.Torus(v3(-.397, 0, .499), v3(0, 1, 0), .024, .008, 9, 5, p.metal)
+	case "sofi_miner", "poza_harvester":
+		for _, k := range flank42 {
+			for i := 0; i < 5; i++ {
+				p.panel(-.358+.099*float64(i), k*.192, .32, .023, .023, .204, c)
+			}
+			p.panel(-.15, k*.177, .499, .535, .042, .027, p.metal)
+		}
+		p.bevel(-.152, 0, .425, .48, .316, .047, .022, p.shade)
+		for i := 0; i < 4; i++ {
+			m.Dome(-.313+.109*float64(i), 0, .459, .093, .073, 7, p.metal)
+		}
+	case "sofi_great_suit":
+		p.bevel(-.094, 0, .401, .233, .312, .153, .053, c)
+		p.bevel(-.034, 0, .553, .194, .213, .064, .031, p.canopy)
+		p.rod(v3(-.147, 0, .548), v3(-.243, 0, .768), .014, p.metal)
+	case "poza_kozoman", "sofi_bruin":
+		for _, k := range flank42 {
+			for i := 0; i < 4; i++ {
+				x := -.203 + .091*float64(i)
+				p.bevel(x, k*.191, .319, .088, .082, .084, .016, c.Scale(.81+.12*float64(i%2)))
+				p.panel(x, k*.195, .406, .038, .014, .006, p.metal)
+			}
+		}
+	case "poza_neroku":
+		for _, k := range flank42 {
+			p.rod(v3(.268, k*.192, .227), v3(.434, k*.231, .112), .023, p.metal)
+			p.rod(v3(.401, k*.01, .143), v3(.477, k*.323, .146), .077, c)
+		}
+	case "sofi_vozake":
+		p.bevel(-.235, 0, .421, .261, .376, .113, .048, p.shade)
+		for i := 0; i < 4; i++ {
+			p.panel(-.235, .09*float64(i)-.135, .536, .224, .057, .021, c)
+		}
+	case "sofi_fortress":
+		for _, k := range flank42 {
+			p.bevel(-.104, k*.234, .489, .446, .102, .119, .027, c)
+			for i := 0; i < 4; i++ {
+				p.panel(-.262+.1*float64(i), k*.287, .534, .056, .012, .029, p.canopy)
+			}
+		}
+	case "sofi_sovizog", "poza_nido":
+		for _, k := range flank42 {
+			p.bevel(-.163, k*.202, .469, .265, .127, .104, .043, p.shade)
+			for i := 0; i < 3; i++ {
+				p.panel(-.245+.086*float64(i), k*.201, .574, .071, .113, .029, c)
+			}
+		}
+	case "sofi_teforu", "poza_mortar":
+		for _, k := range flank42 {
+			m.Rod(v3(-.268, .201*k, .387), v3(-.043, .201*k, .387), .043, .043, 8, p.shade)
+			p.panel(-.183, k*.135, .481, .251, .049, .022, p.metal)
+			for i := 0; i < 4; i++ {
+				p.panel(-.26+.054*float64(i), k*.133, .502, .011, .052, .01, p.dark)
+			}
+		}
+		if p.east {
+			m.Torus(v3(-.154, 0, .51), v3(0, 0, 1), .092, .019, 11, 5, p.metal)
+			m.Cylinder(-.154, 0, .511, .024, .069, 9, p.dark)
+		}
+	case "poza_v4", "poza_v3", "sofi_pafuguz":
+		for _, k := range flank42 {
+			p.rod(v3(-.253, k*.149, .286), v3(-.079, k*.123, .499), .024, p.metal)
+			p.bevel(-.293, k*.199, .253, .215, .098, .115, .016, c)
+			p.panel(-.292, k*.25, .285, .174, .014, .04, p.band)
+			for i := 0; i < 3; i++ {
+				p.panel(-.353+.061*float64(i), k*.25, .264, .012, .018, .097, p.shade)
+			}
 		}
 	}
 }

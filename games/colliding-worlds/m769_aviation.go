@@ -82,6 +82,10 @@ func (p fieldPainter) aircraft(s *SFUnit) {
 		p.skyDeck(s.Key == "poza_folule")
 		return
 	}
+	if s.Key == "sofi_rozevir" {
+		p.scoutRotor()
+		return
+	}
 	if s.Role == RGunship || s.Key == "poza_siege_d" {
 		p.helicopter(s)
 		return
@@ -98,7 +102,7 @@ func (p fieldPainter) aircraft(s *SFUnit) {
 		w = wing{.62, .13, .083, .115, .121, 4, false, true}
 		hull = hexc(0x808f79)
 	case "sofi_strikejet":
-		w = wing{.432, .19, .249, .129, .067, 1, false, false}
+		w = wing{.418, .224, .153, .181, .083, 1, false, false}
 		hull = hexc(0x788997)
 	case "sofi_rizapof":
 		w = wing{.596, .20, .42, .132, .078, 2, false, false}
@@ -146,6 +150,7 @@ func (p fieldPainter) aircraft(s *SFUnit) {
 			rear = -.333
 		}
 		tip := w.span
+		p.flightTrim(a, rear, b, w.tip, tip, high, k, hull, p.east, w.engines == 4)
 		p.plate(hull, .026, at(a, .018, 0), at(b, tip, .012), at(b-w.tip, tip, .012), at(rear, .025, 0))
 		p.plate(hull.Scale(.72), .005, at(rear+.01, .085, .003), at(b-w.tip+.009, tip*.93, .015), at(b-w.tip+.042, tip*.93, .015), at(rear+.068, .085, .003))
 		p.plate(p.band, .009, at(b+.058*w.sweep, tip*.94, .016), at(b, tip, .017), at(b-w.tip, tip, .017), at(b-w.tip+.008, tip*.94, .016))
@@ -244,7 +249,13 @@ func (p fieldPainter) helicopter(s *SFUnit) {
 		}
 		p.rod(v3(-.108, k*.062, .109), v3(-.13, k*.146, .049), .013, p.dark)
 		m.Rod(v3(-.13, k*.125, .048), v3(-.13, k*.17, .048), .042, .042, 8, p.dark)
-		p.panel(.012, k*.116, .157, .102, .018, .067, p.band)
+		p.panel(.012, k*.119, .157, .102, .018, .067, p.band)
+		p.panel(-.082, k*.132, .172, .081, .016, .047, p.canopy)
+		for i := 0; i < 5; i++ {
+			p.rod(v3(-.146+.023*float64(i), k*.151, .273), v3(-.118+.023*float64(i), k*.13, .327), .005, p.dark)
+		}
+		p.rod(v3(.154, k*.064, .273), v3(.255, k*.064, .255), .008, c)
+		p.light(.056, k*.335, .168, .012, p.band)
 	}
 	m.Dome(.319, 0, .059, .063, .085, 8, p.dark)
 	p.light(.361, 0, .094, .015, hexc(0x78d2e9))
@@ -253,6 +264,14 @@ func (p fieldPainter) helicopter(s *SFUnit) {
 	}
 	p.rod(v3(0, 0, .235), v3(0, 0, .433), .019, p.dark)
 	if tandem {
+		if s.Key == "poza_siege_d" {
+			for _, k := range flank42 {
+				p.rod(v3(.111, k*.081, .153), v3(.209, k*.281, .017), .026, p.metal)
+				p.panel(.209, k*.281, .006, .159, .084, .025, c)
+				p.panel(-.19, k*.192, .009, .236, .089, .029, c)
+			}
+			p.phase = .31
+		}
 		p.fan(0, 0, .368, .485, 3, p.phase, p.dark)
 		p.fan(0, 0, .434, .485, 3, -p.phase+.66, p.metal)
 	} else {
@@ -318,4 +337,72 @@ func (p fieldPainter) skyDeck(battleship bool) {
 	p.rod(v3(-.212, y, .453), v3(-.212, y, .604), .011, p.metal)
 	p.panel(-.212, y, .534, .034, .147, .019, p.dark)
 	p.light(-.212, y, .605, .016, hexc(0xf4bd62))
+}
+
+// Glazed scout pod, open skids and a tail hoop distinguish a light rotorcraft
+// from the enclosed, wheeled gunships even when the team paint is hidden.
+func (p fieldPainter) scoutRotor() {
+	m := p.m
+	c := p.base.Mix(p.metal, .64)
+	m.Ellipsoid(v3(-.264, 0, .252), v3(.166, 0, .252), .149, 12, c)
+	m.Ellipsoid(v3(-.071, 0, .244), v3(.326, 0, .23), .144, 14, hexc(0x407d92))
+	for _, k := range flank42 {
+		for _, x := range []float64{-.15, .144} {
+			p.rod(v3(x, k*.065, .172), v3(x-.017, k*.156, .04), .014, p.metal)
+		}
+		m.TubePath([]V3{v3(-.267, k*.156, .039), v3(.209, k*.156, .039), v3(.267, k*.156, .079)}, .014, .012, 7, p.dark)
+		m.TubePath([]V3{v3(.06, k*.094, .134), v3(.06, k*.155, .231), v3(.06, k*.113, .344), v3(.06, 0, .39)}, .008, .009, 6, c)
+		p.panel(-.083, k*.146, .209, .169, .018, .038, p.band)
+		p.bevel(-.068, k*.202, .142, .226, .066, .065, .016, c)
+		p.light(-.072, k*.23, .179, .015, p.ivory)
+	}
+	m.TubePath([]V3{v3(.316, 0, .204), v3(.306, 0, .279), v3(.234, 0, .354), v3(.061, 0, .391)}, .009, .006, 6, p.metal)
+	m.Rod(v3(-.112, 0, .217), v3(-.672, 0, .302), .066, .019, 10, c)
+	m.Torus(v3(-.69, 0, .343), v3(0, 1, 0), .092, .018, 16, 6, c)
+	for i := 0; i < 7; i++ {
+		a := 2*p.phase + float64(i)*math.Pi*2/7
+		p.rod(v3(-.69, 0, .343), v3(-.69+.086*math.Cos(a), 0, .343+.086*math.Sin(a)), .008, p.dark)
+	}
+	p.panel(-.508, 0, .284, .067, .273, .019, p.band)
+	p.rod(v3(-.067, 0, .347), v3(-.067, 0, .462), .021, p.metal)
+	p.fan(-.067, 0, .463, .512, 2, p.phase, p.dark)
+	m.Cylinder(-.067, 0, .461, .031, .036, 9, c)
+	m.Dome(.219, 0, .071, .051, .067, 9, p.dark)
+	p.light(.256, 0, .104, .016, hexc(0x76cdd9))
+}
+func (p fieldPainter) flightTrim(front, rear, tip, chord, span, h, side float64, paint RGB, eastern, heavy bool) {
+	// Each strip follows the trapezoid and dihedral of its own wing.
+	pt := func(t, u float64) V3 {
+		x0 := rear*(1-t) + (tip-chord)*t
+		x1 := front*(1-t) + tip*t
+		return v3(x0+(x1-x0)*u, side*(.022+(span-.022)*t), h+.012*t+.0038)
+	}
+	shade := paint.Scale(.67)
+	for i := 1; i < 6; i++ {
+		t := .17 + .135*float64(i)
+		p.m.Groove(pt(t, .095), pt(t, .904), v3(0, 0, 1), .0031, shade)
+		p.m.Groove(pt(t+.013, .095), pt(t+.013, .904), v3(0, 0, 1), .0025, paint.Scale(1.23))
+	}
+	for _, u := range []float64{.247, .713, .9} {
+		p.m.Groove(pt(.19, u), pt(.91, u), v3(0, 0, 1), .0031, shade)
+	}
+	for i := 0; i < 3; i++ {
+		t := .431 + .148*float64(i)
+		p.plate(paint.Scale(1+.075*float64(i)), .004, pt(t, .27), pt(t+.093, .27), pt(t+.093, .69), pt(t, .69))
+	}
+	// A pale roundel for the west and a three-part chevron for the east.
+	loc := pt(.706, .489)
+	r := .021
+	if heavy {
+		r = .027
+	}
+	if eastern {
+		for i := 0; i < 3; i++ {
+			v := .623 + float64(i)*.042
+			p.rod(pt(v, .36), pt(v+.038, .651), .006, p.band)
+		}
+	} else {
+		p.m.Cylinder(loc.X, loc.Y, loc.Z+.004, .004, r, 12, p.ivory)
+		p.m.Cylinder(loc.X, loc.Y, loc.Z+.008, .004, r*.68, 10, p.band)
+	}
 }

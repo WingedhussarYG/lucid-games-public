@@ -87,7 +87,7 @@ var publicArtProfiles = map[string]publicArtProfile{
 	"Northern Iloin Royal Army":                   {publicOutpost, 56},
 	"Haram Empire":                                {publicTerrace, 57},
 	"United Kingdom of Mankpi":                    {publicTerrace, 58},
-	"Sons of Liberty":                             {publicCourt, 59},
+	"Sons of Freedom":                             {publicCourt, 59},
 	"Brandia":                                     {publicMachine, 60},
 	"Silien Nightwood Guard":                      {publicCanopy, 61},
 	"Horned Mutant Clans":                         {publicKiln, 62},
