@@ -1,0 +1,34 @@
+name: Long career and manager regressions on the verified public games
+on:
+  push:
+    branches: [qa/public-brave-40]
+    paths: ['.github/workflows/verify-season40.yml']
+permissions: {contents: read}
+jobs:
+  season:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        sport: [touchline, dugout, gridiron, pit, e-champion]
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Interview, offer ledger and twenty seasons
+        run: |
+          set -euo pipefail
+          npm install --prefix tools/release-ci --no-audit --no-fund --ignore-scripts
+          export TEST_DEPS="$PWD/tools/release-ci"
+          g="${{ matrix.sport }}"
+          root="$PWD/games/$g-manager"
+          ln -s "$TEST_DEPS/node_modules" "$root/node_modules"
+          node tools/release-ci/check.mjs "$root" qa40/press5.ts
+          if [ "$g" != e-champion ];then node tools/release-ci/check.mjs "$root" qa40/offers.ts;fi
+          case "$g" in
+            pit) node tools/release-ci/check.mjs "$root" qa40/pit20.ts ;;
+            e-champion) node tools/release-ci/check.mjs "$root" qa40/es20.ts 1 20 ;;
+            *) node tools/release-ci/check.mjs "$root" "qa40/measure-$g.ts" 20 ;;
+          esac
