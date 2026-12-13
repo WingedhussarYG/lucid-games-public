@@ -98,7 +98,7 @@ func sfUnitMesh(u *UnitData, civ *CivData, pc RGB, dir float64, anim, frame int)
 	}
 	k := sfH
 	if su != nil {
-		k *= sfDisplaySize(su) * fantasyShipDisplayMul(u)
+		k *= sfDisplaySize(su) * fantasyShipDisplayMul(u) * fleetScale41(su)
 		if publicUmarBig(su) {
 			k *= publicUmarDraw
 		}
