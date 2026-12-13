@@ -92,10 +92,20 @@ func periodBuilding41(m *Mesh, k BKind, c *SFBCtx) bool {
 		for _, y := range []float64{.09, .77} {
 			block(.055, y, .9, .147, .04, .072, road)
 			post(.3, y+.06, .105, .55, .055, team)
-			block(.155, y, .635, .71, .124, .08, steel)
-			post(.79, y+.055, .362, .274, .013, road)
+			block(.155, y+.008, .202, .122, .109, .078, steel)
+			post(.30, y+.06, .58, .115, .046, team)
+			block(.51, y+.026, .108, .097, .109, .075, brick)
+			block(.39, y+.026, .108, .097, .109, .068, steel)
 		}
 		office(.1, .315, .209, .309, 2, brick)
+		// Slipway cut between the piers. The launch rails meet the shore.
+		block(.343, .25, .629, .503, .041, .009, hexc(0x3f6e82))
+		for _, v := range []float64{.277, .727} {
+			block(.307, v, .605, .026, .049, .017, steel)
+			for i := 0; i < 5; i++ {
+				block(.359+.12*float64(i), v, .063, .039, .034, .019, road)
+			}
+		}
 	case BBarracks:
 		for i := 0; i < 3; i++ {
 			shed(.101, .077+.291*float64(i), .531, .23, .14, brick)

@@ -404,7 +404,10 @@ func (y yard42) landmarks(k BKind, east bool) {
 				y.rod(v3(x, b, z), v3(x+.05, b, z+.129), .009, y.metal)
 			}
 			y.rod(v3(.263, b, .695), v3(.646, b, .935), .012, y.band)
-			y.panel(.743, b, .172, .109, .144, .089, y.shade)
+			y.panel(.743, b, .116, .109, .144, .098, y.shade)
+			y.rod(v3(.646, b, .844), v3(.646, b, .935), .012, y.metal)
+			y.rod(v3(.293, b, .63), v3(.263, b, .695), .018, y.band)
+			y.panel(.746, b, .214, .098, .127, .015, y.band)
 			for j := 0; j < 6; j++ {
 				x := .125 + .143*float64(j)
 				y.panel(x, b+.049, .114, .082, .014, .015, y.ivory)
@@ -520,9 +523,13 @@ func (y yard42) roofline42(k BKind, east bool) {
 				m.Cylinder(.742, .172+float64(i)*.173, .045, .352, .078, 9, y.metal)
 			}
 		case BHouse:
-			for i := 0; i < 4; i++ {
-				y.bevel(.567, .207+float64(i)*.123, .573, .272, .096, .101, .013, y.band)
+			// A low, grounded brick annex beside the gable.
+			y.bevel(.79, .266, .04, .168, .247, .224, .022, y.shade)
+			y.panel(.79, .266, .258, .187, .26, .024, y.band)
+			for i := 0; i < 3; i++ {
+				y.panel(.876, .183+.074*float64(i), .146, .009, .044, .088, y.canopy)
 			}
+			y.column(.747, .202, .28, .139, .057, y.metal)
 		case BLumber:
 			for i := 0; i < 4; i++ {
 				u := .294 + .109*float64(i)
