@@ -8,7 +8,7 @@ jobs:
   brave:
     if: github.event.repository.private == false && github.repository == 'WingedhussarYG/lucid-games-public'
     runs-on: macos-15-intel
-    timeout-minutes: 19
+    timeout-minutes: 28
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
