@@ -2,7 +2,7 @@ package main
 
 var publicFactionRecords = map[string]struct{ name, english, credit string }{
 	"irkein":           {"이르케인", "Irkein", "『신성 연대기』 소설·웹게임 세계관"},
-	"eltha":            {"엘다 연합", "Elda Union", "『신성 연대기』 소설·웹게임 세계관"},
+	"eltha":            {"엘다 연합", "Eltha Union", "『신성 연대기』 소설·웹게임 세계관"},
 	"eva":              {"에바 제국", "Eva Empire", "『신성 연대기』 소설·웹게임 세계관"},
 	"capasia":          {"카파시아 왕국", "Kingdom of Capacia", "『신성 연대기』 소설·웹게임 세계관"},
 	"velokia":          {"신 벨로키아", "New Bellokia", "『신성 연대기』 소설·웹게임 세계관"},
