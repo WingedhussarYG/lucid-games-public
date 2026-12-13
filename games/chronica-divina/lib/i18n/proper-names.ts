@@ -92,7 +92,7 @@ export const properNames = `
 트라톤 국왕|King Traton
 이니그마 여왕|Queen Enigma
 이졸데 여제|Empress Isolde
-카리우스 섭정|Regent Karius
+카리우스 섭정|Regent Carius
 이준서|Lee Junseo
 윤서진|Yoon Seojin
 마야 브룩스|Maya Brooks
@@ -146,7 +146,7 @@ export const properNames = `
 아르카스|Arkas
 벨루아|Belua
 제이미 코르비누스|Jamie Corvinus
-뱅상 디토마소|Vancsang Di Tommaso
+뱅상 디토마소|Vancsang Detomatho
 브랜든|Brandon
 데카르|Dekar
 세위카를|Seo’yi’kaar
@@ -284,10 +284,10 @@ HMS 빅토리|HMS Victory
 벨로키아 왕국|Kingdom of Bellokia
 크라시아 공화국|Krasian Republic
 오르도스 연방|Ordos Federation
-카파시아 왕국|Kingdom of Capacia
+카파시아 왕국|Kingdom of Capasia
 레오나드 왕국|Kingdom of Leonard
 집행 전단|Legion of Enforcement
-자유의 아들들|Sons of Liberty
+자유의 아들들|Sons of Freedom
 차원 의회|Dimensional Council
 에트루리아 제국|Etrurian Empire
 가빈 신성 제국|Holy Gabin Empire

@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {createGame} from '../lib/game';
 import {cashOutlook} from '../lib/cash-outlook';
-import {proposeTrade,clubTalks,withdrawTalk} from '../lib/trade-talks';
+import {isPitcher} from '../lib/rules';
+import {proposeTrade,clubTalks,withdrawTalk,signTrade} from '../lib/trade-talks';
 import {reserved} from '../lib/fa-offers';
 const db=JSON.parse(fs.readFileSync('public/data/baseball.json','utf8'));
 let g=createGame(db,{manager:'QA',title:'QA',teamId:db.teams[0].id,mode:'manager',
@@ -11,7 +12,8 @@ let g=createGame(db,{manager:'QA',title:'QA',teamId:db.teams[0].id,mode:'manager
 const club=()=>g.teams.find(t=>t.id===g.career.clubJob)!;
 const other=g.teams.find(t=>t.id!==club().id && t.league===club().league)!;
 const active=(team:string)=>g.players.filter(p=>p.team===team && p.level==='active' && p.injuryUntil<=g.day);
-const give=active(club().id)[3], take=active(other.id)[0];
+const take=active(other.id)[0];
+const give=active(club().id).filter(p=>isPitcher(p)===isPitcher(take))[3];
 assert(give && take,'Need active players on both sides');
 const start=club().budget, hold=reserved(g);
 const shown=()=>cashOutlook(g)!.lines.filter(l=>String(l.kind)==='reserved')
@@ -31,6 +33,19 @@ agreed.offerBook!.offers.find(o=>o.id===talk.id)!.status='agreed';
 assert.equal(cashOutlook(agreed)!.lines.some(l=>l.kind==='reserved'),false);
 assert.equal(cashOutlook(agreed)!.lines.find(l=>l.id==='agreed-once')!.months[0],-10000);
 assert.deepEqual(cashOutlook(agreed)!.confirmedEnd,proj.confirmedEnd);
+// A post-agreement injury must leave both ledgers and the open agreement untouched.
+const injured=structuredClone(agreed);
+injured.players.find(p=>p.id===take.id)!.injuryUntil='2099-12-31';
+const unchanged=structuredClone(injured);
+assert.throws(()=>signTrade(injured,talk.id),/부상/);
+assert.deepEqual(injured,unchanged);
+const signed=signTrade(agreed,talk.id);
+assert.equal(signed.players.find(p=>p.id===take.id)!.team,club().id);
+assert.equal(signed.teams.find(t=>t.id===club().id)!.budget,start-10000);
+assert.equal(reserved(signed),hold);
+assert.throws(()=>signTrade(signed,talk.id));
+assert.equal(signed.teams.find(t=>t.id===club().id)!.budget,start-10000);
+console.log('PASS signing failure is atomic, confirmed offer paid once');
 g=withdrawTalk(g,talk.id);
 assert.equal(shown(),old);
 assert.equal(reserved(g),hold);

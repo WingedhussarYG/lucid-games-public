@@ -6,7 +6,7 @@ import fs from 'node:fs';import path from 'node:path';
 import {createGame} from '../lib/game';
 import {simulationStep} from '../lib/simulation-engine';
 import {validateGame} from '../lib/saves';
-import {overall} from '../lib/rules';
+import {overall,isPitcher} from '../lib/rules';
 import {freeBudget,reserved} from '../lib/fa-offers';
 import {askingPrice,valueToClub,extensionAsk,contractYears,sellerNeed} from '../lib/player-market-value';
 import {proposeTrade,reviseTrade,withdrawTalk,signTrade,offerExtension,signExtension,clubTalks,processTalks,tradeQuote} from '../lib/trade-talks';
@@ -37,7 +37,7 @@ const short={...star,contractEnd:g.year},long={...star,contractEnd:g.year+4};
 check('MK-04 fewer contract years → cheaper',askingPrice(g,short as any).ask<askingPrice(g,long as any).ask&&contractYears(g,short as any)<contractYears(g,long as any));
 check('MK-04 user and AI use the same price',valueToClub(g,other.id,star)===askingPrice(g,star).ask);
 // ---------- MK-02 trade
-const give=mine().filter(p=>p.injuryUntil<=g.day&&p.level==='active').sort((a,b)=>overall(b)-overall(a))[3],budget0=club().budget;
+const give=mine().filter(p=>p.injuryUntil<=g.day&&p.level==='active'&&isPitcher(p)===isPitcher(star)).sort((a,b)=>overall(b)-overall(a))[3],budget0=club().budget;
 const q=tradeQuote(g,other.id,[give.id],[star.id],0);
 check('MK-02 quote: other club prices the package',q.ask>0&&q.value>0,`value ${q.value} ask ${q.ask}`);
 const cashOffer=Math.min(Math.max(0,freeBudget(g,club())-1),Math.ceil((q.gap*1.02+100000)/10000)*10000);
@@ -53,7 +53,7 @@ if(o1.status==='agreed'){const before=club().budget;g=signTrade(g,o1.id);check('
  const c=dealChecks(g)[0];check('MK-03 executed deal recorded forecast vs actual',!!c&&c.expected===c.actual,JSON.stringify(c));}
 check('MK-02 no reservation left after the deal closed',reserved(g)===0||clubTalks(g).some(o=>['pending','countered','agreed'].includes(o.status)));
 // withdraw releases
-const pick=g.players.filter(p=>p.team===other.id&&p.level==='active'&&p.injuryUntil<=g.day&&p.id!==star.id)[2],give2=mine().filter(p=>p.injuryUntil<=g.day&&p.level==='active'&&p.id!==star.id)[5];
+const pick=g.players.filter(p=>p.team===other.id&&p.level==='active'&&p.injuryUntil<=g.day&&p.id!==star.id)[2],give2=mine().filter(p=>p.injuryUntil<=g.day&&p.level==='active'&&p.id!==star.id&&isPitcher(p)===isPitcher(pick))[4];
 g=proposeTrade(g,other.id,[give2.id],[pick.id],500_000);const t2=clubTalks(g).find(o=>o.target===pick.id&&o.status==='pending')!;const held=reserved(g);
 g=withdrawTalk(g,t2.id);check('MK-02 withdrawing releases the reservation',reserved(g)===held-500_000&&clubTalks(g).find(o=>o.id===t2.id)!.status==='withdrawn');
 // extension: low offer → counter → meet → agreed → sign

@@ -35,7 +35,7 @@ export function WorkHome({g,go,act,disabled}:{g:Game;go:(v:View)=>void;act:(fn:(
    {open&&<div className="work-delegation-body">
     <p className="work-note">자동 진행 중 새 필수 항목(이사회 신임 투표·최후통첩, 적자, 최소 잔고 미만)이 생기면 항상 멈춥니다. 선발 명단은 위임 중에 코치진이 정합니다. 아래 항목에서도 멈출지 고르세요.</p>
     {(Object.keys(STOP_LABEL) as (keyof Delegation['stopOn'])[]).map(k=><label key={k} className="work-check"><input type="checkbox" checked={d.stopOn[k]} disabled={disabled} onChange={()=>toggle(k)}/><span>{STOP_LABEL[k]}</span></label>)}
-    {g.career?.mode==='manager'&&<Mandates d={d} disabled={disabled} save={rules=>act(x=>setDelegation(x,{rules}))}/>}
+    {g.career?.mode==='manager'&&<Mandates d={d} host={g} resolve={response=>act(x=>setDelegation(x,{response}))} disabled={disabled} save={rules=>act(x=>setDelegation(x,{rules}))}/>}
    <form className="work-floor" onSubmit={e=>{e.preventDefault();const v=Math.max(0,Math.round(Number(floor)||0));act(x=>setDelegation(x,{cashFloor:v}),'위임 범위를 저장했습니다.');setFloor('');}}>
      <label><span>최소 잔고</span><input type="number" min={0} step={100000} inputMode="numeric" value={floor} placeholder={String(d.cashFloor)} onChange={e=>setFloor(e.target.value)} disabled={disabled}/></label>
      <button type="submit" className="secondary" disabled={disabled}>저장</button>

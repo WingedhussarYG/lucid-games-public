@@ -1,3 +1,4 @@
+import {respond} from './staff-desk';
 // Backlog CM-04 (work home) and CM-05 (delegation with conditional stop), e-Champion side.
 // Adapted from Touchline's work-items: one list of what needs the user, each with deadline, owner, impact and the screen
 // where it is done. Items of the same kind are one entry with a count (no duplicate notices). The same list decides
@@ -90,7 +91,8 @@ export function delegationStop(start:GameState){const known=stopKeys(start),d=de
   if(d.cashFloor>0&&!s.sandbox&&s.cash<d.cashFloor&&start.cash>=d.cashFloor){reason=[{kind:'cash-floor',title:'설정한 최소 잔액 아래',detail:usd(s.cash)}];return true;}
   const fresh=newStops(s,known);if(fresh.length){reason=fresh;return true;}return false;};
  return {test,reason:()=>reason};}
-export function setDelegation(s:GameState,patch:Partial<Delegation['stopOn']>&{rules?:Delegation['rules'];cashFloor?:number;rest?:number}){
+export function setDelegation(s:GameState,patch:Partial<Delegation['stopOn']>&{response?:unknown;rules?:Delegation['rules'];cashFloor?:number;rest?:number}){
+ if('response' in patch){respond(s,patch.response);return;}
  const d=delegationOf(s),{rules,cashFloor,rest,...stop}=patch;
  if(cashFloor!==undefined&&(!Number.isFinite(cashFloor)||cashFloor<0||cashFloor>1e12))throw Error('최소 잔액을 확인하세요.');
  if(rest!==undefined&&(!Number.isInteger(rest)||rest<0||rest>90))throw Error('휴식 기준을 확인하세요.');

@@ -49,12 +49,32 @@ export function releaseProcedure(g:Game,id:string){const {p,t,c}=clubPlayer(g,id
 export function claimWaiver(g:Game,id:string,withdraw=false){if(g.match)throw Error('경기를 먼저 확정하세요.');const w=contractState(g).waivers.find(w=>w.id===id&&w.status==='open'&&g.day<w.deadline),t=g.teams.find(t=>t.id===g.career.clubJob);if(!w||!t||w.from===t.id||w.league!==t.league)throw Error('청구할 수 없는 웨이버입니다.');const p=g.players.find(p=>p.id===w.player)!;if(withdraw){w.claims=w.claims.filter(x=>x!==t.id);return g;}registrationSpace(g,t,p);if(!claimSpace(g,t,p))throw Error('해당 선수의 1군 등록 자리를 먼저 확보하세요.');if(t.budget<p.salary+waiverFee(w.league))throw Error('계약 인수 예산이 부족합니다.');if(!w.claims.includes(t.id))w.claims.push(t.id);return g;}
 export function waiverFee(league:string){return league==='KDL'?3e6/KRW_PER_GAME_DOLLAR:league==='JDL'?3.9e6*1.1/JPY_PER_GAME_DOLLAR:0;}
 export function reversePriority(g:Game,league:string,from?:string){const rows=standings(g,league as 'GLB'),old=g.history.filter(x=>x.year===g.year-1),pct=(id:string,previous=false)=>{const r=(previous?old:rows).find(x=>x.team===id);return r?r.w/(r.w+r.l||1):.5;};return g.teams.filter(t=>t.league===league).sort((a,b)=>(league==='JDL'&&from?Number(b.division===g.teams.find(t=>t.id===from)?.division)-Number(a.division===g.teams.find(t=>t.id===from)?.division):0)||pct(a.id)-pct(b.id)||pct(a.id,true)-pct(b.id,true)||a.id.localeCompare(b.id));}
+// Check the actual post-transaction roster before touching contracts or cash.
+// September has two extra roster places, but only one extra pitching place.
+// Automated moves must leave a legal path back to the ordinary October limits.
+export function fitsActiveRoster42(g:Game,active:Player[],automatic:boolean){
+ const limit=activeLimit(g,'GLB'),pitchers=active.filter(isPitcher);
+ if(active.length>limit||pitchers.length>(limit===28?14:13))return false;
+ if(!automatic||limit!==28||active.length<=26&&pitchers.length<=13)return true;
+ const october={...g,day:g.day.slice(0,4)+'-10-01'};
+ let flexible=0,arms=0;
+ for(const p of active){
+  try{checkMinorAssignment(october,p);}catch{continue;}
+  flexible++;if(isPitcher(p))arms++;
+  if(flexible>=active.length-26&&arms>=pitchers.length-13)return true;
+ }
+ return false;
+}
 export function exchangeContracts(g:Game,packages:[Player[],Team][]){
  const moving=new Set(packages.flatMap(([ps])=>ps.map(p=>p.id)));
  for(const [ps,t]of packages){
   checkRegistrationFreeze(g,t.league);for(const p of ps){const c=contractOf(g,p);if(c.status==='restricted'||c.status==='waivers')throw Error('공시·제한 선수는 일반 트레이드로 이동할 수 없습니다.');if(c.second&&!c.second.complete&&c.second.round<3&&g.day<`${c.second.year+1}-11-20`)throw Error('2차 드래프트 의무 등록 전 1년간 계약 양도가 제한됩니다.');}
   const retained=g.players.filter(p=>p.team===t.id&&!moving.has(p.id)),incoming=packages.filter(x=>x[1].id===t.id).flatMap(x=>x[0]);
   if(t.league==='GLB'&&retained.filter(p=>countsOnFortyMan(g.day,p)).length+incoming.filter(p=>countsOnFortyMan(g.day,p)||p.contract?.status==='dfa').length>contractLimits.GLB)throw Error('트레이드 후 40인 명단에 빈자리가 부족합니다.');
+  if(t.league==='GLB'){
+   const projected=retained.filter(p=>p.level==='active').concat(incoming.filter(p=>p.level==='active'||p.contract?.status==='dfa'));
+   if(!fitsActiveRoster42(g,projected,t.id!==g.career.clubJob||g.career.mode==='owner'))throw Error('트레이드에 앞서 영입 선수의 1군 등록 자리를 확보하세요.');
+  }
   if(retained.filter(p=>p.level==='active').length+incoming.filter(p=>p.level==='active'||p.contract?.status==='dfa').length>activeLimit(g,t.league as 'GLB'))throw Error('트레이드에 앞서 영입 선수의 1군 등록 자리를 확보하세요.');
  }
  for(const [ps,t]of packages)for(const p of ps){const c=contractOf(g,p),dfa=c.status==='dfa';p.team=t.id;c.league=t.league;c.status='normal';if(dfa){p.forty=true;p.level='active';}p.returnDate='';if(p.forty)c.kind='major';}
@@ -64,7 +84,7 @@ export function requestVoluntary(g:Game,id:string){const {p,t,c}=clubPlayer(g,id
 export function approveVoluntary(g:Game,id:string){const {p,t,c}=clubPlayer(g,id);if(!c.playerRequest||!['KDL','JDL'].includes(t.league))throw Error('선수 본인의 활동 중단 요청이 먼저 필요합니다.');leavePlayable(g,p);checkRegistrationFreeze(g,t.league);c.status='restricted';c.restrictedUntil=t.league==='KDL'?`${g.year+1}${g.day.slice(4)}`:g.day;c.playerRequest=false;p.level='reserve';p.forty=false;contractNote(g,p,t.league==='KDL'?`임의해지 공시 · ${c.restrictedUntil}부터 복귀 신청 가능`:'임의은퇴 공시 · 보류권 유지 · 복귀 시 구단 승인 필요');repairLineup(g,p.team);return g;}
 export function reinstateVoluntary(g:Game,id:string){const {p,t,c}=clubPlayer(g,id);if(c.status!=='restricted'||c.restrictedUntil>g.day)throw Error(`${c.restrictedUntil}부터 복귀할 수 있습니다.`);registrationSpace(g,t,p);c.status='normal';p.contractEnd=Math.max(p.contractEnd,g.year);contractNote(g,p,'선수 복귀 신청·구단 승인 완료');return g;}
 export function configureSignedContract(g:Game,p:Player,t:Team,kind:ContractKind){checkRegistrationFreeze(g,t.league);if(t.league==='GLB'&&!['major','minor'].includes(kind)||t.league!=='GLB'&&!['standard','development'].includes(kind))throw Error('이 리그에서 사용할 수 없는 계약 유형입니다.');const c=contractOf(g,p);if(c.noSignUntil>g.day&&c.league===t.league)throw Error(`${c.noSignUntil}까지 해당 리그와 계약할 수 없습니다.`);if(t.league==='JDL'&&kind==='standard'&&g.day.slice(5)>'07-31'&&g.day.slice(5)<'11-01')throw Error('JDL 정식 계약 기한은 7월 31일입니다.');if(kind==='development'&&t.league==='KDL'&&g.world?.drafts.some(d=>d.candidates.some(x=>x.player.id===p.id&&x.path==='대학 조기 참가'&&!x.selectedBy)))throw Error('대학 조기 참가 미지명 선수는 육성 계약을 맺을 수 없습니다.');if(kind==='major'||kind==='standard')registrationSpace(g,t,p);c.kind=kind;c.status='normal';c.league=t.league;c.guaranteed=kind==='major'||kind==='standard';if(kind==='development')c.developmentSince||=g.year;p.majorContract=kind==='major';p.forty=kind==='major';p.level=t.league==='GLB'?'AAA':'reserve';p.returnDate='';}
-function claimSpace(g:Game,t:Team,p:Player){const c=contractOf(g,p),activeRequired=t.league==='GLB'&&(p.options===0||p.service>=5||!!c.rule5&&!c.rule5.complete);return registeredCount(g,t)<contractLimits[t.league as 'GLB']&&(!activeRequired||g.players.filter(x=>x.team===t.id&&x.level==='active').length<activeLimit(g,'GLB'));}
+function claimSpace(g:Game,t:Team,p:Player){const c=contractOf(g,p),activeRequired=t.league==='GLB'&&(p.options===0||p.service>=5||!!c.rule5&&!c.rule5.complete);return registeredCount(g,t)<contractLimits[t.league as 'GLB']&&(!activeRequired||fitsActiveRoster42(g,[...g.players.filter(x=>x.team===t.id&&x.level==='active'),p],t.id!==g.career.clubJob||g.career.mode==='owner'));}
 function resolveWaiver(g:Game,w:WaiverCase){const p=g.players.find(p=>p.id===w.player&&p.team===w.from);if(!p){w.status='cancelled';return;}const c=contractOf(g,p),fee=waiverFee(w.league);const clubs=reversePriority(g,w.league,w.from);
  for(const t of clubs){if(t.id===w.from||t.id===g.career.clubJob)continue;const pool=g.players.filter(x=>x.team===t.id&&x.pos===p.pos);if(t.budget>=p.salary+fee&&claimSpace(g,t,p)&&(pool.length<2||overall(p)>Math.max(...pool.map(overall))+3)&&!w.claims.includes(t.id))w.claims.push(t.id);}
  const winner=clubs.find(t=>w.claims.includes(t.id)&&t.budget>=fee&&claimSpace(g,t,p));

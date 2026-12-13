@@ -8,10 +8,12 @@ func periodBuilding41(m *Mesh, k BKind, c *SFBCtx) bool {
 	}
 	m.ZBuf = true
 	glass, stone, roof, steel, brick, road, team := hexc(0x457590), hexc(0xddd9c7), hexc(0x687581), hexc(0xb4bec1), hexc(0x9f5945), hexc(0x434e56), c.PC.Mix(hexc(0x305678), .23)
+	yard := yard42{fieldPainter{m: m, base: stone, shade: roof, band: team, metal: steel, dark: road, canopy: glass, ivory: stone}}
 	block := func(x, y, w, d, z, h float64, col RGB) { m.Box(x, y, z, x+w, y+d, z+h, col, col.Scale(1.11)) }
 	post := func(x, y, z, h, r float64, col RGB) { m.Cylinder(x, y, z, h, r, 10, col) }
 	office := func(x, y, w, d float64, n int, clad RGB) {
 		h := .04 + float64(n)*.108
+		defer yard.windows(x, y, w, d, h, n)
 		block(x, y, w, d, .04, h-.04, clad)
 		for i := 0; i < n; i++ {
 			z := .073 + .108*float64(i)
@@ -26,6 +28,7 @@ func periodBuilding41(m *Mesh, k BKind, c *SFBCtx) bool {
 		block(x-.01, y-.01, w+.02, d+.02, h-.023, .023, team)
 	}
 	shed := func(x, y, w, d, h float64, color RGB) {
+		defer yard.workshop(x, y, w, d, h)
 		block(x, y, w, d, .04, h, color)
 		block(x+w-.01, y+d*.12, .016, d*.76, .043, h*.69, road)
 		z := .04 + h
@@ -89,10 +92,20 @@ func periodBuilding41(m *Mesh, k BKind, c *SFBCtx) bool {
 		for _, y := range []float64{.09, .77} {
 			block(.055, y, .9, .147, .04, .072, road)
 			post(.3, y+.06, .105, .55, .055, team)
-			block(.155, y, .635, .71, .124, .08, steel)
-			post(.79, y+.055, .362, .274, .013, road)
+			block(.155, y+.008, .202, .122, .109, .078, steel)
+			post(.30, y+.06, .58, .115, .046, team)
+			block(.51, y+.026, .108, .097, .109, .075, brick)
+			block(.39, y+.026, .108, .097, .109, .068, steel)
 		}
 		office(.1, .315, .209, .309, 2, brick)
+		// Slipway cut between the piers. The launch rails meet the shore.
+		block(.343, .25, .629, .503, .041, .009, hexc(0x3f6e82))
+		for _, v := range []float64{.277, .727} {
+			block(.307, v, .605, .026, .049, .017, steel)
+			for i := 0; i < 5; i++ {
+				block(.359+.12*float64(i), v, .063, .039, .034, .019, road)
+			}
+		}
 	case BBarracks:
 		for i := 0; i < 3; i++ {
 			shed(.101, .077+.291*float64(i), .531, .23, .14, brick)
@@ -106,8 +119,10 @@ func periodBuilding41(m *Mesh, k BKind, c *SFBCtx) bool {
 	case BStable:
 		for i := 0; i < 3; i++ {
 			shed(.23, .08+.282*float64(i), .63, .265, .286, stone)
+			yard.panel(.52, .213+.282*float64(i), .419, .43, .054, .023, glass)
 		}
-		post(.155, .211, .04, .455, .061, road)
+		office(.081, .174, .167, .532, 5, stone)
+		yard.beacon(.159, .421, .612)
 	case BBlacksmith:
 		shed(.088, .36, .754, .51, .267, brick)
 		for _, x := range []float64{.19, .42} {
@@ -213,6 +228,7 @@ func periodBuilding41(m *Mesh, k BKind, c *SFBCtx) bool {
 	default:
 		return false
 	}
+	yard.trimLot(k, c.Age, false)
 	m.Transform(func(p V3) V3 { return p.Mul(c.S) })
 	return true
 }

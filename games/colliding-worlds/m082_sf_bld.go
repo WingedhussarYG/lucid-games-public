@@ -184,6 +184,7 @@ func sfBuildingMesh(k BKind, civ *CivData, pc RGB, age, v int) *Mesh {
 	if !publicGrammarBuilding(m, k, c) && !portedBuilding(m, k, c) && !publicHDBuilding(m, k, c) && !publicCouncilBuilding(m, k, c) && !publicCityCenter(m, k, c) {
 		publicSettlement(m, k, c)
 	}
+	easternWorks42(m, c)
 	return bldV1Apply(publicFitStructure(m, civ, int(k), 'b', age == 3 && v == 0), civ, "rts", int(k)) // v1 structures: m753_bld_v1.go
 }
 

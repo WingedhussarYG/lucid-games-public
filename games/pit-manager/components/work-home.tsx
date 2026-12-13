@@ -31,7 +31,7 @@ export function WorkHome({g,act,busy,go}:{g:Game;act:Act;busy:boolean;go:(view:W
  const shown=items.filter(x=>filter==='all'||(filter==='required'?x.required:filter==='race'?RACE.has(x.kind):filter==='money'?MONEY.has(x.kind):DEV.has(x.kind)));
  if(sort==='owner')shown.sort((a,b)=>a.assignee.localeCompare(b.assignee)||Number(b.required)-Number(a.required));
  const d=delegationOf(g),news=groupedNews(g,5);
- const save=(patch:Partial<Delegation['stopOn']>&{rules?:Delegation['rules'];cashFloor?:number})=>act({type:'delegation',value:patch},'위임 범위를 저장했습니다.');
+ const save=(patch:Partial<Delegation['stopOn']>&{response?:unknown;rules?:Delegation['rules'];cashFloor?:number})=>act({type:'delegation',value:patch},'위임 범위를 저장했습니다.');
  return <Panel className="work-home"><section aria-label="할 일">
   <div className="row justify-between"><h3 className="panel-title work-title"><ListChecks size={17}/> 할 일</h3><span className="small">{required?<span className="work-required-count">필수 {required}건</span>:<span className="muted">필수 항목 없음</span>}</span></div>
   <div className="work-tools"><div className="work-filters" role="group" aria-label="할 일 분류">{FILTERS.map(([id,label])=><button key={id} type="button" className={filter===id?'active':''} aria-pressed={filter===id} onClick={()=>setFilter(id)}>{label}</button>)}</div>
@@ -47,7 +47,7 @@ export function WorkHome({g,act,busy,go}:{g:Game;act:Act;busy:boolean;go:(view:W
    {open&&<div className="work-delegation-body">
     <p className="small muted">자동 진행 중 새 필수 항목(이사회 신임 투표·최후통첩, 적자, 최소 잔고 미만, 출전할 수 없는 레이스 드라이버)이 생기면 항상 멈춥니다. 그랑프리 주말 진행·결과 확정·새 시즌은 위임받은 감독·지원진이 처리합니다. 아래 항목에서도 멈출지 고르세요.</p>
     {(Object.keys(STOP_LABEL) as (keyof Delegation['stopOn'])[]).map(k=><label key={k} className="work-check"><input type="checkbox" checked={d.stopOn[k]} disabled={busy} onChange={()=>save({[k]:!d.stopOn[k]})}/><span>{STOP_LABEL[k]}</span></label>)}
-    {g.career?.mode==='manager'&&<Mandates d={d} disabled={busy} save={rules=>save({rules})}/>}
+    {g.career?.mode==='manager'&&<Mandates d={d} host={g} resolve={response=>save({response})} disabled={busy} save={rules=>save({rules})}/>}
    <form className="work-floor" onSubmit={e=>{e.preventDefault();save({cashFloor:Math.max(0,Math.round(Number(floor)||0))});setFloor('');}}>
      <label><span>최소 잔고</span><input type="number" min={0} step={1000000} inputMode="numeric" value={floor} placeholder={String(d.cashFloor)} onChange={e=>setFloor(e.target.value)} disabled={busy}/></label>
      <Button type="submit" size="sm" variant="outline" disabled={busy}>저장</Button>

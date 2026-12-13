@@ -47,6 +47,7 @@ func periodUnit41(u *UnitData, civ *CivData, pc RGB, dir float64, anim, frame in
 		lean = .06 * math.Sin(float64(frame%4)*math.Pi/4)
 	}
 	foot := false
+	paint := fieldPainter{m, eastern, coat, trim, mark, steel, ink, glass, white, float64(frame) * .72, lean}
 	switch {
 	case role == RHerd || strings.HasSuffix(s.Key, "_dog") || s.Key == "poza_ginoze":
 		if role == RHerd {
@@ -72,98 +73,15 @@ func periodUnit41(u *UnitData, civ *CivData, pc RGB, dir float64, anim, frame in
 		for _, y := range sides {
 			bar(v3(-.4, 0, .06), v3(-.5, .17*y, .08), .045, steel)
 		}
-	case u.Fly:
-		hull := steel.Mix(white, .36)
-		if eastern {
-			hull = coat.Mix(steel, .45)
-		}
-		rotor := role == RGunship
-		radius := .068 + j*.021
-		if role == RAirTrans || role == RCapital || rotor {
-			radius = .13
-		}
-		m.Rod(v3(-.5, 0, .14), v3(-.12, 0, .14), .035, radius, 10, hull)
-		m.Rod(v3(-.12, 0, .14), v3(.32, 0, .14), radius, radius*.84, 10, hull)
-		m.Rod(v3(.32, 0, .14), v3(.53, 0, .14), radius*.84, .012, 10, hull)
-		m.Ellipsoid(v3(.18, 0, .14+radius*.77), v3(.38, 0, .14+radius*.5), radius*.57, 8, glass)
-		for _, y := range sides {
-			tip := .39 + j*.11
-			sweep := .18 + j*.12
-			if role == RFighter {
-				sweep = .37
-			}
-			if rotor {
-				tip = .215
-				sweep = .09
-			}
-			if role == RCapital || role == RAirTrans {
-				tip = .52
-				sweep = .09
-			}
-			a, b, c, d := v3(.22, 0, .14), v3(.18-sweep, y*tip, .15), v3(-.01-sweep, y*tip, .15), v3(-.23, 0, .14)
-			if y < 0 {
-				a, d = d, a
-				b, c = c, b
-			}
-			m.Face(hull, a, b, c, d)
-			bar(b, c, .014, mark)
-			box(-.39, y*.105, .14, .145, .21, .024, hull)
-			if !rotor && (eastern || role == RFighter || y > 0) {
-				off := y * .075
-				if !eastern && role != RFighter {
-					off = 0
-				}
-				bar(v3(-.35, off, .14), v3(-.45, off, .295), .036, hull)
-				box(-.445, off, .275, .068, .026, .041, accent)
-			}
-			if !rotor {
-				n := 1
-				if role == RBomber || role == RCapital {
-					n = 2
-				}
-				for i := 0; i < n; i++ {
-					dy := y * (.156 + .137*float64(i))
-					bar(v3(-.21, dy, .102), v3(.048, dy, .102), .043, trim)
-					bar(v3(.046, dy, .102), v3(.06, dy, .102), .036, ink)
-				}
-			}
-			if rotor {
-				bar(v3(-.12, y*.105, .018), v3(.3, y*.105, .018), .019, ink)
-				bar(v3(.06, 0, .14), v3(.06, y*.105, .018), .021, ink)
-			}
-		}
-		if rotor {
-			bar(v3(.04, 0, .21), v3(.04, 0, .36), .019, steel)
-			for i := 0; i < 4; i++ {
-				p := rotZ(v3(.44, 0, 0), float64(i)*math.Pi/2+.45*float64(frame))
-				bar(v3(.04, 0, .36), v3(.04, 0, .36).Add(p), .016, ink)
-			}
-			bar(v3(-.46, 0, .04), v3(-.46, 0, .29), .018, mark)
-		}
-		if role == RAirTrans {
-			for i := 0; i < 6; i++ {
-				box(-.18+float64(i)*.065, 0, .156, .031, .265, .036, glass)
-			}
-			box(-.38, 0, .205, .093, .033, .149, mark)
-		}
-		if role == RBomber && s.Age >= 3 {
-			for _, y := range sides {
-				box(-.195, y*.258, .18, .198, .065, .041, mark)
-			}
-			m.Dome(.036, 0, .247, .095, .041, 10, hull)
-		}
-		if role == RCapital {
-			for _, y := range sides {
-				box(-.07, y*.29, .145, .57, .114, .09, hull)
-				box(-.19, y*.29, .235, .09, .114, .01, mark)
-			}
-		}
+	case u.Fly || s.Key == "poza_siege_d":
+		paint.aircraft(s)
 	case u.Cat == "ship" || s.Bld == BDock:
 		deck := steel.Mix(white, .32)
 		if eastern {
 			deck = steel.Mix(trim, .45)
 		}
 		width := .13 + j*.035
+		paint.ships42(s, width)
 		box(-.085, 0, .02, .8, width*2, .145, steel)
 		for _, y := range sides {
 			bar(v3(.30, width*y, .13), v3(.54, 0, .13), .035, steel)
@@ -223,158 +141,29 @@ func periodUnit41(u *UnitData, civ *CivData, pc RGB, dir float64, anim, frame in
 				m.Cylinder(-.32, 0, .165, .15, .043, 8, ink)
 			}
 		}
-	case s.Bld != BStable && s.Bld != BSiege && s.H < 1.55 && role != RTrader:
+
+		// Deck fittings and port/starboard lights are also present on support ships.
+		for _, side := range sides {
+			for i := 0; i < 8; i++ {
+				x := -.425 + .092*float64(i)
+				box(x, side*width, .089, .051, .011, .021, glass)
+				bar(v3(x, side*width, .16), v3(x, side*width, .205), .005, steel)
+			}
+			bar(v3(-.425, side*width, .205), v3(.24, side*width, .205), .005, white)
+			paint.light(.274, side*width, .182, .014, mark)
+		}
+		if role != RFisher && role != RTransport {
+			box(-.152, 0, .384, .055, .105, .091, trim)
+			bar(v3(-.152, 0, .433), v3(-.152, 0, .579), .011, steel)
+			d := rotZ(v3(.014, .121, 0), paint.phase)
+			bar(v3(-.152, 0, .538).Sub(d), v3(-.152, 0, .538).Add(d), .014, mark)
+			paint.light(-.152, 0, .584, .013, hexc(0xffc27c))
+		}
+	case s.Bld != BStable && s.Bld != BSiege && s.H < 1.55 && role != RTrader && s.Key != "poza_mortar":
 		foot = true
-		if role == RMedic {
-			coat = white
-		}
-		if role == RElite || role == RScout {
-			coat = hexc(0x49525b)
-		}
-		if role == RLeader || role == RHero {
-			coat = accent
-		}
-		for _, y := range sides {
-			step := .129 * walk * y
-			bar(v3(0, .081*y, .455), v3(step, .094*y, .085), .072, trim)
-			box(step+.028, .094*y, .008, .2, .127, .111, ink)
-			bar(v3(.015, .151*y, .71), v3(.16-step*.48, .135*y, .54+lean), .064, coat)
-			box(.01, .165*y, .645, .148, .095, .069, mark)
-		}
-		box(0, 0, .405, .225, .29, .34, coat)
-		box(.02, 0, .495, .247, .304, .205, trim)
-		box(-.151, 0, .466, .115, .244, .232+j*.08, coat)
-		m.Cylinder(.029, 0, .738, .167, .105, 8, hexc(0xb78967))
-		m.Dome(.015, 0, .852, .144, .118, 9, coat)
-		if eastern {
-			m.Cylinder(0, 0, .845, .047, .157, 10, trim)
-		} else {
-			box(.135, 0, .83, .059, .177, .059, glass)
-		}
-		switch role {
-		case RSniper:
-			m.Frustum(-.04, 0, .46, .337, .25, .147, 10, trim)
-			m.Dome(0, 0, .853, .168, .139, 10, trim)
-		case RElite, RHero, RLeader:
-			m.Cylinder(.046, 0, .901, .083, .149, 9, accent)
-			box(.13, 0, .83, .168, .237, .023, ink)
-		case RScout:
-			box(0, 0, .178, .253, .341, .413, steel)
-		case RWorker:
-			if s.Bld == BBarracks {
-				m.Dome(0, 0, .864, .157, .132, 10, hexc(0xd6a947))
-			}
-		case RHeavyInf:
-			for _, y := range sides {
-				box(.023, y*.183, .624, .22, .126, .156, trim)
-			}
-		}
-		if role == RWorker || role == RMedic {
-			box(.19, -.147, .31, .193, .131, .158, mark)
-			if role == RMedic {
-				box(.29, -.147, .373, .01, .11, .031, white)
-				box(.29, -.147, .335, .01, .032, .11, white)
-			}
-		} else {
-			size := .346 + j*.09
-			if role == RSniper {
-				size = .59
-			}
-			bar(v3(.018, -.125, .585+lean), v3(size, -.086, .586+lean), .034, ink)
-			if role == RAntiAir || role == RAntiArmor || role == RHeavyInf {
-				bar(v3(-.25, -.185, .775), v3(.42, -.185, .775+lean), .071, trim)
-			}
-		}
+		paint.infantry(s, walk)
 	default:
-		truck := role == RTrader || role == RHarvester || role == RWorker || role == RLightVeh
-		body := .71 + j*.094
-		for _, y := range sides {
-			if !truck {
-				box(-.046, y*.215, .024, body+.035, .119, .154, ink)
-			}
-			count := 5 + v%3
-			if truck {
-				count = 3
-			}
-			for i := 0; i < count; i++ {
-				x := -.054 + body*(float64(i)/float64(count-1)-.5)*.81
-				bar(v3(x, y*.17, .099), v3(x, y*.281, .099), .091, ink)
-				bar(v3(x, y*.281, .099), v3(x, y*.294, .099), .057, trim)
-			}
-			box(-.045, y*.222, .185, body, .112, .046, trim)
-			box(-.19, y*.28, .189, .105, .012, .042, mark)
-		}
-		box(-.05, 0, .13, body, .398, .143, coat)
-		if truck {
-			box(.175, 0, .232, .244, .36, .186, coat)
-			box(.203, 0, .338, .215, .369, .064, glass)
-			box(.169, 0, .414, .245, .39, .025, mark)
-			box(-.219, 0, .26, .434, .363, .132, trim)
-			if role == RTrader {
-				m.Rod(v3(-.424, 0, .371), v3(.003, 0, .371), .177, .177, 10, steel)
-				box(-.222, 0, .547, .155, .167, .021, mark)
-			} else if role == RLightVeh {
-				box(-.202, 0, .388, .186, .207, .103, coat)
-				m.Dome(-.199, 0, .481, .092, .079, 9, glass)
-			} else if role == RHarvester {
-				for _, y := range sides {
-					box(-.213, y*.159, .39, .46, .05, .114, coat)
-				}
-			} else {
-				box(-.214, 0, .39, .431, .36, .104, coat)
-			}
-		} else {
-			if eastern {
-				m.Dome(-.044, 0, .266, .194, .157, 12, trim)
-			} else {
-				box(-.052, 0, .27, .39, .334, .122, coat)
-				box(-.116, 0, .38, .242, .267, .038, trim)
-			}
-			m.Cylinder(-.121, .052, .411, .035, .073, 9, mark)
-			if role == RWalker || role == RBeast {
-				box(-.049, 0, .304, .389, .304, .17, steel)
-				box(.089, 0, .423, .129, .316, .042, glass)
-			} else if role == RMobileAA {
-				m.Dome(-.061, 0, .426, .106, .139, 9, steel)
-			} else {
-				if role == RTank {
-					switch v % 4 {
-					case 0:
-						for _, y := range sides {
-							box(-.104, y*.192, .278, .38, .078, .084, trim)
-						}
-					case 1:
-						box(-.238, 0, .296, .162, .25, .15, coat)
-						m.Dome(-.14, 0, .425, .094, .093, 10, steel)
-					case 2:
-						box(-.165, 0, .366, .207, .254, .162, trim)
-						box(-.162, 0, .515, .17, .179, .028, mark)
-					case 3:
-						for _, y := range sides {
-							bar(v3(-.31, y*.146, .306), v3(.01, y*.146, .371), .055, steel)
-						}
-					}
-				}
-				dz := .026
-				if role == RArtillery {
-					dz = .195 + j*.181
-					box(-.201, 0, .251, .278, .351, .209, trim)
-				}
-				bar(v3(.024, 0, .335), v3(.527+j*.09-lean, 0, .335+dz), .031+j*.008, ink)
-				if role == RAssault || role == RSuper {
-					box(-.018, 0, .28, .39, .44, .11, trim)
-					box(-.19, 0, .39, .12, .34, .036, mark)
-					for _, y := range sides {
-						box(-.038, y*.214, .236, .626, .12, .096, coat)
-					}
-					if role == RSuper {
-						box(-.063, 0, .405, .28, .264, .115, coat)
-						box(-.073, 0, .51, .239, .183, .052, glass)
-					}
-				}
-			}
-			bar(v3(-.2, -.106, .342), v3(-.25, -.106, .595), .009, ink)
-		}
+		paint.ground(s, j)
 	}
 	// Moving poses never define the neutral dimensions.
 	if _, ok := periodSpans.Load(s.ID); !ok && (anim != 0 || frame != 0) {
@@ -389,7 +178,8 @@ func periodUnit41(u *UnitData, civ *CivData, pc RGB, dir float64, anim, frame in
 			length /= math.Max(.01, math.Max(hi.X-lo.X, hi.Y-lo.Y))
 		}
 		if foot {
-			length = b.Z - a.Z
+			lo, hi := meshBounds(m)
+			length = (b.Z - a.Z) / math.Max(.01, hi.Z-lo.Z)
 		}
 		span, _ = periodSpans.LoadOrStore(s.ID, length)
 	}
@@ -397,4 +187,57 @@ func periodUnit41(u *UnitData, civ *CivData, pc RGB, dir float64, anim, frame in
 
 	m.Transform(func(p V3) V3 { return rotZ(p.Mul(k), dir) })
 	return m
+}
+
+func (p fieldPainter) ships42(s *SFUnit, w float64) {
+	m := p.m
+	for _, k := range flank42 {
+		p.plate(p.shade, .068, v3(.307, k*w, .158), v3(.535, 0, .158), v3(.282, k*w*.34, .158))
+		p.rod(v3(.283, k*w, .198), v3(.52, 0, .198), .005, p.ivory)
+		for j := 0; j < 4; j++ {
+			x := -.314 + .132*float64(j)
+			p.rod(v3(x, k*w, .047), v3(x+.044, k*w, .047), .011, p.band)
+		}
+		p.bevel(-.376, k*w*.765, .165, .155, .059, .052, .018, p.shade)
+	}
+	switch s.Key {
+	case "sofi_carrier":
+		p.rod(v3(-.152, 0, .205), v3(-.152, 0, .424), .026, p.metal)
+		p.panel(-.145, .118, .351, .254, .122, .026, p.band)
+		p.panel(0, -.156, .207, .974, .01, .006, p.ivory)
+		for j := 0; j < 9; j++ {
+			p.panel(-.408+.104*float64(j), -.101, .21, .058, .008, .007, hexc(0xf6be58))
+		}
+		for j := 0; j < 3; j++ {
+			x := .092 + .137*float64(j)
+			p.plate(p.ivory, .014, v3(x+.051, .075, .241), v3(x-.041, .02, .241), v3(x-.04, .137, .241))
+			p.panel(x, .075, .234, .119, .016, .015, p.metal)
+		}
+	case "sofi_hydrofoil", "poza_stingray":
+		for _, k := range flank42 {
+			for _, x := range flank42 {
+				p.rod(v3(x*.223, .103*k, .081), v3(x*.223, .222*k, .022), .021, p.metal)
+			}
+			p.bevel(.011, k*.223, .012, .738, .077, .052, .034, p.shade)
+		}
+	case "poza_rulisi", "sofi_sisugos":
+		for _, k := range flank42 {
+			for j := 0; j < 3; j++ {
+				x := -.039 + .087*float64(j)
+				m.Rod(v3(x, .113*k, .163), v3(x+.083, .123*k, .306), .041, .041, 8, p.shade)
+			}
+		}
+	case "poza_zodatu", "sofi_destroyer":
+		for _, x := range []float64{-.33, -.25} {
+			m.Frustum(x, 0, .164, .207, .065, .048, 9, p.metal)
+			m.Cylinder(x, 0, .362, .021, .049, 9, p.dark)
+		}
+		m.Torus(v3(.193, 0, .217), v3(0, 0, 1), .081, .008, 10, 4, p.shade)
+	case "poza_dozusa":
+		m.Dome(-.12, 0, .412, .084, .107, 10, p.ivory)
+	case "poza_bulwark":
+		for _, k := range flank42 {
+			p.rod(v3(.068, k*.091, .255), v3(.319, k*.091, .317), .021, p.dark)
+		}
+	}
 }

@@ -1,3 +1,4 @@
+import {respond} from './staff-desk';
 // Backlog CM-04 (work home) and CM-05 (delegation with conditional stop), adapted from the touchline design.
 // One list of things that need the user, each with its deadline, who handles it, what happens if it is left, and the
 // screen where it is done. Items of the same kind are grouped into one entry with a count (no duplicate notices).
@@ -92,7 +93,8 @@ export function stopItems(g:Game){const d=delegation(g),soon=(x:WorkItem,n:numbe
 const keyOf=(x:WorkItem)=>x.key||x.id;
 export const stopKeys=(g:Game)=>stopItems(g).map(keyOf);
 export function newStops(g:Game,known:string[]){const seen=new Set(known);return stopItems(g).filter(x=>!seen.has(keyOf(x))).map(x=>({kind:x.kind,title:x.title,detail:x.detail}));}
-export function setDelegation(g:Game,patch:Partial<Delegation['stopOn']>&{rules?:Delegation['rules'];cashFloor?:number}):Game{
+export function setDelegation(g:Game,patch:Partial<Delegation['stopOn']>&{response?:unknown;rules?:Delegation['rules'];cashFloor?:number}):Game{
+ if('response' in patch){const copy=structuredClone(g);respond(copy,patch.response);return copy;}
  const d=delegation(g),{rules,cashFloor,...stop}=patch;if(cashFloor!==undefined&&(!Number.isFinite(cashFloor)||cashFloor<0))throw Error('최소 잔고를 확인하세요.');
  return {...g,delegation:{...d,...(rules?{rules}:{}),v:1,stopOn:{...d.stopOn,...stop},cashFloor:cashFloor??d.cashFloor}};
 }

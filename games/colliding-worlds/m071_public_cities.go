@@ -26,7 +26,7 @@ var publicCityOf = map[string]publicCity{
 	"Legion of Enforcement": publicCityHuman, "Krasian Republic Hector": publicCityHuman, "Krasian Republic Parliamentary Private Army": publicCityHuman,
 	"Kingdom of Leonard": publicCityHuman,
 	"ELTHA Alliance":     publicCityEltha, "Dimensional Council": publicCityEltha, "Frontier League of the Dimensional Council": publicCityEltha,
-	"Dimensional Reconstruction Corps": publicCityEltha, "Sons of Liberty": publicCityEltha, "Etrurian Empire": publicCityEltha,
+	"Dimensional Reconstruction Corps": publicCityEltha, "Sons of Freedom": publicCityEltha, "Etrurian Empire": publicCityEltha,
 	"Old Velokia": publicCityEltha, "Haram Empire": publicCityEltha, "United Kingdom of Mankpi": publicCityEltha,
 	"Gabin Theocratic Kingdom": publicCityEltha,
 	"Irkein":                   publicCityIrkein,

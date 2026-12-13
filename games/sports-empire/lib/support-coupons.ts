@@ -81,7 +81,7 @@ export function reconcileCoupons(s:State,book:Book,now=new Date().toISOString())
   const l=s.links.find(x=>x.id===c.se?.linkId),same=sameClub(c,l);
   const receipts:Receipt[]=same?(l!.snapshot.supportReceipts||[]).filter(x=>x.id===c.id):[];
   const r=receipts[0];
-  if(c.edition!==EDITION||receipts.some(v=>v.status!==r.status||(v.amount!==undefined&&v.amount!==c.amount)||(v.purpose!==undefined&&v.purpose!==c.purpose))){
+  if(c.edition!==EDITION||receipts.some(v=>!['declined','claimed'].includes(v.status)||v.status!==r.status||(v.amount!==undefined&&v.amount!==c.amount)||(v.purpose!==undefined&&v.purpose!==c.purpose))){
    if(c.status==='pending'&&!c.se?.conflict){hold(s,c,'unlinked',now);c.se!.conflict=true;changed=true;}
    continue;
   }
@@ -130,7 +130,7 @@ export function readReceipts(raw:unknown):Receipt[]|undefined{
 // once, by id: the ids already credited are kept here, so a rescan, a reopened save or a relink never credits it again.
 export const DIVIDEND_RULES={keepIds:3000,history:60};
 export type Dividend={id:string;kind:'dividend';season:number;amount:number;currency:string;edition:'public'|'private';game:string;mode:'player'|'sandbox';clubId:string};
-export type DividendBook={blocked?:string[];version:1;seen:string[];total:number;byLink?:Record<string,number>;history:{week:number;link:string;name:string;season:number;amount:number;currency:string}[]};
+export type DividendBook={blocked?:string[];version:1;seen:string[];total:number;byLink?:Record<string,number>;history:{receiptId?:string;week:number;link:string;name:string;season:number;amount:number;currency:string}[]};
 export function readDividends(raw:unknown):Dividend[]|undefined{
  const list=(raw as {dividends?:unknown})?.dividends;if(!Array.isArray(list))return;const out:Dividend[]=[],tag=EDITION==='public'?'pub':'prv';
  for(const r of list.slice(-60)){const x=r as Record<string,unknown>;
@@ -145,6 +145,11 @@ export function ensureDividends(s:State):DividendBook{const d=s.dividends??={ver
 // (same game, club, and player mode) counts; sandbox careers never pay one.
 export function creditDividends(s:State,book:Book){
  let changed=false;const seen=new Set(s.dividends?.seen||[]);
+ // A restored id ledger may be incomplete even when the later journal survived.
+ for(const row of s.dividends?.history||[]){
+  if(!row.receiptId||seen.has(row.receiptId))continue;
+  seen.add(row.receiptId);ensureDividends(s).seen.push(row.receiptId);changed=true;
+ }
  // Reject all conflicting claims before applying any one of them, regardless of link order.
  const signatures=new Map<string,string>(),blocked=new Set(s.dividends?.blocked||[]);
  for(const l of s.links)for(const d of l.snapshot.supportDividends||[]){
@@ -160,7 +165,7 @@ export function creditDividends(s:State,book:Book){
   for(const d of list){if(blocked.has(d.id)||!Number.isSafeInteger(d.amount)||d.amount<=0||seen.has(d.id)||d.game!==l.game||d.clubId!==l.snapshot.teamId||d.mode!==mode||d.mode!=='player'||d.edition!==EDITION)continue;
    const b=ensureDividends(s);seen.add(d.id);b.seen.push(d.id);b.total+=d.amount;(b.byLink??={})[l.id]=(b.byLink[l.id]||0)+d.amount;changed=true;
    book(`${l.snapshot.name} 모기업 배당 · ${d.season} 시즌`,d.amount);
-   b.history.unshift({week:s.week,link:l.id,name:l.snapshot.name,season:d.season,amount:d.amount,currency:d.currency});
+   b.history.unshift({receiptId:d.id,week:s.week,link:l.id,name:l.snapshot.name,season:d.season,amount:d.amount,currency:d.currency});
    s.reports.unshift({week:s.week,text:`${l.snapshot.name} 모기업 배당 수령 · ${d.season} 시즌 · ${d.currency} ${d.amount.toLocaleString('en-US')}`});}}
  if(changed){const b=s.dividends!;b.history=b.history.slice(0,DIVIDEND_RULES.history);}
  return changed;
