@@ -1,4 +1,4 @@
-name: Verify the calendar, mail, extended interviews, reactions and market navigation in Brave
+name: Check 2x display at default quality and through graphics recovery on Brave
 on:
   push:
     branches: [qa/public-brave-40]
@@ -40,8 +40,8 @@ jobs:
           trap 'kill $! || true' EXIT
           sleep 1
           result=0
-          for g in dugout gridiron touchline pit e-champion;do
+          for g in dugout gridiron touchline pit;do
             echo "Testing $g"
-            LOW=1 RESTORE=1 ITER=6 timeout 240 node desk.mjs http://127.0.0.1:8841 shots "$g-manager" - || result=1
+            DPR=2 RESTORE=1 ITER=9 timeout 240 node retina.mjs http://127.0.0.1:8841 shots "$g-manager" - || result=1
           done
           exit "$result"
