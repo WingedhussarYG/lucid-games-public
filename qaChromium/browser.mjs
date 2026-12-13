@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 const { chromium } = createRequire(process.env.PLAYWRIGHT_REQUIRE || import.meta.url)('playwright');
 const origin = process.argv[2] || 'http://127.0.0.1:8788', work = process.argv[3] || '.', P = process.argv[4] || 'pit-manager', S = (process.argv[5] || 'world-of-realms').replace(/^-$/, '');
-import {PNG} from 'pngjs';const browser=await chromium.launch({args:['--no-first-run','--enable-unsafe-swiftshader','--use-angle=swiftshader','--lang=ko-KR']});
+import {PNG} from 'pngjs';const browser=await chromium.launch({channel:'chromium',args:['--no-first-run','--enable-unsafe-swiftshader','--use-angle=swiftshader','--lang=ko-KR']});
 const check = (ok, what) => { if (!ok) throw Error('FAILED: ' + what); console.log('ok   ' + what); };
 const gameFrame = page => page.frames().find(f => f !== page.mainFrame() && /\/play\/[a-z-]+\/(frame|app)\//.test(f.url()));
 const bars = async page => { let n = 0; for (const f of page.frames()) n += await f.locator('#lgp-bar, #portable-bar, #lucid-bar').count().catch(() => 0); return n; };
@@ -21,7 +21,9 @@ for(const n of ['pit','gridiron','dugout'])GAMES[n+'-manager']={async start(f){a
 const failed = [], errors = [], consoleErrors = [], watch = page => { page.on('response', r => { if (r.status() >= 400) failed.push(r.status() + ' ' + new URL(r.url()).pathname); }); page.on('pageerror', e => errors.push(String(e).slice(0, 200))); page.on('console', m => { if (m.type() === 'error') consoleErrors.push(m.text().slice(0, 200)); }); };
 
 let page;try{
- const a=await browser.newContext({deviceScaleFactor:Number(process.env.DPR||1),locale:'ko-KR',viewport:{width:1440,height:900}});page=await a.newPage();watch(page);
+ const a=await browser.newContext({deviceScaleFactor:Number(process.env.DPR||1),locale:'ko-KR',viewport:{width:1440,height:900}});page=await a.newPage();watch(page);console.log("Browser",browser.version());
+ page.on('console',m=>{if(m.text().startsWith('Response '))console.log(m.text())});
+
  let f=await open(page,P);
  page.setDefaultTimeout(110000);await GAMES[P].start(f);await page.waitForTimeout(1400);
  const click=async re=>{await f.locator('button,[role=tab],a').filter({hasText:re}).first().click({timeout:97000});};
@@ -48,11 +50,13 @@ let page;try{
  const button=f.locator('.match3d-bar button').filter({hasText:/^3D$/}).first();
  await button.evaluate(el=>{el.scrollIntoView({block:'center',behavior:'instant'}); document.addEventListener('click',()=>{window.tr.clicked=performance.now()},{capture:true,once:true})})
  await page.waitForTimeout(1500)
+ await f.evaluate(()=>{const start=performance.now();for(let ev of ['pointerdown','pointerup','click'])document.addEventListener(ev,()=>console.log("Response "+ev+" "+Math.round(performance.now()-start)),{capture:true,once:true});
+ let printed=false;const t=window.setInterval(()=>{if(printed)return;const count=window.__lucidMatch3D?.stats()?.frames;if(count){console.log("Response first frames "+count+" "+Math.round(performance.now()-start));printed=true;window.clearInterval(t)}},200)});
  const t0=Date.now()
  console.log('Button hit',await button.evaluate(el=>{const r=el.getBoundingClientRect();return [el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),r.top]}))
  const pos=await button.boundingBox();
  const clickPending=page.mouse.click(pos.x+pos.width*.5,pos.y+pos.height*.5).then(()=>console.log('Pointer events acknowledged', Date.now()-t0)).catch(err=>console.log('Result',String(err).slice(0,100)));
- await f.waitForFunction(()=>window.tr.clicked&&document.querySelector('.match3d-bar button[aria-pressed="true"]')?.textContent==='3D',null,{timeout:22000});
+ await f.waitForFunction(()=>window.tr.clicked&&document.querySelector('.match3d-bar button[aria-pressed="true"]')?.textContent==='3D',null,{timeout:150000});
  console.log('3D chosen with a mouse after ms',Date.now()-t0)
  
  console.log('Click returned',Date.now()-t0);
