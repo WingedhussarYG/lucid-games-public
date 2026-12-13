@@ -48,7 +48,12 @@ func migrateDone62(done map[string]bool) bool {
 			delete(done, k)
 			done[vladName62+"/"+idx] = done[vladName62+"/"+idx] || v
 			changed = true
-		case levantOldName62:
+		case "천상의 왕국(Kingdom of Heaven)":
+   delete(done, k)
+   nk := levantName62 + "/" + idx
+   done[nk] = v || done[nk]
+   changed = true
+  case levantOldName62:
 			delete(done, k)
 			changed = true
 			n, err := strconv.Atoi(idx)

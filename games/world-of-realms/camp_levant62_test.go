@@ -28,7 +28,7 @@ func TestLevantDone62(t *testing.T) {
 func TestLevantCampaign62(t *testing.T) {
 	ci := campIndex(t, levantName62)
 	c := campData[ci]
-	if len(c.Ms) != 7 || c.Ms[3].Title != "발리앙 디블랭" || c.Ms[5].Title != "하틴 패전과 피란민 호위" || c.Ms[6].Title != "예루살렘 공성전" {
+	if len(c.Ms) != 7 || c.Ms[3].Title != "발리앙 디블랭" || c.Ms[5].Title != "하틴 그 이후" || c.Ms[6].Title != "예루살렘 공성전" {
 		t.Fatalf("missions: %d", len(c.Ms))
 	}
 	escort := c.Ms[5]
@@ -113,7 +113,7 @@ func TestLevantOldSaves62(t *testing.T) {
 	if next := nextMissionIndex56(campData[ci], lm.MI); next != 6 || campData[ci].Ms[next].Title != "예루살렘 공성전" {
 		t.Errorf("next mission after the retired one: %d", next)
 	}
-	if campData[ci].Ms[levantLegacySlot].Title != "하틴 패전과 피란민 호위" {
+	if campData[ci].Ms[levantLegacySlot].Title != "하틴 그 이후" {
 		t.Error("campaign table was not restored")
 	}
 	for i := 0; i < 40; i++ {
@@ -128,4 +128,25 @@ func TestLevantOldSaves62(t *testing.T) {
 	if l, err = LoadGameFrom(name4); err != nil || l.S.Campaign == nil || l.S.Campaign.Title != levantRetired62 {
 		t.Fatalf("retired mission resave: %v", err)
 	}
+}
+
+func TestLevant39Briefs(t *testing.T) {
+ c := campData[campIndex(t, "천상의 왕국")]
+ if len(c.Ms)!=7 || c.Ms[5].Title!="하틴 그 이후" { t.Fatal(c.Name) }
+ for _, s := range c.Ms {
+  if len(s.Brief)<2 || len([]rune(s.Brief[0]))>100 || strings.Count(s.Brief[0],".")>2 { t.Errorf("%s %v", s.Title,s.Brief) }
+ }
+ for _,code := range []string{"ko","en","ja","zh","es","fr","de"} {
+  rows := hattinText[code]
+  if len(rows)!=len(hattinText["ko"]) || rows[0]=="" || rows[1]=="" || rows[4]=="" { t.Fatal(code) }
+ }
+}
+
+func TestLevant39PreviousTitle(t *testing.T) {
+ done:=map[string]bool{"천상의 왕국(Kingdom of Heaven)/6":true}
+ if !migrateDone62(done) || !done["천상의 왕국/6"] || migrateDone62(done) {t.Fatal(done)}
+ for _,name:=range []string{"천상의 왕국", "천상의 왕국(Kingdom of Heaven)"} {
+  meta:=SaveMeta{Campaign:name+" — 하틴 패전과 피란민 호위"}
+  if !migrateSaveMeta(&meta)||meta.Campaign!="천상의 왕국 — 하틴 그 이후"||migrateSaveMeta(&meta){t.Fatal(meta.Campaign)}
+ }
 }
