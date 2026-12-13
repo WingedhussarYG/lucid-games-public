@@ -1,0 +1,54 @@
+name: Remove the five verified former modules
+on:
+  push:
+    branches: [management/director-38]
+    paths: ['.github/workflows/retire-dec12.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency: public-latest-assets
+jobs:
+  retire:
+    runs-on: ubuntu-24.04
+    if: github.repository == 'WingedhussarYG/lucid-games-public' && !github.event.repository.private
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '9b18161f33965bc270d30abbf766f290deb4e501'}
+      - name: Confirm all new files and delete only the five former game modules
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)" = '9b18161f33965bc270d30abbf766f290deb4e501'
+          curl -fsSL "$(jq -r .siteOrigin site.config.json)/launcher/catalog.json?v=$GITHUB_RUN_ID" > /tmp/live.json
+          gh api repos/$GITHUB_REPOSITORY/releases/tags/public-latest >/tmp/published.json
+          gh release download public-latest -D /tmp -p SHA256SUMS.txt
+          python3 - <<'PY'
+          import json
+          spec=json.load(open('web/release-manifest.json'))
+          actual=json.load(open('/tmp/live.json'))['modules']
+          assets={a['name']:a for a in json.load(open('/tmp/published.json'))['assets']}
+          sums={n:h for h,n in (l.split() for l in open('/tmp/SHA256SUMS.txt'))}
+          assert len(actual)==11
+          assert len([n for n in assets if n.startswith('lucid-games-public-1')])==13
+          assert set(sums)==set(spec['files'])-{'SHA256SUMS.txt'}
+          for f,h in sums.items():assert assets[f]['digest']=='sha256:'+h, f
+          for x in spec['modules']:
+              row=next(m for m in actual if m['id']==x['id'])
+              assert row['version']==x['version'] and row['sha256']==x['sha256']==sums[x['file']]
+          previous={"dugout-manager-v42-public.23.lgm":{"id":872240802,"sha":"sha256:7209eee30f534e719f0ff9ea2fc89559ce1dcf3c4f301c784df798a24b663f97"},"e-champion-manager-v27-public.23.lgm":{"id":872240967,"sha":"sha256:64ff107345a38f7e68383483b73937d444e15cb7745d78f4898eaab2b323f0d5"},"gridiron-manager-v36-public.24.lgm":{"id":872241039,"sha":"sha256:d5e9c51c37b3dcea59d821f92132fe84a6d08e63db928da93ccd8d5e1ba9a269"},"pit-manager-v34-public.23.lgm":{"id":872241084,"sha":"sha256:a7b904c52451d1509af9fcd745b2a1cde7413d2032ac9ae8c210439ced642a6e"},"touchline-manager-v55-public.28.lgm":{"id":872241143,"sha":"sha256:17b0bb0c0c087dfed1049bc1c217176cc657a33d9c34cc267c44fad52040f092"}}
+          assert len(previous)==5 and not set(previous)&set(spec['files'])
+          assert set(assets)-set(spec['files'])<=set(previous)
+          with open('/tmp/retire','w') as out:
+              for n,v in previous.items():
+                  assert n.endswith('.lgm') and any(n.startswith(m['id']+'-') for m in actual)
+                  if n in assets:
+                      assert assets[n]['id']==v['id'] and assets[n]['digest']==v['sha']
+                      print(n,file=out)
+          PY
+          while read -r n;do
+            [[ "$n" == *.lgm ]]
+            gh release delete-asset public-latest "$n" -R "$GITHUB_REPOSITORY" --yes
+          done < /tmp/retire
+          gh api repos/$GITHUB_REPOSITORY/releases/tags/public-latest --jq '.assets[].name'|sort >/tmp/names
+          diff -u <(jq -r '.files[]' web/release-manifest.json|sort) /tmp/names
