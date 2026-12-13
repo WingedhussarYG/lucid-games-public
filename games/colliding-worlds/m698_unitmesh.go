@@ -474,7 +474,14 @@ func unitMesh(u *UnitData, civ *CivData, pc RGB, dir float64, anim int, frame in
 		u = b // a unit a user mod added looks like the unit it is based on (m734_mods.go)
 	}
 	if sfUnitByID[u.ID] != nil {
-		return sfUnitMesh(u, civ, pc, dir, anim, frame)
+		m := periodUnit41(u, civ, pc, dir, anim, frame)
+		if m == nil {
+			m = sfUnitMesh(u, civ, pc, dir, anim, frame)
+		}
+		if k := fleetScale41(sfUnitByID[u.ID]); k != 1 {
+			m.Transform(func(p V3) V3 { return p.Mul(k) })
+		}
+		return m
 	}
 	inUnitMesh = true
 	defer func() { inUnitMesh = false }()
