@@ -1,0 +1,141 @@
+name: Update two public game translations and preserve the existing tag and all launchers
+on:
+  push:
+    branches: [release/eltha41]
+    paths: ['.github/workflows/publish-dec12.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency: public-latest-assets
+jobs:
+  publish:
+    if: github.repository == 'WingedhussarYG/lucid-games-public' && !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      RELEASE_COMMIT: ab815d462a3947e67e075c4df61976bc86072dc2
+      TAG: public-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_COMMIT }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: eltha41
+          run-id: 49099277982
+          github-token: ${{ github.token }}
+          path: /tmp/modules
+      - name: Validate the RTS archive and the existing collection
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)" = "$RELEASE_COMMIT"
+          gh api repos/$GITHUB_REPOSITORY/releases/tags/$TAG > /tmp/before.json
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -D /tmp -p 'Lucid-Games-Public-Collection.zip'
+          cd /tmp
+          echo '8743e41377814da2f7f81cfa3e09bcee6c4f6484760a74bc1172fc1d34f65e71  Lucid-Games-Public-Collection.zip' | sha256sum -c -
+          cd "$GITHUB_WORKSPACE"
+          python3 tools/notices.py --check
+          python3 tools/site-settings.py --lint
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys, json, hashlib, zipfile, shutil
+          sys.path.insert(0,'tools')
+          from release import source_files, write_zip, check_module, sha256
+          d=Path('/tmp/modules')
+          rel=json.load(open('web/release-manifest.json'))
+          publish=Path('/tmp/updates')
+          publish.mkdir()
+          before=json.load(open('/tmp/before.json'))
+          current={a['name']:[a['id'],a['digest']] for a in before['assets']}
+          fixed={"lucid-games-public-1.4.0-android.apk":[836793221,"sha256:9c0922ea2b460364bf566166b07a71ebb8bae79246dc328784fae5bf38b21939"],"lucid-games-public-1.4.0-ios-unsigned.ipa":[836793326,"sha256:7d401f35e4691977a096781efbda63c6637d1518cc61ba34e64dea7a00715bc8"],"lucid-games-public-1.4.1-android.aab":[869988619,"sha256:5f95bc4d73ce6c75143713e8e99f2c0908632e0c6ed2e3fca5f8e999401312f6"],"lucid-games-public-1.4.1-android.apk":[869988792,"sha256:62126b9cd479b385cfdb0503fe21fbf7b2b0eba78115474d4448d14ad94c1e5c"],"lucid-games-public-1.4.1-ios-unsigned.ipa":[869988980,"sha256:2fbc4a0d807481bd5687509bd742784d03191cc35ba71a4601c6a9a6d9a3c135"],"lucid-games-public-1.5.0-linux-x64.zip":[836793364,"sha256:91ad046e4117d5b2574b335fd1716c70661fe864770f7f7ea27828c89d1e117f"],"lucid-games-public-1.5.0-macos-arm64.zip":[836793387,"sha256:23b672aec47db64c67e48d74e4b5b4f43fb8520baaba6e7e297af225ce4bea96"],"lucid-games-public-1.5.0-macos-x64.zip":[836793454,"sha256:190e5a27c2ccdc7a25f08e4222f58ea7fffba3e5c42908214a94ef3d3be94499"],"lucid-games-public-1.5.0-windows-x64.zip":[836793675,"sha256:0ae14f9b90136a5b3f075f7a78ace010af328424c7abeb4afaff1b32d225bf66"],"lucid-games-public-1.5.1-linux-x64.zip":[869989154,"sha256:6dbc541b5da83e9f695683bde067f28a5d8c15b383aaeca236e9b80cc533b523"],"lucid-games-public-1.5.1-macos-arm64.zip":[869989478,"sha256:5d81c948377bedb1647b943b6a2bf566a8e2406ff5ecbdc80d8c44ff55de8bb8"],"lucid-games-public-1.5.1-macos-x64.zip":[869989750,"sha256:2044de8d6146a924c94d8ee708dd843570bbefd959eab149d692be8b645e2106"],"lucid-games-public-1.5.1-windows-x64.zip":[869990067,"sha256:466dbac716f76ad1432327efbf611c3e020a49e8c4aaac7ae5533e42f87bda64"]}
+          assert len(fixed)==13 and all(current[n]==h for n,h in fixed.items())
+          newfiles=["colliding-worlds-2.5.2-public.24.lgm","chronica-divina-v53-public.18.lgm"]
+          assert len(newfiles)==2 and set(newfiles)=={x.name for x in d.glob('*.lgm')}
+          assert not set(newfiles)&set(current)
+          name='Lucid-Games-Public-Collection.zip'
+          assert current[name]==[874136140,'sha256:8743e41377814da2f7f81cfa3e09bcee6c4f6484760a74bc1172fc1d34f65e71']
+          content='Lucid Public Content/'
+          with zipfile.ZipFile('/tmp/'+name) as prev:
+              cat=json.loads(prev.read(content+'catalog.json'))
+              assert cat['edition']=='public'
+              old={m['id']:m for m in cat['modules']}
+              new={m['id']:m for m in rel['modules']}
+              assert old.keys()==new.keys() and len(old)==11
+              swaps={}
+              for gid,m in new.items():
+                  f=m['file']
+                  if f not in newfiles:
+                      assert old[gid]==m and current[f][1]=='sha256:'+m['sha256']
+                      continue
+                  assert gid in ["chronica-divina","dugout-manager","e-champion-manager","gridiron-manager","pit-manager","sports-empire","touchline-manager","colliding-worlds"] and m['edition']=='public' and '-public.' in f
+                  assert sha256(d/f)==m['sha256'] and check_module(d/f,m['kind'])==m['entry']
+                  assert (d/f).stat().st_size==m['bytes']
+                  swaps[content+old[gid]['file']]=content+f
+                  shutil.copyfile(d/f,publish/f)
+              assert len(swaps)==2 and set(swaps)<=set(prev.namelist())
+              cat['modules']=rel['modules']
+              (publish/'catalog.json').write_text(json.dumps(cat,ensure_ascii=False,indent=2)+'\n')
+              unchanged={}
+              with zipfile.ZipFile(publish/name,'w',allowZip64=True) as updated:
+                  for zi in prev.infolist():
+                      a=zi.filename
+                      if a in swaps or a==content+'catalog.json':
+                          b=swaps.get(a,a)
+                          updated.write(publish/Path(b).name,b,zipfile.ZIP_STORED)
+                      else:
+                          with prev.open(a) as src, updated.open(zi,'w',force_zip64=True) as dst:
+                              h=hashlib.sha256()
+                              while block:=src.read(1024*1024):
+                                  h.update(block)
+                                  dst.write(block)
+                              unchanged[a]=h.hexdigest()
+              assert sum(a.startswith('Launchers/') for a in unchanged)==6
+          with zipfile.ZipFile(publish/name) as z:
+              for a,h in unchanged.items():
+                  with z.open(a) as src:assert hashlib.file_digest(src,'sha256').hexdigest()==h
+                  if a.startswith('Launchers/'):assert fixed[Path(a).name][1]=='sha256:'+h
+              assert json.loads(z.read(content+'catalog.json'))==cat
+              for m in rel['modules']:
+                  with z.open(content+m['file']) as src:assert hashlib.file_digest(src,'sha256').hexdigest()==m['sha256']
+          source='Lucid-Games-Public-Source.zip'
+          write_zip(publish/source,[('lucid-games-public/'+n,Path(n)) for n in source_files()])
+          with zipfile.ZipFile(publish/source) as z:assert z.testzip() is None
+          sums={a:sha256(publish/a) if (publish/a).exists() else current[a][1][7:] for a in rel['files'] if a!='SHA256SUMS.txt'}
+          (publish/'SHA256SUMS.txt').write_text(''.join(h+'  '+n+'\n' for n,h in sorted(sums.items())))
+          allowed=newfiles+[source,name,'catalog.json','SHA256SUMS.txt']
+          assert set(allowed)=={p.name for p in publish.iterdir()} and not set(allowed)&set(fixed)
+          Path('/tmp/allowed').write_text('\n'.join(allowed)+'\n')
+          print('Eltha public strategy modules and archive verified. All existing embedded launcher files unchanged.')
+          PY
+      - name: Update only game content and associated source and catalogs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)" = "$RELEASE_COMMIT"
+          cd /tmp/updates
+          while read -r f; do
+            case "$f" in
+              colliding-worlds-2.5.2-public.24.lgm|chronica-divina-v53-public.18.lgm) gh release upload "$TAG" -R "$GITHUB_REPOSITORY" "$f" ;;
+              Lucid-Games-Public-Source.zip|Lucid-Games-Public-Collection.zip|catalog.json|SHA256SUMS.txt) gh release upload "$TAG" -R "$GITHUB_REPOSITORY" "$f" --clobber ;;
+              *) exit 1 ;;
+            esac
+          done < /tmp/allowed
+          gh api repos/$GITHUB_REPOSITORY/releases/tags/$TAG > /tmp/after.json
+          python3 - <<'PY'
+          import json,hashlib
+          def entries(f):return {a['name']:(a['id'],a['digest']) for a in json.load(open('/tmp/'+f+'.json'))['assets']}
+          before,after=entries('before'),entries('after')
+          assert len(after)==len(before)+2
+          allowed=set(open('/tmp/allowed').read().splitlines())
+          assert all(before[n]==after[n] for n in before if n not in allowed)
+          for line in open('SHA256SUMS.txt'):
+              h,n=line.split()
+              assert after[n][1]=='sha256:'+h,n
+          assert after['SHA256SUMS.txt'][1]=='sha256:'+hashlib.sha256(open('SHA256SUMS.txt','rb').read()).hexdigest()
+          print('verified all current downloads, preserved every launcher asset')
+          PY
+
