@@ -48,6 +48,7 @@ export function mediaLabel(value:string){
  }).join('');
 }
 export function localiseText(value:unknown):string{
+ if(value==='트레이드·드래프트')return ({"en": "Trades & Draft", "es": "Traspasos y draft", "ja": "トレード・ドラフト", "zh": "交易与选秀", "de": "Trades und Draft", "fr": "Échanges et draft"} as Record<string,string>)[selected.slice(0,2)]||value;
  const modded=typeof value==='string'||typeof value==='number'?modText(String(value),selected):undefined;if(modded!==undefined)return modded;
  const text=String(value??''),catalog=catalogs.get(selected),key=text.replace(/\s+/g,' ').trim();const source=selected!=='ko-KR'&&catalog&&Object.hasOwn(catalog.messages,key)?translateWithCatalog(text,catalog):text;const translated=isTeamIdentity(text)?(selected==='ko-KR'?text:translateIdentity(text,catalogs.get(selected))):localiseNamedText(source,selected,value=>selected==='ko-KR'?value:translateWithCatalog(value,catalogs.get(selected)));
  if(selected!=='en-US')return translated;

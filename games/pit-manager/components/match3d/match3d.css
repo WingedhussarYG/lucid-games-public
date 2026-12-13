@@ -36,3 +36,8 @@
 .tvscore [data-flag=green]{color:#5bebac}.tvscore [data-flag=red]{color:#ff8784}
 @keyframes tvbrief{0%,80%{opacity:1}100%{opacity:0}}
 @container (max-width:430px){.tvscore .tvline{gap:.48em}.tvscore .tvline strong{max-width:6.8em}.tvscore .tvnote{gap:.45em}.tvscore .tvdriver{padding:.19em .37em}.tvscore .tvnote span{max-width:11em}}
+
+.match3d-box .tv-expand-key{position:absolute;z-index:18;display:grid;place-items:center;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));width:36px;height:36px;min-width:0;min-height:0;padding:0;border-radius:8px;border:1px solid #ffffff54;color:white;background:#06152690;opacity:.72;cursor:pointer;touch-action:manipulation;pointer-events:auto}
+.match3d-box .tv-expand-key:hover,.match3d-box .tv-expand-key:focus-visible{opacity:1;background:#071b2eda;outline:2px solid white}
+.match3d-box:is(:fullscreen,.tv-expand){position:fixed!important;inset:0!important;z-index:2147483646!important;max-width:none!important;min-width:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-height:none!important;min-height:0!important;aspect-ratio:auto!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important}
+

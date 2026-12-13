@@ -1,3 +1,4 @@
+import {dispatchReports} from './club-correspondence';
 import {standingFacts} from './standing-facts';
 import {standingBulletin} from './season-bulletin';
 import {playerEventFacts} from './player-event-facts';
@@ -23,4 +24,4 @@ export function syncMedia(g:Game){hydrateHealth(g);
  syncAccounts(g);settleStandingAwards(g,facts);
  const book=syncAccounts(g),snapshot=mediaSnapshot(g);
  snapshot.milestones=[...facts.map(standingBulletin),...playerEventFacts(g)];
- const totals=cashTotals(book,snapshot.date.slice(0,7)+'-01',snapshot.date);snapshot.finance={period:snapshot.date.slice(0,7),operating:totals.operating,business:totals.business};refreshWorldMedia(g,snapshot);managementReview(g,snapshot);return g;}
+ const totals=cashTotals(book,snapshot.date.slice(0,7)+'-01',snapshot.date);snapshot.finance={period:snapshot.date.slice(0,7),operating:totals.operating,business:totals.business};dispatchReports(g,refreshWorldMedia(g,snapshot),snapshot.date,snapshot.club);managementReview(g,snapshot);return g;}

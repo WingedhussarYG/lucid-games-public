@@ -62,7 +62,7 @@ const Race3D=memo(function Race3D({g,track,view}:{g:Game;track:Track;view:View})
   return()=>{gone=true;made?.dispose();scene.current=null;(window as unknown as {__lucidRace3D?:Scene|null}).__lucidRace3D=null;setReady(false);};
  },[track,seed,round,fail,lowered,boardLang]);
  useEffect(()=>{if(ready)scene.current?.setCamera(camera);},[camera,ready]);
- return <div ref={box} className="panel race3d-box match3d-box" data-race3d={ready?'ready':'loading'} role="img" aria-label="3D 레이스 화면">{ready&&<Scorebug g={g}/>}{!ready&&<span className="match3d-wait">3D 화면을 불러오는 중…</span>}</div>;
+ return <div ref={box} className="panel race3d-box match3d-box" data-race3d={ready?'ready':'loading'} role="group" aria-label="3D 레이스 화면">{ready&&<ExpandMatch/>}{ready&&<Scorebug g={g}/>}{!ready&&<span className="match3d-wait">3D 화면을 불러오는 중…</span>}</div>;
 });
 
 import {raceOrder as broadcastOrder} from '@/lib/race';
@@ -76,4 +76,31 @@ export function Scorebug({g}:{g:Game}){
   <span>{c.pit?'PIT':c.status==='running'?c.tyre:c.status.toUpperCase()}</span></div>)}
  {r.events[0]&&r.elapsed-r.events[0].time<12&&<span className="tvmessage" key={'race-'+r.events[0].time}>{r.events[0].text}</span>}
  </div>;
+}
+
+// The match surface owns the scoreboard and the rendering canvas together.
+function ExpandMatch(){
+ const button=useRef<HTMLButtonElement>(null),[open,change]=useState(false);
+ const [fallback,setFallback]=useState(false);
+ const lang=useLanguage().split('-')[0];
+ const labels:Record<string,string[]>={ko:['전체 화면','전체 화면 종료'],en:['Full screen','Exit full screen'],ja:['全画面','全画面を終了'],zh:['全屏','退出全屏'],de:['Vollbild','Vollbild verlassen'],fr:['Plein écran','Quitter le plein écran'],es:['Pantalla completa','Salir de pantalla completa']};
+ const title=(labels[lang]||labels.en)[Number(open)];
+ useEffect(()=>{
+  const root=button.current?.parentElement;if(!root)return;
+  const sync=()=>{change(document.fullscreenElement===root||fallback);requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));};
+  document.addEventListener('fullscreenchange',sync);sync();
+  const close=(e:KeyboardEvent)=>{if(e.key==='Escape')setFallback(false);};
+  const before=document.body.style.overflow;
+  if(fallback){document.body.style.overflow='hidden';root.classList.add('tv-expand');window.addEventListener('keydown',close);}
+  return ()=>{document.removeEventListener('fullscreenchange',sync);if(fallback){root.classList.remove('tv-expand');document.body.style.overflow=before;window.removeEventListener('keydown',close);}};
+ },[fallback]);
+ async function toggle(){
+  const root=button.current?.parentElement;if(!root)return;
+  if(fallback){setFallback(false);return;}
+  if(document.fullscreenElement===root){await document.exitFullscreen().catch(()=>{});return;}
+  try{await root.requestFullscreen();}catch{if(root.isConnected)setFallback(true);}
+ }
+ return <button ref={button} type="button" className="tv-expand-key" aria-label={title} title={title} aria-pressed={open} onClick={toggle}>
+  <svg width="20" height="20" fill="none" viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" strokeWidth="2" strokeLinecap="round" d={open?'M3 8h5V3M16 3v5h5M3 16h5v5M16 21v-5h5':'M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5'}/></svg>
+ </button>;
 }

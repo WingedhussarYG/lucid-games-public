@@ -5,12 +5,13 @@ import {lexicon} from './market-words';
 import './press-room.css';
 export type Listing={id:string;name:string;pos:string;age?:number;tab:'watch'|'market'|'mine'|'results';own?:boolean;end?:string|number;rating?:string;ask?:string;detail?:string;status?:string;deadline?:string;rivals?:number};
 export function Agency({rows,detail,rights,count=0}:{rows:Listing[];detail:(p:Listing)=>ReactNode;rights?:ReactNode;count?:number}){
+ const [pinned,pin]=useState<string[]>([]);
  const [tab,pick]=useState(count?'rights':rows.some(r=>r.tab==='market')?'market':'watch'),[pos,setPos]=useState(''),[query,search]=useState(''),[selected,select]=useState(''),[limit,more]=useState(12);
  const locale=useLanguage(),t=lexicon(locale),source=rows.filter(p=>p.tab===tab);
  const list=source.filter(p=>(!pos||p.pos===pos)&&[p.name,localiseText(p.name),p.pos,localiseText(p.pos)].join(' ').toLowerCase().includes(query.toLowerCase().trim())),p=list.find(r=>r.id===selected)||list[0];
  return <section className="fa-room" data-agency={tab}>
  <header><b>{t('market')}</b><small>{t('market')} {rows.filter(r=>r.tab==='market').length} · {t('mine')} {rows.filter(r=>r.tab==='mine').length}</small></header>
- <div className="fa-tools">{['watch','market','mine',...(rights?['rights']:[]),'results'].map(k=><button type="button" key={k} data-market-tab={k} aria-pressed={tab===k} onClick={()=>{pick(k);setPos('');search('');select('');more(12);}}>{t(k)} {k==='rights'?count:rows.filter(r=>r.tab===k).length}</button>)}</div>
+ <div className="fa-tools">{['watch','market','mine',...(rights?['rights']:[]),'results'].map(k=><button type="button" key={k} data-market-tab={k} aria-pressed={tab===k} onClick={()=>{pin([]);pick(k);setPos('');search('');select('');more(12);}}>{t(k)} {k==='rights'?count:rows.filter(r=>r.tab===k).length}</button>)}</div>
  {tab==='rights'?rights:<><div className="fa-tools"><input placeholder={t('search')} aria-label={t('search')} value={query} onChange={e=>search(e.target.value)}/><select aria-label={t('all')} value={pos} onChange={e=>setPos(e.target.value)}><option value="">{t('all')}</option>{Array.from(new Set(source.map(r=>r.pos))).sort().map(k=><option key={'pos'+k} value={k}>{localiseText(k)}</option>)}</select></div>
  {!p?<p>{t('none')}</p>:<div className="fa-columns"><div className="fa-index">
  {list.slice(0,limit).map(r=><button type="button" key={r.id} aria-pressed={p===r} onClick={()=>select(r.id)}><span><b>{localiseText(r.name)}</b> <small>{localiseText(r.pos)} {r.age||''} {r.own?' · '+t('keep'):''}</small></span><span>{r.rating} <small>{r.status?t(r.status):r.ask}</small></span></button>)}
@@ -19,6 +20,8 @@ export function Agency({rows,detail,rights,count=0}:{rows:Listing[];detail:(p:Li
  <p>{p.end? t('until')+' '+p.end:''} {p.detail&&localiseText(p.detail)}</p>
  {p.ask&&<p>{t(p.status?'pay':'ask')} · {p.ask}</p>}
  {p.deadline&&<p>{t('due')} · {p.deadline}</p>}{!!p.rivals&&<p>{t('rival')} · {p.rivals}</p>}
+ <button type="button" aria-pressed={pinned.includes(p.id)} onClick={()=>pin(ids=>ids.includes(p.id)?ids.filter(i=>i!==p.id):[...ids.slice(-2),p.id])}>{t('compare')} · {pinned.length}/3</button>
+ {pinned.length>0&&<div style={{overflowX:'auto'}}><table><thead><tr><th>{t('compare')}</th><th>{t('ask')}</th><th>{t('rival')}</th><th>{t('due')}</th></tr></thead><tbody>{source.filter(x=>pinned.includes(x.id)).map(x=><tr key={x.id}><td>{localiseText(x.name)} · {localiseText(x.pos)} · {x.age} · {x.rating}</td><td>{x.ask||'—'}</td><td>{x.rivals??'—'}</td><td>{x.deadline||x.end||'—'}</td></tr>)}</tbody></table></div>}
  {detail(p)}</div></div>}</>}
  </section>;
 }
