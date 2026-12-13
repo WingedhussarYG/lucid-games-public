@@ -1,0 +1,29 @@
+name: Management balance review
+on:
+  push:
+    branches: [management/season-audit38]
+permissions: {contents: read}
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 85
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"game":"gridiron-manager","seed":0},{"game":"gridiron-manager","seed":1},{"game":"gridiron-manager","seed":2},{"game":"touchline-manager","seed":3},{"game":"e-champion-manager","seed":4},{"game":"dugout-manager","seed":5}]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Simulate careers
+        run: |
+          set -euo pipefail
+          npm install --prefix check38 --ignore-scripts --no-audit --no-fund
+          export TEST_DEPS="$PWD/check38"
+          ROOT="$PWD/games/${{ matrix.game }}"
+          case "${{ matrix.game }}" in
+          touchline-manager) node check38/run.mjs "$ROOT" "$ROOT/portable/balance-seasons.test.ts" 3 3 ;;
+          gridiron-manager) node check38/run.mjs "$ROOT" check38/grid.ts 5 manager ${{ matrix.seed }} ;;
+          e-champion-manager) node check38/run.mjs "$ROOT" check38/arena.ts 3 8 ;;
+          dugout-manager) node check38/run.mjs "$ROOT" "$ROOT/portable/ai-balance.check.ts" 3 3 ;;
+          esac
