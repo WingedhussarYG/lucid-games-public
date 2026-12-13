@@ -1,0 +1,47 @@
+name: Test games on Brave and monitor the WebGL canvas
+on:
+  push:
+    branches: [qa/public-brave-40]
+    paths: ['qa40/**','.github/workflows/verify-brave40.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  brave:
+    if: github.event.repository.private == false && github.repository == 'WingedhussarYG/lucid-games-public'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 19
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/download-artifact@v4
+        with:
+          name: management
+          run-id: 49064735727
+          github-token: ${{ github.token }}
+          path: /tmp/checked
+      - name: Install the signed stable build
+        working-directory: qa40
+        run: |
+          set -eu
+          sudo curl -fsSLo /usr/share/keyrings/brave-browser-archive-keyring.gpg https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg
+          sudo curl -fsSLo /etc/apt/sources.list.d/brave-browser-release.sources https://brave-browser-apt-release.s3.brave.com/brave-browser.sources
+          sudo apt-get update -qq
+          sudo apt-get install -y brave-browser fonts-noto-cjk
+          brave-browser --version
+          npm install --ignore-scripts --no-audit --no-fund playwright pngjs
+      - name: Run the isolated games with test-only local saves
+        working-directory: qa40
+        run: |
+          set -eu
+          mkdir shots
+          (cd ../web && npm ci --no-audit --no-fund && python3 build.py --modules /tmp/checked)
+          node ../web/tools/dev-server.mjs 8841 "$GITHUB_WORKSPACE/web/dist" > /tmp/server.log &
+          trap 'kill $! || true' EXIT
+          sleep 1
+          result=0
+          for g in dugout gridiron touchline pit;do
+            echo "Testing $g"
+            LOW=1 RESTORE=1 ITER=6 timeout 240 node probe.mjs http://127.0.0.1:8841 shots "$g-manager" - || result=1
+          done
+          exit "$result"
