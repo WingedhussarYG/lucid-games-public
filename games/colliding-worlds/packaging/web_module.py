@@ -46,6 +46,9 @@ def make_module(output, wasm):
         template = {'format': 'lucid-mod-template', 'schema': 1, 'game': GAME, 'gameVersion': VERSION, **ids}
         (web / 'mod-template.json').write_text(json.dumps(template, ensure_ascii=False, separators=(',', ':')), 'utf-8')
         inner = web / 'game'
+        boot = (inner / 'index.html').read_text('utf-8')
+        if "fetch('colliding-" + VERSION + ".wasm.gz'" not in boot:
+            raise SystemExit('WASM URL in web/game/index.html does not match ' + VERSION)
         shutil.copy2(goroot / 'lib/wasm/wasm_exec.js', inner / 'wasm_exec.js')
         with wasm.open('rb') as f:
             if f.read(8) != b'\0asm\x01\0\0\0':
