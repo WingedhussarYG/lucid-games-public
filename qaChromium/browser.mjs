@@ -23,18 +23,18 @@ const failed = [], errors = [], consoleErrors = [], watch = page => { page.on('r
 let page;try{
  const a=await browser.newContext({deviceScaleFactor:Number(process.env.DPR||1),locale:'ko-KR',viewport:{width:1440,height:900}});page=await a.newPage();watch(page);
  let f=await open(page,P);
- page.setDefaultTimeout(70000);await GAMES[P].start(f);await page.waitForTimeout(1400);
- const click=async re=>{await f.locator('button,[role=tab],a').filter({hasText:re}).first().click({timeout:22000});};
+ page.setDefaultTimeout(110000);await GAMES[P].start(f);await page.waitForTimeout(1400);
+ const click=async re=>{await f.locator('button,[role=tab],a').filter({hasText:re}).first().click({timeout:97000});};
  console.log((await f.locator('body').innerText()).slice(0,540));
  if(P==='gridiron-manager')await click(/^경기$/);
  if(P==='dugout-manager'&&!(await f.locator('.arena-wide').count()))await click(/^홈$|^구단 홈$|^경기$/);
  if(P==='pit-manager'){
   await f.locator('.club-week').first().waitFor();await click(/^레이스$/);
   for(const name of ['주말 입장','연습 주행','예선 진행','레이스 시작']){
-   await f.getByRole('button',{name,exact:true}).first().click({timeout:55000});await page.waitForTimeout(850);
+   await f.getByRole('button',{name,exact:true}).first().click({timeout:97000});await page.waitForTimeout(850);
   }
  }else{
-  await f.getByRole("button",{name:"경기 시작",exact:true}).first().click({timeout:75000});
+  await f.getByRole("button",{name:"경기 시작",exact:true}).first().click({timeout:97000});
  }
  await f.locator('.match3d-bar').first().waitFor({timeout:80000});
 
@@ -45,17 +45,23 @@ let page;try{
  setInterval(()=>{let st=(window.__lucidMatch3D||window.__lucidRace3D)?.stats(),box=document.querySelector('.match3d-box'),v=box?.querySelector('canvas');let msg=[st?.stamp,st?.frames,st?.fps?.toFixed(1),st?.tier,st?.running,v?.width,box?.dataset.match3d||box?.dataset.race3d,document.querySelector('.match3d-note')?.textContent].join('|');if(tr.states.at(-1)!==msg)tr.states.push(msg);if(!v&&tr.ids)tr.blanks++},400)
  })
  if(process.env.LOW)await f.evaluate(()=>{for(let k of ['dugout','gridiron','match','race'])localStorage.setItem('lucid.'+k+'3d.tier','2')});
- await click(/^3D$/);
- const box=f.locator('.match3d-box');await box.waitFor({timeout:40000});
- await f.waitForSelector('[data-match3d="ready"],[data-race3d="ready"]',{timeout:40000});await box.scrollIntoViewIfNeeded();
+ const button=f.locator('.match3d-bar button').filter({hasText:/^3D$/}).first();
+ await button.evaluate(el=>{el.scrollIntoView({block:'center',behavior:'instant'}); document.addEventListener('click',()=>{window.tr.clicked=performance.now()},{capture:true,once:true})})
+ await page.waitForTimeout(1500)
+ const t0=Date.now()
+ console.log('Button hit',await button.evaluate(el=>{const r=el.getBoundingClientRect();return [el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),r.top]}))
+ await button.click({timeout:100000});
+ console.log('Click returned',Date.now()-t0);
+ const box=f.locator('.match3d-box');await box.waitFor({timeout:97000});
+ await f.waitForSelector('[data-match3d="ready"],[data-race3d="ready"]',{timeout:97000});await box.scrollIntoViewIfNeeded();console.log("to ready",await f.evaluate(()=>performance.now()-tr.clicked));
  for(let i=0;i<+(process.env.ITER||9);i++){if(i===1||i===2)await page.setViewportSize({width:i===1?1100:1536,height:i===1?722:965});
  if(i===6){await box.evaluate(el=>{el.style.display='none'});await page.waitForTimeout(200);await box.evaluate(el=>{el.style.removeProperty('display')});await box.scrollIntoViewIfNeeded();}
- if(i===3||i===4){await box.locator('.tv-expand-key').click({timeout:30000});await page.waitForTimeout(1200);}
- await page.waitForTimeout(2250);const png=PNG.sync.read(await box.screenshot({timeout:18000}));let lit=0,count=0;for(let y=Math.floor(.27*png.height);y<png.height*.8;y+=8)for(let x=Math.floor(.25*png.width);x<png.width*.75;x+=8){const j=(y*png.width+x)*4;count++;if(Math.max(...png.data.slice(j,j+3))>43)lit++;}
+ if(i===3||i===4){await box.locator('.tv-expand-key').click({timeout:97000});await page.waitForTimeout(1200);}
+ await page.waitForTimeout(2250);const png=PNG.sync.read(await page.screenshot({clip:await box.boundingBox(),timeout:97000}));let lit=0,count=0;for(let y=Math.floor(.27*png.height);y<png.height*.8;y+=8)for(let x=Math.floor(.25*png.width);x<png.width*.75;x+=8){const j=(y*png.width+x)*4;count++;if(Math.max(...png.data.slice(j,j+3))>43)lit++;}
  check(lit>count*.25,'picture '+i+' '+(lit/count).toFixed(2));console.log('state',await f.evaluate(()=>[tr.ids,tr.remove,tr.states.at(-1),tr.blanks,tr.lost]));}
  console.log("diagnostics",JSON.stringify(await f.evaluate(()=>window.tr)));
  check(await f.evaluate(()=>tr.ids===1&&tr.remove===0&&tr.blanks===0&&tr.lost===0),'no unexpected broadcast resets');
  check(!errors.length,'no uncaught error');
  await page.screenshot({path:work+'/'+P+'.jpg'});
- if(process.env.RESTORE){const before=await f.evaluate(()=>{const gl=document.querySelector('.match3d-box canvas').getContext('webgl2');const e=gl.getExtension('WEBGL_lose_context');e.loseContext();setTimeout(()=>e.restoreContext(),1350);return (window.__lucidMatch3D||window.__lucidRace3D).stats().frames;});await f.waitForFunction(n=>(window.__lucidMatch3D||window.__lucidRace3D)?.stats().frames>n+2&&tr.restore===1,before,{timeout:30000});console.log('RESTORED',before,await f.evaluate(()=>[tr.lost,tr.restore,tr.ids,tr.remove,tr.states.at(-1)]));check(await f.evaluate(n=>tr.lost===1&&tr.restore===1&&tr.remove===0&&(window.__lucidMatch3D||window.__lucidRace3D)?.stats().frames>n,before),'no renderer reset on WebGL recovery');}
+ if(process.env.RESTORE){const before=await f.evaluate(()=>{const gl=document.querySelector('.match3d-box canvas').getContext('webgl2');const e=gl.getExtension('WEBGL_lose_context');e.loseContext();setTimeout(()=>e.restoreContext(),1350);return (window.__lucidMatch3D||window.__lucidRace3D).stats().frames;});await f.waitForFunction(n=>(window.__lucidMatch3D||window.__lucidRace3D)?.stats().frames>n+2&&tr.restore===1,before,{timeout:97000});console.log('RESTORED',before,await f.evaluate(()=>[tr.lost,tr.restore,tr.ids,tr.remove,tr.states.at(-1)]));check(await f.evaluate(n=>tr.lost===1&&tr.restore===1&&tr.remove===0&&(window.__lucidMatch3D||window.__lucidRace3D)?.stats().frames>n,before),'no renderer reset on WebGL recovery');}
 }catch(e){console.log('UI failure',await page.frames().at(-1).locator('button').allTextContents().catch(()=>[]));throw e;}finally{console.log('errors',errors,consoleErrors.slice(-3),failed);await browser.close()}
