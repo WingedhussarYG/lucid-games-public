@@ -20,12 +20,14 @@ jobs:
           export TEST_DEPS="$PWD/tools/release-ci" PORTABLE_ESBUILD="$PWD/tools/release-ci/node_modules/esbuild"
           for g in dugout-manager e-champion-manager gridiron-manager pit-manager touchline-manager;do
             ln -s "$TEST_DEPS/node_modules" games/$g/node_modules
-            for t in health-wire returning national-limits match-depth;do
+            for t in health-wire returning national-limits match-depth match-rules;do
               f="games/$g/portable/$t.test.ts"
               if [ -f "$f" ];then node tools/release-ci/check.mjs "$PWD/games/$g" "$f";fi
             done
             python3 tools/pack-game.py "$g" /tmp/mgmt
           done
+          node tools/release-ci/check.mjs "$PWD/games/dugout-manager" farm-test.ts
+          node tools/release-ci/check.mjs "$PWD/games/dugout-manager" rights-test.ts
           sha256sum /tmp/mgmt/*.lgm
           cat /tmp/mgmt/*.json
           wc -c /tmp/mgmt/*.lgm

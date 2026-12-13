@@ -8,7 +8,7 @@ import {archiveRetirements} from './retired-footballers';
 import {askingPrice} from './market-value';
 import {ensurePlans,planFit} from './ai-plans';
 
-export type Economy={week:number;year:number;lastFreeReview?:string;budgets:Record<string,number>;activity:{day:string;player:string;from:string;to:string;fee:number}[]};
+export type Economy={reviews?:number;week:number;year:number;lastFreeReview?:string;budgets:Record<string,number>;activity:{day:string;player:string;from:string;to:string;fee:number}[]};
 const WEEK=604800000;
 const targets={GK:3,DF:8,MF:8,FW:6};
 type Role=keyof typeof targets;
@@ -96,13 +96,14 @@ function matchFreeAgents(g:Game,e:Economy){
   const wage=offeredWage(p),years=p.age>primeEnd(p)?1:3,bonus=wage*4;
   // On a long calendar jump review a missed window exactly once, up to its actual closing day.
   let buyer:Team|undefined;
-  if(!p.injury&&(!e.lastFreeReview||day>=e.lastFreeReview)){
+  if((e.reviews??1)>=1&&!p.injury&&(!e.lastFreeReview||day>=e.lastFreeReview)){
    if(!eligible.has(day))eligible.set(day,clubs.filter(t=>windowOpen(day,t.league)));
    const options=eligible.get(day)!.filter(t=>(signed.get(t.id)||0)<4).map(t=>({t,score:recruitingFit(p,t,summary.get(t.id)||emptySquad(),e,wage)})).filter(v=>Number.isFinite(v.score))
     .sort((a,b)=>b.score-a.score||hash(a.t.id+p.id+day)-hash(b.t.id+p.id+day));
    const atDay={...g,day};
    buyer=options.find(({t})=>canSign(atDay,p,t,wage,0,years,bonus))?.t;
    if(buyer){
+    e.reviews=Math.max(0,(e.reviews??1)-1);
     g={...acquire(atDay,e,p,buyer,wage,0,years,bonus),day:today};
     signed.set(buyer.id,(signed.get(buyer.id)||0)+1);metadata.delete(p.id);
     const group=role(p.pos) as Role,s=summary.get(buyer.id)||emptySquad();s.size++;s.counts[group]++;s.best[group]=Math.max(s.best[group],p.rating);summary.set(buyer.id,s);
@@ -132,6 +133,10 @@ export function settleAiMarket(original:Game):Game{
  const e=structuredClone(economyOf(original)),target=Math.floor(Date.parse(original.day)/WEEK),protectedIds=reserveOnPitch(original);
  let g=original;
  let plans=ensurePlans(original,e.budgets);
+ // Pace completed negotiations across windows. Unused opportunities carry over;
+ // each club keeps its own intake and financial checks. No cutoff at season end.
+ e.reviews=Math.max(0,Math.min(32,e.reviews??3));
+ const waiting=g.players.some(p=>p.teamId==='FREE'&&!p.injury);
  for(let w=e.week+1;w<=target;w++){
   const day=new Date(w*WEEK).toISOString().slice(0,10),year=Number(day.slice(0,4));g={...g,day};
   if(year>e.year){
@@ -142,11 +147,15 @@ export function settleAiMarket(original:Game):Game{
    }
    e.year=year;
   }
-  const teams=g.teams.filter(t=>t.id!==g.teamId&&playingClub(t)&&windowOpen(day,t.league)).sort((a,b)=>hash(a.id+w)-hash(b.id+w)).slice(0,Math.max(11,Math.ceil(g.teams.length/48)));
+  e.reviews=Math.min(32,e.reviews+65*7/365);
+  const reserved=waiting&&w%4===0?1:0;
+  if(e.reviews<1+reserved)continue;
+  const teams=g.teams.filter(t=>t.id!==g.teamId&&playingClub(t)&&windowOpen(day,t.league)).sort((a,b)=>hash(w+"/"+a.id)-hash(w+"/"+b.id)).slice(0,Math.max(11,Math.ceil(g.teams.length/48)));
   plans=ensurePlans({...g,clubPlans:plans},e.budgets);
   const rosters=squadSummary(g.players),clubsById=new Map(g.teams.map(t=>[t.id,t]));
   const signed=intake(g,day);
   for(const t of teams){
+   if(e.reviews<1+reserved)break;
    if((signed.get(t.id)||0)>=3)continue;
    const squad=rosters.get(t.id)||emptySquad();if(squad.size>32)continue;
    const plan=plans[t.id],thin=(Object.keys(targets) as Role[]).sort((a,b)=>squad.counts[a]/targets[a]-squad.counts[b]/targets[b])[0];
@@ -172,6 +181,7 @@ export function settleAiMarket(original:Game):Game{
    if(pick)break;}
    if(!pick)continue;const p=pick.p;
    g=acquire(g,e,p,t,offeredWage(p),pick.fee,p.age>primeEnd(p)?1:3);
+   e.reviews-=1;
    squad.size++;squad.counts[need]++;rosters.set(t.id,squad);const seller=rosters.get(p.teamId)!;seller.size--;seller.counts[need]--;
   }
  }
