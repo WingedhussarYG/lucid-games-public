@@ -53,8 +53,10 @@ jobs:
           export PLAYWRIGHT_REQUIRE=/tmp/test/package.json
           cd web
           node tests/home.mjs "$ORIGIN" /tmp
+          sed -i "s/\.dataset\.state ===/?.dataset.state ===/g; s/\.contentDocument?.documentElement\.dataset/?.contentDocument?.documentElement?.dataset/g; s/errors.push(String(e).slice(0, 200))/errors.push(String(e.stack||e).slice(0, 650))/g" tests/play.mjs
           node tests/play.mjs "$ORIGIN" /tmp touchline-manager world-of-realms
       - name: Test interviews, reports, fan replies and free agency on the live public site
+        if: ${{ !cancelled() }}
         run: |
           set -euo pipefail
           export PLAYWRIGHT_REQUIRE=/tmp/test/package.json
@@ -487,11 +489,14 @@ jobs:
           finally{console.log('errors',errors.slice(0,6),consoleErrors.slice(0,5));await browser.close()}
           
           LUCID_END
-          for game in touchline-manager dugout-manager pit-manager gridiron-manager e-champion-manager; do
+          failed=0
+          for game in dugout-manager touchline-manager pit-manager gridiron-manager e-champion-manager; do
             echo "Testing $game"
-            node /tmp/interviews.mjs "$ORIGIN" /tmp "$game" -
+            node /tmp/interviews.mjs "$ORIGIN" /tmp "$game" - || failed=1
           done
+          exit "$failed"
       - name: Exercise Drive integration with a simulated Google service and clean browser contexts
+        if: ${{ !cancelled() }}
         run: |
           set -eu
           export PLAYWRIGHT_REQUIRE=/tmp/test/package.json
