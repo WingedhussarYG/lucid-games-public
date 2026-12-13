@@ -7,15 +7,15 @@ import {lexicon} from './market-words';
 import './press-room.css';
 type Props={data?:WorldMedia['press'];onAction:(a:MediaAction)=>void;disabled:boolean};
 const signed=(n:number)=>(n>0?'+':'')+n;
-const question=(q:Briefing,i:number,hard:boolean)=>i===0?(q.result==='pre'?q.sport:q.pledge&&q.result!=='win'?'broken':'q'+q.result):i===1?'f'+q.replies[0].choice:hard?'hard':'last';
-const answer=(q:Briefing,i:number,c:number)=>c===6?'plan'+q.sport:c>=4?'a'+c:(i===2?'c':i===1||q.result==='win'||q.result==='loss'||q.result==='draw'?'b':'a')+c;
+const question=(q:Briefing,i:number,hard:boolean)=>i===4?'repair':i===3?(q.replies[2].choice===4?'silence':q.replies[0].choice===6?'reveal':'recheck'):i===0?(q.result==='pre'?q.sport:q.pledge&&q.result!=='win'?'broken':'q'+q.result):i===1?'f'+q.replies[0].choice:hard?'hard':'last';
+const answer=(q:Briefing,i:number,c:number)=>c===6?'plan'+q.sport:c>=4?'a'+c:(i>=3?'e':i===2?'c':i===1||q.result==='win'||q.result==='loss'||q.result==='draw'?'b':'a')+c;
 function Session({q,data,onAction,disabled}:{q:Briefing}&Props){
  const [tone,setTone]=useState(0),t=lexicon(useLanguage()),step=q.replies.length,who=(q.seed+step)%5,rapport=data?.contacts?.[who]??0,hard=rapport<0||(data?.press??0)<0||(data?.fans??50)<44;
  const reporter=['J. Vega · Matchday','M. Choi · Tribune','T. Mori · Arena','A. Fox · The Desk','L. Roy · Sport 24'];
  const phase=q.result==='season'?'season':q.result==='pre'?'pre':'post';
  return <details className="pr-event" open={!closed(q)}>
-  <summary>{t(phase)} · {q.date} · {mediaLabel(q.topic)} <small>{closed(q)?t('end'):(step+1)+'/3'}</small></summary>
-  {q.replies.map((r,i)=><div className="pr-quote" key={'quote'+i}><span>{t('tone'+r.tone)} · “{t(answer(q,i,r.choice))}”</span><small>{t('fans')} {signed(r.fans)} · {t('room')} {signed(r.room)}</small></div>)}
+  <summary>{t(phase)} · {q.date} · {mediaLabel(q.topic)} <small>{closed(q)?t('end'):(step+1)+'/'+(q.limit??3)}</small></summary>
+  {q.replies.map((r,i)=><div className="pr-quote" key={'quote'+i}><span><small>{reporter[(q.seed+i)%5]} · {t(question(q,i,false))}</small><br/>{t('tone'+r.tone)} · “{t(answer(q,i,r.choice))}”</span><small>{t('fans')} {signed(r.fans)} · {t('room')} {signed(r.room)}</small></div>)}
   {!closed(q)&&<div className="pr-question"><small>{reporter[who]} · {t('trust')} {signed(rapport)}</small>
    <h4 aria-live="polite">{t(rapport<=-3&&step===2?'tough':question(q,step,hard))}</h4>
    <div className="pr-tone">{[0,1,2].map(n=><button type="button" key={'tone'+n} aria-pressed={tone===n} onClick={()=>setTone(n)}>{t('tone'+n)}</button>)}</div>
@@ -35,7 +35,8 @@ export function PressFeed({data:p}:{data?:WorldMedia['press']}){
  return <>{p.active.concat(p.past).flatMap(q=>q.replies.map((r,i)=>{
   const seed=q.seed+i*13+r.tone*5+r.choice*7,who=(n:number)=>users[(seed+n)%users.length];
   const pro=r.fans>0||(r.fans===0&&seed%2===1);
-  const lines=[(pro?'y':'n')+r.choice,(pro?'n':'y')+r.choice,'r'+seed%3,'r'+(q.result==='pre'?5:3+seed%2),['cool','warm','hot'][r.tone]];
+  const lines=i>=3&&r.choice<4?['split'+r.choice,'retort',r.tone===2?'echo':'r'+seed%3]:[(pro?'y':'n')+r.choice,(pro?'n':'y')+r.choice,'r'+seed%3,'r'+(q.result==='pre'?5:3+seed%2),['cool','warm','hot'][r.tone]];
+  if(r.tone===2&&i<3)lines.push('echo');
   if(q.pledge)lines.push(q.result==='win'?'credit':'revisit');
   if(i&&q.replies[i-1].choice!==r.choice&&Math.abs(q.replies[i-1].choice-r.choice)>=2)lines.push('trend');
   if(r.tone===2||!pro||seed%3===0)lines.push('clash','context');

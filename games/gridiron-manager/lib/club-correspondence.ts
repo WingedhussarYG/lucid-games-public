@@ -7,7 +7,7 @@ function draftGrade(g:any,p:any){const d=combine(g,p);return {source:'report',ra
 const assess=(g:any,p:any,prospect:any):any=>prospect?draftGrade(g,p):marketKnowledge(g,p);
 const unit=(p:any):any=>p.pos;
 const group=(p:any):any=>p.status==='practice'?'practice':'';
-const expiry=(g:any,p:any,terms:any,team:any):any=>team?.league==='AGL'&&p.team!=='FA'?(p.contractEnd+1)+'-03-10':'';
+const expiry=(g:any,p:any,terms:any,team:any):any=>team?.league==='AGL'&&p.team!=='FA'?(p.contractEnd+1)+'-03-11':'';
 const foreign=(p:any,team:any,g:any):any=>false;
 const historyOf=(p:any):any=>p.stats.games+' G · '+p.stats.snaps+' SNP';
 const applicants=(g:any,team:any):any=>team?.league==='AGL'?g.players.filter((p:any)=>p.team==='DRAFT'):[];
@@ -61,7 +61,7 @@ export function report(g:any,locale:string,localiseText:(v:any)=>string,t:(k:str
  const bounds=[1,3,6,12].map(n=>({n,end:horizon(n)}));
  const renew=mine.filter(p=>p.end&&p.end>=now&&p.end<=bounds[3].end&&!p.locked).sort((a,b)=>a.end.localeCompare(b.end)).map(p=>{
   const left=Math.ceil((Date.parse(p.end)-Date.parse(now))/86400000);
-  return t('m'+bounds.find(b=>p.end<=b.end)!.n)+' · '+line(p)+' · '+p.end+' ('+left+t('days')+')'+(['D','F','P'].includes(sport)?' · '+t('estimate'):'');
+  return t('m'+bounds.find(b=>p.end<=b.end)!.n)+' · '+line(p)+' · '+p.end+' ('+left+t('days')+')';
  });
  const youth=mine.filter(p=>(p.age&&p.age<=(sport==='E'?20:sport==='P'?23:22))||p.id.startsWith('academy:')&&p.age<=21).sort((a,b)=>b.potential-a.potential||b.ability-a.ability);
  const top=candidates.filter(p=>p.ability>0&&((urgent(p)?.lack||0)>0||p.ability>=(urgent(p)?.best||0)-4));
@@ -105,7 +105,7 @@ export function dispatchReports(g:any,m:WorldMedia,today:string,club:string){
    const when=prev&&prev<at?at:today;
    const key=when+'|m'+n;
    const group=alerts.get(key)||[];
-   group.push([p.handle||p.name,p.pos||p.role,due].join(' · ')+(['D','P','F'].includes(sport)?' · ~':''));alerts.set(key,group);
+   group.push([p.handle||p.name,p.pos||p.role,due].join(' · '));alerts.set(key,group);
    if(!prev||prev>=at)break;
   }
  }

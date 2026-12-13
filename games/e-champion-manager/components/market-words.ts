@@ -1,4 +1,159 @@
 const strings:Record<string,string[]>={
+
+ "replay": [
+  "지난 날짜 보기",
+  "Review dates",
+  "Revisar fechas",
+  "日付を振り返る",
+  "回顾日期",
+  "Tage ansehen",
+  "Revoir les dates"
+ ],
+ "follow": [
+  "오늘로 이동",
+  "Go to today",
+  "Ir a hoy",
+  "今日に移動",
+  "回到今天",
+  "Zum heutigen Tag",
+  "Revenir à aujourd’hui"
+ ],
+ "recheck": [
+  "방금 답변에 반발한 팬들에게 무슨 말을 전하겠습니까?",
+  "What do you say to fans challenging that answer?",
+  "¿Qué les dice a los hinchas que cuestionan su respuesta?",
+  "今の回答に反発するファンに一言お願いします。",
+  "对质疑您刚才回答的球迷，您想说什么？",
+  "Was sagen Sie den Fans, die Ihre Antwort kritisieren?",
+  "Que dites-vous aux supporters qui contestent cette réponse ?"
+ ],
+ "silence": [
+  "답변을 거절하셨는데, 언제쯤 설명을 들을 수 있습니까?",
+  "You declined to answer. When will you explain?",
+  "Ha evitado responder. ¿Cuándo dará explicaciones?",
+  "回答を控えましたが、いつ説明されますか？",
+  "您拒绝回答，何时能给个解释？",
+  "Sie wollten nicht antworten. Wann erklären Sie sich?",
+  "Vous avez refusé de répondre. Quand vous expliquerez-vous ?"
+ ],
+ "reveal": [
+  "전술을 공개한 게 선수들에게 부담이 되지 않을까요?",
+  "Will revealing your plan put your team under pressure?",
+  "¿Revelar su plan añade presión al equipo?",
+  "作戦の公表が選手の負担になりませんか？",
+  "公开战术会给队员带来压力吗？",
+  "Setzt der offene Plan das Team unter Druck?",
+  "Révéler votre plan met-il la pression sur l’équipe ?"
+ ],
+ "repair": [
+  "기자와 언쟁까지 벌어졌습니다. 지금 이 자리에서 수습하시겠습니까?",
+  "After that exchange, do you want to clear the air here?",
+  "Tras esa discusión, ¿quiere aclararlo aquí?",
+  "記者ともめましたが、ここで釈明しますか？",
+  "您刚和记者起了争执，要当场澄清吗？",
+  "Möchten Sie den Streit mit der Presse jetzt klären?",
+  "Après cette altercation, voulez-vous clarifier les choses ici ?"
+ ],
+ "e0": [
+  "다음 경기 직후 결과를 놓고 다시 얘기합시다.",
+  "Judge us after the next contest. I’ll be here.",
+  "Júzguennos tras la próxima cita. Aquí estaré.",
+  "次戦の直後に結果を見て話しましょう。",
+  "下一场结束后再用结果说话。",
+  "Reden wir direkt nach dem nächsten Wettkampf darüber.",
+  "Jugez-nous après la prochaine épreuve. Je serai là."
+ ],
+ "e1": [
+  "선수단과 먼저 대화하고 동의를 구하겠습니다.",
+  "I’ll speak to the team first and seek their agreement.",
+  "Hablaré primero con el equipo y pediré su apoyo.",
+  "先にチームの意見を聞き、同意を得ます。",
+  "我会先和队员沟通，征得同意。",
+  "Ich hole zuerst die Zustimmung des Teams ein.",
+  "J’en parlerai d’abord à l’équipe pour obtenir son accord."
+ ],
+ "e2": [
+  "이미 충분히 설명했습니다. 제 입장은 확고합니다.",
+  "I’ve explained my decision. It stands.",
+  "Ya expliqué mi decisión. La mantengo.",
+  "十分に説明しました。考えは変わりません。",
+  "已经解释得很清楚了，我的立场不变。",
+  "Ich habe meine Entscheidung erklärt. Sie steht.",
+  "J’ai expliqué ma décision. Je la maintiens."
+ ],
+ "e3": [
+  "말이 거칠었습니다. 지금 사과드리겠습니다.",
+  "My words were too harsh. I apologise.",
+  "Fui demasiado duro. Pido disculpas.",
+  "言葉が過ぎました。おわびします。",
+  "刚才我说话太冲了，向大家道歉。",
+  "Meine Worte waren zu hart. Es tut mir leid.",
+  "Mes propos étaient trop durs. Je m’en excuse."
+ ],
+ "split0": [
+  "다음 경기 끝나면 이 글에 다시 모이자.",
+  "Back here after the next one, everyone.",
+  "Volvemos aquí al acabar la próxima cita.",
+  "次戦の後、ここに集合な。",
+  "下场结束，大家再来这条下面集合。",
+  "Nach dem nächsten Auftritt treffen wir uns hier.",
+  "On se retrouve ici après la prochaine épreuve."
+ ],
+ "split1": [
+  "선수들도 저렇게 생각하는지 직접 물어봤으면.",
+  "I’d like to hear the team’s side of this.",
+  "Quisiera oír lo que opina el equipo.",
+  "選手の本音も聞きたいね。",
+  "也想听听队员本人的想法。",
+  "Mich interessiert, wie das Team dazu steht.",
+  "J’aimerais entendre l’avis de l’équipe."
+ ],
+ "split2": [
+  "고집도 결과가 있어야 소신이지.",
+  "Stubbornness needs results to look like conviction.",
+  "Sin resultados, eso es pura terquedad.",
+  "結果が伴わないとただの意地だよ。",
+  "拿不出成绩，所谓坚持就是固执。",
+  "Ohne Ergebnisse ist das bloß Sturheit.",
+  "Sans résultats, ça s’appelle de l’entêtement."
+ ],
+ "split3": [
+  "사과했으면 됐지. 대체 뭘 더 원하는 거야?",
+  "We got an apology. What else do you want?",
+  "Ya pidió perdón. ¿Qué más quieres?",
+  "謝っただろ。まだ何が不満なの？",
+  "都道歉了，还想怎么样？",
+  "Die Entschuldigung kam doch. Was willst du noch?",
+  "On a eu des excuses. Tu veux quoi de plus ?"
+ ],
+ "retort": [
+  "그 말 지난번에도 들었잖아. 이번엔 지켜보자고.",
+  "We heard that last time. Let’s see if it sticks.",
+  "Eso ya lo oímos. A ver si cumple.",
+  "前もそう言ってたよ。今度こそ見届けよう。",
+  "上次也这么说，看这次能不能做到。",
+  "Das hieß es letztes Mal auch. Mal sehen.",
+  "On a déjà entendu ça. Attendons de voir."
+ ],
+ "echo": [
+  "기자랑 싸우는 동안 정작 중요한 질문은 묻혔네.",
+  "All that sparring buried the real question.",
+  "Tanta pelea tapó la pregunta importante.",
+  "記者との口論で肝心の質問が消えた。",
+  "光顾着跟记者吵，关键问题没人答。",
+  "Im Streit ging die eigentliche Frage unter.",
+  "La vraie question s’est perdue dans la dispute."
+ ],
+ "standing": [
+  "리그 순위",
+  "Standings",
+  "Clasificación",
+  "順位表",
+  "积分榜",
+  "Tabelle",
+  "Classement"
+ ]
+,
 "received": ["받은 보고서", "Delivered reports", "Informes recibidos", "受信レポート", "已收报告", "Eingegangene Berichte", "Rapports reçus"], "compare": ["비교", "Compare", "Comparar", "比較", "比较", "Vergleichen", "Comparer"], "trust": ["기자 관계", "Rapport", "Relación", "記者との関係", "记者关系", "Verhältnis", "Relation"], "revisit": ["그때 한 약속, 이번에도 믿어도 될까?", "We heard that promise last time. Why trust it now?", "Ya lo prometió antes. ¿Por qué creerle?", "前の約束、今回も信じていい？", "上次也这么承诺，能信吗？", "Das hieß es schon mal. Warum jetzt glauben?", "Même promesse que la dernière fois. On y croit ?"], "credit": ["지난번에도 지켰잖아. 이번엔 좀 기다려 봐.", "They followed through last time. Give it a chance.", "Cumplió la última vez. Dale tiempo.", "前は守ったよ。少し待とう。", "上次兑现了，再等等吧。", "Letztes Mal hat es geklappt. Abwarten.", "La dernière fois, parole tenue. Attendons."], "clash": ["아까 위에서는 정반대로 말해 놓고?", "You said the opposite two replies ago.", "Antes dijiste lo contrario.", "さっきは逆のこと言ってたよね。", "你刚才可不是这么说的。", "Eben hast du das Gegenteil geschrieben.", "Tu disais le contraire plus haut."], "context": ["앞뒤 다 잘라 놓고 그 말만 가져오냐?", "You cut the rest of the answer out.", "Sacaste la frase de contexto.", "そこだけ切り取るの？", "别断章取义。", "Du reißt den Satz aus dem Zusammenhang.", "Tu coupes toute la réponse."], "trend": ["말이 달라졌네. 첫 답변 다시 들어 봐.", "That changed quickly. Replay the first answer.", "Ya cambió de idea. Escucha la primera respuesta.", "最初の答えと違うね。", "改口了，听听第一句。", "Hör dir die erste Antwort noch mal an.", "Réécoute la première réponse."], "tough": ["지난 답변이 논란이 됐습니다. 지금도 같은 생각입니까?", "Your last answer caused a stir. Do you stand by it?", "Su respuesta causó polémica. ¿La mantiene?", "前の発言が物議を醸しました。今も同じ意見ですか？", "上次回答引发争议。您仍坚持吗？", "Ihre letzte Antwort war umstritten. Bleiben Sie dabei?", "Vos propos ont fait débat. Les maintenez-vous ?"],
 
  "title": [

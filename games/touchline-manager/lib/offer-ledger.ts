@@ -75,6 +75,7 @@ function edit(b:OfferBook|undefined,id:string,fn:(o:Offer)=>void){const book=clo
 /** The bidder answers a counter (or improves a pending offer) with new terms: a new round, capped by maxRounds. */
 export function reviseOffer(b:OfferBook|undefined,id:string,day:string,terms:OfferTerms,reserve:{budget:number;cash:number},available?:{budget:number;cash:number},rules:OfferRules=DEFAULT_OFFER_RULES){
  return edit(b,id,o=>{
+  if(o.status==='countered'&&o.deadline<day)throw Error(STATUS_LABEL.expired);
   if(o.status!=='countered'&&o.status!=='pending')throw Error('지금은 조건을 바꿀 수 없습니다.');
   if(o.round>=rules.maxRounds)throw Error(REASON_LABEL['no-rounds']);
   if(!finite(terms))throw Error('계약 조건을 확인하세요.');
@@ -104,7 +105,7 @@ export function withdrawOffer(b:OfferBook|undefined,id:string,day:string){return
 /** Mark an agreed offer completed (the caller performs the actual signing in the same state update). Other open
  * offers for the same target from other clubs close as 'signed-elsewhere'. */
 export function completeOffer(b:OfferBook|undefined,id:string,day:string){
- const r=edit(b,id,o=>{if(o.status!=='agreed')throw Error('합의된 제안만 계약할 수 있습니다.');if(o.expires&&day>o.expires)throw Error(STATUS_LABEL.expired);o.status='completed';o.history.push({day,stage:o.stage,event:'completed'});});
+ const r=edit(b,id,o=>{if(o.status!=='agreed')throw Error('합의된 제안만 계약할 수 있습니다.');if(day>(o.expires||o.deadline))throw Error(STATUS_LABEL.expired);o.status='completed';o.history.push({day,stage:o.stage,event:'completed'});});
  return {...r,book:closeTarget(r.book,r.offer.target,day,'signed-elsewhere',r.offer.id)};
 }
 /** Close every open offer for a target (signed by someone, retired, left the game...). */

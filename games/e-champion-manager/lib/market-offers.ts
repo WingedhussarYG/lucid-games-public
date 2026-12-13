@@ -16,7 +16,7 @@ import {makePromise,promiseWageCut,PROMISE_RULE,type PromiseKind} from './role-p
 
 export type OfferKind='transfer'|'loan'|'renew';
 export type OfferStatus='pending'|'accepted'|'rejected'|'withdrawn'|'expired';
-export type Offer={id:string;player:string;handle:string;from:string;kind:OfferKind;salary:number;years:number;fee:number;wage:number;made:number;respondBy:number;year:number;round:number;status:OfferStatus;reason?:string;ask?:number;closed?:number;seen?:boolean;rival?:string;/** HR-01 playing-time promise made with the offer. */promise?:PromiseKind};
+export type Offer={buyer?:string;id:string;player:string;handle:string;from:string;kind:OfferKind;salary:number;years:number;fee:number;wage:number;made:number;respondBy:number;year:number;round:number;status:OfferStatus;reason?:string;ask?:number;closed?:number;seen?:boolean;rival?:string;/** HR-01 playing-time promise made with the offer. */promise?:PromiseKind};
 export type OfferBook={v:1;list:Offer[]};
 export const MAX_ROUNDS=3,MAX_PENDING=5;
 export const OFFER_STATUS:Record<OfferStatus,string>={pending:'답변 대기',accepted:'수락 · 계약 완료',rejected:'거절됨',withdrawn:'철회됨',expired:'만료'};
@@ -24,7 +24,7 @@ export const OFFER_KIND:Record<OfferKind,string>={transfer:'이적',loan:'임대
 const usd=(n:number)=>'$'+Math.round(n).toLocaleString('en-US');
 const hash=(text:string)=>{let h=2166136261;for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0)/4294967296;};
 export function offerBook(s:GameState):OfferBook{return s.offers&&s.offers.v===1&&Array.isArray(s.offers.list)?s.offers:(s.offers={v:1,list:[]});}
-const list=(s:GameState)=>s.offers?.list||[];
+const list=(s:GameState)=>(s.offers?.list||[]).filter(o=>!o.buyer||o.buyer===s.club);
 export const pendingOffers=(s:GameState)=>list(s).filter(o=>o.status==='pending');
 /** Answers of the last two weeks the user has not marked as read. */
 export const answeredOffers=(s:GameState)=>list(s).filter(o=>(o.status==='accepted'||o.status==='rejected')&&!o.seen&&o.year===s.year&&(o.closed??0)>=s.day-14);
@@ -62,7 +62,7 @@ export function makeOffer(s:GameState,id:string,kind:OfferKind,salary:number,yea
   if(room.budget<fee)throw Error('배정된 영입 예산이 부족합니다. 인사·사업실에서 예산 확충을 요청하세요.');
   if(room.wageRoom<wage)throw Error('급여 예산이 부족합니다. 구단주에게 확충을 요청하세요.');
  }
- const book=offerBook(s),day=s.day,o:Offer={id:`${s.year}-${day}-${p.id}-${round}`,player:p.id,handle:p.handle,from:kind==='renew'?s.club:p.team,kind,salary:Math.round(salary),years,fee,wage,made:day,respondBy:Math.min(365,day+(kind==='renew'?1:p.team?3:2)),year:s.year,round,status:'pending',rival:rivalFor(s,p,kind,salary),...(promise?{promise}:{})};
+ const book=offerBook(s),day=s.day,o:Offer={buyer:s.club,id:`${s.year}-${day}-${p.id}-${round}`,player:p.id,handle:p.handle,from:kind==='renew'?s.club:p.team,kind,salary:Math.round(salary),years,fee,wage,made:day,respondBy:Math.min(365,day+(kind==='renew'?1:p.team?3:2)),year:s.year,round,status:'pending',rival:rivalFor(s,p,kind,salary),...(promise?{promise}:{})};
  book.list=[o,...book.list].slice(0,60);
  log(s,`${p.handle} ${OFFER_KIND[kind]} 제안 · 답변 기한 ${o.respondBy-day}일`);
  return o;
@@ -93,6 +93,7 @@ function answer(s:GameState,o:Offer){
 /** Daily step (engine.dayEconomy): answer the offers whose day has come; close offers for players who moved. */
 export function marketDay(s:GameState){
  if(!s.offers)return;
+ for(const o of s.offers.list)if(o.status==='pending'&&o.buyer&&o.buyer!==s.club)close(s,o,'expired','시즌이 끝나 제안이 만료되었습니다.');
  for(const o of pendingOffers(s)){if(o.year!==s.year){close(s,o,'expired','시즌이 끝나 제안이 만료되었습니다.');continue;}if(s.day>=o.respondBy)answer(s,o);}
 }
 /** Season close: every open offer expires and its reservation is released. */
