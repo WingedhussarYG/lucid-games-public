@@ -1,0 +1,26 @@
+name: Review three football careers with staggered signing windows
+on:
+  push:
+    branches: [management/window-38]
+permissions: {contents: read}
+jobs:
+  clubs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 36
+    strategy:
+      fail-fast: false
+      matrix:
+        start: [0, 1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Check volume per rolling season
+        run: |
+          set -euo pipefail
+          npm install --prefix check38 --ignore-scripts --no-audit --no-fund
+          export TEST_DEPS="$PWD/check38"
+          ROOT="$PWD/games/touchline-manager"
+          cp check38/{ai-market,expansion-schema}.ts "$ROOT/lib/"
+          sed -i -e 's/for(let s=0;s<SEEDS;s++)/for(let s=${{ matrix.start }};s<${{ matrix.start }}+1;s++)/' "$ROOT/portable/balance-seasons.test.ts"
+          node check38/run.mjs "$ROOT" "$ROOT/portable/balance-seasons.test.ts" 1 3
