@@ -50,13 +50,17 @@ let page;try{
  await page.waitForTimeout(1500)
  const t0=Date.now()
  console.log('Button hit',await button.evaluate(el=>{const r=el.getBoundingClientRect();return [el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),r.top]}))
- await button.click({timeout:100000});
+ const pos=await button.boundingBox();
+ const clickPending=page.mouse.click(pos.x+pos.width*.5,pos.y+pos.height*.5).then(()=>console.log('Pointer events acknowledged', Date.now()-t0)).catch(err=>console.log('Result',String(err).slice(0,100)));
+ await f.waitForFunction(()=>window.tr.clicked&&document.querySelector('.match3d-bar button[aria-pressed="true"]')?.textContent==='3D',null,{timeout:22000});
+ console.log('3D chosen with a mouse after ms',Date.now()-t0)
+ 
  console.log('Click returned',Date.now()-t0);
  const box=f.locator('.match3d-box');await box.waitFor({timeout:97000});
  await f.waitForSelector('[data-match3d="ready"],[data-race3d="ready"]',{timeout:97000});await box.scrollIntoViewIfNeeded();console.log("to ready",await f.evaluate(()=>performance.now()-tr.clicked));
  for(let i=0;i<+(process.env.ITER||9);i++){if(i===1||i===2)await page.setViewportSize({width:i===1?1100:1536,height:i===1?722:965});
  if(i===6){await box.evaluate(el=>{el.style.display='none'});await page.waitForTimeout(200);await box.evaluate(el=>{el.style.removeProperty('display')});await box.scrollIntoViewIfNeeded();}
- if(i===3||i===4){await box.locator('.tv-expand-key').click({timeout:97000});await page.waitForTimeout(1200);}
+ if(i===3||i===4){const ex=box.locator('.tv-expand-key');await ex.focus();await ex.press('Enter',{timeout:50000});await box.evaluate((el,want)=>{if(!!document.fullscreenElement!==want)console.log('Expand',el.getBoundingClientRect().width)},i===3);await page.waitForTimeout(1200);}
  await page.waitForTimeout(2250);const png=PNG.sync.read(await page.screenshot({clip:await box.boundingBox(),timeout:97000}));let lit=0,count=0;for(let y=Math.floor(.27*png.height);y<png.height*.8;y+=8)for(let x=Math.floor(.25*png.width);x<png.width*.75;x+=8){const j=(y*png.width+x)*4;count++;if(Math.max(...png.data.slice(j,j+3))>43)lit++;}
  check(lit>count*.25,'picture '+i+' '+(lit/count).toFixed(2));console.log('state',await f.evaluate(()=>[tr.ids,tr.remove,tr.states.at(-1),tr.blanks,tr.lost]));}
  console.log("diagnostics",JSON.stringify(await f.evaluate(()=>window.tr)));

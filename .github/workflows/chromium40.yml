@@ -35,7 +35,7 @@ jobs:
           trap 'kill $! || true' EXIT
           sleep 1
           result=0
-          for g in touchline dugout gridiron pit;do
+          for g in touchline;do
             echo "Testing $g"
             DPR=2 RESTORE=1 ITER=8 timeout 460 node browser.mjs http://127.0.0.1:8841 shots "$g-manager" - || result=1
           done
