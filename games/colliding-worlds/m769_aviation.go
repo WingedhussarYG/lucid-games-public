@@ -86,6 +86,10 @@ func (p fieldPainter) aircraft(s *SFUnit) {
 		p.scoutRotor()
 		return
 	}
+	if s.Key == "poza_rerobid" {
+		p.troopFlight42()
+		return
+	}
 	if s.Role == RGunship || s.Key == "poza_siege_d" {
 		p.helicopter(s)
 		return
@@ -102,8 +106,8 @@ func (p fieldPainter) aircraft(s *SFUnit) {
 		w = wing{.62, .13, .083, .115, .121, 4, false, true}
 		hull = hexc(0x808f79)
 	case "sofi_strikejet":
-		w = wing{.418, .224, .153, .181, .083, 1, false, false}
-		hull = hexc(0x788997)
+		w = wing{.536, .196, .37, .137, .095, 1, false, false}
+		hull = hexc(0x6d8078)
 	case "sofi_rizapof":
 		w = wing{.596, .20, .42, .132, .078, 2, false, false}
 		hull = hexc(0x343e51)
@@ -146,6 +150,15 @@ func (p fieldPainter) aircraft(s *SFUnit) {
 		at := func(x, y, h float64) V3 { return v3(x, k*y, high+h) }
 		a, b := w.root, w.root-w.sweep
 		rear := -.212
+		if s.Key == "sofi_strikejet" {
+			rear = -.311
+			p.plate(hexc(0x525e55), .012, at(.139, .078, .034), at(-.072, .319, .026), at(-.127, .305, .026), at(-.074, .072, .039))
+			p.plate(hexc(0x9b997d), .009, at(-.116, .308, .03), at(-.17, .485, .035), at(-.25, .496, .034), at(-.197, .313, .035))
+			p.rod(at(-.24, .472, -.021), at(-.049, .472, -.024), .029, p.metal)
+			p.bevel(.021, k*.096, .124, .247, .081, .091, .019, p.shade)
+			p.panel(.146, k*.096, .13, .009, .062, .073, p.dark)
+			p.panel(-.231, k*.072, .199, .12, .036, .035, p.metal)
+		}
 		if s.Key == "sofi_rizapof" {
 			rear = -.333
 		}
@@ -162,6 +175,8 @@ func (p fieldPainter) aircraft(s *SFUnit) {
 		if s.Key == "sofi_rizapof" {
 			p.plate(p.dark, .018, at(-.02, .05, .01), at(-.245, .4, .014), at(-.319, .305, .013), at(-.264, .054, .01))
 			p.plate(hull.Scale(1.15), .016, at(.19, .025, .02), at(-.296, .295, .015), at(-.225, .086, .022))
+		} else if s.Key == "sofi_strikejet" {
+			p.plate(hull, .017, at(-.29, .02, 0), at(-.449, .153, .011), at(-.49, .133, .011), at(-.414, .024, 0))
 		} else {
 			h := z + .031
 			if w.high {
@@ -218,12 +233,34 @@ func (p fieldPainter) helicopter(s *SFUnit) {
 	z := .173
 	tandem := s.Key == "poza_siege" || s.Key == "poza_siege_d"
 	if !p.east {
-		c = hexc(0x536350)
+		c = hexc(0x475952)
+		// Deep twin sponsons, a narrow blue-grey cabin and a bent tail.
+		for _, k := range flank42 {
+			p.bevel(.154, k*.101, .129, .344, .092, .067, .038, p.shade)
+			p.plate(hexc(0x65705c), .028, v3(.312, k*.054, .224), v3(.169, k*.132, .208), v3(.046, k*.136, .199), v3(.085, k*.054, .217))
+			p.panel(.195, k*.146, .146, .119, .012, .014, p.band)
+			p.panel(-.094, k*.141, .239, .172, .054, .041, p.metal)
+			p.rod(v3(-.211, k*.133, .27), v3(-.063, k*.133, .288), .033, p.dark)
+			p.rod(v3(.331, k*.058, .118), v3(.382, k*.04, .103), .009, p.canopy)
+		}
+		p.bevel(-.052, 0, .293, .217, .133, .042, .033, c)
+		p.rod(v3(-.581, 0, .266), v3(-.68, 0, .39), .029, c)
+		p.rod(v3(.311, 0, .111), v3(.505, 0, .054), .016, p.dark)
+		p.panel(.392, 0, .145, .12, .079, .051, p.dark)
+		p.light(.452, 0, .175, .019, hexc(0xffc780))
 	}
 	m.Ellipsoid(v3(-.31, 0, z), v3(.443, 0, z), .129, 10, c)
 	m.Rod(v3(-.10, 0, z), v3(-.648, 0, .274), .079, .028, 8, c)
 	p.fin(-.645, 0, .234, .11, .177, .051, c)
-	p.panel(-.536, 0, .241, .094, .323, .02, p.band)
+	if p.east {
+		p.panel(-.536, 0, .241, .094, .323, .02, p.band)
+		for _, k := range flank42 {
+			p.fin(-.633, k*.136, .239, .12, .111, .021, p.shade)
+		}
+	} else {
+		p.panel(-.552, 0, .268, .072, .247, .014, c)
+		p.panel(-.537, 0, .291, .065, .075, .043, p.band)
+	}
 	for j := 0; j < 2; j++ {
 		x := .138 + .132*float64(j)
 		h := .254 - .035*float64(j)
@@ -231,7 +268,11 @@ func (p fieldPainter) helicopter(s *SFUnit) {
 		p.rod(v3(x-.013, -.063, h+.038), v3(x+.062, .049, h+.045), .009, p.dark)
 	}
 	for _, k := range flank42 {
-		p.engine(-.084, k*.105, .28, .053, .253, p.shade)
+		if p.east {
+			p.engine(-.084, k*.105, .28, .053, .253, p.shade)
+		} else {
+			p.engine(-.109, k*.147, .276, .062, .298, c)
+		}
 		p.plate(c, .032, v3(.159, k*.059, .2), v3(.058, k*.335, .158), v3(-.052, k*.346, .158), v3(-.076, k*.069, .2))
 		for j := 0; j < 2; j++ {
 			y := k * (.186 + .098*float64(j))
@@ -404,5 +445,56 @@ func (p fieldPainter) flightTrim(front, rear, tip, chord, span, h, side float64,
 	} else {
 		p.m.Cylinder(loc.X, loc.Y, loc.Z+.004, .004, r, 12, p.ivory)
 		p.m.Cylinder(loc.X, loc.Y, loc.Z+.008, .004, r*.68, 10, p.band)
+	}
+}
+
+// A broad, windowed troop cabin and a long raised boom distinguish the
+// eastern transport from the short coaxial helicopter, even in silhouette.
+func (p fieldPainter) troopFlight42() {
+	m := p.m
+	sage, clay, belly := hexc(0x737d51), hexc(0x998858), hexc(0x78898a)
+	m.LatheAxis(v3(-.398, 0, .202), v3(1, 0, 0), .883, [][2]float64{{0, .052}, {.16, .139}, {.23, .151}, {.57, .15}, {.74, .127}, {.92, .093}, {1, .021}}, 12, sage, true)
+	p.bevel(-.044, 0, .051, .557, .253, .087, .061, belly)
+	p.bevel(-.062, 0, .257, .42, .238, .081, .055, clay)
+	m.Rod(v3(-.263, 0, .218), v3(-.744, 0, .35), .088, .022, 9, sage)
+	p.fin(-.718, 0, .303, .161, .174, .035, sage)
+	p.rod(v3(-.706, 0, .366), v3(-.737, 0, .456), .021, p.shade)
+	p.panel(-.574, 0, .306, .101, .337, .022, clay)
+	for _, k := range flank42 {
+		p.engine(-.061, k*.074, .339, .062, .301, p.shade)
+		p.panel(-.56, k*.142, .329, .086, .051, .011, p.band)
+		p.plate(clay, .041, v3(.117, k*.11, .236), v3(-.023, k*.409, .147), v3(-.126, k*.409, .147), v3(-.06, k*.105, .23))
+		p.plate(p.band, .022, v3(.007, k*.364, .164), v3(-.023, k*.409, .152), v3(-.126, k*.409, .152), v3(-.115, k*.364, .164))
+		m.Rod(v3(-.17, k*.296, .117), v3(.092, k*.296, .117), .044, .051, 9, belly)
+		m.Rod(v3(.09, k*.296, .117), v3(.104, k*.296, .117), .043, .043, 9, p.dark)
+		p.rod(v3(-.118, k*.401, .136), v3(.124, k*.401, .136), .017, p.metal)
+		p.rod(v3(-.13, k*.113, .118), v3(-.203, k*.192, .052), .013, p.metal)
+		m.Rod(v3(-.203, k*.179, .052), v3(-.203, k*.214, .052), .049, .049, 9, p.dark)
+		// The cabin doors and segmented greenhouse remain visible at map zoom.
+		p.bevel(-.096, k*.14, .107, .304, .022, .161, .01, p.shade)
+		p.panel(-.094, k*.155, .13, .281, .009, .128, sage)
+		for i := 0; i < 4; i++ {
+			x := -.21 + .069*float64(i)
+			p.panel(x, k*.161, .19, .052, .014, .051, p.dark)
+			p.panel(x, k*.169, .198, .041, .006, .035, p.canopy)
+		}
+		p.rod(v3(-.228, k*.161, .134), v3(.035, k*.161, .134), .006, p.metal)
+		p.panel(.096, k*.139, .159, .057, .018, .081, p.band)
+		p.rod(v3(.173, k*.08, .329), v3(.249, k*.081, .235), .009, clay)
+		p.light(-.038, k*.408, .156, .015, p.band)
+	}
+	for i := 0; i < 2; i++ {
+		x, h := .185+.142*float64(i), .292-.069*float64(i)
+		m.Ellipsoid(v3(x-.073, 0, h), v3(x+.102, 0, h-.02), .091, 10, p.dark)
+		m.Ellipsoid(v3(x-.067, 0, h+.014), v3(x+.101, 0, h-.004), .082, 10, hexc(0x406772))
+		p.rod(v3(x-.047, 0, h+.095), v3(x+.091, 0, h+.072), .009, clay)
+	}
+	p.rod(v3(.315, 0, .133), v3(.333, 0, .047), .014, p.metal)
+	m.Rod(v3(.333, -.025, .042), v3(.333, .025, .042), .038, .038, 9, p.dark)
+	p.rod(v3(-.041, 0, .326), v3(-.041, 0, .474), .025, p.metal)
+	p.fan(-.041, 0, .469, .595, 5, p.phase, p.dark)
+	for i := 0; i < 3; i++ {
+		a := p.phase + float64(i)*math.Pi*2/3
+		p.rod(v3(-.723, .028, .421), v3(-.723+.103*math.Cos(a), .028, .421+.103*math.Sin(a)), .012, p.ivory)
 	}
 }

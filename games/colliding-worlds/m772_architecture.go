@@ -67,6 +67,7 @@ func (y yard42) pipe(x, b, z, x2, b2, z2 float64) {
 }
 func (y yard42) trimLot(k BKind, age int, east bool) {
 	y.landmarks(k, east)
+	y.roofline42(k, east)
 	m := y.m
 	for _, q := range []float64{.056, .94} {
 		y.panel(.497, q, .04, .887, .011, .009, y.shade)
@@ -468,6 +469,133 @@ func (y yard42) landmarks(k BKind, east bool) {
 		for _, b := range []float64{.266, .715} {
 			ring(.298, b, .594, .151, y.metal)
 			ring(.298, b, .489, .132, y.band)
+		}
+	}
+}
+
+// Distinct roof lines and yard furniture in overhead and oblique views.
+func (y yard42) roofline42(k BKind, east bool) {
+	m := y.m
+	// Walkways have a contrasting lower lip and narrow handrails.
+	walk := func(x, b, z, l float64) {
+		y.panel(x, b, z, l, .065, .021, y.shade)
+		for _, s := range flank42 {
+			y.rod(v3(x-l*.5, b+s*.031, z+.083), v3(x+l*.5, b+s*.031, z+.083), .007, y.metal)
+			for i := 0; i < 5; i++ {
+				u := x + l*(float64(i)/4-.5)
+				y.rod(v3(u, b+s*.031, z+.018), v3(u, b+s*.031, z+.082), .006, y.metal)
+			}
+		}
+	}
+	tank := func(x, b, z, r float64) {
+		for _, s := range flank42 {
+			for _, d := range flank42 {
+				a := v3(x+s*r*.68, b+d*r*.68, .035)
+				h := v3(x+s*r*.49, b+d*r*.49, z)
+				y.rod(a, h, .012, y.shade)
+				y.rod(a, v3(x-s*r*.49, h.Y, z), .007, y.metal)
+			}
+		}
+		m.Cylinder(x, b, z, .184, r, 12, y.band)
+		m.Frustum(x, b, z+.181, .059, r+.017, .021, 12, y.shade)
+		for j := 0; j < 2; j++ {
+			m.Cylinder(x, b, z+.017+.124*float64(j), .015, r+.007, 12, y.metal)
+		}
+		y.beacon(x, b, z+.239)
+	}
+	if east {
+		switch k {
+		case BMill:
+			tank(.212, .21, .798, .142)
+		case BStable:
+			for i := 0; i < 3; i++ {
+				x := .253 + .213*float64(i)
+				y.bevel(x, .832, .161, .184, .145, .248, .02, y.shade)
+				y.panel(x, .904, .206, .128, .014, .128, y.metal)
+			}
+			walk(.474, .842, .424, .642)
+		case BBlacksmith:
+			walk(.39, .216, .497, .597)
+			for i := 0; i < 3; i++ {
+				m.Cylinder(.742, .172+float64(i)*.173, .045, .352, .078, 9, y.metal)
+			}
+		case BHouse:
+			for i := 0; i < 4; i++ {
+				y.bevel(.567, .207+float64(i)*.123, .573, .272, .096, .101, .013, y.band)
+			}
+		case BLumber:
+			for i := 0; i < 4; i++ {
+				u := .294 + .109*float64(i)
+				m.Rod(v3(.173, u, .097), v3(.638, u, .097), .052, .052, 8, hexc(0x916847))
+			}
+		case BMarket:
+			m.Cylinder(.767, .766, .042, .331, .133, 9, y.shade)
+			m.Frustum(.767, .766, .372, .165, .162, .012, 9, y.band)
+			m.Cylinder(.767, .766, .259, .079, .139, 9, y.canopy)
+		}
+		return
+	}
+	switch k {
+	case BTownCenter:
+		y.bevel(.481, .85, .047, .374, .123, .044, .019, y.shade)
+		y.bevel(.481, .83, .208, .357, .149, .024, .019, y.band)
+		for i := 0; i < 4; i++ {
+			y.column(.326+.105*float64(i), .877, .081, .136, .019, y.metal)
+		}
+	case BHouse:
+		tank(.778, .252, .302, .107)
+	case BBlacksmith:
+		walk(.321, .263, .45, .357)
+		for _, x := range []float64{.19, .42} {
+			for i := 0; i < 6; i++ {
+				y.panel(x, .289, .069+.063*float64(i), .055, .018, .012, y.metal)
+			}
+		}
+		y.bevel(.714, .202, .04, .262, .184, .173, .012, y.shade)
+		for j := 0; j < 4; j++ {
+			y.panel(.617+.062*float64(j), .2, .213, .028, .143, .013, y.metal)
+		}
+	case BMill:
+		for i := 0; i < 3; i++ {
+			b := .18 + .288*float64(i)
+			for j := 0; j < 4; j++ {
+				m.Cylinder(.24, b, .124+float64(j)*.116, .014, .131, 14, y.metal)
+			}
+		}
+		y.bevel(.409, .172, .042, .152, .143, .754, .017, y.shade)
+		y.panel(.407, .172, .793, .183, .171, .028, y.band)
+		y.panel(.292, .461, .683, .055, .644, .033, y.metal)
+		y.pipe(.42, .195, .753, .29, .195, .706)
+	case BBarracks:
+		for i := 0; i < 3; i++ {
+			y.bevel(.178, .189+.291*float64(i), .211, .071, .063, .112, .007, y.shade)
+		}
+	case BDefInf:
+		for i := 0; i < 9; i++ {
+			a := float64(i) * math.Pi * 2 / 9
+			m.Cylinder(.5+.304*math.Cos(a), .5+.304*math.Sin(a), .398, .054, .045, 7, y.metal)
+		}
+		m.Cylinder(.48, .482, .403, .012, .177, 13, y.shade)
+		m.Cylinder(.48, .482, .413, .025, .16, 13, y.metal)
+		for j := 0; j < 4; j++ {
+			y.panel(.421+.04*float64(j), .483, .438, .016, .196, .008, y.shade)
+		}
+	case BDefVeh:
+		for _, b := range []float64{.347, .655} {
+			y.bevel(.366, b, .397, .184, .069, .053, .022, y.metal)
+		}
+		y.bevel(.524, .501, .406, .094, .147, .053, .026, y.shade)
+		y.panel(.573, .501, .425, .018, .104, .027, y.canopy)
+	case BStable:
+		for j := 0; j < 3; j++ {
+			y.panel(.855, .213+.282*float64(j), .301, .023, .214, .025, y.band)
+		}
+	case BCastle:
+		walk(.50, .817, .354, .516)
+	case BTech:
+		for i := 0; i < 8; i++ {
+			a := float64(i) * math.Pi / 4
+			y.rod(v3(.441+.368*math.Cos(a), .457+.368*math.Sin(a), .058), v3(.441+.353*math.Cos(a), .457+.353*math.Sin(a), .413), .017, y.metal)
 		}
 	}
 }

@@ -66,7 +66,10 @@ export function settleLifecycle(g:Game):Game{
    const age=birth&&/^\d{4}-\d{2}-\d{2}$/.test(birth)?Math.max(12,y-Number(birth.slice(0,4))-(day.slice(5)<birth.slice(5)?1:0)):p.age;
    const n=hash(p.id),decline=Math.max(0,age-primeEnd(p));
    if(p.teamId!=='FREE'&&age>=retirementAge(p)&&!onPitch.has(p.id)){const veteran={...p,age};retiring.push(veteran);return veteran;}
-   const rating=Math.max(1,Math.min(p.potential,p.rating+(age<25?1+n%4:decline>0?-Math.min(5,1+Math.floor(decline/3)+n%2):0)));
+   // The automatic age bonus tapers for high-rated academy players.
+   // Actual training, playing time, potential and veteran decline remain separate.
+   const ageBonus=p.generated&&p.id.startsWith('gen:')?Math.min(1+n%4,p.rating>=86?1:p.rating>=78?2:4):1+n%4;
+   const rating=Math.max(1,Math.min(p.potential,p.rating+(age<25?ageBonus:decline>0?-Math.min(5,1+Math.floor(decline/3)+n%2):0)));
    const value=Math.max(1000,Math.round(p.value*(age<25?1.05:decline?Math.max(.55,.91-decline*.031):1)));
    const wage=!decline||p.teamId==='FREE'||contracts.has(p.id)?p.wage:Math.max(300,Math.round(p.wage*Math.max(.67,.97-decline*.022)));
    // Academy stipends are entry pay. Once a graduate ages into the first
