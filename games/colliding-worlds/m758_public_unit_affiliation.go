@@ -31,7 +31,7 @@ var publicFactionShort = map[string][7]string{
 	"rebels":           {"하람", "Haram", "ハラム", "哈拉姆", "de Haram", "von Haram", "de Haram"},
 	"remnant":          {"망크피", "Mankpi", "マンクピ", "曼克皮", "de Mankpi", "von Mankpi", "de Mankpi"},
 	"republic":         {"차원 의회", "Dimensional Council", "次元評議会", "维度议会", "du Conseil dimensionnel", "des Dimensionsrats", "del Consejo Dimensional"},
-	"resistance":       {"자유의 아들들", "Sons of Liberty", "自由の息子たち", "自由之子", "des Fils de la Liberté", "der Söhne der Freiheit", "de los Hijos de la Libertad"},
+	"resistance":       {"자유의 아들들", "Sons of Freedom", "自由の息子たち", "自由之子", "des Fils de la Liberté", "der Söhne der Freiheit", "de los Hijos de la Libertad"},
 	"spacecorp":        {"무역 연합", "Commerce Union", "通商同盟", "商业联盟", "de l’Union commerciale", "der Handelsunion", "de la Unión Comercial"},
 	"yamin":            {"야민", "Yamin", "ヤミン", "亚敏", "de Yamin", "der Yamin", "de Yamin"},
 	"bronzex":          {"브랜디아", "Brandia", "ブランディア", "布兰迪亚", "de Brandia", "von Brandia", "de Brandia"},
