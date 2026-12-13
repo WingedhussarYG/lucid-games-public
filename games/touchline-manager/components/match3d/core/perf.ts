@@ -1,5 +1,5 @@
 // Watches the frame rate and asks for less detail when the device cannot keep up; when even the lowest
-// quality step is too slow it reports that the 3D view should be given up.
+// quality step is too slow it requests the final pixel budget.
 export type PerfOptions={
  /** Number of quality steps (0 = best). */
  tiers:number;
@@ -7,7 +7,7 @@ export type PerfOptions={
  lowFps?:number;
  /** … for this many seconds. */
  lowSeconds?:number;
- /** At the lowest step, give up below this rate … */
+ /** At the lowest step, limit pixel count below this rate … */
  failFps?:number;
  /** … for this many seconds. */
  failSeconds?:number;
@@ -33,5 +33,5 @@ export class PerfMonitor{
   if(last){this.failed=true;this.o.onFail();}else{this.tier++;this.warm=1;this.o.onTier(this.tier);}
  }
  /** After a pause (hidden tab, off-screen canvas) the next frames do not count. */
- resume(){this.frames=0;this.span=0;this.warm=.6;}
+ resume(){this.bad=0;this.frames=0;this.span=0;this.warm=.6;}
 }

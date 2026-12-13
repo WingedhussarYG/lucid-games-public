@@ -38,8 +38,8 @@ export function makeOffer(g:Game,pid:string,d:Deal):Game{
 }
 /** Accept the other side's counter (or send changed terms): the next round, still capped. */
 export function improveOffer(g:Game,id:string,d?:Deal):Game{
- const o=g.offers?.offers.find(x=>x.id===id);if(!o)throw Error('제안을 찾을 수 없습니다.');
- const p=g.players.find(x=>x.id===o.target);if(!p)throw Error(REASON_LABEL['target-gone']);
+ const o=g.offers?.offers.find(x=>x.id===id&&x.club===g.teamId);if(!o)throw Error('제안을 찾을 수 없습니다.');
+ const p=g.players.find(x=>x.id===o.target);if(!p||p.teamId!==o.seller)throw Error(REASON_LABEL['target-gone']);
  let deal=d||dealOf(o.terms);
  if(!d&&o.counter){deal=o.stage==='club'?{...deal,fee:o.counter.fee}:{...deal,wage:o.counter.wage};}
  precheck(g,p.id,deal,o.id);
@@ -47,12 +47,14 @@ export function improveOffer(g:Game,id:string,d?:Deal):Game{
  const {book}=reviseOffer(g.offers,id,g.day,termsOf(deal),sandbox?{budget:0,cash:0}:reserveOf(p,deal),sandbox?undefined:{budget:a.budget,cash:a.cash});
  return {...g,offers:book};
 }
-export function cancelOffer(g:Game,id:string):Game{const {book,offer}=withdrawOffer(g.offers,id,g.day);return notify({...g,offers:book},'영입 제안 철회',`${g.players.find(p=>p.id===offer.target)?.name||''} · 예약 해제 ${money(offer.reserve.budget)}`);}
+export function cancelOffer(g:Game,id:string):Game{if(!g.offers?.offers.some(x=>x.id===id&&x.club===g.teamId))throw Error('제안을 찾을 수 없습니다.');const {book,offer}=withdrawOffer(g.offers,id,g.day);return notify({...g,offers:book},'영입 제안 철회',`${g.players.find(p=>p.id===offer.target)?.name||''} · 예약 해제 ${money(offer.reserve.budget)}`);}
 /** Sign an agreed offer: the real contract with exactly the agreed terms; the reservation ends in the same update. */
 export function signOffer(g:Game,id:string):Game{
- const o=g.offers?.offers.find(x=>x.id===id);if(!o||o.status!=='agreed')throw Error('합의된 제안만 계약할 수 있습니다.');
+ const o=g.offers?.offers.find(x=>x.id===id&&x.club===g.teamId);if(!o||o.status!=='agreed')throw Error('합의된 제안만 계약할 수 있습니다.');
+ if(!g.players.some(p=>p.id===o.target&&p.teamId===o.seller))throw Error(REASON_LABEL['target-gone']);
+ const completed=completeOffer(g.offers,id,g.day).book;
  const signed=negotiateTransfer(g,o.target,dealOf(o.terms),{agreed:true,offerId:o.id});
- return {...signed,offers:completeOffer(g.offers,id,g.day).book};
+ return {...signed,offers:completed};
 }
 
 /** Answer of the selling club (stage 'club') or the player (stage 'player') for one due offer. Same inputs, same answer. */

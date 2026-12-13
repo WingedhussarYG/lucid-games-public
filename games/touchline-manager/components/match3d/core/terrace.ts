@@ -1,5 +1,5 @@
 // Static stadium resources. One batched advertising strip and a single instanced
-// mesh for the front rows. The upper tiers use a reusable painted seating section.
+// mesh for the front rows. Upper-tier spectators share a second draw call.
 import {BufferGeometry,CanvasTexture,Color,Float32BufferAttribute,InstancedMesh,Matrix4,PlaneGeometry,Mesh,MeshBasicMaterial,MeshLambertMaterial,RepeatWrapping,SRGBColorSpace} from './three';
 import {sponsors,venueWords} from './venue-language';
 const inks=['#f8fcff','#ffffff','#113253','#ffffff','#fff6ea','#ffffff','#141935','#ffffff'];
@@ -38,9 +38,8 @@ export function signs(language="en"){
  return {run,build};
 }
 function randomStream(){let state=712393;return ()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};}
-const skins=['#f4c398','#b87552','#825440','#db986b','#633e30'];
-export function tierTexture(clubs:string[]){
- const c=canvas(1024,512),rand=randomStream(),shirts=[...clubs,...clubs,'#f7f5e9','#bbc7da','#323b50','#bf7838','#526699','#212d39'];
+export function tierTexture(_clubs:string[]){
+ const c=canvas(1024,512);
  c.fillStyle='#20374e';c.fillRect(0,0,1024,512);
  for(let row=0;row<7;row++)for(let col=0;col<24;col++){
   const x=21+col*42.67,y=row*73;
@@ -50,20 +49,6 @@ export function tierTexture(clubs:string[]){
   }
   c.fillStyle='#153b72';c.fillRect(x-18,y+17,36,50);
   c.fillStyle='#29518a';c.fillRect(x-18,y+15,36,6);
-  if(rand()<.16)continue;
-  const shirt=shirts[Math.floor(rand()*shirts.length)],skin=skins[Math.floor(rand()*skins.length)];
-  c.save();c.translate(x+rand()*5-2.5,y+rand()*5);c.lineCap='round';
-  const stroke=(x:number,y:number,a:number,b:number,w:number,colour:string)=>{
-   c.lineWidth=w;c.strokeStyle=colour;c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.stroke();
-  };
-  const cheer=rand()<.14;
-  for(const side of [-1,1]){
-   stroke(side*6,42,side*9,61,10,'#182535');stroke(side*9,63,side*11,63,6,'#a2adbe');
-   stroke(side*10,24,side*16,cheer?12:37,7,shirt);
-   stroke(side*16,cheer?11:37,side*(cheer?14:9),cheer?4:45,5,skin);
-  }
-  stroke(0,27,0,38,23,shirt);stroke(0,10,0,15,14,skin);
-  c.fillStyle=rand()<.23?shirt:'#2a221e';c.beginPath();c.arc(0,10,8,Math.PI,Math.PI*2.03);c.fill();c.restore();
  }
  const t=texture(c);t.wrapS=t.wrapT=RepeatWrapping;return t;
 }
@@ -94,14 +79,6 @@ export function frontRows(rows:Row[],shirts:string[]){
  const geo=new BufferGeometry();geo.setAttribute('position',new Float32BufferAttribute(p,3));geo.setAttribute('color',new Float32BufferAttribute(col,3));
  geo.setIndex(idx);geo.computeVertexNormals();
  const colors=[...shirts,...shirts,'#f9f9f9','#9eaecc','#425178','#b87d40','#7e4151'],rand=randomStream();
- const bank=rows;
- rows=[];
- for(let step=0;step<2;step++){
-  for(const r of bank){
-   const offset=step*1.26;
-   rows.push({...r,x:r.x-Math.sin(r.angle)*offset,z:r.z-Math.cos(r.angle)*offset,y:r.y+offset*.60});
-  }
- }
  const mesh=new InstancedMesh(geo,new MeshLambertMaterial({vertexColors:true}),rows.reduce((n,r)=>n+Math.ceil(r.length/.93),0));
  const matrix=new Matrix4();let n=0;
  for(const r of rows){
@@ -119,6 +96,54 @@ export function frontRows(rows:Row[],shirts:string[]){
  mesh.frustumCulled=true;
  // Tint jerseys only; keep the skin and trousers independent of team colour.
  mesh.material.onBeforeCompile=(shader:{vertexShader:string})=>{shader.vertexShader=shader.vertexShader.replace('#include <color_vertex>','vColor = color * (color.r > .99 ? instanceColor : vec3(1.0));');};
+ return mesh;
+}
+
+// Upper decks use relief meshes, not painted figures. The front of each body faces the field.
+// Arms, face, hair, knees and legs share one indexed mesh across the whole bowl.
+export function upperRows(rows:(Row&{depth:number;slope:number})[],shirts:string[]){
+ const p:number[]=[],rgb:number[]=[],idx:number[]=[],color=new Color(),rand=randomStream();
+ function strip(tone:string,...levels:number[][]){
+  color.set(tone);
+  for(let i=0;i<levels.length;i++){
+   const [x,y,w,z]=levels[i],n=p.length/3;
+   p.push(x-w,y,z,x+w,y,z);rgb.push(color.r,color.g,color.b,color.r,color.g,color.b);
+   if(i)idx.push(n-2,n,n-1,n-1,n,n+1);
+  }
+ }
+ strip('#372d2c',[0,1.48,.065,-.01],[0,1.405,.138,.08],[0,1.32,.13,.115]);
+ strip('#e2aa84',[0,1.32,.13,.115],[0,1.19,.105,.125],[0,1.12,.063,.054]);
+ strip('#ffffff',[0,1.135,.108,.02],[0,1.045,.239,.115],[0,.63,.186,.158]);
+ for(const side of [-1,1]){
+  strip('#ffffff',[side*.21,1.05,.04,.07],[side*.28,.83,.06,.154]);
+  strip('#dca07b',[side*.28,.83,.056,.154],[side*.197,.68,.044,.393]);
+  strip('#22354c',[side*.093,.647,.1,.15],[side*.119,.55,.099,.426],[side*.127,.112,.067,.39]);
+  strip('#adb3be',[side*.127,.137,.07,.4],[side*.127,.065,.084,.51]);
+ }
+ const geo=new BufferGeometry();geo.setAttribute('position',new Float32BufferAttribute(p,3));geo.setAttribute('color',new Float32BufferAttribute(rgb,3));geo.setIndex(idx);
+ const paint=new MeshBasicMaterial({vertexColors:true});
+ paint.onBeforeCompile=(shader:{vertexShader:string})=>{shader.vertexShader=shader.vertexShader.replace('#include <color_vertex>','vColor = color * (color.r > .99 ? instanceColor : vec3(1.0));');};
+ const mesh=new InstancedMesh(geo,paint,rows.reduce((n,r)=>n+Math.ceil(r.depth/1.6)*Math.ceil(r.length/.96),0));
+ const palette=[...shirts,...shirts,'#e9e8ee','#dde2ef','#27334a','#edbb6b','#8b93a6','#5c6373'];
+ const m=new Matrix4();let count=0;
+ // Interleave even and odd seats for the low-detail draw range on every side.
+ for(let pass=0;pass<2;pass++){
+  for(const r of rows){
+   const sn=Math.sin(r.angle),cs=Math.cos(r.angle);
+   for(let j=1;j*1.6<r.depth-.45;j++){
+    const back=j*1.6;
+    for(let u=-r.length/2+.48+pass*.96;u<r.length/2;u+=1.92){
+     if(Math.abs(u-16*Math.round(u/16))<.8||rand()<.09)continue;
+     const scale=.93+rand()*.18,side=u+(j%2)*.25+rand()*.1;
+     m.makeRotationY(r.angle+(rand()-.5)*.47);m.scale({x:scale,y:scale,z:scale});
+     m.setPosition(r.x+side*cs-sn*back,r.y+r.slope*back,r.z-side*sn-cs*back);
+     mesh.setMatrixAt(count,m);mesh.setColorAt(count++,color.set(palette[Math.floor(rand()*palette.length)]));
+    }
+   }
+  }
+  if(!pass)mesh.userData.low=count;
+ }
+ mesh.count=mesh.userData.fullSeats=count;
  return mesh;
 }
 
