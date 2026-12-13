@@ -1,7 +1,7 @@
-name: Tier integrity through season 20 (public)
+name: Payroll and tier integrity through season 20 (public)
 on:
   push:
-    branches: [qa/public-ladders42]
+    branches: [qa/public-graduate42]
 permissions: {contents: read}
 jobs:
   seasons:

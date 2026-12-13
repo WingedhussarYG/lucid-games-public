@@ -69,6 +69,15 @@ export function settleLifecycle(g:Game):Game{
    const rating=Math.max(1,Math.min(p.potential,p.rating+(age<25?1+n%4:decline>0?-Math.min(5,1+Math.floor(decline/3)+n%2):0)));
    const value=Math.max(1000,Math.round(p.value*(age<25?1.05:decline?Math.max(.55,.91-decline*.031):1)));
    const wage=!decline||p.teamId==='FREE'||contracts.has(p.id)?p.wage:Math.max(300,Math.round(p.wage*Math.max(.67,.97-decline*.022)));
+   // Academy stipends are entry pay. Once a graduate ages into the first
+   // team, use the starting database's ability-based scale for unsigned players.
+   // A negotiated wage is binding until the end of its term.
+   if(p.generated&&p.id.startsWith('gen:')&&age>=19&&p.teamId!=='FREE'&&!contracts.has(p.id)){
+    const market=Math.max(100000,Math.round(Math.max(0,rating-38)**3*420*(age>31?.48:age<24?1.2:.9)/100000)*100000);
+    const share=Math.min(1,(age-17)/4);
+    const target=Math.max(1000,Math.round(market/600000)*1000);
+    return {...p,age,rating,value:Math.max(value,market),wage:Math.max(wage,Math.round(target*share))};
+   }
    return {...p,age,rating,value,wage};
   });
   if(l.appointments)for(const [club,staff] of Object.entries(l.appointments)){l.appointments[club]=staff.filter(a=>a.until>=y);if(!l.appointments[club].length)delete l.appointments[club];}
