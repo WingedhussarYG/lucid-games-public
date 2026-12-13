@@ -1,0 +1,44 @@
+name: Verify released IPA and launch matching source in iOS simulator
+on:
+  push:
+    branches: [qa/ios42check]
+permissions: {contents: read}
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 23
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: launcher-mobile
+      - name: Validate the released bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download public-latest -R "$GITHUB_REPOSITORY" -p '*1.4.1-ios-unsigned.ipa'
+          unzip -q *.ipa
+          plutil -lint Payload/*.app/Info.plist
+          xcrun vtool -show-build Payload/*.app/Runner
+          test "$(plutil -extract CFBundleIdentifier raw Payload/*.app/Info.plist)" = games.lucidpublic.launcher
+          test "$(plutil -extract CFBundleShortVersionString raw Payload/*.app/Info.plist)" = 1.4.1
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.29.3'
+      - name: Build for simulator only
+        working-directory: launcher-mobile
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter build ios --simulator --debug --no-pub --dart-define=LUCID_PUBLIC_ORIGIN=https://lucid-games-public.patriot1225.workers.dev --dart-define=LUCID_PUBLIC_REPOSITORY=WingedhussarYG/lucid-games-public
+      - name: Install and reopen
+        run: |
+          id=$(xcrun simctl list devices available -j |python3 -c 'import json,sys;print(next(d["udid"] for k,v in json.load(sys.stdin)["devices"].items() if "iOS" in k for d in v if "iPhone" in d["name"]))')
+          xcrun simctl boot "$id"
+          xcrun simctl bootstatus "$id" -b
+          xcrun simctl install "$id" launcher-mobile/build/ios/iphonesimulator/Runner.app
+          for i in 1 2;do
+            xcrun simctl launch "$id" games.lucidpublic.launcher
+            sleep 12
+            xcrun simctl terminate "$id" games.lucidpublic.launcher
+            echo "verified run $i"
+          done
