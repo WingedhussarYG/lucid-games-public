@@ -1,0 +1,28 @@
+name: Check college and professional roster distributions over twenty years
+on:
+  push:
+    branches: [qa/public-brave-40]
+    paths: ['.github/workflows/college40.yml']
+permissions: {contents: read}
+jobs:
+  season:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        sport: [gridiron]
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Track every college squad for 20 seasons
+        run: |
+          set -euo pipefail
+          npm install --prefix tools/release-ci --no-audit --no-fund --ignore-scripts
+          export TEST_DEPS="$PWD/tools/release-ci"
+          g="${{ matrix.sport }}"
+          root="$PWD/games/$g-manager"
+          ln -s "$TEST_DEPS/node_modules" "$root/node_modules"
+          node tools/release-ci/check.mjs "$root" qaLeague/college.ts 20
