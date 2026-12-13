@@ -1,0 +1,28 @@
+name: Check manager and AI situational plans with larger fixed samples
+on:
+  push:
+    branches: [qa/regressions-40]
+    paths: ['.github/workflows/plans40.yml']
+permissions: {contents: read}
+jobs:
+  season:
+    defaults:
+      run:
+        working-directory: tools/release-ci
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Run release tests against isolated disposable careers
+        run: |
+          export GAMES="$GITHUB_WORKSPACE/games" RUNNER="check.mjs"
+          set -euo pipefail
+          npm install --no-audit --no-fund --ignore-scripts
+          export TEST_DEPS="$PWD" PORTABLE_ESBUILD="$PWD/node_modules/esbuild"
+          root="$GAMES/gridiron-manager"
+          ln -s "$TEST_DEPS/node_modules" "$root/node_modules"
+          cp qa40/plan-sample.ts "$root/portable/plan-sample.ts"
+          node "$RUNNER" "$root" "$root/portable/plan-sample.ts"
