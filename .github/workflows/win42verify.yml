@@ -1,0 +1,60 @@
+name: Desktop and Android released launcher checks
+on:
+  push:
+    branches: [qa/win42verify]
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-2025, target: windows-x64}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - name: Verify and unpack the published binary
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -eu
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/public-latest" > manifest.json
+          name="lucid-games-public-1.5.1-$TARGET.zip"
+          gh release download public-latest -R "$GITHUB_REPOSITORY" -p "$name"
+          python -c 'import sys,hashlib,json; p=sys.argv[1]; assert "sha256:"+hashlib.file_digest(open(p,"rb"),"sha256").hexdigest()==next(x["digest"] for x in json.load(open("manifest.json",encoding="utf8"))["assets"] if x["name"]==p)' "$name"
+          if [ "$RUNNER_OS" = macOS ];then ditto -x -k "$name" dist;else unzip -q "$name" -d dist;fi
+      - name: Launch, inspect the game list and restart
+        shell: bash
+        run: |
+          set -eu
+          npm i --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
+          cat > run.cjs <<'END'
+          const {chromium}=require('playwright-core'),fs=require('fs'),path=require('path'),{spawn}=require('child_process');
+          const find=(re)=>fs.readdirSync('dist',{recursive:true}).find(s=>re.test(s.replaceAll('\\','/')));
+          const exe=path.resolve('dist',find(process.platform==='darwin'?/\.app\/Contents\/MacOS\/Electron$/:process.platform==='win32'?/^[^/]+\.exe$/:/^lucid-games-public$/));
+          (async()=>{
+            for(const port of [9322,9323]){
+             const cp=spawn(exe,['--disable-gpu','--remote-debugging-port='+port,...(process.platform==='linux'?['--no-sandbox']:[])],{stdio:'ignore'});
+             try{
+              let browser;
+              for(let j=0;j<65&&!browser;j++){
+                await new Promise(r=>setTimeout(r,600));
+                if(cp.exitCode!=null)throw Error('exit '+cp.exitCode);
+                browser=await chromium.connectOverCDP('http://127.0.0.1:'+port,{timeout:1800}).catch(()=>null);
+              }
+              if(!browser)throw Error('no connection');
+              let p=browser.contexts()[0].pages()[0]||await browser.contexts()[0].waitForEvent('page');
+              await p.waitForFunction(()=>document.querySelectorAll('.card').length===11,null,{timeout:40000});
+              if(port===9322){await p.locator('#lang').selectOption('ja');await p.waitForTimeout(1200)}
+              let lang=await p.locator('#lang').inputValue();
+              console.log("LAUNCHED",process.platform,process.arch,port,lang,await p.locator('.card').count());
+              if(lang!=='ja')throw Error('locale');
+              await p.close();await browser.close();await new Promise(r=>setTimeout(r,2200));
+             }finally{if(cp.exitCode==null)cp.kill()}
+            }
+          })().catch(e=>{console.error(e);process.exit(1)})
+          END
+          if [ "$RUNNER_OS" = Linux ];then XDG_DATA_HOME="$PWD/data" sh dist/install-desktop-entry.sh && test -s data/applications/games.lucidpublic.launcher.desktop; xvfb-run -a node run.cjs;else node run.cjs;fi
