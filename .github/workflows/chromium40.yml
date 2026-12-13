@@ -1,7 +1,7 @@
-name: Check full Chromium display and re-entry in the four broadcast games
+name: Recheck final Chromium display and re-entry in the four broadcast games
 on:
   push:
-    branches: [qa/public-brave-40]
+    branches: [qa/final-broadcasts40]
     paths: ['qaChromium/**','.github/workflows/chromium40.yml']
 permissions: {contents: read, actions: read}
 jobs:
@@ -17,7 +17,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: management
-          run-id: 49064735727
+          run-id: 49070835300
           github-token: ${{ github.token }}
           path: /tmp/checked
       - name: Install Playwright Chromium

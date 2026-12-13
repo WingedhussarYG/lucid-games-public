@@ -110,8 +110,8 @@
       "version": "v55-public.30",
       "kind": "portable",
       "entry": "www/index.html",
-      "bytes": 8410129,
-      "sha256": "98909a37d07105b1dd5f133bbbc03e0b73e5e64ec80335ca106751170147d1b4",
+      "bytes": 8410344,
+      "sha256": "dc53de56e458fe5c64d0fa7ed97b42fffb65c558570d134989f02fb09bcdfa36",
       "file": "touchline-manager-v55-public.30.lgm"
     },
     {

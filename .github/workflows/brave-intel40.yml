@@ -1,7 +1,7 @@
-name: Verify four match broadcasts on Intel macOS using signed Brave
+name: Verify final baseball and football builds on Intel macOS using signed Brave
 on:
   push:
-    branches: [qa/public-brave-40]
+    branches: [qa/final-broadcasts40]
     paths: ['qaMac/**','.github/workflows/brave-intel40.yml']
 permissions: {contents: read, actions: read}
 jobs:
@@ -17,7 +17,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: management
-          run-id: 49064735727
+          run-id: 49070835300
           github-token: ${{ github.token }}
           path: /tmp/checked
       - name: Install the signed stable build
@@ -41,7 +41,7 @@ jobs:
           trap 'kill $! || true' EXIT
           sleep 1
           result=0
-          for g in dugout gridiron touchline pit;do
+          for g in dugout touchline;do
             echo "Testing $g"
             DPR=2 RESTORE=1 ITER=8 node intel.mjs http://127.0.0.1:8841 shots "$g-manager" - || result=1
           done
