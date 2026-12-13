@@ -4,7 +4,7 @@ import {nationalRoster,eventPool} from './national-eligibility';
 import {advanceDays,beginMatch,tickMatch,nextFixture,roundDate,notify,teamName,type Game} from './game';
 import {beginNational,tickNational,finishNational,completeClubRound,changeNational,careerOf,nationName} from './career';
 import {autoRegistration,eligibleXI,coverClubAbsences,healthyByMatch} from './registration';
-import {autoXI} from './game';import {coverToday} from './lineup-plan';
+import {autoXI,role} from './game';import {coverToday} from './lineup-plan';
 import {tacticRoles} from './formations';
 import {settleWorld} from './world';
 import {prepareNationalMatchSquad} from './match-squads';
@@ -23,7 +23,7 @@ function moveDate(g:Game,date:string):Game {
 /** Last guard before a delegated club match: every starter healthy, registered and free on the match date; else a fresh eleven. */
 function fieldableXI(g:Game,target:string):Game{
  const squad=g.players.filter(p=>p.teamId===g.teamId),ok=(id:string)=>squad.some(p=>p.id===id&&selectionHealthy(g,p)&&!clubUnavailable(g,p,target));
- const xi=g.tactics.lineup;if(xi.length===11&&new Set(xi).size===11&&xi.every(ok))return g;
+ const xi=g.tactics.lineup;if(xi.length===11&&new Set(xi).size===11&&xi.every(ok)&&xi.every((id,i)=>squad.some(p=>p.id===id&&(role(p.pos)==='GK')===(i===0))))return g;
  const fresh=eligibleXI(g);if(fresh.length===11&&fresh.every(ok))return {...g,tactics:{...g.tactics,lineup:fresh}};
  // too few registered players are fit: register the fit ones again and pick from them
  const again={...g,registrations:{...g.registrations,[g.teamId]:autoRegistration({...g,players:g.players.map(p=>p.teamId===g.teamId&&!ok(p.id)?{...p,injury:Math.max(p.injury,1)}:p)})}};
@@ -38,7 +38,7 @@ function coachMatch(g:Game,scope:MatchScope):Game {
   g=beginMatch(g,false);
   while(!g.match!.finished){if(g.match!.half)g={...g,match:{...g.match!,half:false}};g=tickMatch(g);}
   const m=g.match!;g=completeClubRound(g);
-  if(tactics.lineup.some(id=>!g.players.some(p=>p.id===id&&p.teamId===g.teamId)))tactics.lineup=autoXI(g.players.filter(p=>p.teamId===g.teamId),tactics.formation,tacticRoles(tactics),g);
+  if(tactics.lineup.length!==11||tactics.lineup.some((id,i)=>!g.players.some(p=>p.id===id&&p.teamId===g.teamId&&(role(p.pos)==='GK')===(i===0))))tactics.lineup=autoXI(g.players.filter(p=>p.teamId===g.teamId),tactics.formation,tacticRoles(tactics),g);
   g={...g,tactics,schedules:Object.fromEntries(Object.entries(g.schedules).map(([key,rows])=>[key,rows.map(row=>row.map(x=>(f.id?x.id===f.id:x.h===f.h&&x.a===f.a&&x.hg===m.hg&&x.ag===m.ag)?{...x,delegated:true}:x))]))};
   return notify(g,'수석코치 대행 · 클럽',`${f.date||g.day} · ${teamName(g.teams.find(t=>t.id===m.home))} ${m.hg} : ${m.ag} ${teamName(g.teams.find(t=>t.id===m.away))}. 수석코치가 체력과 경기 감각을 고려해 선발·지휘했습니다.`);
  }
