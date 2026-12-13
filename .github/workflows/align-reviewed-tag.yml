@@ -1,0 +1,41 @@
+name: Align public game source and release notes with the published games
+on:
+  push:
+    branches: [release/notes40]
+    paths: ['.github/workflows/align-reviewed-tag.yml']
+permissions: {contents: write}
+concurrency: public-latest-assets
+jobs:
+  release:
+    if: github.repository == 'WingedhussarYG/lucid-games-public' && !github.event.repository.private
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check the active build and fast-forward the public source tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          base="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$base/commits/main" --jq .sha)" = "89e4573da5b02feba1630c83d4fcc61557675d37"
+          gh api "$base/releases/tags/public-latest" > /tmp/release.json
+          python3 - <<'PY'
+          import json
+          data=json.load(open('/tmp/release.json'))
+          assert data['id']==467568478 and not data['draft']
+          files={x['name']:x['digest'][7:] for x in data['assets']}
+          assert all(files.get(n)==h for n,h in {"dugout-manager-v42-public.25.lgm":"5647234256a1c8dbc5b6d2001dec15ac44b4ad69252783071ee6d56085b0ae0e","e-champion-manager-v27-public.25.lgm":"c049a653bee9b3437cbee5ca90bca83b4901cb307c46a38b8ac182f037bae32c","gridiron-manager-v36-public.26.lgm":"7ed1622b9737022904d1842ed857cfc05cafdcb2fdae7a428ffad6071f5eeb6c","pit-manager-v34-public.25.lgm":"a0d34fc23d71b3627136f4c7cf1240b150ec898c41537a66c45660050e5ac51b","touchline-manager-v55-public.30.lgm":"dc53de56e458fe5c64d0fa7ed97b42fffb65c558570d134989f02fb09bcdfa36"}.items())
+          note=data['body']
+          first="World of Realms 6.0.2-public.16"
+          line="**2026년 12월 13일 업데이트**"
+          assert note.count(first)==1 and note.count(line)==1
+          if "Update 40 improves" not in note:
+              note=note.replace(first,"Update 40 improves 3D broadcast stability when resizing or recovering graphics. The five managers add follow-up interviews, fan reactions, daily calendar steps and contract reminders. Dugout now simulates reserve fixtures and standings. Touchline checks goalkeeper availability again before a delegated match.\n\n"+first).replace(line,line+"\n\n40차에서는 화면 크기가 바뀌거나 그래픽이 복구될 때 3D 중계가 끊기는 문제를 수정했습니다. 매니저 5종의 기자회견은 답변에 따라 최대 다섯 문답으로 이어집니다. 팬 반응과 계약 알림을 보강하고 달력은 하루씩 표시합니다. 더그아웃은 2군 경기를 별도로 계산해 순위를 기록합니다. 터치라인은 위임 경기 직전에 골키퍼 선발을 다시 확인합니다.")
+          json.dump({'body':note},open('/tmp/body.json','w'))
+          PY
+          current=$(gh api "$base/git/ref/tags/public-latest" --jq .object.sha)
+          if [ "$current" = "9608401b87733b26e70045c5cdd005d6a958dbdc" ];then
+            gh api "$base/compare/$current...89e4573da5b02feba1630c83d4fcc61557675d37?per_page=1" --jq .status|grep -x ahead
+            gh api --method PATCH "$base/git/refs/tags/public-latest" -f sha=89e4573da5b02feba1630c83d4fcc61557675d37 -F force=false --jq .object.sha
+          fi
+          test "$(gh api "$base/git/ref/tags/public-latest" --jq .object.sha)" = "89e4573da5b02feba1630c83d4fcc61557675d37"
+          gh api --method PATCH "$base/releases/467568478" --input /tmp/body.json --jq .html_url
