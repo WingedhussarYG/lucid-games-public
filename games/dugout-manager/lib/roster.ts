@@ -5,7 +5,7 @@ import {squadEligible} from './national-squads';
 import {youthPitchAllowance,type YouthPitchRule} from './youth-pitching';
 import {rosterLimit,pitcherQuota} from './international-calendar';
 import {baseballStrategy,coachProfile,coachFit} from './coaching-profiles';
-import {canParticipate,canRegister,contractOf,optionAssignment,checkMinorAssignment,registerMajor,registeredCount,registrationSpace} from './contracts';
+import {fitsActiveRoster42,canParticipate,canRegister,contractOf,optionAssignment,checkMinorAssignment,registerMajor,registeredCount,registrationSpace} from './contracts';
 import type {Game,Player,Team,Lineup,Position,LeagueId,Level,Tournament,RotationPolicy} from './baseball-types';
 import {isPitcher,overall,DEFAULT_STRATEGY,addDays,activeLimit,rule,daysBetween,clamp} from './rules';
 import {selectionScore} from './training';
@@ -65,13 +65,18 @@ export function maintainAIRoster(g:Game,team:string,delegate=false){
  // registrations first, protecting a playable batting order and pitching staff.
  for(let guard=0;guard<80&&registrationIssues(g,team).length;guard++){
   const active=g.players.filter(p=>p.team===team&&p.level==='active'),issues=registrationIssues(g,team).length;
-  const candidates=active.filter(p=>isPitcher(p)?active.filter(isPitcher).length>1:active.filter(q=>!isPitcher(q)).length>9).sort((a,b)=>(overall(a)+coachFit(profile,a))-(overall(b)+coachFit(profile,b)));
+  // An invalid old save can be over the pitching quota by more than
+  // one. Removing a single arm then does not reduce the error count.
+  const excessArms=t.league==='GLB'&&active.filter(isPitcher).length>(activeLimit(g,'GLB')===28?14:13);
+  const candidates=active.filter(p=>excessArms?isPitcher(p):isPitcher(p)?active.filter(isPitcher).length>1:active.filter(q=>!isPitcher(q)).length>9).sort((a,b)=>(overall(a)+coachFit(profile,a))-(overall(b)+coachFit(profile,b)));
   let changed=false;
-  for(const p of candidates){if(t.league==='GLB'){try{checkMinorAssignment(g,p);}catch{continue;}}const old=p.level;p.level=t.league==='GLB'?'AAA':'reserve';if(registrationIssues(g,team).length<issues||active.length>activeLimit(g,t.league)){if(t.league==='GLB')optionAssignment(g,p);p.returnDate=addDays(g.day,t.league==='GLB'&&isPitcher(p)?15:10);changed=true;break;}p.level=old;}
+  for(const p of candidates){if(t.league==='GLB'){try{checkMinorAssignment(g,p);}catch{continue;}}const old=p.level;p.level=t.league==='GLB'?'AAA':'reserve';if(excessArms||registrationIssues(g,team).length<issues||active.length>activeLimit(g,t.league)){if(t.league==='GLB')optionAssignment(g,p);p.returnDate=addDays(g.day,t.league==='GLB'&&isPitcher(p)?15:10);changed=true;break;}p.level=old;}
   if(!changed)break;
  }
  const eligible=g.players.filter(p=>p.team===team&&canRegister(p)&&p.level!=='active'&&selectionHealthy(g,p)&&p.returnDate<=g.day).sort((a,b)=>overall(b)-overall(a));
- for(const p of eligible){const active=roster(g,team);if(active.length>=activeLimit(g,t.league))break;const prior=p.level,forty=p.forty;p.level='active';if(t.league==='GLB')p.forty=true;if(registrationIssues(g,team).length){p.level=prior;p.forty=forty;}else{noteClubPromotion(g,t,p,prior);const c=contractOf(g,p);c.optionStart='';if(t.league==='GLB')registerMajor(g,p);}}
+ for(const p of eligible){const active=roster(g,team);if(active.length>=activeLimit(g,t.league))break;
+  if(t.league==='GLB'&&activeLimit(g,'GLB')===28&&!fitsActiveRoster42(g,[...g.players.filter(q=>q.team===team&&q.level==='active'),p],true))continue;
+  const prior=p.level,forty=p.forty;p.level='active';if(t.league==='GLB')p.forty=true;if(registrationIssues(g,team).length){p.level=prior;p.forty=forty;}else{noteClubPromotion(g,t,p,prior);const c=contractOf(g,p);c.optionStart='';if(t.league==='GLB')registerMajor(g,p);}}
  // KDL/JDL/TDL have no pitcher cap, so a full active roster could hold nothing but pitchers while batters sat in reserve and the
  // club could not field nine (a throw in createMatch). Swap the weakest surplus pitcher for the best eligible batter.
  for(let guard=0;guard<9;guard++){const active=roster(g,team);if(active.filter(p=>!isPitcher(p)).length>=9)break;const bat=eligible.find(p=>!isPitcher(p)&&p.level!=='active'&&p.team===team);if(!bat)break;
