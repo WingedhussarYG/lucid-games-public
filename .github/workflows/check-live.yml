@@ -442,6 +442,16 @@ jobs:
            await sleep(950);
            console.log('nav', (await frame.locator('body').innerText()).slice(0,520));
            check(await frame.locator('.club-week button').count()>=7,'calendar');
+           if(P==='dugout-manager'){
+             for(const period of ['1개월 진행','7일 진행']){
+               await frame.getByRole('button',{name:period,exact:true}).first().click({timeout:60000});
+               const confirm=frame.getByRole('button',{name:'경기 결과 확정',exact:true}).first();
+               await confirm.click({timeout:180000});
+               await confirm.waitFor({state:'hidden',timeout:40000});
+               await sleep(1600);
+               console.log('Dugout schedule',await frame.locator('.club-week').first().innerText());
+             }
+           }
            await go(/메일함.*팬 SNS/);
            console.log('mail', (await frame.locator('.club-mail').first().innerText()).slice(0,540));
            await frame.locator('.club-mail details[data-brief="contract"] summary').first().click();
@@ -450,7 +460,8 @@ jobs:
              await minors.locator('summary').click();
              const rows=await minors.locator('p').allInnerTexts();
              console.log("reserve lines",rows.length,rows.slice(0,3));
-             check(rows.length>1&&rows.some(r=>/PA|IP/.test(r)),'reserve season statistics');
+             check(rows.length>1&&rows.some(r=>/\b[1-9]\d* G · .*?(PA|IP)/.test(r)),'reserve season statistics');
+             check((await frame.locator('.club-mail').first().innerText()).includes(' W '),'reserve standings after opening day');
              await minors.locator('summary').click();
            }
            check(await frame.locator('.club-inbox [data-notice]').count()>0,'dated mail');check(await frame.locator('.club-mail [data-brief="scout"]').count()>0,'scout briefing');
