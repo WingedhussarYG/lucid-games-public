@@ -1,0 +1,39 @@
+name: Compare Sernia buildings at the same scale
+on:
+  push:
+    branches: [management/fortress38]
+permissions: {contents: read}
+jobs:
+  shot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: c5efe3988f99af6107ee0efa91c7f3087a4be226, path: previous, sparse-checkout: games/colliding-worlds}
+      - uses: actions/setup-go@v5
+        with: {go-version-file: games/colliding-worlds/go.mod, cache: false}
+      - name: Render comparison
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y libasound2-dev libgl1-mesa-dev libxcursor-dev libxi-dev libxinerama-dev libxrandr-dev libxxf86vm-dev xvfb imagemagick
+          for v in previous .; do
+            (cd "$v/games/colliding-worlds" && go build -tags serniashot -o /tmp/cwshot . && SERNIA_SHOT_OUT="$GITHUB_WORKSPACE/$v/shots" xvfb-run -a /tmp/cwshot)
+          done
+          mkdir -p sheets
+          python3 - <<'PY'
+          import json,subprocess,glob
+          before,after=({r['file']:r for r in json.load(open(k+'shots/cells/index.json')) if r['fac']=='synod' and r['group']=='bld'} for k in ('previous/',''))
+          pages=[]
+          for file in sorted(before.keys()&after.keys()):
+              a,b=before[file],after[file]
+              if a['height']!=b['height']:print(file,a['name'],a['height'],b['height'])
+              pages.extend(['previous/shots/cells/'+file,'shots/cells/'+file])
+          assert len(pages)>10
+          subprocess.run(['montage',*pages,'-tile','4x6','-geometry','256x226+5+5','-background','#152034','sheets/compare-%d.jpg'],check=True)
+          PY
+          cp shots/cells/index.json sheets/current.json
+          cp previous/shots/cells/index.json sheets/before.json
+      - uses: actions/upload-artifact@v4
+        with: {name: sernia-comparison, path: sheets/, retention-days: 30}
