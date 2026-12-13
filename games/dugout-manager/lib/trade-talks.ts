@@ -71,6 +71,11 @@ export function withdrawTalk(g:Game,offerId:string):Game{const club=myClub(g);if
 function recordCheck(g:Game,id:string,label:string,expected:number,before:number,salary:number){const club=g.teams.find(t=>t.id===g.career.clubJob);if(!club)return;const d=desk(g);d.checks=[...(d.checks||[]),{id,day:g.day,label,expected:Math.round(expected),actual:Math.round(before-club.budget),salary:Math.round(salary)}];trimDesk(d);}
 /** Sign an agreed trade: the reservation is released and the exchange made in the same update. */
 export function signTrade(g:Game,offerId:string):Game{
+ const pending=structuredClone(g);
+ finishTrade42(pending,offerId);
+ return Object.assign(g,pending);
+}
+function finishTrade42(g:Game,offerId:string):Game{
  const club=myClub(g),o=g.offerBook?.offers.find(o=>o.id===offerId&&o.club===club.id&&talkKind(o)==='trade'),d=o&&packageOf(g,o);
  if(!o||!d||o.status!=='agreed')throw Error('합의된 제안만 계약할 수 있습니다.');
  const before=club.budget,salary=g.players.filter(p=>d.in.includes(p.id)).reduce((a,p)=>a+p.salary,0)-g.players.filter(p=>d.out.includes(p.id)).reduce((a,p)=>a+p.salary,0);
