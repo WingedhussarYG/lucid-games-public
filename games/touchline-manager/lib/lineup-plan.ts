@@ -4,7 +4,7 @@
 // restorePlan() puts a planned player back as soon as he can play again, provided the user has not changed that slot
 // since. Slots the user changes by hand become part of the plan. Delegated matches (career-calendar coachMatch) use the
 // same cover instead of picking a whole new eleven.
-import {mySquad,notify,type Game,type Player} from './game';
+import {role,mySquad,notify,type Game,type Player} from './game';
 import {selectionHealthy} from './injury-status';
 import {clubUnavailable,selectionScore} from './player-development';
 import {registrationOf,validateLineup,eligibleXI} from './registration';
@@ -12,6 +12,8 @@ import {tacticRoles} from './formations';
 export type ExceptionReason='injury'|'unavailable'|'fatigue';
 export type LineupPlan={v:1;formation:string;xi:string[];exceptions:{slot:number;planned:string;sub:string;reason:ExceptionReason;day:string}[]};
 export const REASON_TEXT:Record<ExceptionReason,string>={injury:'부상',unavailable:'대표팀 소집 등 출전 불가',fatigue:'체력 부족'};
+// Never use a field player as cover for the keeper, or a keeper in the field.
+function fitsSlot(p:Player|undefined,slot:number){return !!p&&(role(p.pos)==='GK')===(slot===0);}
 const FATIGUE=45;
 function reasonFor(g:Game,p:Player|undefined,day:string):ExceptionReason|undefined{
  if(!p||p.teamId!==g.teamId)return 'unavailable';
@@ -28,14 +30,15 @@ export function coverToday(g:Game,day=g.day):{game:Game;changes:LineupPlan['exce
  let reg:Set<string>;try{reg=new Set(registrationOf(g).players);}catch{reg=new Set(byId.keys());}
  const used=new Set(lineup);
  plan.xi.forEach((planned,slot)=>{
-  const current=lineup[slot],why=reg.has(current)?reasonFor(g,byId.get(current),day):'unavailable';if(!why)return;
+  const current=lineup[slot],why=reg.has(current)&&fitsSlot(byId.get(current),slot)?reasonFor(g,byId.get(current),day):'unavailable';if(!why)return;
   // the planned player himself may be back already
-  if(current!==planned&&reg.has(planned)&&!reasonFor(g,byId.get(planned),day)&&!used.has(planned)){used.delete(current);lineup[slot]=planned;used.add(planned);return;}
-  const pos=roles[slot]||'CM',pool=[...byId.values()].filter(p=>!used.has(p.id)&&reg.has(p.id)&&!reasonFor(g,p,day));
+  if(current!==planned&&fitsSlot(byId.get(planned),slot)&&reg.has(planned)&&!reasonFor(g,byId.get(planned),day)&&!used.has(planned)){used.delete(current);lineup[slot]=planned;used.add(planned);return;}
+  const pos=roles[slot]||'CM',pool=[...byId.values()].filter(p=>fitsSlot(p,slot)&&!used.has(p.id)&&reg.has(p.id)&&!reasonFor(g,p,day));
   const best=pool.sort((a,b)=>selectionScore(b,pos)-selectionScore(a,pos))[0];if(!best)return;
   used.delete(current);used.add(best.id);lineup[slot]=best.id;changes.push({slot,planned,sub:best.id,reason:why,day});
  });
  // a slot nobody could cover is still unavailable: not a valid cover (the caller picks a fresh eleven)
+ if(lineup.length!==11||new Set(lineup).size!==11||lineup.some((id,slot)=>!fitsSlot(byId.get(id),slot)))return {game:g,changes:[],ok:false};
  if(lineup.some(id=>{const why=reasonFor(g,byId.get(id),day);return why==='injury'||why==='unavailable';}))return {game:g,changes:[],ok:false};
  try{validateLineup(g,lineup);}catch{return {game:g,changes:[],ok:false};}
  if(!changes.length&&lineup.every((id,i)=>id===g.tactics.lineup[i]))return {game:g,changes,ok:true};
@@ -57,7 +60,7 @@ export function restorePlan(g:Game):Game{
  const xi=plan.xi.map((id,slot)=>plan.exceptions.some(e=>e.slot===slot)?id:lineup[slot]);// manual changes outside exceptions become the plan
  for(const e of plan.exceptions){
   if(lineup[e.slot]!==e.sub||!byId.has(e.planned))continue;// user changed this slot (or the planned player left): exception ends
-  if(!reasonFor(g,byId.get(e.planned),g.day)&&!lineup.includes(e.planned)){lineup[e.slot]=e.planned;back.push(e.planned);}else left.push(e);
+  if(fitsSlot(byId.get(e.planned),e.slot)&&!reasonFor(g,byId.get(e.planned),g.day)&&!lineup.includes(e.planned)){lineup[e.slot]=e.planned;back.push(e.planned);}else left.push(e);
  }
  const next={...g,tactics:{...g.tactics,lineup},lineupPlan:left.length?{...plan,xi,exceptions:left}:undefined} as Game;
  if(!left.length)delete (next as {lineupPlan?:LineupPlan}).lineupPlan;

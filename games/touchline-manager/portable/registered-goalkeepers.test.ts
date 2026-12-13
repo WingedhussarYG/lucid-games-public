@@ -1,3 +1,4 @@
+import {coverToday} from '../lib/lineup-plan';
 import {CUP_RULES} from '../lib/cup-rules';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
@@ -8,6 +9,25 @@ import {autoTournamentList,tournamentListKey,validateTournamentList,nextClubComp
 const db=JSON.parse(fs.readFileSync(process.env.GAME_ROOT+'/public/data/football.json','utf8'));
 const team=db.leagues.find((l:any)=>l.id==='eng.1').teams.find((t:any)=>db.rosters[t.id]?.filter((p:any)=>p.pos==='G').length>=2&&db.rosters[t.id].length>=20)
 let g=startCareer(db,team.id,'Bench','Test',{mode:'manager',job:'club',nation:'KORS',style:'corporate',wealth:3} as any)
+// A tired last keeper may play. Never substitute a fresh centre-back for him.
+{
+ const test=structuredClone(g);
+ const pool=test.players.filter(p=>p.teamId===test.teamId);
+ const byId=new Map(pool.map(p=>[p.id,p]));
+ for(const p of pool)p.fitness=p.pos==='GK'?40:99;
+ const xi=eligibleXI(test);
+ assert.equal(xi.length,11);
+ test.tactics.lineup=xi;
+ const covered=coverToday(test);
+ if(covered.ok)assert.equal(byId.get(covered.game.tactics.lineup[0])?.pos,'GK');
+ // Legacy saves can already have a misplaced field player in a complete XI.
+ test.tactics.lineup=[xi[1],xi[0],...xi.slice(2)];
+ const before=[...test.tactics.lineup];
+ const repaired=beginMatch(test,false);
+ assert.equal(byId.get(repaired.tactics.lineup[0])?.pos,'GK');
+ assert.equal(new Set(repaired.tactics.lineup).size,11);
+ assert.deepEqual(test.tactics.lineup,before);
+}
 const f=nextFixture(g)!;
 const comp=CUP_RULES.find(r=>r.size===36&&r.matches===8&&!r.national)!.id;
 f.competition=comp;

@@ -146,8 +146,8 @@ export function beginMatch(g:Game,syncCalendar=true):Game{if(g.match)return g;if
   const date=nextFixture(g)?.date||roundDate(g),squad=mySquad(g),ids=g.tactics.lineup;
   // A valid starting eleven may still be on a stale competition list after
   // a transfer, retirement or call-up. Recheck the full list as well.
-  let needsCover=ids.length!==11||new Set(ids).size!==11||ids.some(id=>!squad.some(p=>p.id===id&&selectionHealthy(g,p)&&!clubUnavailable(g,p,date)));
-  if(!needsCover&&needsTournamentList(nextClubCompetition(g))){
+  let needsCover=ids.length!==11||new Set(ids).size!==11||ids.some((id,i)=>!squad.some(p=>p.id===id&&(role(p.pos)==='GK')===(i===0)&&selectionHealthy(g,p)&&!clubUnavailable(g,p,date)));
+  if(!needsCover){
    try{validateLineup(g);}catch{needsCover=true;}
   }
   if(needsCover){
