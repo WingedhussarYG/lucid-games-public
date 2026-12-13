@@ -59,8 +59,27 @@ export function restorePlan(g:Game):Game{
  const byId=new Map(mySquad(g).map(p=>[p.id,p])),lineup=[...g.tactics.lineup],back:string[]=[],left:LineupPlan['exceptions']=[];
  const xi=plan.xi.map((id,slot)=>plan.exceptions.some(e=>e.slot===slot)?id:lineup[slot]);// manual changes outside exceptions become the plan
  for(const e of plan.exceptions){
-  if(lineup[e.slot]!==e.sub||!byId.has(e.planned))continue;// user changed this slot (or the planned player left): exception ends
+  if(lineup[e.slot]!==e.sub||!byId.has(e.planned)){xi[e.slot]=lineup[e.slot];continue;}// user changed this slot (or the planned player left): exception ends
   if(fitsSlot(byId.get(e.planned),e.slot)&&!reasonFor(g,byId.get(e.planned),g.day)&&!lineup.includes(e.planned)){lineup[e.slot]=e.planned;back.push(e.planned);}else left.push(e);
+ }
+ // Validate the complete exchange first. Where registration, quota or cup
+ // eligibility blocks one return, keep the other eligible starters. Revisit a
+ // previously blocked return if a later swap releases a quota place.
+ if(back.length){
+  try{validateLineup(g,lineup);}catch{
+   let todo=plan.exceptions.filter(e=>back.includes(e.planned));
+   lineup.splice(0,lineup.length,...g.tactics.lineup);back.length=0;
+   while(todo.length){
+    const blocked:typeof todo=[];
+    for(const e of todo){
+     const prior=lineup[e.slot];lineup[e.slot]=e.planned;
+     try{validateLineup(g,lineup);back.push(e.planned);}
+     catch{lineup[e.slot]=prior;blocked.push(e);}
+    }
+    if(blocked.length===todo.length){left.push(...blocked.map(e=>({...e,reason:'unavailable' as const})));break;}
+    todo=blocked;
+   }
+  }
  }
  const next={...g,tactics:{...g.tactics,lineup},lineupPlan:left.length?{...plan,xi,exceptions:left}:undefined} as Game;
  if(!left.length)delete (next as {lineupPlan?:LineupPlan}).lineupPlan;
