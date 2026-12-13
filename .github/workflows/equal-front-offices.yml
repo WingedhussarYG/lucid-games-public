@@ -1,7 +1,7 @@
-name: Unattended owner, equal roster policy through season 20 (public)
+name: Batting order and pitcher eligibility after transfers through season 20 (public)
 on:
   push:
-    branches: [qa/public-owner42]
+    branches: [qa/public-active42]
 permissions: {contents: read}
 jobs:
   seasons:
@@ -27,6 +27,7 @@ jobs:
           g="${{ matrix.sport }}"
           root="$GITHUB_WORKSPACE/games/$g-manager"
           ln -s "$TEST_DEPS/node_modules" "$root/node_modules"
+          node check.mjs "$root" "$root/portable/active42.test.ts"
           run_career() {
             case "$g" in
               pit) args="20 $2 $3" ;;
