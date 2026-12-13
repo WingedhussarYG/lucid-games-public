@@ -30,23 +30,23 @@
       "edition": "public",
       "id": "chronica-divina",
       "title": "Chronica Divina",
-      "version": "v53-public.17",
+      "version": "v53-public.18",
       "kind": "portable",
       "entry": "www/index.html",
-      "bytes": 260995624,
-      "sha256": "a852c5c2e37983d654059e73f61ca7eabe0fdd2fec97b3fc72883fbfc36b0732",
-      "file": "chronica-divina-v53-public.17.lgm"
+      "bytes": 260995617,
+      "sha256": "d7adf8c05298d806728a610f0606781a66753f0dd6a0a3fa87e8fc96009e4458",
+      "file": "chronica-divina-v53-public.18.lgm"
     },
     {
       "edition": "public",
       "id": "colliding-worlds",
       "title": "The Colliding Worlds",
-      "version": "2.5.2-public.23",
+      "version": "2.5.2-public.24",
       "kind": "static",
       "entry": "index.html",
-      "bytes": 70016089,
-      "sha256": "12229602e04e8475666d4705c525cd3ad5ce12bc6ec15f689ed9ca6b76b8d34b",
-      "file": "colliding-worlds-2.5.2-public.23.lgm"
+      "bytes": 70013911,
+      "sha256": "80e9955a29c98be4d36f967d916e492ad3cd1ec885421a156b665466452bc0cc",
+      "file": "colliding-worlds-2.5.2-public.24.lgm"
     },
     {
       "edition": "public",
@@ -133,8 +133,8 @@
     "azure-voyage-v83-public.15.lgm",
     "bluewater-command-v32-public.11.lgm",
     "catalog.json",
-    "chronica-divina-v53-public.17.lgm",
-    "colliding-worlds-2.5.2-public.23.lgm",
+    "chronica-divina-v53-public.18.lgm",
+    "colliding-worlds-2.5.2-public.24.lgm",
     "dugout-manager-v42-public.26.lgm",
     "e-champion-manager-v27-public.26.lgm",
     "gridiron-manager-v36-public.27.lgm",
