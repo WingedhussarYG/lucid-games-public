@@ -1,0 +1,56 @@
+name: Validate public desktop and mobile mod stores
+on:
+  push:
+    branches: [management/mod-smoke38]
+permissions: {contents: read}
+jobs:
+  modstore:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Inspect ZIP imports in the desktop store and game save
+        run: |
+          set -euo pipefail
+          node --test launcher-desktop/tests/*.test.cjs
+          node -e "const {zipOf,sampleMod}=require('./launcher-desktop/tests/mod-fixtures.cjs');require('node:fs').writeFileSync('launcher-mobile/sample.zip',zipOf(sampleMod({club:'8240'}).files))"
+          npm install --prefix tools/release-ci --ignore-scripts --no-audit --no-fund
+          TEST_DEPS="$PWD/tools/release-ci" node tools/release-ci/check.mjs "$PWD/games/touchline-manager" games/touchline-manager/portable/mod-hooks.test.ts
+      - uses: subosito/flutter-action@v2
+        with: {flutter-version: '3.29.3', channel: stable, cache: false}
+      - name: Exercise the public mobile mod store across restart
+        working-directory: launcher-mobile
+        run: |
+          set -euo pipefail
+          printf '\ndev_dependencies:\n  flutter_test:\n    sdk: flutter\n' >>pubspec.yaml
+          flutter pub get
+          mkdir -p test
+          cat > test/modstore_test.dart <<'DART'
+          import 'dart:convert';
+          import 'dart:io';
+          import 'package:flutter_test/flutter_test.dart';
+          import '../lib/mods.dart';
+          void main(){
+           test('import, enable, restart, image path, disable and keep mod',(){
+            final root=Directory.systemTemp.createTempSync('lucid-mod-');
+            addTearDown(()=>root.deleteSync(recursive:true));
+            const game='touchline-manager', id='sample-mod-fc';
+            final module=Directory('${root.path}/module')..createSync();
+            File('${module.path}/config.json').writeAsStringSync(jsonEncode({'releaseTag':'v55-public.29','modApi':1}));
+            final store=ModStore(root);
+            store.importZip(game,File('sample.zip'));
+            expect(store.prepare(game,module),isNull);
+            store.setEnabled(game,id,true);
+            final loaded=ModStore(root).prepare(game,module)!;
+            expect(jsonEncode(loaded.manifest),contains('Sample Mod FC'));
+            expect(loaded.assets.length,1);
+            expect(loaded.assets.values.single.readAsBytesSync().length,greaterThan(30));
+            store.setEnabled(game,id,false);
+            expect(ModStore(root).prepare(game,module),isNull);
+            expect(ModStore(root).list(game,module).length,1);
+           });
+          }
+          DART
+          flutter test --no-pub test/modstore_test.dart
