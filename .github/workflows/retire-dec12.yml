@@ -1,0 +1,54 @@
+name: Remove the verified former Realms module
+on:
+  push:
+    branches: [campaign/levant-39]
+    paths: ['.github/workflows/retire-dec12.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency: public-latest-assets
+jobs:
+  retire:
+    runs-on: ubuntu-24.04
+    if: github.repository == 'WingedhussarYG/lucid-games-public' && !github.event.repository.private
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '9608401b87733b26e70045c5cdd005d6a958dbdc'}
+      - name: Confirm all new files and delete only the former Realms game module
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)" = '9608401b87733b26e70045c5cdd005d6a958dbdc'
+          curl -fsSL "$(jq -r .siteOrigin site.config.json)/launcher/catalog.json?v=$GITHUB_RUN_ID" > /tmp/live.json
+          gh api repos/$GITHUB_REPOSITORY/releases/tags/public-latest >/tmp/published.json
+          gh release download public-latest -D /tmp -p SHA256SUMS.txt
+          python3 - <<'PY'
+          import json
+          spec=json.load(open('web/release-manifest.json'))
+          actual=json.load(open('/tmp/live.json'))['modules']
+          assets={a['name']:a for a in json.load(open('/tmp/published.json'))['assets']}
+          sums={n:h for h,n in (l.split() for l in open('/tmp/SHA256SUMS.txt'))}
+          assert len(actual)==11
+          assert len([n for n in assets if n.startswith('lucid-games-public-1')])==13
+          assert set(sums)==set(spec['files'])-{'SHA256SUMS.txt'}
+          for f,h in sums.items():assert assets[f]['digest']=='sha256:'+h, f
+          for x in spec['modules']:
+              row=next(m for m in actual if m['id']==x['id'])
+              assert row['version']==x['version'] and row['sha256']==x['sha256']==sums[x['file']]
+          previous={"world-of-realms-6.0.2-public.15.lgm":{"id":869988503,"sha":"sha256:f04383b135bc2fc96033dc1fb76f9695db3ebe612c214b8b3e6a6d58ebc14b7e"}}
+          assert len(previous)==1 and not set(previous)&set(spec['files'])
+          assert set(assets)-set(spec['files'])<=set(previous)
+          with open('/tmp/retire','w') as out:
+              for n,v in previous.items():
+                  assert n.endswith('.lgm') and any(n.startswith(m['id']+'-') for m in actual)
+                  if n in assets:
+                      assert assets[n]['id']==v['id'] and assets[n]['digest']==v['sha']
+                      print(n,file=out)
+          PY
+          while read -r n;do
+            [[ "$n" == *.lgm ]]
+            gh release delete-asset public-latest "$n" -R "$GITHUB_REPOSITORY" --yes
+          done < /tmp/retire
+          gh api repos/$GITHUB_REPOSITORY/releases/tags/public-latest --jq '.assets[].name'|sort >/tmp/names
+          diff -u <(jq -r '.files[]' web/release-manifest.json|sort) /tmp/names
