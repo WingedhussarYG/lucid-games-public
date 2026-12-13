@@ -1,0 +1,321 @@
+package main
+
+import "math"
+
+// Local art coordinates. The nose is +X. Only the finished mesh is scaled
+// to the original selection footprint in periodUnit41.
+type fieldPainter struct {
+	m                                             *Mesh
+	east                                          bool
+	base, shade, band, metal, dark, canopy, ivory RGB
+	phase, kick                                   float64
+}
+
+var flank42 = []float64{-1, 1}
+
+func (p fieldPainter) panel(x, y, z, l, w, h float64, c RGB) {
+	p.m.Box(x-l/2, y-w/2, z, x+l/2, y+w/2, z+h, c, c.Scale(1.13))
+}
+func (p fieldPainter) rod(a, b V3, r float64, c RGB) { p.m.Rod(a, b, r, r, 6, c) }
+func (p fieldPainter) light(x, y, z, r float64, c RGB) {
+	p.m.Glow(c, v3(x-r, y, z), v3(x, y-r, z+r), v3(x+r, y, z), v3(x, y+r, z-r))
+}
+
+// Tapered polygonal plates provide actual side walls at low camera angles.
+func (p fieldPainter) plate(c RGB, h float64, pts ...V3) {
+	n := len(pts)
+	floor := make([]V3, n)
+	for i, a := range pts {
+		floor[i] = a.Sub(v3(0, 0, h))
+	}
+	if pts[1].Sub(pts[0]).Cross(pts[2].Sub(pts[0])).Z < 0 {
+		for i := 0; i < n/2; i++ {
+			j := n - 1 - i
+			pts[i], pts[j] = pts[j], pts[i]
+			floor[i], floor[j] = floor[j], floor[i]
+		}
+	}
+	p.m.Face(c, pts...)
+	for i := range pts {
+		j := (i + 1) % n
+		p.m.Face(c.Scale(.67), floor[i], floor[j], pts[j], pts[i])
+	}
+}
+func (p fieldPainter) bevel(x, y, z, l, w, h, corner float64, c RGB) {
+	a, b := l*.5, w*.5
+	r := math.Min(corner, math.Min(a, b)*.83)
+	p.plate(c, h, v3(x+a-r, y-b, z+h), v3(x+a, y-b+r, z+h), v3(x+a, y+b-r, z+h), v3(x+a-r, y+b, z+h), v3(x-a+r, y+b, z+h), v3(x-a, y+b-r, z+h), v3(x-a, y-b+r, z+h), v3(x-a+r, y-b, z+h))
+}
+func (p fieldPainter) fan(x, y, z, r float64, n int, phase float64, c RGB) {
+	p.m.Cylinder(x, y, z-.01, .022, r*.145, 8, p.metal)
+	for i := 0; i < n; i++ {
+		a := phase + 2*math.Pi*float64(i)/float64(n)
+		at := func(q, d float64) V3 { return v3(x, y, z).Add(rotZ(v3(q*r, d*r, 0), a)) }
+		p.m.Face(c, at(.07, -.036), at(.98, -.082), at(1, .01), at(.1, .045))
+		p.m.Face(p.ivory, at(.84, -.074), at(.96, -.08), at(.98, .014), at(.86, .021))
+	}
+}
+func (p fieldPainter) engine(x, y, z, r, l float64, paint RGB) {
+	a, b := v3(x+l*.5, y, z), v3(x-l*.5, y, z)
+	p.m.Rod(b, a, r*.77, r, 9, paint)
+	p.m.Rod(a, a.Add(v3(.025, 0, 0)), r, r*.94, 9, p.metal.Scale(1.35))
+	p.m.Rod(a.Add(v3(.025, 0, 0)), a.Add(v3(.027, 0, 0)), r*.76, r*.77, 9, p.dark)
+	p.m.Rod(b, b.Sub(v3(.052, 0, 0)), r*.81, r*.65, 9, p.dark)
+	p.m.Rod(b.Sub(v3(.052, 0, 0)), b.Sub(v3(.055, 0, 0)), r*.49, r*.44, 7, hexc(0x75c8f6))
+}
+func (p fieldPainter) fin(x, y, z, l, h, rake float64, c RGB) {
+	for _, side := range flank42 {
+		root := v3(x, y+side*.009, z)
+		tip := root.Add(v3(-rake, y*.23, h))
+		p.m.Face(c, root, root.Add(v3(l, 0, 0)), tip.Add(v3(l*.39, 0, 0)), tip)
+		p.m.Face(p.band, tip, tip.Add(v3(l*.39, 0, 0)), tip.Add(v3(l*.49, 0, -h*.22)), tip.Add(v3(.006, 0, -h*.22)))
+	}
+	p.rod(v3(x+l, y, z), v3(x-rake+l*.39, y*1.23, z+h), .006, p.ivory)
+}
+func (p fieldPainter) aircraft(s *SFUnit) {
+	m := p.m
+	hull := hexc(0x8999a2)
+	if p.east {
+		hull = hexc(0x587785)
+	}
+	if s.Role == RCapital || s.Key == "poza_folule" {
+		p.skyDeck(s.Key == "poza_folule")
+		return
+	}
+	if s.Role == RGunship || s.Key == "poza_siege_d" {
+		p.helicopter(s)
+		return
+	}
+	type wing struct {
+		span, root, sweep, tip, radius float64
+		engines                        int
+		twin, high                     bool
+	}
+	// Different planforms remain recognisable in a monochrome overhead view.
+	w := wing{.47, .18, .31, .085, .063, 2, true, false}
+	switch s.Key {
+	case "sofi_budusas":
+		w = wing{.62, .13, .083, .115, .121, 4, false, true}
+		hull = hexc(0x808f79)
+	case "sofi_strikejet":
+		w = wing{.432, .19, .249, .129, .067, 1, false, false}
+		hull = hexc(0x788997)
+	case "sofi_rizapof":
+		w = wing{.596, .20, .42, .132, .078, 2, false, false}
+		hull = hexc(0x343e51)
+	case "sofi_bekisaz":
+		w = wing{.531, .095, .058, .132, .084, 2, true, false}
+		hull = hexc(0x86866b)
+	case "sofi_century":
+		w = wing{.655, .185, .32, .12, .102, 4, false, false}
+		hull = hexc(0xa2acaf)
+	case "poza_mig":
+		w = wing{.398, .26, .44, .034, .071, 2, true, false}
+	}
+	r := w.radius
+	z := .158
+	// Distinct upper and lower body rings, cockpit framing, radome and navigation strips.
+	m.LatheAxis(v3(-.52, 0, z), v3(1, 0, 0), 1.067, [][2]float64{{0, r * .30}, {.14, r * .71}, {.36, r}, {.71, r}, {.85, r * .78}, {.94, r * .38}, {1, .002}}, 10, hull, true)
+	m.Rod(v3(.418, 0, z), v3(.557, 0, z), r*.60, .002, 9, p.shade.Mix(p.dark, .65))
+	if w.high || w.engines == 4 {
+		m.Ellipsoid(v3(.234, 0, z+r*.64), v3(.462, 0, z+r*.47), r*.52, 9, p.canopy)
+		for i := 0; i < 8; i++ {
+			for _, k := range flank42 {
+				p.panel(.23-.058*float64(i), k*r*.96, z+.008, .027, .012, .023, p.dark)
+			}
+		}
+		p.bevel(-.365, 0, .073, .221, .16, .048, .026, p.metal)
+	} else {
+		m.Ellipsoid(v3(.054, 0, z+r*.78), v3(.384, 0, z+r*.61), r*.69, 10, p.dark)
+		m.Ellipsoid(v3(.077, 0, z+r*.91), v3(.369, 0, z+r*.78), r*.57, 10, hexc(0x3c748c))
+		p.rod(v3(.125, -r*.26, z+1.43*r), v3(.316, -r*.18, z+1.22*r), .006, hexc(0xc8e1dc))
+		m.Rod(v3(.205, 0, z+r*.84), v3(.212, 0, z+r*.84), r*.64, r*.64, 10, hull)
+	}
+	if !w.twin && s.Key != "sofi_rizapof" {
+		p.fin(-.484, 0, z, .21, .206, .056, hull)
+	}
+	for _, k := range flank42 {
+		high := z + .017
+		if w.high {
+			high += .058
+		}
+		at := func(x, y, h float64) V3 { return v3(x, k*y, high+h) }
+		a, b := w.root, w.root-w.sweep
+		rear := -.212
+		if s.Key == "sofi_rizapof" {
+			rear = -.333
+		}
+		tip := w.span
+		p.plate(hull, .026, at(a, .018, 0), at(b, tip, .012), at(b-w.tip, tip, .012), at(rear, .025, 0))
+		p.plate(hull.Scale(.72), .005, at(rear+.01, .085, .003), at(b-w.tip+.009, tip*.93, .015), at(b-w.tip+.042, tip*.93, .015), at(rear+.068, .085, .003))
+		p.plate(p.band, .009, at(b+.058*w.sweep, tip*.94, .016), at(b, tip, .017), at(b-w.tip, tip, .017), at(b-w.tip+.008, tip*.94, .016))
+		p.rod(at(a, .038, .004), at(b, tip, .014), .006, hull.Scale(1.29))
+		p.light(b, k*tip, high+.023, .013, hexc(0x7ae1d2))
+		if k > 0 {
+			p.light(b, k*tip, high+.025, .014, hexc(0xff6255))
+		}
+		if s.Key == "sofi_rizapof" {
+			p.plate(p.dark, .018, at(-.02, .05, .01), at(-.245, .4, .014), at(-.319, .305, .013), at(-.264, .054, .01))
+			p.plate(hull.Scale(1.15), .016, at(.19, .025, .02), at(-.296, .295, .015), at(-.225, .086, .022))
+		} else {
+			h := z + .031
+			if w.high {
+				h = .326
+			}
+			p.plate(hull.Scale(.96), .018, v3(-.253, k*.02, h), v3(-.417, k*tip*.48, h+.012), v3(-.497, k*tip*.48, h+.012), v3(-.462, k*.012, h))
+			if w.twin {
+				p.fin(-.449, k*.122, z+.027, .195, .148, .032, hull)
+			}
+		}
+		if w.engines == 4 {
+			for j := 0; j < 2; j++ {
+				y := .202 + .194*float64(j)
+				x := a - w.sweep*y/tip - .06
+				p.panel(x, k*y, high-.087, .135, .021, .09, p.metal)
+				p.engine(x, k*y, high-.1, .057, .213, hull)
+				if w.high {
+					for q := 0; q < 4; q++ {
+						a := p.phase + math.Pi*.5*float64(q)
+						p.rod(v3(x+.142, k*y, high-.1), v3(x+.142, k*y+.091*math.Cos(a), high-.1+.091*math.Sin(a)), .009, p.dark)
+					}
+				}
+			}
+		} else {
+			if w.engines == 2 {
+				ex, ey, ez := -.175, .085, z-.027
+				if s.Key == "sofi_bekisaz" {
+					ex, ey, ez = -.188, .137, z+.067
+				}
+				if s.Key == "sofi_rizapof" {
+					ex, ey, ez = -.077, .124, z+.034
+				}
+				p.engine(ex, ey*k, ez, .059, .414, hull.Scale(.86))
+			}
+			if s.Key != "sofi_rizapof" {
+				p.plate(hull.Scale(1.08), .016, at(.272, .032, .024), at(-.115, .223, .017), at(-.095, .043, .017))
+				for j := 0; j < 2; j++ {
+					y := .183 + .09*float64(j)
+					x := a - w.sweep*y/tip - .112
+					p.panel(x, k*y, high-.056, .093, .016, .049, p.metal)
+					m.Rod(at(x-.11, y, -.063), at(x+.119, y, -.063), .019, .009, 6, p.ivory)
+				}
+			}
+		}
+		p.panel(-.174, k*r*.76, z+.033, .163, .021, .022, p.band)
+	}
+	if w.engines == 1 {
+		p.engine(-.301, 0, z, .067, .39, hull)
+	}
+}
+func (p fieldPainter) helicopter(s *SFUnit) {
+	m := p.m
+	c := p.base
+	z := .173
+	tandem := s.Key == "poza_siege" || s.Key == "poza_siege_d"
+	if !p.east {
+		c = hexc(0x536350)
+	}
+	m.Ellipsoid(v3(-.31, 0, z), v3(.443, 0, z), .129, 10, c)
+	m.Rod(v3(-.10, 0, z), v3(-.648, 0, .274), .079, .028, 8, c)
+	p.fin(-.645, 0, .234, .11, .177, .051, c)
+	p.panel(-.536, 0, .241, .094, .323, .02, p.band)
+	for j := 0; j < 2; j++ {
+		x := .138 + .132*float64(j)
+		h := .254 - .035*float64(j)
+		m.Ellipsoid(v3(x-.108, 0, h), v3(x+.131, 0, h), .078, 8, p.canopy)
+		p.rod(v3(x-.013, -.063, h+.038), v3(x+.062, .049, h+.045), .009, p.dark)
+	}
+	for _, k := range flank42 {
+		p.engine(-.084, k*.105, .28, .053, .253, p.shade)
+		p.plate(c, .032, v3(.159, k*.059, .2), v3(.058, k*.335, .158), v3(-.052, k*.346, .158), v3(-.076, k*.069, .2))
+		for j := 0; j < 2; j++ {
+			y := k * (.186 + .098*float64(j))
+			if j == 0 || tandem {
+				m.Rod(v3(-.115, y, .128), v3(.148, y, .128), .049, .05, 8, p.shade)
+				for q := 0; q < 5; q++ {
+					u := float64(q) * 2 * math.Pi / 5
+					p.panel(.15, y+.027*math.Cos(u), .119+.027*math.Sin(u), .008, .015, .016, p.dark)
+				}
+			} else {
+				for _, h := range flank42 {
+					m.Rod(v3(-.091, y, .126+h*.023), v3(.137, y, .126+h*.023), .022, .01, 6, p.ivory)
+				}
+			}
+		}
+		p.rod(v3(-.108, k*.062, .109), v3(-.13, k*.146, .049), .013, p.dark)
+		m.Rod(v3(-.13, k*.125, .048), v3(-.13, k*.17, .048), .042, .042, 8, p.dark)
+		p.panel(.012, k*.116, .157, .102, .018, .067, p.band)
+	}
+	m.Dome(.319, 0, .059, .063, .085, 8, p.dark)
+	p.light(.361, 0, .094, .015, hexc(0x78d2e9))
+	if tandem {
+		p.rod(v3(.327, 0, .095), v3(.548-p.kick, 0, .128), .026, p.metal)
+	}
+	p.rod(v3(0, 0, .235), v3(0, 0, .433), .019, p.dark)
+	if tandem {
+		p.fan(0, 0, .368, .485, 3, p.phase, p.dark)
+		p.fan(0, 0, .434, .485, 3, -p.phase+.66, p.metal)
+	} else {
+		n := 4
+		if p.east {
+			n = 5
+		}
+		p.fan(0, 0, .39, .532, n, p.phase, p.dark)
+		if !p.east {
+			m.Dome(0, 0, .437, .077, .048, 9, c)
+		}
+		for j := 0; j < 4; j++ {
+			a := p.phase + float64(j)*math.Pi/2
+			p.rod(v3(-.636, .023, .31), v3(-.636+.106*math.Cos(a), .023, .31+.106*math.Sin(a)), .01, p.metal)
+		}
+	}
+}
+func (p fieldPainter) skyDeck(battleship bool) {
+	c := p.base.Mix(p.metal, .64)
+	m := p.m
+	m.LatheAxis(v3(-.53, 0, .176), v3(1, 0, 0), 1.109, [][2]float64{{0, .055}, {.18, .136}, {.67, .161}, {.9, .118}, {1, .012}}, 10, c, true)
+	p.bevel(-.01, 0, .204, 1.02, .395, .111, .085, p.shade)
+	for _, k := range flank42 {
+		for j := 0; j < 4; j++ {
+			x := -.423 + .276*float64(j)
+			p.bevel(x, .209*k, .157, .201, .104, .131, .032, c)
+			p.panel(x, k*.265, .186, .131, .007, .019, p.band)
+			p.m.Cylinder(x, k*.246, .101, .054, .083, 10, p.dark)
+			p.m.Cylinder(x, k*.246, .093, .017, .064, 10, hexc(0x6adced))
+			p.fan(x, k*.245, .292, .087, 5, p.phase*k, p.metal)
+		}
+		p.engine(-.337, k*.135, .125, .062, .362, c)
+	}
+	if battleship {
+		p.bevel(-.087, 0, .305, .282, .232, .081, .032, c)
+		for _, x := range []float64{-.337, .172, .367} {
+			m.Frustum(x, 0, .305, .079, .109, .076, 9, p.metal)
+			for _, k := range flank42 {
+				p.rod(v3(x, k*.039, .36), v3(x+.206-p.kick, k*.039, .406), .018, p.dark)
+			}
+		}
+	} else {
+		p.bevel(0, 0, .307, 1.124, .412, .025, .07, p.dark)
+		for _, y := range []float64{-.149, .039, .148} {
+			p.panel(0, y, .333, 1.023, .008, .005, p.ivory)
+		}
+		for i := 0; i < 10; i++ {
+			p.panel(.45-.102*float64(i), -.054, .334, .053, .012, .005, hexc(0xeebb51))
+		}
+		for i := 0; i < 3; i++ {
+			x := .107 + float64(i)*.136
+			p.panel(x, .093, .336, .114, .017, .014, p.ivory)
+			m.Face(c, v3(x+.054, .093, .355), v3(x-.044, .043, .355), v3(x-.044, .141, .355))
+		}
+	}
+	y := .105
+	if battleship {
+		y = 0
+	}
+	p.bevel(-.176, y, .332, .235, .097, .122, .021, c)
+	p.panel(-.163, y, .427, .214, .117, .031, p.canopy)
+	p.panel(-.155, y, .458, .18, .125, .014, p.band)
+	p.rod(v3(-.212, y, .453), v3(-.212, y, .604), .011, p.metal)
+	p.panel(-.212, y, .534, .034, .147, .019, p.dark)
+	p.light(-.212, y, .605, .016, hexc(0xf4bd62))
+}

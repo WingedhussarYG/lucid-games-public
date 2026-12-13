@@ -474,7 +474,10 @@ func unitMesh(u *UnitData, civ *CivData, pc RGB, dir float64, anim int, frame in
 		u = b // a unit a user mod added looks like the unit it is based on (m734_mods.go)
 	}
 	if sfUnitByID[u.ID] != nil {
-		m := periodUnit41(u, civ, pc, dir, anim, frame)
+		m := orbitFort42(sfUnitByID[u.ID], civ, pc, dir, anim, frame)
+		if m == nil {
+			m = periodUnit41(u, civ, pc, dir, anim, frame)
+		}
 		if m == nil {
 			m = sfUnitMesh(u, civ, pc, dir, anim, frame)
 		}

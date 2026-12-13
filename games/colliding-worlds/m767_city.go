@@ -8,10 +8,12 @@ func periodBuilding41(m *Mesh, k BKind, c *SFBCtx) bool {
 	}
 	m.ZBuf = true
 	glass, stone, roof, steel, brick, road, team := hexc(0x457590), hexc(0xddd9c7), hexc(0x687581), hexc(0xb4bec1), hexc(0x9f5945), hexc(0x434e56), c.PC.Mix(hexc(0x305678), .23)
+	yard := yard42{fieldPainter{m: m, base: stone, shade: roof, band: team, metal: steel, dark: road, canopy: glass, ivory: stone}}
 	block := func(x, y, w, d, z, h float64, col RGB) { m.Box(x, y, z, x+w, y+d, z+h, col, col.Scale(1.11)) }
 	post := func(x, y, z, h, r float64, col RGB) { m.Cylinder(x, y, z, h, r, 10, col) }
 	office := func(x, y, w, d float64, n int, clad RGB) {
 		h := .04 + float64(n)*.108
+		defer yard.windows(x, y, w, d, h, n)
 		block(x, y, w, d, .04, h-.04, clad)
 		for i := 0; i < n; i++ {
 			z := .073 + .108*float64(i)
@@ -26,6 +28,7 @@ func periodBuilding41(m *Mesh, k BKind, c *SFBCtx) bool {
 		block(x-.01, y-.01, w+.02, d+.02, h-.023, .023, team)
 	}
 	shed := func(x, y, w, d, h float64, color RGB) {
+		defer yard.workshop(x, y, w, d, h)
 		block(x, y, w, d, .04, h, color)
 		block(x+w-.01, y+d*.12, .016, d*.76, .043, h*.69, road)
 		z := .04 + h
@@ -213,6 +216,7 @@ func periodBuilding41(m *Mesh, k BKind, c *SFBCtx) bool {
 	default:
 		return false
 	}
+	yard.trimLot(k, c.Age, false)
 	m.Transform(func(p V3) V3 { return p.Mul(c.S) })
 	return true
 }
