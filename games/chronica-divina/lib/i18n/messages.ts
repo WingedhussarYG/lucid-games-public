@@ -53,7 +53,7 @@ for(const hull of hulls)for(let race=0;race<15;race++){
 const novelNames41:Record<string,string>={
  "엘다 연합": "Eltha Union",
  "에바 제국": "Eva Empire",
- "카파시아 왕국": "Kingdom of Capacia",
+ "카파시아 왕국": "Kingdom of Capasia",
  "신 벨로키아": "New Bellokia",
  "집행 전단": "Legion of Enforcement",
  "초신성 연맹": "Supernova League",
@@ -84,13 +84,13 @@ const novelNames41:Record<string,string>={
  "초신성 무인 기갑단": "Supernova Automaton Corps",
  "차원 의회 재건단": "Dimensional Reconstruction Corps",
  "망크피 연합 왕국": "United Kingdom of Mankpi",
- "자유의 아들들": "Sons of Liberty",
+ "자유의 아들들": "Sons of Freedom",
  "브랜디아": "Brandia",
  "엘다 유산 연합": "Eltha Heritage Union",
  "엘다": "Eltha",
  "벨로키아": "Bellokia",
  "벨로키아 왕국": "Kingdom of Bellokia",
- "카파시아": "Capacia",
+ "카파시아": "Capasia",
  "카빌라": "Kavila",
  "카빌라 군체": "Kavila Hive",
  "가빈": "Gabin",
@@ -119,12 +119,12 @@ const novelNames41:Record<string,string>={
  "사이린": "Sairin",
  "사이린 발렌티나": "Sairin Valentina",
  "뱅상": "Vancsang",
- "뱅상 디토마소": "Vancsang Di Tommaso",
+ "뱅상 디토마소": "Vancsang Detomatho",
  "제레미 코르비누스": "Jeremy Corvinus",
  "제레미아 코르비누스": "Jeremiah Corvinus",
  "제레미야 코르비누스": "Jeremiah Corvinus",
- "카리우스": "Karius",
- "카리우스 섭정": "Regent Karius",
+ "카리우스": "Carius",
+ "카리우스 섭정": "Regent Carius",
  "트라톤 국왕": "King Traton",
  "이니그마 여왕": "Queen Enigma",
  "이졸데 여제": "Empress Isolde",
@@ -140,7 +140,7 @@ const novelNames41:Record<string,string>={
  "시트리": "Sitri",
  "멘타트": "Mentat"
 };
-const spellings41:Record<string,string>={"ELTHA Alliance": "Eltha Union", "ELTHA": "Eltha", "Kabila": "Kavila", "KABILA": "KAVILA", "Capasia": "Capacia", "Kapasia": "Capacia", "Velokia": "Bellokia", "Sewikarl": "Seo’yi’kaar", "Ran Eve": "Lahn Ev", "Vincent Di Tommaso": "Vancsang Di Tommaso", "Regent Carius": "Regent Karius", "Holy Gavin Empire": "Holy Gabin Empire", "Krasia Republic": "Krasian Republic", "Sons of Freedom": "Sons of Liberty", "Jiphaeng Flotilla": "Legion of Enforcement", "Enforcement Squadron": "Legion of Enforcement", "Flotilla Jiphaeng": "Legion of Enforcement", "Flottille Jiphaeng": "Legion of Enforcement", "Enforcement Corps": "Legion of Enforcement"};
+const spellings41:Record<string,string>={"ELTHA Alliance": "Eltha Union", "ELTHA": "Eltha", "Kabila": "Kavila", "KABILA": "KAVILA", "Capacia": "Capasia", "Kapasia": "Capasia", "Velokia": "Bellokia", "Sewikarl": "Seo’yi’kaar", "Ran Eve": "Lahn Ev", "Vancsang Di Tommaso": "Vancsang Detomatho", "Vincent Di Tommaso": "Vancsang Detomatho", "Karius": "Carius", "Holy Gavin Empire": "Holy Gabin Empire", "Krasia Republic": "Krasian Republic", "Sons of Liberty": "Sons of Freedom", "Jiphaeng Flotilla": "Legion of Enforcement", "Enforcement Squadron": "Legion of Enforcement", "Flotilla Jiphaeng": "Legion of Enforcement", "Flottille Jiphaeng": "Legion of Enforcement", "Enforcement Corps": "Legion of Enforcement"};
 for(const [key,row] of lookup){
  const name=novelNames41[key];
  if(name){lookup.set(key,[key,name,name,name,name,name,name]);continue}
