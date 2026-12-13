@@ -114,7 +114,38 @@ export function finishMatch(g:Game,m:Match){for(let i=0;i<15000&&!m.finished;i++
 // background: another club's game run by the same engine. It records the result and every box-score line but
 // leaves the user's desk alone (no news line, no round count, no gate entry).
 // A fixture that is already final is never applied twice (retry, refresh, resume): the stale match is dropped.
-export function commitResult(g:Game,m:Match,background=false){const f=g.fixtures.find(f=>f.id===m.fixture)!;if(f.done){if(g.match?.fixture===f.id){g.match=null;g.checkpoint=null;}return;}if(!m.finished)throw Error('아직 경기가 끝나지 않았습니다.');f.done=true;f.score=[...m.score];f.innings=structuredClone(m.innings);f.winner=m.score[0]===m.score[1]?undefined:m.score[0]>m.score[1]?m.home:m.away;
+// Keep the original fixture, player and career objects alive for the engine's caches.
+// Journal only settlement fields, never the entire season for every background match.
+export function commitResult(g:Game,m:Match,background=false){
+ const f=g.fixtures.find(x=>x.id===m.fixture);
+ if(!f||f.done||!m.finished)return postResult(g,m,background);
+ const pool=matchContext(g,m).players;
+ const journal=[...new Set([...m.used.flat(),...Object.keys(m.box)])].map(id=>{
+  const p=pool.get(id)!;if(!p)return;
+  const old={...p,stats:{...p.stats},careerStats:{...p.careerStats}};
+  if(p.pitchUsage)old.pitchUsage=p.pitchUsage.map(x=>({...x}));
+  return ()=>restore(p,old);
+ });
+ function restore<T extends object>(dst:T,src:T){
+  for(const k of Object.keys(dst))if(!(k in src))Reflect.deleteProperty(dst,k);
+  Object.assign(dst,src);
+ }
+ const before={...f},seed=g.seed,world=g.world,records=world?.records,box=structuredClone(m.box);
+ const clubs=[f.home,f.away].map(id=>[id,structuredClone(records?.[id])] as const);
+ const history=g.career.history.map(r=>({...r}));
+ const gate=background?undefined:structuredClone({office:g.office,features:g.managerFeatures,news:g.news,budget:g.teams.find(x=>x.id===f.home)?.budget});
+ try{return postResult(g,m,background);}
+ catch(error){
+  restore(f,before);g.seed=seed;m.box=box;
+  for(const undo of journal)undo?.();
+  if(records)for(const [id,value] of clubs){if(value)records[id]=value;else delete records[id];}
+  if(!world)delete g.world;
+  g.career.history.forEach((r,i)=>restore(r,history[i]));
+  if(gate){const home=g.teams.find(x=>x.id===f.home);if(home&&gate.budget!==undefined)home.budget=gate.budget;g.news=gate.news;g.office=gate.office;g.managerFeatures=gate.features;}
+  throw error;
+ }
+}
+function postResult(g:Game,m:Match,background=false){const f=g.fixtures.find(f=>f.id===m.fixture)!;if(f.done){if(g.match?.fixture===f.id){g.match=null;g.checkpoint=null;}return;}if(!m.finished)throw Error('아직 경기가 끝나지 않았습니다.');f.done=true;f.score=[...m.score];f.innings=structuredClone(m.innings);f.winner=m.score[0]===m.score[1]?undefined:m.score[0]>m.score[1]?m.home:m.away;
  recordFixture(g,f);if(f.winner&&m.decision.winner&&m.decision.loser){let win=m.decision.winner;const ws=stat(m,win);if(ws.outs<((m.regulationInnings??9)<9?12:15)&&[m.used[0][9],m.used[1][9]].includes(win)){const mates=m.used[m.used[0].includes(win)?0:1],candidates=Object.keys(m.pitchCounts).filter(id=>mates.includes(id)&&id!==win).sort((a,b)=>stat(m,b).outs-stat(m,a).outs);if(candidates[0])win=candidates[0];}stat(m,win).w++;stat(m,m.decision.loser).l++;const side=m.home===f.winner?0:1,closer=m.pitchers[side];if(closer!==win&&(Math.abs(m.score[0]-m.score[1])<=3||stat(m,closer).outs>=9))stat(m,closer).sv++;}
  {const players=matchContext(g,m).players;for(const id of new Set([...m.used.flat(),...Object.keys(m.box)])){const p=players.get(id);if(!p)continue;const box=m.box[id];if(box)for(const key of Object.keys(box) as (keyof Stats)[]){if(f.league!=='NAT')p.stats[key]+=box[key];p.careerStats[key]+=box[key];}if(f.league!=='NAT')commitSplits(g,m,p,g.year);recordAppearance(p,f.date,m.pitchCounts[id]||0,box?.pa||0);}}
  for(const rec of g.career.history.filter(r=>r.to===null&&[f.home,f.away].includes(r.team))){if(!f.winner)rec.t++;else if(f.winner===rec.team)rec.w++;else rec.l++;}

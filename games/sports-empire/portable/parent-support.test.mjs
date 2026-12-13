@@ -11,7 +11,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 const here=path.dirname(fileURLToPath(import.meta.url)),root=path.dirname(here),require=createRequire(import.meta.url);
 const esbuild=process.env.PORTABLE_ESBUILD?require(process.env.PORTABLE_ESBUILD):require('esbuild');
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'se-support-')),out=path.join(dir,'bundle.mjs');
-fs.writeFileSync(path.join(dir,'entry.ts'),`export * from ${JSON.stringify(path.join(root,'lib/parent-support.ts'))};export {ensureState,initialState,operate} from ${JSON.stringify(path.join(root,'lib/empire-game.ts'))};export {financeSnapshot} from ${JSON.stringify(path.join(root,'lib/empire-finance.ts'))};export {autoCommitments,creditDividends,readDividends,reconcileCoupons} from ${JSON.stringify(path.join(root,'lib/support-coupons.ts'))};export {EDITION} from ${JSON.stringify(path.join(root,'lib/edition.ts'))};`);
+fs.writeFileSync(path.join(dir,'entry.ts'),`export * from ${JSON.stringify(path.join(root,'lib/parent-support.ts'))};export {ensureState,initialState,operate} from ${JSON.stringify(path.join(root,'lib/empire-game.ts'))};export {financeSnapshot} from ${JSON.stringify(path.join(root,'lib/empire-finance.ts'))};export {cancelCoupon,settleCoupons,couponFeed,autoCommitments,creditDividends,readDividends,reconcileCoupons} from ${JSON.stringify(path.join(root,'lib/support-coupons.ts'))};export {EDITION} from ${JSON.stringify(path.join(root,'lib/edition.ts'))};`);
 await esbuild.build({entryPoints:[path.join(dir,'entry.ts')],outfile:out,bundle:true,format:'esm',platform:'node',tsconfig:path.join(root,'tsconfig.json'),logLevel:'error'});
 const L=await import(pathToFileURL(out).href);fs.rmSync(dir,{recursive:true,force:true});
 const link=(id,budget,extra={})=>({id,game:'touchline-manager',syncedAt:'',origin:'device',snapshot:{sourceOwner:'local-player',slot:1,revision:'r',name:'Club '+id,teamId:'t-'+id,day:'',league:'',budget,currency:'EUR',facilities:{},sandbox:false,mode:'owner',savedAt:'',founded:id==='b'},...extra});
@@ -69,4 +69,23 @@ test('advance: no weekly support return any more, and old saves without support 
  assert.ok(!s.ledger?.some?.(x=>/브랜드·스폰서 배당/.test(x.label||'')),'no weekly return');assert.equal(s.support.returned,0);
  assert.ok(issued(s,'a').length+issued(s,'b').length>0||!L.supportStatus(s).eligible,'advance concludes commitments');
  const sb=group();sb.sandbox=true;sb.cash=0;assert.equal(L.supportStatus(sb).eligible,true,'sandbox: reserve waived');
+});
+
+test('a stale cancellation and a late device receipt reconcile exactly once',()=>{
+ const a=group(),entries=[],book=(l,n)=>entries.push(n);L.autoCommitments(a,book);
+ const b=structuredClone(a),c=issued(a,'a')[0];L.cancelCoupon(a,c.id,book);
+ const r={id:c.id,amount:c.amount,status:'claimed'};
+ b.links[0].snapshot.supportReceipts=[r];L.reconcileCoupons(b,book);
+ a.links[0].snapshot.supportReceipts=[r];L.reconcileCoupons(a,book);L.reconcileCoupons(a,book);
+ assert.equal(c.status,'claimed');assert.deepEqual(entries,[-4e6,-1e6,4e6,-4e6]);
+ assert.throws(()=>L.cancelCoupon(a,c.id,book));
+});
+test('incompatible restored receipts are held, never reissued',()=>{
+ const a=group(),book=()=>{};L.autoCommitments(a,book);const c=issued(a,'a')[0];
+ a.links[0].snapshot.supportReceipts=[{id:c.id,status:'claimed',amount:c.amount+1}];
+ L.reconcileCoupons(a,book);a.week=c.expiresWeek+1;L.settleCoupons(a,book);
+ assert.ok(c.se.hold);assert(!L.couponFeed(a).coupons.some(x=>x.id===c.id));
+ const d=dv('dv-pub-x-2026',2026,300);a.links[0].snapshot.supportDividends=[d,{...d,amount:301}];
+ const cash=[];L.creditDividends(a,(l,x)=>cash.push(x));a.links[0].snapshot.supportDividends=[d];
+ L.creditDividends(a,(l,x)=>cash.push(x));assert.equal(cash.length,0);
 });

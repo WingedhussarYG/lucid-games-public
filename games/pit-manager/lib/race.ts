@@ -82,8 +82,12 @@ export function pitStopLoss(g:Game,team:string){const t=teamOf(g,team),tr=trackO
 // (the last term: pulling away from the 80 km/h pit exit at the race's acceleration limit of 7 m/s per second)
 function event(r:Race,text:string,kind:'race'|'pit'|'flag'|'penalty'|'weather'='race'){r.events.unshift({time:r.elapsed,lap:r.leaderLaps+1,text,kind});if(r.events.length>120)r.events.length=120;}
 export function raceOrder(r:Race){return [...r.cars].sort((a,b)=>{if(a.status==='dsq'&&b.status!=='dsq')return 1;if(b.status==='dsq'&&a.status!=='dsq')return -1;if(a.status==='finished'&&b.status==='finished')return a.finishTime!-b.finishTime!;return b.distance-a.distance;});}
-function availableTyre(c:RaceCar,target:Tyre):Tyre|null{if(c.stock[target]>0)return target;return (['H','M','S','I','W'] as Tyre[]).find(t=>c.stock[t]>0&&((target==='I'||target==='W')?t==='I'||t==='W':t==='S'||t==='M'||t==='H'))??null;}
-function choosePit(c:RaceCar,r:Race,tr:ReturnType<typeof trackOf>):Tyre|null{
+function availableTyre(c:Pick<RaceCar,'stock'>,target:Tyre):Tyre|null{if(c.stock[target]>0)return target;return (['H','M','S','I','W'] as Tyre[]).find(t=>c.stock[t]>0&&((target==='I'||target==='W')?t==='I'||t==='W':t==='S'||t==='M'||t==='H'))??null;}
+export function wetPenalty(tyre:Tyre,wet:number){
+ return tyre==='I'?(wet<.12?8:wet>.8?5:0):tyre==='W'?(wet<.4?13:wet<.7?5:0):wet*35;
+}
+export const queueDelay=(arrival:number,free:number)=>Math.max(0,free-arrival);
+export function choosePit(c:Pick<RaceCar,'strategy'|'tyre'|'lap'|'stock'|'stintLaps'|'used'|'wear'>,r:{weather:{wetness:number};targetLaps:number;kind:string;flag:string},tr:ReturnType<typeof trackOf>):Tyre|null{
  if(c.strategy.pitNext)return availableTyre(c,c.strategy.pitNext);
  if(!c.strategy.autoPit)return null;
  const wet=r.weather.wetness,required:Tyre=wet>.75?'W':wet>.22?'I':c.lap>r.targetLaps*.7?'S':'M';
@@ -104,13 +108,13 @@ export function raceTick(g:Game){const r=g.weekend?.race;if(!r||r.finished)retur
  const prior=[...r.cars].filter(c=>c.status==='running').sort((a,b)=>b.distance-a.distance),old=new Map(r.cars.map(c=>[c.driver,c.distance]));
  for(let index=0;index<prior.length;index++){
   const c=prior[index],d=driverOf(g,c.driver),t=teamOf(g,c.team);c.previousDistance=c.distance;c.nextLine=0;
-  if(c.pit){const p=c.pit;p.elapsed++;const travel=p.duration-3;const entryRun=travel*.5;
+  if(c.pit){const p=c.pit;p.elapsed++;const travel=p.duration-3;const entryRun=p.ready??travel*.5;
    if(p.elapsed>=entryRun&&!p.serviced){c.tyre=p.tyre;c.used.push(p.tyre);c.stock[p.tyre]--;c.wear=100;c.stintLaps=0;c.setsUsed++;c.stops++;c.damage=Math.max(0,c.damage-25);p.serviced=true;}
    let f=p.elapsed<entryRun?p.elapsed/travel:p.elapsed<entryRun+3?.5:(p.elapsed-3)/travel;c.distance=p.entry+(p.exit-p.entry)*clamp(f,0,1);c.speed=p.elapsed>=entryRun&&p.elapsed<entryRun+3?0:80/3.6;
    if(p.elapsed>=p.duration){c.distance=p.exit;c.pit=null;event(r,`${d.short} 피트 아웃 · ${TYRES[c.tyre].name}`,'pit');}
   }else{
    const frac=((Math.max(0,c.distance)%tr.length)/tr.length),profile=tr.profile[Math.floor(frac*tr.profile.length)%tr.profile.length];
-   const wet=r.weather.wetness,wetLoss=c.tyre==='I'?(wet<.12?8:wet>.8?5:0):c.tyre==='W'?(wet<.4?13:wet<.7?5:0):wet*35;
+   const wet=r.weather.wetness,wetLoss=wetPenalty(c.tyre,wet);
    const own=c.team===g.teamId;const pace=paceOffset(c.strategy.pace);
    let lap=paceTime(g,c.driver)+tyreLoss(c.tyre,c.wear)+wetLoss+pace+c.damage*.045+setupLoss(g.weekend!,c.team,c.seat,own)+(c.fuel/100)*1.4;
    const leadership=captainEffects(g,c.team,g.drivers.filter(d=>d.team===c.team),r.cars.filter(x=>x.team===c.team&&x.status==='running').map(x=>x.driver)).leadership;let desired=(tr.length/lap)*profile*(1+leadership*.000035);const ahead=prior[index-1];const gap=ahead?(old.get(ahead.driver)!-old.get(c.driver)!)/Math.max(25,c.speed):10;
@@ -142,7 +146,11 @@ export function raceTick(g:Game){const r=g.weekend?.race;if(!r||r.finished)retur
    if(r.flag==='green'&&random(r)<.000007*hazard){c.status='retired';c.reason=random(r)<.5?'기계 고장':'충돌';c.speed=0;event(r,`${d.short} 리타이어 · ${c.reason}`,'flag');if(random(r)<.7){r.flag=random(r)<.68?'SC':'VSC';r.flagUntil=r.elapsed+(r.flag==='SC'?130:65);r.greenLapClean=false;r.greenStreak=0;event(r,r.flag==='SC'?'세이프티카 출동 · 추월 금지':'버추얼 세이프티카 · 감속','flag');}continue;}
    if(r.flag==='green'&&random(r)<.000003*(c.strategy.pace==='push'?2:1)){c.penalty+=5;event(r,`${d.short} 트랙 리밋 위반 · 5초 페널티`,'penalty');}
    if(wet>.92&&r.flag==='green'&&random(r)<.0008){r.flag='red';r.greenLapClean=false;r.greenStreak=0;r.flagUntil=r.elapsed+150;event(r,'폭우로 레드 플래그. 레이스 일시 중단.','flag');}
-   if(frac<.88&&((c.distance%tr.length)/tr.length)>=.88&&!r.checkered){const tyre=choosePit(c,r,tr);if(tyre){const lapIndex=Math.floor(c.distance/tr.length),entry=lapIndex*tr.length+tr.length*.88,exit=(lapIndex+1)*tr.length+tr.length*.06;const normal=(exit-entry)/(tr.length/Math.max(70,tr.lapTime));const crew=staffSkill(g,t,'pit');const pending=c.penalty-c.penaltyServed;let duration=normal+tr.pitLoss+(100-crew)*.045-(t.facilities.pitCentre-3)*.2+pending;const double=r.cars.find(o=>o.team===c.team&&o.driver!==c.driver&&o.pit&&o.pit.elapsed<o.pit.duration*.6);if(double)duration+=3;duration+=service(g,t,r.initialSeed,c.seat,c.stops);duration=Math.round(duration);c.pit={elapsed:0,duration,entry,exit,tyre,serviced:false};c.distance=entry;c.penaltyServed=c.penalty;c.strategy.pitNext=null;event(r,`${d.short} 피트 인 · ${TYRES[tyre].name}${pending?` · 페널티 ${pending}초 이행`:''}`,'pit');}}
+   if(frac<.88&&((c.distance%tr.length)/tr.length)>=.88&&!r.checkered){const tyre=choosePit(c,r,tr);if(tyre){const lapIndex=Math.floor(c.distance/tr.length),entry=lapIndex*tr.length+tr.length*.88,exit=(lapIndex+1)*tr.length+tr.length*.06;const normal=(exit-entry)/(tr.length/Math.max(70,tr.lapTime));const crew=staffSkill(g,t,'pit');const pending=c.penalty-c.penaltyServed;let duration=normal+tr.pitLoss+(100-crew)*.045-(t.facilities.pitCentre-3)*.2+pending;const serviceDelta=service(g,t,r.initialSeed,c.seat,c.stops);
+     const arrival=(duration-pending-3)*.5,stall=r.cars.find(o=>o.team===c.team&&o.driver!==c.driver&&o.pit)?.pit;
+     const wait=stall?queueDelay(arrival,(stall.ready??(stall.duration-3)*.5)+3-stall.elapsed):0;
+     duration=Math.round(duration+wait+serviceDelta);
+     c.pit={elapsed:0,duration,entry,exit,tyre,serviced:false,ready:arrival+pending+wait+serviceDelta};c.distance=entry;c.penaltyServed=c.penalty;c.strategy.pitNext=null;event(r,`${d.short} 피트 인 · ${TYRES[tyre].name}${pending?` · 페널티 ${pending}초 이행`:''}`,'pit');}}
   }
   c.line+=(c.nextLine-c.line)*.22;
   const lap=Math.floor(Math.max(0,c.distance)/tr.length);

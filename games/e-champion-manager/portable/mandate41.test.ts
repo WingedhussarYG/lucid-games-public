@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {evaluate,record,rulesOf,type Mandate} from '../lib/mandate';
+const d:Mandate&{cashFloor:number}={cashFloor:20,rules:rulesOf({sign:{mode:'auto',years:2,raise:10,total:240},move:{mode:'approve',years:0,raise:0,total:0}})};
+const x={id:'A',person:'Test',date:'2026-02-03',until:'2026-02-03',cash:50,due:20,other:10,wage:110,old:100,years:2,total:240,eligible:true};
+assert.equal(evaluate(d,'sign',x),'auto');
+assert.equal(evaluate(d,'move',x),'approve');
+for(const patch of [{cash:49},{other:11},{years:3},{wage:111},{total:241},{eligible:false},{date:'2026-02-04'},{cash:NaN}])assert.notEqual(evaluate(d,'sign',{...x,...patch}),'auto');
+record(d,'sign',x,'auto');record(d,'sign',x,'auto');assert.equal(d.decisions?.length,1);
+assert.equal(evaluate(JSON.parse(JSON.stringify(d)),'sign',x),'auto');
+console.log('PASS: mandate limits, stale conditions, cash contention, replay');

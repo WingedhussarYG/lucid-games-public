@@ -12,13 +12,14 @@ import type {Game,Player,Team} from './baseball-types';
 import type {CashBook} from './accounting';
 import {payroll,cbtTax} from './finances';
 import {sponsorSchedule} from './support-ledger';
+import {openOffers,reservedTotals} from './offer-ledger';
 import {faCost} from './fa-offers';
 import {talkKind,packageOf} from './trade-talks';
 
-export type OutlookKind='confirmed'|'conditional'|'assumed'|'estimated';
+export type OutlookKind='reserved'|'confirmed'|'conditional'|'assumed'|'estimated';
 export type OutlookLine={id:string;label:string;kind:OutlookKind;months:number[];total:number};
 export type SeasonBurden={season:string;players:number;wages:number;assumed:number;staff:number;tax:number|null};
-export const KIND_LABEL:Record<OutlookKind,string>={confirmed:'확정분',conditional:'조건부',assumed:'가정',estimated:'추정'};
+export const KIND_LABEL:Record<OutlookKind,string>={reserved:'예약액',confirmed:'확정분',conditional:'조건부',assumed:'가정',estimated:'추정'};
 const monthKey=(d:Date)=>d.toISOString().slice(0,7);
 const monthsFrom=(day:string,n:number)=>{const d=new Date(day.slice(0,7)+'-01T12:00:00Z');return [...Array(n)].map((_,i)=>{const x=new Date(d);x.setUTCMonth(d.getUTCMonth()+i);return monthKey(x);});};
 const LEAGUE_SCALE:Record<string,number>={GLB:16e6,JDL:3.4e6,KDL:1.5e6};
@@ -48,6 +49,11 @@ export function cashOutlook(g:Game){
  for(const p of squad){const last=lastPaidMonth(p.contractEnd);months.forEach((m,i)=>{if(opsBooked(m)||m>last)return;if(guaranteed(p))signed[i]-=p.salary/12;else assumed[i]-=p.salary/12;});}
  push('wages','선수 연봉(보장 계약)','confirmed',signed);
  push('wages-assumed','선수 연봉(보장 없는 계약, 계약 연도 말까지 유지 가정)','assumed',assumed);
+ // Reservations restrict spending now. They never change projected cash flow.
+ const held=reservedTotals(g.offerBook,t.id).cash;
+ const pending=openOffers(g.offerBook,{club:t.id}).filter(o=>o.status!=='agreed');
+ const blocked=blank();blocked[0]=-pending.reduce((n,o)=>n+o.reserve.cash,0);
+ push('held','답변 대기 · 역제안','reserved',blocked);
  // MK-03: deals agreed but not yet signed are conditional (they happen only if the user signs before the deadline)
  const agreed=(g.offerBook?.offers||[]).filter(o=>o.club===t.id&&o.status==='agreed'),once=blank(),cond=blank();
  for(const o of agreed){const kind=talkKind(o);if(kind==='fa'){once[0]-=faCost(o.terms.wage,o.terms.years)-o.terms.wage;const last=lastPaidMonth(g.year+o.terms.years-1);months.forEach((m,i)=>{if(!opsBooked(m)&&m<=last)cond[i]-=o.terms.wage/12;});}
@@ -73,7 +79,7 @@ export function cashOutlook(g:Game){
  const run=(flow:number[])=>{let cash=t.budget;return flow.map(x=>cash+=x);};
  // Without a closed ledger month there is no income estimate; a projection would show only the cost side, so none is given.
  const projected=closed.length?run(sum(['confirmed','conditional','assumed','estimated'])):null;
- return {months,lines,balance:t.budget,conditionalEnd:run(sum(['confirmed','conditional'])),confirmedEnd:run(sum(['confirmed'])),projectedEnd:projected,lowest:projected?Math.min(...projected):null,estimatedMonths:closed.length,sandbox:!!g.career.sandbox,taxEstimate};
+ return {months,lines,held,available:t.budget-held,balance:t.budget,conditionalEnd:run(sum(['confirmed','conditional'])),confirmedEnd:run(sum(['confirmed'])),projectedEnd:projected,lowest:projected?Math.min(...projected):null,estimatedMonths:closed.length,sandbox:!!g.career.sandbox,taxEstimate};
 }
 /** Salary commitments by contract year (March to February) for this year and the next two. */
 export function contractBurden(g:Game):SeasonBurden[]{

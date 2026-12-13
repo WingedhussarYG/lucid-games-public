@@ -1,3 +1,5 @@
+import {evaluate,record as recordDecision} from './mandate';
+import {healthAvailable} from './health-adapter';
 // Backlog MK-01 (offer states + reserved budget), MK-02 (staged negotiation, competing offers), MK-04 (price from
 // contract, rights and team need) and AI-01 (multi-year plans of computer-run teams) for Pit Manager, on the shared
 // offer-ledger / player-valuation / club-plan modules.
@@ -182,6 +184,7 @@ export function marketDay(g:Game){
   else if(now.status==='rejected')news(g,`${n} · 거절 · ${REASON_LABEL[now.reason!]}`);
   else news(g,`${n} · 현 소속 팀 합의 · 드라이버 답변 ${now.deadline}까지`);}
  for(const o of openOffers(g.offers)){if(mine(o)){if(o.status==='agreed'&&o.target.startsWith('staff:'))completeStaff(g,o);continue;}aiFollowUp(g,o);}
+ runMandates(g);
  const ex=expireOffers(g.offers,g.day,OFFER_RULES);g.offers=ex.book;for(const o of ex.expired)if(mine(o))news(g,`${nameOf(g,o.target)} · ${STATUS_LABEL.expired} · 예약 해제`);
 }
 /** Season change: offers belong to the season they were made in; every open one closes (reservation released). */
@@ -242,3 +245,26 @@ export function offerPreview(g:Game,d:Driver,x:DriverDeal){
 }
 export const myOffers=(g:Game)=>(g.offers?.offers||[]).filter(o=>o.club===g.teamId).sort((a,b)=>Number(isOpen(b))-Number(isOpen(a))||b.created.localeCompare(a.created));
 export {nameOf as offerTargetName};
+
+// Only a manager can opt in. Read every outstanding reservation again after each signature.
+export function runMandates(g:Game):Game{
+ if(!g.delegation?.rules||g.career?.mode!=='manager')return g;
+ const club=g.teamId;if(!club)return g;
+ const current=()=>(g.offers?.offers||[]).filter(o=>o.club===club&&['pending','countered','agreed'].includes(o.status));
+ for(const item of current()){
+  const o=current().find(v=>v.id===item.id&&v.target===item.target&&v.status==='agreed');
+  if(!o||o.target.startsWith('staff:'))continue;
+  const move=o.seller!=='FREE'&&o.seller!==club,task=move?'move':'sign';
+  if(!g.delegation?.rules?.[task])continue;
+  const p=g.drivers.find(p=>p.id===o.target);if(!p)continue;
+  const other=current().filter(y=>y!==o).reduce((a,y)=>a+y.reserve.cash,0);
+  const due=cashDue(g,club,p,dealOf(o.terms)),cash=g.teams.find(t=>t.id===club)?.budget??-1,years=o.terms.years,wage=o.terms.wage;
+  const x={id:o.id,date:g.day,until:o.expires||o.deadline,person:p.name,cash,due,other,wage,old:p.salary,years,total:due+wage*years,eligible:healthAvailable(g,p)&&(p.team??'FREE')===o.seller};
+  const decision=evaluate(g.delegation,task,x);
+  if(decision!=='auto'){recordDecision(g.delegation,task,x,decision);continue;}
+  try{signDriverOffer(g,o.id);
+   recordDecision(g.delegation!,task,x,'auto');
+  }catch{recordDecision(g.delegation!,task,x,'rules');}
+ }
+ return g;
+}

@@ -8,7 +8,8 @@ import {archiveRetirements} from './retired-footballers';
 import {askingPrice} from './market-value';
 import {ensurePlans,planFit} from './ai-plans';
 
-export type Economy={reviews?:number;week:number;year:number;lastFreeReview?:string;budgets:Record<string,number>;activity:{day:string;player:string;from:string;to:string;fee:number}[]};
+type Review={week:number;league:string;window:number;visits:number;needs:number;priced:number;bids:number;signed:number;free:number;reason:string};
+export type Economy={rotation?:Record<string,Review>;reviews?:number;week:number;year:number;lastFreeReview?:string;budgets:Record<string,number>;activity:{day:string;player:string;from:string;to:string;fee:number}[]};
 const WEEK=604800000;
 const targets={GK:3,DF:8,MF:8,FW:6};
 type Role=keyof typeof targets;
@@ -104,6 +105,7 @@ function matchFreeAgents(g:Game,e:Economy){
    buyer=options.find(({t})=>canSign(atDay,p,t,wage,0,years,bonus))?.t;
    if(buyer){
     e.reviews=Math.max(0,(e.reviews??1)-1);
+    const record=e.rotation?.[buyer.id];if(record)record.free++;
     g={...acquire(atDay,e,p,buyer,wage,0,years,bonus),day:today};
     signed.set(buyer.id,(signed.get(buyer.id)||0)+1);metadata.delete(p.id);
     const group=role(p.pos) as Role,s=summary.get(buyer.id)||emptySquad();s.size++;s.counts[group]++;s.best[group]=Math.max(s.best[group],p.rating);summary.set(buyer.id,s);
@@ -149,23 +151,51 @@ export function settleAiMarket(original:Game):Game{
   }
   e.reviews=Math.min(32,e.reviews+65*7/365);
   const reserved=waiting&&w%4===0?1:0;
-  if(e.reviews<1+reserved)continue;
-  const teams=g.teams.filter(t=>t.id!==g.teamId&&playingClub(t)&&windowOpen(day,t.league)).sort((a,b)=>hash(w+"/"+a.id)-hash(w+"/"+b.id)).slice(0,Math.max(11,Math.ceil(g.teams.length/48)));
+  const open=g.teams.filter(t=>t.id!==g.teamId&&playingClub(t)&&windowOpen(day,t.league));
+  if(!open.length)continue;
   plans=ensurePlans({...g,clubPlans:plans},e.budgets);
   const rosters=squadSummary(g.players),clubsById=new Map(g.teams.map(t=>[t.id,t]));
-  const signed=intake(g,day);
-  for(const t of teams){
-   if(e.reviews<1+reserved)break;
-   if((signed.get(t.id)||0)>=3)continue;
-   const squad=rosters.get(t.id)||emptySquad();if(squad.size>32)continue;
+  const signed=intake(g,day),rotation=e.rotation??={};
+  // One scheduled review per club per window, with a second pass only after the first.
+  // Capacity for reviewing needs is independent of the cash and completed-deal limits.
+  const spans=new Map<string,[number,number]>();
+  function span(l:string):[number,number]{
+   if(!spans.has(l)){
+    const active=(i:number)=>windowOpen(new Date(i*WEEK).toISOString().slice(0,10),l);
+    let start=w,end=w;while(start>w-52&&active(start-1))start--;while(end<w+52&&active(end+1))end++;
+    spans.set(l,[start,end]);
+   }
+   return spans.get(l)!;
+  }
+  let capacity=0;
+  const queue=open.map(t=>{
+   const [start,end]=span(t.league),last=rotation[t.id]?.week??-1,first=last<start;
+   if(first)capacity+=1/(1+end-w);
+   const gap=Object.values(rosters.get(t.id)?.counts??{}).some(x=>!x);
+   return {t,start,end,first,last,gap,tie:hash(w+'/'+t.id)};
+  }).sort((a,b)=>Number(b.first)-Number(a.first)||a.end-b.end||a.last-b.last||Number(b.gap)-Number(a.gap)||a.tie-b.tie);
+  const contracts=new Map(g.finance?.contracts.map(c=>[c.player,c]));
+  const byRole=new Map<Role,Player[]>();
+  for(const p of g.players){const k=role(p.pos) as Role;if(!byRole.has(k))byRole.set(k,[]);byRole.get(k)!.push(p);}
+  const moved=new Set<string>();
+  for(const {t,start} of queue.slice(0,Math.max(11,Math.ceil(capacity)))){
+   const row=rotation[t.id]??={week:w,league:t.league,window:start,visits:0,needs:0,priced:0,bids:0,signed:0,free:0,reason:''};
+   row.week=w;row.window=start;row.visits++;
+   if((signed.get(t.id)||0)>=3){row.reason='intake';continue;}
+   const squad=rosters.get(t.id)||emptySquad();if(squad.size>32){row.reason='full';continue;}
+   if(!(e.budgets[t.id]>0)){row.reason='budget';continue;}
+   if(plans[t.id]?.needs.length)row.needs++;
+   if(e.reviews<1+reserved){row.reason='capacity';continue;}
+   row.reason='no-candidate';
    const plan=plans[t.id],thin=(Object.keys(targets) as Role[]).sort((a,b)=>squad.counts[a]/targets[a]-squad.counts[b]/targets[b])[0];
    // AI-01 + volume: the plan's needs in priority order first, then the thinnest role as an opportunistic signing that
    // still respects the plan's wage room and transfer budget (no plan: the old ranking).
    const roles=[...new Set([...(plan?.needs.filter(n=>n.role in targets).map(n=>n.role as Role)||[]),thin])].slice(0,3);
-   const contracts=new Map(g.finance?.contracts.map(c=>[c.player,c]));
+
    let pick:{p:Player;fee:number}|undefined,need:Role=thin;
    for(const want of roles){need=want;
-   const candidates=g.players.filter(p=>{
+   const candidates=(byRole.get(need)||[]).filter(p=>{
+    if(moved.has(p.id))return false;
     const old=contracts.get(p.id),past=p.age-primeEnd(p);
     if(p.teamId===g.teamId||p.teamId===t.id||['FREE','INT-POOL'].includes(p.teamId)||p.teamId.startsWith('NT:')||p.injury||protectedIds.has(p.id)||role(p.pos)!==need||(rosters.get(p.teamId)?.size||0)<=22||p.value*1.15>(e.budgets[t.id]||0)||old?.loan||old&&Date.parse(day)-Date.parse(old.start)<90*86400000)return false;
     const seller=clubsById.get(p.teamId);
@@ -174,13 +204,16 @@ export function settleAiMarket(original:Game):Game{
    }).sort((a,b)=>(b.rating+(b.age<24?5:0))-(a.rating+(a.age<24?5:0))||hash(a.id+t.id+w)-hash(b.id+t.id+w));
    // AI-01: candidates ranked by the club's plan; MK-04: the fee is the seller's asking price, as for the user.
    const priced=candidates.slice(0,40).map(p=>({p,fee:askingPrice(g,p,t.id).ask})).filter(x=>x.fee<=(e.budgets[t.id]||0));
+   row.priced+=priced.length;if(candidates.length&&!priced.length)row.reason="budget";
    const planned=!!plan?.needs.some(n=>n.role===need);
    const ranked=plan&&planned?priced.map(x=>({...x,s:planFit(plan,{role:need,age:x.p.age,ability:x.p.rating,potential:x.p.potential,wage:offeredWage(x.p),fee:x.fee})})).filter(x=>Number.isFinite(x.s)).sort((a,b)=>b.s-a.s).slice(0,15)
     :priced.filter(x=>!plan||offeredWage(x.p)<=Math.max(plan.wageRoom,0)*1.25&&x.fee<=Math.max(plan.transferBudget,(e.budgets[t.id]||0)*.35)).slice(0,15);
+   if(ranked.length){row.reason='eligibility';row.bids++;}else if(priced.length)row.reason='wage-or-fit';
    pick=ranked.find(x=>canSign(g,x.p,t,offeredWage(x.p),x.fee,x.p.age>primeEnd(x.p)?1:3,0));
    if(pick)break;}
    if(!pick)continue;const p=pick.p;
    g=acquire(g,e,p,t,offeredWage(p),pick.fee,p.age>primeEnd(p)?1:3);
+   row.signed++;row.reason='signed';moved.add(p.id);
    e.reviews-=1;
    squad.size++;squad.counts[need]++;rosters.set(t.id,squad);const seller=rosters.get(p.teamId)!;seller.size--;seller.counts[need]--;
   }

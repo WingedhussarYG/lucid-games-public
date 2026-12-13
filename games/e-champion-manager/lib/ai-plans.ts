@@ -11,19 +11,19 @@
 import {makePlan,planFit,GOAL_LABEL,WHY_LABEL,type ClubPlan,type PlanClub} from './club-plan';
 import {CLUBS,club} from './catalog';
 import {ROLES} from './heroes';
-import {askingFee} from './market-value';
+import {askingFee,contractCost} from './market-value';
 import {devAge,potentialOf} from './player-growth';
 import {rememberDepartingClub} from './player-event-facts';
 import type {GameState,Player,Role} from './types';
 
 export {GOAL_LABEL,WHY_LABEL};
 export const PEAK=25,MAX_SQUAD=9,MIN_SQUAD=5;
-export type AiMove={y:number;d:number;id:string;handle:string;from:string;to:string;fee:number;kind:'sign'|'release'|'renew'};
+export type AiMove={deal?:string;y:number;d:number;id:string;handle:string;from:string;to:string;fee:number;kind:'sign'|'release'|'renew'};
 export type AiClubs={v:1;cash:Record<string,number>;income:Record<string,number>;moves:AiMove[]};
 export const MOVE_LABEL:Record<AiMove['kind'],string>={sign:'영입',release:'방출',renew:'재계약'};
 const dateOf=(s:Pick<GameState,'year'|'day'>,day=s.day)=>new Date(Date.UTC(s.year,0,1+day)).toISOString().slice(0,10);
 export const windowOpen=(day:number)=>day<13||day>=320||(day>=82&&day<92)||(day>=194&&day<202);
-const nextWindow=(day:number)=>windowOpen(day)?day:day<82?82:day<194?194:320;
+export const nextWindow=(day:number)=>windowOpen(day)?day:day<82?82:day<194?194:320;
 const aiClubIds=(s:GameState)=>CLUBS.filter(c=>c.id!==s.club).map(c=>c.id);
 const roster=(s:GameState,id:string)=>s.players.filter(p=>p.team===id&&!(p.loan&&p.loan.owner!==id));
 const payroll=(s:GameState,id:string)=>roster(s,id).reduce((a,p)=>a+p.salary,0);
@@ -48,6 +48,33 @@ export function planFor(s:GameState,id:string):ClubPlan{
  return makePlan(pc,dateOf(s),s.year,3);
 }
 function record(s:GameState,m:Omit<AiMove,'y'|'d'>){const a=aiClubs(s);a.moves=[{y:s.year,d:s.day,...m},...a.moves].slice(0,120);}
+// A rival and a routine AI bid use the same live budget and roster checks.
+export function aiQuote(s:GameState,p:Player,to:string,wage:number,kind:'transfer'|'loan'){
+ const from=p.team,a=aiClubs(s),buyer=club(to);
+ if(!buyer||buyer.guest||to===s.club||from===to||from===s.club||p.loan||p.injuredUntil>s.day+28)return;
+ if(!Number.isFinite(wage)||wage<Math.max(30000,Math.round(p.salary*.8))||wage>5e7)return;
+ if(kind==='loan'&&(!from||s.day>=364))return;
+ if(from&&(!Number.isFinite(a.cash[from])||!roster(s,from).some(q=>q.role===p.role&&q.id!==p.id)))return;
+ const squad=s.players.filter(q=>q.team===to);
+ if(squad.length>=MAX_SQUAD)return;
+ const fee=contractCost(s,p,kind,wage,to),bill=squad.reduce((v,q)=>v+q.salary,0)+wage;
+ if(!(fee>=0&&Number.isFinite(fee)&&a.cash[to]-fee>=bill/4&&bill<=a.income[to]))return;
+ return {from,fee};
+}
+export function settleSigning(s:GameState,p:Player,to:string,wage:number,kind:'transfer'|'loan',deal?:string){
+ const a=aiClubs(s);
+ if(deal&&a.moves.some(m=>m.deal===deal))return false;
+ const q=aiQuote(s,p,to,wage,kind);if(!q)return false;
+ const {fee,from}=q;
+ if(from)a.cash[from]+=fee;
+ a.cash[to]-=fee;
+ if(kind==='loan')p.loan={owner:from,until:Math.min(364,s.day+90),salary:p.salary,contractEnd:p.contractEnd,native:p.native};
+ else rememberDepartingClub(p);
+ p.team=to;p.salary=wage;p.contractEnd=(s.year+2)+'-11-16';p.contractLabel=p.contractEnd;
+ p.native=p.homeRegion===club(to)?.league&&p.native;p.availableDay=nextWindow(s.day);
+ record(s,{id:p.id,handle:p.handle,from,to,fee,kind:'sign',...(deal?{deal}:{})});
+ return true;
+}
 /** Weekly money of every AI club (engine.dayEconomy, every 7th day). */
 export function aiWeek(s:GameState){const a=aiClubs(s);for(const id of aiClubIds(s)){a.cash[id]=Math.round((a.cash[id]??0)+((a.income[id]??350000)-payroll(s,id))/52);
  // finance target: a club in the red with a wage bill above its income lets its most expensive spare player go
@@ -70,17 +97,14 @@ export function aiMarketDay(s:GameState){
    if(p.role!==need.role||p.team===s.club||p.team===id||busy.has(p.id)||p.loan||p.injuredUntil>s.day+28)continue;
    if(p.team&&!club(p.team))continue;
    if(p.team){const sellerDepth=roster(s,p.team).filter(q=>q.role===p.role&&q.id!==p.id).length;if(sellerDepth<1)continue;if(!plan(p.team).sell.includes(p.id)&&sellerDepth<2)continue;}
-   const fee=askingFee(s,p),wage=Math.round(Math.max(30000,p.salary*(p.team?1.1:1))/1000)*1000;
+   const wage=Math.round(Math.max(30000,p.salary*(p.team?1.1:1))/1000)*1000;
+   const fee=contractCost(s,p,"transfer",wage,id);
    const sc=planFit(pl,{role:p.role,age:devAge(s,p),ability:p.rating,potential:potentialOf(p,s),wage:wage/52,fee});
    if(sc>-Infinity&&(!best||sc>best.score))best={p,fee,wage,score:sc};
   }
-  // money: the fee leaves 13 weeks of wages in cash and the new wage bill stays within the yearly income
-  if(!best||(a.cash[id]??0)-best.fee<(payroll(s,id)+best.wage)/4||payroll(s,id)+best.wage>(a.income[id]??350000))continue;
-  const p=best.p,from=p.team;
-  if(from){a.cash[from]=(a.cash[from]??0)+best.fee;plans.delete(from);}
-  a.cash[id]=(a.cash[id]??0)-best.fee;
-  rememberDepartingClub(p as Player&{lastClubId?:string});p.team=id;p.salary=best.wage;p.contractEnd=(s.year+2)+'-11-16';p.contractLabel=p.contractEnd;p.availableDay=nextWindow(s.day);
-  record(s,{id:p.id,handle:p.handle,from,to:id,fee:best.fee,kind:'sign'});moves++;plans.delete(id);
+  if(!best)continue;
+  const from=best.p.team;
+  if(settleSigning(s,best.p,id,best.wage,'transfer')){moves++;plans.delete(id);plans.delete(from);}
  }
  return moves;
 }

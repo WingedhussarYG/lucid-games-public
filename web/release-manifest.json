@@ -52,67 +52,67 @@
       "edition": "public",
       "id": "dugout-manager",
       "title": "Dugout Manager",
-      "version": "v42-public.25",
+      "version": "v42-public.26",
       "kind": "portable",
       "entry": "www/index.html",
-      "bytes": 5275842,
-      "sha256": "5647234256a1c8dbc5b6d2001dec15ac44b4ad69252783071ee6d56085b0ae0e",
-      "file": "dugout-manager-v42-public.25.lgm"
+      "bytes": 5281502,
+      "sha256": "e5321328da2ba0a9430f193b5abbe9328cafce83a4581962f04c5c27711e649a",
+      "file": "dugout-manager-v42-public.26.lgm"
     },
     {
       "edition": "public",
       "id": "e-champion-manager",
       "title": "e-Champion Manager",
-      "version": "v27-public.25",
+      "version": "v27-public.26",
       "kind": "portable",
       "entry": "www/index.html",
-      "bytes": 5155919,
-      "sha256": "c049a653bee9b3437cbee5ca90bca83b4901cb307c46a38b8ac182f037bae32c",
-      "file": "e-champion-manager-v27-public.25.lgm"
+      "bytes": 5160157,
+      "sha256": "8b5a915bb5569b0735d8e1f0576bb5a04a430183783bef420850902997cbf6f9",
+      "file": "e-champion-manager-v27-public.26.lgm"
     },
     {
       "edition": "public",
       "id": "gridiron-manager",
       "title": "Gridiron Manager",
-      "version": "v36-public.26",
+      "version": "v36-public.27",
       "kind": "portable",
       "entry": "www/index.html",
-      "bytes": 7309349,
-      "sha256": "7ed1622b9737022904d1842ed857cfc05cafdcb2fdae7a428ffad6071f5eeb6c",
-      "file": "gridiron-manager-v36-public.26.lgm"
+      "bytes": 7316102,
+      "sha256": "e4d6edd1b5c13bb76419d0fe820cda81b6ed4a3b82c0334a8f3a48f5a56d1d60",
+      "file": "gridiron-manager-v36-public.27.lgm"
     },
     {
       "edition": "public",
       "id": "pit-manager",
       "title": "Pit Manager",
-      "version": "v34-public.25",
+      "version": "v34-public.26",
       "kind": "portable",
       "entry": "www/index.html",
-      "bytes": 2796291,
-      "sha256": "a0d34fc23d71b3627136f4c7cf1240b150ec898c41537a66c45660050e5ac51b",
-      "file": "pit-manager-v34-public.25.lgm"
+      "bytes": 2802206,
+      "sha256": "3fe6feef200a4cf2e49d88215e8f1c46805ee74df6e139de0fc3e8d7c98e6d57",
+      "file": "pit-manager-v34-public.26.lgm"
     },
     {
       "edition": "public",
       "id": "sports-empire",
       "title": "Sports Empire",
-      "version": "v28-public.20",
+      "version": "v28-public.21",
       "kind": "portable",
       "entry": "www/index.html",
-      "bytes": 2580450,
-      "sha256": "845c59c57fcc51fed276a99d592918cf6a83bd2f77e5723f83e5cd8012531121",
-      "file": "sports-empire-v28-public.20.lgm"
+      "bytes": 2580879,
+      "sha256": "bf7686b59537894839f72f22194729ae46fec237515a35e38390dcd91c60fb4c",
+      "file": "sports-empire-v28-public.21.lgm"
     },
     {
       "edition": "public",
       "id": "touchline-manager",
       "title": "Touchline Manager",
-      "version": "v55-public.30",
+      "version": "v55-public.31",
       "kind": "portable",
       "entry": "www/index.html",
-      "bytes": 8410344,
-      "sha256": "dc53de56e458fe5c64d0fa7ed97b42fffb65c558570d134989f02fb09bcdfa36",
-      "file": "touchline-manager-v55-public.30.lgm"
+      "bytes": 8415360,
+      "sha256": "8b4c6bf0a7b56a79669e7b0d38f979fb7b7f88fe979e2a51483f91988f0e6a07",
+      "file": "touchline-manager-v55-public.31.lgm"
     },
     {
       "edition": "public",
@@ -135,9 +135,9 @@
     "catalog.json",
     "chronica-divina-v53-public.16.lgm",
     "colliding-worlds-2.5.2-public.21.lgm",
-    "dugout-manager-v42-public.25.lgm",
-    "e-champion-manager-v27-public.25.lgm",
-    "gridiron-manager-v36-public.26.lgm",
+    "dugout-manager-v42-public.26.lgm",
+    "e-champion-manager-v27-public.26.lgm",
+    "gridiron-manager-v36-public.27.lgm",
     "lucid-games-public-1.4.0-android.apk",
     "lucid-games-public-1.4.0-ios-unsigned.ipa",
     "lucid-games-public-1.4.1-android.aab",
@@ -151,9 +151,9 @@
     "lucid-games-public-1.5.1-macos-arm64.zip",
     "lucid-games-public-1.5.1-macos-x64.zip",
     "lucid-games-public-1.5.1-windows-x64.zip",
-    "pit-manager-v34-public.25.lgm",
-    "sports-empire-v28-public.20.lgm",
-    "touchline-manager-v55-public.30.lgm",
+    "pit-manager-v34-public.26.lgm",
+    "sports-empire-v28-public.21.lgm",
+    "touchline-manager-v55-public.31.lgm",
     "world-of-realms-6.0.2-public.16.lgm"
   ]
 }

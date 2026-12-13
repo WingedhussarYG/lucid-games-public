@@ -90,10 +90,10 @@ export function delegationStop(start:GameState){const known=stopKeys(start),d=de
   if(d.cashFloor>0&&!s.sandbox&&s.cash<d.cashFloor&&start.cash>=d.cashFloor){reason=[{kind:'cash-floor',title:'설정한 최소 잔액 아래',detail:usd(s.cash)}];return true;}
   const fresh=newStops(s,known);if(fresh.length){reason=fresh;return true;}return false;};
  return {test,reason:()=>reason};}
-export function setDelegation(s:GameState,patch:Partial<Delegation['stopOn']>&{cashFloor?:number;rest?:number}){
- const d=delegationOf(s),{cashFloor,rest,...stop}=patch;
+export function setDelegation(s:GameState,patch:Partial<Delegation['stopOn']>&{rules?:Delegation['rules'];cashFloor?:number;rest?:number}){
+ const d=delegationOf(s),{rules,cashFloor,rest,...stop}=patch;
  if(cashFloor!==undefined&&(!Number.isFinite(cashFloor)||cashFloor<0||cashFloor>1e12))throw Error('최소 잔액을 확인하세요.');
  if(rest!==undefined&&(!Number.isInteger(rest)||rest<0||rest>90))throw Error('휴식 기준을 확인하세요.');
- s.delegation={v:1,stopOn:{...d.stopOn,...stop},cashFloor:cashFloor??d.cashFloor,rest:rest??d.rest};
+ s.delegation={...d,...(rules?{rules}:{}),v:1,stopOn:{...d.stopOn,...stop},cashFloor:cashFloor??d.cashFloor,rest:rest??d.rest};
 }
 export {delegationOf};
