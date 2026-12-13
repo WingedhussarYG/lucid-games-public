@@ -1,0 +1,43 @@
+name: Tier integrity through season 20 (public)
+on:
+  push:
+    branches: [qa/public-ladders42]
+permissions: {contents: read}
+jobs:
+  seasons:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 155
+    strategy:
+      fail-fast: false
+      matrix:
+        sport: [touchline]
+    defaults:
+      run:
+        working-directory: tools/release-ci
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Two independent careers
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund --ignore-scripts
+          export TEST_DEPS="$PWD"
+          g="${{ matrix.sport }}"
+          root="$GITHUB_WORKSPACE/games/$g-manager"
+          ln -s "$TEST_DEPS/node_modules" "$root/node_modules"
+          run_career() {
+            case "$g" in
+              pit) args="20 $2 $3" ;;
+              gridiron) args="20 manager $1" ;;
+              *) args="$1 20" ;;
+            esac
+            node check.mjs "$root" "qa42/$g.ts" $args
+          }
+          run_career 0 idle 17 & a=$!
+          run_career 1 spend 88 & b=$!
+          failures=0
+          wait "$a" || failures=$((failures+1))
+          wait "$b" || failures=$((failures+1))
+          exit "$failures"
