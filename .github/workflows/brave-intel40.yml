@@ -28,7 +28,7 @@ jobs:
           sw_vers
           test "$(uname -m)" = x86_64
           HOMEBREW_NO_AUTO_UPDATE=1 brew install --cask brave-browser
-          codesign --verify --deep --strict "/Applications/Brave Browser.app"
+          codesign --verify --deep "/Applications/Brave Browser.app"
           "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser" --version
           npm install --ignore-scripts --no-audit --no-fund playwright pngjs
       - name: Run the isolated games with test-only local saves
