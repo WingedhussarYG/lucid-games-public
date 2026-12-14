@@ -1,4 +1,4 @@
-name: Publish Court Manager 1.0
+name: Publish Court Manager 1.1
 on:
   push:
     branches: [main]
@@ -23,8 +23,9 @@ jobs:
           mkdir "$RUNNER_TEMP/modules"
           gh release download public-latest -p '*.lgm' -D "$RUNNER_TEMP/modules"
           node games/court-manager/verify-aliases.mjs
-          node games/court-manager/test.mjs
-          gh release download public-latest -p 'lucid-games-public-1.6.1-*.zip' -D "$RUNNER_TEMP/desktop"
+          (cd games/court-manager && npm test)
+          gh release download public-latest -p 'lucid-games-public-1.6.2-*.zip' -D "$RUNNER_TEMP/desktop"
+          gh release download public-latest -p 'lucid-games-public-1.5.2-*' -D "$RUNNER_TEMP/mobile"
           rm -f "$RUNNER_TEMP"/modules/court-manager-*.lgm
           (cd games/court-manager && npm ci)
           python3 tools/pack-game.py court-manager "$RUNNER_TEMP/modules"
@@ -35,13 +36,14 @@ jobs:
           if row['sha256'] != json.load(open('web/catalog.json'))['games']['court-manager']['approvedSha256']:
               raise SystemExit('Unreviewed build')
           PYTHON
-          python3 tools/release.py --modules "$RUNNER_TEMP/modules" --desktop "$RUNNER_TEMP/desktop" --output "$RUNNER_TEMP/release" --require-all --ready-only --link
+          python3 tools/release.py --modules "$RUNNER_TEMP/modules" --desktop "$RUNNER_TEMP/desktop" --mobile "$RUNNER_TEMP/mobile" --output "$RUNNER_TEMP/release" --require-all --ready-only --link
           (cd web && npm ci && python3 build.py --modules "$RUNNER_TEMP/modules" --require-all)
           (cd games/court-manager/dist && cp Court-Names-public.json mod.json && zip -q Court-Names-public.zip mod.json && zip -q "$RUNNER_TEMP/release/Court-Manager-public.zip" Court-Manager-public.html Court-Names-public.json Court-Names-public.zip -j "$RUNNER_TEMP"/modules/court-manager-*.lgm)
           cp games/court-manager/dist/Court-Manager-public.html "$RUNNER_TEMP/release/"
       - name: Publish updated modules, verified launchers, source and catalogue
         run: |
           set -euo pipefail
+          test "$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)" = "$GITHUB_SHA"
           cd "$RUNNER_TEMP/release"
           export GH_REPO="$GITHUB_REPOSITORY"
           gh release upload public-latest court-manager-*.lgm Court-Manager-public.html Court-Manager-public.zip --clobber
@@ -49,3 +51,10 @@ jobs:
           gh release view public-latest --json assets --jq '.assets[] | select(.name!="SHA256SUMS.txt") | select(.digest!=null) | [.digest,.name] | @tsv' | sed 's/^sha256://;s/	/  /' | sort -k2 > SHA256SUMS.txt
           grep -q 'court-manager-' SHA256SUMS.txt
           gh release upload public-latest SHA256SUMS.txt --clobber
+
+  web:
+    needs: publish
+    uses: ./.github/workflows/website.yml
+    with:
+      deploy: true
+      tag: public-latest

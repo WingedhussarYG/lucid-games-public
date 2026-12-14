@@ -25,6 +25,7 @@ function rotate(m){
  let p=team[j];if(!eligible(p,m)||used.includes(j)||!allowed(m,k,used,j))continue
  let want=p.minutes*m.elapsed/(m.r.duration*m.r.periods),fit=Math.abs(p.pos-i)
  let s=p.rating*.52-fit*13+p.energy*.34+(p.start?6:0)+clamp(want-p.stat.sec/60,-5,6)*4.8+(p.minutes?0:-100)
+ if(p.ramp&&p.stat.sec>=60*(p.ramp===3?12:p.ramp===2?18:24))s-=400
  if(m.elapsed===0&&p.start)s+=100
  if(late&&p.close)s+=24
  if(!late&&p.stat.pf>=Math.ceil(m.q*m.r.limit/m.r.periods))s-=17
@@ -100,7 +101,7 @@ export function step(m,log=true){
  p.stat.pts+=pts;m.score[a]+=pts
  for(let k=0;k<2;k++){let delta=k===a?pts:-pts;for(let j of m.five[k])m.players[k][j].stat.pm+=delta
  if(log){let key=m.five[k].slice().sort((u,v)=>u-v).join('-'),g=m.groups[k][key]??={sec:0,pm:0};g.sec+=elapsed;g.pm+=delta}}
- let e={q:quarter,left:m.left,clock:Math.max(0,m.clock),elapsed,a,i,h,who:p.id,def:d.id,event,pts,x,z,shot,three,ft,fta,rebound,assist,score:[...m.score],five:m.five.map(f=>[...f])}
+ let e={scheme:[A.attack,B.def],q:quarter,left:m.left,clock:Math.max(0,m.clock),elapsed,a,i,h,who:p.id,def:d.id,event,pts,x,z,shot,three,ft,fta,rebound,assist,score:[...m.score],five:m.five.map(f=>[...f])}
  if(log)m.events.push(e)
  m.ball=go;m.clock=go===a?Math.max(m.r.reset,rebound?0:m.clock):m.r.clock
  if(!m.left){
@@ -118,3 +119,22 @@ export function step(m,log=true){
 export function finish(m,log=true){while(!m.done)step(m,log);return m}
 export const winner=m=>m.forfeit==null?+(m.score[1]>m.score[0]):1-m.forfeit
 
+
+export function report(m,k){
+ const zones=seq(3,()=>[0,0]),periods={},loss=[0,0,0],actions={}
+ for(const e of m.events){
+  if(e.a!==k)continue
+  periods[e.q]=(periods[e.q]||0)+e.pts
+  if(e.shot){
+   const a=zones[e.three?2:Math.hypot(12.4-Math.abs(e.x),e.z)<2?0:1]
+   a[1]++;if(e.pts-e.ft>0)a[0]++
+  }
+  const ix=['steal','violation','turnover'].indexOf(e.event)
+  if(ix>=0)loss[ix]++
+  if(e.scheme){
+   const key=e.scheme.join('-'),item=actions[key]??={n:0,pts:0,to:0}
+   item.n++;item.pts+=e.pts;item.to+=+(ix>=0)
+  }
+ }
+ return {zones,periods,loss,actions}
+}

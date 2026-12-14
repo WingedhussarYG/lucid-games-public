@@ -189,3 +189,34 @@ orb|공격 리바운드|Offensive rebounds|攻撃リバウンド|进攻篮板|Re
 drb|수비 리바운드|Defensive rebounds|守備リバウンド|防守篮板|Rebote defensivo|Defensivrebound|Rebond défensif
 box|박스아웃|Box out|ボックスアウト|卡位|Cierre|Ausboxen|Écran retard`.split('\n')){let [k,...v]=row.split('|');dict[k]=v}
 dict.confRound=['콘퍼런스 토너먼트','Conference tournament','地区大会','分区锦标赛','Torneo regional','Konferenzturnier','Tournoi de conférence']
+
+for(const row of `vacancy|포지션 보강|Depth alert|補強候補|补强建议|Refuerzos|Kaderlücke|Renforts
+meeting|개별 면담|Private meeting|個別面談|个人会谈|Reunión|Gespräch|Entretien
+pledgedMin|3경기 평균 15분 약속|Promise 15 min over 3 games|3試合平均15分を約束|承诺3场场均15分钟|Prometer 15 min en 3 partidos|15 Min. über 3 Spiele zusagen|Promettre 15 min sur 3 matchs
+abroad|외국인 추천|International target|外国人候補|外援推荐|Extranjero|Ausland|Cible étrangère
+fullLoad|출전 제한 해제|Full clearance|制限解除|解除限制|Alta total|Voll belastbar|Reprise complète
+safeCare|단계별 재활|Gradual return|段階的復帰|逐步复出|Retorno gradual|Schonung|Retour progressif
+fastCare|조기 복귀 · 재발 위험|Early return · relapse risk|早期復帰・再発リスク|提前复出 · 复发风险|Regreso con riesgo|Frühe Rückkehr · Risiko|Retour anticipé · risque
+fitScore|영입 우선도|Priority|優先度|优先级|Prioridad|Priorität|Priorité
+compare|후보 비교|Compare prospects|候補比較|候选对比|Comparar|Vergleich|Comparer
+months|개월 전|months left|か月前|个月前|meses|Monate|mois
+closeGame|접전의 승부처를 어떻게 보셨나요?|What decided this close game?|接戦の分かれ目は？|胶着比赛的关键是什么？|¿Qué decidió el partido?|Was entschied das enge Spiel?|Qu’est-ce qui a fait la différence ?
+injuryQ|부상이 생긴 선수단을 어떻게 이끌겠습니까?|How will you respond to the injury?|負傷への対応は？|如何应对伤病？|¿Cómo hará frente a la lesión?|Wie reagieren Sie auf den Ausfall?|Comment gérer cette blessure ?
+workload|관찰 일정|Scouting queue|視察予定|考察计划|Seguimiento|Beobachtung|Suivi
+depthPlan|포지션별 가용 인원|Available by position|出場可能人数|各位置可用人数|Disponibles|Einsatzbereit|Joueurs disponibles`.split('\n')){let [k,...v]=row.split('|');dict[k]=v}
+for(const row of `commitments|향후 4년 지출 계획|Four-year commitments|4年分の支出|四年支出|Gastos a 4 años|Vierjahresplan|Dépenses sur 4 ans
+tax|사치세|Luxury tax|贅沢税|奢侈税|Impuesto de lujo|Luxussteuer|Taxe de luxe
+guarantee|방출 잔여 부담|Dead cap|残留負担|裁员负担|Carga residual|Restlast|Charge résiduelle
+room|잔여 한도|Cap room|残額|剩余额度|Margen|Spielraum|Marge
+bird|장기 보유 예외|Bird exception|長期保有例外|长期续约特例|Excepción Bird|Bird-Ausnahme|Exception Bird
+restricted|신인 재계약 대상|Rookie renewal|新人再契約|新秀续约|Renovación novato|Rookie-Vertrag|Renouvellement débutant`.split('\n')){let [k,...v]=row.split('|');dict[k]=v}
+for(const row of `recruit|모집 잔여 예산|Recruiting balance|募集残高|招募余额|Saldo de captación|Rekrutierungsbudget|Solde du recrutement
+jobChange|대학을 떠나 프로 단장으로 이직|Leave campus for a pro GM job|大学を去りプロGMへ|离校出任职业总经理|Pasar a gerente profesional|Zum Profi-GM wechseln|Devenir directeur pro
+contact|접촉|Contact|接触|接触|Contactar|Kontakt|Contact
+visit|학교 방문|Campus visit|学校訪問|校园访问|Visita|Besuch|Visite
+aid|지원 제안|Offer aid|支援提案|提供资助|Ofrecer ayuda|Förderangebot|Proposer une aide
+verbal|입학 의사 확인 · 등록 대기|Verbal commitment · enroll|入学内諾・登録待ち|口头承诺 · 待注册|Compromiso verbal|Mündliche Zusage|Accord verbal
+declined|다른 학교 선택|Chose another school|他校を選択|选择其他学校|Eligió otra escuela|Andere Schule gewählt|Autre école choisie`.split('\n')){let [k,...v]=row.split('|');dict[k]=v}
+dict.paint=['골밑','At rim','ゴール下','篮下','Bajo el aro','Am Korb','Sous le panier']
+dict.eventsCount=['플레이','Plays','プレー','回合','Jugadas','Spielzüge','Actions']
+dict.selectLeague=['리그 선택','Choose a league','リーグ選択','选择联赛','Elegir liga','Liga wählen','Choisir une ligue']
