@@ -1,41 +1,69 @@
-name: Verify night mode launchers
+# DRAFT. Builds the Flutter launcher from source: Android APK + AAB on Ubuntu, unsigned iOS IPA on macOS.
+# Release signing for Android is injected from secrets; without them the APK is signed with the debug key
+# (installable for testing, not suitable for store distribution). The iOS IPA is unsigned: it has to be
+# signed by the person who installs it (personal signing) or by a later signing job.
+name: Mobile launchers
 on:
+  workflow_dispatch:
   push:
     branches: ['qa/appearance43']
 permissions:
   contents: read
+env:
+  FLUTTER_VERSION: '3.29.3'
+  LUCID_PUBLIC_REPOSITORY: ${{ github.repository }}
+  LUCID_PUBLIC_ORIGIN: ${{ vars.LUCID_PUBLIC_ORIGIN }}
 jobs:
-  desktop:
-    name: Desktop launchers
+  android:
     runs-on: ubuntu-24.04
+    defaults:
+      run: { working-directory: launcher-mobile }
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: '3.12' }
-      - uses: actions/setup-node@v4
-        with: { node-version: '22' }
-      - name: Download the pinned Electron archives
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: '${{ env.FLUTTER_VERSION }}', channel: stable, cache: true }
+      - name: Site settings
+        id: site
+        working-directory: .
+        run: python3 tools/site-settings.py >> "$GITHUB_OUTPUT"
+      - name: Release keystore (only when the secret exists)
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
         run: |
-          mkdir -p "$RUNNER_TEMP/electron"
-          python3 - "$RUNNER_TEMP/electron" <<'PY'
-          import json, sys, urllib.request
-          lock = json.load(open('launcher-desktop/runtime-lock.json'))
-          for a in lock['archives']:
-              url = f"https://github.com/electron/electron/releases/download/v{lock['electron']}/{a['file']}"
-              print(url); urllib.request.urlretrieve(url, f"{sys.argv[1]}/{a['file']}")
-          PY
-      - name: Package and verify (sizes and SHA-256 of the runtimes are checked by the packer)
+          if [ -n "$ANDROID_KEYSTORE_B64" ]; then
+            umask 077; printf '%s' "$ANDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "LUCID_ANDROID_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          else
+            echo 'No release keystore: the APK is signed with the debug key.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - run: python3 tools/verify_ci_shell.py
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - name: Include Maven Central for the Flutter Gradle plugin
         run: |
-          python3 launcher-desktop/package.py --runtimes "$RUNNER_TEMP/electron" --output "$RUNNER_TEMP/desktop" --jobs 2
-          python3 launcher-desktop/verify-release.py --packages "$RUNNER_TEMP/desktop"
+          mkdir -p ~/.gradle/init.d
+          echo 'beforeSettings { settings -> settings.pluginManagement.repositories { mavenCentral(); google(); gradlePluginPortal() } }' > ~/.gradle/init.d/central.gradle
+      - name: Build APK and AAB
+        env:
+          LUCID_ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          LUCID_ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          LUCID_ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          defs="--dart-define=LUCID_PUBLIC_ORIGIN=${{ steps.site.outputs.origin }} --dart-define=LUCID_PUBLIC_REPOSITORY=${{ steps.site.outputs.repository }}"
+          flutter build apk --release $defs
+          flutter build appbundle --release $defs
+          mkdir -p "$RUNNER_TEMP/mobile"
+          cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/mobile/lucid-games-public-${{ steps.site.outputs.mobile }}-android.apk"
+          cp build/app/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/mobile/lucid-games-public-${{ steps.site.outputs.mobile }}-android.aab"
+          python3 tools/verify_ci_shell.py "$RUNNER_TEMP/mobile/lucid-games-public-${{ steps.site.outputs.mobile }}-android.apk"
+      - name: Remove the keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
       - uses: actions/upload-artifact@v4
         with:
-          name: desktop
-          path: ${{ runner.temp }}/desktop/*.zip
+          name: mobile-android
+          path: ${{ runner.temp }}/mobile/*
           if-no-files-found: error
           compression-level: 0
-
-
-  mobile:
-    uses: ./.github/workflows/mobile.yml
-    secrets: inherit
