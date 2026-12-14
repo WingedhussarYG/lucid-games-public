@@ -1,0 +1,42 @@
+name: Publish validated Court Manager mobile launchers
+on:
+  push:
+    branches: [main]
+    paths: ['desktop-release/court-mobile.request']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+concurrency: release-public-latest
+jobs:
+  mobile:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Confirm mobile builds and commit
+        run: |
+          set -euo pipefail
+          test "$(gh run view 49276070485 --json headSha --jq .headSha)" = "8cc8dfbc1352ded0fbb07747f159e44c69512385"
+          gh run view 49276070485 --json jobs --jq '.jobs[] | select(.conclusion=="success") | .name' > "$RUNNER_TEMP/passed"
+          grep -Fx 'mobile / android' "$RUNNER_TEMP/passed"
+          grep -Fx 'mobile / ios' "$RUNNER_TEMP/passed"
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 49276070485
+          github-token: ${{ github.token }}
+          pattern: mobile-*
+          path: ${{ runner.temp }}/mobile
+          merge-multiple: true
+      - name: Check and publish APK, AAB and unsigned IPA
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/mobile"
+          for file in lucid-games-public-1.5.0-android.apk lucid-games-public-1.5.0-android.aab lucid-games-public-1.5.0-ios-unsigned.ipa; do
+            python3 launcher-mobile/tools/verify_ci_shell.py "$dir/$file"
+          done
+          gh release upload public-latest "$dir"/lucid-games-public-1.5.0-* --clobber
+          gh release view public-latest --json assets --jq '.assets[] | select(.name!="SHA256SUMS.txt") | select(.digest!=null) | [.digest,.name] | @tsv' | sed 's/^sha256://;s/\t/  /' | sort -k2 > SHA256SUMS.txt
+          grep -q '1.5.0-android.apk' SHA256SUMS.txt
+          gh release upload public-latest SHA256SUMS.txt --clobber
