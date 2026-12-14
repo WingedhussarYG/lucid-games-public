@@ -31,7 +31,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with: &checkout
           persist-credentials: false
           sparse-checkout: |
@@ -39,20 +39,21 @@ jobs:
             launcher-desktop/app
             launcher-mobile
             games/court-manager
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with: &node
           node-version: '24'
           package-manager-cache: false
       - name: Verify the complete public site without deployment credentials
         working-directory: web
         env: &build
+          WRANGLER_SEND_METRICS: 'false'
           RELEASE_TAG: ${{ inputs.tag || 'public-latest' }}
         run: &build_site |
           set -euo pipefail
           node ../games/court-manager/verify-aliases.mjs
           npm ci --ignore-scripts --no-audit --no-fund
           python3 tools/release-site.py build
-          ../web/node_modules/.bin/wrangler deploy --dry-run --config dist/wrangler.jsonc --outdir "$RUNNER_TEMP/check-worker"
+          node_modules/.bin/wrangler deploy --dry-run --config dist/wrangler.jsonc --outdir "$RUNNER_TEMP/check-worker"
   publish:
     if: >-
       github.repository == 'WingedhussarYG/lucid-games-public' &&
@@ -62,9 +63,9 @@ jobs:
     timeout-minutes: 20
     environment: public-web
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with: *checkout
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with: *node
       - name: Assemble only approved public release files
         working-directory: web
