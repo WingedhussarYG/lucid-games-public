@@ -44,7 +44,7 @@ jobs:
       - name: Include Maven Central for the Flutter Gradle plugin
         run: |
           mkdir -p ~/.gradle/init.d
-          echo 'beforeSettings { settings -> settings.pluginManagement.repositories { mavenCentral(); google(); gradlePluginPortal() } }' > ~/.gradle/init.d/central.gradle
+          cp ../.github/central43.gradle ~/.gradle/init.d/central.gradle
       - name: Build APK and AAB
         env:
           LUCID_ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}

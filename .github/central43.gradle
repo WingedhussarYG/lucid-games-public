@@ -1,0 +1,12 @@
+def centralMirror = "https://maven-central.storage-download.googleapis.com/maven2/"
+beforeSettings { s ->
+  s.pluginManagement.repositories {
+    maven { url = uri(centralMirror) }
+    google()
+    gradlePluginPortal()
+  }
+}
+allprojects { p ->
+  p.buildscript.repositories { maven { url = uri(centralMirror) }; google() }
+  p.repositories { maven { url = uri(centralMirror) }; google() }
+}
