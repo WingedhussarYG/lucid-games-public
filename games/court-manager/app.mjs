@@ -107,10 +107,10 @@ function medical(){return grid(panel(T('training'),line(T('load'),opts('load',['
 function finance(){
  let t=me(s)
  return futureBudget()+grid(panel(T('finance'),line(T('cash'),money(cash(s)))+line(T('cap'),money(payroll(s))+' / '+money(cap(s)))+line(T('price'),opts('price',['—','$15','$30','$45','$60'],s.price))+line(T('sponsor'),opts('sponsor',W.arenas.slice(0,4),s.sponsor))+Object.entries(t.facilities).map(([k,n])=>line(T(k)+'　Lv.'+n,s.builds.some(b=>b.key===k)?s.builds.find(b=>b.key===k).left+'D':btn('facility:'+k,'＋ '+money(n*.35),'',n>=6))).join('')+
- (s.career.clubJob?line('Sports Empire',btn('support','↻')+btn('dividend',T('dividend'),'primary',s.phase!=='off'))+coupons():'') ),panel(T('history'),s.ledger.map(([y,d,k,v])=>line(y+' D'+d+'　'+T(k),money(v))).join('')))
+ (s.career.clubJob?line('Sports Empire',btn('support','↻')+btn('dividend',T('dividend'),'primary',s.phase!=='off'||s.parentSupport.dividends.some(x=>x.season===s.year)))+coupons():'') ),panel(T('history'),s.ledger.map(([y,d,k,v])=>line(y+' D'+d+'　'+T(k),money(v))).join('')))
 }
 function coupons(){return (feed?.coupons||[]).filter(validCoupon).map(c=>line(money(c.amount/1e6),btn('claim:'+feed.coupons.indexOf(c),'✓')+btn('decline:'+feed.coupons.indexOf(c),'×'))).join('')}
-function validCoupon(c){return s.career.clubJob&&c.game===s.gameId&&c.edition===S.edition&&c.mode===S.mode&&c.status==='pending'&&c.clubId===s.teamId&&c.slot===S.active&&c.currency==='USD'&&c.expiresWeek>=feed.issuer.week&&Number.isSafeInteger(c.amount)&&c.amount>0&&!s.parentSupport.receipts.some(v=>v.id===c.id)}
+function validCoupon(c){return W.supportEligible(s,c,feed?.issuer?.week)}
 function ntTable(){return !s.nat?empty():table(['','name','OVR',''],W.ntPool(s).map(p=>[pos[p.pos],pn(p),p.rating,btn('call:'+p.id,s.call.includes(p.id)?'●':'○')]))}
 function leaguePage(){
  return grid(panel(league(s.l),table(['#','team','W','L','PF','PA','±'],W.standings(s).map((t,i)=>[i+1,(t.id===s.teamId?'◆ ':'')+name(t),t.w,t.l,t.pf,t.pa,t.pf-t.pa])),'short'),panel(T('history'),s.history.map(h=>line(h.year+' #'+h.rank,h.honours.map(x=>mapped(x[2])).join(' · '))).join('')+s.alumni.slice(0,40).map(p=>'<details><summary>'+line(pn(p),T(p.dest)+'　'+p.pts+' PTS'+(p.pro?' → '+name(W.list(p.pro.league||'US').find(t=>t.id===p.pro.team))+(p.pro.pick?' #'+p.pro.pick:'')+' · '+p.pro.gp+' GP / '+p.pro.pts+' PTS':''))+'</summary>'+seasonsTable(p)+'</details>').join(''))+panel(T('season'),s.results.map(([d,t,x,w])=>line('D'+d+' • '+mapped(t),x+' '+(w?'W':'L'))).join(''),'short'))
@@ -171,7 +171,7 @@ function page(){
  case 'league':return worldView()+careerBoard()+(college(s)?admissions():'')+campusArchive()+leaguePage()+reportPage()+cupResults()
  case 'national':return panel(T('national')+' • '+country(s.nat||'KR')+' '+s.call.length+'/12',btn('selectNT',T('auto'))+ntTable())
  case 'review':return review()
- case 'settings':return panel(T('settings')+'　'+S.edition+' · '+T(S.mode)+'　v1.6',careerList()+fileInput()+btn('undo',T('restore'),'',!backup)+btn('new',T('new'))+line('MOD',btn('mod','＋ JSON')+btn('clearMods','↺')+'<input id="modfile" type="file" hidden accept=".json">')+line('MOD',mods.map(x=>esc(x.id)+' '+esc(x.version)).join(', ')||'—'))
+ case 'settings':return panel(T('settings')+'　'+S.edition+' · '+T(S.mode)+'　v1.7',careerList()+fileInput()+btn('undo',T('restore'),'',!backup)+btn('new',T('new'))+line('MOD',btn('mod','＋ JSON')+btn('clearMods','↺')+'<input id="modfile" type="file" hidden accept=".json">')+line('MOD',mods.map(x=>esc(x.id)+' '+esc(x.version)).join(', ')||'—'))
  case 'match':return match()
  }
 }
@@ -195,7 +195,7 @@ function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(
 async function persist(n=S.active){if(!s)return;try{s.mods=mods.map(m=>[m.id,m.version]);await S.save(s,n)}catch(e){toast(T('invalid'));console.error(e);throw e}}
 function go(k){if(k!==tab){position=filter='all';focus=0}tab=k;running=false;scrollTo(0,0)}
 function guard(n){return !S.slots.some(x=>x.slot===n)||confirm(T('overwrite')+' #'+n+'?')}
-function reset(x){s=W.upgrade(x);backup=feed=null;go('home');position=filter='all';focus=rotation=0}
+function reset(x){foreignClub=foreignSlot=0;worldLeague='';s=W.upgrade(x);backup=feed=null;go('home');position=filter='all';focus=rotation=0}
 function val(id){return $(id)?.value}
 async function action(a){
  let [k,arg]=a.split(':'),j=Number(arg),p=s?.roster.find(x=>x.id===j),q=s?.pool.find(x=>x.id===j),m=s?.live,ok=true,dirty=false
@@ -231,7 +231,8 @@ async function action(a){
  go(tab==='match'?'review':'home');side=s.last?.k||0;backup=null;dirty=true;break}
  case 'year':W.rollover(s);go('home');dirty=true;break
  case 'alum':go('roster');focus=j;break
- case 'player':case 'target':focus=j;break
+ case 'player':focus=j;break
+ case 'target':if(tab!=='market')go('market');focus=j;break
  case 'dismiss':focus=0;break
  case 'startFive':case 'close':{let key=k==='startFive'?'start':'close';if(!p[key]&&s.roster.filter(x=>x[key]).length>=5){let old=s.roster.find(x=>x[key]&&x.pos===p.pos)||s.roster.filter(x=>x[key]).at(-1);old[key]=false}p[key]=!p[key];dirty=true;break}
  case 'exercise':dirty=ok=W.exercise(s,p);break
@@ -239,6 +240,7 @@ async function action(a){
  case 'swap':ok=W.swap(s,j,+val('moveOut'));dirty=ok;break
  case 'offer':backup=structuredClone(s);ok=W.deal(s,[+val('give'),+val('extraGive')].filter(Boolean).map(id=>s.roster.find(p=>p.id===id)),s.teams.filter(t=>t.id!==s.teamId)[rotation],[+val('take'),+val('extraTake')].filter(n=>n>=0),+val('pick'),+val('protection')>=0?+val('protection'):null);dirty=true;if(ok)go('roster');break
  case 'sign':backup=structuredClone(s);{let result=W.sign(s,q,+val('mult'),+val('years')||1,$('option')?.checked||false,val('termType')||'standard');toast(T(result));if(result==='signed')go('roster');dirty=true}break
+ case 'nilAccept':case 'fileNIL':case 'appearance':dirty=ok=W.nilAction(s,p,k==='nilAccept'?'accept':k);break
  case 'transfer':case 'retain':dirty=ok=W.transfer(s,p,k==='retain');break
  case 'combine':dirty=ok=W.combine(s,p);break
  case 'declare':dirty=ok=W.declare(s,p);break
@@ -264,9 +266,15 @@ async function action(a){
  case 'selectNT':W.selectNT(s);dirty=true;break
  case 'call':{let id=Number.isFinite(j)?j:arg;if(s.call.includes(id))s.call=s.call.filter(i=>i!==id);else if(s.call.length<12)s.call.push(id);else ok=false;dirty=true;break}
  case 'support':feed=S.boot?await S.request('/api/court-support'):null;if(!coupons())toast(T('empty'));break
- case 'claim':case 'decline':{let c=feed.coupons[j];if(validCoupon(c)){s.parentSupport.receipts.push({id:c.id,status:k==='claim'?'claimed':'declined',amount:c.amount,purpose:c.purpose});if(k==='claim')W.ledger(s,c.amount/1e6,'revenue');dirty=true}break}
- case 'dividend':{let list=s.parentSupport.dividends,amount=Math.floor(Math.max(0,cash(s)-payroll(s)*.1)*50000)
- if(amount>0&&s.career.clubJob&&s.phase==='off'&&!list.some(x=>x.season===s.year)){list.push({id:'dv-'+(S.edition==='public'?'pub':'prv')+'-'+s.careerId+'-'+s.year,kind:'dividend',amount,season:s.year,currency:'USD',edition:S.edition,game:s.gameId,mode:S.mode,clubId:s.teamId});W.ledger(s,-amount/1e6,'dividend');dirty=true}else ok=false;break}
+ case 'claim':case 'decline':{
+  const old=feed?.coupons?.[j]
+  feed=S.boot?await S.request('/api/court-support'):null
+  const current=feed?.coupons?.find(x=>x.id===old?.id&&x.amount===old.amount&&x.purpose===old.purpose)
+  dirty=ok=W.paySupport(s,current,feed?.issuer?.week,k==='claim')
+  if(ok)backup=null
+  break
+ }
+ case 'dividend':dirty=ok=W.dividend(s);if(ok)backup=null;break
  }
  if(!ok)toast(T('ineligible'))
  if(dirty)await persist()
@@ -294,7 +302,9 @@ root.onchange=async e=>{
  if(id==='filter')filter=v
  if(id==='pos')position=v
  if(id==='sort')scoutSort=v
- if(id==='worldLeague')worldLeague=v
+ if(id==='worldLeague'){worldLeague=v;foreignClub=foreignSlot=0}
+ if(id==='foreignClub'){foreignClub=+v;foreignSlot=0}
+ if(id==='foreignSlot')foreignSlot=+v
  if(id==='peer')rotation=+v
  if(id==='job')s.roster.find(p=>p.id===focus).role=+v
  if(id.startsWith('min-'))s.roster.find(x=>x.id===+id.slice(4)).minutes=clamp(+v,0,s.l==='US'?48:40)
@@ -364,7 +374,7 @@ function meetings(p){
  (p.ramp?line(T('safeCare'),[0,24,18,12][p.ramp]+' MIN'):'')
 }
 function scheduleStrip(){
- let n=Math.min(s.day,s.rounds)
+ let n=s.role==='national'?Math.min(s.day,s.rounds):W.leagueDay(s)
  return '<section class="seasonStrip">'+line(T('regular')+'　'+n+' / '+s.rounds,T('urgent')+'　'+btn('tab:inbox',s.mail.filter(x=>!x.closed&&x.due&&!x.read).length+' ↗','link'))+
  '<progress style="width:100%;accent-color:#09ac94" max="'+s.rounds+'" value="'+n+'"></progress>'+
  (s.role==='national'?'':line(T('depthPlan'),pos.map((v,i)=>btn('posneed:'+i,v+' '+W.eligible(s).filter(p=>p.pos===i).length,s.vacancies.includes(i)?'primary':'')).join(' ')))+'</section>'
@@ -372,7 +382,7 @@ function scheduleStrip(){
 
 function futureBudget(){
  return panel(T('commitments'),table(['season','roster','salary','secured','guarantee','tax','room'],W.commitments(s).map(r=>[r.year,r.players,money(r.base),money(r.guaranteed),money(r.dead),money(r.tax),money(r.space)]))+
- (college(s)?'':line(T('pendingBid'),money(sum(s.pending,o=>o.price)))+line('26B · '+s.year,T(s.l==='US'?'usRules':s.l==='KR'?'krRules':'simRules'))+[...s.encumbered,...s.draftAssets,...s.pickLog.slice(-6)].map(a=>line(T('draft')+' '+a.year+' · R'+a.round,(a.owner?name(s.teams.find(t=>t.id===a.owner)):'—')+(a.used?' ✓':'')+(a.protection?' · '+T('protection')+' '+a.protection:''))).join('')+s.moves.slice(0,6).map(x=>line(x.year+' D'+x.day,mapped(x.details)+'　'+T('draft')+' ×'+x.pick)).join('')))
+ (college(s)?'':line(T('pendingBid'),money(sum(s.pending,o=>o.price)))+rulesCard()+[...s.encumbered,...s.draftAssets,...s.pickLog.slice(-6)].map(a=>line(T('draft')+' '+a.year+' · R'+a.round,(a.owner?name(s.teams.find(t=>t.id===a.owner)):'—')+(a.used?' ✓':'')+(a.protection?' · '+T('protection')+' '+a.protection:''))).join('')+s.moves.slice(0,6).map(x=>line(x.year+' D'+x.day,mapped(x.details)+'　'+T('draft')+' ×'+x.pick)).join('')))
 }
 
 function careerMove(){
@@ -420,7 +430,7 @@ function terms(p){
 }
 function studentCard(p){
  return line(T('eligibility'),p.grade+' / '+p.eligible+' · '+T('academic')+' '+p.academic+(p.wait?' · '+p.wait+'D':''))+
- line(T('aid'),money(p.salary)+' · NIL '+money(p.nil))+
+ line(T('aid'),money(p.salary))+nilCard(p)+
  (s.phase==='off'&&!p.reserve&&!p.newOff?
  (p.transferTo?name(s.teams.find(t=>t.id===p.transferTo)):p.eligible>1&&!p.declared?btn('transfer:'+p.id,T('portal'))+(p.request?btn('retain:'+p.id,T('retain')+' $0.03M'):''):'')+
  (p.combine?.year===s.year?line(T('combine'),p.combine.score):p.declared||p.eligible===1?btn('combine:'+p.id,T('combine')):''):'')
@@ -455,15 +465,52 @@ function careerBoard(){
  return panel(T('reputation')+' · '+b.rep+' / '+T('contract')+' '+b.until,(s.phase==='off'?(b.offers||[]).map(id=>line(name(s.teams.find(t=>t.id===id)),btn('changeTeam:'+id,T('changeTeam')))).join(''):'')+
  table(['season','team','#','board','fans','academic','national','★'],b.years.slice(0,25).map(x=>[x.year,name({id:x.team,name:x.name}),x.rank+'/'+x.target,x.board,x.fans,x.academic||'—',x.caps,x.awards])))
 }
-let worldLeague=''
+let worldLeague='',foreignClub=0,foreignSlot=0
 function worldView(){
  const keys=Object.keys(s.world)
  if(!keys.length)return ''
  const l=keys.includes(worldLeague)?worldLeague:keys[0]
  const g=s.world[l],leaders=W.worldTable(s,l)
- return panel(T('worldTable')+' · '+g.round,line(T('league'),sel('worldLeague',keys.map(k=>[k,league(k)]),l))+
+ return foreignCard(l,g,leaders)+panel(T('worldTable')+' · '+g.round,line(T('league'),sel('worldLeague',keys.map(k=>[k,league(k)]),l))+
  table(['#','team','W','L','PF','PA','name','PTS'],leaders.map((t,i)=>{
   const pts=g.rows[t.i].slice(5),best=Math.max(...pts),p=W.squad(t,l,s.year).players[pts.indexOf(best)]
   return [i+1,name(t),t.w,t.l,t.pf,t.pa,p?pn(p):'—',best]
  }))+(g.splits||[]).map(a=>line(pn(a),a.gp+' GP · '+a.pts+' PTS')).join(''),'short')
+}
+function rulesCard(){
+ const b=W.limits(s.year),r=W.krBudget(s)
+ const exact=n=>'$'+n.toLocaleString(lang,{maximumFractionDigits:3})+'M'
+ const won=n=>'₩'+Math.round(n*1400*1e6).toLocaleString(lang)
+ return line('26C · '+s.year,T(s.year>2026?'projected':'simRules'))+
+ (s.l==='US'?line(T('cap')+' / '+T('tax'),exact(b.cap)+' / '+exact(b.tax))+
+ line(T('apron')+' 1 / 2',exact(b.first)+' / '+exact(b.second))+
+ line('MLE · '+T('standard')+' / '+T('tax')+' / '+T('room'),[b.standard,b.taxpayer,b.room].map(exact).join(' · '))+
+ (s.exception?line('MLE · '+T(s.exception),exact(s.usedException)+' / '+exact(b[s.exception]))+line(T('hardLimit'),exact(s.hardLimit)):''):
+ s.l==='KR'?line(T('krRules'),'USD 1 = ₩1,400')+
+ line(T('domestic'),won(r.domestic)+' / '+won(b.domestic))+
+ line(T('imports')+' · '+r.imports+'/2',exact(r.foreign)+' / '+exact(b.foreign))+
+ line(T('individual'),exact(r.individual)+' / '+exact(b.individual))+
+ line(T('asianSlot'),exact(r.asian)+' / '+exact(b.asian)):'')
+}
+function nilCard(p){
+ const o=W.nilOffer(s,p)
+ if(!o)return ''
+ const action=o.stage==='proposal'?'nilAccept':o.stage
+ const label=['fileNIL','nilAccept','appearance'].includes(action)&&s.phase==='regular'?btn(action+':'+p.id,T(action),'primary',action==='appearance'&&!!p.hurt):T(o.stage)
+ return line('NIL · '+esc(W.arenas[o.sponsor]),'$'+o.amount.toLocaleString(lang)+' · '+label)+
+ line(T('nilPaid'),'$'+(p.nilIncome||0).toLocaleString(lang)+(o.due&&!o.paid&&o.stage!=='lapsed'?' · D'+(o.due+1):''))
+}
+function foreignCard(l,g,teams){
+ const t=teams.find(t=>t.i===foreignClub)||teams[0]
+ const group=W.squad(t,l,s.year).players.slice(0,10)
+ const split=g.splits?.find(a=>a.club===t.i)
+ const j=foreignSlot===10&&split?10:group[foreignSlot]?foreignSlot:0
+ const p=j===10?split:group[j]
+ const stats=W.foreignLog(s,l,t.i,j===10?6:j,j===10)
+ const target=s.pool.find(x=>x.id===p.id&&x.foreignClub)
+ return panel(T('foreignScout'),line(league(l),sel('foreignClub',teams.map(x=>[x.i,name(x)]),t.i))+
+ line(T('name'),sel('foreignSlot',[...group.map((x,k)=>[k,pos[x.pos]+' · '+pn(x)]),...(split?[[10,pn(split)+' ↗']]:[])],j))+
+ (target?line(T('abroad'),btn('target:'+p.id,T('scout'),'primary')):'')+
+ line('Σ · '+stats.length+' GP',['pts','reb','ast'].map(k=>sum(stats,v=>v[k])+' '+k.toUpperCase()).join(' · '))+
+ table(['#','team','PF','PA','MIN','PTS','REB','AST','FG','3PT','FT'],stats.slice().reverse().map(v=>[v.d,name(W.club(l,v.opp)),v.pf,v.pa,v.min,v.pts,v.reb,v.ast,v.fg+'/'+v.fga,v.tp,v.ft])),'short')
 }

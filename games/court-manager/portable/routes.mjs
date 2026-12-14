@@ -1,7 +1,12 @@
 const edition='public'
 export function validatePortableState(s){
  if(!s||s.gameId!=='court-manager'||s.schemaVersion!==1||s.edition!==edition||typeof s.careerId!=='string'||!Number.isSafeInteger(s.revision)||!Array.isArray(s.teams)||!s.teams.find(t=>t.id===s.teamId)||!Array.isArray(s.queue)||!Array.isArray(s.roster)||!Array.isArray(s.pool)||!Array.isArray(s.mail)||!s.career||!s.plan||typeof s.sandbox!=='boolean'||s.sandbox!==s.career.sandbox||!Number.isInteger(s.year)||!Number.isInteger(s.day)||!Number.isSafeInteger(s.seed))throw Error('Invalid save')
- if(new Set([...s.roster,...s.pool].map(p=>p.id)).size!==s.roster.length+s.pool.length)throw Error('Duplicate')
+ if(!Array.isArray(s.reserve)||!Array.isArray(s.ledger)||!Array.isArray(s.staff)||!Array.isArray(s.cups)||!s.teams.some(t=>t.id===s.teamId&&Number.isFinite(t.budget)&&t.facilities))throw Error('Invalid club')
+ const persons=[...s.roster,...s.reserve,...s.pool]
+ if(new Set(persons.map(p=>p.id)).size!==persons.length||persons.some(p=>!Number.isSafeInteger(p.id)||!Number.isFinite(p.salary)||p.salary<0))throw Error('Invalid contract')
+ if(s.parentSupport){
+  for(const rows of [s.parentSupport.receipts,s.parentSupport.dividends])if(!Array.isArray(rows)||new Set(rows.map(o=>o.id)).size!==rows.length||rows.some(o=>typeof o.id!=='string'||!Number.isSafeInteger(o.amount)||o.amount<=0))throw Error('Invalid settlement')
+ }
  if(s.live&&(!s.live.players||!s.live.events||!s.live.five.every(f=>f.length===5&&new Set(f).size===5)))throw Error('Invalid game')
  let str=JSON.stringify(s)
  if(str.length>8000000||/[<>]|"(__proto__|prototype|constructor)"\s*:/.test(str))throw Error('Invalid data')
@@ -28,6 +33,10 @@ export async function dispatch(req){
  let id=crypto.randomUUID(),key='careers/'+id+'.json',now=new Date().toISOString()
  await BUCKET.put(key,JSON.stringify(s))
  let r=await DB.prepare('INSERT INTO career_saves(owner_id,slot,revision,object_key,summary,created_at,updated_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(owner_id,slot) DO UPDATE SET revision=excluded.revision,object_key=excluded.object_key,summary=excluded.summary,updated_at=excluded.updated_at WHERE career_saves.revision=?').bind(user,slot,id,key,JSON.stringify(summary),now,now,rev||'').run()
- if(r.meta?.changes===0)return json({},409)
+ if(r.meta?.changes===0){await BUCKET.delete(key);return json({},409)}
+ // Only the object superseded by this successful revision belongs to this write.
+ if(old?.object_key&&old.object_key!==key){
+  try{await BUCKET.delete(old.object_key)}catch{}
+ }
  return json({rev:id})
 }

@@ -235,7 +235,6 @@ merch|상품 판매|Merchandise|グッズ|商品|Productos|Fanartikel|Produits
 travel|원정 경비|Travel|遠征費|差旅|Viajes|Reisen|Déplacements
 maintenance|시설 유지|Upkeep|維持費|维护|Mantenimiento|Unterhalt|Entretien
 simRules|게임 간소화 규정|Simulation rules|簡易ルール|模拟规则|Reglas simuladas|Spielregeln|Règles simplifiées
-usRules|간소화 · 사치세 108% · 에이프런 112% · 보호 시 다음 해 무보호|Sim · tax 108% · apron 112% · protection expires next year|簡易・税108%・上限112%・翌年保護なし|模拟 · 税108% · 上限112% · 次年无保护|Sim · impuesto 108% · límite 112% · año siguiente sin protección|Spiel · Steuer 108% · Grenze 112% · Folgejahr ungeschützt|Sim · taxe 108% · seuil 112% · année suivante sans protection
 krRules|간소화 · 외국인 2명＋아시아 1명 · 1~4쿼터 동시 1/2/2/1|Sim · 2 imports + 1 Asian · per quarter 1/2/2/1|簡易・外国籍2＋アジア1・各Q 1/2/2/1|模拟 · 外援2＋亚洲1 · 每节1/2/2/1|Sim · 2 extranjeros + 1 asiático · 1/2/2/1|Spiel · 2 Ausländer + 1 Asiate · 1/2/2/1|Sim · 2 étrangers + 1 asiatique · 1/2/2/1
 eligibility|학년 / 남은 출전 시즌|Year / seasons left|学年／残りシーズン|年级 / 剩余赛季|Curso / temporadas|Jahr / Saisons übrig|Année / saisons restantes
 clearedPortal|편입 출전 승인|Transfer cleared|編入承認|转学获准出场|Traspaso autorizado|Spielberechtigung|Transfert validé
@@ -249,4 +248,20 @@ mismatch|미스매치|Mismatch|ミスマッチ|错位|Desajuste|Fehlpaarung|Dés
 counterRush|속공 허용|Breaks conceded|速攻被害|被快攻|Contras recibidas|Gegenstöße|Contres subis
 reputation|감독 평판|Coach reputation|監督評価|教练声望|Reputación|Ansehen|Réputation
 changeTeam|다음 시즌 이직 확정|Accept job next season|来季移籍確定|确认下季转职|Aceptar empleo|Stelle annehmen|Accepter le poste
-worldTable|세계 리그 순위|World standings|世界順位|世界联赛排名|Ligas mundiales|Weltligen|Ligues mondiales`.split('\n')){let [k,...v]=row.split('|');dict[k]=v}
+worldTable|세계 리그 순위|World standings|世界順位|世界联赛排名|Ligas mundiales|Weltligen|Ligues mondiales
+projected|게임 내 추정 기준|Projected rules|ゲーム内予測|模拟预测|Reglas proyectadas|Prognose|Projection
+apron|에이프런|Apron|エプロン|土豪线|Umbral|Grenzwert|Seuil
+taxpayer|납세 구단|Taxpayer|納税クラブ|缴税球队|Contribuyente|Steuerzahler|Contribuable
+hardLimit|확정 급여 상한|Hard cap|絶対上限|硬工资帽|Tope estricto|Feste Obergrenze|Plafond strict
+domestic|국내 선수|Domestic players|国内選手|本土球员|Nacionales|Inländer|Nationaux
+imports|외국 선수|Imports|外国籍選手|外援|Extranjeros|Ausländer|Étrangers
+individual|1인 최고액|Individual maximum|個人最高額|个人最高额|Máximo individual|Einzelmaximum|Maximum individuel
+asianSlot|아시아 쿼터|Asian slot|アジア枠|亚洲名额|Cupo asiático|Asienplatz|Place asiatique
+foreignScout|해외 경기 기록|Overseas game log|海外試合記録|海外比赛记录|Partidos en el exterior|Auslandsspiele|Matchs à l’étranger
+nilAccept|후원 계약 수락|Accept sponsorship|協賛契約に同意|接受赞助|Aceptar patrocinio|Sponsor annehmen|Accepter le contrat
+fileNIL|외부 계약 신고|Disclose agreement|外部契約申告|申报合同|Declarar acuerdo|Vertrag melden|Déclarer le contrat
+appearance|후원 행사 참석|Attend sponsor event|協賛行事に参加|参加赞助活动|Asistir al evento|Termin wahrnehmen|Participer à l’événement
+receivable|지급 대기|Payment pending|支払待ち|待付款|Pago pendiente|Zahlung ausstehend|Paiement en attente
+nilPaid|선수 수령액|Player earnings|選手受取額|球员收入|Ingreso del jugador|Spielereinnahmen|Revenu du joueur
+lapsed|계약 만료|Expired|期限切れ|已到期|Vencido|Abgelaufen|Expiré
+proposal|제안|Offer|提案|提议|Oferta|Angebot|Offre`.split('\n')){let [k,...v]=row.split('|');dict[k]=v}

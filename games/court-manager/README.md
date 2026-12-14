@@ -1,4 +1,4 @@
-# Court Manager 1.6
+# Court Manager 1.7
 
 Run with Node 22 or later. Use `npm ci`, `npm test`, then `npm run build`. Open the HTML in dist, or install the packaged LGM through Lucid. Export saves before changing browsers. Each edition uses separate slots. Game data stays on the device in the standalone build.
 
@@ -12,7 +12,7 @@ The JSON in dist has the complete 2026 index. Keep keys unchanged and edit the n
 
 ## Career update
 
-Slots from 1.0 and 1.1 and 1.1 are upgraded when opened. Export a backup before moving a career. Use the availability buttons on Home to compare prospects and use the star to shortlist them. Open a player's card for a meeting or a three-game playing-time commitment. The medical screen offers a gradual or expedited return. Check four seasons of cap exposure under Finance before trading players and picks.
+Slots from 1.0, 1.1 and 1.6 and 1.1 are upgraded when opened. Export a backup before moving a career. Use the availability buttons on Home to compare prospects and use the star to shortlist them. Open a player's card for a meeting or a three-game playing-time commitment. The medical screen offers a gradual or expedited return. Check four seasons of cap exposure under Finance before trading players and picks.
 
 At a US college, contact prospects, arrange a campus visit, offer support and complete registration. In the offseason, eligible students can declare or withdraw. Accepting a pro job switches the same save to the draft. Draft a former student to retain their college statistics on the player card. Staying in college continues the existing alumni simulation. Cap thresholds, college eligibility, calendars and scouting are simulation rules. The job switch does not simulate every overseas league concurrently.
 
@@ -20,4 +20,10 @@ At a US college, contact prospects, arrange a campus visit, offer support and co
 
 Finance shows simulated annual raises, guaranteed amounts, pending negotiations, tax and separate operating costs. The US trade screen offers a future first with optional top-five or top-ten protection. Protected picks move to the following season without protection. Two-way agreements allow 50 regular games. Short deals last ten schedule days. The Korean import limit is two plus one Asian spot, with quarter limits of 1/2/2/1. These are simplified game rules.
 
-On campus, transfers need clearance before their first appearance. View academic and eligibility information on each card. The offseason includes retention, transfers, draft evaluation and withdrawal. League shows coaching history, job offers and background standings. Other pro leagues use a reduced eight-player scoring model, with separate records before a transfer. National fixtures use their own calendar slots. Tactics sets the primary handler and screener. Review shows pair results, mismatches and opponent breaks. Facility upgrades take time to finish.
+On campus, transfers need clearance before their first appearance. View academic and eligibility information on each card. The offseason includes retention, transfers, draft evaluation and withdrawal. League shows coaching history, job offers and background standings. Other pro leagues use a ten-player scoring model, with separate records before a transfer. National fixtures use their own calendar slots. Tactics sets the primary handler and screener. Review shows pair results, mismatches and opponent breaks. Facility upgrades take time to finish.
+
+## 1.7 — season rules 26C
+
+Finance lists the 2026 US cap, tax, both aprons and mid-level allowances. Later US thresholds use a 3% simulation projection. Korean domestic salaries use a fixed conversion of 1,400 won per dollar. The separate Asian slot uses a simulated $260,000 limit. The Finance panel uses USD millions unless marked otherwise. Existing deals keep their signed amounts. Salary and tax accruals only run on league games. Player acquisition limits are relaxed in sandbox.
+
+In an active college season open a player card to accept, disclose and fulfill a third-party NIL deal. The player receives the fee on the next turn. School cash is separate. Reporting and performance deadlines are game rules. League → overseas game log shows scoring lines for up to ten players and the record before a midseason move. Detailed game logs begin with games played in 1.7. Earlier totals are kept on upgrade.

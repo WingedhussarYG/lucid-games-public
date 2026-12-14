@@ -1,3 +1,7 @@
+import {limits,activePay,usOffer,usTrade,korean,krAllowed,seasonTax} from './regulations.mjs'
+export {limits}
+export const krBudget=s=>korean(s.roster,areas[1])
+export const leagueDay=s=>s.rounds-s.queue.filter(q=>q.kind==='league').length
 import {seq,sum,clamp,random,roll,pos,skills,line,add,rules,game,plan,finish,winner} from './match.mjs'
 import {pack,labels} from './pack.mjs'
 export {labels}
@@ -18,7 +22,7 @@ export function club(l,i){
  return {id:row.id,name:row.name,nation:row.n,league:l,conf:row.c,color:accents[(i+l.charCodeAt(0))%8],power:60+(i*41+(l.charCodeAt(1)||0))%17,w:0,l:0,pf:0,pa:0}
 }
 export function list(l){return seq(leagues[l],i=>club(l,i))}
-export const me=s=>s.teams.find(t=>t.id===s.teamId),college=s=>s.l==='U',cap=s=>s.l==='US'?165:s.l==='U'?12:s.l==='KR'?5:12
+export const me=s=>s.teams.find(t=>t.id===s.teamId),college=s=>s.l==='U',cap=s=>s.l==='US'?limits(s.year).cap:s.l==='U'?12:s.l==='KR'?limits(s.year).domestic+1.26:12
 export const payroll=s=>sum(s.roster,p=>p.salary),cash=s=>me(s).budget/1e6
 export function ledger(s,v,key){me(s).budget+=Math.round(v*1e6);s.ledger.unshift([s.year,s.day,key,v]);s.ledger.length=Math.min(1000,s.ledger.length)}
 export function mail(s,key,body='',tab='inbox',due=0,id=0){
@@ -58,7 +62,9 @@ export function swap(s,id,out){
  if(i<0||j<0||s.live)return false
  let a=s.reserve[i],b=s.roster[j]
  if(!quota(s,s.roster.map(p=>p===b?a:p)))return false
- if(!s.sandbox&&payroll(s)+legacyCost(s)-b.salary+a.salary>cap(s)*1.24)return false
+ const nextRoster=s.roster.map(p=>p===b?a:p)
+ if(a.untilDay||b.untilDay||!krAllowed(s,nextRoster,areas[1],s.roster))return false
+ if(!s.sandbox&&s.l!=='KR'&&activePay(nextRoster)+legacyCost(s)>(s.hardLimit??cap(s)*1.24))return false
  for(let key of ['start','close','minutes'])[a[key],b[key]]=[b[key],a[key]]
  s.reserve[i]=b;s.roster[j]=a;return true
 }
@@ -67,7 +73,7 @@ export function create(l='US',i=0,role='gm',sandbox=false,seed=111,nat=''){
  t.budget=(sandbox?100000: l==='US'?95:15)*1e6;t.facilities={gym:1,clinic:1,arena:1}
  s.roster=squad(t,l,s.year,true).players.map((p,j)=>initContract(s,p,j));s.reserve=s.roster.splice(13)
  let scale=Math.min(1,.88*cap(s)/payroll(s));for(let p of [...s.roster,...s.reserve])p.salary=+(p.salary*scale).toFixed(3)
- if(s.role==='national'){s.roster=[];s.reserve=[];s.nat=nat||'KR'}
+ normalizeKR(s,s.roster);if(s.role==='national'){s.roster=[];s.reserve=[];s.nat=nat||'KR'}
  upgrade(s);season(s);return s
 }
 export function schedule(l){
@@ -104,7 +110,7 @@ export function estimate(s,p){let n=s.reports[p.id]?.level||0;let spread=[10,6,3
 export function observe(s,p){if(s.live||!s.pool.includes(p)||s.scouts.some(x=>x.id===p.id)||s.scouts.length>=1+s.staff[0]||cash(s)<scoutTerms(s,p).fee||(s.reports[p.id]?.level||0)>=3)return false
  const {fee,days}=scoutTerms(s,p);ledger(s,-fee,'scout');s.scouts.push({id:p.id,due:s.day+days});return true}
 export function sign(s,p,mult=1,years=2,option=false,type="standard"){
- if(!p||p.source==='draft'&&!s.draftAssets.some(a=>a.owner===s.teamId&&!a.used)||p.foreignClub&&(!s.world?.[p.foreignClub.league]||s.replacements[p.foreignClub.id]||s.phase!=='off'&&s.day>Math.floor(s.rounds*.7)))return 'ineligible'
+ if(!p||p.source==='draft'&&!s.draftAssets.some(a=>a.owner===s.teamId&&!a.used)||p.foreignClub&&(!s.world?.[p.foreignClub.league]||s.replacements[p.foreignClub.id]||s.phase!=='off'&&leagueDay(s)>Math.floor(s.rounds*.7)))return 'ineligible'
  let u=college(s),draft=p.source==='draft',price=+(p.salary*mult).toFixed(3)
  if(!Number.isFinite(mult)||mult<1||mult>1.3||!Number.isInteger(years)||years<1||years>4||s.live||!s.pool.includes(p)||p.age<18||s.roster.length>=15||s.role==='national'||(u&&(p.academic<50||p.rejected||!p.committed))||draft&&(s.phase!=='off'||!s.picks)||u&&p.source==='portal'&&s.day>9&&s.phase!=='off')return 'ineligible'
  if(!['standard','twoWay','shortTerm'].includes(type))return 'ineligible'
@@ -116,16 +122,16 @@ export function sign(s,p,mult=1,years=2,option=false,type="standard"){
  }
  if(u&&(!p.eligible||funding(s).count>=15||funding(s).school+price>cap(s)&&!s.sandbox))return 'overCap'
  if(!quota(s,[...s.roster,p]))return 'quota'
- let exception=s.l==='US'&&!draft&&type==="standard"&&!s.mle&&payroll(s)+legacyCost(s)+price>cap(s)&&price<=cap(s)*.08
- if(!s.sandbox&&(price*(type==='shortTerm'?1:.1)>cash(s)||payroll(s)+legacyCost(s)+price>cap(s)*(s.l==='US'?(draft?1.32:type!=="standard"?1.12:exception?1.12:1):1)))return 'overCap'
+ const terms=s.l==='US'?usOffer(s,activePay(s.roster)+legacyCost(s),price,draft,type,years):{}
+ if(!s.sandbox&&(price*(type==='shortTerm'?1:.1)>cash(s)||!terms||!krAllowed(s,[...s.roster,{...p,salary:price}],areas[1],s.roster)||!['US','KR'].includes(s.l)&&payroll(s)+legacyCost(s)+price>cap(s)))return 'overCap'
  if(!u&&!draft&&!s.sandbox&&p.interest+mult*58+s.fans*.12<111){p.interest=Math.min(95,p.interest+5);s.pending=s.pending.filter(x=>x.id!==p.id);s.pending.push({id:p.id,price,due:s.day+3});mail(s,'counter',p.name+' • '+(price*1.15).toFixed(2),'market',s.day+3,p.id);return 'counter'}
  if(u){
   student(p);p.scholar=true;p.signedYear=s.year;p.observation=s.reports[p.id]||null
   if(p.source==='portal'){p.previous=p.rival;p.wait=s.phase==='off'?0:3;p.red=!!p.wait}
  }
  if(p.foreignClub)importPlayer(s,p)
- if(exception)s.mle=true
- p.contractType=type;p.rate=type==='standard'&&!u?.04:0
+ if(terms&&!s.sandbox)Object.assign(s,terms)
+ delete p.untilDay;delete p.allowance;if(!u)p.red=false;p.contractType=type;p.rate=type==='standard'&&!u?.04:0
  if(type==='shortTerm'){p.untilDay=s.day+10;p.shortCount=(p.shortCount||0)+1;p.ask=p.salary}
  if(type==='twoWay')p.allowance=50
  s.pending=s.pending.filter(o=>o.id!==p.id)
@@ -143,8 +149,8 @@ function ntPool(s){
 export function selectNT(s){s.call=ntPool(s).filter(p=>!p.hurt).sort((a,b)=>b.rating-a.rating).slice(0,12).map(p=>p.id)}
 const continent=l=>areas.findIndex(a=>a.includes(l))
 function season(s){
- if(college(s))for(const p of s.roster)student(p)
- s.profile.offers=[];s.selection=null;s.recruitSpent=0;s.vacancies=[];s.mle=false;s.draftSlot=1;s.spoke=-1;s.day=0;s.phase='regular';s.rounds=schedule(s.l).length;s.queue=[];s.results=[];s.last=null;s.live=null;s.brackets=[];s.honours=[];s.cups=[];s.picks=2;s.draftAssets=picksFor(s);settlePicks(s);s.pending=[];s.splitStats=[];s.guarantees=s.guarantees.filter(g=>g.until>=s.year);s.eliminated=false
+ if(college(s))for(const p of s.roster){student(p);p.wait=0;p.red=p.academic<50||!p.eligible}
+ s.nilBook=s.nilBook.filter(o=>o.year>=s.year-8);s.exception=null;s.hardLimit=null;s.usedException=0;s.profile.offers=[];s.selection=null;s.recruitSpent=0;s.vacancies=[];s.mle=false;s.draftSlot=1;s.spoke=-1;s.day=0;s.phase='regular';s.rounds=schedule(s.l).length;s.queue=[];s.results=[];s.last=null;s.live=null;s.brackets=[];s.honours=[];s.cups=[];s.picks=2;s.draftAssets=picksFor(s);settlePicks(s);s.pending=[];s.splitStats=[];s.guarantees=s.guarantees.filter(g=>g.until>=s.year);s.eliminated=false
  for(let t of s.teams){Object.assign(t,{w:0,l:0,pf:0,pa:0})}
  talent(s);selectNT(s);startWorld(s)
  if(s.role!=='national')s.queue=seq(s.rounds,d=>({kind:'league',d}))
@@ -155,8 +161,16 @@ function season(s){
    const eligible=Object.keys(s.world).filter(l=>l!=='US'&&l!=='U')
    const entrants=seq(8,i=>eligible.map(l=>worldTeams(s,l)[(s.worldRanks[l]?.[i]??i)])).flat()
     .filter(t=>t&&continent(t.nation)===area&&t.id!==s.teamId)
-   const field=[me(s),...entrants.slice(0,7)]
-   if(field.length>=2)addCup(s,'cup',c,field,4+c)
+   const tiers=area===2?4:area===1?2:1
+   const pool=entrants.filter((t,i)=>i%tiers===(c<4?c:c<6?c-4:0))
+   const size=[16,12,12,8,12,8,12][c]
+   const field=[me(s),...pool,...entrants.filter(t=>!pool.includes(t))].slice(0,size)
+   if(field.length>=2){
+    addCup(s,'cup',c,field,4+c)
+    const cup=s.cups.at(-1)
+    cup.entry=field.map(t=>t.id)
+    if([0,2,4,6].includes(c)&&field.length>8){cup.count=8;poolPlay(cup)}
+   }
  }
  }
  let y=(s.year-2026)%4
@@ -202,7 +216,7 @@ export function next(s){let q=s.queue[0];if(!q)return null
  let pair=pairs(s,q).find(pair=>pair.some(t=>t.id===own))
  return {q,pair,k:pair?.[0].id===own?0:1,nt:q.kind==='national',comp:s.cups[q.index]}}
 export function eligible(s){return s.roster.filter(p=>!p.hurt&&!p.red)}
-export function depth(s){while((eligible(s).length<7||s.l==='KR'&&eligible(s).filter(p=>areas[1].includes(p.nation)).length<7)&&s.role!=='national'){
+export function depth(s){while((eligible(s).length<7||s.l==='KR'&&eligible(s).filter(p=>p.nation==='KR').length<7)&&s.role!=='national'){
  let p=initContract(s,player(s,s.roster.length,50,me(s).nation,19),12);p.salary=0;p.years=1;p.reserve=true;numbers([...s.roster,...s.reserve,p]);s.roster.push(p);mail(s,'reserve',p.name,'roster')}}
 export function begin(s){
  if(s.live)return s.live
@@ -219,10 +233,11 @@ export function begin(s){
  if(n.nt&&team.players.length<10){selectNT(s);team.players=ntPool(s).filter(p=>s.call.includes(p.id))}
  }else for(let j in t.deals)team.players[j]=t.deals[j]
  if(!n.nt&&s.l==='KR'&&k!==n.k){
-  let count=team.players.filter(p=>areas[1].includes(p.nation)&&!p.hurt).length
+  let count=team.players.filter(p=>p.nation==='KR'&&!p.hurt).length
   for(;count<7;count++)team.players.push(player(s,count,50,'KR',19))
  }
- return {id:t.id,name:t.name,color:t.color,players:numbers(team.players.map(p=>({...p,foreign:s.l==='KR'&&!n.nt&&p.nation!=='KR'&&!areas[1].includes(p.nation)})))}
+ const slot=s.l==='KR'?korean(team.players,areas[1]).slot:null
+ return {id:t.id,name:t.name,color:t.color,players:numbers(team.players.map(p=>({...p,foreign:s.l==='KR'&&!n.nt&&p.nation!=='KR'&&p.id!==slot})))}
  })
  let plans=teams.map((t,k)=>k===n.k?{...(n.nt?s.ntPlan:s.plan)}:{...plan(),def:roll(s,4),attack:roll(s,5),pace:roll(s,3)})
  let m=game(roll(s,4294967295),n.nt?'N':n.q.kind==='cup'?'F':s.l,teams,plans)
@@ -238,22 +253,23 @@ function record(s,m){
  let p=s.roster.find(p=>p.id===x.id);if(!p)continue
  if(!m.nt&&!p.hurt&&!p.red)afterGame(s,p,x)
  if(!x.stat.sec)continue
- if(!m.nt){add(p.stat,x.stat);p.gp++;if(p.contractType==='twoWay'&&--p.allowance<=0)p.red=true;p.morale=clamp(p.morale+delta+(x.stat.sec/60<p.minutes*.55?-3:1))}
+ if(!m.nt){add(p.stat,x.stat);p.gp++;if(s.queue[0]?.kind==='league'&&p.contractType==='twoWay'&&--p.allowance<=0)p.red=true;p.morale=clamp(p.morale+delta+(x.stat.sec/60<p.minutes*.55?-3:1))}
  else p.caps=(p.caps||0)+1
  p.fatigue=clamp(p.fatigue+x.stat.sec/84+(m.nt?8:0),0,85)
  if(random(s)<(p.risk>0?1.7:1)*(s.training?.7+s.load*.3:1)*(.009+p.fatigue/2900)/(1+.18*me(s).facilities.clinic)){p.hurt=2+roll(s,6);mail(s,'injury',p.name+'  +'+p.hurt,'medical',s.day+2,p.id)}
  }
  if(!m.nt){
- let tax=commitments(s,1)[0].tax;if(tax)ledger(s,-tax/s.rounds,'tax')
- let cost=(sum(s.roster,p=>p.contractType==='shortTerm'?0:p.salary)+sum(Object.keys(s.directors),k=>employee(s,k)?.fee||0)+sum(s.staff)*cap(s)*.005+(s.l==='US'?0:Math.max(0,payroll(s)-cap(s))*1.6))/s.rounds
+ const regular=s.queue[0]?.kind==='league'
+ let tax=commitments(s,1)[0].tax;if(tax&&regular)ledger(s,-tax/s.rounds,'tax')
+ let cost=(sum(s.roster,p=>p.contractType==='shortTerm'?0:p.salary)+sum(Object.keys(s.directors),k=>employee(s,k)?.fee||0)+sum(s.staff)*cap(s)*.005+(['KR','US'].includes(s.l)?0:Math.max(0,payroll(s)-cap(s))*1.6))/s.rounds
  const unit=cap(s)/s.rounds
- for(const [key,rate] of Object.entries({broadcastFee:.56,sponsor:.09*s.sponsor,merch:.06+s.fans*.001,gate:k===0?.8*(s.price/2)*Math.min(1,(s.fans+55)/(s.price*48))+.05*me(s).facilities.arena:0,travel:k?-.032:0,maintenance:-.006*sum(Object.values(me(s).facilities))}))if(rate)ledger(s,unit*rate,key)
- ledger(s,-cost,'wages')}
+ for(const [key,rate] of Object.entries({broadcastFee:.56,sponsor:.09*s.sponsor,merch:.06+s.fans*.001,gate:k===0?.8*(s.price/2)*Math.min(1,(s.fans+55)/(s.price*48))+.05*me(s).facilities.arena:0,travel:k?-.032:0,maintenance:-.006*sum(Object.values(me(s).facilities))}))if(rate&&(regular||['gate','merch','travel'].includes(key)))ledger(s,unit*rate,key)
+ if(regular)ledger(s,-cost,'wages')}
  mail(s,win?'victory':'defeat',score,'review')
  s.last=m;s.live=null
 }
 function tick(s){
- s.day++;expireTerms(s)
+ s.day++;expireTerms(s);if(college(s))settleNIL(s)
  s.builds=s.builds.filter(b=>{
   if(--b.left>0)return true
   me(s).facilities[b.key]++;mail(s,b.key,'Lv.'+me(s).facilities[b.key],'finance');return false
@@ -342,14 +358,16 @@ function finishSeason(s){
  if(college(s))for(const p of s.roster)if(p.eligible>1&&!p.reserve&&(p.morale<48||p.minutes===0)){
   p.request=true;mail(s,'portal',p.name,'roster',s.day+1,p.id)
  }
+ if(college(s))settleNIL(s,true)
  if(s.l==='US')for(const p of s.roster)if(p.years===1&&p.pick&&!p.reserve&&(p.service||0)<4){
   p.rfa=1.06+Math.max(0,p.rating-65)/200
   mail(s,'matchOffer',p.name+' · '+(p.salary*p.rfa).toFixed(2),'roster',s.day+1,p.id)
  }
- for(let p of s.roster)if(college(s)&&p.eligible>1&&p.rating>=74){p.declared=true;mail(s,'declare',p.name,'roster')}
+ for(let p of s.roster)if(college(s)&&p.eligible>1&&p.rating>=74&&!p.reserve){p.declared=true;mail(s,'declare',p.name,'roster')}
 }
 export function renew(s,p,rate=p?.option?1.03:1.08){
- if(s.live||!p||!Number.isFinite(rate)||rate<1||rate>1.5||p.rfa&&rate+1e-7<p.rfa||p.reserve||!s.roster.includes(p)||p.years>1||college(s)||(!s.sandbox&&payroll(s)+legacyCost(s)+p.salary*(rate-1)>cap(s)*(s.l==='US'?(rights(s,p)==='bird'?1.32:1.24):1)))return false
+ if(s.live||!p||!Number.isFinite(rate)||rate<1||rate>1.5||p.rfa&&rate+1e-7<p.rfa||p.reserve||!s.roster.includes(p)||p.years>1||college(s))return false
+ if(!renewable(s,p,p.salary*rate))return false
  p.salary=+(p.salary*rate).toFixed(4);p.years+=2;p.option=false;p.rate=.04;p.service??=0;p.rfa=0
  if(p.contractType==='twoWay')p.red=false
  p.contractType='standard';delete p.untilDay;delete p.allowance
@@ -361,7 +379,8 @@ export function rollover(s){
  let u=college(s)
  delegate(s)
  if(u)for(const p of s.roster)if(p.request&&!p.declared&&!p.transferTo&&p.morale<45)transfer(s,p,false)
- if(u)trackTransfers(s)
+ if(u){settleNIL(s,true);trackTransfers(s)}
+ if(s.l==='US'&&s.role!=='national')s.taxYears=[...s.taxYears,commitments(s,1)[0].tax>0].slice(-4)
  if(s.role!=='national')rebuild(s)
  s.reserve=s.reserve.filter(p=>{p.age++;if(u){p.grade++;p.eligible--}return --p.years>0&&p.age<=39});s.roster=s.roster.filter(p=>{
  logYear(s,p);p.service=(p.service||0)+(p.newOff?0:1);p.age+=p.newOff?0:1;p.years--;if(u&&!p.newOff){p.grade++;if(p.gp||p.grade>5)p.eligible--;p.years=p.eligible;if(p.grade>5)p.years=p.eligible=0;p.academic=clamp(p.academic+roll(s,17)-6);p.red=p.academic<50}
@@ -391,8 +410,12 @@ export function rollover(s){
  p.rating=clamp(p.rating+change,25,p.ceiling);for(let a of skills)p[a]=clamp(p[a]+change)
  p.stat=line();p.gp=0;p.fatigue=0;return true})
  if(s.role!=='national')while(s.roster.length<13){let j=s.roster.length
- if(s.reserve.length){s.roster.push(s.reserve.shift());continue}
+ if(s.reserve.length){
+ const j=s.reserve.findIndex(p=>quota(s,[...s.roster,p])&&krAllowed(s,[...s.roster,p],areas[1],s.roster))
+ if(j!==-1){s.roster.push(s.reserve.splice(j,1)[0]);continue}
+ }
  let p=initContract(s,player(s,j,57+roll(s,11),me(s).nation,u?18:20),j);if(u){p.eligible=p.years=4;p.grade=1;p.age=18}p.salary=Math.min(p.salary,Math.max(.01,(cap(s)-payroll(s))/(14-j)))
+ if(s.l==='KR')p.salary=Math.min(p.salary,Math.max(0,limits(s.year).domestic-krBudget(s).domestic))
  s.roster.push(p)}
  for(let t of s.teams)t.power=clamp(t.power+roll(s,9)-4+(t.power>76?-3:t.power<60?3:0),50,86)
  s.roster.sort((a,b)=>b.rating-a.rating).forEach((p,j)=>{p.start=p.close=j<5;p.minutes=j<5?(s.l==='US'?33:28):j<10?(s.l==='US'?15:12):0})
@@ -415,7 +438,7 @@ export function numbers(players){
 }
 export function upgrade(s){
  if(!s)return s
- s.worldRanks??={};s.replacements??={};s.internationalLog??=[];s.builds??=[];s.load??=1;s.transfers??=[];s.profile??={rep:50,until:s.year+2,years:[]};s.encumbered??=[];s.pickLog??=[];s.pending??=[];s.ruleSetVersion="26B";s.recruitSpent??=0;s.guarantees??=[];s.draftAssets??=picksFor(s);s.splitStats??=[];s.moves??=[];s.vacancies??=[];s.directors??={};s.trainingBase??=[...s.staff];s.delegate??=0;s.limit??=10;s.book??={};s.leaders??=[];s.posts??=[];s.mle??=false
+ s.worldRanks??={};s.replacements??={};s.internationalLog??=[];s.builds??=[];s.load??=1;s.transfers??=[];s.profile??={rep:50,until:s.year+2,years:[]};s.encumbered??=[];s.pickLog??=[];s.pending??=[];s.ruleSetVersion="26C";s.nilBook??=[];s.taxYears??=[];s.recruitSpent??=0;s.guarantees??=[];s.draftAssets??=picksFor(s);s.splitStats??=[];s.moves??=[];s.vacancies??=[];s.directors??={};s.trainingBase??=[...s.staff];s.delegate??=0;s.limit??=10;s.book??={};s.leaders??=[];s.posts??=[];s.mle??=false
  if(college(s))for(const p of s.roster)student(p)
  if(s.queue&&!s.world){startWorld(s);advanceWorld(s,s.rounds-s.queue.filter(q=>q.kind==='league').length)}
  numbers([...s.roster,...s.reserve])
@@ -618,7 +641,7 @@ function progress(s,comp,q,pp,won,scores){
  for(let g of comp.groups)g.sort(sort)
  let seeds=seq(5,i=>comp.groups.map(g=>g[i]).filter(Boolean).sort(sort)).flat().slice(0,comp.count)
  comp.field=seeds.map(r=>field.find(t=>t.id===r.id))
- if(q.active)mail(s,'qualify',comp.field.some(t=>t.id===s.nat)?'✓':'×','league')
+ if(q.active)mail(s,'qualify',comp.field.some(t=>t.id===(q.kind==='cup'?s.teamId:s.nat))?'✓':'×','league')
  }
  }else if(comp.series){
  for(let t of won)comp.wins[t.id]=(comp.wins[t.id]||0)+1
@@ -636,7 +659,7 @@ function progress(s,comp,q,pp,won,scores){
   const reserves=Object.keys(s.world||{}).flatMap(l=>worldTeams(s,l)).filter(t=>continent(t.nation)===continent(me(s).nation)&&!field.some(a=>a.id===t.id))
   if(reserves.length>=3)addCup(s,'cup',comp.c+1,[me(s),...reserves.slice(0,3)],Math.min(3,s.queue.length))
  }
- if(comp.field.length>1)s.queue.splice(q.kind==='cup'?Math.min(4,s.queue.length):0,0,q)
+ if(comp.field.length>1)s.queue.splice(q.kind==='cup'?Math.min(comp.fixtures?.length?1:4,s.queue.length):0,0,q)
  else s.honours.push([q.kind,comp.c,comp.field[0].name])
 }
 
@@ -657,7 +680,7 @@ export function fit(s,p){
 }
 export function monitor(s){
  if(s.role==='national')return
- const left=Math.max(0,s.rounds-s.day)
+ const left=Math.max(0,s.rounds-leagueDay(s))
  const months=Math.ceil(left*12/s.rounds)
  for(const p of s.roster){
   if(!college(s)&&p.years===1&&!p.reserve&&[6,3,1].includes(months)&&p.notice!==s.year+'-'+months){
@@ -729,14 +752,14 @@ function afterGame(s,p,x){
 // All dollar figures are simulated millions. The brackets are game rules.
 export function commitments(s,years=4){
  return seq(years,i=>{
-  const active=s.roster.filter(p=>p.years>i)
+  const active=s.roster.filter(p=>p.years>i&&(!p.newOff||i)&&p.contractType!=='twoWay')
   const base=sum(active,p=>p.newOff&&!i?0:annual(p,i)),dead=sum(s.guarantees||[],g=>(!g.from||g.from<=s.year+i)&&g.until>=s.year+i?g.fee:0)
   let tax=0
   if(s.l==='US'){
-   const over=Math.max(0,base+dead-cap(s)*1.08)
-   tax=over*1.5+Math.max(0,over-cap(s)*.05)*.75+Math.max(0,over-cap(s)*.10)
+   tax=seasonTax(s.year+i,base+dead,s.taxYears.filter(Boolean).length>=3)
   }
-  return {year:s.year+i,base,dead,guaranteed:sum(active,p=>guaranteed(p,i)),tax,space:cap(s)-base-dead,players:active.length}
+  const ceiling=s.l==='US'?limits(s.year+i).cap:cap(s)
+  return {year:s.year+i,base,dead,guaranteed:sum(active,p=>guaranteed(p,i)),tax,space:ceiling-base-dead,players:active.length}
  })
 }
 export function rights(s,p){
@@ -755,23 +778,28 @@ function shiftRecord(s,t,p,arrival){
 }
 function picksFor(s){return seq(2,i=>({year:s.year,round:i+1,owner:i<2-s.picks?null:s.teamId,used:i<2-s.picks}))}
 export function deal(s,out,t,incoming,pick=0,protection=null){
- if(college(s)||s.live||s.role==='national'||!s.teams.includes(t)||t===me(s)||!Number.isInteger(pick)||pick<0||pick>s.picks||s.day>Math.floor(s.rounds*.7))return false
+ if(college(s)||s.live||s.role==='national'||!s.teams.includes(t)||t===me(s)||!Number.isInteger(pick)||pick<0||pick>s.picks||leagueDay(s)>Math.floor(s.rounds*.7))return false
  if(!out.length||out.length!==incoming.length||out.length>3||new Set(out).size!==out.length||new Set(incoming).size!==incoming.length)return false
  if(out.some(p=>!s.roster.includes(p)||p.hurt||p.reserve)||incoming.some(j=>!Number.isInteger(j)||j<0||s.trades.includes(t.id+j)))return false
  const squadB=squad(t,s.l,s.year).players,take=incoming.map(j=>squadB[j])
  if(take.some(q=>!q||q.hurt||[...s.roster,...s.reserve].some(p=>p.id===q.id)))return false
- let costs=take.map(q=>salary(s,q)),plus=sum(costs),minus=sum(out,p=>p.salary)
+ const opponent=squadB.map((x,j)=>({...x,salary:t.deals?.[j]?.salary??salary(s,x)}))
+ if(s.l==='KR')normalizeKR(s,opponent)
+ let costs=incoming.map(j=>opponent[j].salary),plus=sum(costs),minus=sum(out,p=>p.salary)
  const young=t.w<t.l||!t.w&&!t.l&&t.power<68
  const score=p=>p.rating+(30-p.age)*(young?.85:.3)+(young&&p.age<25?1:-.4)*(p.years||1)+(squadB.filter(x=>x.pos===p.pos).length<3?2:0)
  const future=protection!==null
  if(future&&(s.draftAssets.some(x=>x.protection)||s.l!=='US'||![0,5,10].includes(protection)||s.encumbered.length||s.draftAssets.some(x=>x.roll)))return false
  const theirs=t.spend??cap(s)*.9
- if(!s.sandbox&&theirs+minus-plus>cap(s)*(s.l==='US'?1.12:1))return false
- let total=payroll(s)+legacyCost(s)
- if(!s.sandbox&&(total-minus+plus>cap(s)*1.12||sum(take,score)>sum(out,score)+pick*(young?8:6)+(future?(young?10:6)*(1-protection/30):0)))return false
- if(s.l==='US'&&!s.sandbox&&total>cap(s)*1.08&&(plus>minus||total>cap(s)*1.12&&out.length>1))return false
+ const total=activePay(s.roster)+legacyCost(s)
+ if(out.some(p=>p.untilDay||p.contractType==='twoWay'))return false
+ if(!s.sandbox&&sum(take,score)>sum(out,score)+pick*(young?8:6)+(future?(young?10:6)*(1-protection/30):0))return false
+ if(!s.sandbox&&s.l==='US'&&(!usTrade(s.year,total,minus,plus,out.length,s.hardLimit??Infinity)||!usTrade(s.year,theirs,plus,minus,take.length)))return false
+ if(!s.sandbox&&!['US','KR'].includes(s.l)&&Math.max(total-minus+plus,theirs+minus-plus)>cap(s)*1.12)return false
+ take.forEach((p,i)=>p.salary=costs[i])
  const updated=s.roster.map(p=>out.includes(p)?take[out.indexOf(p)]:p)
- const opposite=squadB.map((p,j)=>incoming.includes(j)?out[incoming.indexOf(j)]:p)
+ const opposite=opponent.map((p,j)=>incoming.includes(j)?out[incoming.indexOf(j)]:p)
+ if(!krAllowed(s,updated,areas[1],s.roster)||!krAllowed(s,opposite,areas[1],opponent))return false
  if(!quota(s,updated)||!quota({...s,teamId:t.id},opposite))return false
  const assets=s.draftAssets.filter(a=>a.owner===s.teamId&&!a.used).slice(-pick)
  if(pick&&(assets.length!==pick||assets.some(a=>a.protection)))return false
@@ -865,7 +893,7 @@ export function guaranteed(p,i){
 }
 export function exercise(s,p){
  if(s.live||!s.roster.includes(p)||!p.option||p.years!==1||college(s)||p.rfa)return false
- if(!s.sandbox&&payroll(s)+legacyCost(s)>cap(s)*(s.l==='US'?1.24:1))return false
+ if(!renewable(s,p,p.salary))return false
  p.years++;p.option=false;mail(s,'exercise',p.name,'roster');return true
 }
 function expireTerms(s){
@@ -895,7 +923,7 @@ function student(p){
 }
 export function funding(s){
  const group=s.roster.filter(p=>p.scholar)
- return {count:group.length,school:sum(group,p=>p.salary),outside:sum(group,p=>p.nil)}
+ return {count:group.length,school:sum(group,p=>p.salary),outside:sum(s.nilBook.filter(o=>o.year===s.year&&o.paid),o=>o.amount)/1e6}
 }
 export function transfer(s,p,retain){
  if(!college(s)||s.phase!=='off'||s.live||!s.roster.includes(p)||p.reserve||p.declared||p.eligible<=1||p.newOff||p.transferTo||p.retained===s.year)return false
@@ -933,7 +961,7 @@ export function changeTeam(s,id){
  s.reserve=s.roster.splice(13)
  const factor=Math.min(1,.88*cap(s)/payroll(s))
  for(const p of s.roster)p.salary=+(p.salary*factor).toFixed(3)
- s.book={};s.ledger=[];s.builds=[];s.encumbered=[];s.guarantees=[];s.pickLog=[];s.directors={};s.delegate=0;s.staff=s.trainingBase=[1,1,1]
+ normalizeKR(s,s.roster);s.taxYears=[];s.book={};s.ledger=[];s.builds=[];s.encumbered=[];s.guarantees=[];s.pickLog=[];s.directors={};s.delegate=0;s.staff=s.trainingBase=[1,1,1]
  s.staff=s.staff.slice();s.board=65;s.fans=50;s.rank=standings(s).indexOf(target)+1;s.plan=plan()
  s.profile.until=s.year+2;s.mail=[];season(s);return true
 }
@@ -948,14 +976,16 @@ function startWorld(s){
  for(const l of Object.keys(leagues)){
   if(l===s.l||l==='U')continue
   const teams=list(l)
-  s.world[l]={seed:(s.year*977+teams.length*41+l.charCodeAt(0)*13+l.charCodeAt(1))>>>0,round:0,rows:teams.map(t=>[0,0,0,0,t.power,...seq(8,()=>0)])}
+  s.world[l]={logs:[],seed:(s.year*977+teams.length*41+l.charCodeAt(0)*13+l.charCodeAt(1))>>>0,round:0,rows:teams.map(t=>[0,0,0,0,t.power,...seq(10,()=>0)])}
   if(college(s))continue
-  const t=teams[(s.year+teams.length*7)%teams.length]
+  for(let j=0;j<Math.min(3,teams.length);j++){
+  const t=teams[(s.year+j)%teams.length]
   if(s.replacements[t.id])continue
   const p=squad(t,l,s.year).players[6]
   if(!p||blocked.has(p.id)||p.age>39)continue
   blocked.add(p.id)
   s.pool.push({...p,source:'abroad',foreignClub:{id:t.id,name:t.name,league:l},salary:salary(s,p),interest:64,error:4,games:0,ppg:0})
+  }
  }
 }
 function worldTeams(s,l){
@@ -977,14 +1007,14 @@ function advanceWorld(s,round){
    const a=g.rows[i],b=g.rows[j],pace=l==='US'?110:81
    let x=pace+a[4]-66+roll(g,31)-15,y=pace+b[4]-68+roll(g,31)-15
    if(x===y)x++
+   const seed=roll(g,4294967295)
+   if(!g.logs){g.logs=[];g.start=g.round}
+   g.logs.push([g.round,i,j,x,y,seed])
    for(const [r,forPts,against] of [[a,x,y],[b,y,x]]){
     r[+(against>forPts)]++;r[2]+=forPts;r[3]+=against
-    let left=forPts
-    for(let k=0;k<7;k++){
-     const pts=Math.min(left,Math.floor(left/(8-k)*(.68+random(g)*.72)))
-     r[5+k]+=pts;left-=pts
-    }
-    r[12]+=left
+    const stats=boxLine(forPts,r===a?seed:seed^0x6db6db6d,l,r===a?i:j)
+    while(r.length<15)r.push(0)
+    for(let k=0;k<stats.length;k++)r[5+k]+=stats[k][0]
    }
   }
  }
@@ -995,10 +1025,11 @@ function advanceWorld(s,round){
 }
 function importPlayer(s,p){
  const t=p.foreignClub,g=s.world[t.league],i=Number(t.id.slice(t.league.length)),r=g.rows[i]
+ const stat=foreignLog(s,t.league,i,6)
  const reserve=player(s,6,59,club(t.league,i).nation,20)
  s.replacements[t.id]=reserve
- ;(p.seasons??=[]).push({year:s.year,league:t.league,team:t.id,teamName:t.name,gp:r[0]+r[1],pts:r[11],ast:0,reb:0})
- ;(g.splits??=[]).push({id:p.id,name:p.name,club:i,pts:r[11],gp:r[0]+r[1]})
+ ;(p.seasons??=[]).push({year:s.year,league:t.league,team:t.id,teamName:t.name,gp:r[0]+r[1],pts:r[11],ast:sum(stat,a=>a.ast),reb:sum(stat,a=>a.reb)})
+ ;(g.splits??=[]).push({id:p.id,name:p.name,club:i,round:g.round,pts:r[11],gp:r[0]+r[1]})
  r[11]=0
  for(const c of s.cups.filter(c=>c.kind==='cup')){
   const entry=c.field.find(x=>x.id===t.id)
@@ -1022,4 +1053,95 @@ function trackTransfers(s){
   while(pick&&s.alumni.some(a=>a.year===s.year&&a.pro?.pick===pick))pick=pick%60+1
   s.alumni.unshift({year:s.year,id:x.id,name:x.name,gp:r[5],pts:r[6],seasons:x.seasons,observation:x.report,dest:l==='US'?'draft':'abroad',pro:{team:t.id,league:l,pick,gp:0,pts:0,rating:r[4]}})
  }
+}
+
+function normalizeKR(s,players){
+ if(s.l!=='KR')return
+ const b=limits(s.year),r=korean(players,areas[1])
+ for(const p of players){
+  const factor=p.nation==='KR'?b.domestic*.92/Math.max(r.domestic,.001):p.id===r.slot?b.asian/Math.max(r.asian,.001):Math.min(b.individual/Math.max(r.individual,.001),b.foreign/Math.max(.001,r.foreign))
+  p.salary=Math.floor(p.salary*Math.min(1,factor)*10000)/10000
+ }
+}
+function renewable(s,p,price){
+ if(s.sandbox)return true
+ const updated=s.roster.map(q=>q===p?{...p,salary:price,contractType:'standard'}:q)
+ if(s.l==='KR')return krAllowed(s,updated,areas[1],s.roster)
+ const total=activePay(updated)+legacyCost(s)
+ if(s.l!=='US')return total<=cap(s)
+ const b=limits(s.year)
+ return total<=(s.hardLimit??Infinity)&&(total<=b.cap||rights(s,p)==='bird'||price<=p.salary*(p.service>=2?1.75:1.2))
+}
+
+// Reconstruct all ten lines from a per-game seed, with exact scoring and minutes.
+function boxLine(points,seed,l,i){
+ const count=Math.min(10,pack[l][i].p.length)
+ const g={seed},lines=[]
+ let left=points,minutes=(l==='US'?48:40)*5
+ for(let j=0;j<count;j++){
+  const n=count-j,pts=j===count-1?left:Math.min(left,Math.round(left/n*(.7+random(g)*.7)))
+  const min=j===count-1?minutes:Math.min(minutes,Math.round(minutes/n*(j<5?1.12+random(g)*.15:.95+random(g)*.1)))
+  const threes=roll(g,Math.floor(pts/3)+1),twos=Math.floor((pts-threes*3)/2),ft=pts-3*threes-2*twos
+  lines.push([pts,roll(g,j%5>=3?14:7),roll(g,j%5<=1?10:5),min,twos+threes,twos+threes+roll(g,9),threes,ft])
+  left-=pts;minutes-=min
+ }
+ return lines
+}
+export function foreignLog(s,l,i,j,departed=false){
+ const g=s.world[l]
+ if(!g||!g.rows[i]||!Number.isInteger(j)||j<0||j>=Math.min(10,pack[l][i].p.length))return []
+ const split=j===6&&g.splits?.find(x=>x.club===i&&Number.isInteger(x.round))
+ return (g.logs||[]).filter(([d,a,b])=>(a===i||b===i)&&(!split||(departed?d<=split.round:d>split.round))).map(([d,a,b,x,y,seed])=>{
+  const [pts,reb,ast,min,fg,fga,tp,ft]=boxLine(i===a?x:y,i===a?seed:seed^0x6db6db6d,l,i)[j]
+  return {d,opp:i===a?b:a,pf:i===a?x:y,pa:i===a?y:x,pts,reb,ast,min,fg,fga,tp,ft}
+ })
+}
+export function nilOffer(s,p){
+ if(!college(s)||!p||!p.scholar||p.reserve||p.newOff||!s.roster.includes(p))return null
+ return s.nilBook.find(o=>o.year===s.year&&o.id===p.id)||{id:p.id,year:s.year,sponsor:p.id%arenas.length,amount:Math.max(500,Math.round(p.nil*1e6)),stage:'proposal'}
+}
+export function nilAction(s,p,action){
+ const offer=nilOffer(s,p)
+ if(!offer||s.live||s.phase!=='regular')return false
+ if(action==='accept'&&offer.stage==='proposal'){
+  offer.due=s.day+5;offer.stage=offer.amount>=600?'fileNIL':'appearance'
+  s.nilBook.push(offer)
+ }else if(action===offer.stage&&action==='fileNIL'){
+  offer.filed=s.day;offer.stage='appearance';offer.due=s.day+5
+ }else if(action===offer.stage&&action==='appearance'&&!p.hurt){
+  p.fatigue=clamp(p.fatigue+5,0,90);offer.stage='receivable';offer.due=s.day+1
+ }else return false
+ for(const o of s.mail)if(o.id===p.id&&['fileNIL','appearance'].includes(o.key))o.closed=true
+ if(['fileNIL','appearance'].includes(offer.stage))mail(s,offer.stage,p.name,'roster',offer.due,p.id)
+ return true
+}
+function settleNIL(s,close=false){
+ for(const o of s.nilBook){
+  if(o.year!==s.year||o.paid||o.stage==='lapsed'||!close&&s.day<o.due)continue
+  const p=s.roster.find(x=>x.id===o.id)
+  if(!p)continue
+  if(o.stage==='receivable'){
+   o.paid=true;o.stage='nilPaid';p.nilIncome=(p.nilIncome||0)+o.amount;p.morale=clamp(p.morale+4)
+  }else o.stage='lapsed'
+  mail(s,o.stage,p.name+' · $'+o.amount,'roster',0,p.id)
+ }
+}
+export function supportEligible(s,c,week){
+ return !!(s.role==='owner'&&s.career.clubJob&&!college(s)&&c&&typeof c.id==='string'&&c.id&&
+  c.game===s.gameId&&c.edition===s.edition&&c.mode===(s.sandbox?'sandbox':'player')&&
+  c.status==='pending'&&c.clubId===s.teamId&&c.slot===s.slot&&c.currency==='USD'&&
+  Number.isInteger(week)&&c.issuedWeek<=week&&c.expiresWeek>=week&&Number.isSafeInteger(c.amount)&&c.amount>0&&
+  !s.parentSupport.receipts.some(v=>v.id===c.id))
+}
+export function paySupport(s,c,week,accept){
+ if(s.live||!supportEligible(s,c,week)||typeof accept!=='boolean')return false
+ s.parentSupport.receipts.push({id:c.id,status:accept?'claimed':'declined',amount:c.amount,purpose:c.purpose})
+ if(accept)ledger(s,c.amount/1e6,'revenue')
+ return true
+}
+export function dividend(s){
+ const list=s.parentSupport.dividends,amount=Math.floor(Math.max(0,cash(s)-payroll(s)*.1)*50000)
+ if(!Number.isSafeInteger(amount)||amount<=0||s.role!=='owner'||college(s)||!s.career.clubJob||s.live||s.phase!=='off'||list.some(x=>x.season===s.year))return false
+ list.push({id:'dv-'+(s.edition==='public'?'pub':'prv')+'-'+s.careerId+'-'+s.year,kind:'dividend',amount,season:s.year,currency:'USD',edition:s.edition,game:s.gameId,mode:s.sandbox?'sandbox':'player',clubId:s.teamId})
+ ledger(s,-amount/1e6,'dividend');return true
 }
