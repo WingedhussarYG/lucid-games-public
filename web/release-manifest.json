@@ -112,12 +112,12 @@
     {
       "edition": "public",
       "id": "court-manager",
-      "version": "v1.0-public.1",
+      "version": "v1.1-public.1",
       "kind": "portable",
       "entry": "www/index.html",
-      "bytes": 532824,
-      "sha256": "b54a1319f2b55dd26a0287a2f4f202472520fa5e31fefc4f7cee92a95670087a",
-      "file": "court-manager-v1.0-public.1.lgm",
+      "bytes": 540481,
+      "sha256": "ee05cd10a57fa4791321350f24ccadd7e24101172c110d7838503d7bc6419d5e",
+      "file": "court-manager-v1.1-public.1.lgm",
       "title": "Court Manager"
     },
     {
@@ -141,7 +141,7 @@
     "catalog.json",
     "chronica-divina-v53-public.19.lgm",
     "colliding-worlds-2.5.2-public.25.lgm",
-    "court-manager-v1.0-public.1.lgm",
+    "court-manager-v1.1-public.1.lgm",
     "dugout-manager-v42-public.28.lgm",
     "e-champion-manager-v27-public.28.lgm",
     "gridiron-manager-v36-public.29.lgm",
