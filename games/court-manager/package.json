@@ -1,1 +1,1 @@
-{"name":"court-manager","version":"1.6.0","private":true,"type":"module","scripts":{"test":"node test.mjs && node career-test.mjs && node extension-test.mjs","build":"node portable/build.mjs"},"devDependencies":{"three":"0.170.0","esbuild":"0.28.2"}}
+{"name":"court-manager","version":"1.7.0","private":true,"type":"module","scripts":{"test":"node test.mjs && node career-test.mjs && node extension-test.mjs && node settlement-test.mjs","build":"node portable/build.mjs"},"devDependencies":{"three":"0.170.0","esbuild":"0.28.2"}}
