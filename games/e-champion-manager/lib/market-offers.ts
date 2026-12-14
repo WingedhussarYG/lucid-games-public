@@ -5,6 +5,7 @@
 // with a reason; the reservation is released either way, and when the user withdraws it or the season ends.
 // Negotiation has at most three rounds per player and season: a rejected wage offer names what the player asks, a
 // rival club's interest is shown (not its terms), and a player who signs elsewhere closes every open offer for him.
+import {evaluate as check43,record as log43,type Rule} from './mandate';
 import type {GameState,Player} from './types';
 import {transfer,ownPlayers,log} from './engine';
 import {officeOverview} from './board-adapter';
@@ -94,7 +95,7 @@ function answer(s:GameState,o:Offer,approved=false){
    for(const x of pendingOffers(s).filter(x=>x.player===p.id))close(s,x,'rejected',`경쟁 구단 ${nameOf(rival)}의 조건을 선택했습니다.`);
    log(s,`${p.handle} ${nameOf(rival)} 이적 · 경쟁 제안`);return;}}
  if(o.salary<demand){close(s,o,'rejected',`연봉 조건 거절 · 요구 연봉 ${usd(demand)}`);o.ask=demand;return;}
- const task=o.kind==='renew'||!o.from?'sign':'move',d=s.delegation;
+ const d=s.delegation,task=o.kind==='renew'&&d?.rules?.renew?'renew':o.kind==='renew'||!o.from?'sign':'move';
  const x={id:o.id,date:String(s.day).padStart(3,'0'),until:String(Math.min(365,o.respondBy+7)).padStart(3,'0'),person:p.handle,cash:s.cash,due:o.fee,other:reserved(s).fee-o.fee,wage:o.salary,old:p.salary,years:o.years,total:o.fee+o.salary*o.years,eligible:s.mode==='manager'&&p.injuredUntil<=s.day&&healthAvailable(s,p)};
  if(d?.rules?.[task]){
   if(x.date>x.until){close(s,o,'expired');return;}
@@ -108,6 +109,7 @@ function answer(s:GameState,o:Offer,approved=false){
 }
 /** Daily step (engine.dayEconomy): answer the offers whose day has come; close offers for players who moved. */
 export function marketDay(s:GameState){
+ review43(s);
  if(!s.offers)return;
  for(const o of s.offers.list)if(o.status==='pending'&&o.buyer&&o.buyer!==s.club)close(s,o,'expired','시즌이 끝나 제안이 만료되었습니다.');
  for(const o of pendingOffers(s)){if(o.status!=='pending')continue;if(o.year!==s.year){close(s,o,'expired','시즌이 끝나 제안이 만료되었습니다.');continue;}if(s.day>=o.respondBy)answer(s,o);}
@@ -117,3 +119,47 @@ export function expireOffers(s:GameState){for(const o of pendingOffers(s))close(
 /** Players of our club the open offers would add (for the squad count). */
 export const incoming=(s:GameState)=>pendingOffers(s).filter(o=>o.kind!=='renew').map(o=>o.player);
 export {ownPlayers};
+
+
+type Candidate43={x:Parameters<typeof check43>[2];execute:()=>unknown;result:string};
+function pool43(g:GameState,r:Rule):Candidate43[]{
+ const a=g as any,club:string=a.teamId||a.club,date:string=typeof a.day==='number'?new Date(Date.UTC(a.year,0,1+a.day)).toISOString().slice(0,10):a.day;
+ if((a.career?.mode??a.mode)!=='manager'||!club||a.match||a.weekend&&a.weekend.stage!=='complete')return [];
+ const budget=a.teams?.find((x:any)=>x.id===club)?.budget??-1;
+ const held:any[]=[...(a.offers?.offers||[]),...(a.offerBook?.offers||[]),...(a.faOffers?.offers||[]),...(a.tradeTalks?.book?.offers||[]),...(a.offers?.list||[])].filter(o=>(o.club||o.buyer||club)===club&&['pending','countered','agreed'].includes(o.status));
+ const other=held.reduce((n,o)=>n+(o.reserve?.cash??o.fee??0),0),plans:Candidate43[]=[];
+ const years=Math.max(1,Math.min(r.years||2,r.agent==='director'?1:2));
+ const soon=(end:string,days=90)=>end>=date&&Date.parse(end)-Date.parse(date)<=days*86400000;
+ function add(p:any,until:string,wage:number,years:number,due:number,cash:number,total:number,execute:()=>unknown,result:string){
+  if(held.some(o=>(o.target||o.player)===p.id)||!healthAvailable(g,p))return;
+  const id=['renew',club,p.id,until,wage,years,r.agent].join(':');
+  if(a.delegation.decisions?.some((v:any)=>v.id===id&&(v.reason==='declined'||v.reason==='sent')))return;
+  plans.push({x:{id,date,until,person:p.handle||p.name,wage,years,due,cash,total,other,old:p.wage??p.salary,eligible:true},execute,result});
+ }
+ if(jobSearch(g))return [];
+ for(const p of ownPlayers(g)){
+  if(!p.contractEnd||p.loan||p.injuredUntil>g.day||!soon(p.contractEnd))continue;
+  const wage=wageDemand(g,p,'renew');
+  add(p,p.contractEnd,wage,years,0,g.cash,wage*years,()=>makeOffer(g,p.id,'renew',wage,years),'sent');
+ }
+ return plans.sort((a,b)=>a.x.until.localeCompare(b.x.until)||a.x.total-b.x.total);
+}
+export function pending43(value:unknown){
+ const g=value as GameState,r=g.delegation?.rules?.renew;
+ return r?.mode==='approve'?pool43(g,r).slice(0,12).map(p=>p.x):[];
+}
+export function review43(g:GameState,response?:{id:string;allow:boolean}){
+ const d=g.delegation,r=d?.rules?.renew;
+ if(!r||!d||r.mode==='manual'||(response?r.mode!=='approve':r.mode!=='auto'))return;
+ for(const {x,execute,result} of pool43(g,r)){
+  if(response&&response.id!==x.id)continue;
+  const reason=check43(d,'renew',x);
+  if(response&&!response.allow){log43(d,'renew',x,'declined');return}
+  if(reason!=='auto'&&!(response&&reason==='approve'&&x.cash-x.due-x.other>=d.cashFloor)){
+   log43(d,'renew',x,reason==='approve'?'funds':reason);continue;
+  }
+  try{execute();log43(g.delegation!,'renew',x,result);return}
+  catch{log43(d,'renew',x,'rules')}
+ }
+}
+

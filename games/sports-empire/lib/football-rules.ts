@@ -48,12 +48,12 @@ export const r4=(x:number)=>Math.round(x*1e4)/1e4;
 export const RETIREMENT_AGE=35,FREE_AGENT_WEEKS=52;
 export function seededRandom(key:string){let seed=2166136261;for(const c of key)seed=Math.imul(seed^c.charCodeAt(0),16777619)>>>0;return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
 
-export type FootballPlayer={id:string;name:string;age:number;nationality:string;role:string;rating:number;potential:number;eligibility:'National'|'American'|'Global'|'Open';nationalizedAmerican:boolean;list:'active'|'practice'|'primary'|'rookieA'|'rookieB';route:string;salary:number;capCharge:number;asa:number;contractEnd:number;injuryWeeks:number;fatigue:number;academyRight?:string;generated:true};
+export type FootballPlayer={number?:number;id:string;name:string;age:number;nationality:string;role:string;rating:number;potential:number;eligibility:'National'|'American'|'Global'|'Open';nationalizedAmerican:boolean;list:'active'|'practice'|'primary'|'rookieA'|'rookieB';route:string;salary:number;capCharge:number;asa:number;contractEnd:number;injuryWeeks:number;fatigue:number;academyRight?:string;generated:true};
 // A released player keeps only a name until the free-agent review; since is the absolute game week of the release.
 export type FreeAgent={id:string;name:string;team:string;since:number};
 export type DraftPick={id:string;league:FootballLeague;season:number;round:number;originalClub:string;owner:string;kind:'Canadian'|'Global'|'National'|'Rookie';used?:boolean;playerId?:string};
 export type FootballPolicy={playerBudget:number;departmentBudget:number;asaBudget:number;recruitment:'balanced'|'youth'|'contend';membershipPrice:number;headCoach:number;generalManager:number};
-export type FootballTeam={id:string;players:FootballPlayer[];policy:FootballPolicy;members:number;seasonTicketHolders:number;memberRetention:number;memberNew:number;memberLost:number;lastMembershipSeason?:number;fatigue:number;cashFloorWeeks:number;footballDebt:number;footballDebtInterest:number;priorRank:number;draftRights:{playerId:string;kind:string;season:number}[];transactions:{week:number;text:string}[];titles:number;authority:'empire'|'linked-manager'};
+export type FootballTeam={renewBy?:'coach'|'gm';id:string;players:FootballPlayer[];policy:FootballPolicy;members:number;seasonTicketHolders:number;memberRetention:number;memberNew:number;memberLost:number;lastMembershipSeason?:number;fatigue:number;cashFloorWeeks:number;footballDebt:number;footballDebtInterest:number;priorRank:number;draftRights:{playerId:string;kind:string;season:number}[];transactions:{week:number;text:string}[];titles:number;authority:'empire'|'linked-manager'};
 export type ScoreKind='TD'|'FG'|'S'|'R'|'C1'|'C2'|'G'|'B'|'MISS'|'TURNOVER';
 export type ScoreEvent=[number,0|1,ScoreKind];
 export type FootballScore={points:number;goals:number;behinds:number;quarters:number[]};

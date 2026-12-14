@@ -37,7 +37,7 @@
       "en": "Sports Empire",
       "langKey": "sports-suite-language-v1",
       "status": "ready",
-      "approvedSha256": "5db444d32a9c122fe39409bb1d1cdda5bc0df602c02c0b89bfbbf69fdd09cb9c"
+      "approvedSha256": "6552ba3d284966b93cf4af837d6728e7eb130769f497e85db9f69f9703b77b58"
     },
     "touchline-manager": {
       "kind": "portable",
@@ -45,7 +45,7 @@
       "en": "Touchline Manager",
       "langKey": "sports-suite-language-v1",
       "status": "ready",
-      "approvedSha256": "b8f09e09c913d11af2b3b1f775c27bb4fdd1e693c7ef74413a1f5a8352e9b85e"
+      "approvedSha256": "295bc5064919bf33036ef81f1e125e900782ef89de3bf20f310743a4ddfaad85"
     },
     "dugout-manager": {
       "kind": "portable",
@@ -53,7 +53,7 @@
       "en": "Dugout Manager",
       "langKey": "sports-suite-language-v1",
       "status": "ready",
-      "approvedSha256": "72ecfd5a86517a88774f8ed181122872da1cf0c662225cd4659218ee3a7460f4"
+      "approvedSha256": "949868880abc0fc26e99af6da7a0dae2d1b96c5c4e80bfb639ab4a518c36b1ff"
     },
     "gridiron-manager": {
       "kind": "portable",
@@ -62,7 +62,7 @@
       "langKey": "sports-suite-language-v1",
       "english": "en-US",
       "status": "ready",
-      "approvedSha256": "6259b349a7781297231fc59c32f3fea510c18910b21fbf9a35dfa34ed7fed8b6"
+      "approvedSha256": "e8ecc9073e836eb98b1d0ce45f4e4a0d7a3aadb7ae3430018a6674f257be1c8d"
     },
     "pit-manager": {
       "kind": "portable",
@@ -70,7 +70,7 @@
       "en": "Pit Manager",
       "langKey": "sports-suite-language-v1",
       "status": "ready",
-      "approvedSha256": "0cce9a4954717a3b029acc8536a3e3ec35af6c194a7739f32148689a1ae0f557"
+      "approvedSha256": "8e77bef096294eb936bc5d2dd87f741c890797ac45b8fae5250c05848f463491"
     },
     "e-champion-manager": {
       "kind": "portable",
@@ -78,7 +78,7 @@
       "en": "e-Champion Manager",
       "langKey": "sports-suite-language-v1",
       "status": "ready",
-      "approvedSha256": "e8a10f99ddd9412b855353da896e5d36e0d8c8edd212a0258d99111f67389519"
+      "approvedSha256": "d2fcfec2a48def9edb2c512472faac1f169dae586780277033503bb9afef2d5c"
     },
     "azure-voyage": {
       "kind": "portable",

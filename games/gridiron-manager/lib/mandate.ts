@@ -1,14 +1,14 @@
-export type Scope='sign'|'move'|'press'|'digest';
-export type Rule={mode:'manual'|'approve'|'auto';years:number;raise:number;total:number};
+export type Scope='renew'|'sign'|'move'|'press'|'digest';
+export type Rule={agent?:'scout'|'director';mode:'manual'|'approve'|'auto';years:number;raise:number;total:number};
 export type Rules=Partial<Record<Scope,Rule>>;
 export type Decision={task:Scope;id:string;date:string;cost:number;reason:string;until:string;person:string};
 export type Mandate={rules?:Rules;decisions?:Decision[]};
 export function rulesOf(value:unknown):Rules{
  const rules:Rules={};
- for(const k of ['sign','move','press','digest'] as const){
+ for(const k of ['renew','sign','move','press','digest'] as const){
   const r=(value as Rules)?.[k];
   if(r&&['manual','approve','auto'].includes(r.mode)&&[r.years,r.raise,r.total].every(n=>Number.isFinite(n)&&n>=0&&n<=1e15)&&Number.isInteger(r.years))
-   rules[k]={mode:r.mode,years:r.years,raise:r.raise,total:r.total};
+   rules[k]={...(k==='renew'?{agent:r.agent==='director'?'director' as const:'scout' as const}:{}),mode:r.mode,years:r.years,raise:r.raise,total:r.total};
  }
  return rules;
 }
