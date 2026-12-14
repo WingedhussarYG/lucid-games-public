@@ -1,0 +1,30 @@
+name: Update public web release 43
+on:
+  push:
+    branches: [release/web43]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: lucid-games-public-site
+jobs:
+  verify:
+    if: github.repository == 'WingedhussarYG/lucid-games-public'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Ensure the public deployment is configured
+        env:
+          CF_KEY: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [[ -z "$CF_KEY" || -z "$CF_ID" ]]; then echo "::error::Public Cloudflare deployment credentials not configured"; exit 1; fi
+      - name: Verify published catalog
+        run: |
+          curl --retry 3 -fsSL 'https://github.com/WingedhussarYG/lucid-games-public/releases/download/public-latest/catalog.json' -o catalog.json
+          echo '7050223557fa8893b6f40309f5c1672a7e07c3f52f58373392b053291a4d864a  catalog.json' | sha256sum -c -
+  deploy:
+    needs: verify
+    uses: ./.github/workflows/website.yml
+    with:
+      tag: public-latest
+      deploy: true
+    secrets: inherit
