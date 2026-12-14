@@ -1,6 +1,6 @@
 import type {State,NativeClub,Link,Sport} from './empire-game';
 import type {ClubSnapshot} from './empire-protocol';
-export const GAME_SPORT:Record<string,Sport>={'touchline-manager':'football','dugout-manager':'baseball','gridiron-manager':'football-us','pit-manager':'racing','e-champion-manager':'esports'};
+export const GAME_SPORT:Record<string,Sport>={'court-manager':'basketball','touchline-manager':'football','dugout-manager':'baseball','gridiron-manager':'football-us','pit-manager':'racing','e-champion-manager':'esports'};
 export type PortfolioEntry={id:string;name:string;sport:Sport;league:string;native?:NativeClub;link?:Link;affiliate?:NonNullable<ClubSnapshot['affiliates']>[number];sources:Link[]};
 /** Presentation only: linked clubs stay in their original careers, never in the weekly cash ledger. */
 export function portfolioEntries(s:State):PortfolioEntry[]{const rows=new Map<string,PortfolioEntry>();

@@ -3,7 +3,7 @@ window.lgpI18n.extend({
   navGames: { ko: '게임', en: 'Games', fr: 'Jeux', de: 'Spiele', es: 'Juegos', ja: 'ゲーム', zh: '游戏' },
   navSaves: { ko: "세이브", en: "Saves", fr: "Sauvegardes", de: "Spielstände", es: "Partidas", ja: "セーブ", zh: "存档" },
   navDownloads: { ko: '다운로드', en: 'Downloads', fr: 'Téléchargements', de: 'Downloads', es: 'Descargas', ja: 'ダウンロード', zh: '下载' },
-  heroTitle: { ko: '브라우저에서 바로 여는 열한 개의 게임', en: 'Eleven games that open right in your browser', fr: 'Onze jeux qui s’ouvrent directement dans le navigateur', de: 'Elf Spiele, die direkt im Browser starten', es: 'Once juegos que se abren directamente en el navegador', ja: 'ブラウザーですぐ遊べる11本のゲーム', zh: '十一款游戏，打开浏览器即可游玩' },
+  heroTitle: { ko: '브라우저에서 바로 여는 열두 개의 게임', en: 'Twelve games that open right in your browser', fr: 'Douze jeux qui s’ouvrent directement dans le navigateur', de: 'Zwölf Spiele, die direkt im Browser starten', es: 'Doce juegos que se abren directamente en el navegador', ja: 'ブラウザーですぐ遊べる12本のゲーム', zh: '十二款游戏，打开浏览器即可游玩' },
   heroText: { ko: "설치도 가입도 필요 없습니다. 게임을 고르면 바로 시작합니다.", en: "No install, no sign-up. Pick a game and start playing.", fr: "Aucune installation, aucune inscription. Choisissez un jeu et commencez.", de: "Keine Installation, keine Anmeldung. Spiel auswählen und loslegen.", es: "Sin instalación ni registro. Elige un juego y empieza a jugar.", ja: "インストールも登録も不要です。ゲームを選べばすぐ始まります。", zh: "无需安装,无需注册。选好游戏即可开始。" },
   all: { ko: '전체', en: 'All', fr: 'Tous', de: 'Alle', es: 'Todos', ja: 'すべて', zh: '全部' },
   gSports: { ko: '스포츠 엠파이어 계열', en: 'Sports Empire series', fr: 'Série Sports Empire', de: 'Sports-Empire-Reihe', es: 'Serie Sports Empire', ja: 'スポーツエンパイアシリーズ', zh: '体育帝国系列' },

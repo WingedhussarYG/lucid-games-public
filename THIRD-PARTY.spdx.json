@@ -103,6 +103,16 @@
    "comment": "Original work: program code under MIT, game content all rights reserved. Third-party parts inside this component are listed as files with their own licence."
   },
   {
+   "name": "games/court-manager",
+   "SPDXID": "SPDXRef-Package-games-court-manager",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "MIT AND LicenseRef-Lucid-Games-Content",
+   "licenseDeclared": "MIT AND LicenseRef-Lucid-Games-Content",
+   "copyrightText": "Copyright (c) 2026 Lucid Games",
+   "comment": "Original work: program code under MIT, game content all rights reserved. Third-party parts inside this component are listed as files with their own licence."
+  },
+  {
    "name": "games/dugout-manager",
    "SPDXID": "SPDXRef-Package-games-dugout-manager",
    "downloadLocation": "NOASSERTION",
@@ -4562,6 +4572,11 @@
    "spdxElementId": "SPDXRef-Package-root",
    "relationshipType": "CONTAINS",
    "relatedSpdxElement": "SPDXRef-Package-games-colliding-worlds"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-root",
+   "relationshipType": "CONTAINS",
+   "relatedSpdxElement": "SPDXRef-Package-games-court-manager"
   },
   {
    "spdxElementId": "SPDXRef-Package-root",

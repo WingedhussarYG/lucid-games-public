@@ -20,7 +20,7 @@ const modPermissions=['names','images','text','add','rts-factions','rts-units','
 const _images={'png','webp','jpg','jpeg'};
 const _docs={'readme.txt','readme.md','license.txt','license.md','credits.txt'};
 // Games with mod hooks in this app (the RTS games are desktop only; the format still covers them).
-const modGames={'touchline-manager','dugout-manager','gridiron-manager','pit-manager','e-champion-manager','sports-empire'};
+const modGames={'touchline-manager','dugout-manager','court-manager','gridiron-manager','pit-manager','e-champion-manager','sports-empire'};
 class ModError implements Exception{
  final String code,detail;ModError(this.code,[this.detail='']);
  @override String toString()=>detail.isEmpty?code:'$code: $detail';

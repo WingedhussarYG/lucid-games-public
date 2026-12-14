@@ -8,7 +8,7 @@ export async function sha256hex(text){return Array.from(new Uint8Array(await cry
 // ctx.data(name): the game's migrate/<name>.json, next to its migrate-private.mjs, on every platform
 export const migrationData=hook=>async name=>{if(!/^[a-z0-9][a-z0-9._-]{0,80}\.json$/i.test(name))throw Error('Invalid migration data');const r=await fetch(new URL('migrate/'+name,hook));if(!r.ok)throw Error('Missing migration data');return r.json();};
 export const migrationKey=async(kind,value)=>typeof value==='string'?(await sha256hex('lucid-migrate/v1/platform/'+kind+'/'+value)).slice(0,20):'';
-const careers=new Set(['touchline-manager','gridiron-manager','dugout-manager','pit-manager']);
+const careers=new Set(['touchline-manager','court-manager','gridiron-manager','dugout-manager','pit-manager']);
 async function digest(value){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(value)))),b=>b.toString(16).padStart(2,'0')).join('');}
 async function decompressed(bytes){
  const arr=new Uint8Array(bytes);const blob=new Blob([arr]);

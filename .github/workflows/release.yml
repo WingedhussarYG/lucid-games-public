@@ -33,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        game: [sports-empire, touchline-manager, dugout-manager, gridiron-manager, pit-manager, e-champion-manager, azure-voyage, bluewater-command, chronica-divina, world-of-realms, colliding-worlds]
+        game: [court-manager, sports-empire, touchline-manager, dugout-manager, gridiron-manager, pit-manager, e-champion-manager, azure-voyage, bluewater-command, chronica-divina, world-of-realms, colliding-worlds]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

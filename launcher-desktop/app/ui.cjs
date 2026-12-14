@@ -8,9 +8,9 @@ const names={
  fr:['Bibliothèque','Actualiser','Wiki stratégique','Site web','Sauvegardes','La progression est enregistrée sur cet appareil. Transférez tous les jeux dans un seul fichier.','Exporter','Importer','Télécharger','Jouer','Bac à sable','Mettre à jour','À télécharger','Hors connexion · Vos jeux téléchargés sont disponibles.','Restaurer ces sauvegardes et remplacer les emplacements correspondants ?','Transfert terminé','Retour à la bibliothèque','Affichage','Catalogue en attente','Les sauvegardes de la version précédente ont été converties pour l’édition publique : {n} jeu(x), {m} élément(s) abandonné(s).','Non converti','cette version du jeu ne sait pas encore convertir les sauvegardes de la version précédente','téléchargez d’abord le jeu','Clavier et souris nécessaires pour jouer correctement.'],
  es:['Biblioteca','Actualizar catálogo','Wiki de estrategia','Sitio web','Partidas guardadas','El progreso se guarda en este dispositivo. Transfiere todos los juegos en un archivo.','Exportar','Importar','Descargar','Jugar','Modo libre','Actualizar','Sin descargar','Sin conexión · Los juegos descargados están disponibles.','¿Restaurar los datos del archivo y reemplazar las ranuras correspondientes?','Transferencia completada','Volver a la biblioteca','Vista','Esperando catálogo','Las partidas de la versión anterior se han convertido para la edición pública: {n} juego(s), {m} elemento(s) descartado(s).','No convertido','esta versión del juego aún no puede convertir partidas de la versión anterior','descarga primero el juego','Para jugar bien hacen falta teclado y ratón.'],
 };
-const titles={'azure-voyage':'Azure Voyage','chronica-divina':'Chronica Divina','bluewater-command':'Bluewater Command','touchline-manager':'Touchline Manager','dugout-manager':'Dugout Manager','gridiron-manager':'Gridiron Manager','pit-manager':'Pit Manager','e-champion-manager':'e-Champion Manager','sports-empire':'Sports Empire','world-of-realms':'World of Realms','colliding-worlds':'The Colliding Worlds'};
+const titles={'azure-voyage':'Azure Voyage','chronica-divina':'Chronica Divina','bluewater-command':'Bluewater Command','touchline-manager':'Touchline Manager','dugout-manager':'Dugout Manager','court-manager':'Court Manager','gridiron-manager':'Gridiron Manager','pit-manager':'Pit Manager','e-champion-manager':'e-Champion Manager','sports-empire':'Sports Empire','world-of-realms':'World of Realms','colliding-worlds':'The Colliding Worlds'};
 const collections=[
- ['sports-empire','touchline-manager','dugout-manager','gridiron-manager','pit-manager','e-champion-manager'],
+ ['sports-empire','touchline-manager','dugout-manager','court-manager','gridiron-manager','pit-manager','e-champion-manager'],
  ['azure-voyage','chronica-divina','bluewater-command'],
  ['world-of-realms','colliding-worlds']
 ];
@@ -65,7 +65,7 @@ async function modsPanel(id,t){
  });
  return panel;
 }
-const byIdTitle=id=>({'azure-voyage':'청해의 항로','chronica-divina':'신성 연대기','bluewater-command':'대양 함대','touchline-manager':'터치라인 매니저','dugout-manager':'더그아웃 매니저','gridiron-manager':'그리드아이언 매니저','pit-manager':'피트 매니저','e-champion-manager':'e-챔피언 매니저','sports-empire':'스포츠 엠파이어','world-of-realms':'왕국의 세계','colliding-worlds':'충돌하는 세계'})[id]||id;
+const byIdTitle=id=>({'azure-voyage':'청해의 항로','chronica-divina':'신성 연대기','bluewater-command':'대양 함대','touchline-manager':'터치라인 매니저','dugout-manager':'더그아웃 매니저','court-manager':'코트 매니저','gridiron-manager':'그리드아이언 매니저','pit-manager':'피트 매니저','e-champion-manager':'e-챔피언 매니저','sports-empire':'스포츠 엠파이어','world-of-realms':'왕국의 세계','colliding-worlds':'충돌하는 세계'})[id]||id;
 let pendingInfo='';const info2=v=>{pendingInfo=v;};
 
 language.value=[localStorage.getItem('lgp.lang'),new URLSearchParams(location.search).get('lang'),...(navigator.languages||[navigator.language]).map(tag=>tag.toLowerCase().split('-')[0]),'en'].find(code=>Object.hasOwn(names,code));

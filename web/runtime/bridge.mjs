@@ -163,7 +163,7 @@ let dirty = !saved, saving = Promise.resolve(), timer = 0, failed = false;
 // Another tab's Sports Empire re-reads linked careers when a manager game saves (sent only by the manager games).
 const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('lgp-saves') : null;
 // Sports Empire announces its saves too, so an open manager game can refresh its parent-company support coupons.
-const announce = () => { try { if (['touchline-manager', 'dugout-manager', 'gridiron-manager', 'pit-manager', 'e-champion-manager', 'sports-empire'].includes(slug) && !boot.transfer) channel?.postMessage({ slug, mode }); } catch {} };
+const announce = () => { try { if (['touchline-manager', 'dugout-manager', 'court-manager','gridiron-manager', 'pit-manager', 'e-champion-manager', 'sports-empire'].includes(slug) && !boot.transfer) channel?.postMessage({ slug, mode }); } catch {} };
 if (channel) channel.onmessage = e => { const from = e.data?.slug; if (slug === 'sports-empire' && from !== 'sports-empire') dispatchEvent(new Event('lgp:careers-changed')); else if (slug !== 'sports-empire' && from === 'sports-empire' && e.data?.mode === mode) dispatchEvent(new Event('lgp:support-changed')); };
 const persist = () => saving = saving.then(async () => {
   if (!dirty || stopped) return; dirty = false; notify('stSaving');
@@ -241,7 +241,7 @@ const PLAYER = 'x-lucid-player-';
 // Sports Empire links the owner careers of the other manager games. They live in this same browser storage, so their
 // saves are read here directly, read-only: each game's stored database snapshot is opened in memory (never written back)
 // and its save objects are only read. The result is the unified-save data the home page exports for those games.
-const CAREER_GAMES = ['touchline-manager', 'dugout-manager', 'gridiron-manager', 'pit-manager', 'e-champion-manager'];
+const CAREER_GAMES = ['touchline-manager', 'dugout-manager', 'court-manager','gridiron-manager', 'pit-manager', 'e-champion-manager'];
 function peerDatabase(name) {
   return new Promise(resolve => {
     let r; try { r = indexedDB.open(name); } catch { return resolve(null); }

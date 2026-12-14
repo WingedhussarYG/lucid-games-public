@@ -25,7 +25,7 @@ Database openGameDB(Directory data,Directory module){
  }catch(_){db.dispose();rethrow;}
 }
 const mimes={'html':'text/html; charset=utf-8','css':'text/css','js':'text/javascript','mjs':'text/javascript','json':'application/json','svg':'image/svg+xml','jpg':'image/jpeg','jpeg':'image/jpeg','png':'image/png','webp':'image/webp','gif':'image/gif','ico':'image/x-icon','woff2':'font/woff2','woff':'font/woff','wasm':'application/wasm','mp3':'audio/mpeg','mp4':'video/mp4','ogg':'audio/ogg','avif':'image/avif'};
-const careerGames={'touchline-manager','dugout-manager','gridiron-manager','pit-manager','e-champion-manager'};
+const careerGames={'touchline-manager','dugout-manager','court-manager','gridiron-manager','pit-manager','e-champion-manager'};
 class GameHost{
  final Directory module,data;
  final String slug,mode,key=nonce(),session=nonce();

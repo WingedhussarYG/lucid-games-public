@@ -268,7 +268,7 @@ class HomeState extends State<Home>{
    onSelected:(choice){setState(()=>preference=choice);if(root!=null)saveLanguage(root!);}),IconButton(tooltip:tr('목록 업데이트'),icon:const Icon(Icons.refresh),onPressed:refresh)]),
    body:SafeArea(child:ListView(padding:const EdgeInsets.all(16),children:[
     if(error!=null)Text(error!),if(busy!=null)LinearProgressIndicator(value:progress,semanticsLabel:busy),
-    category(tr('스포츠 엠파이어 계열'),['sports-empire','touchline-manager','dugout-manager','gridiron-manager','pit-manager','e-champion-manager']),
+    category(tr('스포츠 엠파이어 계열'),['sports-empire','touchline-manager','dugout-manager','court-manager','gridiron-manager','pit-manager','e-champion-manager']),
     category(tr('항해 및 우주개척 계열'),['azure-voyage','chronica-divina','bluewater-command']),
     category(tr('전략 시뮬레이션 계열'),['world-of-realms','colliding-worlds']),
     Wrap(spacing:12,children:[OutlinedButton(onPressed:busy==null?()=>action(tr('세이브 내보내기'),backup):null,child:Text(tr('통합 세이브 내보내기'))),OutlinedButton(onPressed:busy==null?()=>action(tr('세이브 불러오기'),restore):null,child:Text(tr('통합 세이브 불러오기')))])

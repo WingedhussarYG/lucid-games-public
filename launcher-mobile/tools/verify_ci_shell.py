@@ -6,7 +6,7 @@ import re
 import sys
 
 GAMES = (
-    'sports-empire', 'touchline-manager', 'dugout-manager', 'gridiron-manager',
+    'sports-empire', 'touchline-manager', 'dugout-manager', 'court-manager','gridiron-manager',
     'pit-manager', 'e-champion-manager', 'azure-voyage', 'chronica-divina',
     'bluewater-command', 'world-of-realms', 'colliding-worlds',
 )
@@ -46,4 +46,4 @@ if __name__ == '__main__':
             raise ValueError('Launcher source still bundles games')
         if any(not Path(asset).is_file() for asset in REQUIRED):
             raise ValueError('Incomplete launcher assets')
-    print('Verified download-only launcher runtime and all 11 game icons')
+    print('Verified download-only launcher runtime and all 12 game icons')
