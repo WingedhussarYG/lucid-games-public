@@ -78,7 +78,12 @@ export function runFootballOffseason(season:FootballSeason,catalog:NativeClub[],
   for(const p of t.players){if(league==='ARF'||season.season>2026)p.age++;if(p.contractEnd<entrySeason){
     // Aged players retire (about 10% join the staff); the others are released and wait FREE_AGENT_WEEKS for the free-agent review.
     if(p.age>=RETIREMENT_AGE||random()<.15){if(p.age>=RETIREMENT_AGE){const job=formerPlayerJob(game,p.id);recordFootballRetirement(t,week,p,job);log(t,week,`${p.name} · 은퇴`+(job?` · ${job} 전환`:''));}else{released.push({id:p.id,name:p.name,team:t.id,since:week});log(t,week,`${p.name} · 계약 만료·FA 전환`);}leaving.push(p);gone.add(p.id);}
-    else p.contractEnd=entrySeason+Math.floor(random()*2);
+    else {
+     const draw=random(),assigned=t.authority==='empire'&&t.renewBy;
+     const term=assigned?(assigned==='coach'?(p.rating>=70?2:1):(p.age<27&&p.potential>=75?2:1)):1+Math.floor(draw*2);
+     p.contractEnd=entrySeason+term-1;
+     if(assigned)log(t,week,p.name+' · '+(assigned==='coach'?'HC':'GM')+' · '+p.contractEnd);
+    }
   }}
   // Vacancies are filled by like-for-like qualification/list, not by buying roster exceptions.
   expiring.set(id,leaving);const priceRatio=t.policy.membershipPrice/(league==='CGL'?480:420);t.memberLost=Math.round(t.members*clamp(.08+(rank/order.length)*.045+Math.max(0,priceRatio-1)*.13,.04,.38));

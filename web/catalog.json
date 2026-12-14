@@ -37,7 +37,7 @@
       "en": "Sports Empire",
       "langKey": "sports-suite-language-v1",
       "status": "ready",
-      "approvedSha256": "5db444d32a9c122fe39409bb1d1cdda5bc0df602c02c0b89bfbbf69fdd09cb9c"
+      "approvedSha256": "8c64ccf829a3ca28c957a0c5c8c54622ec76fd09c200dadc53cc0c0edc6633eb"
     },
     "touchline-manager": {
       "kind": "portable",
@@ -45,7 +45,7 @@
       "en": "Touchline Manager",
       "langKey": "sports-suite-language-v1",
       "status": "ready",
-      "approvedSha256": "b8f09e09c913d11af2b3b1f775c27bb4fdd1e693c7ef74413a1f5a8352e9b85e"
+      "approvedSha256": "ce1b567a120c1308a6ebe66d1e824dc70d804dbc591c6f70f2f3fbfa299bf666"
     },
     "dugout-manager": {
       "kind": "portable",
@@ -53,7 +53,7 @@
       "en": "Dugout Manager",
       "langKey": "sports-suite-language-v1",
       "status": "ready",
-      "approvedSha256": "72ecfd5a86517a88774f8ed181122872da1cf0c662225cd4659218ee3a7460f4"
+      "approvedSha256": "a8c2780153be8715adc4fb2f32f78da5e8d2d577b3e347a86715b9161c3e1d24"
     },
     "gridiron-manager": {
       "kind": "portable",
@@ -62,7 +62,7 @@
       "langKey": "sports-suite-language-v1",
       "english": "en-US",
       "status": "ready",
-      "approvedSha256": "6259b349a7781297231fc59c32f3fea510c18910b21fbf9a35dfa34ed7fed8b6"
+      "approvedSha256": "8116ac4834ec2184cb6f71a0fc6436f0451b58278deaf1bd56439a26417a147e"
     },
     "pit-manager": {
       "kind": "portable",
@@ -70,7 +70,7 @@
       "en": "Pit Manager",
       "langKey": "sports-suite-language-v1",
       "status": "ready",
-      "approvedSha256": "0cce9a4954717a3b029acc8536a3e3ec35af6c194a7739f32148689a1ae0f557"
+      "approvedSha256": "c8a46271fa3f37ae972c803afefd064bcbdc157036b3dc51fb46458f234980b2"
     },
     "e-champion-manager": {
       "kind": "portable",
@@ -78,7 +78,7 @@
       "en": "e-Champion Manager",
       "langKey": "sports-suite-language-v1",
       "status": "ready",
-      "approvedSha256": "e8a10f99ddd9412b855353da896e5d36e0d8c8edd212a0258d99111f67389519"
+      "approvedSha256": "8f62d03baff0f6e201126407daa88e64d8dd1239e5a8d4542dd9d6bb98bd3986"
     },
     "azure-voyage": {
       "kind": "portable",
@@ -132,7 +132,7 @@
       "en": "Court Manager",
       "langKey": "sports-suite-language-v1",
       "status": "ready",
-      "approvedSha256": "b54a1319f2b55dd26a0287a2f4f202472520fa5e31fefc4f7cee92a95670087a"
+      "approvedSha256": "bf5c2ba34c14e30a7050f0a48259dd706a6afe3a9fd2aaa7b8d0995f76ffd1dd"
     }
   },
   "downloads": [

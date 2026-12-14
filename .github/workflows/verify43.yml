@@ -1,0 +1,39 @@
+name: Verify six management updates
+on:
+  push:
+    branches: [qa/sports43]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - name: Check management games and prepare reproducible modules
+        run: |
+          set -euo pipefail
+          python3 tools/notices.py --check
+          python3 tools/site-settings.py --lint
+          cp tools/release-ci/package.json .
+          npm install --no-audit --no-fund --ignore-scripts
+          export TEST_DEPS="$PWD" PORTABLE_ESBUILD="$PWD/node_modules/esbuild" PORTABLE_NODE_PATH="$PWD/node_modules"
+          for s in touchline dugout gridiron pit e-champion;do
+            g="$s-manager"
+            for test in staff42 mandate41 renewal43;do
+              node tools/release-ci/check.mjs "$PWD/games/$g" "$PWD/games/$g/portable/$test.test.ts"
+            done
+            python3 tools/pack-game.py "$g" /tmp/modules
+          done
+          (cd games/sports-empire && node portable/parent-support.test.mjs && node portable/empire-stages.test.mjs)
+          python3 tools/pack-game.py sports-empire /tmp/modules
+          for f in /tmp/modules/*.json;do jq -c '.[0]' "$f";done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sports43
+          path: /tmp/modules/*
+          compression-level: 0
+          retention-days: 3

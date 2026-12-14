@@ -1,6 +1,6 @@
 /* Lucid Games Public: home page. Daylight paper theme with teal and vermilion accents. */
 :root{--paper:#f6f2e9;--card:#fffdf8;--ink:#1d2733;--soft:#55606e;--line:#d9d2c3;--teal:#0b6b6b;--teal-deep:#094f4f;--red:#c9482a;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--paper:#15191c;--card:#1d2327;--ink:#eef0ea;--soft:#aab3b5;--line:#343d41;--teal:#3fb7a9;--teal-deep:#62cdbf;--red:#f08a6c;color-scheme:dark}.btn{color:#08201e!important}}
+:root:not([data-theme=light]){--paper:#15191c;--card:#1d2327;--ink:#eef0ea;--soft:#aab3b5;--line:#343d41;--teal:#3fb7a9;--teal-deep:#62cdbf;--red:#f08a6c;color-scheme:dark}:root:not([data-theme=light]) .btn:not(.alt){color:#08201e!important}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{word-break:keep-all;overflow-wrap:anywhere;margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI","Noto Sans KR","Noto Sans JP","Noto Sans SC",sans-serif}
 .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
@@ -67,3 +67,5 @@ footer{margin-top:46px;padding-top:22px;padding-bottom:40px;border-top:3px doubl
 .mods .use label{display:inline-flex;align-items:center;gap:8px;min-height:36px;cursor:pointer}.mods .use input{width:20px;height:20px;accent-color:var(--teal)}
 .mods .use .off{color:var(--soft);font-size:.93rem}
 :lang(ja) .mod-limits,:lang(zh) .mod-limits{word-break:normal}
+
+#launcher-theme{white-space:nowrap;cursor:pointer;padding:7px 12px;font:inherit;font-size:14px;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:38px}#launcher-theme:focus-visible{outline:3px solid currentColor}header .wrap{flex-wrap:wrap}

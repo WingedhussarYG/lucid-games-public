@@ -1,4 +1,5 @@
 'use client';
+import {useLanguage as useLang43} from './language-provider';
 import {useState,useEffect} from 'react';
 import {Button} from './ui/button';
 import {Input} from './ui/input';
@@ -16,6 +17,8 @@ export function FootballClubPanel({s,club,busy,act}:{s:State;club:NativeClub;bus
  return <LeaguePanel key={club.id} s={s} club={club} busy={busy} act={act} context={context}/>;
 }
 function LeaguePanel({s,club,busy,act,context}:{s:State;club:NativeClub;busy:boolean;act:(a:Action)=>void;context:NonNullable<ReturnType<typeof footballClubContext>>}){
+ const labels43:Record<string,string>={ko:'재계약 위임|기본|단장 · 유망주 우선|감독 · 전력 우선|등번호 · 사용 중인 번호는 교환',en:'Renewals|Default|GM · potential|Head coach · ability|Squad number · occupied numbers swap',ja:'契約更新|標準|GM · 潜在力|監督 · 実力|背番号 · 使用中は交換',zh:'续约|默认|总经理 · 潜力|主教练 · 实力|球衣号码 · 占用则交换',de:'Verlängerungen|Standard|GM · Potenzial|Trainer · Stärke|Nummer · belegte tauschen',fr:'Prolongations|Défaut|Direction · potentiel|Coach · niveau|Numéro · échange si attribué',es:'Renovaciones|Estándar|Dirección · potencial|Técnico · nivel|Dorsal · intercambio si ocupado'};
+ const w=(labels43[useLang43().slice(0,2)]||labels43.en).split('|');
  const {league,season,team}=context,rules=FOOTBALL_RULES[league],cap=capSummary(team,league),roster=rosterSummary(team,league),calendar=footballCalendar(s.week),table=footballStandings(season),rank=table.findIndex(r=>r.id===club.id)+1,power=teamPower(team,league,club);
  const [policy,setPolicy]=useState<FootballPolicy>({...team.policy}),[selected,setSelected]=useState<string>('');
  useEffect(()=>setPolicy({...team.policy}),[team.policy]);
@@ -39,9 +42,10 @@ function LeaguePanel({s,club,busy,act,context}:{s:State;club:NativeClub;busy:boo
     {!!season.history.length&&<details><summary>역대 시즌 우승 기록</summary>{season.history.toReversed().map(h=><p key={h.season}>{h.season} · {name(h.champion)}</p>)}</details>}
    </TabsContent>
    <TabsContent value="roster">
+    <label>{w[0]} <select className="empire-native-select" disabled={locked} value={team.renewBy||'default'} onChange={e=>act({type:'squad43',id:club.id,assignment:e.target.value as 'gm'|'coach'|'default'})}>{['default','gm','coach'].map((v,i)=><option key={v} value={v}>{w[1+i]}</option>)}</select></label><p>{w[4]}</p>
     <p className="fine-note">게임 생성 선수단입니다. 감독과 단장이 출전·계약·영입을 처리합니다.</p>
     <div className="finance-breakdown"><span>주요 전력<b>공격 {power.attack.toFixed(0)} · 수비 {power.defense.toFixed(0)}{league==='ARF'?` · 미드필드 ${power.midfield.toFixed(0)} · 럭 ${power.ruck.toFixed(0)}`:` · 특수팀 ${power.special.toFixed(0)}`}</b></span><span>등록 선수<b>{league==='CGL'?`National ${roster.national} / American ${roster.american} / Global ${roster.global}`:`Primary ${roster.primary} / A ${roster.rookieA} / B ${roster.rookieB}`}</b></span><span>선수 현금 급여 / 캡 산입<b>{localMoney(cap.salary)} / {localMoney(cap.charge)}</b></span><span>추가 서비스 계약<b>{localMoney(cap.asa)} / {localMoney(rules.asaCap)}</b></span></div>
-    <div className="football-table"><Table><TableHeader><TableRow><TableHead>선수 · 역할</TableHead><TableHead>등록 · 자격</TableHead><TableHead>능력/잠재</TableHead><TableHead>연봉 · 만료</TableHead><TableHead>상태</TableHead></TableRow></TableHeader><TableBody>{team.players.map(p=><TableRow key={p.id}><TableCell>{p.name}<small>{p.age}세 · {p.role} · {p.nationality}</small></TableCell><TableCell>{league==='CGL'?p.eligibility:p.list}<small>{p.route}{p.nationalizedAmerican?' · Nationalized 자격':''}</small></TableCell><TableCell>{p.rating.toFixed(0)}/{p.potential.toFixed(0)}</TableCell><TableCell>{localMoney(p.salary)}<small>{p.contractEnd} 시즌 말</small></TableCell><TableCell>{p.injuryWeeks?`부상 ${p.injuryWeeks}주`:`피로 ${p.fatigue.toFixed(0)}`}</TableCell></TableRow>)}</TableBody></Table></div>
+    <div className="football-table"><Table><TableHeader><TableRow><TableHead>선수 · 역할</TableHead><TableHead>등록 · 자격</TableHead><TableHead>능력/잠재</TableHead><TableHead>연봉 · 만료</TableHead><TableHead>상태</TableHead></TableRow></TableHeader><TableBody>{team.players.map(p=><TableRow key={p.id}><TableCell><input style={{width:65,marginInlineEnd:6}} type="number" min={0} max={99} aria-label={'# '+p.name} disabled={locked} key={p.id+':'+p.number} defaultValue={p.number??''} onBlur={e=>{const x=e.currentTarget;if(!x.value||!x.checkValidity()){x.value=String(p.number??'');return}if(x.valueAsNumber!==p.number)act({type:'squad43',id:club.id,assignment:{player:p.id,number:x.valueAsNumber}})}}/>{p.name}<small>{p.age}세 · {p.role} · {p.nationality}</small></TableCell><TableCell>{league==='CGL'?p.eligibility:p.list}<small>{p.route}{p.nationalizedAmerican?' · Nationalized 자격':''}</small></TableCell><TableCell>{p.rating.toFixed(0)}/{p.potential.toFixed(0)}</TableCell><TableCell>{localMoney(p.salary)}<small>{p.contractEnd} 시즌 말</small></TableCell><TableCell>{p.injuryWeeks?`부상 ${p.injuryWeeks}주`:`피로 ${p.fatigue.toFixed(0)}`}</TableCell></TableRow>)}</TableBody></Table></div>
     <details><summary>드래프트 자산 · 보유 지명권</summary>{season.picks.filter(p=>p.owner===club.id).map(p=><p key={p.id}>{p.season} {p.kind} {p.round}R · {p.used?'지명 완료':'미사용'}{p.originalClub!==club.id?' · '+name(p.originalClub)+'에서 획득':''}</p>)}</details>
     <details><summary>단장 보고 · 계약·선수 이동</summary>{team.transactions.length?team.transactions.map((t,i)=><p key={i}>W{t.week} · {t.text}</p>):<p>계약 만료·신인 수급은 비시즌 결산 때 보고합니다.</p>}</details>
    </TabsContent>

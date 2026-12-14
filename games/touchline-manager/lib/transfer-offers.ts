@@ -1,3 +1,6 @@
+import {renewContract as extend43} from './transfers';
+import {contractWage as wage43} from './football-career-market';
+import {evaluate as check43,record as log43,type Rule} from './mandate';
 import {evaluate,record as recordDecision} from './mandate';
 import {healthAvailable} from './health-adapter';
 // Backlog MK-01 / MK-02 (football adapter of the shared offer-ledger).
@@ -79,7 +82,7 @@ export function answer(g:Game,o:Offer){
 /** Daily: answer due offers, close offers whose player moved, expire stale ones; one notice per change. */
 import {replies} from './club-preparation';
 export function settleOffers(g:Game):Game{
- g=replies(g);
+ g=replies(g);review43(g);
  if(!g.offers?.offers.some(isOpen))return g;
  let book=g.offers;const notes:string[]=[];
  const name=(o:Offer)=>g.players.find(p=>p.id===o.target)?.name||o.target;
@@ -117,3 +120,48 @@ export function runMandates(g:Game):Game{
  }
  return g;
 }
+
+
+type Candidate43={x:Parameters<typeof check43>[2];execute:()=>unknown;result:string};
+function pool43(g:Game,r:Rule):Candidate43[]{
+ const a=g as any,club:string=a.teamId||a.club,date:string=typeof a.day==='number'?new Date(Date.UTC(a.year,0,1+a.day)).toISOString().slice(0,10):a.day;
+ if((a.career?.mode??a.mode)!=='manager'||!club||a.match||a.weekend&&a.weekend.stage!=='complete')return [];
+ const budget=a.teams?.find((x:any)=>x.id===club)?.budget??-1;
+ const held:any[]=[...(a.offers?.offers||[]),...(a.offerBook?.offers||[]),...(a.faOffers?.offers||[]),...(a.tradeTalks?.book?.offers||[]),...(a.offers?.list||[])].filter(o=>(o.club||o.buyer||club)===club&&['pending','countered','agreed'].includes(o.status));
+ const other=held.reduce((n,o)=>n+(o.reserve?.cash??o.fee??0),0),plans:Candidate43[]=[];
+ const years=Math.max(1,Math.min(r.years||2,r.agent==='director'?1:2));
+ const soon=(end:string,days=90)=>end>=date&&Date.parse(end)-Date.parse(date)<=days*86400000;
+ function add(p:any,until:string,wage:number,years:number,due:number,cash:number,total:number,execute:()=>unknown,result:string){
+  if(held.some(o=>(o.target||o.player)===p.id)||!healthAvailable(g,p))return;
+  const id=['renew',club,p.id,until,wage,years,r.agent].join(':');
+  if(a.delegation.decisions?.some((v:any)=>v.id===id&&(v.reason==='declined'||v.reason==='sent')))return;
+  plans.push({x:{id,date,until,person:p.handle||p.name,wage,years,due,cash,total,other,old:p.wage??p.salary,eligible:true},execute,result});
+ }
+ if(g.career.clubJob!==club) return [];
+ const due=new Map((g.finance?.contracts||[]).filter(c=>c.club===club&&!c.loan).map(c=>[c.player,c.end]));
+ for(const p of g.players){const end=due.get(p.id);
+  if(p.teamId!==club||!end||!soon(end)||p.injury)continue;
+  const wage=wage43(p),fee=p.wage*8+Math.ceil(wage*52*.05);
+  add(p,end,wage,3,fee,g.balance,fee+wage*156,()=>Object.assign(g,extend43(structuredClone(g),p.id)),'auto');
+ }
+ return plans.sort((a,b)=>a.x.until.localeCompare(b.x.until)||a.x.total-b.x.total);
+}
+export function pending43(value:unknown){
+ const g=value as Game,r=g.delegation?.rules?.renew;
+ return r?.mode==='approve'?pool43(g,r).slice(0,12).map(p=>p.x):[];
+}
+export function review43(g:Game,response?:{id:string;allow:boolean}){
+ const d=g.delegation,r=d?.rules?.renew;
+ if(!r||!d||r.mode==='manual'||(response?r.mode!=='approve':r.mode!=='auto'))return;
+ for(const {x,execute,result} of pool43(g,r)){
+  if(response&&response.id!==x.id)continue;
+  const reason=check43(d,'renew',x);
+  if(response&&!response.allow){log43(d,'renew',x,'declined');return}
+  if(reason!=='auto'&&!(response&&reason==='approve'&&x.cash-x.due-x.other>=d.cashFloor)){
+   log43(d,'renew',x,reason==='approve'?'funds':reason);continue;
+  }
+  try{execute();log43(g.delegation!,'renew',x,result);return}
+  catch{log43(d,'renew',x,'rules')}
+ }
+}
+
