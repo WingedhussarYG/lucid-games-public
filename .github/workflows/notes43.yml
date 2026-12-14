@@ -1,0 +1,37 @@
+name: Align public release notes with verified assets
+on:
+  push:
+    branches: [release/notes43]
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'WingedhussarYG/lucid-games-public'
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Check the published versions and refresh the download table only
+        run: |
+          set -euo pipefail
+          gh api repos/$GH_REPO/releases/tags/public-latest > current.json
+          python3 - <<'PY'
+          import json,pathlib
+          data=json.load(open("current.json"))
+          files={r["name"]:r["digest"] for r in data["assets"]}
+          assert files["catalog.json"]=="sha256:7050223557fa8893b6f40309f5c1672a7e07c3f52f58373392b053291a4d864a"
+          assert "Lucid-Games-Public-Web.zip" in files and "Lucid-Games-Public-Source.zip" in files
+          s=data["body"]
+          assert s.startswith("Update 43 ")
+          s=s.replace("lucid-games-public-1.5.1-","lucid-games-public-1.6.2-").replace("lucid-games-public-1.4.1-","lucid-games-public-1.5.2-").replace("eleven game content modules","twelve game content modules").replace("eleven modules","twelve modules").replace("게임 콘텐츠 모듈 11종","게임 콘텐츠 모듈 12종")
+          for line in s.splitlines():
+              if line.startswith("| `lucid-games-public-"):assert line.split("`")[1] in files
+          if 'Lucid-Games-Public-Web.zip' not in s:
+              s=s.replace('| `Lucid-Games-Public-Source.zip`','| `Lucid-Games-Public-Web.zip` | Browser edition for local use. With Node.js 22+ run `node tools/dev-server.mjs 8788` from the extracted folder and visit http://127.0.0.1:8788/ |\n| `Lucid-Games-Public-Source.zip`').replace("Source code (the same as this repository at this release)","Source code for Update 43. Use this archive for the current release.")
+          ko="**2026년 12월 14일 · 43차 업데이트**\n\n런처는 어두운 화면으로 시작하며 밝은 화면으로 전환하면 선택을 기억합니다. 매니지먼트 게임에 재계약 위임과 등번호 지정 기능을 추가하고 중계 화면을 넓혔습니다. 데스크톱 1.6.2와 모바일 1.5.2가 포함됩니다. 온라인 목록 갱신 전에는 통합본이나 로컬 웹 패키지로 최신 12종을 이용할 수 있습니다. 최신 소스는 `Lucid-Games-Public-Source.zip`입니다."
+          if ko not in s:s=s.replace("\n\n","\n\n"+ko+"\n\n",1)
+          pathlib.Path("notes.md").write_text(s)
+          PY
+          test "$(gh api repos/$GH_REPO/releases/tags/public-latest --jq .updated_at)" = "$(jq -r .updated_at current.json)"
+          gh release edit public-latest --notes-file notes.md
