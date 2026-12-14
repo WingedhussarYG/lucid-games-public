@@ -1,0 +1,70 @@
+name: Court Manager public standalone web edition
+on:
+  push:
+    branches: [main]
+    paths: [desktop-release/court-web.request]
+permissions:
+  contents: read
+jobs:
+  static:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            games/court-manager
+            web/art
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - name: Verify the standalone public game and publish the web files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node games/court-manager/verify-aliases.mjs
+          mkdir -p site/play/court-manager
+          gh release download public-latest -p 'Court-Manager-public.html'
+          echo '3185352822b2f048abdc818cd1ac151cc78dfeb05ad83d74de079ec346342d28  Court-Manager-public.html' | sha256sum -c -
+          cp Court-Manager-public.html site/play/court-manager/index.html
+          cp web/art/court-manager.svg site/
+          touch site/.nojekyll
+          echo '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Lucid Games · Court Manager</title><meta http-equiv="refresh" content="0;url=play/court-manager/"><a href="play/court-manager/">Court Manager</a>' > site/index.html
+          export GIT_INDEX_FILE="$RUNNER_TEMP/site-index"
+          git read-tree --empty
+          (cd site && git -c core.sparseCheckout=false --work-tree="$PWD" --git-dir="$GITHUB_WORKSPACE/.git" add -f .)
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          commit=$(echo 'Court Manager 1.0 standalone public web files' | git commit-tree "$(git write-tree)")
+          git push origin "$commit:refs/heads/court-web-1.0.0"
+  pages:
+    needs: static
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: court-web-1.0.0
+          persist-credentials: false
+          path: site
+      - name: Check for another published site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" > /dev/null 2>&1; then echo "Existing Pages site left intact"; exit 1; fi
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
