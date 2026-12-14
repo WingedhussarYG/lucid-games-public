@@ -220,3 +220,33 @@ declined|다른 학교 선택|Chose another school|他校を選択|选择其他�
 dict.paint=['골밑','At rim','ゴール下','篮下','Bajo el aro','Am Korb','Sous le panier']
 dict.eventsCount=['플레이','Plays','プレー','回合','Jugadas','Spielzüge','Actions']
 dict.selectLeague=['리그 선택','Choose a league','リーグ選択','选择联赛','Elegir liga','Liga wählen','Choisir une ligue']
+// Extension translations
+for(const row of `secured|보장액|Guaranteed|保証額|保障金额|Garantizado|Garantiert|Garanti
+pendingBid|협상 중인 금액|Pending offers|交渉中|待定报价|Ofertas pendientes|Offene Angebote|Offres en cours
+standard|일반 계약|Standard|通常契約|常规合同|Normal|Standard|Standard
+twoWay|투웨이 · 50경기|Two-way · 50 games|2ウェイ・50試合|双向 · 50场|Dual · 50 partidos|Zweiwege · 50 Spiele|Double contrat · 50 matchs
+shortTerm|10일 계약|10-day contract|10日契約|十天合同|Contrato de 10 días|10-Tage-Vertrag|Contrat de 10 jours
+matchOffer|제한적 FA 대응액|RFA match|制限付FA対抗額|受限球员匹配|Igualar oferta|Angebot halten|Aligner l’offre
+exercise|구단 옵션 행사|Exercise team option|延長権行使|执行球队选项|Ejercer opción|Option ziehen|Lever l’option
+protection|상위 순번 보호|Top picks protected|上位保護|顺位保护|Selecciones protegidas|Geschützte Plätze|Choix protégés
+gate|입장권|Tickets|入場券|门票|Entradas|Eintritt|Billets
+broadcastFee|중계권|Media rights|放映権|转播权|Televisión|Medienrechte|Diffusion
+merch|상품 판매|Merchandise|グッズ|商品|Productos|Fanartikel|Produits
+travel|원정 경비|Travel|遠征費|差旅|Viajes|Reisen|Déplacements
+maintenance|시설 유지|Upkeep|維持費|维护|Mantenimiento|Unterhalt|Entretien
+simRules|게임 간소화 규정|Simulation rules|簡易ルール|模拟规则|Reglas simuladas|Spielregeln|Règles simplifiées
+usRules|간소화 · 사치세 108% · 에이프런 112% · 보호 시 다음 해 무보호|Sim · tax 108% · apron 112% · protection expires next year|簡易・税108%・上限112%・翌年保護なし|模拟 · 税108% · 上限112% · 次年无保护|Sim · impuesto 108% · límite 112% · año siguiente sin protección|Spiel · Steuer 108% · Grenze 112% · Folgejahr ungeschützt|Sim · taxe 108% · seuil 112% · année suivante sans protection
+krRules|간소화 · 외국인 2명＋아시아 1명 · 1~4쿼터 동시 1/2/2/1|Sim · 2 imports + 1 Asian · per quarter 1/2/2/1|簡易・外国籍2＋アジア1・各Q 1/2/2/1|模拟 · 外援2＋亚洲1 · 每节1/2/2/1|Sim · 2 extranjeros + 1 asiático · 1/2/2/1|Spiel · 2 Ausländer + 1 Asiate · 1/2/2/1|Sim · 2 étrangers + 1 asiatique · 1/2/2/1
+eligibility|학년 / 남은 출전 시즌|Year / seasons left|学年／残りシーズン|年级 / 剩余赛季|Curso / temporadas|Jahr / Saisons übrig|Année / saisons restantes
+clearedPortal|편입 출전 승인|Transfer cleared|編入承認|转学获准出场|Traspaso autorizado|Spielberechtigung|Transfert validé
+retain|잔류 설득|Retain|慰留|挽留|Retener|Halten|Retenir
+combine|프로 합동 평가|Draft combine|合同評価|联合试训|Pruebas del draft|Draft-Test|Évaluation pro
+handler|볼 핸들러|Ball handler|ハンドラー|持球人|Manejador|Ballführer|Porteur
+screenBy|스크리너|Screener|スクリーナー|掩护人|Bloqueador|Blocksteller|Poseur d’écran
+load|훈련 강도|Training load|練習負荷|训练强度|Intensidad|Belastung|Charge
+opponent|다음 상대 분석|Next opponent|次の対戦相手|下一对手|Próximo rival|Nächster Gegner|Prochain adversaire
+mismatch|미스매치|Mismatch|ミスマッチ|错位|Desajuste|Fehlpaarung|Déséquilibre
+counterRush|속공 허용|Breaks conceded|速攻被害|被快攻|Contras recibidas|Gegenstöße|Contres subis
+reputation|감독 평판|Coach reputation|監督評価|教练声望|Reputación|Ansehen|Réputation
+changeTeam|다음 시즌 이직 확정|Accept job next season|来季移籍確定|确认下季转职|Aceptar empleo|Stelle annehmen|Accepter le poste
+worldTable|세계 리그 순위|World standings|世界順位|世界联赛排名|Ligas mundiales|Weltligen|Ligues mondiales`.split('\n')){let [k,...v]=row.split('|');dict[k]=v}

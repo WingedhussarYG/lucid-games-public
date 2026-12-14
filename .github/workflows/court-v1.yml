@@ -1,4 +1,4 @@
-name: Publish Court Manager 1.1
+name: Publish Court Manager 1.6
 on:
   push:
     branches: [main]
@@ -61,3 +61,70 @@ jobs:
     with:
       deploy: true
       tag: public-latest
+
+
+  archive:
+    needs: web
+    if: github.repository == 'WingedhussarYG/lucid-games-public' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    timeout-minutes: 15
+    env:
+      TARGET: ${{ github.sha }}
+      COURT: 9c15026265488f90d650504978535d12cdc2b8351a5fad778439697c85a18802
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TARGET }}
+          persist-credentials: false
+          sparse-checkout: |
+            web
+            launcher-desktop/app
+            launcher-mobile
+            games/court-manager
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - name: Verify the public catalog and active site
+        run: |
+          set -euo pipefail
+          node games/court-manager/verify-aliases.mjs
+          cd web
+          npm ci --ignore-scripts --no-fund --no-audit
+          python3 tools/release-site.py build
+          python3 tools/release-site.py live
+          test "$(jq -r '.modules[]|select(.id=="court-manager")|.sha256' dist/assets/launcher/catalog.json)" = "$COURT"
+          mkdir -p /tmp/site/tools
+          cp -r dist /tmp/site/
+          cp tools/dev-server.mjs /tmp/site/tools/
+          echo 'Node.js 22+ · node tools/dev-server.mjs 8788 · http://127.0.0.1:8788/' > /tmp/site/README.txt
+          cp ../{LICENSE,CONTENT-LICENSE,THIRD-PARTY-NOTICES.txt} /tmp/site/
+          (cd /tmp/site && zip -qr /tmp/Lucid-Games-Public-Web.zip .)
+          unzip -tq /tmp/Lucid-Games-Public-Web.zip
+      - name: Refresh the local web archive and Court Manager release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GH_REPO/commits/main --jq .sha)" = "$TARGET"
+          gh api repos/$GH_REPO/releases/tags/public-latest > current.json
+          python3 - <<'PY'
+          import json, os, pathlib
+          data=json.load(open("current.json"))
+          files={r["name"]:r["digest"] for r in data["assets"]}
+          assert files["court-manager-v1.6-public.1.lgm"]=="sha256:"+os.environ['COURT']
+          body=data['body']
+          body=body.replace("Includes Court Manager 1.1.","Includes Court Manager 1.6.")
+          if body.startswith('**코트 매니저 1.1') and 'Update 43' in body:
+              body=body[body.index('Update 43'):]
+          if not body.startswith('**코트 매니저 1.6'):
+              body='**코트 매니저 1.6 · Court Manager 1.6**\n\n조건부 지명권, 투웨이 계약, 편입·프로 평가, 픽앤롤 분석과 세계 리그 순위·이적 기록을 추가했습니다. 1.0과 1.1의 저장을 지원합니다.\n\nProtected picks, two-way deals, college transfers, draft evaluation, pick-and-roll analysis and world standings. Includes simplified league and contract rules.\n\n'+body
+          pathlib.Path('notes.md').write_text(body)
+          PY
+          gh release upload public-latest /tmp/Lucid-Games-Public-Web.zip --clobber
+          gh release view public-latest --json assets --jq '.assets[] | select(.name!="SHA256SUMS.txt") | select(.digest!=null) | [.digest,.name] | @tsv' | sed 's/^sha256://;s/\t/  /' | sort -k2 > SHA256SUMS.txt
+          test "$(sha256sum /tmp/Lucid-Games-Public-Web.zip | cut -d' ' -f1)" = "$(awk '$2=="Lucid-Games-Public-Web.zip"{print $1}' SHA256SUMS.txt)"
+          gh release upload public-latest SHA256SUMS.txt --clobber
+          gh release edit public-latest --notes-file notes.md
+

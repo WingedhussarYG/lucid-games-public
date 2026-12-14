@@ -5,7 +5,7 @@ export const skills='speed power jump stamina finish post mid catch pull ft hand
 export const line=()=>({pts:0,fg:0,fga:0,tp:0,tpa:0,ft:0,fta:0,orb:0,drb:0,ast:0,stl:0,blk:0,to:0,pf:0,sec:0,pm:0})
 export function add(a,b){for(const k in a)if(typeof b[k]==='number')a[k]+=b[k];return a}
 export const rules=l=>l==='U'?{periods:2,duration:1200,clock:30,reset:20,limit:5,bonus:7,outs:4}:l==='US'?{periods:4,duration:720,clock:24,reset:14,limit:6,bonus:5,outs:7}:{periods:4,duration:600,clock:24,reset:14,limit:5,bonus:5,outs:5}
-export const plan=()=>({pace:1,attack:0,def:0,crash:1,focus:0,style:0})
+export const plan=()=>({pace:1,attack:0,def:0,crash:1,handler:0,screenBy:0,focus:0,style:0})
 export function game(seed,l,teams,plans=[plan(),plan()]){
  const r=rules(l)
  let m={seed,l,r,teams,plans,players:teams.map(t=>t.players.map(p=>({...p,stat:line(),energy:100-p.fatigue,off:0}))),five:[[],[]],score:[0,0],fouls:[0,0],outs:[r.outs,r.outs],q:1,left:r.duration,clock:r.clock,elapsed:0,ball:seed%2,start:seed%2,events:[],groups:[{},{}],sub:[{},{}],dead:true,done:false}
@@ -50,7 +50,18 @@ export function step(m,log=true){
  let fast=A.attack===4,post=A.attack===3,kick=A.attack===1,motion=A.attack===2,drop=B.def===0,press=B.def===2,zone=B.def===3,sw=B.def===1
  let i=pick(m,O,p=>(p.id===A.focus?115:0)+p.usage+(post?p.pos*13:motion?p.cuts*.5:fast?p.speed*.4:kick?p.catch*.4:p.pos===0?28:0)+(p.role===2?12:0))
  let h=pick(m,O,(p)=>p===O[i]?0:(p.pass+p.handle)*(p.role===1?2:1)),p=O[i],d=D[sw?(i+roll(m,5))%5:i],maker=O[h]
- let dur=Math.max(3,Math.floor(12-(m.l==="US"?2:0)+random(m)*11+(1-A.pace)*2.4-(fast?4:0)+(post?1:0)+(m.l==='U'?3:0)))
+ const pnr=A.attack===0
+ let screener=O.find(x=>x.id===A.screenBy)||O[4]
+ if(pnr){
+  maker=O.find(x=>x.id===A.handler)||O[0]
+  if(screener===maker)screener=O[4]===maker?O[3]:O[4]
+  h=O.indexOf(maker)
+  if(sw)d=D[i===h?O.indexOf(screener):h]
+ }
+ const mismatch=sw&&(p.speed-d.speed>11||p.height-d.height>9)
+ const rush=m.breakFor===a
+ m.breakFor=null
+ let dur=Math.max(3,Math.floor(12-(m.l==="US"?2:0)+random(m)*11+(1-A.pace)*2.4-(fast?4:0)-(rush?3:0)+(post?1:0)+(m.l==='U'?3:0)))
  if(m.clock<m.r.clock)dur=Math.min(dur,4+roll(m,m.clock-2))
  let elapsed=Math.min(dur,m.left,m.clock),clock=m.clock,remaining=m.left,quarter=m.q
  m.left-=elapsed;m.elapsed+=elapsed;m.clock-=elapsed
@@ -78,9 +89,12 @@ export function step(m,log=true){
  let guard=(rim?(d.rim+D[4].help)/2+(d.role===4?4:0):d.guard)+(d.span-p.span)*.1
  let chance=(three?.351:rim?.601:.405)+(skill-68)*.0037-(guard-66)*.0026+fatigue
  chance+=three?(drop?.018:zone?.028:sw?-.015:0):(drop&&rim?-.027:sw&&p.power>d.power?.026:zone?-.024:0)
- chance+=((A.attack===0?O[4].screen:motion?p.cuts:fast?p.speed:post?p.power:maker.pass)-60)*.0015
+ chance+=((pnr?screener.screen:motion?p.cuts:fast?p.speed:post?p.power:maker.pass)-60)*.0015
  chance+=((maker.pass+maker.iq)-135)*.0006+(press?.013:0)+(a===0?.009:0)
  if(rim)chance+=(p.jump-d.jump)*.0006+(p.height-d.height)*.0007
+ if(pnr)chance+=(maker.handle+screener.cuts-135)*.0007+(p===screener&&press?.03:0)
+ if(mismatch)chance+=.025
+ if(rush)chance+=.062
  if(elapsed<dur)chance*=.57
  let made=random(m)<clamp(chance*(shooting?.52:1),.08,.88)
  if(!shooting||made){shot=true;p.stat.fga++;if(three)p.stat.tpa++
@@ -101,7 +115,8 @@ export function step(m,log=true){
  p.stat.pts+=pts;m.score[a]+=pts
  for(let k=0;k<2;k++){let delta=k===a?pts:-pts;for(let j of m.five[k])m.players[k][j].stat.pm+=delta
  if(log){let key=m.five[k].slice().sort((u,v)=>u-v).join('-'),g=m.groups[k][key]??={sec:0,pm:0};g.sec+=elapsed;g.pm+=delta}}
- let e={scheme:[A.attack,B.def],q:quarter,left:m.left,clock:Math.max(0,m.clock),elapsed,a,i,h,who:p.id,def:d.id,event,pts,x,z,shot,three,ft,fta,rebound,assist,score:[...m.score],five:m.five.map(f=>[...f])}
+ if(rebound?.[0]===b&&m.left&&random(m)<.16+.14*(A.crash-1))m.breakFor=b
+ let e={rush,mismatch,screenId:pnr?screener.id:null,handlerId:pnr?maker.id:null,crash:A.crash,scheme:[A.attack,B.def],q:quarter,left:m.left,clock:Math.max(0,m.clock),elapsed,a,i,h,who:p.id,def:d.id,event,pts,x,z,shot,three,ft,fta,rebound,assist,score:[...m.score],five:m.five.map(f=>[...f])}
  if(log)m.events.push(e)
  m.ball=go;m.clock=go===a?Math.max(m.r.reset,rebound?0:m.clock):m.r.clock
  if(!m.left){
