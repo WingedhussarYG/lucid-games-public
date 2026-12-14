@@ -1,4 +1,19 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>세이브 저장 방식 · How saves work · Lucid Games Public</title>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>(()=>{
+ const root=document.documentElement,key='lucid.launcher.theme.v1';
+ const labels={ko:['어두운 화면','밝은 화면'],en:['Dark','Light'],ja:['ダーク','ライト'],zh:['深色','浅色'],es:['Oscuro','Claro'],fr:['Sombre','Clair'],de:['Dunkel','Hell']};
+ const set=v=>{root.dataset.theme=v==='light'?'light':'dark'};
+ try{set(localStorage.getItem(key))}catch{set('dark')}
+ function init(){
+  const b=document.getElementById('launcher-theme');if(!b)return;
+  const draw=()=>{const dark=root.dataset.theme==='dark',l=labels[root.lang.slice(0,2)]||labels.en;
+   b.textContent=(dark?'☀ ':'☾ ')+l[dark?1:0];b.title=b.textContent};
+  draw();new MutationObserver(draw).observe(root,{attributes:true,attributeFilter:['lang']});
+  b.onclick=()=>{set(root.dataset.theme==='dark'?'light':'dark');draw();try{localStorage.setItem(key,root.dataset.theme)}catch{}};
+  window.addEventListener('storage',e=>{if(e.key===key){set(e.newValue);draw()}});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script><title>세이브 저장 방식 · How saves work · Lucid Games Public</title>
 <script>if(top!==self){try{top.location.replace(location.href)}catch(e){}}</script>
 <link rel="icon" href="/_site/art/mark.svg"><link rel="stylesheet" href="/_site/home.css">
 <style>.policy{max-width:760px}.policy h2{margin-top:2em;font-size:1.25rem}.policy h3{margin-top:1.4em;font-size:1.05rem}.policy li{margin:.3em 0}.policy hr{border:0;border-top:1px solid var(--line);margin:3em 0}

@@ -110,3 +110,11 @@ svg .own-player-label{paint-order:stroke;stroke:#081b22;stroke-width:3px;stroke-
 @font-face { font-family: "Lucid Noto Sans SC"; src: url("/fonts/lucid-noto-sans-sc.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 html, body, button, input, select, textarea, pre, code { font-family: "Lucid Noto Sans", "Lucid Noto Sans SC", "Lucid Noto Sports", sans-serif; }
 @font-face {font-family:"Lucid Noto Sports";src:url("/fonts/lucid-noto-sports-extra.woff2") format("woff2");font-display:swap;}
+
+
+.live43{position:relative;isolation:isolate;min-width:0;width:100%}
+.live43>.broadcast-strip,.arena>.e-live-call{position:absolute;z-index:8;inset:auto auto 4% 3%;max-width:78%;width:fit-content;display:flex;align-items:center;gap:9px;padding:7px 12px;border-radius:5px;border:1px solid #ffffff38;border-left:3px solid #62d9bd;background:#081725e8;color:#f6fafc;font-size:clamp(11px,1.05vw,14px);line-height:1.32;min-height:0;pointer-events:none;box-shadow:0 3px 12px #0003;animation:none}
+.live43>.broadcast-strip strong,.arena>.e-live-call b{white-space:nowrap;color:#78efd3}
+.live43>.broadcast-strip span,.arena>.e-live-call span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+@media(max-width:640px){.live43>.broadcast-strip,.arena>.e-live-call{bottom:4px;padding:4px 6px;gap:5px;max-width:80%;font-size:10px}.live43>.broadcast-strip span,.arena>.e-live-call span{-webkit-line-clamp:1}}
+.arena-wide .live43 .match3d-box,.arena-wide .live43 .field-wrap svg{width:100%;max-height:clamp(390px,82vh,1080px)}.arena-wide .live43 .match3d-box{aspect-ratio:16/10}

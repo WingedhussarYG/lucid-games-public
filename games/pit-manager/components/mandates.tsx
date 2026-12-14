@@ -1,4 +1,6 @@
 'use client';
+import {pending43} from '../lib/driver-market';
+import {useOfficeWords} from './office43';
 import {useLanguage} from './language-provider';
 import type {Rules,Rule,Mandate} from '../lib/mandate';
 const copy:Record<string,string>={
@@ -25,18 +27,24 @@ export function Mandates({d,host,resolve,save,disabled}:{d:Mandate;host:unknown;
  const lang=useLanguage().slice(0,2),t=(copy[lang]||copy.en).split('|'),u=(texts[lang]||texts.en).split('|');
  const open=proposals(host);
  const [filter,setFilter]=useState('');
- const names={sign:t[1],move:t[2],press:u[1],digest:u[2]};
- const scopes=['sign','move','press','digest'] as const;
+ const w=useOfficeWords();
+ const names={renew:w[1],sign:d.rules?.renew?w[0]:t[1],move:t[2],press:u[1],digest:u[2]};
+ const scopes=['renew','sign','move','press','digest'] as const;
  const reason:Record<string,number>={manual:4,approve:5,auto:11,status:12,limit:13,funds:14,rules:15};
  return <fieldset data-staff disabled={disabled} style={{minWidth:0,maxWidth:'100%',gridColumn:'1/-1',overflowWrap:'anywhere',padding:'8px 0'}}>
  <legend>{u[0]}</legend>{scopes.map(task=>{
   const rule=d.rules?.[task],staff=task==='press'||task==='digest',cap=task==='press'?5:200;
-  const update=(v:Partial<Rule>)=>save({...d.rules,[task]:{years:0,raise:0,total:staff?(task==='press'?3:8):0,...rule,...v}});
+  const update=(v:Partial<Rule>)=>save({...d.rules,[task]:{years:task==='renew'?3:0,raise:task==='renew'?15:0,...(task==='renew'?{agent:'scout' as const}:{}),total:staff?(task==='press'?3:8):0,...rule,...v}});
   const item=open.find(p=>p.task===task);
   const fields:('years'|'raise'|'total')[]=staff?['total']:['years','raise','total'];
   return <div key={task} style={{display:'flex',flexWrap:'wrap',alignItems:'center',gap:8,marginBlock:10}}>
    <label style={{maxWidth:'100%'}}>{names[task]} <select data-scope={task} style={{maxWidth:'100%'}} value={rule?.mode||''} onChange={e=>{if(!e.target.value){const next={...d.rules};delete next[task];save(next);}else update({mode:e.target.value as Rule['mode']});}}>
     {['','manual','approve','auto'].map((m,j)=><option key={m} value={m}>{t[j+3]}</option>)}</select></label>
+   {task==='renew'&&rule&&rule.mode!=='manual'&&<>
+    <label>{w[4]} <select data-agent value={rule.agent||'scout'} onChange={e=>update({agent:e.target.value as Rule['agent']})}><option value="scout">{w[2]}</option><option value="director">{w[3]}</option></select></label>
+    <small style={{flexBasis:'100%'}}>{w[15]}</small>
+    {pending43(host).map(x=><div style={{width:'100%'}} key={x.id}>{x.person} · {x.until} · {x.years} {w[14]} · {x.total.toLocaleString()} {[true,false].map((allow,i)=><button type="button" key={i} style={{margin:4,padding:8,border:'1px solid currentColor'}} onClick={()=>resolve({id:x.id,allow})}>{w[13-i]}</button>)}</div>)}
+   </>}
    {rule?.mode==='auto'&&fields.map((k,j)=><label key={k} style={{maxWidth:'100%'}}>{staff?u[task==='press'?3:4]:t[7+j]} <input type="number" style={{width:j===2?'10em':'5em',maxWidth:'100%'}} min={0} max={staff?cap:1e15} step={1} defaultValue={rule[k]} onBlur={e=>{const v=e.currentTarget.valueAsNumber;if(Number.isSafeInteger(v)&&v>=0&&v<=(staff?cap:1e15)&&v!==rule[k])update({[k]:v});else e.currentTarget.value=String(rule[k]);}}/></label>)}
    {staff&&<small style={{width:'100%'}}>{u[task==='press'?9:10]}</small>}
    {item&&<div style={{width:'100%'}}>{item.label} · {u[13]} {item.count} · {t[16]} {item.date}
@@ -46,5 +54,5 @@ export function Mandates({d,host,resolve,save,disabled}:{d:Mandate;host:unknown;
   </div>;
  })}
  <label>{t[10]} <select style={{maxWidth:'100%'}} data-history value={filter} onChange={e=>setFilter(e.target.value)}><option value="">{u[12]}</option>{scopes.map(s=><option key={s} value={s}>{names[s]}</option>)}</select></label>
- <div aria-live="polite">{d.decisions?.filter(a=>!filter||a.task===filter).slice(0,6).map((a,i)=><p key={i}>{a.date} · {names[a.task]} · {a.person} · {a.cost.toLocaleString()} · {a.reason==='handled'?u[7]:a.reason==='declined'?u[8]:t[reason[a.reason]??15]} · {t[16]} {a.until}</p>)}</div></fieldset>;
+ <div aria-live="polite">{d.decisions?.filter(a=>!filter||a.task===filter).slice(0,6).map((a,i)=><p key={i}>{a.date} · {names[a.task]} · {a.person} · {a.cost.toLocaleString()} · {a.reason==='sent'?w[5]:a.reason==='rules'?w[10]:a.reason==='handled'?u[7]:a.reason==='declined'?u[8]:t[reason[a.reason]??15]} · {t[16]} {a.until}</p>)}</div></fieldset>;
 }

@@ -1,3 +1,4 @@
+import {review43} from './transfer-offers';
 import {rulesOf,type Mandate} from './mandate';
 import {answerPress,closed} from './press-room';
 import type {WorldMedia} from './world-media';
@@ -53,6 +54,7 @@ export function applyStaff(value:unknown){
 export function respond(value:unknown,raw:unknown){
  const r=raw as Response42;
  if(!r||typeof r.id!=='string'||typeof r.allow!=='boolean')return;
+ if(r.id.startsWith('renew:')){review43(value as Parameters<typeof review43>[0],r);return}
  const p=proposals(value).find(p=>p.id===r.id&&p.mode==='approve');
  if(p)apply(value,p,r.allow);
 }

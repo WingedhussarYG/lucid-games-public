@@ -1,4 +1,6 @@
 'use client';
+import {Numbers} from './office43';
+import {assignNumber} from '../lib/squad-number';
 import {approveOffer,pendingOffers} from '../lib/market-offers';
 import {Mandates} from './mandates';
 // Backlog CM-04/05/08: the work home. What needs the user now, grouped by kind, with deadline, owner, impact and a
@@ -37,9 +39,11 @@ export function WorkHome({game:s,go,change,disabled}:Props){
    <div className="work-actions">{direct(x)}<button type="button" className="secondary" onClick={()=>go(x.action.view)}>{x.action.label}</button></div>
   </li>)}</ul>:<p className="work-empty">지금 처리할 일이 없습니다.</p>}
   {!!news.length&&<div className="work-news"><h4>최근 소식</h4><ul>{news.map(n=><li key={n.text}><span className="work-day">{dateLabel({year:s.year,day:n.day}).slice(5)}</span><span>{n.text}</span>{n.count>1&&<span className="work-count">×{n.count}</span>}</li>)}</ul></div>}
+     <Numbers g={s} locked={disabled} save={(id,n)=>change(x=>assignNumber(x,id,n))}/>
   <details className="work-delegation"><summary><Settings2 size={15}/> 자동 진행 위임 범위</summary>
    <p className="work-note">필수 항목이 새로 생기면 자동 진행은 항상 멈춥니다. 아래에서 고른 조건이 새로 생겨도 멈춥니다.</p>
    <div className="work-toggles">{(Object.keys(STOP_LABEL) as (keyof Delegation['stopOn'])[]).filter(k=>k!=='match'||s.mode==='manager').map(k=><label key={k}><input type="checkbox" checked={d.stopOn[k]} disabled={disabled} onChange={()=>toggle(k)}/> <span>{STOP_LABEL[k]}</span></label>)}</div>
+
    {s.mode==='manager'&&<Mandates d={d} host={s} resolve={response=>change(x=>setDelegation(x,{response}))} disabled={disabled} save={rules=>change(x=>setDelegation(x,{rules}))}/>}
     {pendingOffers(s).filter(o=>s.day>=o.respondBy).map(o=><button key={o.id} type="button" disabled={disabled} onClick={()=>change(x=>approveOffer(x,o.id))}>{o.handle} · {o.salary.toLocaleString()} × {o.years} · {o.fee.toLocaleString()} · ✓</button>)}
    {!s.sandbox&&<form className="work-floor" onSubmit={e=>{e.preventDefault();const n=Number(floor);change(x=>setDelegation(x,{cashFloor:Number.isFinite(n)?n:-1}),'최소 잔액을 저장했습니다.');setFloor('');}}><label htmlFor="work-floor">최소 잔액(이 아래로 내려가면 멈춤)</label><input id="work-floor" type="number" min="0" step="10000" placeholder={d.cashFloor?usd(d.cashFloor):'설정 안 함'} value={floor} onChange={e=>setFloor(e.target.value)}/><button type="submit" disabled={disabled||floor===''}>저장</button>{d.cashFloor>0&&<button type="button" className="secondary" disabled={disabled} onClick={()=>change(x=>setDelegation(x,{cashFloor:0}),'최소 잔액 조건을 껐습니다.')}>끄기</button>}</form>}
