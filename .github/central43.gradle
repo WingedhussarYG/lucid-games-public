@@ -1,0 +1,15 @@
+def centralMirror = "https://maven-central.storage-download.googleapis.com/maven2/"
+def useMirror = { repos ->
+  repos.withType(org.gradle.api.artifacts.repositories.MavenArtifactRepository).configureEach { r ->
+    if(r.url.host=='repo.maven.apache.org' || r.url.host=='repo1.maven.org') r.setUrl(centralMirror)
+  }
+}
+beforeSettings { s ->
+  s.pluginManagement.repositories { maven { url = uri(centralMirror) }; google(); gradlePluginPortal() }
+  useMirror(s.dependencyResolutionManagement.repositories)
+  useMirror(s.pluginManagement.repositories)
+}
+allprojects { p ->
+  useMirror(p.buildscript.repositories)
+  useMirror(p.repositories)
+}

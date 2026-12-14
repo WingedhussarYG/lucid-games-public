@@ -1,4 +1,20 @@
 'use strict';
+(()=>{
+ const root=document.documentElement,key='lucid.launcher.theme.v1';
+ const labels={ko:['어두운 화면','밝은 화면'],en:['Dark','Light'],ja:['ダーク','ライト'],zh:['深色','浅色'],es:['Oscuro','Claro'],fr:['Sombre','Clair'],de:['Dunkel','Hell']};
+ const set=v=>{root.dataset.theme=v==='light'?'light':'dark'};
+ try{set(localStorage.getItem(key))}catch{set('dark')}
+ function init(){
+  const b=document.getElementById('launcher-theme');if(!b)return;
+  const draw=()=>{const dark=root.dataset.theme==='dark',l=labels[root.lang.slice(0,2)]||labels.en;
+   b.textContent=(dark?'☀ ':'☾ ')+l[dark?1:0];b.title=b.textContent};
+  draw();new MutationObserver(draw).observe(root,{attributes:true,attributeFilter:['lang']});
+  b.onclick=()=>{set(root.dataset.theme==='dark'?'light':'dark');draw();try{localStorage.setItem(key,root.dataset.theme)}catch{}};
+  window.addEventListener('storage',e=>{if(e.key===key){set(e.newValue);draw()}});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+
 const names={
  ko:['게임 라이브러리','목록 새로고침','공략 위키','웹사이트','통합 세이브','진행은 기기에 자동 저장됩니다. 전체 게임의 진행을 파일 하나로 옮길 수 있습니다.','세이브 내보내기','세이브 불러오기','다운로드','플레이','샌드박스','업데이트','다운로드 전','오프라인 · 내려받은 게임을 플레이할 수 있습니다.','전체 게임의 세이브를 이 파일에서 복원할까요? 파일에 포함된 같은 슬롯의 진행을 대체합니다.','파일 처리 완료','런처로 돌아가기','보기','다운로드 목록 확인 중','이전 버전 세이브를 공개판으로 변환했습니다: 게임 {n}개, 버린 항목 {m}개.','변환하지 못함','이 게임의 현재 판은 이전 버전 세이브 변환을 아직 지원하지 않습니다','먼저 게임을 다운로드하세요','키보드와 마우스로 플레이해야 원활합니다.'],
  en:['Game library','Refresh catalog','Strategy wiki','Website','Unified saves','Progress is saved on this device. Transfer your games in a single file.','Export saves','Import saves','Download','Play','Sandbox','Update','Not downloaded','Offline · Downloaded games are available.','Restore the saves in this file? Matching slots will be replaced.','Transfer complete','Return to launcher','View','Waiting for catalog','Saves from the previous version were converted for the public edition: {n} game(s), {m} item(s) dropped.','Not converted','this version of the game cannot convert saves from the previous version yet','download the game first','A keyboard and mouse are needed to play properly.'],
