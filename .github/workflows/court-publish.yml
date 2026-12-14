@@ -1,0 +1,130 @@
+name: Court Manager rollout
+on:
+  push:
+    branches: [main]
+    paths: [desktop-release/court.request]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release-public-latest
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - run: node games/court-manager/test.mjs
+      - run: python3 tools/notices.py --check && python3 tools/site-settings.py --lint
+      - run: cd launcher-mobile && python3 tools/verify_ci_shell.py
+  desktop:
+    name: Desktop launchers
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Download the pinned Electron archives
+        run: |
+          mkdir -p "$RUNNER_TEMP/electron"
+          python3 - "$RUNNER_TEMP/electron" <<'PY'
+          import json, sys, urllib.request
+          lock = json.load(open('launcher-desktop/runtime-lock.json'))
+          for a in lock['archives']:
+              url = f"https://github.com/electron/electron/releases/download/v{lock['electron']}/{a['file']}"
+              print(url); urllib.request.urlretrieve(url, f"{sys.argv[1]}/{a['file']}")
+          PY
+      - name: Package and verify (sizes and SHA-256 of the runtimes are checked by the packer)
+        run: |
+          python3 launcher-desktop/package.py --runtimes "$RUNNER_TEMP/electron" --output "$RUNNER_TEMP/desktop" --jobs 2
+          python3 launcher-desktop/verify-release.py --packages "$RUNNER_TEMP/desktop"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop
+          path: ${{ runner.temp }}/desktop/*.zip
+          if-no-files-found: error
+          compression-level: 0
+
+
+  mobile:
+    uses: ./.github/workflows/mobile.yml
+    secrets: inherit
+  publish:
+    runs-on: ubuntu-24.04
+    needs: [review, desktop]
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - uses: actions/download-artifact@v4
+        with: {name: desktop, path: '${{ runner.temp }}/desktop'}
+      - name: Check the twelve modules and prepare the collection
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/modules"
+          gh release download public-latest -p '*.lgm' -D "$RUNNER_TEMP/modules"
+          node games/court-manager/verify-aliases.mjs
+          (cd games/sports-empire && npm install -g pnpm@11.25.0 && pnpm install --frozen-lockfile && npm ci --prefix portable)
+          python3 tools/pack-game.py sports-empire "$RUNNER_TEMP/modules"
+          (cd games/court-manager && npm ci)
+          python3 tools/pack-game.py court-manager "$RUNNER_TEMP/modules"
+          python3 - "$RUNNER_TEMP/modules" <<'PYTHON'
+          import sys, json, pathlib
+          root=pathlib.Path(sys.argv[1])
+          row=json.loads((root/'court-manager.json').read_text())[0]
+          if row['sha256'] != json.load(open('web/catalog.json'))['games']['court-manager']['approvedSha256']:
+              raise SystemExit('Unreviewed build')
+          PYTHON
+          python3 tools/release.py --modules "$RUNNER_TEMP/modules" --desktop "$RUNNER_TEMP/desktop" --output "$RUNNER_TEMP/release" --require-all --ready-only --link
+          (cd web && npm ci && python3 build.py --modules "$RUNNER_TEMP/modules" --require-all)
+          (cd games/court-manager/dist && cp Court-Names-public.json mod.json && zip -q Court-Names-public.zip mod.json && zip -q "$RUNNER_TEMP/release/Court-Manager-public.zip" Court-Manager-public.html Court-Names-public.json Court-Names-public.zip "$RUNNER_TEMP"/modules/court-manager-*.lgm -j)
+          cp games/court-manager/dist/Court-Manager-public.html "$RUNNER_TEMP/release/"
+      - name: Publish updated modules, verified launchers, source and catalogue
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/release"
+          export GH_REPO="$GITHUB_REPOSITORY"
+          gh release upload public-latest court-manager-*.lgm sports-empire-v28-public.23.lgm Court-Manager-public.html Court-Manager-public.zip lucid-games-public-1.6.0-*.zip --clobber
+          gh release upload public-latest Lucid-Games-Public-Source.zip Lucid-Games-Public-Collection.zip catalog.json --clobber
+          gh release view public-latest --json assets --jq '.assets[] | select(.name!="SHA256SUMS.txt") | select(.digest!=null) | [.digest,.name] | @tsv' | sed 's/^sha256://;s/	/  /' | sort -k2 > SHA256SUMS.txt
+          grep -q 'court-manager-' SHA256SUMS.txt
+          gh release upload public-latest SHA256SUMS.txt --clobber
+  website:
+    needs: publish
+    uses: ./.github/workflows/website.yml
+    with:
+      tag: public-latest
+      deploy: true
+    secrets: inherit
+  mobile-publish:
+    needs: [mobile, website]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'mobile-*', path: '${{ runner.temp }}/mobile', merge-multiple: true}
+      - name: Publish mobile packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload public-latest "$RUNNER_TEMP"/mobile/* --clobber
+          gh release view public-latest --json assets --jq '.assets[] | select(.name!="SHA256SUMS.txt") | select(.digest!=null) | [.digest,.name] | @tsv' | sed 's/^sha256://;s/	/  /' | sort -k2 > SHA256SUMS.txt
+          grep -q 'court-manager-' SHA256SUMS.txt
+          gh release upload public-latest SHA256SUMS.txt --clobber
+  mobile-links:
+    needs: mobile-publish
+    uses: ./.github/workflows/website.yml
+    with:
+      tag: public-latest
+      deploy: true
+    secrets: inherit

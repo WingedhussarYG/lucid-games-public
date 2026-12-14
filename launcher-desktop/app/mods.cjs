@@ -276,7 +276,7 @@ function validateManifest(json,files){
  const priority=m.priority===undefined?0:m.priority;
  if(!Number.isInteger(priority)||priority<-100||priority>100)fail('BAD_FIELD','priority');
  if(!Array.isArray(m.permissions)||!m.permissions.length||!m.permissions.every(p=>PERMISSIONS.includes(p))||new Set(m.permissions).size!==m.permissions.length)fail('BAD_FIELD','permissions');
- if(!plain(m.games)||!Object.keys(m.games).length||Object.keys(m.games).length>11)fail('BAD_FIELD','games');
+ if(!plain(m.games)||!Object.keys(m.games).length||Object.keys(m.games).length>12)fail('BAD_FIELD','games');
  const perms=new Set(m.permissions),all=new Set(),out={},gameAssets={};
  for(const [id,raw] of Object.entries(m.games)){
   if(!Object.hasOwn(games,id))fail('UNKNOWN_GAME',id);

@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS career_saves(owner_id TEXT NOT NULL,slot INTEGER NOT NULL CHECK(slot BETWEEN 1 AND 5),revision TEXT NOT NULL,object_key TEXT NOT NULL,summary TEXT NOT NULL,created_at TEXT NOT NULL,updated_at TEXT NOT NULL,PRIMARY KEY(owner_id,slot));

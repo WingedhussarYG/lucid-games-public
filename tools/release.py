@@ -81,7 +81,7 @@ def main():
     p.add_argument('--desktop', type=Path, help='folder with the four desktop launcher ZIP files')
     p.add_argument('--mobile', type=Path, help='folder with the Android APK/AAB and the unsigned iOS IPA')
     p.add_argument('--output', type=Path, required=True)
-    p.add_argument('--require-all', action='store_true', help='fail unless all eleven modules and four desktop launchers are present')
+    p.add_argument('--require-all', action='store_true', help='fail unless all twelve modules and four desktop launchers are present')
     p.add_argument('--no-source', action='store_true')
     p.add_argument('--no-collection', action='store_true', help='skip the collection ZIP (modules + launchers in one file, about as large as both together)')
     p.add_argument('--link', action='store_true', help='hard-link modules and launchers into the output instead of copying them (same file system; saves disk space)')
