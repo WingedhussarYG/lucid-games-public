@@ -12,13 +12,17 @@ export function game(seed,l,teams,plans=[plan(),plan()]){
  rotate(m);return m
 }
 function eligible(p,m){return p&&!p.hurt&&!p.red&&p.stat.pf<m.r.limit}
+function allowed(m,k,used,j){
+ if(m.l!=='KR'||!m.players[k][j]?.foreign)return true
+ return used.filter(i=>m.players[k][i].foreign).length<(m.q===2||m.q===3?2:1)
+}
 function rotate(m){
  for(let k=0;k<2;k++){
  let team=m.players[k],used=[],late=m.q>=m.r.periods&&m.left<200,style=m.plans[k].style
  for(let i=0;i<5;i++){
  let best,top=-Infinity
  for(let j=0;j<team.length;j++){
- let p=team[j];if(!eligible(p,m)||used.includes(j))continue
+ let p=team[j];if(!eligible(p,m)||used.includes(j)||!allowed(m,k,used,j))continue
  let want=p.minutes*m.elapsed/(m.r.duration*m.r.periods),fit=Math.abs(p.pos-i)
  let s=p.rating*.52-fit*13+p.energy*.34+(p.start?6:0)+clamp(want-p.stat.sec/60,-5,6)*4.8+(p.minutes?0:-100)
  if(m.elapsed===0&&p.start)s+=100
@@ -34,7 +38,8 @@ function rotate(m){
  }}
 export function substitute(m,k,i,j){
  if(!m.dead||m.done||!Number.isInteger(i)||i<0||i>=5||m.five[k].includes(j)||!eligible(m.players[k][j],m)||Object.values(m.sub[k]).includes(j))return false
- m.sub[k][i]=j;rotate(m);return true
+ if(!allowed(m,k,m.five[k].filter((_,n)=>n!==i),j))return false
+ m.sub[k][i]=j;m.five[k][i]=j;return true
 }
 export function timeout(m,k){if(m.done||!m.outs[k])return false;m.outs[k]--;m.dead=true;for(let p of m.players[k])p.energy=Math.min(100,p.energy+7);rotate(m);return true}
 function pick(m,a,f){let w=a.map(x=>Math.max(1,f(x))),n=random(m)*sum(w);for(let j=0;j<a.length;j++)if((n-=w[j])<0)return j;return 4}

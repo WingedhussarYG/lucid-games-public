@@ -119,3 +119,73 @@ foul|파울|Foul|ファウル|犯规|Falta|Foul|Faute`
 const dict=Object.fromEntries(labels.split('\n').map(row=>{let [key,...values]=row.split('|');return [key,values]}))
 export function tr(key,lang){return dict[key]?.[langs.indexOf(lang)]||String(key)}
 
+for(let row of `office|스태프|Staff|スタッフ|职员|Personal|Personal|Personnel
+agent|재계약 스카우트|Contract scout|契約担当|续约球探|Ojeador de contratos|Vertragsscout|Recruteur
+physio|의무팀장|Medical lead|医療責任者|医疗主管|Jefe médico|Medizinleitung|Responsable médical
+ops|운영 책임자|Basketball operations|運営責任者|运营主管|Operaciones|Teamleitung|Direction sportive
+manual|직접 협상|Manual|手動|手动|Manual|Manuell|Manuel
+hire|고용|Hire|雇用|聘用|Contratar|Einstellen|Engager
+replace|교체 고용|Replace|交代|替换|Sustituir|Ersetzen|Remplacer
+release|계약 종료|Terminate|契約終了|终止合同|Rescindir|Entlassen|Résilier
+delegate|재계약 위임|Delegate renewals|契約更新の委任|委托续约|Delegar renovaciones|Verlängerungen delegieren|Déléguer les prolongations
+limit|인상률 상한|Raise limit|昇給上限|涨薪上限|Aumento máximo|Erhöhungsgrenze|Hausse maximale
+expiring|만료 예정|Expiring|満了予定|即将到期|Por vencer|Auslaufend|Fin de contrat
+negotiate|지금 협상|Negotiate now|今すぐ交渉|立即谈判|Negociar|Jetzt verhandeln|Négocier
+hint|스카우트나 운영 책임자를 고용한 뒤 담당자를 선택하세요. 일정 진행 시 만료 대상과 협상하며 인상률이나 연봉 한도를 넘기면 보류합니다.|Hire and select a contract scout or operations lead. Advancing the schedule triggers negotiations within both limits.|担当者を雇って選択。日程を進めると昇給・給与上限内で交渉します。|聘用并选择负责人。推进日程时将在涨薪和工资帽范围内谈判。|Elige a un responsable. Al avanzar se negocia dentro de ambos límites.|Verantwortliche einstellen und auswählen. Beim Fortschritt gelten beide Grenzen.|Engagez puis choisissez un responsable. Les deux plafonds sont respectés à chaque tour.
+jersey|등번호|Jersey number|背番号|球衣号码|Dorsal|Trikotnummer|Numéro
+region|활동 지역|Region|活動地域|工作地区|Región|Region|Région
+quota|외국인 등록 한도|Import limit|外国籍枠|外援上限|Cupo extranjero|Ausländerlimit|Quota étranger
+qualify|대표팀 예선|Qualifiers|代表予選|预选赛|Clasificación|Qualifikation|Qualifications
+waive|방출 보상금|Buyout|契約解除金|买断费|Rescisión|Abfindung|Indemnité
+leaders|정규 시즌 득점 순위|Scoring leaders|得点ランキング|得分榜|Anotadores|Punkteführer|Meilleurs marqueurs
+rebuild|세대교체|Rebuild|世代交代|重建|Renovación|Neuaufbau|Reconstruction
+cheers|팬들의 지지|Fan support|ファンの支持|球迷支持|Apoyo de la afición|Fanrückhalt|Soutien du public
+doubts|팬들의 비판|Fan criticism|ファンの批判|球迷批评|Críticas|Fankritik|Critiques
+qWin|승리를 이끈 선수들에게 한마디 하신다면?|What would you tell the team after this win?|勝利した選手に一言？|获胜后想对球员说什么？|¿Qué les diría tras ganar?|Was sagen Sie nach dem Sieg?|Un mot après cette victoire ?
+qLose|패배 후 선수단에 전할 메시지는요?|Your message after the loss?|敗戦後の言葉は？|输球后有何感想？|¿Qué les diría tras perder?|Ihre Botschaft nach der Niederlage?|Que dire après cette défaite ?
+pledge|다음 경기 승리 약속|Promise a win|次戦の勝利を約束|承诺下场获胜|Prometer victoria|Sieg versprechen|Promettre la victoire
+Wide|전체|Wide|全体|全景|General|Weit|Large
+Track|공 추적|Track|追従|跟踪|Seguir|Folgen|Suivi
+Baseline|골대 뒤|Baseline|ゴール裏|底线|Fondo|Grundlinie|Fond
+Flex|다재다능|Flex|万能|全能|Versátil|Flexibel|Polyvalent
+Playmaker|경기 조율|Playmaker|司令塔|组织者|Organizador|Spielmacher|Meneur
+Shooter|슈터|Shooter|シューター|射手|Tirador|Schütze|Tireur
+Cutter|컷인|Cutter|カッター|空切|Corte|Cut|Coupe
+Rim protector|골밑 수비|Rim protector|リム守備|护框|Protector del aro|Ringverteidiger|Protecteur du cercle
+Pick & roll|픽앤롤|Pick & roll|ピック＆ロール|挡拆|Bloqueo y continuación|Pick & Roll|Écran et déroulé
+Drive & kick|돌파 후 외곽 패스|Drive & kick|ドライブ＆キック|突分|Penetrar y doblar|Zug und Pass|Pénétration et passe
+Motion|모션 오펜스|Motion|モーション|动态进攻|Movimiento|Bewegung|Mouvement
+Post|포스트업|Post|ポスト|低位|Poste|Postspiel|Poste bas
+Transition|속공|Transition|速攻|快攻|Transición|Schnellangriff|Transition
+Drop|드롭 수비|Drop|ドロップ|沉退|Hundida|Absinken|Repli
+Switch|스위치|Switch|スイッチ|换防|Cambio|Wechsel|Permutation
+Blitz|협력 압박|Blitz|ダブルチーム|夹击|Presión|Doppeln|Prise à deux
+Zone|지역 방어|Zone|ゾーン|联防|Zona|Zone|Zone
+Auto|자동|Auto|自動|自动|Auto|Auto|Auto
+Offence|공격형|Offence|攻撃|进攻|Ataque|Angriff|Attaque
+Defence|수비형|Defence|守備|防守|Defensa|Verteidigung|Défense
+Small|스몰 볼|Small|小型|小球|Bajos|Klein|Petit
+Big|높이 우선|Big|大型|大个阵容|Altos|Groß|Grand
+speed|속도|Speed|速さ|速度|Velocidad|Tempo|Vitesse
+power|힘|Strength|筋力|力量|Fuerza|Kraft|Force
+jump|점프|Jump|跳躍|弹跳|Salto|Sprung|Détente
+stamina|지구력|Stamina|持久力|耐力|Resistencia|Ausdauer|Endurance
+finish|골밑 마무리|Finishing|決定力|终结|Finalización|Abschluss|Finition
+post|포스트 기술|Post moves|ポスト|背身|Poste|Postspiel|Poste
+mid|중거리 슛|Midrange|ミドル|中投|Media distancia|Mitteldistanz|Mi-distance
+catch|캐치 앤 슛|Catch and shoot|キャッチシュート|接球投篮|Recibir y tirar|Direktwurf|Tir en réception
+pull|풀업 슛|Pull-up|プルアップ|急停跳投|Tras bote|Sprungwurf|Tir après dribble
+ft|자유투|Free throw|フリースロー|罚球|Tiro libre|Freiwurf|Lancer franc
+handle|볼 핸들링|Handles|ドリブル|控球|Manejo|Ballkontrolle|Dribble
+pass|패스|Passing|パス|传球|Pase|Passen|Passe
+screen|스크린|Screen|スクリーン|掩护|Bloqueo|Block|Écran
+cuts|오프볼 움직임|Cuts|カット|空切|Cortes|Freilaufen|Démarquage
+iq|경기 이해도|Court IQ|判断力|球商|Lectura|Spielverständnis|Lecture
+guard|대인 수비|On-ball defence|対人守備|单防|Defensa individual|Manndeckung|Défense individuelle
+help|도움 수비|Help defence|ヘルプ|协防|Ayuda|Hilfe|Aide
+rim|림 보호|Rim protection|リム守備|护框|Protección del aro|Ringschutz|Protection du cercle
+discipline|파울 억제|Discipline|自制|纪律|Disciplina|Disziplin|Discipline
+orb|공격 리바운드|Offensive rebounds|攻撃リバウンド|进攻篮板|Rebote ofensivo|Offensivrebound|Rebond offensif
+drb|수비 리바운드|Defensive rebounds|守備リバウンド|防守篮板|Rebote defensivo|Defensivrebound|Rebond défensif
+box|박스아웃|Box out|ボックスアウト|卡位|Cierre|Ausboxen|Écran retard`.split('\n')){let [k,...v]=row.split('|');dict[k]=v}
+dict.confRound=['콘퍼런스 토너먼트','Conference tournament','地区大会','分区锦标赛','Torneo regional','Konferenzturnier','Tournoi de conférence']

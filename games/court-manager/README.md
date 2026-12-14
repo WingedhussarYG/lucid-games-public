@@ -1,4 +1,4 @@
-# Court Manager 0.9 beta
+# Court Manager 1.0
 
 Run with Node 22 or later. Use `npm ci`, `npm test`, then `npm run build`. Open the HTML in dist, or install the packaged LGM through Lucid. Export saves before changing browsers. Each edition uses separate slots. Game data stays on the device in the standalone build.
 

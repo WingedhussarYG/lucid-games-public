@@ -1,3 +1,4 @@
+import {staffRows} from '../staff.mjs'
 import fs from 'node:fs'
 import {build} from 'esbuild'
 import {pack,labels} from '../pack.mjs'
@@ -15,6 +16,6 @@ write(app+'_portable/game.js',bundle);write(app+'three-LICENSE.txt',license)
 write(app+'favicon.svg',read('icon.svg'))
 write(out+'package.json',JSON.stringify({name:'court-manager',type:'module',private:true}))
 const clubs=Object.values(pack).flat(), entries=rows=>Object.fromEntries(rows.map(([id,name])=>[id,{name}]))
-const content={leagues:entries(Object.entries(labels)),clubs:entries(clubs.map(t=>[t.id,t.name])),people:entries(clubs.flatMap(t=>t.p))}
+const content={leagues:entries(Object.entries(labels)),clubs:entries(clubs.map(t=>[t.id,t.name])),people:entries(clubs.flatMap(t=>t.p)),staff:entries(staffRows)}
 write(out+'mod-template.json',JSON.stringify({schema:1,game:cfg.slug,...content}))
 write('dist/Court-Names-'+cfg.edition+'.json',JSON.stringify({format:'lucid-mod',schema:1,id:'court-names',version:'1.0.0',name:'Court Names',author:'Lucid Games',permissions:['names'],games:{[cfg.slug]:content}}))
