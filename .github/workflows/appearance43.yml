@@ -1,0 +1,41 @@
+name: Verify night mode launchers
+on:
+  push:
+    branches: ['qa/appearance43']
+permissions:
+  contents: read
+jobs:
+  desktop:
+    name: Desktop launchers
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Download the pinned Electron archives
+        run: |
+          mkdir -p "$RUNNER_TEMP/electron"
+          python3 - "$RUNNER_TEMP/electron" <<'PY'
+          import json, sys, urllib.request
+          lock = json.load(open('launcher-desktop/runtime-lock.json'))
+          for a in lock['archives']:
+              url = f"https://github.com/electron/electron/releases/download/v{lock['electron']}/{a['file']}"
+              print(url); urllib.request.urlretrieve(url, f"{sys.argv[1]}/{a['file']}")
+          PY
+      - name: Package and verify (sizes and SHA-256 of the runtimes are checked by the packer)
+        run: |
+          python3 launcher-desktop/package.py --runtimes "$RUNNER_TEMP/electron" --output "$RUNNER_TEMP/desktop" --jobs 2
+          python3 launcher-desktop/verify-release.py --packages "$RUNNER_TEMP/desktop"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop
+          path: ${{ runner.temp }}/desktop/*.zip
+          if-no-files-found: error
+          compression-level: 0
+
+
+  mobile:
+    uses: ./.github/workflows/mobile.yml
+    secrets: inherit

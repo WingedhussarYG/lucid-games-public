@@ -12,8 +12,12 @@ import 'host.dart';
 import 'language.dart';
 import 'mods.dart';
 
-void main(){WidgetsFlutterBinding.ensureInitialized();final theme=ThemeData(useMaterial3:true,colorScheme:ColorScheme.fromSeed(seedColor:const Color(0xff0b6b6b),surface:const Color(0xfff6f2e9)),fontFamily:'Lucid Noto Sans',fontFamilyFallback:const ['Lucid Noto Sans SC']);
- runApp(MaterialApp(title:'Lucid Games Public',theme:theme,home:const Home()));}
+final launcherMode=ValueNotifier<ThemeMode>(ThemeMode.dark);
+void main(){
+ WidgetsFlutterBinding.ensureInitialized();
+ ThemeData palette(Brightness b)=>ThemeData(useMaterial3:true,colorScheme:ColorScheme.fromSeed(seedColor:const Color(0xff0b6b6b),brightness:b),fontFamily:'Lucid Noto Sans',fontFamilyFallback:const ['Lucid Noto Sans SC']);
+ runApp(ValueListenableBuilder<ThemeMode>(valueListenable:launcherMode,builder:(context,mode,child)=>MaterialApp(title:'Lucid Games Public',theme:palette(Brightness.light),darkTheme:palette(Brightness.dark),themeMode:mode,home:const Home())));
+}
 class Home extends StatefulWidget{const Home({super.key});@override State<Home> createState()=>HomeState();}
 class HomeState extends State<Home>{
  Directory? root;Map<String,Map<String,dynamic>> online={};String? error,busy;double? progress;
@@ -26,6 +30,7 @@ class HomeState extends State<Home>{
   final r=await appRoot();
   if(!mounted)return;
   readLanguage(r);
+  try{if(readJson(childFile(r,'appearance.json'))['light']==true)launcherMode.value=ThemeMode.light;}catch(_){}
   void receive(String? value){if(value!=null && languages.containsKey(value)&&mounted){setState(()=>preference=value);saveLanguage(r);}}
   hints.setMethodCallHandler((call) async {if(call.method=='language')receive(call.arguments as String?);});
   try{
@@ -241,7 +246,7 @@ class HomeState extends State<Home>{
    const SizedBox(height:8),Text(title,style:Theme.of(context).textTheme.titleMedium),
    if(desktopOnly)Text(tr('휴대폰·태블릿에서는 플레이할 수 없습니다. 키보드와 마우스가 있는 데스크톱 컴퓨터에서 플레이하세요.'),style:Theme.of(context).textTheme.bodySmall),
    if(!desktopOnly)Text(ready?tr('기기 저장됨')+' · ${saved?['version']}':game==null?tr('다운로드 연결 필요'):'${((game['bytes'] as int)/1048576).ceil()} MB',style:Theme.of(context).textTheme.bodySmall),
-   if(ready&&(modCounts[id]??0)>0)Text('${tr('모드 적용')} · ${modCounts[id]}',style:Theme.of(context).textTheme.bodySmall?.copyWith(color:const Color(0xff5b2a86),fontWeight:FontWeight.bold)),
+   if(ready&&(modCounts[id]??0)>0)Text('${tr('모드 적용')} · ${modCounts[id]}',style:Theme.of(context).textTheme.bodySmall?.copyWith(color:Theme.of(context).colorScheme.primary,fontWeight:FontWeight.bold)),
    const SizedBox(height:8),
    if(desktopOnly)OutlinedButton(onPressed:null,child:Text(tr('이 기기에서는 플레이 불가')))
    else Wrap(spacing:4,runSpacing:4,children:[
@@ -263,7 +268,11 @@ class HomeState extends State<Home>{
   ]));
  }
  @override Widget build(BuildContext context){
-  return Scaffold(appBar:AppBar(title:const Text('Lucid Games Public'),actions:[PopupMenuButton<String>(tooltip:tr('언어'),icon:const Icon(Icons.language),initialValue:preference,
+  return Scaffold(appBar:AppBar(title:const Text('Lucid Games Public'),actions:[IconButton(tooltip:launcherMode.value==ThemeMode.dark?'☀ Light':'☾ Dark',icon:Icon(launcherMode.value==ThemeMode.dark?Icons.light_mode:Icons.dark_mode),onPressed:root==null?null:(){
+   final light=launcherMode.value!=ThemeMode.light;
+   launcherMode.value=light?ThemeMode.light:ThemeMode.dark;
+   try{writeJson(childFile(root!,'appearance.json'),{'light':light});}catch(_){}
+  }),PopupMenuButton<String>(tooltip:tr('언어'),icon:const Icon(Icons.language),initialValue:preference,
    itemBuilder:(_)=>[for(final item in {'auto':tr('자동'),...languages}.entries)PopupMenuItem(value:item.key,child:Text(item.value))],
    onSelected:(choice){setState(()=>preference=choice);if(root!=null)saveLanguage(root!);}),IconButton(tooltip:tr('목록 업데이트'),icon:const Icon(Icons.refresh),onPressed:refresh)]),
    body:SafeArea(child:ListView(padding:const EdgeInsets.all(16),children:[
