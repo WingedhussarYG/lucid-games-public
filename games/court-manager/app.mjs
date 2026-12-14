@@ -11,17 +11,18 @@ const textMod=x=>String(x).replace(/[<>&]/g,'')
 function extraMod(file){
  if(file.format!=='lucid-mod'||file.schema!==1||!Array.isArray(file.permissions)||!file.games?.['court-manager']||!/^[a-z0-9-]{3,48}$/.test(file.id)||!/^\d+\.\d+\.\d+$/.test(file.version))throw Error('MOD')
  let content=file.games['court-manager']
- if(Object.keys(content).some(k=>!['clubs','people','leagues','text','minVersion','maxVersion'].includes(k)))throw Error('MOD')
- if(content.text&&!file.permissions.includes('text')||(content.clubs||content.people||content.leagues)&&!file.permissions.includes('names'))throw Error('MOD')
+ if(Object.keys(content).some(k=>!['clubs','people','staff','leagues','text','minVersion','maxVersion'].includes(k)))throw Error('MOD')
+ if(content.text&&!file.permissions.includes('text')||(content.clubs||content.people||content.staff||content.leagues)&&!file.permissions.includes('names'))throw Error('MOD')
  for(let v of Object.values(content.clubs||{}))if(v.crest)throw Error('MOD')
  mods.push({id:file.id,version:file.version,content,manual:true})
 }
 const modKey='court-mod-'+S.edition
+try{if(S.boot?.courtMod){extraMod(S.boot.courtMod);mods.at(-1).manual=false}}catch{}
 try{let previous=localStorage.getItem(modKey);if(previous)extraMod(JSON.parse(previous))}catch{}
 function mapped(text){
  if(!mods.length||!s)return esc(text)
  for(let t of s.teams)if(text.includes(t.name))text=text.replaceAll(t.name,()=>over('clubs',t.id,'name',t.name))
- for(let p of [...s.roster,...s.reserve,...s.pool,...s.alumni])if(text.includes(p.name))text=text.replaceAll(p.name,()=>over('people',p.id,'name',p.name))
+ for(let p of [...s.roster,...s.reserve,...s.pool,...s.alumni,...W.staffPool])if(text.includes(p.name))text=text.replaceAll(p.name,()=>over(p.job!=null?'staff':'people',p.id,'name',p.name))
  return esc(text)
 }
 let s,tab='home',L='US',clubIndex=0,role='gm',nat='',slot=1,filter='all',position='all',focus=0,side=0,rotation=0,view=2,camera=0,speed=1,running=false,draw,af,backup,needSave=false,feed,toastTimer,lastEvent,scoutSort='rating'
@@ -33,7 +34,7 @@ function over(section,id,field,base){let result=base
  if(typeof v==='string'&&v.length<=220)result=v}
  return result}
 const T=k=>{let v=tr(k,lang);for(let m of mods){let o=m.content.text?.[lang]?.[v];if(typeof o==='string')v=o}return esc(v)}
-const name=t=>esc(over('clubs',t.id,'name',t.name)),pn=p=>esc(over('people',p.id,'name',p.name)),color=t=>{let c=over('clubs',t.id,'color',t.color);return /^#[0-9a-f]{6}$/i.test(c)?c:'#198b81'}
+const name=t=>esc(over('clubs',t.id,'name',t.name)),pn=p=>esc(over(p.job!=null?'staff':'people',p.id,'name',p.name)),color=t=>{let c=over('clubs',t.id,'color',t.color);return /^#[0-9a-f]{6}$/i.test(c)?c:'#198b81'}
 const country=k=>{try{return new Intl.DisplayNames([lang],{type:'region'}).of(k)}catch{return k}}
 const league=l=>esc(over('leagues',l,'name',W.labels[l]))+' · '+(l==='U'?country('US'):l==='REG'?'REG':country(l==='TP'?'TW':l))
 const money=v=>'$'+v.toFixed(2)+'M',clock=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0')
@@ -60,10 +61,10 @@ function setup(){
  $('wood').append(floor(color(club),'#da6134','Court Manager'))
 }
 function fileInput(){return `<div class="tools">${btn('import',T('import'))}<input id="file" type="file" hidden accept=".json">${s?btn('export',T('export')):''}</div>`}
-function competition(n){return !n?T('off'):n.nt?W.international[n.comp.c]+' '+(n.comp.field.length>n.comp.count?'Q':'')+n.comp.field.length:n.q.kind==='cup'?W.cups[n.comp.c]:n.q.kind==='playoffs'?(college(s)?n.comp.c?'Campus 32':'National 68':T('playoffs')):league(s.l)}
+function competition(n){return !n?T('off'):n.nt?T(W.international[n.comp.c])+' '+(n.comp.field.length>n.comp.count?'Q':'')+n.comp.field.length:n.q.kind==='cup'?T(W.cups[n.comp.c]):n.q.kind==='playoffs'?(n.comp.playIn?'Play-in':n.comp.confRound?T('confRound'):college(s)?n.comp.c?'Campus 32':'National 68':T('playoffs')):league(s.l)}
 function fixture(){
  let n=next(s)
- if(!n)return panel(T('off'),s.honours.map(x=>line(x[0]==='national'?W.international[x[1]]:x[0]==='cup'?W.cups[x[1]]:T('playoffs'),mapped(x[2]))).join('')+btn('year',T('start')+' '+(s.year+1)+' →','primary wide'))
+ if(!n)return panel(T('off'),s.honours.map(x=>line(x[0]==='national'?T(W.international[x[1]]):x[0]==='cup'?T(W.cups[x[1]]):T('playoffs'),mapped(x[2]))).join('')+btn('year',T('start')+' '+(s.year+1)+' →','primary wide'))
  let teams=n.pair
  return `<section class="fixture"><small>${T('next')}　/　${competition(n)}</small>
  <div class="versus">${teams?teams.map(t=>`<div>${badge(t)}<b>${name(t)}</b><small>${t.w??0} W　${t.l??0} L</small></div>`).join('<em>VS</em>'):'<b>'+competition(n)+'</b>'}</div>
@@ -72,15 +73,15 @@ function fixture(){
 function messages(limit=120){return s.mail.filter(x=>filter!=='urgent'||x.due&&!x.closed).slice(0,limit).map(o=>btn('mail:'+o.uid,`<small>D${o.day+1}　${o.due&&!o.closed?'◆ D−'+(o.due-s.day):''}</small><b>${T(o.key)}</b><span>${mapped(o.body)}</span>`,'message '+(o.read?'seen':''))).join('')}
 function home(){
  let t=me(s),u=s.role==='national'
- return `<div class="stats">${stat('league',u?s.nat:'#'+(W.standings(s).indexOf(t)+1)+' / '+s.teams.length)}${stat('wins',u?s.results.filter(x=>x[3]).length:t.w+' – '+t.l)}${stat('board',s.board+'%')}${stat('fans',s.fans+'%')}${u?'':stat('cash',money(cash(s)))}</div>`+grid(fixture()+panel(T('roster'),u?ntTable():rosterTable(s.roster.filter(p=>p.start),true)),panel(T('inbox')+btn('tab:inbox','↗'),messages(5))+panel(T('news'),press()+s.news.slice(0,4).map(([k,v])=>line(T(k),mapped(v))).join('')))
+ return `<div class="stats">${stat('league',u?s.nat:'#'+(W.standings(s).indexOf(t)+1)+' / '+s.teams.length)}${stat('wins',u?s.results.filter(x=>x[3]).length:t.w+' – '+t.l)}${stat('board',s.board+'%')}${stat('fans',s.fans+'%')}${u?'':stat('cash',money(cash(s)))}</div>`+grid(fixture()+panel(T('roster'),u?ntTable():rosterTable(s.roster.filter(p=>p.start),true)),panel(T('inbox')+btn('tab:inbox','↗'),messages(5))+panel(T('news'),press()+s.news.slice(0,4).map(([k,v])=>line(T(k),mapped(v))).join(''))+panel('SNS',s.posts.slice(0,5).map(([y,d,k,z])=>line('D'+d+' · '+T(z),T(k))).join('')))
 }
-function press(){return s.last&&s.spoke!==s.results.length?btn('press:1',T('praise'))+btn('press:2',T('demand')):''}
-function rosterTable(players,mini=false){return table(['','name','OVR','MIN','PTS','REB','AST','fatigue',...(mini?[]:['age','salary','years','morale','injury'])],players.map(p=>[pos[p.pos],btn('player:'+p.id,pn(p),'link'),p.rating,p.minutes,...[p.stat.pts,p.stat.orb+p.stat.drb,p.stat.ast].map(v=>(v/(p.gp||1)).toFixed(1)),meter(p.fatigue),...(mini?[]:[p.age,money(p.salary),p.years,p.morale,p.hurt||'—'])]))}
+function press(){return s.last&&s.spoke!==s.results.length?'<p>'+T(s.results[0][3]?'qWin':'qLose')+'</p>'+btn('press:1',T('praise'))+btn('press:2',T('demand'))+btn('press:3',T('pledge')):''}
+function rosterTable(players,mini=false){return table(['#','','name','OVR','MIN','PTS','REB','AST','fatigue',...(mini?[]:['age','salary','years','morale','injury'])],players.map(p=>[p.no,pos[p.pos],btn('player:'+p.id,pn(p),'link'),p.rating,p.minutes,...[p.stat.pts,p.stat.orb+p.stat.drb,p.stat.ast].map(v=>(v/(p.gp||1)).toFixed(1)),meter(p.fatigue),...(mini?[]:[p.age,money(p.salary),p.years,p.morale,p.hurt||'—'])]))}
 function dossier(p){
  let u=college(s);if(!p)return ''
- return panel(pn(p)+'　'+pos[p.pos],`<div class="stats">${stat('OVR',p.rating)}${stat('cm',p.height+' / '+p.span)}${stat('age',p.age)}${stat('salary',money(p.salary))}${u?stat('academic',p.academic):stat('years',p.years)}</div><div class="ratings">${M.skills.map(k=>line(T(k),meter(p[k]))).join('')}</div>`+
- line(T('role'),opts('job',['Flex','Playmaker','Shooter','Cutter','Rim protector'],p.role))+
- (u?(p.eligible>1?btn('declare:'+p.id,T(p.declared?'withdraw':'declare')):''):btn('renew:'+p.id,T('renew'),'primary',p.years>1))+btn('dismiss',T('close')))
+ return panel(pn(p)+'　'+pos[p.pos],(p.campus?line(T('college'),name(p.campus)+' · '+p.campus.gp+' GP / '+p.campus.pts+' PTS'):'')+`<div class="stats">${stat('OVR',p.rating)}${stat('cm',p.height+' / '+p.span)}${stat('age',p.age)}${stat('salary',money(p.salary))}${u?stat('academic',p.academic):stat('years',p.years)}</div><div class="ratings">${M.skills.map(k=>line(T(k),meter(p[k]))).join('')}</div>`+
+ numbersMenu(p)+line(T('role'),opts('job',['Flex','Playmaker','Shooter','Cutter','Rim protector'],p.role))+
+ (u?(p.eligible>1?btn('declare:'+p.id,T(p.declared?'withdraw':'declare')):''):btn('renew:'+p.id,T('renew'),'primary',p.years>1)+btn('waive:'+p.id,T('waive')+' '+money(p.salary*p.years*(p.option?.3:.6)),'',s.roster.length<=10))+btn('dismiss',T('close')))
 }
 function tactics(m){
  let nt=m?.nt||s.role==='national',a=m?m.plans[m.k]:nt?s.ntPlan:s.plan,r=m?m.players[m.k]:nt?W.ntPool(s).filter(p=>s.call.includes(p.id)):s.roster
@@ -92,16 +93,16 @@ function market(){
  let list=s.pool.filter(p=>(filter==='all'||filter===p.source||filter==='targets'&&s.targets.includes(p.id))&&(position==='all'||position===pos[p.pos]))
  list.sort((p,q)=>scoutSort==='rating'?sum(estimate(s,q).slice(0,2))-sum(estimate(s,p).slice(0,2)):p[scoutSort]-q[scoutSort])
  let p=s.pool.find(p=>p.id===focus)
- return panel(T('market')+'　'+s.roster.length+'/15　'+money(payroll(s))+' / '+money(cap(s))+'　'+T('draft')+' ×'+s.picks,
+ return panel(T('market')+'　'+s.roster.length+'/15　'+money(payroll(s))+' / '+money(cap(s))+'　'+T('draft')+' ×'+s.picks+(s.phase==='off'?'　#'+s.draftSlot:'')+(s.l==='US'?'　MLE '+(s.mle?'–':'✓'):''),
  `<div class="tools">${sel('filter',['all','targets',...new Set(s.pool.map(p=>p.source))],filter)}${sel('pos',['all',...pos],position)}${sel('sort',[['rating','OVR'],'age','salary'],scoutSort)}${college(s)?'':btn('tab:trade',T('trade'))}</div>`+
- (p?panel(pn(p)+'　'+T(p.source),`<div class="stats">${stat('OVR',estimate(s,p).slice(0,2).join('–'))}${stat('GP',p.games)}${stat('PTS',p.ppg)}${stat('academic',p.academic)}${stat('♥',p.interest)}</div>`+line(T('scout'),btn('scout:'+p.id,'$0.02M • 3D')+' '+(s.reports[p.id]?'D'+s.reports[p.id].day+' / Lv.'+s.reports[p.id].by:''))+line(money(p.salary),sel('mult',[[1,'100%'],[1.15,'115%'],[1.3,'130%']],1)+(college(s)?'':sel('years',[1,2,3,4],2)+' <label><input type="checkbox" id="option"> +1</label>')+btn('sign:'+p.id,T('contract'),'primary'))):'')+
+ (p?panel(pn(p)+'　'+T(p.source),(p.campus?line(T('college'),name(p.campus)+' · '+p.campus.gp+' GP / '+p.campus.pts+' PTS'):'')+`<div class="stats">${stat('OVR',estimate(s,p).slice(0,2).join('–'))}${stat('GP',p.games)}${stat('PTS',p.ppg)}${stat('academic',p.academic)}${stat('♥',p.interest)}</div>`+line(T('scout'),btn('scout:'+p.id,'$0.02M • 3D')+' '+(s.reports[p.id]?'D'+s.reports[p.id].day+' / Lv.'+s.reports[p.id].by:''))+line(money(p.salary),sel('mult',[[1,'100%'],[1.15,'115%'],[1.3,'130%']],1)+(college(s)?'':sel('years',[1,2,3,4],2)+' <label><input type="checkbox" id="option"> +1</label>')+btn('sign:'+p.id,T('contract'),'primary'))):'')+
  table(['','name','source','age','OVR','%','PTS','salary','scout',''],list.map(p=>[pos[p.pos],btn('target:'+p.id,pn(p),'link'),T(p.source),p.age,estimate(s,p).slice(0,2).join('–'),estimate(s,p)[2],p.ppg,money(p.salary),s.scouts.find(x=>x.id===p.id)?.due?('D'+s.scouts.find(x=>x.id===p.id).due):btn('scout:'+p.id,'＋'),btn('star:'+p.id,s.targets.includes(p.id)?'★':'☆')])) )
 }
 function trade(){
  let teams=s.teams.filter(t=>t.id!==s.teamId),t=teams[rotation]||teams[0],other=W.squad(t,s.l,s.year).players
  return panel(T('trade'),line(name(me(s)),sel('give',s.roster.map(p=>[p.id,pn(p)+' • '+p.rating]),0))+line(T('team'),sel('peer',teams.map((x,j)=>[j,name(x)]),rotation))+line(T('name'),sel('take',other.map((p,j)=>[j,pn(p)+' • '+p.rating]),0))+line(T('draft'),sel('pick',seq(s.picks+1),0))+btn('offer',T('trade'),'primary'))
 }
-function medical(){return grid(panel(T('training'),line(T('training'),opts('training',['rest','3PT','DEF','AST','REB'],s.training))+line(T('auto'),btn('auto',s.auto?'ON':'OFF'))+['scout','medical','coach'].map((k,j)=>line(T(k)+'　Lv.'+s.staff[j],btn('staff:'+j,'＋ $0.20M'))).join('')),panel(T('medical'),s.roster.map(p=>line(pn(p),p.hurt?'＋ '+p.hurt+' D '+btn('heal:'+p.id,'−1 D • $0.05M'):meter(p.fatigue))).join('')))}
+function medical(){return grid(panel(T('training'),line(T('training'),opts('training',['rest','3PT','DEF','AST','REB'],s.training))+line(T('training')+' · '+T('auto'),btn('auto',s.auto?'ON':'OFF'))+['scout','medical','coach'].map((k,j)=>line(T(k)+'　Lv.'+s.staff[j],btn('staff:'+j,'＋ $0.20M'))).join('')),panel(T('medical'),s.roster.map(p=>line(pn(p),p.hurt?'＋ '+p.hurt+' D '+btn('heal:'+p.id,'−1 D • $0.05M'):meter(p.fatigue))).join('')))}
 function finance(){
  let t=me(s)
  return grid(panel(T('finance'),line(T('cash'),money(cash(s)))+line(T('cap'),money(payroll(s))+' / '+money(cap(s)))+line(T('price'),opts('price',['—','$15','$30','$45','$60'],s.price))+line(T('sponsor'),opts('sponsor',W.arenas.slice(0,4),s.sponsor))+Object.entries(t.facilities).map(([k,n])=>line(T(k)+'　Lv.'+n,btn('facility:'+k,'＋ '+money(n*.35)))).join('')+
@@ -111,32 +112,32 @@ function coupons(){return (feed?.coupons||[]).filter(validCoupon).map(c=>line(mo
 function validCoupon(c){return s.career.clubJob&&c.game===s.gameId&&c.edition===S.edition&&c.mode===S.mode&&c.status==='pending'&&c.clubId===s.teamId&&c.slot===S.active&&c.currency==='USD'&&c.expiresWeek>=feed.issuer.week&&Number.isSafeInteger(c.amount)&&c.amount>0&&!s.parentSupport.receipts.some(v=>v.id===c.id)}
 function ntTable(){return !s.nat?empty():table(['','name','OVR',''],W.ntPool(s).map(p=>[pos[p.pos],pn(p),p.rating,btn('call:'+p.id,s.call.includes(p.id)?'●':'○')]))}
 function leaguePage(){
- return grid(panel(league(s.l),table(['#','team','W','L','PF','PA','±'],W.standings(s).map((t,i)=>[i+1,(t.id===s.teamId?'◆ ':'')+name(t),t.w,t.l,t.pf,t.pa,t.pf-t.pa])),'short'),panel(T('history'),s.history.map(h=>line(h.year+' #'+h.rank,h.honours.map(x=>mapped(x[2])).join(' · '))).join('')+s.alumni.slice(0,40).map(p=>line(pn(p),T(p.dest)+'　'+p.pts+' PTS')).join(''))+panel(T('season'),s.results.map(([d,t,x,w])=>line('D'+d+' • '+mapped(t),x+' '+(w?'W':'L'))).join(''),'short'))
+ return grid(panel(league(s.l),table(['#','team','W','L','PF','PA','±'],W.standings(s).map((t,i)=>[i+1,(t.id===s.teamId?'◆ ':'')+name(t),t.w,t.l,t.pf,t.pa,t.pf-t.pa])),'short'),panel(T('history'),s.history.map(h=>line(h.year+' #'+h.rank,h.honours.map(x=>mapped(x[2])).join(' · '))).join('')+s.alumni.slice(0,40).map(p=>line(pn(p),T(p.dest)+'　'+p.pts+' PTS'+(p.pro?' → '+name(W.list('US').find(t=>t.id===p.pro.team))+' #'+p.pro.pick+' · '+p.pro.gp+' GP / '+p.pro.pts+' PTS':''))).join(''))+panel(T('season'),s.results.map(([d,t,x,w])=>line('D'+d+' • '+mapped(t),x+' '+(w?'W':'L'))).join(''),'short'))
 }
 
 function score(m){
  return `<div class="score">${[0,1].map(k=>`<div>${badge(m.teams[k])}<span>${name(m.teams[k])}<small>PF ${m.fouls[k]} ${m.fouls[k]>=m.r.bonus?'BONUS':''}　TO ${m.outs[k]} ${m.ball===k?'●':''}</small></span><b>${m.score[k]}</b></div>`).join(`<strong>${m.done?'FT':(m.q>m.r.periods?'OT'+(m.q-m.r.periods):(m.l==='U'?'H':'Q')+m.q)+' '+clock(m.left)}<small>${m.done?'':m.clock}</small></strong>`)}</div>`
 }
 function log(m,n=5){return m.events.slice(-n).reverse().map(e=>line(e.q+'　'+clock(e.left)+'　'+pn(m.players[e.a][e.five[e.a][e.i]]),T(e.event)+'　'+e.score.join(' – '))).join('')}
-function box(m,k){return table(['name','MIN','PTS','FG','3PT','FT','REB','AST','STL','BLK','TO','PF','±'],m.players[k].map(p=>{let a=p.stat;return [pn(p),clock(a.sec),a.pts,a.fg+'/'+a.fga,a.tp+'/'+a.tpa,a.ft+'/'+a.fta,a.orb+a.drb,a.ast,a.stl,a.blk,a.to,a.pf,a.pm]}))}
+function box(m,k){return table(['name','MIN','PTS','FG','3PT','FT','REB','AST','STL','BLK','TO','PF','±'],m.players[k].map(p=>{let a=p.stat;return ['#'+p.no+' '+pn(p),clock(a.sec),a.pts,a.fg+'/'+a.fga,a.tp+'/'+a.tpa,a.ft+'/'+a.fta,a.orb+a.drb,a.ast,a.stl,a.blk,a.to,a.pf,a.pm]}))}
 function review(){let m=s.last;if(!m)return empty()
  return score(m)+panel(T('review'),m.teams.map((t,k)=>btn('side:'+k,name(t),side===k?'on':'')).join('')+box(m,side))+grid(panel(T('shot'),'<div id="diagram"></div>')+panel('NET ±',Object.entries(m.groups[side]).sort((a,b)=>b[1].sec-a[1].sec).slice(0,7).map(([ids,r])=>line(ids.split('-').map(j=>pn(m.players[side][j]).split(' ').pop()).join(' • '),clock(r.sec)+'　'+r.pm)).join('')),panel('PLAY BY PLAY',log(m,500),'short'))
 }
 function controls(m){
  let k=m.k
- return `<div class="tools">${btn('toggle',running?'Ⅱ '+T('pause'):'▶ '+T('continue'),'primary')}${btn('speed',speed+'×')}${btn('view',view===2?'3D':'2D')||''}${view===3?btn('camera',['Wide','Track','Baseline'][camera]):''}${btn('timeout',T('timeout'),'',!m.outs[k])}${btn('quick',T('quick'))}</div>`
+ return `<div class="tools">${btn('toggle',running?'Ⅱ '+T('pause'):'▶ '+T('continue'),'primary')}${btn('speed',speed+'×')}${btn('view',view===2?'3D':'2D')||''}${view===3?btn('camera',T(['Wide','Track','Baseline'][camera])):''}${btn('timeout',T('timeout'),'',!m.outs[k])}${btn('quick',T('quick'))}</div>`
 }
 function subs(m){
  let k=m.k,list=m.players[k]
- return line(sel('out',m.five[k].map((j,i)=>[i,'#'+(j+1)+' '+pn(list[j])+' • '+list[j].stat.pf+' PF']),0),sel('in',list.flatMap((p,j)=>m.five[k].includes(j)||p.hurt||p.stat.pf>=m.r.limit?[]:[[j,pn(p)+' '+Math.round(p.energy)+'%']]),''))+btn('sub',T('sub')+(m.dead?'':' • '+T('timeout')),'wide',!m.dead&&!m.outs[k])
+ return line(sel('out',m.five[k].map((j,i)=>[i,'#'+list[j].no+' '+pn(list[j])+' • '+list[j].stat.pf+' PF']),0),sel('in',list.flatMap((p,j)=>m.five[k].includes(j)||p.hurt||p.red||p.stat.pf>=m.r.limit?[]:[[j,'#'+p.no+' '+pn(p)+' '+Math.round(p.energy)+'%']]),''))+btn('sub',T('sub')+(m.dead?'':' • '+T('timeout')),'wide',!m.dead&&!m.outs[k])
 }
 function match(){
  let m=s.live;if(!m)return review()
- return `<div id="score">${score(m)}</div><div class="gamegrid"><div><div class="tv"><canvas id="court"></canvas><div class="ad">${W.arenas[(s.day+3)%16]}　 ·　 ${W.arenas[(s.day+7)%16]}</div></div><div id="controls">${controls(m)}</div><div id="events">${log(m,3)}</div></div><div>${panel(T('tactics'),tactics(m)+'<div id="subs">'+subs(m)+'</div>')}</div></div>`+panel(T('roster'),'<div id="box">'+box(m,m.k)+'</div>')
+ return `<div class="broadcast"><div id="score">${score(m)}</div><div class="tv"><canvas id="court"></canvas><div id="ribbon">${ribbon(m)}</div><div class="ad">${W.arenas[(s.day+3)%16]}　 ·　 ${W.arenas[(s.day+7)%16]}</div></div><div id="controls">${controls(m)}</div></div><div class="under">${grid(panel(T('sub'),'<div id="subs">'+subs(m)+'</div>')+panel(T('news'),'<div id="events">'+log(m,7)+'</div>'),panel(T('tactics'),tactics(m)))}${panel(T('roster'),'<div id="box">'+box(m,m.k)+'</div>')}</div>`
 }
 function recalc(){
  let m=s.live;if(!m||tab!=='match')return
- $('score').innerHTML=score(m);$('events').innerHTML=log(m,3);$('subs').innerHTML=subs(m);$('box').innerHTML=box(m,m.k)
+ $('score').innerHTML=score(m);$('ribbon').innerHTML=ribbon(m);$('events').innerHTML=log(m,7);$('subs').innerHTML=subs(m);$('box').innerHTML=box(m,m.k)
 }
 function play(){
  let m=s.live,node=$('court')
@@ -165,20 +166,21 @@ function page(){
  case 'trade':return trade()
  case 'medical':return medical()
  case 'finance':return finance()
- case 'league':return leaguePage()
+ case 'office':return office()
+ case 'league':return leaguePage()+reportPage()
  case 'national':return panel(T('national')+' • '+country(s.nat||'KR')+' '+s.call.length+'/12',btn('selectNT',T('auto'))+ntTable())
  case 'review':return review()
- case 'settings':return panel(T('settings')+'　'+S.edition+' · '+T(S.mode)+'　v0.9',careerList()+fileInput()+btn('undo',T('restore'),'',!backup)+btn('new',T('new'))+line('MOD',btn('mod','＋ JSON')+btn('clearMods','↺')+'<input id="modfile" type="file" hidden accept=".json">')+line('MOD',mods.map(x=>esc(x.id)+' '+esc(x.version)).join(', ')||'—'))
+ case 'settings':return panel(T('settings')+'　'+S.edition+' · '+T(S.mode)+'　v1.0',careerList()+fileInput()+btn('undo',T('restore'),'',!backup)+btn('new',T('new'))+line('MOD',btn('mod','＋ JSON')+btn('clearMods','↺')+'<input id="modfile" type="file" hidden accept=".json">')+line('MOD',mods.map(x=>esc(x.id)+' '+esc(x.version)).join(', ')||'—'))
  case 'match':return match()
  }
 }
 function render(){
  cancelAnimationFrame(af);draw?.dispose();draw=null;document.documentElement.lang=lang
  if(!s){setup();return}
- let u=s.role==='national',tabs=['home','inbox',...(u?[]:['roster']),'tactics',...(u?[]:['market','medical','finance']),...(s.nat?['national']:[]),'league','review','settings']
+ let u=s.role==='national',tabs=['home','inbox',...(u?[]:['roster']),'tactics',...(u?[]:['market','office','medical','finance']),...(s.nat?['national']:[]),'league','review','settings']
  if(s.live)tabs.splice(2,0,'match')
  let t=me(s)
- root.innerHTML=`<div class="shell"><aside>${brand()}<div class="identity">${badge(t)}<strong>${u?country(s.nat):name(t)}<small>${T(s.role)}　•　${s.l}</small></strong></div><nav>${tabs.map((k,j)=>btn('tab:'+k,'<small>'+('0'+(j+1)).slice(-2)+'</small> '+(k==='match'?'● LIVE':T(k))+(k==='inbox'?'　'+s.mail.filter(o=>!o.read).length:''),tab===k?'active':'')).join('')}</nav><footer>LUCID GAMES　/　${S.edition.toUpperCase()}</footer></aside><main><header><div><small>${phase()}</small><h2>${tab==='match'?'LIVE　/　'+view+'D':T(tab)}</h2></div><div class="tools">${languages()}${btn('save:'+S.active,'↓ '+T('save')+' '+S.active)}${tab!=='home'&&tab!=='match'?btn('tab:home',T('next')+' →','primary'):''}</div></header>${page()}</main></div>`
+ root.innerHTML=`<div class="shell ${tab==='match'?'full':''}"><aside>${brand()}<div class="identity">${badge(t)}<strong>${u?country(s.nat):name(t)}<small>${T(s.role)}　•　${s.l}</small></strong></div><nav>${tabs.map((k,j)=>btn('tab:'+k,'<small>'+('0'+(j+1)).slice(-2)+'</small> '+(k==='match'?'● LIVE':T(k))+(k==='inbox'?'　'+s.mail.filter(o=>!o.read).length:''),tab===k?'active':'')).join('')}</nav><footer>LUCID GAMES　/　${S.edition.toUpperCase()}</footer></aside><main><header>${tab==='match'?btn('tab:home','← '+T('home')):''}<div><small>${phase()}</small><h2>${tab==='match'?'LIVE　/　'+view+'D':T(tab)}</h2></div><div class="tools">${languages()}${btn('save:'+S.active,'↓ '+T('save')+' '+S.active)}${tab!=='home'&&tab!=='match'?btn('tab:home',T('next')+' →','primary'):''}</div></header>${page()}</main></div>`
  if($('diagram')){
  let c=floor(color(t),'#d75c42',over('clubs',t.id,'name',t.name));$('diagram').append(c)
  let g=c.getContext('2d')
@@ -192,11 +194,11 @@ function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(
 async function persist(n=S.active){if(!s)return;try{s.mods=mods.map(m=>[m.id,m.version]);await S.save(s,n)}catch(e){toast(T('invalid'));console.error(e);throw e}}
 function go(k){if(k!==tab){filter='all';focus=0}tab=k;running=false;scrollTo(0,0)}
 function guard(n){return !S.slots.some(x=>x.slot===n)||confirm(T('overwrite')+' #'+n+'?')}
-function reset(x){s=x;backup=feed=null;go('home');position=filter='all';focus=rotation=0}
+function reset(x){s=W.upgrade(x);backup=feed=null;go('home');position=filter='all';focus=rotation=0}
 function val(id){return $(id)?.value}
 async function action(a){
  let [k,arg]=a.split(':'),j=Number(arg),p=s?.roster.find(x=>x.id===j),q=s?.pool.find(x=>x.id===j),m=s?.live,ok=true,dirty=false
- if(m&&['trade','sign','renew','offer','heal','call','selectNT','declare','year','undo'].includes(k)){toast(T('watch'));return}
+ if(m&&['hire','release','negotiate','waive','trade','sign','renew','offer','heal','call','selectNT','declare','year','undo'].includes(k)){toast(T('watch'));return}
  switch(k){
  case 'tab':if(tab==='match'&&s.live)dirty=true;go(arg);break
  case 'start':if(!guard(slot))return;reset(W.create(L,clubIndex,role,S.mode==='sandbox',crypto.getRandomValues(new Uint32Array(1))[0],nat));await persist(slot);break
@@ -222,7 +224,7 @@ async function action(a){
  let limit=k==='quick'?1:k==='week'?5:300
  for(let i=0;i<limit&&s.queue.length;i++){
  let msg=s.msg;W.advance(s)
- if(s.auto){s.roster.filter(p=>p.years===1&&!college(s)).forEach(p=>W.renew(s,p));s.training=s.roster.some(p=>p.fatigue>55)?0:1}
+ if(s.auto){s.training=s.roster.some(p=>p.fatigue>55)?0:1}
  else if(s.mail.some(x=>x.uid>msg&&x.due&&!x.closed))break
  }
  go(tab==='match'?'review':'home');side=s.last?.k||0;backup=null;dirty=true;break}
@@ -239,9 +241,15 @@ async function action(a){
  case 'star':s.targets=s.targets.includes(j)?s.targets.filter(id=>id!==j):[...s.targets,j];dirty=true;break
  case 'auto':s.auto=!s.auto;dirty=true;break
  case 'heal':if(cash(s)>=.05&&p.hurt){p.hurt--;W.ledger(s,-.05,'medical');dirty=true}else ok=false;break
- case 'staff':if(cash(s)>=.2&&s.staff[j]<5){s.staff[j]++;W.ledger(s,-.2,'training');dirty=true}else ok=false;break
+ case 'staff':if(cash(s)>=.2&&s.staff[j]<5){s.staff[j]++;s.trainingBase[j]=s.staff[j];W.ledger(s,-.2,'training');dirty=true}else ok=false;break
  case 'facility':{let f=me(s).facilities;if(f[arg]<6&&cash(s)>=.35*f[arg]){W.ledger(s,-.35*f[arg],arg);f[arg]++;dirty=true}else ok=false;break}
- case 'press':s.spoke=s.results.length;s.fans=clamp(s.fans+(j===1?1:3));s.board=clamp(s.board+(j===1?2:-1));for(let p of s.roster)p.morale=clamp(p.morale+(j===1?3:-2));s.news.unshift([j===1?'praise':'demand',T('fans')+' +'+(j===1?1:3)]);dirty=true;break
+ case 'press':W.press(s,j);dirty=true;break
+ case 'hire':{let a=W.staffPool.find(x=>x.id===j);if(W.employee(s,a.job)&&!confirm(T('replace')+'?'))return;ok=W.hire(s,j);dirty=ok;break}
+ case 'release':if(!confirm(T('release')+'?'))return;delete s.directors[j];if(s.delegate===j+1)s.delegate=0;if(j<3)s.staff[j]=s.trainingBase[j];dirty=true;break
+ case 'negotiate':backup=structuredClone(s);W.delegate(s);dirty=true;go('inbox');break
+ case 'waive':if(confirm(T('waive')+'?')){backup=structuredClone(s);ok=W.waive(s,p);dirty=ok;focus=0}break
+ case 'prev':staffPage--;break
+ case 'more':staffPage++;break
  case 'side':side=j;break
  case 'selectNT':W.selectNT(s);dirty=true;break
  case 'call':{let id=Number.isFinite(j)?j:arg;if(s.call.includes(id))s.call=s.call.filter(i=>i!==id);else if(s.call.length<12)s.call.push(id);else ok=false;dirty=true;break}
@@ -269,6 +277,10 @@ root.onchange=async e=>{
  if(id==='modfile'){if(e.target.files[0].size>1000000)throw Error('MOD');let raw=await e.target.files[0].text();extraMod(JSON.parse(raw));localStorage.setItem(modKey,raw);for(let i=mods.length-2;i>=0;i--)if(mods[i].manual)mods.splice(i,1)}
  if(id==='file'){let obj=JSON.parse(await e.target.files[0].text());S.verify(obj);let n=s?S.active:slot;if(!guard(n))return;reset(obj);await persist(n)}
  if(['moveOut','mult','years','option','take','give','pick','in','out'].includes(id))return
+ if(id==='jobFilter'){jobFilter=v;staffPage=0}
+ if(id==='regionFilter'){regionFilter=v;staffPage=0}
+ if(id==='jersey'&&!W.renumber(s,s.roster.find(p=>p.id===focus),+v))toast(T('ineligible'))
+ if(id==='delegate'||id==='limit')s[id]=+v
  if(id==='filter')filter=v
  if(id==='pos')position=v
  if(id==='sort')scoutSort=v
@@ -287,3 +299,37 @@ addEventListener('visibilitychange',()=>{if(document.hidden&&s&&running){running
 window.lucidDesktop?.onBeforeClose?.(()=>s?.live?persist():S.drain())
 async function init(){try{await S.refresh();slot=seq(5,i=>i+1).find(n=>!S.slots.some(x=>x.slot===n))||1}catch(e){toast(T('invalid'));console.error(e)}render()}
 init()
+
+let jobFilter='all',regionFilter='all',staffPage=0
+function office(){
+ let roles=W.jobs,options=[[0,T('manual')]],members=roles.map((k,i)=>{
+ let a=W.employee(s,i)
+ if(a&&(i===0||i===3))options.push([i+1,T(k)+' · '+pn(a)])
+ return line(T(k),a?pn(a)+' · Lv.'+a.grade+' '+btn('release:'+i,'×','',!!s.live):'—')
+ }).join('')
+ let list=W.staffPool.filter(a=>(jobFilter==='all'||a.job===+jobFilter)&&(regionFilter==='all'||regionFilter===a.region))
+ let pages=Math.max(1,Math.ceil(list.length/16));staffPage=Math.min(pages-1,staffPage)
+ let management=college(s)?'':panel(T('delegate'),line(T('renew'),sel('delegate',options,s.delegate))+line(T('limit'),sel('limit',[3,5,7,10,15].map(x=>[x,'+'+x+'%']),s.limit))+line(T('expiring')+'　'+s.roster.filter(p=>p.years===1&&!p.reserve).length,btn('negotiate',T('negotiate'),'primary',!s.delegate||!!s.live))+'<p class="dim">'+T('hint')+'</p>')
+ return grid(panel(T('office')+'　'+money(cash(s)),members),management)+panel(T('hire')+' · '+list.length,
+ `<div class="tools">${sel('jobFilter',['all',...roles.map((k,i)=>[i,T(k)])],jobFilter)}${sel('regionFilter',['all',...[...new Set(W.staffPool.map(a=>a.region))].sort().map(k=>[k,country(k)])],regionFilter)}${btn('prev','←','',!staffPage)}${staffPage+1} / ${pages}${btn('more','→','',staffPage+1===pages)}</div>`+
+ table(['name','region','role','Lv.','salary',''],list.slice(staffPage*16,staffPage*16+16).map(a=>[pn(a),country(a.region),T(roles[a.job]),a.grade,money(a.fee),btn('hire:'+a.id,W.employee(s,a.job)===a?'✓':T(W.employee(s,a.job)?'replace':'hire'),'',W.employee(s,a.job)===a||cash(s)<a.fee||!!s.live)])))
+}
+function ribbon(m){
+ let e=m.events.at(-1)
+ if(!e)return name(m.teams[m.ball])+'　•　'+T('attack')
+ let k=['steal','block','foul'].includes(e.event)?1-e.a:e.a,p=m.players[k].find(x=>x.id===(k===e.a?e.who:e.def))
+ return `<b style="border-color:${color(m.teams[k])}">#${p?.no??'–'}　${pn(p)}</b>　${T(e.event)}　${e.pts?'+'+e.pts+'　':''} <small>${p.stat.pts} PTS　${p.stat.orb+p.stat.drb} REB　${p.stat.ast} AST</small>`
+}
+function numbersMenu(p){
+ let used=new Set([...s.roster,...s.reserve].filter(x=>x!==p).map(x=>x.no))
+ return line(T('jersey'),sel('jersey',seq(100).filter(n=>!used.has(n)).map(n=>[n,'#'+n]),p.no))
+}
+function reportPage(){
+ let rows=W.leaderboard(s).slice(0,50).map(({name,id,t,r})=>[pn({id,name}),nameClub(t),r[5],...[6,7,8,9].map(i=>(r[i]/r[5]).toFixed(1)),r[10]+'/'+r[11],r[12],r[13],r[15]+r[6]])
+ let comp=s.cups.find(c=>c.groups&&c.groups.some(g=>g.some(x=>x.id===s.nat)))
+ let group=comp?.groups.find(g=>g.some(x=>x.id===s.nat))
+ return (group?panel(T('qualify')+' · '+T(W.international[comp.c]),table(['team','W','L','PF','PA'],group.map(t=>[country(t.id),t.w,t.l,t.pf,t.pa]))):'')+panel(T('leaders'),table(['name','team','GP','PTS','REB','AST','MIN','FG','3PT','FT','Σ PTS'],rows),'short')+
+ (s.leaders.length?panel(T('history'),s.leaders.map(([y,id,name,g,p])=>line(y+' · '+pn({id,name}),(p/g).toFixed(1)+' PTS')).join('')):'')
+}
+const nameClub=t=>name(t)
+

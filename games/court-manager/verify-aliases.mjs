@@ -21,3 +21,10 @@ for(let clubs of Object.values(pack))for(let team of clubs){
 assert(ids.size===10670&&names.size===11360&&Object.keys(labels).length===22)
 assert.equal(createHash('sha256').update(readFileSync(new URL('./pack.mjs',import.meta.url))).digest('hex'),'c9e246064502f0ceb3828b2c748dbd268f1813e7d7d1e628b221ccff1dd0c718')
 console.log('Generated roster validated')
+import {staffRows} from './staff.mjs'
+for(const [id,name] of staffRows){
+ const [a,b]=name.split(' ')
+ assert(!ids.has(id)&&!names.has(name)&&first.test(a)&&last.test(b))
+ ids.add(id);names.add(name)
+}
+assert.equal(createHash('sha256').update(readFileSync(new URL('./staff.mjs',import.meta.url))).digest('hex'),'5e805b3d225ed91b11c6f21e7b459b6a69de57f6632cb18cd5e83916888e496f')

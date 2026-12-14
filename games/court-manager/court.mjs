@@ -57,7 +57,7 @@ export function paint(canvas,m,mode,camera=0){
  for(let j=0;j<10;j++){
  let k=+(j>=5),[x,y,z]=pts[j];x=840+x*60;z=450+z*60
  g.fillStyle=colors[k];g.strokeStyle='white';g.lineWidth=4;g.beginPath();g.arc(x,z,30+y*7,0,tau);g.fill();g.stroke()
- g.fillStyle='white';g.font='bold 25px sans-serif';g.textAlign='center';g.fillText(((e?.five||m.five)[k][j%5]??0)+1,x,z+9)
+ g.fillStyle='white';g.font='bold 25px sans-serif';g.textAlign='center';g.fillText(m.players[k][(e?.five||m.five)[k][j%5]]?.no??'–',x,z+9)
  }
  g.fillStyle='#ff751f';g.strokeStyle='#53270b';g.beginPath();g.arc(840+ball[0]*60,450+ball[2]*60,13+ball[1]*2,0,tau);g.fill();g.stroke()
  }}
@@ -112,15 +112,19 @@ export function paint(canvas,m,mode,camera=0){
  obj(cyl,skin,0,-.173,0,.085,.35,.084,arm);arm.add(elbow);elbow.position.y=-.34;obj(cyl,skin,0,-.168,0,.068,.345,.069,elbow)
  obj(sphere,skin,0,-.36,0,.077,.106,.077,elbow)
  limbs.push({k,leg,arm,knee,elbow})}
- let shadow=obj(cyl,'#755339',0,.012,0,.37,.008,.27);return {root,limbs,shadow}
+ let shadow=obj(cyl,'#755339',0,.012,0,.37,.008,.27);let shirt=document.createElement('canvas');shirt.width=128;shirt.height=96
+ let ink=panel(shirt);ink.transparent=true;ink.depthWrite=false
+ for(let face of [-1,1])obj(new T.PlaneGeometry(.39,.29),ink,0,1.305,.21*face,1,1,1,root).rotation.y=face<0?Math.PI:0
+ return {root,limbs,shadow,ink,shirt}
  })
  const orb=obj(new T.SphereGeometry(1,20,16),'#ff630d',0,1,0,.157,.157,.157)
  for(let a of [0,Math.PI/2])obj(new T.TorusGeometry(1,.042,5,24),'#2b1b12',0,0,0,1,1,1,orb).rotation.y=a
  return {dispose(){scene.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose()});renderer.dispose()},draw(e,u){
  let {pts,ball,sign}=frame(m,e,u)
- avatars.forEach(({root,limbs,shadow},i)=>{
- let [x,y,z]=pts[i],side=i>=5?1:0;root.position.set(x,y,z);root.rotation.y=sign*(side===(e?.a??m.ball)?1:-1)*Math.PI/2+.18
+ avatars.forEach(({root,limbs,shadow,ink,shirt},i)=>{
+ let [x,y,z]=pts[i],side=i>=5?1:0;root.position.set(x,y,z);root.rotation.y=sign*(side===(e?.a??m.ball)?1:-1)*Math.PI/2+.48
  let p=m.players[side][(e?.five||m.five)[side][i%5]];root.scale.setScalar((p?.height||195)/200)
+ if(shirt.n!==p?.no){shirt.n=p.no;let g=shirt.getContext('2d');g.clearRect(0,0,128,96);g.font='bold 88px sans-serif';g.textAlign='center';g.fillStyle='white';g.fillText(p.no,64,79);ink.map.needsUpdate=true}
  shadow.position.set(x,.012,z)
  for(let {k,leg,knee,arm,elbow} of limbs){
  let run=k*Math.sin(u*25+i)*(u<.54?.63:.14);leg.rotation.x=run-.14;knee.rotation.x=.16+Math.max(0,run)

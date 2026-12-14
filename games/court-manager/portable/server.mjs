@@ -85,7 +85,7 @@ const server=http.createServer(async(req,res)=>{
   if(u.pathname==='/play'){
    if(!['player','sandbox'].includes(mode)){res.writeHead(303,{Location:'/'});return res.end();}
    const store=storage(mode),prefs=readPreferences(store);
-   const boot={mode,slug:config.slug,title:config.title,saveDirectory:store.directory,prefs,...(mods?{mods:mods.manifest}:{})};
+   const boot={mode,slug:config.slug,title:config.title,saveDirectory:store.directory,prefs,...(config.edition==='private'&&process.parentPort?{courtMod:readCourtMod()}:{}),...(mods?{mods:mods.manifest}:{})};
    let html=fs.readFileSync(path.join(root,'www/index.html'),'utf8').replace('/*PORTABLE_BOOT*/','window.__PORTABLE__='+JSON.stringify(boot).replaceAll('<','\\u003c')+';');
    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});return res.end(html);
   }
@@ -144,6 +144,11 @@ const server=http.createServer(async(req,res)=>{
   else await pipeline(input,res);
  }catch(error){console.error(error);if(!res.headersSent)json(res,{error:'로컬 처리 실패: '+error.message},error.status||500);else res.end();}
 });
+function readCourtMod(){
+ const file=path.join(saveRoot,'court-mod.json')
+ try{if(fs.statSync(file).size<=1000000)return JSON.parse(fs.readFileSync(file,'utf8'))}catch{}
+ return null
+}
 function readPreferences(store){try{return JSON.parse(fs.readFileSync(path.join(store.directory,'preferences.json'),'utf8'));}catch{return {};}}
 async function shutdown(){if(closing)return;closing=true;clearInterval(backupTimer);await new Promise(resolve=>server.close(resolve));let failed=false;for(const store of stores.values()){try{await store.snapshot();store.close();}catch(e){failed=true;console.error(e);}}process.exit(failed?1:0);}
 // Support coupons (parent-support-portable.mjs): the launcher reads Sports Empire's save read-only and answers with this game's feed.
