@@ -15,6 +15,9 @@ on:
         type: boolean
         default: false
   workflow_call:
+    secrets:
+      CLOUDFLARE_ACCOUNT_ID: { required: false }
+      CLOUDFLARE_API_TOKEN: { required: false }
     inputs:
       tag: { type: string, default: public-latest }
       deploy: { type: boolean, default: false }
