@@ -66,7 +66,7 @@ for item in manifest['files']:
         prefix='Lucid Games Public.app/Contents/Resources/app/' if item['platform'].startswith('macos') else 'resources/app/'
         assert len(set(archive.namelist()))==len(archive.namelist()) and archive.testzip() is None
         verify_platform(archive,item['platform'],prefix)
-code="""const assert=require('node:assert/strict');const {validateItem,ORIGIN,games}=require(process.argv[1]);assert.equal(Object.keys(games).length,11);
+code="""const assert=require('node:assert/strict');const {validateItem,ORIGIN,games}=require(process.argv[1]);assert.equal(Object.keys(games).length,12);
 for(const id of Object.keys(games)){const version='1.0.0-public.1';const item={edition:'public',id,version,kind:['world-of-realms','colliding-worlds'].includes(id)?'static':'portable',bytes:1,sha256:'a'.repeat(64),url:ORIGIN+'/x/'+id+'-'+version+'.lgm'};
 assert.equal(validateItem(item).id,id);assert.throws(()=>validateItem({...item,edition:'private'}));assert.throws(()=>validateItem({...item,url:'https://example.org/'+id+'-'+version+'.lgm'}));assert.throws(()=>validateItem({...item,id:'unknown-game'}));}"""
 subprocess.run(['node','-e',code,str(HERE/'app/modules.cjs')],check=True)

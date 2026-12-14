@@ -11,7 +11,7 @@ const RTS=new Set(['world-of-realms','colliding-worlds']);
 // The unified file and its slot envelopes use the public edition's own format names.
 // The envelope is renamed at this boundary only, to whichever name the module's save-import.mjs checks.
 const FILE_FORMAT='lucid-public-save',SLOT_FORMAT='lucid-public-slot';
-const CAREER=new Set(['touchline-manager','dugout-manager','gridiron-manager','pit-manager']);
+const CAREER=new Set(['touchline-manager','dugout-manager','court-manager','gridiron-manager','pit-manager']);
 const CAREER_GAMES=[...CAREER,'e-champion-manager'];
 const LIMIT=512*1024*1024;
 // Unified files from the previous (private) edition are recognised by hash only; each game's migrate-private.mjs

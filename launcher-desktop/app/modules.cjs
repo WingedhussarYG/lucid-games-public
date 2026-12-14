@@ -16,7 +16,7 @@ const MAX_ARCHIVE = 512 * 1024 * 1024;
 const MAX_CONTENT = 2 * 1024 * 1024 * 1024;
 const games = {
   'azure-voyage':'청해의 항로', 'chronica-divina':'신성 연대기', 'bluewater-command':'대양 함대',
-  'touchline-manager':'터치라인 매니저', 'dugout-manager':'더그아웃 매니저', 'gridiron-manager':'그리드아이언 매니저',
+  'touchline-manager':'터치라인 매니저', 'dugout-manager':'더그아웃 매니저', 'court-manager':'코트 매니저','gridiron-manager':'그리드아이언 매니저',
   'pit-manager':'피트 매니저', 'e-champion-manager':'e-챔피언 매니저', 'sports-empire':'스포츠 엠파이어',
   'world-of-realms':'왕국의 세계', 'colliding-worlds':'충돌하는 세계',
 };

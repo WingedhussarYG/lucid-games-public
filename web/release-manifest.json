@@ -94,17 +94,6 @@
     },
     {
       "edition": "public",
-      "id": "sports-empire",
-      "title": "Sports Empire",
-      "version": "v28-public.22",
-      "kind": "portable",
-      "entry": "www/index.html",
-      "bytes": 2581008,
-      "sha256": "d235473210e8e51292e662a05801d5dda0dc23639f5871330bc5af0270f75d3b",
-      "file": "sports-empire-v28-public.22.lgm"
-    },
-    {
-      "edition": "public",
       "id": "touchline-manager",
       "title": "Touchline Manager",
       "version": "v55-public.32",
@@ -124,9 +113,32 @@
       "bytes": 17130443,
       "sha256": "33b2ad992cb3bc131a42fee4a847be4fa3c1325afb634644361f9719be19cb3f",
       "file": "world-of-realms-6.0.2-public.16.lgm"
+    },
+    {
+      "edition": "public",
+      "id": "court-manager",
+      "version": "v0.9-public.1",
+      "kind": "portable",
+      "entry": "www/index.html",
+      "bytes": 508999,
+      "sha256": "bf5c2ba34c14e30a7050f0a48259dd706a6afe3a9fd2aaa7b8d0995f76ffd1dd",
+      "file": "court-manager-v0.9-public.1.lgm",
+      "title": "Court Manager"
+    },
+    {
+      "edition": "public",
+      "id": "sports-empire",
+      "version": "v28-public.23",
+      "kind": "portable",
+      "entry": "www/index.html",
+      "bytes": 2581287,
+      "sha256": "5db444d32a9c122fe39409bb1d1cdda5bc0df602c02c0b89bfbbf69fdd09cb9c",
+      "file": "sports-empire-v28-public.23.lgm",
+      "title": "Sports Empire"
     }
   ],
   "files": [
+    "Court-Manager-public.html",
     "Lucid-Games-Public-Collection.zip",
     "Lucid-Games-Public-Source.zip",
     "SHA256SUMS.txt",
@@ -135,6 +147,7 @@
     "catalog.json",
     "chronica-divina-v53-public.19.lgm",
     "colliding-worlds-2.5.2-public.25.lgm",
+    "court-manager-v0.9-public.1.lgm",
     "dugout-manager-v42-public.27.lgm",
     "e-champion-manager-v27-public.27.lgm",
     "gridiron-manager-v36-public.28.lgm",
@@ -151,8 +164,13 @@
     "lucid-games-public-1.5.1-macos-arm64.zip",
     "lucid-games-public-1.5.1-macos-x64.zip",
     "lucid-games-public-1.5.1-windows-x64.zip",
+    "lucid-games-public-1.6.0-linux-x64.zip",
+    "lucid-games-public-1.6.0-macos-arm64.zip",
+    "lucid-games-public-1.6.0-macos-x64.zip",
+    "lucid-games-public-1.6.0-windows-x64.zip",
     "pit-manager-v34-public.27.lgm",
     "sports-empire-v28-public.22.lgm",
+    "sports-empire-v28-public.23.lgm",
     "touchline-manager-v55-public.32.lgm",
     "world-of-realms-6.0.2-public.16.lgm"
   ]

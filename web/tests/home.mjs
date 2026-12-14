@@ -9,13 +9,13 @@ try {
   const ctx = await browser.newContext({ locale: 'ko-KR', viewport: { width: 1280, height: 900 } }), page = await ctx.newPage();
   page.on('pageerror', e => errors.push(String(e))); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto(origin + '/'); await page.waitForSelector('#saves[data-ready="1"]');
-  check(await page.locator('article.game').count() === 11, 'eleven games listed');
+  check(await page.locator('article.game').count() === 12, 'twelve games listed');
   check(await page.locator('.shelf').count() === 3, 'three categories');
   check(await page.locator('article.game[data-requires="keyboard-mouse"] .req').count() === 2 && await page.locator('article.game[data-blocked]').count() === 0 && await page.locator('.shelf-note').count() === 1, 'the two strategy games say they need a keyboard and mouse, and stay playable on a desktop');
-  check((await page.locator('.hero h1').textContent()).includes('열한'), 'Korean chosen from the browser language');
+  check((await page.locator('.hero h1').textContent()).includes('열두'), 'Korean chosen from the browser language');
   check(await page.locator('meta[name=robots]').getAttribute('content') === 'noindex,nofollow', 'noindex while unreleased');
   await page.screenshot({ path: shots + '/home-ko.png', fullPage: true });
-  for (const [code, word] of [['en', 'Eleven'], ['fr', 'Onze'], ['de', 'Elf'], ['es', 'Once'], ['ja', '11本'], ['zh', '十一']]) {
+  for (const [code, word] of [['en', 'Twelve'], ['fr', 'Douze'], ['de', 'Zwölf'], ['es', 'Doce'], ['ja', '12本'], ['zh', '十二']]) {
     await page.selectOption('select[data-lgp-lang]', code);
     check((await page.locator('.hero h1').textContent()).includes(word), 'language ' + code);
   }

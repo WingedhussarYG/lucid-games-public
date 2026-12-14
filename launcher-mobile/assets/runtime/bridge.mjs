@@ -36,7 +36,7 @@ const bucket={get:getObject,head:key=>getObject(key,true),
 };
 // Sports Empire: the owner careers of the other manager games on this device. The app opens their databases read-only
 // (/__mobile/peer-sql runs SELECT statements only) and serves their save objects; the exported slots are unified-save data.
-const CAREER_GAMES=['touchline-manager','dugout-manager','gridiron-manager','pit-manager','e-champion-manager'];
+const CAREER_GAMES=['touchline-manager','dugout-manager','court-manager','gridiron-manager','pit-manager','e-champion-manager'];
 async function localCareers(){
  const {transfer}=await import('/__mobile/saves.mjs'),games={};
  for(const game of CAREER_GAMES)for(const peerMode of ['player','sandbox']){

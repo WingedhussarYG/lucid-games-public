@@ -16,4 +16,4 @@ jobs:
       - run: python3 tools/notices.py --check
       - run: python3 tools/site-settings.py --lint
       - run: cd web && npm ci && python3 build.py
-      - run: node -e "const m=require('./launcher-desktop/app/modules.cjs');if(Object.keys(m.games).length!==11)process.exit(1)"
+      - run: node -e "const m=require('./launcher-desktop/app/modules.cjs');if(Object.keys(m.games).length!==12)process.exit(1)"

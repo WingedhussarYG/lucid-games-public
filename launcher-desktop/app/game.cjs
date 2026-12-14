@@ -84,7 +84,7 @@ function mountReturn(label){
   Object.assign(link.style,{position:'fixed',right:'10px',bottom:'8px',zIndex:'2147483647',padding:'5px 10px',borderRadius:'5px',background:'#14212c',color:'#fff',font:'13px system-ui',lineHeight:'20px',textDecoration:'none',boxShadow:'0 0 0 1px #617480'});
   document.body.append(link);
 }
-const SUPPORT_GAMES=['touchline-manager','dugout-manager','gridiron-manager','pit-manager','e-champion-manager'];
+const SUPPORT_GAMES=['touchline-manager','dugout-manager','court-manager','gridiron-manager','pit-manager','e-champion-manager'];
 async function openGame(record,root,saveRoot,mode,finished,labels={},careers=null,mods=null,support=null) {
   const stat=record.kind==='static';
   let win,game,closing=false,closed=false;

@@ -39,7 +39,19 @@ async function start(){
     if(new Set(list.map(i=>i.id)).size!==list.length)throw Error('Duplicate game');
     return new Map(list.map(i=>[i.id,i]));
   }
-  if(fs.existsSync(cache))available=readCatalog(jsonFile(cache));else if(hasBundle)available=readCatalog(jsonFile(path.join(bundle,'catalog.json')));
+  const packaged=new Map();
+  if(hasBundle){
+    const manifest=jsonFile(path.join(bundle,'catalog.json'));
+    if(manifest?.format===1&&manifest.edition==='public'&&Array.isArray(manifest.modules)){
+      for(const row of manifest.modules){
+        if(!Object.hasOwn(games,row.id))continue;
+        const item=validateItem({...row,url:new URL('/launcher/bundled/'+row.id+'/'+row.version,CATALOG).href});
+        if(fs.existsSync(path.join(bundle,item.id+'-'+item.version+'.lgm')))packaged.set(item.id,item);
+      }
+    }
+  }
+  function withPackaged(remote){for(const [id,item] of packaged)if(!remote.has(id)||compareRelease(item,remote.get(id))>0)remote.set(id,item);return remote;}
+  available=withPackaged(fs.existsSync(cache)?readCatalog(jsonFile(cache)):new Map());
   const win=new BrowserWindow({width:1180,height:870,minWidth:720,minHeight:480,backgroundColor:'#f6f2e9',
     title:'Lucid Games Public',icon:path.join(__dirname,'icons','launcher-256.png'),autoHideMenuBar:true,
     webPreferences:{preload:path.join(__dirname,'preload.cjs'),nodeIntegration:false,contextIsolation:true,sandbox:true}});
@@ -56,7 +68,7 @@ async function start(){
     const response=await connection.fetch(CATALOG,{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000)});
     if(!response.ok)throw Error('Catalog HTTP '+response.status);
     const data=await response.json(),cacheable=readCatalog(data);
-    writeAtomic(cache,JSON.stringify(data));available=cacheable;offline=false;notify();
+    writeAtomic(cache,JSON.stringify(data));available=withPackaged(cacheable);offline=false;notify();
   }
   handle('state',()=>({offline,hasBundle,busy,activeId,items:Object.entries(games).map(([id,title])=>{
     const release=available.get(id),local=installed(id);return {id,title,latest:release?.version,bytes:release?.bytes,installed:local?.version,mods:local?enabledMods(id):0,modApi:!!local&&!!moduleInfo(id)?.config?.modApi,update:!!local&&!!release&&compareRelease(release,local)>=0&&local.sha256!==release.sha256,kind:release?.kind||local?.kind,requires:release?.requires||local?.requires};
@@ -69,7 +81,7 @@ async function start(){
     let at=0;
     await install(item,modules,(url,opts)=>{
       const file=path.join(bundle,item.id+'-'+item.version+'.lgm');
-      if(hasBundle&&fs.existsSync(file))return new Response(require('node:stream').Readable.toWeb(fs.createReadStream(file)));
+      if(packaged.get(id)?.sha256===item.sha256&&fs.existsSync(file))return new Response(require('node:stream').Readable.toWeb(fs.createReadStream(file)));
       return connection.fetch(url,{...opts,signal:AbortSignal.timeout(20*60_000)});
     },(received,total)=>{
       if(Date.now()-at>160||received===total){at=Date.now();trusted.send('launcher:progress',{id,received,total});}

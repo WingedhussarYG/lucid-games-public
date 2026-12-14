@@ -8,6 +8,7 @@
         "sports-empire",
         "touchline-manager",
         "dugout-manager",
+        "court-manager",
         "gridiron-manager",
         "pit-manager",
         "e-champion-manager"
@@ -36,7 +37,7 @@
       "en": "Sports Empire",
       "langKey": "sports-suite-language-v1",
       "status": "ready",
-      "approvedSha256": "d235473210e8e51292e662a05801d5dda0dc23639f5871330bc5af0270f75d3b"
+      "approvedSha256": "5db444d32a9c122fe39409bb1d1cdda5bc0df602c02c0b89bfbbf69fdd09cb9c"
     },
     "touchline-manager": {
       "kind": "portable",
@@ -124,6 +125,14 @@
       "en": "The Colliding Worlds",
       "status": "ready",
       "approvedSha256": "e90738d99e3dc7e121161b961ad2c1ee789be3547ef9b7f4b3ef043ebb27cbba"
+    },
+    "court-manager": {
+      "kind": "portable",
+      "ko": "코트 매니저",
+      "en": "Court Manager",
+      "langKey": "sports-suite-language-v1",
+      "status": "ready",
+      "approvedSha256": "bf5c2ba34c14e30a7050f0a48259dd706a6afe3a9fd2aaa7b8d0995f76ffd1dd"
     }
   },
   "downloads": [

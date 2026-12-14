@@ -10,7 +10,7 @@
   'use strict';
   const G = globalThis;
   if (G.lgpMods) return;
-  const GAMES = ['sports-empire', 'touchline-manager', 'dugout-manager', 'gridiron-manager', 'pit-manager', 'e-champion-manager', 'azure-voyage', 'bluewater-command', 'chronica-divina', 'world-of-realms', 'colliding-worlds'];
+  const GAMES = ['sports-empire', 'touchline-manager', 'dugout-manager', 'court-manager','gridiron-manager', 'pit-manager', 'e-champion-manager', 'azure-voyage', 'bluewater-command', 'chronica-divina', 'world-of-realms', 'colliding-worlds'];
   const LIMITS = { archive: 50 * 1024 * 1024, entries: 2000, file: 8 * 1024 * 1024, image: 4 * 1024 * 1024, text: 256 * 1024, total: 128 * 1024 * 1024, ratio: 200, pixels: 4096, json: 8 * 1024 * 1024, mods: 64 };
   const MOD_ID = /^[a-z0-9][a-z0-9-]{1,46}[a-z0-9]$/;
   const VERSION = /^\d{1,6}\.\d{1,6}\.\d{1,6}(?:[-+][0-9A-Za-z.-]{1,20})?$/;

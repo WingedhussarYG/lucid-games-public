@@ -1,0 +1,33 @@
+const edition='public'
+export function validatePortableState(s){
+ if(!s||s.gameId!=='court-manager'||s.schemaVersion!==1||s.edition!==edition||typeof s.careerId!=='string'||!Number.isSafeInteger(s.revision)||!Array.isArray(s.teams)||!s.teams.find(t=>t.id===s.teamId)||!Array.isArray(s.queue)||!Array.isArray(s.roster)||!Array.isArray(s.pool)||!Array.isArray(s.mail)||!s.career||!s.plan||typeof s.sandbox!=='boolean'||s.sandbox!==s.career.sandbox||!Number.isInteger(s.year)||!Number.isInteger(s.day)||!Number.isSafeInteger(s.seed))throw Error('Invalid save')
+ if(new Set([...s.roster,...s.pool].map(p=>p.id)).size!==s.roster.length+s.pool.length)throw Error('Duplicate')
+ if(s.live&&(!s.live.players||!s.live.events||!s.live.five.every(f=>f.length===5&&new Set(f).size===5)))throw Error('Invalid game')
+ let str=JSON.stringify(s)
+ if(str.length>8000000||/[<>]|"(__proto__|prototype|constructor)"\s*:/.test(str))throw Error('Invalid data')
+ return true
+}
+export async function dispatch(req){
+ const {env:{DB,BUCKET,PARENT_SUPPORT},mode}=globalThis.__portableContext.getStore()
+ const user='portable-'+mode,u=new URL(req.url),slot=Number(u.searchParams.get('slot'))
+ const json=(o,code=200)=>new Response(JSON.stringify(o),{status:code,headers:{'Content-Type':'application/json'}})
+ if(u.pathname==='/api/court-support')return json(await PARENT_SUPPORT?.()||null)
+ if(u.pathname!=='/api/court')return json({},404)
+ if(!slot&&req.method==='GET')return json((await DB.prepare('SELECT * FROM career_saves WHERE owner_id=? ORDER BY slot').bind(user).all()).results.map(row=>({...JSON.parse(row.summary),slot:row.slot,rev:row.revision})))
+ if(!Number.isInteger(slot)||slot<1||slot>5)return json({},400)
+ let old=await DB.prepare('SELECT * FROM career_saves WHERE owner_id=? AND slot=?').bind(user,slot).first()
+ if(req.method==='GET'){
+ if(!old)return json(null)
+ let object=await BUCKET.get(old.object_key);if(!object)return json({},500)
+ return json({state:JSON.parse(new TextDecoder().decode(await object.arrayBuffer())),rev:old.revision})
+ }
+ if(req.method!=='POST'||!req.headers.get('content-type')?.includes('application/json'))return json({},400)
+ let {state:s,summary,rev}=await req.json()
+ try{validatePortableState(s)}catch{return json({},400)}
+ if(s.sandbox!==(mode==='sandbox')||(old?.revision||'')!==(rev||''))return json({},409)
+ let id=crypto.randomUUID(),key='careers/'+id+'.json',now=new Date().toISOString()
+ await BUCKET.put(key,JSON.stringify(s))
+ let r=await DB.prepare('INSERT INTO career_saves(owner_id,slot,revision,object_key,summary,created_at,updated_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(owner_id,slot) DO UPDATE SET revision=excluded.revision,object_key=excluded.object_key,summary=excluded.summary,updated_at=excluded.updated_at WHERE career_saves.revision=?').bind(user,slot,id,key,JSON.stringify(summary),now,now,rev||'').run()
+ if(r.meta?.changes===0)return json({},409)
+ return json({rev:id})
+}
