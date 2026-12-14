@@ -1,0 +1,101 @@
+name: Publish verified update 43 to the public release
+on:
+  push:
+    branches: [release/management43]
+permissions:
+  contents: write
+  actions: read
+concurrency: release-public-latest
+jobs:
+  release:
+    if: github.repository == 'WingedhussarYG/lucid-games-public' && !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: public-latest
+      TARGET: f0daae317e29295ee39909ce1bdee71943602ddc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TARGET }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - name: Retrieve matching builds and retain other current modules
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)" = "$TARGET"
+          test "$(gh run view 49282997464 --json headSha,conclusion -q '.headSha+" "+.conclusion')" = '73cc7de6c333097c0d1dc1564744e2e90a9d1880 success'
+          gh run download 49282997464 -n sports43 -D /tmp/modules
+          for n in {1..40};do
+            state=$(gh run view 49283296136 --json status,conclusion -q '.status+" "+.conclusion')
+            if [[ "$state" == completed* ]];then break;fi
+            sleep 15
+          done
+          test "$(gh run view 49283296136 --json headSha,conclusion -q '.headSha+" "+.conclusion')" = 'b78395b035971884af0f234b704e375c9264ba3c success'
+          gh run download 49283296136 -n desktop -D /tmp/desktop
+          gh run download 49283296136 -n mobile-ios -D /tmp/mobile
+          gh run download 49283296136 -n mobile-android -D /tmp/mobile
+          test "$(ls /tmp/mobile/* | wc -l)" = 3
+          for f in $(jq -r '.modules[].file' web/release-manifest.json); do
+            if ! test -f "/tmp/modules/$f"; then gh release download "$TAG" -p "$f" -D /tmp/modules;fi
+          done
+          python3 - <<'PY'
+          import json,hashlib,pathlib
+          rows=json.load(open('web/release-manifest.json'))['modules']
+          assert len(rows)==12
+          for r in rows:
+            p=pathlib.Path('/tmp/modules')/r['file']
+            with p.open('rb') as f:assert hashlib.file_digest(f,'sha256').hexdigest()==r['sha256'],str(p)
+          PY
+      - name: Validate desktop, mobile, website, sources and all twelve games
+        run: |
+          set -euo pipefail
+          python3 tools/notices.py --check
+          python3 tools/site-settings.py --lint
+          python3 tools/release.py --modules /tmp/modules --desktop /tmp/desktop --mobile /tmp/mobile --output /tmp/out --require-all --ready-only --link
+          cd web
+          npm ci --no-audit --no-fund --ignore-scripts
+          python3 build.py --modules /tmp/modules --require-all
+          test "$(jq '.modules|length' dist/assets/launcher/catalog.json)" = 12
+          grep -q launcher-theme dist/assets/index.html
+          sha256sum dist/worker.mjs dist/wrangler.jsonc /tmp/out/catalog.json
+          mkdir -p /tmp/site/tools
+          cp -r dist /tmp/site/
+          cp tools/dev-server.mjs /tmp/site/tools/
+          echo 'Node.js 22+ · node tools/dev-server.mjs 8788 · http://127.0.0.1:8788/' > /tmp/site/README.txt
+          cp ../{LICENSE,CONTENT-LICENSE,THIRD-PARTY-NOTICES.txt} /tmp/site/
+          (cd /tmp/site && zip -qr /tmp/out/Lucid-Games-Public-Web.zip .)
+          cd /tmp/out
+          sha256sum -c SHA256SUMS.txt
+          unzip -tq Lucid-Games-Public-Source.zip
+          unzip -tq Lucid-Games-Public-Collection.zip
+          test "$(ls lucid-games-public-1.6.2-*.zip|wc -l)" = 4
+          test "$(ls lucid-games-public-1.5.2-*|wc -l)" = 3
+      - name: Publish verified modules and check every updated asset
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)" = "$TARGET"
+          export GH_REPO="$GITHUB_REPOSITORY"
+          cd /tmp/out
+          upload(){
+            f="$1"
+            hash="sha256:$(sha256sum "$f" | cut -d' ' -f1)"
+            for n in 1 2 3;do
+              if gh api "repos/$GH_REPO/releases/tags/$TAG" --jq '.assets[]|[.name,.digest]|@tsv' | grep -Fx "$f"$'\t'"$hash";then return;fi
+              gh release upload "$TAG" "$f" --clobber || sleep 3
+            done
+            gh api "repos/$GH_REPO/releases/tags/$TAG" --jq '.assets[]|[.name,.digest]|@tsv' | grep -Fx "$f"$'\t'"$hash"
+          }
+          for name in *-manager-*.lgm sports-empire-*.lgm lucid-games-public-1.6.2-*.zip lucid-games-public-1.5.2-* Lucid-Games-Public-{Source,Collection,Web}.zip catalog.json; do upload "$name"; done
+          gh api "repos/$GH_REPO/releases/tags/$TAG" --jq '.assets[]|select(.name!="SHA256SUMS.txt")|[.digest,.name]|@tsv'|sed 's/^sha256://;s/\t/  /'|sort -k2 > SHA256SUMS.txt
+          sha256sum -c --ignore-missing SHA256SUMS.txt
+          upload SHA256SUMS.txt
+          gh release view "$TAG" --json body -q .body > /tmp/previous
+          if ! grep -q '^Update 43' /tmp/previous;then
+            echo 'Update 43 adds wider broadcasts, squad numbers and renewal delegation to the management games. The launcher now starts in dark mode and remembers your choice. Includes Court Manager 1.0. Desktop 1.6.2 and mobile 1.5.2. The iOS package requires personal signing.' > /tmp/notes
+            echo >>/tmp/notes
+            cat /tmp/previous >>/tmp/notes
+            gh release edit "$TAG" --notes-file /tmp/notes
+          fi
