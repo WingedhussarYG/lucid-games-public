@@ -14,7 +14,7 @@ jobs:
       contents: write
     timeout-minutes: 15
     env:
-      TARGET: 522476ad6b72e439e0506b692b7709878d0d54bb
+      TARGET: af8559186478ce6a5bc1ba9417d531210159a743
       COURT: ee05cd10a57fa4791321350f24ccadd7e24101172c110d7838503d7bc6419d5e
     steps:
       - uses: actions/checkout@v4
