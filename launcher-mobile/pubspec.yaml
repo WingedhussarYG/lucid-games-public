@@ -1,6 +1,6 @@
 name: lucid_public_launcher
 description: Lucid Games Public launcher for Android and iOS
-version: 1.5.0+14
+version: 1.5.1+15
 publish_to: none
 environment:
   sdk: '>=3.7.0 <4.0.0'
