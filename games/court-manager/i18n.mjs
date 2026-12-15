@@ -1,7 +1,7 @@
 export const langs=['ko','en','ja','zh','es','de','fr']
 const labels=`home|업무 홈|Dashboard|ホーム|首页|Inicio|Übersicht|Accueil
 inbox|메일함|Inbox|受信箱|收件箱|Correo|Postfach|Messages
-roster|선수단|Squad|選手名簿|阵容|Plantilla|Kader|Effectif
+roster|선수단|Roster|選手名簿|阵容|Plantilla|Kader|Effectif
 tactics|전술·교체|Game plan|戦術|战术|Táctica|Taktik|Tactique
 market|스카우팅·영입|Scouting|スカウト|球探|Ojeo|Scouting|Recrutement
 trade|트레이드|Trade|トレード|交易|Traspaso|Tausch|Échange
@@ -16,8 +16,8 @@ start|시즌 시작|Start season|開幕|开始赛季|Comenzar|Saison starten|Dé
 continue|이어하기|Continue|続ける|继续|Continuar|Fortsetzen|Continuer
 season|정규시즌|Season|シーズン|赛季|Temporada|Saison|Saison
 regular|정규시즌|Regular season|レギュラーシーズン|常规赛|Liga regular|Hauptrunde|Saison régulière
-playoffs|결선|Play-offs|決勝|季后赛|Eliminatorias|Playoffs|Phase finale
-off|비시즌|Off-season|オフ|休赛期|Receso|Saisonpause|Intersaison
+playoffs|결선|Playoffs|決勝|季后赛|Eliminatorias|Playoffs|Phase finale
+off|비시즌|Offseason|オフ|休赛期|Receso|Saisonpause|Intersaison
 gm|단장 겸 감독|GM + Coach|GM兼監督|经理兼教练|Gerente y técnico|Manager + Trainer|DG et coach
 coach|감독|Coach|監督|教练|Técnico|Trainer|Coach
 owner|구단주|Owner|オーナー|老板|Propietario|Eigentümer|Propriétaire
@@ -27,11 +27,11 @@ role|직책|Role|役割|职位|Cargo|Rolle|Rôle
 slot|슬롯|Slot|スロット|栏位|Espacio|Platz|Case
 sandbox|샌드박스|Sandbox|サンドボックス|沙盒|Libre|Sandbox|Bac à sable
 player|일반|Standard|通常|普通|Normal|Standard|Normal
-next|다음 일정|Next fixture|次の日程|下一场|Próxima cita|Nächster Termin|Prochain match
+next|다음 일정|Next game|次の日程|下一场|Próxima cita|Nächster Termin|Prochain match
 watch|경기 관전|Watch|観戦|观看|Ver partido|Zuschauen|Regarder
 quick|즉시 진행|Simulate|即時進行|快速模拟|Simular|Simulieren|Simuler
 week|5일 진행|Skip 5 days|5日進む|前进5天|5 días|5 Tage|5 jours
-run|시즌 마감까지|To off-season|オフまで|到休赛期|Hasta el receso|Bis Saisonende|Fin de saison
+run|시즌 마감까지|Sim to offseason|オフまで|到休赛期|Hasta el receso|Bis Saisonende|Fin de saison
 wins|승리|Wins|勝|胜|Victorias|Siege|Victoires
 victory|승리|Win|勝利|胜利|Victoria|Sieg|Victoire
 defeat|패배|Loss|敗北|失利|Derrota|Niederlage|Défaite
@@ -39,8 +39,8 @@ cash|현금|Cash|現金|现金|Caja|Kasse|Trésorerie
 cap|급여 한도|Salary cap|上限|工资帽|Tope|Obergrenze|Plafond
 board|이사회 신뢰|Board trust|理事会|董事会|Directiva|Vorstand|Direction
 fans|팬 지지|Fan support|支持率|球迷支持|Afición|Fans|Public
-news|기자회견·팬 반응|Press & fans|会見・反応|媒体和球迷|Prensa|Presse|Presse
-praise|선수단 칭찬|Praise squad|称賛|表扬|Elogiar|Loben|Féliciter
+news|기자회견·팬 반응|Media and fans|会見・反応|媒体和球迷|Prensa|Presse|Presse
+praise|선수단 칭찬|Praise the team|称賛|表扬|Elogiar|Loben|Féliciter
 demand|분발 요구|Demand more|奮起を促す|提高要求|Exigir más|Mehr fordern|Exiger mieux
 all|전체|All|すべて|全部|Todo|Alle|Tout
 urgent|기한 업무|Tasks|要対応|任务|Tareas|Aufgaben|Tâches
@@ -61,15 +61,15 @@ morale|사기|Morale|士気|士气|Moral|Moral|Moral
 fatigue|피로|Fatigue|疲労|疲劳|Fatiga|Müdigkeit|Fatigue
 injury|부상|Injury|負傷|受伤|Lesión|Verletzung|Blessure
 return|복귀|Return|復帰|复出|Regreso|Rückkehr|Retour
-renew|재계약|Extend|更新|续约|Renovar|Verlängern|Prolonger
+renew|재계약|Extend contract|更新|续约|Renovar|Verlängern|Prolonger
 contract|계약 제안|Offer|契約|报价|Oferta|Angebot|Offre
 signed|계약 완료|Signed|契約成立|签约成功|Fichado|Verpflichtet|Signé
 counter|역제안|Counteroffer|再提案|还价|Contraoferta|Gegenangebot|Contre-offre
-overCap|예산·급여 한도 초과|Budget limit|予算超過|超出预算|Sin fondos|Budgetlimit|Budget dépassé
-ineligible|자격·정원·기간 확인|Check eligibility, places or window|資格・定員・期間を確認|检查资格、名额和时间|Revisar requisitos|Zulassung prüfen|Vérifier les conditions
+overCap|예산·급여 한도 초과|Budget or salary cap exceeded|予算超過|超出预算|Sin fondos|Budgetlimit|Budget dépassé
+ineligible|자격·정원·기간 확인|Check eligibility, roster spots, and signing dates|資格・定員・期間を確認|检查资格、名额和时间|Revisar requisitos|Zulassung prüfen|Vérifier les conditions
 scout|관찰 의뢰|Scout|調査|考察|Observar|Beobachten|Observer
 report|관찰 보고서|Report|報告|报告|Informe|Bericht|Rapport
-targets|관심 명단|Shortlist|候補|候选|Objetivos|Merkliste|Cibles
+targets|관심 명단|Watch list|候補|候选|Objetivos|Merkliste|Cibles
 source|경로|Source|出身|来源|Origen|Herkunft|Origine
 freeAgent|자유계약|Free agent|FA|自由球员|Agente libre|Vereinslos|Agent libre
 draft|드래프트|Draft|ドラフト|选秀|Draft|Draft|Draft
@@ -80,7 +80,7 @@ college|대학|College|大学|大学|Universidad|Hochschule|Université
 portal|편입 포털|Transfer portal|編入|转学|Transferencias|Transferportal|Transferts
 academic|학업|Academics|学業|学业|Estudios|Studium|Études
 graduation|졸업|Graduation|卒業|毕业|Graduación|Abschluss|Diplôme
-declare|프로 선언|Declare for draft|プロ志望|参选|Declararse|Draftmeldung|Se déclarer
+declare|프로 선언|Enter the draft|プロ志望|参选|Declararse|Draftmeldung|Se déclarer
 withdraw|선언 철회|Withdraw|撤回|退出|Retirar|Zurückziehen|Retrait
 retire|은퇴|Retired|引退|退役|Retiro|Ruhestand|Retraite
 training|훈련|Practice|練習|训练|Práctica|Training|Exercice
@@ -94,18 +94,18 @@ revenue|수입|Revenue|収益|收入|Ingresos|Einnahmen|Recettes
 wages|인건비·세금|Payroll & tax|給与・税|工资及税|Nómina|Lohnkosten|Salaires
 dividend|배당|Dividend|配当|分红|Dividendo|Dividende|Dividende
 pace|템포|Pace|テンポ|节奏|Ritmo|Tempo|Rythme
-attack|공격|Offence|攻撃|进攻|Ataque|Angriff|Attaque
-def|수비|Defence|守備|防守|Defensa|Abwehr|Défense
+attack|공격|Offense|攻撃|进攻|Ataque|Angriff|Attaque
+def|수비|Defense|守備|防守|Defensa|Abwehr|Défense
 crash|리바운드 가담|Crash boards|リバウンド|篮板|Rebote|Rebounds|Rebond
 focus|공격 초점|First option|中心|核心|Referente|Fokus|Priorité
-style|라인업|Line-up|布陣|阵型|Quinteto|Aufstellung|Cinq
+style|라인업|Lineup|布陣|阵型|Quinteto|Aufstellung|Cinq
 pause|일시정지|Pause|一時停止|暂停|Pausa|Pause|Pause
 timeout|작전타임|Timeout|タイムアウト|暂停战术|Tiempo muerto|Auszeit|Temps mort
 sub|교체|Substitute|交代|换人|Sustituir|Wechsel|Remplacer
 auto|자동 위임|Delegate|委任|委托|Delegar|Delegieren|Déléguer
 history|연혁|History|沿革|历史|Historial|Chronik|Historique
 shot|슛 차트|Shot chart|シュート分布|投篮图|Mapa de tiro|Wurfkarte|Carte des tirs
-three|3점슛|Three|3点|三分|Triple|Dreier|Trois points
+three|3점슛|3-pointer|3点|三分|Triple|Dreier|Trois points
 paint|골밑 득점|Inside|ゴール下|内线|Interior|Korb|Intérieur
 jumper|점프슛|Jumper|ジャンプ|跳投|Suspensión|Sprungwurf|Suspension
 miss|실패|Miss|失敗|投失|Fallo|Fehlwurf|Raté
@@ -114,7 +114,7 @@ turnover|실책|Turnover|ミス|失误|Pérdida|Ballverlust|Perte
 steal|가로채기|Steal|スティール|抢断|Robo|Ballgewinn|Interception
 violation|공격시간 초과|Shot clock|時間切れ|超时|Tiempo|Zeitablauf|Temps écoulé
 free|자유투|Free throws|フリースロー|罚球|Tiros libres|Freiwürfe|Lancers francs
-andOne|추가 자유투|And one|追加投|加罚|Adicional|Bonus|Bonus
+andOne|추가 자유투|And-one|追加投|加罚|Adicional|Bonus|Bonus
 foul|파울|Foul|ファウル|犯规|Falta|Foul|Faute`
 const dict=Object.fromEntries(labels.split('\n').map(row=>{let [key,...values]=row.split('|');return [key,values]}))
 export function tr(key,lang){return dict[key]?.[langs.indexOf(lang)]||String(key)}
@@ -122,16 +122,16 @@ export function tr(key,lang){return dict[key]?.[langs.indexOf(lang)]||String(key
 for(let row of `office|스태프|Staff|スタッフ|职员|Personal|Personal|Personnel
 agent|재계약 스카우트|Contract scout|契約担当|续约球探|Ojeador de contratos|Vertragsscout|Recruteur
 physio|의무팀장|Medical lead|医療責任者|医疗主管|Jefe médico|Medizinleitung|Responsable médical
-ops|운영 책임자|Basketball operations|運営責任者|运营主管|Operaciones|Teamleitung|Direction sportive
+ops|운영 책임자|Director of basketball operations|運営責任者|运营主管|Operaciones|Teamleitung|Direction sportive
 manual|직접 협상|Manual|手動|手动|Manual|Manuell|Manuel
 hire|고용|Hire|雇用|聘用|Contratar|Einstellen|Engager
 replace|교체 고용|Replace|交代|替换|Sustituir|Ersetzen|Remplacer
 release|계약 종료|Terminate|契約終了|终止合同|Rescindir|Entlassen|Résilier
-delegate|재계약 위임|Delegate renewals|契約更新の委任|委托续约|Delegar renovaciones|Verlängerungen delegieren|Déléguer les prolongations
-limit|인상률 상한|Raise limit|昇給上限|涨薪上限|Aumento máximo|Erhöhungsgrenze|Hausse maximale
-expiring|만료 예정|Expiring|満了予定|即将到期|Por vencer|Auslaufend|Fin de contrat
+delegate|재계약 위임|Delegate contract extensions|契約更新の委任|委托续约|Delegar renovaciones|Verlängerungen delegieren|Déléguer les prolongations
+limit|인상률 상한|Maximum raise|昇給上限|涨薪上限|Aumento máximo|Erhöhungsgrenze|Hausse maximale
+expiring|만료 예정|Expiring contracts|満了予定|即将到期|Por vencer|Auslaufend|Fin de contrat
 negotiate|지금 협상|Negotiate now|今すぐ交渉|立即谈判|Negociar|Jetzt verhandeln|Négocier
-hint|스카우트나 운영 책임자를 고용한 뒤 담당자를 선택하세요. 일정 진행 시 만료 대상과 협상하며 인상률이나 연봉 한도를 넘기면 보류합니다.|Hire and select a contract scout or operations lead. Advancing the schedule triggers negotiations within both limits.|担当者を雇って選択。日程を進めると昇給・給与上限内で交渉します。|聘用并选择负责人。推进日程时将在涨薪和工资帽范围内谈判。|Elige a un responsable. Al avanzar se negocia dentro de ambos límites.|Verantwortliche einstellen und auswählen. Beim Fortschritt gelten beide Grenzen.|Engagez puis choisissez un responsable. Les deux plafonds sont respectés à chaque tour.
+hint|스카우트나 운영 책임자를 고용한 뒤 담당자를 선택하세요. 일정 진행 시 만료 대상과 협상하며 인상률이나 연봉 한도를 넘기면 보류합니다.|Hire a contract scout or director of basketball operations. As you advance, your negotiator handles extensions within the raise limit and salary cap.|担当者を雇って選択。日程を進めると昇給・給与上限内で交渉します。|聘用并选择负责人。推进日程时将在涨薪和工资帽范围内谈判。|Elige a un responsable. Al avanzar se negocia dentro de ambos límites.|Verantwortliche einstellen und auswählen. Beim Fortschritt gelten beide Grenzen.|Engagez puis choisissez un responsable. Les deux plafonds sont respectés à chaque tour.
 jersey|등번호|Jersey number|背番号|球衣号码|Dorsal|Trikotnummer|Numéro
 region|활동 지역|Region|活動地域|工作地区|Región|Region|Région
 quota|외국인 등록 한도|Import limit|外国籍枠|外援上限|Cupo extranjero|Ausländerlimit|Quota étranger
@@ -162,8 +162,8 @@ Switch|스위치|Switch|スイッチ|换防|Cambio|Wechsel|Permutation
 Blitz|협력 압박|Blitz|ダブルチーム|夹击|Presión|Doppeln|Prise à deux
 Zone|지역 방어|Zone|ゾーン|联防|Zona|Zone|Zone
 Auto|자동|Auto|自動|自动|Auto|Auto|Auto
-Offence|공격형|Offence|攻撃|进攻|Ataque|Angriff|Attaque
-Defence|수비형|Defence|守備|防守|Defensa|Verteidigung|Défense
+Offence|공격형|Offense|攻撃|进攻|Ataque|Angriff|Attaque
+Defence|수비형|Defense|守備|防守|Defensa|Verteidigung|Défense
 Small|스몰 볼|Small|小型|小球|Bajos|Klein|Petit
 Big|높이 우선|Big|大型|大个阵容|Altos|Groß|Grand
 speed|속도|Speed|速さ|速度|Velocidad|Tempo|Vitesse
@@ -181,8 +181,8 @@ pass|패스|Passing|パス|传球|Pase|Passen|Passe
 screen|스크린|Screen|スクリーン|掩护|Bloqueo|Block|Écran
 cuts|오프볼 움직임|Cuts|カット|空切|Cortes|Freilaufen|Démarquage
 iq|경기 이해도|Court IQ|判断力|球商|Lectura|Spielverständnis|Lecture
-guard|대인 수비|On-ball defence|対人守備|单防|Defensa individual|Manndeckung|Défense individuelle
-help|도움 수비|Help defence|ヘルプ|协防|Ayuda|Hilfe|Aide
+guard|대인 수비|On-ball defense|対人守備|单防|Defensa individual|Manndeckung|Défense individuelle
+help|도움 수비|Help defense|ヘルプ|协防|Ayuda|Hilfe|Aide
 rim|림 보호|Rim protection|リム守備|护框|Protección del aro|Ringschutz|Protection du cercle
 discipline|파울 억제|Discipline|自制|纪律|Disciplina|Disziplin|Discipline
 orb|공격 리바운드|Offensive rebounds|攻撃リバウンド|进攻篮板|Rebote ofensivo|Offensivrebound|Rebond offensif
@@ -209,14 +209,14 @@ tax|사치세|Luxury tax|贅沢税|奢侈税|Impuesto de lujo|Luxussteuer|Taxe d
 guarantee|방출 잔여 부담|Dead cap|残留負担|裁员负担|Carga residual|Restlast|Charge résiduelle
 room|잔여 한도|Cap room|残額|剩余额度|Margen|Spielraum|Marge
 bird|장기 보유 예외|Bird exception|長期保有例外|长期续约特例|Excepción Bird|Bird-Ausnahme|Exception Bird
-restricted|신인 재계약 대상|Rookie renewal|新人再契約|新秀续约|Renovación novato|Rookie-Vertrag|Renouvellement débutant`.split('\n')){let [k,...v]=row.split('|');dict[k]=v}
+restricted|신인 재계약 대상|Rookie extension|新人再契約|新秀续约|Renovación novato|Rookie-Vertrag|Renouvellement débutant`.split('\n')){let [k,...v]=row.split('|');dict[k]=v}
 for(const row of `recruit|모집 잔여 예산|Recruiting balance|募集残高|招募余额|Saldo de captación|Rekrutierungsbudget|Solde du recrutement
 jobChange|대학을 떠나 프로 단장으로 이직|Leave campus for a pro GM job|大学を去りプロGMへ|离校出任职业总经理|Pasar a gerente profesional|Zum Profi-GM wechseln|Devenir directeur pro
 contact|접촉|Contact|接触|接触|Contactar|Kontakt|Contact
 visit|학교 방문|Campus visit|学校訪問|校园访问|Visita|Besuch|Visite
 aid|지원 제안|Offer aid|支援提案|提供资助|Ofrecer ayuda|Förderangebot|Proposer une aide
 verbal|입학 의사 확인 · 등록 대기|Verbal commitment · enroll|入学内諾・登録待ち|口头承诺 · 待注册|Compromiso verbal|Mündliche Zusage|Accord verbal
-declined|다른 학교 선택|Chose another school|他校を選択|选择其他学校|Eligió otra escuela|Andere Schule gewählt|Autre école choisie`.split('\n')){let [k,...v]=row.split('|');dict[k]=v}
+declined|다른 학교 선택|Committed elsewhere|他校を選択|选择其他学校|Eligió otra escuela|Andere Schule gewählt|Autre école choisie`.split('\n')){let [k,...v]=row.split('|');dict[k]=v}
 dict.paint=['골밑','At rim','ゴール下','篮下','Bajo el aro','Am Korb','Sous le panier']
 dict.eventsCount=['플레이','Plays','プレー','回合','Jugadas','Spielzüge','Actions']
 dict.selectLeague=['리그 선택','Choose a league','リーグ選択','选择联赛','Elegir liga','Liga wählen','Choisir une ligue']
@@ -242,10 +242,10 @@ retain|잔류 설득|Retain|慰留|挽留|Retener|Halten|Retenir
 combine|프로 합동 평가|Draft combine|合同評価|联合试训|Pruebas del draft|Draft-Test|Évaluation pro
 handler|볼 핸들러|Ball handler|ハンドラー|持球人|Manejador|Ballführer|Porteur
 screenBy|스크리너|Screener|スクリーナー|掩护人|Bloqueador|Blocksteller|Poseur d’écran
-load|훈련 강도|Training load|練習負荷|训练强度|Intensidad|Belastung|Charge
+load|훈련 강도|Practice workload|練習負荷|训练强度|Intensidad|Belastung|Charge
 opponent|다음 상대 분석|Next opponent|次の対戦相手|下一对手|Próximo rival|Nächster Gegner|Prochain adversaire
 mismatch|미스매치|Mismatch|ミスマッチ|错位|Desajuste|Fehlpaarung|Déséquilibre
-counterRush|속공 허용|Breaks conceded|速攻被害|被快攻|Contras recibidas|Gegenstöße|Contres subis
+counterRush|속공 허용|Fast breaks allowed|速攻被害|被快攻|Contras recibidas|Gegenstöße|Contres subis
 reputation|감독 평판|Coach reputation|監督評価|教练声望|Reputación|Ansehen|Réputation
 changeTeam|다음 시즌 이직 확정|Accept job next season|来季移籍確定|确认下季转职|Aceptar empleo|Stelle annehmen|Accepter le poste
 worldTable|세계 리그 순위|World standings|世界順位|世界联赛排名|Ligas mundiales|Weltligen|Ligues mondiales
@@ -268,42 +268,42 @@ proposal|제안|Offer|提案|提议|Oferta|Angebot|Offre`.split('\n')){let [k,..
 
 for(const row of `
 front|단장|General manager|GM専任|总经理|Gerente general|General Manager|Directeur général
-found|기존 팀 대체 창단|Replace club|クラブ再編|替换球队|Sustituir club|Club ersetzen|Remplacer le club
-clubName|새 구단명|New club name|新クラブ名|新队名|Nuevo nombre|Neuer Clubname|Nouveau nom
-colour|팀 색상|Team colour|チームカラー|队色|Color|Teamfarbe|Couleur
+found|기존 팀 대체 창단|Replace team|クラブ再編|替换球队|Sustituir club|Club ersetzen|Remplacer le club
+clubName|새 구단명|New team name|新クラブ名|新队名|Nuevo nombre|Neuer Clubname|Nouveau nom
+colour|팀 색상|Team color|チームカラー|队色|Color|Teamfarbe|Couleur
 calendar|일정표|Calendar|日程|日历|Calendario|Kalender|Calendrier
-forecast|예정 일정 · 대회 결과에 따라 변경|Projected fixtures · subject to results|予定・結果により変更|赛程随结果调整|Previsión según resultados|Termine nach Ergebnis|Prévisions selon les résultats
+forecast|예정 일정 · 대회 결과에 따라 변경|Projected schedule · subject to change|予定・結果により変更|赛程随结果调整|Previsión según resultados|Termine nach Ergebnis|Prévisions selon les résultats
 pin|고정|Pin|固定|置顶|Fijar|Anheften|Épingler
 archive|보관|Archive|保管|归档|Archivar|Archiv|Archiver
 unread|안 읽음|Unread|未読|未读|Sin leer|Ungelesen|Non lus
 search|검색|Search|検索|搜索|Buscar|Suchen|Rechercher
 split|대회별 기록|Competition splits|大会別記録|各赛事统计|Por competición|Wettbewerbsstatistik|Par compétition
-cup|국제 클럽대회|Club cups|国際クラブ大会|国际俱乐部杯|Copas de clubes|Vereinspokale|Coupes des clubs
+cup|국제 클럽대회|Team tournaments|国際クラブ大会|国际俱乐部杯|Copas de clubes|Vereinspokale|Coupes des clubs
 legacy|이전 버전 합계|Earlier totals|旧版の合計|旧版总计|Totales anteriores|Frühere Summe|Ancien total
 legacyDraw|기존 중복 대진 진행 중 · 선발 이전 저장 권장|Legacy draw overlaps · use a pre-selection save|旧組合せ重複・選考前のセーブを推奨|旧签表重复，建议读取选拔前存档|Cruces repetidos · carga previa recomendada|Doppelte Paarung · älteren Spielstand laden|Doublons · rechargez avant la sélection
-actionsLog|중계 기록|Play by play|実況記録|比赛记录|Jugada a jugada|Spielverlauf|Fil du match
+actionsLog|중계 기록|Play-by-play|実況記録|比赛记录|Jugada a jugada|Spielverlauf|Fil du match
 mainDraw|전국대회|National tournament|全国大会|全国赛|Torneo nacional|Landesturnier|Tournoi national
 secondDraw|초청대회|Invitational|招待大会|邀请赛|Invitacional|Einladungsturnier|Tournoi sur invitation
 benchAuto|감독에게 경기 운영 위임|Coach runs the game|試合は監督に一任|教练指挥比赛|El técnico dirige|Trainer übernimmt|Match confié au coach
-boardAuto|계약과 투자는 구단에서 진행|Contracts and investment handled by the club|契約と投資はクラブ管理|合同与投资由球队管理|Contratos e inversión a cargo del club|Verträge und Investitionen beim Club|Contrats et investissements du club
+boardAuto|계약과 투자는 구단에서 진행|The front office handles contracts and investments.|契約と投資はクラブ管理|合同与投资由球队管理|Contratos e inversión a cargo del club|Verträge und Investitionen beim Club|Contrats et investissements du club
 captain|주장|Captain|主将|队长|Capitán|Kapitän|Capitaine
 mentor|멘토|Mentor|指導役|导师|Mentor|Mentor|Mentor
 shift|구간별 우선 기용|Rotation priorities|時間帯別優先起用|分时轮换|Rotación por tramo|Einsatz je Abschnitt|Rotation par période
 workout|개인 훈련|Individual training|個別練習|个人训练|Entrenamiento individual|Einzeltraining|Entraînement individuel
 draftSession|드래프트 평가|Draft assessment|ドラフト評価|选秀评估|Evaluación del draft|Draft-Bewertung|Évaluation de draft
-renewOffers|재계약 검토|Renewal review|契約更新審査|续约审核|Revisar renovación|Verlängerung prüfen|Étudier la prolongation
+renewOffers|재계약 검토|Extension proposal|契約更新審査|续约审核|Revisar renovación|Verlängerung prüfen|Étudier la prolongation
 approval|승인 후 처리|Require approval|承認後に実行|审批后执行|Requiere aprobación|Freigabe nötig|Approbation requise
 approve|승인|Approve|承認|批准|Aprobar|Freigeben|Approuver
-passOffer|보류|Hold|保留|暂缓|Aplazar|Zurückstellen|Reporter
+passOffer|이번 시즌 위임 보류|Pass for this season|保留|暂缓|Aplazar|Zurückstellen|Reporter
 pathways|신인 공급 대회|Development leagues|育成大会|人才培养赛事|Ligas de formación|Nachwuchsligen|Ligues de formation
-campus|미국 대학|US colleges|米国大学|美国大学|Universidades de EE. UU.|US-Hochschulen|Universités américaines
+campus|미국 대학|U.S. colleges|米国大学|美国大学|Universidades de EE. UU.|US-Hochschulen|Universités américaines
 junior|편입 준비 리그|Transfer league|編入準備リーグ|转学预备联赛|Liga de transferencias|Transferliga|Ligue de transfert
 filmStudy|영상 분석|Film study|映像分析|录像分析|Vídeo|Videoanalyse|Analyse vidéo
 fieldStudy|현장 관찰|Live scouting|現地視察|现场考察|En directo|Vor Ort|Sur place
 interview|선수 면담|Interview|選手面談|球员面谈|Entrevista|Gespräch|Entretien
 reviewer|담당자|Evaluator|担当者|评估人|Evaluador|Gutachter|Évaluateur
 desk|분석팀|Analysis team|分析班|分析组|Analistas|Analyseteam|Cellule vidéo
-aged|재관찰 권장|Recheck advised|再視察推奨|建议重新考察|Revisar|Neu bewerten|À réévaluer
+aged|재관찰 권장|Scout again|再視察推奨|建议重新考察|Revisar|Neu bewerten|À réévaluer
 pathLater|다음 시즌부터 대회별 기록이 시작됩니다.|Competition logs start next season.|次シーズンから記録します。|下赛季起记录。|Disponible la próxima temporada.|Ab nächster Saison verfügbar.|Dès la saison prochaine.
 leadGuard|주 볼핸들러|Lead guard|司令塔|主控|Base titular|Spielmacher|Meneur
 spotWing|캐치앤슛 윙|Spot-up wing|シューター|接球投篮侧翼|Alero tirador|Flügelwerfer|Ailier shooteur
@@ -324,29 +324,47 @@ passPick|지명 포기|Pass pick|指名辞退|放弃选秀|Pasar turno|Aussetzen
 autoPick|자동 지명|Auto-pick|自動指名|自动选秀|Selección automática|Automatisch wählen|Choix automatique
 swapRight|1라운드 스왑권 매입 · 2라운드 양도|Buy R1 swap for R2|2巡目で1巡目交換権を取得|以次轮换首轮互换权|Intercambio R1 por R2|Tauschrecht R1 für R2|Droit d’échange T1 contre T2
 scoutRisk|신체 평가|Physical screening|身体評価|身体评估|Pruebas físicas|Körpertest|Bilan physique
-thirdTeam|제3구단|Third club|第3チーム|第三方球队|Tercer club|Drittes Team|Troisième club
+thirdTeam|제3구단|Third team|第3チーム|第三方球队|Tercer club|Drittes Team|Troisième club
 tradeDone|거래 성사|Trade completed|成立|交易完成|Traspaso cerrado|Trade abgeschlossen|Échange conclu
 refused|거절|Rejected|拒否|拒绝|Rechazada|Abgelehnt|Refusée
 withdrawBid|제안 철회|Withdraw bid|提案撤回|撤回报价|Retirar oferta|Angebot zurückziehen|Retirer l’offre
-attackStaff|공격 코치|Offence coach|攻撃コーチ|进攻教练|Entrenador ofensivo|Offensivtrainer|Coach offensif
-defenceStaff|수비 코치|Defence coach|守備コーチ|防守教练|Entrenador defensivo|Defensivtrainer|Coach défensif
+attackStaff|공격 코치|Offensive coach|攻撃コーチ|进攻教练|Entrenador ofensivo|Offensivtrainer|Coach offensif
+defenceStaff|수비 코치|Defensive coach|守備コーチ|防守教练|Entrenador defensivo|Defensivtrainer|Coach défensif
 developmentStaff|선수 개발 코치|Development coach|育成コーチ|发展教练|Formador|Entwicklungstrainer|Formateur
 videoStaff|영상 분석관|Video analyst|映像分析官|录像分析师|Analista de vídeo|Videoanalyst|Analyste vidéo
 recruitStaff|영입 책임자|Recruiting lead|獲得担当|招募主管|Jefe de captación|Leiter Scouting|Responsable recrutement
 fitnessStaff|체력 코치|Fitness coach|体力コーチ|体能教练|Preparador físico|Fitnesstrainer|Préparateur physique
 staffExpired|스태프 계약 만료|Staff contract ended|スタッフ契約終了|职员合同到期|Fin de contrato|Vertrag beendet|Fin de contrat
-staffDue|스태프 계약 만료 예정|Staff contract due|スタッフ契約満了予定|职员合同即将到期|Contrato por vencer|Vertragsende naht|Fin de contrat proche
+staffDue|스태프 계약 만료 예정|Staff contract expiring|スタッフ契約満了予定|职员合同即将到期|Contrato por vencer|Vertragsende naht|Fin de contrat proche
 tradeQ|이번 트레이드가 팀에 어떤 변화를 줄까요?|How will this trade change the team?|交換の狙いは？|交易将带来什么改变？|¿Qué cambia con el traspaso?|Was ändert der Trade?|Que change cet échange ?
 draftQ|지명한 신인에게 기대하는 역할은요?|What role do you see for the rookie?|新人への期待は？|对新秀有何期待？|¿Qué espera del novato?|Welche Rolle hat der Neuling?|Quel rôle pour la recrue ?
-arrivalQ|새 선수와 기존 선수들의 호흡은 어떨까요?|How will the new signing fit in?|新戦力との連携は？|新援如何融入？|¿Cómo encajará el fichaje?|Wie passt der Neuzugang ins Team?|Comment intégrer la recrue ?
-campusQ|신입생의 첫 시즌을 어떻게 준비합니까?|What is the plan for the new student?|新入生の育成方針は？|新生赛季有何计划？|¿Qué plan hay para el estudiante?|Wie fördern Sie den Neuzugang?|Quel projet pour ce nouvel étudiant ?
+arrivalQ|새 선수와 기존 선수들의 호흡은 어떨까요?|How will the new player fit in?|新戦力との連携は？|新援如何融入？|¿Cómo encajará el fichaje?|Wie passt der Neuzugang ins Team?|Comment intégrer la recrue ?
+campusQ|신입생의 첫 시즌을 어떻게 준비합니까?|What’s the plan for the incoming freshman?|新入生の育成方針は？|新生赛季有何计划？|¿Qué plan hay para el estudiante?|Wie fördern Sie den Neuzugang?|Quel projet pour ce nouvel étudiant ?
 promiseWon|약속한 승리를 거뒀습니다. 공을 누구에게 돌리시겠습니까?|You delivered the win. Who deserves credit?|公約通りの勝利。功労者は？|兑现胜利承诺，谁是功臣？|Cumplió su promesa. ¿A quién da crédito?|Sieg wie versprochen. Wem gebührt das Lob?|Victoire promise. À qui le mérite ?
 promiseLost|승리 약속을 지키지 못했습니다. 팬들에게 하실 말씀은요?|You promised a win. What do you tell the fans?|勝利の約束を果たせず。ファンに一言？|未兑现胜利承诺，想对球迷说什么？|Prometió ganar. ¿Qué les dice a los aficionados?|Sieg versprochen und verloren. Was sagen Sie den Fans?|Victoire promise et défaite. Que dire aux fans ?
 statement|직접 답변 입력 (선택)|Optional comment|自由回答（任意）|补充回答（可选）|Comentario opcional|Eigener Kommentar|Commentaire libre
-mediaLog|기자회견과 여론|Press & supporters|会見と反応|发布会与舆论|Prensa y afición|Presse & Fans|Presse et public
+mediaLog|기자회견과 여론|Media and fans|会見と反応|发布会与舆论|Prensa y afición|Presse & Fans|Presse et public
 fanWait|다음 경기 결과로 보여 주세요.|Show us next game.|次の試合で証明を。|下场见真章。|Que se vea en el próximo partido.|Zeigt es im nächsten Spiel.|Prouvez-le au prochain match.
 fanDrive|이런 긴장감이 필요했어요.|We needed that push.|この緊張感が必要だった。|需要这股劲。|Hacía falta ese impulso.|Der Anstoß war nötig.|Il fallait cette impulsion.
 fanTrust|선수들을 믿어 준 게 좋았어요.|Glad you backed the players.|選手を信じてよかった。|支持球员真好。|Gracias por apoyar al equipo.|Gut, dass Sie das Team stärken.|Merci de soutenir les joueurs.
 fanExcuse|오늘 경기에도 칭찬만 하시나요?|Only praise after that game?|この試合でも称賛だけ？|这场也只表扬吗？|¿Solo elogios tras ese partido?|Nach dem Spiel nur Lob?|Que des éloges après ce match ?
 fanConcern|팀 분위기가 걱정되네요.|Worried about morale.|士気が心配だ。|担心士气。|Me preocupa el ánimo.|Sorge um die Moral.|Le moral nous inquiète.
+dealYears|년|years|年|年|años|Jahre|ans
+noticeLead|재계약 알림 담당|Contract alerts|更新通知担当|续约提醒负责人|Avisos de renovación|Vertragsmeldungen|Alertes de prolongation
+noticeDefault|기본 알림|Standard alerts|標準通知|常规提醒|Avisos básicos|Standardmeldungen|Alertes standard
+noticeHelp|만료 12·6·3·1개월 전 메일을 보냅니다. 알림 담당자는 예상 인상률과 한도 초과 여부도 보고합니다.|Get alerts a year, six months, three months, and one month before contracts expire. Assign a staff member for raise estimates and cap warnings.|満了の12・6・3・1か月前に通知。担当者は昇給見込みと上限超過も報告します。|到期前12、6、3、1个月提醒。指派专人后报告预计涨幅和超限情况。|Avisos a 12, 6, 3 y 1 mes. El responsable estima la subida y avisa si excede el límite.|Meldung 12, 6, 3 und 1 Monat vor Ablauf. Personal schätzt die Erhöhung und warnt bei Überschreitung.|Alertes à 12, 6, 3 et 1 mois. Le responsable estime la hausse et signale les dépassements.
+monthLeft|개월 전|month left|か月前|个月前|mes|Monat|mois
+reviewWarning|승인 대기 중인 재계약은 시즌을 넘기면 만료됩니다. 계속하시겠습니까?|Pending extensions will expire when you start the next season. Continue?|未承認の契約は失効します。続行しますか？|未批准的续约将失效。继续吗？|Las ofertas sin aprobar caducarán. ¿Continuar?|Offene Angebote verfallen. Fortfahren?|Les offres en attente expireront. Continuer ?
+capital|모기업 출자|Capital contribution|親会社出資|母公司注资|Aporte de capital|Kapitaleinlage|Apport en capital
+groupSponsor|계열사 스폰서십|Group sponsorship|系列スポンサー|集团赞助|Patrocinio del grupo|Konzernsponsoring|Parrainage du groupe
+facilityFund|시설 지정 기금|Facility fund|施設専用基金|设施专项资金|Fondo de instalaciones|Anlagenfonds|Fonds dédié
+takeSupport|수령|Accept|受領|接受|Aceptar|Annehmen|Accepter
+rejectSupport|거절|Decline|辞退|拒绝|Rechazar|Ablehnen|Refuser
+supportHelp|같은 런처에서 스포츠 엠파이어와 구단주 저장을 연결하세요. 수령·거절·배당은 모기업에서 연결을 새로고침하면 정산됩니다.|Link your owner save in Sports Empire in the same launcher. Refresh the link there to process decisions and dividends.|同じランチャーのSports Empireでオーナーセーブを連携し、受領・辞退・配当後に更新してください。|在同一启动器的Sports Empire关联老板存档。刷新关联以结算收款、拒绝和分红。|Vincula tu partida de propietario en Sports Empire desde el mismo lanzador. Actualiza el vínculo para liquidar decisiones y dividendos.|Verbinde den Eigentümer-Spielstand in Sports Empire im selben Launcher. Aktualisiere die Verbindung für Zahlungen und Dividenden.|Associez la sauvegarde du propriétaire dans Sports Empire sur le même lanceur. Actualisez le lien pour régler les opérations et dividendes.
+supportRefresh|지원 약정 조회|Check for offers|支援契約を確認|查看资助|Consultar ofertas|Angebote abrufen|Voir les offres
+seasonNet|시즌 순이익|Season net income|シーズン純利益|赛季净利润|Beneficio neto|Saisongewinn|Bénéfice net
+cashReserve|운영비 3개월분|3-month reserve|運営費3か月分|三个月运营费|Reserva de 3 meses|Dreimonatsreserve|Réserve de 3 mois
+autoDividend|시즌 전환 시 자동 배당|Automatic dividend at season end|シーズン移行時に自動配当|赛季结束时自动分红|Dividendo automático al cierre|Automatische Dividende zum Saisonende|Dividende automatique en fin de saison
+supportLeft|남은 주|Weeks left|残り週|剩余周数|Semanas restantes|Restwochen|Semaines restantes
+paidSoFar|누적 지급액|Paid to date|支払済額|累计支付|Pagado|Bisher gezahlt|Déjà versé
 `.trim().split('\n')){const [key,...values]=row.split('|');dict[key]=values}

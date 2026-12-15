@@ -36,9 +36,10 @@ function over(section,id,field,base){let result=base
  return result}
 const T=k=>{let v=tr(k,lang);for(let m of mods){let o=m.content.text?.[lang]?.[v];if(typeof o==='string')v=o}return esc(v)}
 const name=t=>esc(over('clubs',t.id,'name',t.name)),pn=p=>esc(over(p.job!=null?'staff':'people',p.id,'name',p.name)),color=t=>{let c=over('clubs',t.id,'color',t.color);return /^#[0-9a-f]{6}$/i.test(c)?c:'#198b81'}
-const country=k=>{try{return new Intl.DisplayNames([lang],{type:'region'}).of(k)}catch{return k}}
+const locale=()=>lang==='en'?'en-US':lang
+const country=k=>{try{return new Intl.DisplayNames([locale()],{type:'region'}).of(k)}catch{return k}}
 const league=l=>esc(over('leagues',l,'name',W.labels[l]))+' · '+(l==='U'?country('US'):l==='REG'?'REG':country(l==='TP'?'TW':l))
-const money=v=>'$'+v.toLocaleString(lang,{minimumFractionDigits:2,maximumFractionDigits:2})+'M',clock=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0')
+const money=v=>'$'+v.toLocaleString(locale(),{minimumFractionDigits:2,maximumFractionDigits:2})+'M',clock=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0')
 function badge(t){let src=over('clubs',t.id,'crest','');return /^\/__lucid_mods\/[\w-]+\/assets\/[\w./-]+\.(png|webp|jpg|jpeg)$/.test(src)&&!src.includes('..')?`<img class="badge" src="${esc(src)}">`:`<b class="badge" style="--club:${color(t)}">${esc(over('clubs',t.id,'name',t.name).slice(0,2).toUpperCase())}</b>`}
 const btn=(a,l,cl='',disabled=false)=>`<button data-a="${a}" class="${cl}" ${disabled?'disabled':''}>${l}</button>`
 const sel=(id,items,v)=>`<select aria-label="${id}" id="${id}">${items.map(x=>{let [k,l]=Array.isArray(x)?x:[x,T(x)];return `<option value="${esc(k)}" ${String(k)===String(v)?'selected':''}>${l}</option>`}).join('')}</select>`
@@ -50,9 +51,9 @@ const stat=(label,value)=>`<div class="stat"><small>${T(label)}</small><strong>$
 const grid=(a,b)=>`<div class="grid"><div>${a}</div><div>${b}</div></div>`
 const line=(a,b)=>`<div class="row"><div>${a}</div><div>${b}</div></div>`
 const meter=v=>`<meter value="${clamp(v,0,100)}" max="100"></meter> ${Math.round(v)}`
-const languages=()=>sel('language',langs.map((x,i)=>[x,['한국어','English','日本語','中文','Español','Deutsch','Français'][i]]),lang)
+const languages=()=>sel('language',langs.map((x,i)=>[x,['한국어','English (US)','日本語','中文','Español','Deutsch','Français'][i]]),lang)
 const brand=()=>`<div class="brand"><i>◉</i> COURT <em>MANAGER</em></div>`
-const dateText=(day,year=s.year)=>new Date(Date.UTC(year,9,1+day*(s.l==='US'?2:college(s)?4:3))).toLocaleDateString(lang,{timeZone:'UTC',month:'short',day:'numeric'})
+const dateText=(day,year=s.year)=>new Date(Date.UTC(year,9,1+day*(s.l==='US'?2:college(s)?4:3))).toLocaleDateString(locale(),{timeZone:'UTC',month:'short',day:'numeric'})
 const phase=()=>dateText(s.day)+' · '+T(s.phase)+' • '+s.year+'–'+String(s.year+1).slice(-2)+' / D'+(s.day+1)
 const careerList=()=>seq(5,i=>{let item=S.slots.find(x=>x.slot===i+1);return line('<b>0'+(i+1)+'</b>　'+(item?esc(item.title)+' <small>'+esc(item.day)+'</small>':'—'),(item?btn('load:'+ (i+1),T('continue')):'')+(s?btn('save:'+(i+1),T('save'),i+1===S.active?'primary':''):''))}).join('')
 function setup(){
@@ -84,7 +85,7 @@ function messages(limit=120,full=false){
   (mailPage!=='urgent'||m.due&&!m.closed)&&(mailPage!=='pin'||m.pin)&&(mailPage!=='unread'||!m.read)&&
   (mailType==='all'||mailType===m.key)&&(!query||(T(m.key)+' '+mapped(m.body)).toLowerCase().includes(query.trim().toLowerCase()))
  return s.mail.filter(matches).sort((a,b)=>Number(!!b.pin)-Number(!!a.pin)).slice(0,limit).map(o=>{
-  const m=btn('mail:'+o.uid,'<small>'+dateText(o.day,o.year)+'　'+(o.due&&!o.closed?'◆ D−'+Math.max(0,o.due-s.day):'')+'</small><b>'+T(o.key)+(o.months?' '+o.months+' '+T('months'):'')+'</b><span>'+mapped(o.body)+'</span>','message '+(o.read?'seen':''))
+  const m=btn('mail:'+o.uid,'<small>'+dateText(o.day,o.year)+'　'+(o.due&&!o.closed?'◆ D−'+Math.max(0,o.due-s.day):'')+'</small><b>'+T(o.key)+(o.months?' '+o.months+' '+T(o.months===1?'monthLeft':'months'):'')+'</b><span>'+mapped(o.body)+(o.warning?' · '+T(o.warning):'')+'</span>','message '+(o.read?'seen':''))
   return full?'<div class="dispatch '+(o.pin?'starred':'')+'">'+m+'<div class="tools">'+btn('pin:'+o.uid,o.pin?'★':'☆',o.pin?'on':'')+btn('archive:'+o.uid,o.archive?'↩':T('archive'),'',!o.closed&&!!o.due&&!o.archive)+'</div></div>':m
  }).join('')||empty()
 }
@@ -217,11 +218,30 @@ function trade(){
 function medical(){return grid(panel(T('training'),line(T('load'),opts('load',['−','＝','＋'],s.load))+line(T('training'),opts('training',['rest','3PT','DEF','AST','REB'],s.training))+line(T('training')+' · '+T('auto'),btn('auto',s.auto?'ON':'OFF'))+['scout','medical','coach'].map((k,j)=>line(T(k)+'　Lv.'+s.staff[j],btn('staff:'+j,'＋ $0.20M'))).join('')),panel(T('medical'),s.roster.map(p=>line(pn(p),p.hurt?'＋ '+p.hurt+' D '+(p.treatment?T(p.treatment==='safe'?'safeCare':'fastCare'):btn('rehab:'+p.id,T('safeCare')+' $0.025M')+btn('heal:'+p.id,T('fastCare')+' $0.05M')):meter(p.fatigue))).join('')))}
 function finance(){
  let t=me(s)
- return futureBudget()+grid(panel(T('finance'),line(T('cash'),money(cash(s)))+line(T('cap'),money(payroll(s))+' / '+money(cap(s)))+line(T('price'),opts('price',['—','$15','$30','$45','$60'],s.price))+line(T('sponsor'),opts('sponsor',W.arenas.slice(0,4),s.sponsor))+Object.entries(t.facilities).map(([k,n])=>line(T(k)+'　Lv.'+n,s.builds.some(b=>b.key===k)?s.builds.find(b=>b.key===k).left+'D':btn('facility:'+k,'＋ '+money(n*.35),'',n>=6))).join('')+
- (s.career.clubJob?line('Sports Empire',btn('support','↻')+btn('dividend',T('dividend'),'primary',s.phase!=='off'||s.parentSupport.dividends.some(x=>x.season===s.year)))+coupons():'') ),panel(T('history'),s.ledger.map(([y,d,k,v])=>line(y+' D'+d+'　'+T(k),money(v))).join('')))
+ return futureBudget()+grid(panel(T('finance'),line(T('cash'),money(cash(s)))+line(T('cap'),money(payroll(s))+' / '+money(cap(s)))+line(T('price'),opts('price',['—','$15','$30','$45','$60'],s.price))+line(T('sponsor'),opts('sponsor',W.arenas.slice(0,4),s.sponsor))+Object.entries(t.facilities).map(([k,n])=>line(T(k)+'　Lv.'+n,s.builds.some(b=>b.key===k)?s.builds.find(b=>b.key===k).left+'D':btn('facility:'+k,'＋ '+usd(W.constructionQuote(s,k).due),'',n>=6||!!s.live))).join('')+
+ (s.career.clubJob?parentPanel():'') ),panel(T('history'),s.ledger.map(([y,d,k,v])=>line(y+' D'+d+'　'+T(k),money(v))).join('')))
 }
-function coupons(){return (feed?.coupons||[]).filter(validCoupon).map(c=>line(money(c.amount/1e6),btn('claim:'+feed.coupons.indexOf(c),'✓')+btn('decline:'+feed.coupons.indexOf(c),'×'))).join('')}
-function validCoupon(c){return W.supportEligible(s,c,feed?.issuer?.week)}
+const usd=n=>n.toLocaleString(locale(),{style:'currency',currency:'USD',maximumFractionDigits:0})
+const supportType=c=>T(({sponsor:'groupSponsor',capital:'capital',facility:'facilityFund'})[c.purpose]||'revenue')+(c.facilityKey?' · '+T(c.facilityKey):'')
+function parentPanel(){
+ const ps=s.parentSupport,q=W.dividendQuote(s)
+ return '<h3>Sports Empire</h3><p class="dim">'+T('supportHelp')+'</p>'+
+ line(esc(feed?.issuer?.company||'Sports Empire'),btn('support','↻ '+T('supportRefresh'),'primary',!S.boot))+
+ coupons()+Object.entries(ps.funds).filter(([,n])=>n>0).map(([key,n])=>line(T('facilityFund')+' · '+T(key),usd(n))).join('')+
+ ps.sponsors.map(d=>line(esc(d.company)+' · '+T('groupSponsor')+' '+d.paidYears+'/'+d.years,T('paidSoFar')+' '+usd(d.paid)+' / '+usd(d.total))).join('')+
+ (!s.sandbox?line(T('seasonNet'),usd(q.net))+line(T('cashReserve'),usd(q.reserve))+
+ line(T('autoDividend')+' · 10%',btn('dividend',T('dividend')+' '+usd(q.amount),'',!q.amount||!!s.live||s.phase!=='off')):'')+
+ '<details><summary>'+T('history')+' · Sports Empire</summary>'+
+ ps.receipts.slice().reverse().map(r=>line((r.year||'')+' '+supportType(r),T(r.status==='claimed'?'takeSupport':'rejectSupport')+' · '+usd(r.amount))).join('')+
+ ps.dividends.slice().reverse().map(d=>line(d.season+' '+T('dividend'),usd(d.amount))).join('')+'</details>'
+}
+function coupons(){
+ if(!Array.isArray(feed?.coupons))return ''
+ return feed.coupons.map((c,i)=>W.currentSupport(s,feed,c,feed.issuer?.runId)?
+  line(supportType(c)+' · '+usd(c.amount)+(c.purpose==='sponsor'?' / '+c.years+' '+T('dealYears'):'')+
+  '<br><small>'+T('supportLeft')+' '+(c.expiresWeek-feed.issuer.week)+'</small>',
+  btn('claim:'+i,T('takeSupport'),'primary',!!s.live||!W.canClaim(s,c))+btn('decline:'+i,T('rejectSupport'),'',!!s.live)):'').join('')
+}
 function ntTable(){return !s.nat?empty():table(['','name','OVR',''],W.ntPool(s).map(p=>[pos[p.pos],pn(p),p.rating,btn('call:'+p.id,s.call.includes(p.id)?'●':'○')]))}
 function leaguePage(){
  if(s.role==='national')return panel(T('history'),s.history.map(h=>line(h.year+' · '+country(s.nat),h.national?h.w+' W · '+h.l+' L':'—')).join(''))+panel(T('season'),s.results.map(([d,t,x,w])=>line(dateText(d)+' · '+mapped(t),x+' '+(w?'W':'L'))).join(''),'short')
@@ -289,12 +309,12 @@ function page(){
  case 'league':return (s.legacyDraw?panel(T('legacyDraw'),'!'):'')+worldView()+careerBoard()+(college(s)?admissions():'')+campusArchive()+leaguePage()+reportPage()+cupResults()
  case 'national':return panel(T('national')+' • '+country(s.nat||'KR')+' '+s.call.length+'/12',btn('selectNT',T('auto'))+ntTable())
  case 'review':return review()
- case 'settings':return panel(T('settings')+'　'+S.edition+' · '+T(S.mode)+'　v2.3',careerList()+fileInput()+btn('undo',T('restore'),'',!backup)+btn('new',T('new'))+line('MOD',btn('mod','＋ JSON')+btn('clearMods','↺')+'<input id="modfile" type="file" hidden accept=".json">')+line('MOD',mods.map(x=>esc(x.id)+' '+esc(x.version)).join(', ')||'—'))
+ case 'settings':return panel(T('settings')+'　'+S.edition+' · '+T(S.mode)+'　v2.4',careerList()+fileInput()+btn('undo',T('restore'),'',!backup)+btn('new',T('new'))+line('MOD',btn('mod','＋ JSON')+btn('clearMods','↺')+'<input id="modfile" type="file" hidden accept=".json">')+line('MOD',mods.map(x=>esc(x.id)+' '+esc(x.version)).join(', ')||'—'))
  case 'match':return match()
  }
 }
 function render(){
- cancelAnimationFrame(af);draw?.dispose();draw=null;document.documentElement.lang=lang
+ cancelAnimationFrame(af);draw?.dispose();draw=null;document.documentElement.lang=locale()
  if(!s){setup();return}
  let u=s.role==='national',tabs=['home','inbox','calendar',...(u?[]:['roster']),'tactics',...(u?[]:['market','office','medical','finance']),...(s.nat?['national']:[]),'league','review','settings']
  if(s.live)tabs.splice(2,0,'match')
@@ -319,10 +339,12 @@ function reset(x){marketView='market';search={};routeKey='';routeTeam=lead=-1;me
 function val(id){return $(id)?.value}
 async function action(a){
  let [k,arg]=a.split(':'),j=Number(arg),p=s?.roster.find(x=>x.id===j),q=s?.pool.find(x=>x.id===j),m=s?.live,ok=true,dirty=false
+ if(s&&['approve','passOffer','renew'].includes(k))p??=s.reserve.find(x=>x.id===j)
  if(s&&restricted(k)){toast(T('ineligible'));return}
  if(m&&['hire','release','negotiate','waive','trade','sign','renew','offer','heal','call','selectNT','declare','year','undo'].includes(k)){toast(T('watch'));return}
+ const snapshot=['claim','decline','dividend','year','facility'].includes(k)?structuredClone(s):null
  switch(k){
- case 'tab':if(tab==='match'&&s.live)dirty=true;go(arg);break
+ case 'tab':if(tab==='match'&&s.live)dirty=true;go(arg);if(arg==='finance'&&s.career.clubJob&&S.boot)feed=await S.request('/api/court-support').catch(()=>null);break
  case 'start':if(!guard(slot))return;{const career=W.create(L,clubIndex,role,S.mode==='sandbox',crypto.getRandomValues(new Uint32Array(1))[0],nat)
  if($('newTitle')&&newTitle.trim()&&!W.found(career,newTitle,newColor)){toast(T('invalid'));return}
  reset(career);newTitle='';await persist(slot)};break
@@ -339,7 +361,7 @@ async function action(a){
  case 'assess':dirty=ok=W.assess(s,q);break
  case 'captain':if(p){s.captain=s.captain===j?0:j;dirty=true}break
  case 'shift':{let player=s.roster.find(x=>x.id===focus);if(player&&j>=0&&j<8){player.shifts=(player.shifts||0)^(1<<j);dirty=true}break}
- case 'approval':s.approval=!s.approval;dirty=true;break
+ case 'approval':dirty=ok=W.assignRenewals(s,'approval',!s.approval);break
  case 'approve':case 'passOffer':dirty=ok=W.decideRenewal(s,p,k==='approve');break
  case 'read':s.mail.filter(x=>!x.archive).forEach(x=>x.read=true);dirty=true;break
  case 'watch':W.begin(s);go('match');running=true;dirty=true;break
@@ -362,7 +384,7 @@ async function action(a){
  case 'draftList':filter='draft';position='all';search={};focus=0;break
  case 'autoPick':case 'passPick':if(k==='passPick'&&!confirm(T('passPick')+'?'))return;dirty=ok=W.passDraft(s,k==='autoPick');focus=0;break
  case 'buySwap':if(confirm(T('swapRight')+'?'))dirty=ok=W.buySwap(s,s.teams.filter(t=>t.id!==s.teamId)[rotation]);break
- case 'year':if(s.draft?.order.slice(s.draft.cursor).some(x=>!x.done&&x.owner===s.teamId)&&!confirm(T('autoPick')+'?'))return;W.rollover(s);go('home');dirty=true;break
+ case 'year':if(s.approval&&s.delegate){W.delegate(s);if(W.expiring(s).some(p=>p.review)&&!confirm(T('reviewWarning'))){go('office');dirty=true;break}}if(s.draft?.order.slice(s.draft.cursor).some(x=>!x.done&&x.owner===s.teamId)&&!confirm(T('autoPick')+'?')){s=snapshot;render();return}W.rollover(s);backup=feed=null;go('home');dirty=true;break
  case 'alum':go('roster');focus=j;break
  case 'player':focus=j;break
  case 'section':marketView=arg;focus=0;break
@@ -397,7 +419,7 @@ async function action(a){
  case 'talk':case 'promise':dirty=ok=W.talk(s,p,k==='promise');break
  case 'posneed':go('market');position=pos[j];filter='all';focus=0;break
  case 'staff':if(cash(s)>=.2&&s.staff[j]<5){s.staff[j]++;s.trainingBase[j]=s.staff[j];W.ledger(s,-.2,'training');dirty=true}else ok=false;break
- case 'facility':dirty=ok=W.construct(s,arg);break
+ case 'facility':dirty=ok=W.construct(s,arg);if(ok)backup=null;break
  case 'changeTeam':if(confirm(T('changeTeam'))){backup=structuredClone(s);dirty=ok=W.changeTeam(s,arg);if(ok){rotation=0;go('home')}}break
  case 'press':ok=dirty=W.press(s,j,val('quote'));break
  case 'hire':{let a=W.staffPool.find(x=>x.id===j);if(W.employee(s,a.job)&&!confirm(T('replace')+'?'))return;ok=W.hire(s,j);dirty=ok;break}
@@ -412,17 +434,17 @@ async function action(a){
  case 'call':{let id=Number.isFinite(j)?j:arg;if(s.call.includes(id))s.call=s.call.filter(i=>i!==id);else if(s.call.length<12)s.call.push(id);else ok=false;dirty=true;break}
  case 'support':feed=S.boot?await S.request('/api/court-support'):null;if(!coupons())toast(T('empty'));break
  case 'claim':case 'decline':{
-  const old=feed?.coupons?.[j]
+  const old=feed?.coupons?.[j],issuer=feed?.issuer?.runId
   feed=S.boot?await S.request('/api/court-support'):null
-  const current=feed?.coupons?.find(x=>x.id===old?.id&&x.amount===old.amount&&x.purpose===old.purpose)
-  dirty=ok=W.paySupport(s,current,feed?.issuer?.week,k==='claim')
+  const current=W.currentSupport(s,feed,old,issuer)
+  dirty=ok=W.paySupport(s,current,feed?.issuer?.week,k==='claim',feed?.issuer?.company)
   if(ok)backup=null
   break
  }
  case 'dividend':dirty=ok=W.dividend(s);if(ok)backup=null;break
  }
  if(!ok)toast(T('ineligible'))
- if(dirty)await persist()
+ if(dirty)try{await persist()}catch(err){if(snapshot){s=snapshot;render()}throw err}
  render()
 }
 let busy=false
@@ -464,7 +486,7 @@ root.onchange=async e=>{
  if(id==='jobFilter'){jobFilter=v;staffPage=0}
  if(id==='regionFilter'){regionFilter=v;staffPage=0}
  if(id==='jersey'&&!W.renumber(s,s.roster.find(p=>p.id===focus),+v))toast(T('ineligible'))
- if(id==='delegate'||id==='limit')s[id]=+v
+ if(['noticeLead','delegate','limit'].includes(id)&&!W.assignRenewals(s,id,+v))toast(T('ineligible'))
  if(['region','age','roleFit','costMax','filter','pos'].includes(id))focus=0
  if(['region','age','roleFit','costMax'].includes(id))search[id]=v
  if(id==='routeKey'){routeKey=v;routeTeam=-1}
@@ -503,7 +525,17 @@ function office(){
  }).join('')
  let list=W.staffPool.filter(a=>(jobFilter==='all'||a.job===+jobFilter)&&(regionFilter==='all'||regionFilter===a.region))
  let pages=Math.max(1,Math.ceil(list.length/16));staffPage=Math.min(pages-1,staffPage)
- let management=college(s)?'':panel(T('delegate'),line(T('approval'),btn('approval',s.approval?'ON':'OFF'))+s.roster.filter(p=>p.review).map(p=>line(pn(p)+' · '+money(p.review.rate*p.salary),btn('approve:'+p.id,T('approve'))+btn('passOffer:'+p.id,T('passOffer')))).join('')+line(T('renew'),sel('delegate',options,s.delegate))+line(T('limit'),sel('limit',[3,5,7,10,15].map(x=>[x,'+'+x+'%']),s.limit))+line(T('expiring')+'　'+s.roster.filter(p=>p.years===1&&!p.reserve).length,btn('negotiate',T('negotiate'),'primary',!s.delegate||!!s.live))+'<p class="dim">'+T('hint')+'</p>')
+ const due=W.expiring(s)
+ let management=college(s)?'':panel(T('delegate'),
+ line(T('noticeLead'),sel('noticeLead',[[0,T('noticeDefault')],...options.slice(1)],s.noticeLead))+
+ '<p class="dim">'+T('noticeHelp')+'</p>'+
+ line(T('renew'),sel('delegate',options,s.delegate))+line(T('limit'),sel('limit',[3,5,7,10,15].map(x=>[x,'+'+x+'%']),s.limit))+
+ line(T('approval'),btn('approval',s.approval?'ON':'OFF',s.approval?'on':''))+
+ line(T('expiring')+'　'+due.length,btn('negotiate',T('negotiate'),'primary',!s.delegate||!!s.live||!due.length))+
+ '<p class="dim">'+T('hint')+'</p>'+due.map(p=>line(pn(p)+(s.reserve.includes(p)?' · '+T('reserve'):'')+'<br>'+money(p.salary)+
+ (p.review?' → '+money(p.review.rate*p.salary):p.held?' · '+T(p.held):p.defer===s.year?' · '+T('passOffer'):''),
+ p.review?btn('approve:'+p.id,T('approve'),'primary',!!s.live)+btn('passOffer:'+p.id,T('passOffer'),'',!!s.live):
+ btn('renew:'+p.id,T('renew')+' '+money(p.salary*(p.rfa||(p.option?1.03:1.08))),'',!!s.live))).join(''))
  return grid(panel(T('office')+'　'+money(cash(s)),members),management)+
  (s.approvals.length?panel(T('delegate')+' · '+T('history'),s.approvals.map(r=>line(r.year+' D'+r.day+' · '+pn({name:r.name,id:r.player}),pn(W.staffPool.find(a=>a.id===r.agent)||{name:'—'})+' · '+T(r.decision)+' +'+Math.round((r.rate-1)*100)+'%')).join(''),'short'):'')+panel(T('hire')+' · '+list.length,
  `<div class="tools">${sel('jobFilter',['all',...roles.map((k,i)=>[i,T(k)])],jobFilter)}${sel('regionFilter',['all',...[...new Set(W.staffPool.map(a=>a.region))].sort().map(k=>[k,country(k)])],regionFilter)}${btn('prev','←','',!staffPage)}${staffPage+1} / ${pages}${btn('more','→','',staffPage+1===pages)}</div>`+
@@ -653,8 +685,8 @@ function worldView(){
 }
 function rulesCard(){
  const b=W.limits(s.year),r=W.krBudget(s)
- const exact=n=>'$'+n.toLocaleString(lang,{maximumFractionDigits:3})+'M'
- const won=n=>'₩'+Math.round(n*1400*1e6).toLocaleString(lang)
+ const exact=n=>'$'+n.toLocaleString(locale(),{maximumFractionDigits:3})+'M'
+ const won=n=>'₩'+Math.round(n*1400*1e6).toLocaleString(locale())
  return line('26F · '+s.year,T(s.year>2026?'projected':'simRules'))+
  (s.l==='US'?line(T('cap')+' / '+T('tax'),exact(b.cap)+' / '+exact(b.tax))+
  line(T('apron')+' 1 / 2',exact(b.first)+' / '+exact(b.second))+
@@ -671,8 +703,8 @@ function nilCard(p){
  if(!o)return ''
  const action=o.stage==='proposal'?'nilAccept':o.stage
  const label=['fileNIL','nilAccept','appearance'].includes(action)&&s.phase==='regular'?btn(action+':'+p.id,T(action),'primary',action==='appearance'&&!!p.hurt):T(o.stage)
- return line('NIL · '+esc(W.arenas[o.sponsor]),'$'+o.amount.toLocaleString(lang)+' · '+label)+
- line(T('nilPaid'),'$'+(p.nilIncome||0).toLocaleString(lang)+(o.due&&!o.paid&&o.stage!=='lapsed'?' · D'+(o.due+1):''))
+ return line('NIL · '+esc(W.arenas[o.sponsor]),'$'+o.amount.toLocaleString(locale())+' · '+label)+
+ line(T('nilPaid'),'$'+(p.nilIncome||0).toLocaleString(locale())+(o.due&&!o.paid&&o.stage!=='lapsed'?' · D'+(o.due+1):''))
 }
 function foreignCard(l,g,teams){
  const t=teams.find(t=>t.i===foreignClub)||teams[0]
@@ -697,7 +729,7 @@ function restricted(k){
 }
 function lockedInput(k){
  if(['price','sponsor'].includes(k))return !W.permitted(s,'budget')
- if(['delegate','limit'].includes(k))return !W.permitted(s,'market')
+ if(['noticeLead','delegate','limit'].includes(k))return !W.permitted(s,'market')
  if(/^(min-|plan-|stagger|individual|mentor|job$|training$|load$)/.test(k))return !W.permitted(s,'bench')
  return false
 }
