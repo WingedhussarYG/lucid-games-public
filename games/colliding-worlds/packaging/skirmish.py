@@ -15,8 +15,7 @@ def map_source(destination):
     dest = Path(destination).resolve()
     dest.mkdir(parents=True, exist_ok=False)
     for path in ROOT.glob('*.go'):
-        if path.name != 'm066_public_landmarks.go':  # obsolete geometric stand-ins
-            shutil.copyfile(path, dest / path.name)
+        shutil.copyfile(path, dest / path.name)
     for name in ('go.mod', 'go.sum'):
         shutil.copyfile(ROOT / name, dest / name)
     for name in ('vendor', 'testdata', 'assets', 'web'):
