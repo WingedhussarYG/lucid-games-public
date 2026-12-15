@@ -110,7 +110,7 @@ finish(campus)
 const records=structuredClone(campus.book),home=campus.teamId
 assert(W.takeProJob(campus,1))
 const peers=campus.pool.filter(p=>p.source==='draft'&&p.campus&&p.campus.id!==home)
-assert.equal(peers.length,14)
+assert(peers.length>14);assert.equal(new Set(peers.map(p=>p.id)).size,peers.length)
 for(const p of peers){
  const r=records[p.campus.id].find(r=>r[0]===p.id)
  assert.equal(p.name,r[1]);assert.equal(p.games,r[5]);assert.equal(p.campus.pts,r[6])

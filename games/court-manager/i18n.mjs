@@ -368,3 +368,37 @@ autoDividend|시즌 전환 시 자동 배당|Automatic dividend at season end|�
 supportLeft|남은 주|Weeks left|残り週|剩余周数|Semanas restantes|Restwochen|Semaines restantes
 paidSoFar|누적 지급액|Paid to date|支払済額|累计支付|Pagado|Bisher gezahlt|Déjà versé
 `.trim().split('\n')){const [key,...values]=row.split('|');dict[key]=values}
+
+for(const row of `usDraw|16팀 가중 추첨 · 2차 역순|16-team weighted lottery · reverse R2|16チーム加重抽選・2巡目逆順|16队加权抽签 · 次轮倒序|Sorteo de 16 · R2 inversa|16er-Lotterie · R2 umgekehrt|Tirage pondéré à 16 · R2 inversé
+krDraw|2단계 추첨 · 교차 순서|Two-stage lottery · snake order|2段階抽選・折返し|两轮抽签 · 蛇形|Dos sorteos · serpentina|Zweistufige Lotterie · Schlangenfolge|Double tirage · serpentin
+equalDraw|균등 추첨 · 교차 순서|Equal odds · snake order|均等抽選・折返し|均等抽签 · 蛇形|Sorteo uniforme · serpentina|Gleiche Chancen · Schlangenfolge|Tirage uniforme · serpentin
+jpDraw|상위 3순위 추첨 · 교차 순서|Top-three lottery · snake order|上位3枠抽選・折返し|前三抽签 · 蛇形|Sorteo de tres · serpentina|Top-3-Lotterie · Schlangenfolge|Tirage des trois premiers · serpentin
+cnDraw|가중 추첨 · 이후 역순|Weighted lottery · reverse standings|加重抽選・順位の逆順|加权抽签 · 逆序|Sorteo ponderado · orden inverso|Gewichtete Lotterie · umgekehrte Tabelle|Tirage pondéré · classement inversé
+reverseDraw|성적 역순|Reverse standings|成績逆順|战绩倒序|Clasificación inversa|Umgekehrte Tabelle|Classement inversé
+openClass|신인 자유 영입|Open rookie signings|新人自由契約|新人自由签约|Fichajes libres|Freie Verpflichtungen|Recrutement libre
+aiOffer|타 구단 영입 제안|Incoming trade offers|他クラブからの提案|其他球队报价|Ofertas recibidas|Eingehende Angebote|Offres reçues
+offerPart|거래 자산|Trade asset|交換資産|交易资产|Activo|Gegenwert|Actif
+tradeDesk|다자 거래 협상|Multi-team trades|複数クラブ交渉|多方交易|Traspasos múltiples|Mehrparteientausch|Échanges multiples
+journey|선수 경력|Career timeline|選手歴|球员生涯|Trayectoria|Karriereverlauf|Parcours
+relationships|선수 관계|Team chemistry|選手関係|队友关系|Química|Teamchemie|Cohésion
+adapt|언어 적응|Language proficiency|言語適応|语言适应|Idioma|Sprache|Langue
+tutor|언어 수업|Language classes|語学研修|语言课程|Clases de idioma|Sprachkurs|Cours de langue
+mediate|관계 중재|Mediate|仲裁|调解|Mediar|Vermitteln|Médiation
+conflict|선수 간 갈등|Locker room conflict|選手間の対立|更衣室冲突|Conflicto|Konflikt|Conflit
+ankle|발목|Ankle|足首|脚踝|Tobillo|Knöchel|Cheville
+knee|무릎|Knee|膝|膝盖|Rodilla|Knie|Genou
+hamstring|햄스트링|Hamstring|ハムストリング|腘绳肌|Isquiotibiales|Oberschenkel|Ischio-jambiers
+wrist|손목|Wrist|手首|手腕|Muñeca|Handgelenk|Poignet
+back|허리|Lower back|腰|腰部|Zona lumbar|Rücken|Lombaires
+standardPlan|기본 재활|Basic rehab|基本リハビリ|基础康复|Rehabilitación|Reha|Rééducation
+mobility|가동 범위 회복|Mobility|可動域|活动度|Movilidad|Mobilität|Mobilité
+strengthPlan|근력 강화|Strength training|筋力強化|力量训练|Fuerza|Krafttraining|Renforcement
+skill|볼 감각 회복|Ball handling|ボール感覚|球感训练|Manejo de balón|Ballgefühl|Maniement du ballon
+rehabPhase|기능 회복|Reconditioning|機能回復|恢复训练|Readaptación|Aufbau|Réathlétisation
+sentiment|장기 팬 여론|Long-term fan sentiment|長期ファン評価|长期球迷评价|Opinión a largo plazo|Langfristige Fanstimmung|Opinion à long terme
+fan_local|지역 팬|Local fans|地元ファン|本地球迷|Afición local|Lokale Fans|Public local
+fan_core|핵심 팬|Core fans|コア層|核心球迷|Seguidores fieles|Stammfans|Fidèles
+fan_results|성적 중시 팬|Results-focused fans|成績重視層|战绩型球迷|Seguidores exigentes|Erfolgsorientierte Fans|Public exigeant
+fan_trust|발언 신뢰도|Credibility|発言の信頼度|发言可信度|Credibilidad|Glaubwürdigkeit|Crédibilité`.split('\n')){
+ const [key,...values]=row.split('|');dict[key]=values
+}

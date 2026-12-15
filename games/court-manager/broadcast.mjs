@@ -7,14 +7,16 @@ export function advertising(m){
  const key=nation==='TP'?'TW':nation
  const pool=localNames[key]||brands.filter(r=>key==='KR'?r[0]==='KOR':/^[A-Za-z]/.test(r[1])).map(r=>r[1])
  const offset=(m.adSeed??0)+Math.floor(m.events.length/4)
- return {label:headlines[key]||headlines.US,left:pool[offset%pool.length],right:pool[(offset+5)%pool.length],tone:offset%4}
+ const signed=!m.nt&&m.l!=='N'&&m.partners?.length?m.partners:[]
+ const live=signed.length?signed[offset%signed.length]:null
+ return {label:headlines[key]||headlines.US,left:live||pool[offset%pool.length],right:pool[(offset+5)%pool.length],tone:offset%4}
 }
 
 const bound=(x,a,b)=>Math.max(a,Math.min(b,x))
 const ease=t=>{t=bound(t,0,1);return t*t*(3-2*t)}
 const mix=(x,y,t)=>x+(y-x)*t
 // Compute the same possession in metres for the overhead and sideline views.
-export function frame(m,e,u){
+function formation(m,e,u){
  const a=e?.a??m.ball,sign=a?-1:1,i=e?.i??1,h=e?.h??0,x=e?.x??6*sign,z=e?.z??1
  const [attack,defence]=e?.scheme||[0,0],rush=e?.rush||attack===4
  const five=e?.five||m.five,player=(k,j)=>m.players[k][five[k][j]]
@@ -64,20 +66,102 @@ export function frame(m,e,u){
    r[2]=bound(r[2]+dz*amount*f,-7.04,7.04)
   }
  }
- const p=pts[a*5+i],q=pts[a*5+h]
- const f=ease((u-.215)/.215),t=bound((u-.56)/.32,0,1)
- let ball=[mix(q[0],p[0],f)+.22*sign,u<.215?.2+Math.abs(Math.cos(u*29))*1.03:1.22+f*(p[1]+1.1)+.42*Math.sin(f*Math.PI),mix(q[2],p[2],f)]
- if(e?.event==='steal'||e?.event==='turnover'){
-  const r=pts[5*(1-a)+(mark<0?i:mark)],b=ease((u-.45)/.44)
-  ball=[mix(p[0],r[0],b),1.25-Math.sin(b*Math.PI),mix(p[2],r[2],b)]
- }else if(t&&e&&(e.shot||e.fta)){
-  const release=2.36+Math.min(.55,(player(a,i)?.height||190)/400)
-  const apex=3.9+Math.hypot(12.4*sign-x,z)*.19
-  ball=[mix(x,12.4*sign,t),mix(release,3.05,t)+4*(apex-(release+3.05)/2)*t*(1-t),z*(1-t)]
-  if(u>.88){
-   const b=(u-.88)/.12,r=e.rebound?pts[5*e.rebound[0]+e.rebound[1]]:[12.4*sign,0,0]
-   ball=[mix(12.4*sign,r[0],b),3.05-(e.rebound?1.02:2.75)*b*b+(e.rebound?.31:0)*Math.sin(b*Math.PI),r[2]*b]
+ return pts
+}
+
+// Fixed physical time steps keep contact resolution independent of playback rate and camera.
+const trajectories=new WeakMap(),steps=108
+const interpolate=(a,b,t)=>a.map((x,k)=>mix(x,b[k],t))
+function solve(m,e){
+ const a=e.a,sign=a?-1:1,players=e.five.flatMap((f,k)=>f.map(i=>m.players[k][i]))
+ const duration=Math.max(5.4,Math.min(9.5,e.elapsed||7))
+ const dt=duration/steps,v=players.map(()=>[0,0,0]),prev=m.events[m.events.indexOf(e)-1]
+ const old=prev&&trajectories.get(prev)
+ let pts=formation(m,e,0)
+ if(old)pts=players.map((p,j)=>old.end.get(p.id)?.slice()||pts[j])
+ const path=[]
+ for(let n=0;n<=steps;n++){
+  const target=formation(m,e,Math.min(1,(n+3)/steps))
+  for(const [j,p] of pts.entries()){
+   const top=4.8+(players[j].speed||60)*.04,dx=target[j][0]-p[0],dz=target[j][2]-p[2]
+   const gain=Math.min(7,top/Math.max(.001,Math.hypot(dx,dz)))
+   const ax=dx*gain-v[j][0],az=dz*gain-v[j][2],acc=Math.min(1,dt*10/Math.max(.001,Math.hypot(ax,az)))
+   v[j][0]+=ax*acc;v[j][2]+=az*acc
+   p[0]+=dt*v[j][0];p[2]+=dt*v[j][2]
+   p[1]=target[j][1]
   }
+  for(let pass=0;pass<4;pass++)for(let j=0;j<10;j++)for(let k=j+1;k<10;k++){
+   const p=pts[j],q=pts[k],dx=p[0]-q[0],dz=p[2]-q[2],d=Math.hypot(dx,dz)
+   if(d>=.78)continue
+   const nx=d?dx/d:1,nz=d?dz/d:0
+   const w=(players[k].power+50)/(players[k].power+players[j].power+100)||.5
+   const impulse=Math.max(0,(v[k][0]-v[j][0])*nx+(v[k][2]-v[j][2])*nz)
+   for(const [index,bias] of [[j,w],[k,w-1]]){
+    pts[index][0]+=nx*(.78-d)*bias;pts[index][2]+=nz*(.78-d)*bias
+    v[index][0]+=nx*impulse*bias;v[index][2]+=nz*impulse*bias
+   }
+  }
+  for(const p of pts){p[0]=bound(p[0],-13.52,13.52);p[2]=bound(p[2],-7.06,7.06)}
+  path.push(pts.map(p=>p.slice()))
  }
- return {pts,ball,sign}
+ const at=(u,j)=>path[Math.round(steps*u)][j]
+ const hand=(u,j,y)=>{const [x,h,z]=at(u,j);return [x+.16*sign,y+h,z]}
+ const shooter=5*a+e.i,handler=5*a+e.h
+ const start=hand(.56,shooter,(players[shooter].height||195)/100+.36)
+ const rim=[12.4*sign,3.05,0],made=e.pts-e.ft>0||!e.shot&&e.ft>0
+ const board=made&&Math.abs(start[0])>9&&Math.abs(start[2])>1
+ const end=e.event==='block'?hand(.64,5*(1-a)+Math.max(0,e.five[1-a].findIndex(j=>m.players[1-a][j].id===e.def)),2.42):
+  board?[12.79*sign,3.42,.12*Math.sign(start[2])]:made?rim:[12.2*sign,3.1,Math.sign(start[2]||1)*.13]
+ const release=.56,impact=e.event==='block'?.65:board?.78:.84
+ const ball=[]
+ for(let n=0;n<=steps;n++){
+  const u=n/steps,pos=path[n][shooter],h=path[n][handler]
+  let b
+  if(u<.215){
+   const phase=u/.215*2%1
+   b=[h[0]+.2*sign,.12+1.04*(1-(phase*2-1)**2),h[2]]
+  }else if(u<.43)b=arc(hand(.215,handler,1.16),hand(.43,shooter,1.48),(u-.215)/.215,.44)
+  else if(e.event==='turnover'||e.event==='steal'){
+   const def=5*(1-a)+Math.max(0,e.five[1-a].findIndex(j=>m.players[1-a][j].id===e.def))
+   const t=ease((u-.43)/.43)
+   b=interpolate(hand(.43,shooter,1.48),hand(u,def,1.1),t);b[1]-=Math.sin(t*Math.PI)*1.04
+  }else if(u<release)b=interpolate(hand(.43,shooter,1.48),start,ease((u-.43)/.13))
+  else if(!e.shot&&!e.fta)b=hand(u,shooter,1.35)
+  else if(u<impact)b=arc(start,end,(u-release)/(impact-release),e.event==='block'?.27:.76+Math.hypot(start[0]-end[0],start[2]-end[2])*.066)
+  else if(made){
+   if(u<.84)b=arc(end,rim,(u-impact)/(.84-impact),.18)
+   else{
+    const t=(u-.84)/.16
+    b=[rim[0]-.27*sign*t,Math.max(.12,3.05-4.905*(t*.78)**2),0]
+   }
+  }else{
+   const r=e.rebound?5*e.rebound[0]+e.rebound[1]:handler
+   b=arc(end,hand(1,r,1.65),(u-impact)/(1-impact),e.event==='block'?.52:.9)
+  }
+  if(old&&u<.1)b=interpolate(old.ball[steps],b,ease(u/.1))
+  ball.push(b)
+ }
+ return {path,ball,end:new Map(players.map((p,j)=>[p.id,path[steps][j]]))}
+}
+function arc(start,end,t,seconds){
+ const point=interpolate(start,end,t)
+ point[1]+=4.905*seconds*seconds*t*(1-t)
+ return point
+}
+export function frame(m,e,u){
+ if(!e)return {pts:formation(m,e,0),ball:[0,1.1,0],sign:m.ball?-1:1}
+ if(!trajectories.has(e))trajectories.set(e,solve(m,e))
+ const {path,ball}=trajectories.get(e),t=bound(u,0,1)*steps,n=Math.min(steps-1,Math.floor(t))
+ return {pts:path[n].map((p,j)=>interpolate(p,path[n+1][j],t-n)),ball:interpolate(ball[n],ball[n+1],t-n),sign:e.a?-1:1}
+}
+export function reaction(m,e,u,j){
+ if(!e)return 0
+ const team=j%6===2?1:0,defensive=['block','steal'].includes(e.event)
+ const fav=defensive?1-e.a:e.pts?e.a:e.rebound?.[0]
+ if(fav===undefined)return 0
+ const seed=((j*157+e.q*41+e.left*3)%389)/389
+ const close=Math.abs(e.score[0]-e.score[1])<6&&e.q>=4
+ const delay=(defensive?.61:.81)+seed*.12
+ const amplitude=(.46+seed*.54)*(close||e.three?1:.73)*(j%6>=3?.62:1)
+ return (team===fav?1:-.38)*amplitude*ease((u-delay)*13)
 }
