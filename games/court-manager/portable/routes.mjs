@@ -27,6 +27,7 @@ export async function dispatch(req){
  const {env:{DB,BUCKET,PARENT_SUPPORT},mode}=globalThis.__portableContext.getStore()
  const user='portable-'+mode,u=new URL(req.url),slot=Number(u.searchParams.get('slot'))
  const json=(o,code=200)=>new Response(JSON.stringify(o),{status:code,headers:{'Content-Type':'application/json'}})
+ if(u.pathname==='/api/court-history')return historyRoute(req,mode,DB,BUCKET,json)
  if(u.pathname==='/api/court-support')return json(await PARENT_SUPPORT?.()||null)
  if(u.pathname!=='/api/court')return json({},404)
  if(!slot&&req.method==='GET')return json((await DB.prepare('SELECT * FROM career_saves WHERE owner_id=? ORDER BY slot').bind(user).all()).results.map(row=>({...JSON.parse(row.summary),slot:row.slot,rev:row.revision})))
@@ -50,4 +51,42 @@ export async function dispatch(req){
   try{await BUCKET.delete(old.object_key)}catch{}
  }
  return json({rev:id})
+}
+
+// Isolated from launcher slots. The same route runs against local SQLite and the web bridge.
+export async function fingerprint(s){
+ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(s)))
+ return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('')
+}
+async function historyRoute(req,mode,DB,BUCKET,json){
+ const scope=edition+'-'+mode
+ await DB.prepare('CREATE TABLE IF NOT EXISTS court_history (scope TEXT, id TEXT, meta TEXT, PRIMARY KEY(scope,id))').run()
+ const u=new URL(req.url),id=u.searchParams.get('id')
+ if(req.method==='GET'&&!id){
+  const rows=await DB.prepare('SELECT meta FROM court_history WHERE scope=?').bind(scope).all()
+  return json(rows.results.map(r=>JSON.parse(r.meta)))
+ }
+ if(id){
+  const row=await DB.prepare('SELECT meta FROM court_history WHERE scope=? AND id=?').bind(scope,id).first()
+  if(!row)return json({},404)
+  const key='court-history/'+scope+'/'+id+'.json'
+  if(req.method==='POST'&&(await req.json()).remove===true){
+   await DB.prepare('DELETE FROM court_history WHERE scope=? AND id=?').bind(scope,id).run()
+   await BUCKET.delete(key);return json({ok:true})
+  }
+  if(req.method!=='GET')return json({},400)
+  const file=await BUCKET.get(key)
+  if(!file)return json({},404)
+  return json(JSON.parse(new TextDecoder().decode(await file.arrayBuffer())))
+ }
+ if(req.method!=='POST')return json({},400)
+ const {state,meta}=await req.json()
+ try{validatePortableState(state)}catch{return json({},400)}
+ if(!meta||state.sandbox!==(mode==='sandbox')||state.slot!==meta.slot||meta.digest!==await fingerprint(state))return json({},409)
+ meta.id=crypto.randomUUID()
+ const key='court-history/'+scope+'/'+meta.id+'.json'
+ await BUCKET.put(key,JSON.stringify(state))
+ try{await DB.prepare('INSERT INTO court_history(scope,id,meta) VALUES(?,?,?)').bind(scope,meta.id,JSON.stringify(meta)).run()}
+ catch(err){await BUCKET.delete(key);throw err}
+ return json(meta)
 }

@@ -402,3 +402,36 @@ fan_results|성적 중시 팬|Results-focused fans|成績重視層|战绩型球�
 fan_trust|발언 신뢰도|Credibility|発言の信頼度|发言可信度|Credibilidad|Glaubwürdigkeit|Crédibilité`.split('\n')){
  const [key,...values]=row.split('|');dict[key]=values
 }
+for(const row of `detailed|상세 시뮬레이션 리그|Detailed leagues|詳細シミュレーション|详细模拟联赛|Ligas detalladas|Detaillierte Ligen|Ligues détaillées
+dual|국내·광역 이중 등록|Domestic and regional entry|国内・広域二重登録|国内及跨区双注册|Doble inscripción|Doppelmeldung|Double inscription
+opening|개막 전 등록|Preseason enrollment|開幕前登録|赛前登记|Inscripción de pretemporada|Vor Saisonbeginn|Inscription avant saison
+pyramid|승강제|Promotion and relegation|昇降格|升降级|Ascenso y descenso|Auf- und Abstieg|Montée et relégation
+pyramidRule|최하위 강등 · 2부 우승 승격|Last place down · Division II champion up|最下位降格・2部優勝昇格|末位降级，次级冠军升级|Baja el último y sube el campeón|Letzter steigt ab, Meister steigt auf|Dernier relégué, champion promu
+lowerYear|2부는 자동 진행 · 승격 시 직접 운영 재개|Division II runs automatically until promotion|2部は昇格まで自動進行|次级联赛自动模拟至升级|Segunda división automática hasta ascender|Liga II läuft bis zum Aufstieg automatisch|D2 automatique jusqu’à la montée
+promoted|승격|Promoted|昇格|升级|Ascenso|Aufstieg|Montée
+relegated|강등|Relegated|降格|降级|Descenso|Abstieg|Relégation
+takeLeague|배경 리그 직접 운영 전환|Take over a background league club|背景リーグのクラブに就任|接管背景联赛球队|Dirigir otro club|Club einer Hintergrundliga übernehmen|Prendre un club d’une ligue simulée
+sendDown|육성 파견|Development assignment|育成派遣|下放培养|Cesión formativa|Förderleihe|Prêt de formation
+recall|콜업|Call up|呼び戻す|召回|Repescar|Zurückholen|Rappeler
+youthCup|연령별 대표팀 대회|Youth national tournaments|年代別代表大会|青年国家队赛事|Selecciones juveniles|Jugendländerspiele|Sélections de jeunes
+priority|우선 소집|Priority call-ups|優先招集|优先征召|Convocatoria prioritaria|Vorrangige Berufung|Sélection prioritaire
+passes|시즌권 판매|Season ticket sales|年間券販売|季票销售|Venta de abonos|Dauerkartenverkauf|Vente d’abonnements
+seatShare|시즌권 배정 비율|Seat allocation|座席枠|席位比例|Cupo de asientos|Sitzplatzanteil|Quota de places
+discount|할인율|Discount|割引率|折扣|Descuento|Rabatt|Remise
+passIncome|시즌권 정산|Ticket revenue earned|年間券精算|季票结算|Ingresos por abonos|Abgerechnete Erlöse|Recettes acquises
+passRefund|시즌권 환불|Season ticket refund|年間券返金|季票退款|Reembolso de abonos|Erstattung|Remboursement
+prepaid|시즌권 선수금|Unearned ticket revenue|年間券前受金|季票预收款|Anticipos|Vorauszahlungen|Avances reçues
+authorize|고액 지출 결재|Spending approvals|高額支出決裁|大额支出审批|Aprobación de gastos|Ausgabenfreigabe|Approbation des dépenses
+threshold|결재 기준액 이상|Approval required at|決裁基準額|审批起点|Importe mínimo|Freigabe ab|Seuil d’approbation
+awaiting|결재 대기|Pending approval|決裁待ち|待审批|Pendiente|Ausstehend|En attente
+approvedCost|집행 완료|Paid|支出済み|已支付|Pagado|Bezahlt|Payé
+facility|시설 공사|Construction|施設工事|设施建设|Obras|Bau|Travaux
+extendStaff|스태프 계약 연장|Staff extension|スタッフ契約延長|员工续约|Renovación del personal|Verlängerung|Prolongation du personnel
+restoreDate|시점별 복원|Restore a checkpoint|時点別復元|按时间恢复|Restaurar una copia|Stand wiederherstellen|Restaurer une sauvegarde
+checkpoint|수동 백업|Manual backup|手動保存|手动备份|Copia manual|Manuelle Sicherung|Copie manuelle
+safety|덮어쓰기 전 원본|Before overwrite|上書き前|覆盖前|Antes de sobrescribir|Vor dem Überschreiben|Avant remplacement
+weekly|주간 자동 백업|Weekly backup|週次保存|每周备份|Copia semanal|Wochensicherung|Copie hebdomadaire
+deletePoint|이 백업만 삭제|Delete this backup|このバックアップを削除|删除此备份|Eliminar esta copia|Diese Sicherung löschen|Supprimer cette copie
+historyError|백업 오류 · 현재 저장을 내보내세요|Backup failed. Export the current save.|保存エラー。現在のデータを書き出してください|备份失败，请导出当前存档|Error de copia. Exporta la partida.|Sicherung fehlgeschlagen. Spielstand exportieren.|Échec de la copie. Exportez la partie.`.split('\n')){
+ const [key,...values]=row.split('|');dict[key]=values
+}
