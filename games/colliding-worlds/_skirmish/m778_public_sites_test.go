@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-// 2.5.2-public.26 (602e0e6)의 공개판 전용 지형과 배치.
+// 2.5.2-public.25 (602e0e6)의 공개판 전용 지형과 배치.
 // 건물 표식과 점유 칸도 검사하므로 모형의 세부 묘사를 늘려도 지도가 바뀔 수 없다.
 func TestSkirmishPublicCartography(t *testing.T) {
 	tacLoad()
