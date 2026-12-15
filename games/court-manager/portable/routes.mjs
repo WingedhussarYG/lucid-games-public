@@ -5,6 +5,17 @@ export function validatePortableState(s){
  const persons=[...s.roster,...s.reserve,...s.pool]
  if(new Set(persons.map(p=>p.id)).size!==persons.length||persons.some(p=>!Number.isSafeInteger(p.id)||!Number.isFinite(p.salary)||p.salary<0))throw Error('Invalid contract')
  if(s.parentSupport){
+  const {funds,sponsors,books,receipts}=s.parentSupport
+  const amount=n=>Number.isSafeInteger(n)&&n>=0
+  if(funds!==undefined&&(!funds||typeof funds!=='object'||Array.isArray(funds)||Object.entries(funds).some(([k,n])=>!['gym','clinic','arena'].includes(k)||!amount(n))))throw Error('Invalid facility fund')
+  if(books&&(!Number.isSafeInteger(books.net)||!amount(books.costs)||!Number.isInteger(books.year)||books.year>s.year))throw Error('Invalid season result')
+  if(sponsors!==undefined){
+   if(!Array.isArray(sponsors)||new Set(sponsors.map(d=>d.id)).size!==sponsors.length)throw Error('Invalid sponsorship')
+   for(const d of sponsors){
+    if(![2,3,4,5].includes(d.years)||!amount(d.total)||!Number.isInteger(d.lastYear)||d.lastYear>s.year||!amount(d.paidYears)||!d.paidYears||d.paidYears>d.years||
+       d.paid!==(d.paidYears===d.years?d.total:Math.floor(d.total/d.years)*d.paidYears)||!receipts.some(r=>r.id===d.id&&r.status==='claimed'&&r.purpose==='sponsor'&&r.amount===d.total))throw Error('Invalid installment')
+   }
+  }
   for(const rows of [s.parentSupport.receipts,s.parentSupport.dividends])if(!Array.isArray(rows)||new Set(rows.map(o=>o.id)).size!==rows.length||rows.some(o=>typeof o.id!=='string'||!Number.isSafeInteger(o.amount)||o.amount<=0))throw Error('Invalid settlement')
  }
  if(s.live&&(!s.live.players||!s.live.events||!s.live.five.every(f=>f.length===5&&new Set(f).size===5)))throw Error('Invalid game')

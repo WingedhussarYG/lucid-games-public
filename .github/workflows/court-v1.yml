@@ -1,4 +1,4 @@
-name: Publish Court Manager 2.3
+name: Publish Court Manager 2.4
 on:
   push:
     branches: [main]
@@ -72,7 +72,7 @@ jobs:
     timeout-minutes: 15
     env:
       TARGET: ${{ github.sha }}
-      COURT: 6b3c3cde6ba1d454b872281a0389e5b98089d9430414f6537de3fd21740b5c4e
+      COURT: 2a7a5e881571198f60d054d60b7dc80c7fb3d27fa38fb10be29269472e403867
     steps:
       - uses: actions/checkout@v4
         with:
@@ -113,13 +113,13 @@ jobs:
           import json, os, pathlib
           data=json.load(open("current.json"))
           files={r["name"]:r["digest"] for r in data["assets"]}
-          assert files["court-manager-v2.3-public.1.lgm"]=="sha256:"+os.environ['COURT']
+          assert files["court-manager-v2.4-public.1.lgm"]=="sha256:"+os.environ['COURT']
           body=data['body']
-          body=body.replace("Includes Court Manager 1.9.","Includes Court Manager 2.3.")
-          if body.startswith('**코트 매니저 1.9') and 'Update 43' in body:
+          body=body.replace("Includes Court Manager 2.3.","Includes Court Manager 2.4.")
+          if body.startswith('**코트 매니저 2.3') and 'Update 43' in body:
               body=body[body.index('Update 43'):]
-          if not body.startswith('**코트 매니저 2.3'):
-              body='**코트 매니저 2.3 · Court Manager 2.3**\n\n전 구단 드래프트, 1라운드 스왑권, 비대칭·3구단 거래와 역제안, 스태프 계약, 기자회견과 여론, 경기 중계 및 전광판 업데이트.\n\nTwo-round draft, first-round swap rights, asymmetric and three-club trades, staff contracts, press and fan history, updated broadcast and arena boards.\n\n'+body
+          if not body.startswith('**코트 매니저 2.4'):
+              body='**코트 매니저 2.4 · Court Manager 2.4**\n\n모기업 출자·스폰서 분할 지급·시설 기금·시즌 배당, 재계약 알림과 협상 담당자 개별 지정, 미국식 영어 적용.\n\nParent funding, annual sponsorship payments, facility funds, season dividends, separate staff assignments for alerts and extensions, and U.S. English.\n\n'+body
           pathlib.Path('notes.md').write_text(body)
           PY
           gh release upload public-latest /tmp/Lucid-Games-Public-Web.zip --clobber

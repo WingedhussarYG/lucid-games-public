@@ -25,10 +25,10 @@ for(let i=0;i<10;i++){
 assert(!krAllowed(s,[{nation:'US',salary:.72}],W.areas[1]))
 assert(!krAllowed(s,[{nation:'US',salary:.53},{nation:'CA',salary:.53}],W.areas[1]))
 assert(!krAllowed(s,[{nation:'KR',salary:2.15}],W.areas[1]))
-const coupon={id:'test-17',game:s.gameId,mode:'player',status:'pending',clubId:s.teamId,slot:1,edition,currency:'USD',amount:400000,issuedWeek:13,expiresWeek:18,purpose:'operations'}
+const coupon={id:(edition==='public'?'sc-pub-':'sc-prv-')+'test-17',game:s.gameId,mode:'player',status:'pending',clubId:s.teamId,slot:1,edition,currency:'USD',amount:400000,issuedWeek:13,expiresWeek:18,purpose:'capital'}
 const cash=W.me(s).budget
 for(const mod of [{amount:-1},{clubId:'X'},{edition:'other'},{mode:'sandbox'},{slot:2},{status:'expired'}])assert(!W.paySupport(s,{...coupon,...mod},15,true))
-for(const week of [12,19])assert(!W.paySupport(s,coupon,week,true))
+for(const week of [12,18,19])assert(!W.paySupport(s,coupon,week,true))
 assert(W.paySupport(s,coupon,15,true))
 s=W.upgrade(JSON.parse(JSON.stringify(s)))
 assert(!W.paySupport(s,coupon,15,true));assert.equal(W.me(s).budget,cash+coupon.amount)

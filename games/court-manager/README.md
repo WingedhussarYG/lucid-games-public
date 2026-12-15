@@ -1,4 +1,4 @@
-# Court Manager 2.3
+# Court Manager 2.4
 
 Run with Node 22 or later. Use `npm ci`, `npm test`, then `npm run build`. Open the HTML in dist, or install the packaged LGM through Lucid. Export saves before changing browsers. Each edition uses separate slots. Game data stays on the device in the standalone build.
 
@@ -51,3 +51,11 @@ The offseason draft has two rounds in pro careers. Use Scouting to step one pick
 Use Trade for an unequal exchange or choose a third club. The arrows show where each group goes. A counteroffer is rechecked at acceptance and expires after four career days. The Finance page shows outstanding bids.
 
 The office assigns ten simulated specialisms across the existing staff pool. Staff contracts cover two seasons and can be extended in the final year. The news section records your optional statement and the choice that controls its consequences. The broadcast uses the same events for both views. Sponsor names are an offline snapshot of the fictional Sports Empire catalogue, with regional display text.
+
+## 2.4
+
+In the launcher, link a pro owner career in Sports Empire. Open Finance in Court Manager to review offers. Accept or decline, save, then refresh the link in Sports Empire. Equity goes straight to cash. Group sponsorships pay over two to five seasons, with any remainder in the last payment. A facility fund covers upgrades to the designated facility first. The standalone HTML has no access to the other game's saves.
+
+After accepting support in standard mode, the team distributes 10% of positive season net income, subject to a three-month operating reserve and a $10,000 minimum. Manual offseason payments and automatic rollover share one receipt. Previously settled support stays settled.
+
+On the Staff screen, assign the contract scout or director of basketball operations to alerts, negotiations, or both. The inbox tracks expiration at 12, 6, 3, and 1 month remaining on the regular-season clock. Turn on approval to review offers before signing. Passing suspends automatic negotiations for that player for the season. English uses U.S. basketball terminology and formatting.
