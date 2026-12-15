@@ -27,6 +27,11 @@ function rotate(m){
  let s=p.rating*.52-fit*13+p.energy*.34+(p.start?6:0)+clamp(want-p.stat.sec/60,-5,6)*4.8+(p.minutes?0:-100)
  if(p.ramp&&p.stat.sec>=60*(p.ramp===3?12:p.ramp===2?18:24))s-=400
  if(m.elapsed===0&&p.start)s+=100
+ if(m.q<=m.r.periods){
+  const period=(m.q-1)*2+Number(m.left<=m.r.duration/2)
+  if(p.shifts&(1<<period))s+=36
+  if(m.plans[k].stagger&&p.id===m.plans[k].stagger[period%2])s+=48
+ }
  if(late&&p.close)s+=24
  if(!late&&p.stat.pf>=Math.ceil(m.q*m.r.limit/m.r.periods))s-=17
  if(style)s+=[0,p.catch+p.pass,p.rim+p.guard,p.speed*2,p.power+p.drb][style]*.38
@@ -114,7 +119,7 @@ export function step(m,log=true){
  }
  p.stat.pts+=pts;m.score[a]+=pts
  for(let k=0;k<2;k++){let delta=k===a?pts:-pts;for(let j of m.five[k])m.players[k][j].stat.pm+=delta
- if(log){let key=m.five[k].slice().sort((u,v)=>u-v).join('-'),g=m.groups[k][key]??={sec:0,pm:0};g.sec+=elapsed;g.pm+=delta}}
+ if(log){let key=m.five[k].slice().sort((u,v)=>u-v).join('-'),g=m.groups[k][key]??={sec:0,pm:0};g.sec+=elapsed;g.pm+=delta;if(go!==a||!m.left){let t=k===a?"att":"def";g[t]=(g[t]||0)+1}}}
  if(rebound?.[0]===b&&m.left&&random(m)<.16+.14*(A.crash-1))m.breakFor=b
  let e={rush,mismatch,screenId:pnr?screener.id:null,handlerId:pnr?maker.id:null,crash:A.crash,scheme:[A.attack,B.def],q:quarter,left:m.left,clock:Math.max(0,m.clock),elapsed,a,i,h,who:p.id,def:d.id,event,pts,x,z,shot,three,ft,fta,rebound,assist,score:[...m.score],five:m.five.map(f=>[...f])}
  if(log)m.events.push(e)

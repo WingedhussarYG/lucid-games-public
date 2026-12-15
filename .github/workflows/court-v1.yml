@@ -1,4 +1,4 @@
-name: Publish Court Manager 1.7
+name: Publish Court Manager 1.8
 on:
   push:
     branches: [main]
@@ -72,7 +72,7 @@ jobs:
     timeout-minutes: 15
     env:
       TARGET: ${{ github.sha }}
-      COURT: c73c2a3a5cc3f2bf3e1d77dfc242350974e96b6b3dd5843d1efcd83bd4d2c75b
+      COURT: 397f9cd3779a0ce84e2923b78fa7ca41a572d011000a27a1853f0dc00edf8ffa
     steps:
       - uses: actions/checkout@v4
         with:
@@ -113,13 +113,13 @@ jobs:
           import json, os, pathlib
           data=json.load(open("current.json"))
           files={r["name"]:r["digest"] for r in data["assets"]}
-          assert files["court-manager-v1.7-public.1.lgm"]=="sha256:"+os.environ['COURT']
+          assert files["court-manager-v1.8-public.1.lgm"]=="sha256:"+os.environ['COURT']
           body=data['body']
-          body=body.replace("Includes Court Manager 1.6.","Includes Court Manager 1.7.")
-          if body.startswith('**코트 매니저 1.6') and 'Update 43' in body:
+          body=body.replace("Includes Court Manager 1.7.","Includes Court Manager 1.8.")
+          if body.startswith('**코트 매니저 1.7') and 'Update 43' in body:
               body=body[body.index('Update 43'):]
-          if not body.startswith('**코트 매니저 1.7'):
-              body='**코트 매니저 1.7 · Court Manager 1.7**\n\n미국·한국 리그 급여 기준, 대학 선수 후원 계약, 해외 경기별 기록과 대회 예선을 확장했습니다. 컵 경기의 급여 중복 차감을 수정하고 저장 및 정산 검사를 보강했습니다. 기존 1.0·1.1·1.6 저장을 지원합니다.\n\nSalary rules, college sponsorships, international box scores and qualifying rounds. Fixes duplicate payroll charges in cup games and adds save and settlement checks.\n\n'+body
+          if not body.startswith('**코트 매니저 1.8'):
+              body='**코트 매니저 1.8 · Court Manager 1.8**\n\n대학 대진, 계약과 대표팀 경력 오류를 수정하고 창단, 일정표와 메일 검색, 구간별 기용과 재계약 승인을 추가했습니다.\n\nFixed saved college draws and career continuity. Added club creation, calendar, inbox filters, rotation priorities and renewal review.\n\n'+body
           pathlib.Path('notes.md').write_text(body)
           PY
           gh release upload public-latest /tmp/Lucid-Games-Public-Web.zip --clobber

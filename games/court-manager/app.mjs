@@ -25,6 +25,7 @@ function mapped(text){
  for(let p of [...s.roster,...s.reserve,...s.pool,...s.alumni,...W.staffPool])if(text.includes(p.name))text=text.replaceAll(p.name,()=>over(p.job!=null?'staff':'people',p.id,'name',p.name))
  return esc(text)
 }
+let newTitle='',newColor='#087464',query='',mailType='all',mailPage='all'
 let s,tab='home',L='US',clubIndex=0,role='gm',nat='',slot=1,filter='all',position='all',focus=0,side=0,rotation=0,view=2,camera=0,speed=1,running=false,draw,af,backup,needSave=false,feed,toastTimer,lastEvent,scoutSort='rating'
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 function over(section,id,field,base){let result=base
@@ -51,17 +52,18 @@ const line=(a,b)=>`<div class="row"><div>${a}</div><div>${b}</div></div>`
 const meter=v=>`<meter value="${clamp(v,0,100)}" max="100"></meter> ${Math.round(v)}`
 const languages=()=>sel('language',langs.map((x,i)=>[x,['한국어','English','日本語','中文','Español','Deutsch','Français'][i]]),lang)
 const brand=()=>`<div class="brand"><i>◉</i> COURT <em>MANAGER</em></div>`
-const phase=()=>T(s.phase)+' • '+s.year+'–'+String(s.year+1).slice(-2)+' / D'+(s.day+1)
+const dateText=(day,year=s.year)=>new Date(Date.UTC(year,9,1+day*(s.l==='US'?2:college(s)?4:3))).toLocaleDateString(lang,{timeZone:'UTC',month:'short',day:'numeric'})
+const phase=()=>dateText(s.day)+' · '+T(s.phase)+' • '+s.year+'–'+String(s.year+1).slice(-2)+' / D'+(s.day+1)
 const careerList=()=>seq(5,i=>{let item=S.slots.find(x=>x.slot===i+1);return line('<b>0'+(i+1)+'</b>　'+(item?esc(item.title)+' <small>'+esc(item.day)+'</small>':'—'),(item?btn('load:'+ (i+1),T('continue')):'')+(s?btn('save:'+(i+1),T('save'),i+1===S.active?'primary':''):''))}).join('')
 function setup(){
  let club=W.club(L,clubIndex)
  root.innerHTML=`<div class="setup"><header>${brand()}<span>${S.edition.toUpperCase()}　${languages()}</span></header>
  <div class="poster"><div><small>LUCID GAMES　 /　 BASKETBALL</small><h1>COURT<br><em>MANAGER</em></h1><div>20 PRO LEAGUES　/　REGIONAL　/　US COLLEGE</div></div><div id="wood"></div></div>
- ${grid(panel(T('new'),line(T('selectLeague'),sel('L',Object.keys(W.leagues).map(l=>[l,league(l)]),L))+line(T('role'),sel('role',L==='U'?['coach','director']:['gm','coach','owner','national'],role))+(role!=='national'?line(badge(club)+' '+T('team'),sel('club',W.list(L).map((t,j)=>[j,name(t)]),clubIndex)):'')+line(T('national'),sel('nat',[...(role==='national'?[]:[['','—']]),...W.nations.map(k=>[k,country(k)])],nat))+line(S.boot?T(S.mode):sel('mode',['player','sandbox'],S.mode),T('slot')+' '+sel('slot',seq(5,i=>i+1),slot))+btn('start',T('start')+'　→','primary wide')),panel(T('continue'),careerList()+fileInput()))}</div>`
+ ${grid(panel(T('new'),line(T('selectLeague'),sel('L',Object.keys(W.leagues).map(l=>[l,league(l)]),L))+line(T('role'),sel('role',L==='U'?['coach','director']:['gm','front','coach','owner','national'],role))+(role!=='national'?line(badge(club)+' '+T('team'),sel('club',W.list(L).map((t,j)=>[j,name(t)]),clubIndex)):'')+line(T('national'),sel('nat',[...(role==='national'?[]:[['','—']]),...W.nations.map(k=>[k,country(k)])],nat))+line(S.boot?T(S.mode):sel('mode',['player','sandbox'],S.mode),T('slot')+' '+sel('slot',seq(5,i=>i+1),slot))+(role!=='national'&&L!=='U'?'<details><summary>'+T('found')+'</summary><input id="newTitle" type="text" maxlength="32" placeholder="'+T('clubName')+'" value="'+esc(newTitle)+'">'+line(T('colour'),'<input type="color" id="newColor" value="'+newColor+'">')+'</details>':'')+btn('start',T('start')+'　→','primary wide')),panel(T('continue'),careerList()+fileInput()))}</div>`
  $('wood').append(floor(color(club),'#da6134','Court Manager'))
 }
 function fileInput(){return `<div class="tools">${btn('import',T('import'))}<input id="file" type="file" hidden accept=".json">${s?btn('export',T('export')):''}</div>`}
-function competition(n){return !n?T('off'):n.nt?T(W.international[n.comp.c])+' '+(n.comp.field.length>n.comp.count?'Q':'')+n.comp.field.length:n.q.kind==='cup'?T(W.cups[n.comp.c]):n.q.kind==='playoffs'?(n.comp.playIn?'Play-in':n.comp.confRound?T('confRound'):college(s)?n.comp.c?'Campus 32':'National 68':T('playoffs')):league(s.l)}
+function competition(n){return !n?T('off'):n.nt?T(W.international[n.comp.c])+' '+(n.comp.field.length>n.comp.count?'Q':'')+n.comp.field.length:n.q.kind==='cup'?T(W.cups[n.comp.c]):n.q.kind==='playoffs'?(n.comp.playIn?'Play-in':n.comp.confRound?T('confRound'):college(s)?n.comp.c?T('secondDraw')+' '+(s.selection?.nitIds?.length||32):T('mainDraw')+' '+(s.selection?.mainIds?.length||68):T('playoffs')):league(s.l)}
 function fixture(){
  let n=next(s)
  if(!n)return careerMove()+panel(T('off'),s.honours.map(x=>line(x[0]==='national'?T(W.international[x[1]]):x[0]==='cup'?T(W.cups[x[1]]):T('playoffs'),mapped(x[2]))).join('')+btn('year',T('start')+' '+(s.year+1)+' →','primary wide'))
@@ -70,25 +72,41 @@ function fixture(){
  <div class="versus">${teams?teams.map(t=>`<div>${badge(t)}<b>${name(t)}</b><small>${t.w??0} W　${t.l??0} L</small></div>`).join('<em>VS</em>'):'<b>'+competition(n)+'</b>'}</div>
  <div class="tools">${teams?btn('watch','▶　'+T(s.live?'continue':'watch'),'primary'):''}${btn('quick',T('quick'))}${btn('week',T('week'))}${btn('run',T('run'))}</div></section>`
 }
-function messages(limit=120){return s.mail.filter(x=>filter!=='urgent'||x.due&&!x.closed).slice(0,limit).map(o=>btn('mail:'+o.uid,`<small>D${o.day+1}　${o.due&&!o.closed?'◆ D−'+(o.due-s.day):''}</small><b>${T(o.key)} ${o.months?o.months+' '+T('months'):''}</b><span>${mapped(o.body)}</span>`,'message '+(o.read?'seen':''))).join('')}
+function calendar(){
+ const days=W.agenda(s)
+ const tasks=s.mail.filter(o=>o.due&&!o.closed).sort((a,b)=>a.due-b.due)
+ const rows=days.map((q,i)=>'<div class="dayline '+(i?'':'now')+'"><time>'+dateText(q.day)+'</time><div><b>'+T(q.kind)+'</b>　'+(q.team?(q.home?'vs ':'@ ')+name(q.team):'')+
+ tasks.filter(m=>m.due===q.day).map(m=>btn('mail:'+m.uid,T(m.key),'link')).join('')+'</div></div>').join('')
+ return grid(panel(T('forecast'),rows,'short'),panel(T('urgent'),tasks.map(m=>line(dateText(m.due),btn('mail:'+m.uid,T(m.key)+' · '+mapped(m.body),'link'))).join(''))+panel(T('history'),s.results.map(([d,t,x])=>line(dateText(d),mapped(t)+' · '+x)).join(''),'short'))
+}
+function messages(limit=120,full=false){
+ const matches=m=>!full?!m.archive:(mailPage==='archive'?m.archive:!m.archive)&&
+  (mailPage!=='urgent'||m.due&&!m.closed)&&(mailPage!=='pin'||m.pin)&&(mailPage!=='unread'||!m.read)&&
+  (mailType==='all'||mailType===m.key)&&(!query||(T(m.key)+' '+mapped(m.body)).toLowerCase().includes(query.trim().toLowerCase()))
+ return s.mail.filter(matches).sort((a,b)=>Number(!!b.pin)-Number(!!a.pin)).slice(0,limit).map(o=>{
+  const m=btn('mail:'+o.uid,'<small>'+dateText(o.day,o.year)+'　'+(o.due&&!o.closed?'◆ D−'+Math.max(0,o.due-s.day):'')+'</small><b>'+T(o.key)+(o.months?' '+o.months+' '+T('months'):'')+'</b><span>'+mapped(o.body)+'</span>','message '+(o.read?'seen':''))
+  return full?'<div class="dispatch '+(o.pin?'starred':'')+'">'+m+'<div class="tools">'+btn('pin:'+o.uid,o.pin?'★':'☆',o.pin?'on':'')+btn('archive:'+o.uid,o.archive?'↩':T('archive'),'',!o.closed&&!!o.due&&!o.archive)+'</div></div>':m
+ }).join('')||empty()
+}
 function home(){
  let t=me(s),u=s.role==='national'
- return `<div class="stats">${stat('league',u?s.nat:'#'+(W.standings(s).indexOf(t)+1)+' / '+s.teams.length)}${stat('wins',u?s.results.filter(x=>x[3]).length:t.w+' – '+t.l)}${stat('board',s.board+'%')}${stat('fans',s.fans+'%')}${u?'':stat('cash',money(cash(s)))}</div>`+grid(fixture()+scheduleStrip()+panel(T('roster'),u?ntTable():rosterTable(s.roster.filter(p=>p.start),true)),panel(T('inbox')+btn('tab:inbox','↗'),messages(5))+panel(T('news'),press()+s.news.slice(0,4).map(([k,v])=>line(T(k),mapped(v))).join(''))+panel('SNS',s.posts.slice(0,5).map(([y,d,k,z])=>line('D'+d+' · '+T(z),T(k))).join('')))
+ return (s.role==='coach'&&!college(s)?'<p>'+T('boardAuto')+'</p>':!W.permitted(s,'bench')?'<p>'+T('benchAuto')+'</p>':'')+`<div class="stats">${stat('league',u?s.nat:'#'+(W.standings(s).indexOf(t)+1)+' / '+s.teams.length)}${stat('wins',u?s.results.filter(x=>x[3]).length:t.w+' – '+t.l)}${stat('board',s.board+'%')}${stat('fans',s.fans+'%')}${u?'':stat('cash',money(cash(s)))}</div>`+grid(fixture()+scheduleStrip()+panel(T('roster'),u?ntTable():rosterTable(s.roster.filter(p=>p.start),true)),panel(T('inbox')+btn('tab:inbox','↗'),messages(5))+panel(T('news'),press()+s.news.slice(0,4).map(([k,v])=>line(T(k),mapped(v))).join(''))+panel('SNS',s.posts.slice(0,5).map(([y,d,k,z])=>line('D'+d+' · '+T(z),T(k))).join('')))
 }
 function press(){return s.last&&s.spoke!==s.results.length?'<p>'+T(s.roster.some(p=>p.hurt)?'injuryQ':Math.abs(s.last.score[0]-s.last.score[1])<=4?'closeGame':s.results[0][3]?'qWin':'qLose')+'</p>'+btn('press:1',T('praise'))+btn('press:2',T('demand'))+btn('press:3',T('pledge')):''}
 function rosterTable(players,mini=false){return table(['#','','name','OVR','MIN','PTS','REB','AST','fatigue',...(mini?[]:['age','salary','years','morale','injury'])],players.map(p=>[p.no,pos[p.pos],btn('player:'+p.id,pn(p),'link'),p.rating,p.minutes,...[p.stat.pts,p.stat.orb+p.stat.drb,p.stat.ast].map(v=>(v/(p.gp||1)).toFixed(1)),meter(p.fatigue),...(mini?[]:[p.age,money(p.salary),p.years,p.morale,p.hurt||'—'])]))}
 function dossier(p){
  let u=college(s);if(!p)return ''
  return panel(pn(p)+'　'+pos[p.pos],(p.campus?line(T('college'),name(p.campus)+' · '+p.campus.gp+' GP / '+p.campus.pts+' PTS'):'')+`<div class="stats">${stat('OVR',p.rating)}${stat('cm',p.height+' / '+p.span)}${stat('age',p.age)}${stat('salary',money(p.salary))}${u?stat('academic',p.academic):stat('years',p.years)}</div><div class="ratings">${M.skills.map(k=>line(T(k),meter(p[k]))).join('')}</div>`+
- seasonsTable(p)+numbersMenu(p)+meetings(p)+(college(s)?studentCard(p):line(T('contract'),T(W.rights(s,p))+' · '+money(sum(seq(p.years),i=>W.annual(p,i))))+terms(p))+line(T('role'),opts('job',['Flex','Playmaker','Shooter','Cutter','Rim protector'],p.role))+
+ splitCard(p)+development(p)+seasonsTable(p)+numbersMenu(p)+meetings(p)+(college(s)?studentCard(p):line(T('contract'),T(W.rights(s,p))+' · '+money(sum(seq(p.years),i=>W.annual(p,i))))+terms(p))+line(T('role'),opts('job',['Flex','Playmaker','Shooter','Cutter','Rim protector'],p.role))+
  (u?(p.eligible>1?btn('declare:'+p.id,T(p.declared?'withdraw':'declare'),'',s.phase!=='off'):''):btn('renew:'+p.id,T('renew'),'primary',p.years>1)+btn('waive:'+p.id,T('waive')+' '+money(W.guaranteed(p)),'',s.roster.length<=10))+btn('dismiss',T('close')))
 }
 function tactics(m){
+ if(!W.permitted(s,'bench'))return panel(T('coach'),T('benchAuto'))
  let nt=m?.nt||s.role==='national',a=m?m.plans[m.k]:nt?s.ntPlan:s.plan,r=m?m.players[m.k]:nt?W.ntPool(s).filter(p=>s.call.includes(p.id)):s.roster
  let controls=Object.entries({attack:['Pick & roll','Drive & kick','Motion','Post','Transition'],def:['Drop','Switch','Blitz','Zone'],pace:['−','＝','＋'],crash:['−','＝','＋'],style:['Auto','Offence','Defence','Small','Big']}).map(([k,v])=>line(T(k),opts('plan-'+k,v,a[k]))).join('')+line(T('focus'),sel('plan-focus',[[0,'—'],...r.map(p=>[p.id,pn(p)])],a.focus))
  for(const key of ['handler','screenBy'])controls+=line(T(key),sel('plan-'+key,[[0,T('auto')],...r.map(p=>[p.id,pn(p)])],a[key]||0))
  if(m)return controls
- return scouting()+grid(panel(T('tactics'),controls+`<div id="diagram"></div>`),panel(T('style')+'　'+sum(r,p=>p.minutes)+' / '+(s.l==='US'&&!nt?240:200),nt?ntTable():table(['name','MIN','START','CLUTCH'],r.map(p=>[pos[p.pos]+' '+pn(p),`<input id="min-${p.id}" type="number" min="0" max="${s.l==='US'?48:40}" value="${p.minutes}">`,...['start','close'].map(k=>btn((k==='start'?'startFive':k)+':'+p.id,p[k]?'●':'○',p[k]?'on':''))]))))
+ return scouting()+(nt?'':staggerCard(r))+grid(panel(T('tactics'),controls+`<div id="diagram"></div>`),panel(T('style')+'　'+sum(r,p=>p.minutes)+' / '+(s.l==='US'&&!nt?240:200),nt?ntTable():table(['name','MIN','START','CLUTCH'],r.map(p=>[pos[p.pos]+' '+pn(p),`<input id="min-${p.id}" type="number" min="0" max="${s.l==='US'?48:40}" value="${p.minutes}">`,...['start','close'].map(k=>btn((k==='start'?'startFive':k)+':'+p.id,p[k]?'●':'○',p[k]?'on':''))]))))
 }
 function market(){
  let list=s.pool.filter(p=>(filter==='all'||filter===p.source||filter==='targets'&&s.targets.includes(p.id))&&(position==='all'||position===pos[p.pos]))
@@ -96,7 +114,7 @@ function market(){
  let p=s.pool.find(p=>p.id===focus)
  return (college(s)?admissions():'')+comparison()+panel(T('market')+'　'+s.roster.length+'/15　'+money(payroll(s))+' / '+money(cap(s))+'　'+T('draft')+' ×'+s.picks+(s.phase==='off'?'　#'+s.draftSlot:'')+(s.l==='US'?'　MLE '+(s.mle?'–':'✓'):''),
  `<div class="tools">${sel('filter',['all','targets',...new Set(s.pool.map(p=>p.source))],filter)}${sel('pos',['all',...pos],position)}${sel('sort',[['rating','OVR'],'age','salary'],scoutSort)}${college(s)?'':btn('tab:trade',T('trade'))}</div>`+
- (p?panel(pn(p)+'　'+T(p.source),recruitCard(p)+(p.foreignClub?line(T('abroad'),name(p.foreignClub)+' · '+league(p.foreignClub.league)):'')+(p.campus?line(T('college'),name(p.campus)+' · '+p.campus.gp+' GP / '+p.campus.pts+' PTS'):'')+`<div class="stats">${stat('OVR',estimate(s,p).slice(0,2).join('–'))}${stat('GP',p.games)}${stat('PTS',p.ppg)}${stat('academic',p.academic)}${stat('♥',p.interest)}</div>`+line(T('scout'),btn('scout:'+p.id,'$'+W.scoutTerms(s,p).fee.toFixed(3)+'M • '+W.scoutTerms(s,p).days+'D','',!!s.scouts.find(x=>x.id===p.id)||estimate(s,p)[2]>=95)+' '+(s.reports[p.id]?'D'+s.reports[p.id].day+' / Lv.'+s.reports[p.id].by:''))+line(money(p.salary),sel('mult',[[1,'100%'],[1.15,'115%'],[1.3,'130%']],1)+(college(s)?'':(s.l==='US'&&p.source==='freeAgent'?sel('termType',['standard','twoWay','shortTerm'],'standard'):'')+sel('years',[1,2,3,4],2)+' <label><input type="checkbox" id="option"> +1</label>')+btn('sign:'+p.id,T('contract'),'primary',college(s)&&!p.committed))):'')+
+ (p?panel(pn(p)+'　'+T(p.source),recruitCard(p)+(p.source==='draft'?line(T('draftSession'),p.workout?p.workout.score+' · #'+p.workout.range:btn('assess:'+p.id,T('draftSession')+' $0.025M')):'')+(p.foreignClub?line(T('abroad'),name(p.foreignClub)+' · '+league(p.foreignClub.league)):'')+(p.campus?line(T('college'),name(p.campus)+' · '+p.campus.gp+' GP / '+p.campus.pts+' PTS'):'')+`<div class="stats">${stat('OVR',estimate(s,p).slice(0,2).join('–'))}${stat('GP',p.games)}${stat('PTS',p.ppg)}${stat('academic',p.academic)}${stat('♥',p.interest)}</div>`+line(T('scout'),btn('scout:'+p.id,'$'+W.scoutTerms(s,p).fee.toFixed(3)+'M • '+W.scoutTerms(s,p).days+'D','',!!s.scouts.find(x=>x.id===p.id)||estimate(s,p)[2]>=95)+' '+(s.reports[p.id]?'D'+s.reports[p.id].day+' / Lv.'+s.reports[p.id].by:''))+line(money(p.salary),sel('mult',[[1,'100%'],[1.15,'115%'],[1.3,'130%']],1)+(college(s)?'':(s.l==='US'&&p.source==='freeAgent'?sel('termType',['standard','twoWay','shortTerm'],'standard'):'')+sel('years',[1,2,3,4],2)+' <label><input type="checkbox" id="option"> +1</label>')+btn('sign:'+p.id,T('contract'),'primary',college(s)&&!p.committed))):'')+
  table(['','name','source','age','OVR','%','PTS','salary','scout',''],list.map(p=>[pos[p.pos],btn('target:'+p.id,pn(p),'link'),T(p.source),p.age,estimate(s,p).slice(0,2).join('–'),estimate(s,p)[2],p.ppg,money(p.salary),s.scouts.find(x=>x.id===p.id)?.due?('D'+s.scouts.find(x=>x.id===p.id).due):btn('scout:'+p.id,'＋'),btn('star:'+p.id,s.targets.includes(p.id)?'★':'☆')])) )
 }
 function trade(){
@@ -113,6 +131,7 @@ function coupons(){return (feed?.coupons||[]).filter(validCoupon).map(c=>line(mo
 function validCoupon(c){return W.supportEligible(s,c,feed?.issuer?.week)}
 function ntTable(){return !s.nat?empty():table(['','name','OVR',''],W.ntPool(s).map(p=>[pos[p.pos],pn(p),p.rating,btn('call:'+p.id,s.call.includes(p.id)?'●':'○')]))}
 function leaguePage(){
+ if(s.role==='national')return panel(T('history'),s.history.map(h=>line(h.year+' · '+country(s.nat),h.national?h.w+' W · '+h.l+' L':'—')).join(''))+panel(T('season'),s.results.map(([d,t,x,w])=>line(dateText(d)+' · '+mapped(t),x+' '+(w?'W':'L'))).join(''),'short')
  return grid(panel(league(s.l),table(['#','team','W','L','PF','PA','±'],W.standings(s).map((t,i)=>[i+1,(t.id===s.teamId?'◆ ':'')+name(t),t.w,t.l,t.pf,t.pa,t.pf-t.pa])),'short'),panel(T('history'),s.history.map(h=>line(h.year+' #'+h.rank,h.honours.map(x=>mapped(x[2])).join(' · '))).join('')+s.alumni.slice(0,40).map(p=>'<details><summary>'+line(pn(p),T(p.dest)+'　'+p.pts+' PTS'+(p.pro?' → '+name(W.list(p.pro.league||'US').find(t=>t.id===p.pro.team))+(p.pro.pick?' #'+p.pro.pick:'')+' · '+p.pro.gp+' GP / '+p.pro.pts+' PTS':''))+'</summary>'+seasonsTable(p)+'</details>').join(''))+panel(T('season'),s.results.map(([d,t,x,w])=>line('D'+d+' • '+mapped(t),x+' '+(w?'W':'L'))).join(''),'short'))
 }
 
@@ -122,13 +141,14 @@ function score(m){
 function log(m,n=5){return m.events.slice(-n).reverse().map(e=>line(e.q+'　'+clock(e.left)+'　'+pn(m.players[e.a][e.five[e.a][e.i]]),T(e.event)+'　'+e.score.join(' – '))).join('')}
 function box(m,k){return table(['name','MIN','PTS','FG','3PT','FT','REB','AST','STL','BLK','TO','PF','±'],m.players[k].map(p=>{let a=p.stat;return ['#'+p.no+' '+pn(p),clock(a.sec),a.pts,a.fg+'/'+a.fga,a.tp+'/'+a.tpa,a.ft+'/'+a.fta,a.orb+a.drb,a.ast,a.stl,a.blk,a.to,a.pf,a.pm]}))}
 function review(){let m=s.last;if(!m)return empty()
- return score(m)+matchups(m,side)+analytics(m,side)+panel(T('review'),m.teams.map((t,k)=>btn('side:'+k,name(t),side===k?'on':'')).join('')+box(m,side))+grid(panel(T('shot'),'<div id="diagram"></div>')+panel('NET ±',Object.entries(m.groups[side]).sort((a,b)=>b[1].sec-a[1].sec).slice(0,7).map(([ids,r])=>line(ids.split('-').map(j=>pn(m.players[side][j]).split(' ').pop()).join(' • '),clock(r.sec)+'　'+r.pm)).join('')),panel('PLAY BY PLAY',log(m,500),'short'))
+ return score(m)+matchups(m,side)+analytics(m,side)+panel(T('review'),m.teams.map((t,k)=>btn('side:'+k,name(t),side===k?'on':'')).join('')+box(m,side))+grid(panel(T('shot'),'<div id="diagram"></div>')+panel('NET ±',Object.entries(m.groups[side]).sort((a,b)=>b[1].sec-a[1].sec).slice(0,7).map(([ids,r])=>line(ids.split('-').map(j=>pn(m.players[side][j]).split(' ').pop()).join(' • '),clock(r.sec)+'　'+r.pm+(r.att&&r.def?' · '+(r.pm*200/(r.att+r.def)).toFixed(1)+' / 100':''))).join('')),panel(T('actionsLog'),log(m,500),'short'))
 }
 function controls(m){
  let k=m.k
- return `<div class="tools">${btn('toggle',running?'Ⅱ '+T('pause'):'▶ '+T('continue'),'primary')}${btn('speed',speed+'×')}${btn('view',view===2?'3D':'2D')||''}${view===3?btn('camera',T(['Wide','Track','Baseline'][camera])):''}${btn('timeout',T('timeout'),'',!m.outs[k])}${btn('quick',T('quick'))}</div>`
+ return `<div class="tools">${btn('toggle',running?'Ⅱ '+T('pause'):'▶ '+T('continue'),'primary')}${btn('speed',speed+'×')}${btn('view',view===2?'3D':'2D')||''}${view===3?btn('camera',T(['Wide','Track','Baseline'][camera])):''}${btn('timeout',T('timeout'),'',!m.outs[k]||!W.permitted(s,'bench'))}${btn('quick',T('quick'))}</div>`
 }
 function subs(m){
+ if(!W.permitted(s,'bench'))return T('benchAuto')
  let k=m.k,list=m.players[k]
  return line(sel('out',m.five[k].map((j,i)=>[i,'#'+list[j].no+' '+pn(list[j])+' • '+list[j].stat.pf+' PF']),0),sel('in',list.flatMap((p,j)=>m.five[k].includes(j)||p.hurt||p.red||p.stat.pf>=m.r.limit?[]:[[j,'#'+p.no+' '+pn(p)+' '+Math.round(p.energy)+'%']]),''))+btn('sub',T('sub')+(m.dead?'':' • '+T('timeout')),'wide',!m.dead&&!m.outs[k])
 }
@@ -160,7 +180,8 @@ function page(){
  let u=s.role==='national'
  switch(tab){
  case 'home':return home()
- case 'inbox':return panel(T('inbox'),sel('filter',['all','urgent'],filter)+btn('read',T('read'))+messages())
+ case 'inbox':return panel(T('inbox'),'<div class="tools">'+sel('mailPage',['all','urgent','unread','pin','archive'],mailPage)+sel('mailType',['all',...new Set(s.mail.map(m=>m.key))],mailType)+'<input type="search" id="mailSearch" aria-label="'+T('search')+'" placeholder="'+T('search')+'" value="'+esc(query)+'">'+btn('read',T('read'))+'</div><div id="letters">'+messages(1000,true)+'</div>')
+ case 'calendar':return calendar()
  case 'roster':return dossier(s.roster.find(x=>x.id===focus))+panel(T('roster')+'　'+s.roster.length+'/15',rosterTable(s.roster))+(s.reserve.length?panel(T('reserve'),line(T('roster'),sel('moveOut',s.roster.map(p=>[p.id,pn(p)+' · '+p.rating]),0))+s.reserve.map(p=>line(pos[p.pos]+'　'+pn(p)+' · '+p.rating+' · '+money(p.salary),btn('swap:'+p.id,'⇅'))).join('')):'')
  case 'tactics':return tactics()
  case 'market':return market()
@@ -168,20 +189,22 @@ function page(){
  case 'medical':return medical()
  case 'finance':return finance()
  case 'office':return office()
- case 'league':return worldView()+careerBoard()+(college(s)?admissions():'')+campusArchive()+leaguePage()+reportPage()+cupResults()
+ case 'league':return (s.legacyDraw?panel(T('legacyDraw'),'!'):'')+worldView()+careerBoard()+(college(s)?admissions():'')+campusArchive()+leaguePage()+reportPage()+cupResults()
  case 'national':return panel(T('national')+' • '+country(s.nat||'KR')+' '+s.call.length+'/12',btn('selectNT',T('auto'))+ntTable())
  case 'review':return review()
- case 'settings':return panel(T('settings')+'　'+S.edition+' · '+T(S.mode)+'　v1.7',careerList()+fileInput()+btn('undo',T('restore'),'',!backup)+btn('new',T('new'))+line('MOD',btn('mod','＋ JSON')+btn('clearMods','↺')+'<input id="modfile" type="file" hidden accept=".json">')+line('MOD',mods.map(x=>esc(x.id)+' '+esc(x.version)).join(', ')||'—'))
+ case 'settings':return panel(T('settings')+'　'+S.edition+' · '+T(S.mode)+'　v1.8',careerList()+fileInput()+btn('undo',T('restore'),'',!backup)+btn('new',T('new'))+line('MOD',btn('mod','＋ JSON')+btn('clearMods','↺')+'<input id="modfile" type="file" hidden accept=".json">')+line('MOD',mods.map(x=>esc(x.id)+' '+esc(x.version)).join(', ')||'—'))
  case 'match':return match()
  }
 }
 function render(){
  cancelAnimationFrame(af);draw?.dispose();draw=null;document.documentElement.lang=lang
  if(!s){setup();return}
- let u=s.role==='national',tabs=['home','inbox',...(u?[]:['roster']),'tactics',...(u?[]:['market','office','medical','finance']),...(s.nat?['national']:[]),'league','review','settings']
+ let u=s.role==='national',tabs=['home','inbox','calendar',...(u?[]:['roster']),'tactics',...(u?[]:['market','office','medical','finance']),...(s.nat?['national']:[]),'league','review','settings']
  if(s.live)tabs.splice(2,0,'match')
  let t=me(s)
- root.innerHTML=`<div class="shell ${tab==='match'?'full':''}"><aside>${brand()}<div class="identity">${badge(t)}<strong>${u?country(s.nat):name(t)}<small>${T(s.role)}　•　${s.l}</small></strong></div><nav>${tabs.map((k,j)=>btn('tab:'+k,'<small>'+('0'+(j+1)).slice(-2)+'</small> '+(k==='match'?'● LIVE':T(k))+(k==='inbox'?'　'+s.mail.filter(o=>!o.read).length:''),tab===k?'active':'')).join('')}</nav><footer>LUCID GAMES　/　${S.edition.toUpperCase()}</footer></aside><main><header>${tab==='match'?btn('tab:home','← '+T('home')):''}<div><small>${phase()}</small><h2>${tab==='match'?'LIVE　/　'+view+'D':T(tab)}</h2></div><div class="tools">${languages()}${btn('save:'+S.active,'↓ '+T('save')+' '+S.active)}${tab!=='home'&&tab!=='match'?btn('tab:home',T('next')+' →','primary'):''}</div></header>${page()}</main></div>`
+ root.innerHTML=`<div class="shell ${tab==='match'?'full':''}"><aside>${brand()}<div class="identity">${badge(t)}<strong>${u?country(s.nat):name(t)}<small>${T(s.role)}　•　${s.l}</small></strong></div><nav>${tabs.map((k,j)=>btn('tab:'+k,'<small>'+('0'+(j+1)).slice(-2)+'</small> '+(k==='match'?'● LIVE':T(k))+(k==='inbox'?'　'+s.mail.filter(o=>!o.read&&!o.archive).length:''),tab===k?'active':'')).join('')}</nav><footer>LUCID GAMES　/　${S.edition.toUpperCase()}</footer></aside><main><header>${tab==='match'?btn('tab:home','← '+T('home')):''}<div><small>${phase()}</small><h2>${tab==='match'?'LIVE　/　'+view+'D':T(tab)}</h2></div><div class="tools">${languages()}${btn('save:'+S.active,'↓ '+T('save')+' '+S.active)}${tab!=='home'&&tab!=='match'?btn('tab:home',T('next')+' →','primary'):''}</div></header>${page()}</main></div>`
+ root.querySelectorAll('[data-a]').forEach(el=>{if(restricted(el.dataset.a.split(':')[0]))el.disabled=true})
+ root.querySelectorAll('input,select').forEach(el=>{if(lockedInput(el.id))el.disabled=true})
  if($('diagram')){
  let c=floor(color(t),'#d75c42',over('clubs',t.id,'name',t.name));$('diagram').append(c)
  let g=c.getContext('2d')
@@ -195,14 +218,17 @@ function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(
 async function persist(n=S.active){if(!s)return;try{s.mods=mods.map(m=>[m.id,m.version]);await S.save(s,n)}catch(e){toast(T('invalid'));console.error(e);throw e}}
 function go(k){if(k!==tab){position=filter='all';focus=0}tab=k;running=false;scrollTo(0,0)}
 function guard(n){return !S.slots.some(x=>x.slot===n)||confirm(T('overwrite')+' #'+n+'?')}
-function reset(x){foreignClub=foreignSlot=0;worldLeague='';s=W.upgrade(x);backup=feed=null;go('home');position=filter='all';focus=rotation=0}
+function reset(x){mailPage=mailType="all";query="";foreignClub=foreignSlot=0;worldLeague='';s=W.upgrade(x);backup=feed=null;go('home');position=filter='all';focus=rotation=0}
 function val(id){return $(id)?.value}
 async function action(a){
  let [k,arg]=a.split(':'),j=Number(arg),p=s?.roster.find(x=>x.id===j),q=s?.pool.find(x=>x.id===j),m=s?.live,ok=true,dirty=false
+ if(s&&restricted(k)){toast(T('ineligible'));return}
  if(m&&['hire','release','negotiate','waive','trade','sign','renew','offer','heal','call','selectNT','declare','year','undo'].includes(k)){toast(T('watch'));return}
  switch(k){
  case 'tab':if(tab==='match'&&s.live)dirty=true;go(arg);break
- case 'start':if(!guard(slot))return;reset(W.create(L,clubIndex,role,S.mode==='sandbox',crypto.getRandomValues(new Uint32Array(1))[0],nat));await persist(slot);break
+ case 'start':if(!guard(slot))return;{const career=W.create(L,clubIndex,role,S.mode==='sandbox',crypto.getRandomValues(new Uint32Array(1))[0],nat)
+ if($('newTitle')&&newTitle.trim()&&!W.found(career,newTitle,newColor)){toast(T('invalid'));return}
+ reset(career);newTitle='';await persist(slot)};break
  case 'load':reset(await S.load(j));break
  case 'save':if(j!==S.active&&!guard(j))return;await persist(j);toast(T('save')+' ✓');break
  case 'export':S.exportSave(s);return
@@ -212,7 +238,13 @@ async function action(a){
  case 'new':await persist();reset(null);slot=1;break
  case 'undo':if(backup){reset(backup);dirty=true}break
  case 'mail':{let x=s.mail.find(o=>o.uid===j);x.read=true;go(x.tab);focus=x.id;if(x.tab==='market'){filter='all';position=pos[x.position]||'all';if(focus&&!s.pool.some(t=>t.id===focus)){focus=0;toast(T('ineligible'))}}dirty=true;break}
- case 'read':s.mail.forEach(x=>x.read=true);dirty=true;break
+ case 'pin':case 'archive':{let o=s.mail.find(o=>o.uid===j);if(!o||k==='archive'&&!o.closed&&o.due&&!o.archive)return;o[k]=!o[k];dirty=true;break}
+ case 'assess':dirty=ok=W.assess(s,q);break
+ case 'captain':if(p){s.captain=s.captain===j?0:j;dirty=true}break
+ case 'shift':{let player=s.roster.find(x=>x.id===focus);if(player&&j>=0&&j<8){player.shifts=(player.shifts||0)^(1<<j);dirty=true}break}
+ case 'approval':s.approval=!s.approval;dirty=true;break
+ case 'approve':case 'passOffer':dirty=ok=W.decideRenewal(s,p,k==='approve');break
+ case 'read':s.mail.filter(x=>!x.archive).forEach(x=>x.read=true);dirty=true;break
  case 'watch':W.begin(s);go('match');running=true;dirty=true;break
  case 'toggle':running=!running;if(!running){cancelAnimationFrame(af);recalc();$('controls').innerHTML=controls(m);await persist();return}break
  case 'speed':speed=speed===16?1:speed*2;$('controls').innerHTML=controls(m);return
@@ -282,9 +314,30 @@ async function action(a){
 }
 let busy=false
 root.onclick=async e=>{let a=e.target.closest('[data-a]')?.dataset.a;if(!a||busy)return;busy=true;try{await action(a)}catch(e){console.error(e);toast(T('invalid'))}finally{busy=false}}
+root.oninput=e=>{
+ const {id,value}=e.target
+ if(id==='newTitle')newTitle=value
+ if(id==='newColor')newColor=value
+ if(id==='mailSearch'){query=value;$('letters').innerHTML=messages(1000,true)}
+}
 root.onchange=async e=>{
  let {id,value:v}=e.target
  try{
+ if(id==='newTitle'||id==='newColor'||id==='mailSearch')return
+ if(s&&lockedInput(id))return
+ if(id==='mailType'){mailType=v;render();return}
+ if(id==='mailPage'){mailPage=v;render();return}
+ if(id==='mentor'||id==='individual'){
+  const p=s.roster.find(a=>a.id===focus)
+  if(p&&W.permitted(s,'bench'))p[id]=+v
+ }
+ if(id==='stagger0'||id==='stagger1'){
+  if(W.permitted(s,'bench')){
+   const ix=+id.at(-1);s.plan.stagger??=[0,0]
+   s.plan.stagger[ix]=+v
+   if(s.plan.stagger[1-ix]===+v)s.plan.stagger[1-ix]=0
+  }
+ }
  if(id==='language'){lang=v;localStorage.setItem('cmLang',v)}
  if(id==='L'){L=v;clubIndex=0;role=L==='U'?'coach':'gm'}
  if(id==='club')clubIndex=+v
@@ -330,7 +383,7 @@ function office(){
  }).join('')
  let list=W.staffPool.filter(a=>(jobFilter==='all'||a.job===+jobFilter)&&(regionFilter==='all'||regionFilter===a.region))
  let pages=Math.max(1,Math.ceil(list.length/16));staffPage=Math.min(pages-1,staffPage)
- let management=college(s)?'':panel(T('delegate'),line(T('renew'),sel('delegate',options,s.delegate))+line(T('limit'),sel('limit',[3,5,7,10,15].map(x=>[x,'+'+x+'%']),s.limit))+line(T('expiring')+'　'+s.roster.filter(p=>p.years===1&&!p.reserve).length,btn('negotiate',T('negotiate'),'primary',!s.delegate||!!s.live))+'<p class="dim">'+T('hint')+'</p>')
+ let management=college(s)?'':panel(T('delegate'),line(T('approval'),btn('approval',s.approval?'ON':'OFF'))+s.roster.filter(p=>p.review).map(p=>line(pn(p)+' · '+money(p.review.rate*p.salary),btn('approve:'+p.id,T('approve'))+btn('passOffer:'+p.id,T('passOffer')))).join('')+line(T('renew'),sel('delegate',options,s.delegate))+line(T('limit'),sel('limit',[3,5,7,10,15].map(x=>[x,'+'+x+'%']),s.limit))+line(T('expiring')+'　'+s.roster.filter(p=>p.years===1&&!p.reserve).length,btn('negotiate',T('negotiate'),'primary',!s.delegate||!!s.live))+'<p class="dim">'+T('hint')+'</p>')
  return grid(panel(T('office')+'　'+money(cash(s)),members),management)+panel(T('hire')+' · '+list.length,
  `<div class="tools">${sel('jobFilter',['all',...roles.map((k,i)=>[i,T(k)])],jobFilter)}${sel('regionFilter',['all',...[...new Set(W.staffPool.map(a=>a.region))].sort().map(k=>[k,country(k)])],regionFilter)}${btn('prev','←','',!staffPage)}${staffPage+1} / ${pages}${btn('more','→','',staffPage+1===pages)}</div>`+
  table(['name','region','role','Lv.','salary',''],list.slice(staffPage*16,staffPage*16+16).map(a=>[pn(a),country(a.region),T(roles[a.job]),a.grade,money(a.fee),btn('hire:'+a.id,W.employee(s,a.job)===a?'✓':T(W.employee(s,a.job)?'replace':'hire'),'',W.employee(s,a.job)===a||cash(s)<a.fee||!!s.live)])))
@@ -463,7 +516,7 @@ function matchups(m,k){
 function careerBoard(){
  const b=s.profile
  return panel(T('reputation')+' · '+b.rep+' / '+T('contract')+' '+b.until,(s.phase==='off'?(b.offers||[]).map(id=>line(name(s.teams.find(t=>t.id===id)),btn('changeTeam:'+id,T('changeTeam')))).join(''):'')+
- table(['season','team','#','board','fans','academic','national','★'],b.years.slice(0,25).map(x=>[x.year,name({id:x.team,name:x.name}),x.rank+'/'+x.target,x.board,x.fans,x.academic||'—',x.caps,x.awards])))
+ table(['season','team','#','board','fans','academic','national','★'],b.years.slice(0,25).map(x=>[x.year,x.national?country(x.team):name({id:x.team,name:x.name}),x.national?x.w+' W · '+x.l+' L':x.rank+'/'+x.target,x.board,x.fans,x.academic||'—',x.caps,x.awards])))
 }
 let worldLeague='',foreignClub=0,foreignSlot=0
 function worldView(){
@@ -513,4 +566,36 @@ function foreignCard(l,g,teams){
  (target?line(T('abroad'),btn('target:'+p.id,T('scout'),'primary')):'')+
  line('Σ · '+stats.length+' GP',['pts','reb','ast'].map(k=>sum(stats,v=>v[k])+' '+k.toUpperCase()).join(' · '))+
  table(['#','team','PF','PA','MIN','PTS','REB','AST','FG','3PT','FT'],stats.slice().reverse().map(v=>[v.d,name(W.club(l,v.opp)),v.pf,v.pa,v.min,v.pts,v.reb,v.ast,v.fg+'/'+v.fga,v.tp,v.ft])),'short')
+}
+
+function restricted(k){
+ if(['negotiate','approve','passOffer','approval','waive','sign','renew','offer','exercise','swap'].includes(k))return !W.permitted(s,'market')
+ if(['staff','hire','release','facility'].includes(k))return !W.permitted(s,'budget')
+ if(['sub','timeout','startFive','close','auto','shift','captain'].includes(k))return !W.permitted(s,'bench')
+ return false
+}
+function lockedInput(k){
+ if(['price','sponsor'].includes(k))return !W.permitted(s,'budget')
+ if(['delegate','limit'].includes(k))return !W.permitted(s,'market')
+ if(/^(min-|plan-|stagger|individual|mentor|job$|training$|load$)/.test(k))return !W.permitted(s,'bench')
+ return false
+}
+function splitCard(p){
+ const keys={league:'regular',national:'national',cup:'cup',legacy:'legacy',playoffs:'playoffs'}
+ const rows=Object.entries(p.splits||{}).map(([kind,x])=>[T(keys[kind]),x.gp,x.pts,x.reb,x.ast,clock(x.sec)])
+ return rows.length?'<details open><summary>'+T('split')+'</summary>'+table(['','GP','PTS','REB','AST','MIN'],rows)+'</details>':''
+}
+function development(p){
+ if(!W.permitted(s,'bench'))return ''
+ const seniors=s.roster.filter(v=>v.age>=p.age+3)
+ const segments=college(s)?4:8
+ return '<details open><summary>'+T('workout')+' · '+T('shift')+'</summary>'+
+ line(T('workout'),opts('individual',['auto','3PT','DEF','AST','REB'],p.individual||0))+
+ line(T('captain'),btn('captain:'+p.id,s.captain===p.id?'★':'☆'))+
+ line(T('mentor'),sel('mentor',[[0,'—'],...seniors.map(q=>[q.id,pn(q)])],p.mentor||0))+
+ '<div class="tools shift">'+seq(segments,i=>btn('shift:'+i,(college(s)?'H':'Q')+(1+(i>>1))+(i%2?'b':'a'),(p.shifts||0)&(1<<i)?'on':'')).join('')+'</div></details>'
+}
+function staggerCard(r){
+ const opts=[[0,'—'],...r.map(p=>[p.id,pn(p)])]
+ return panel(T('shift'),line('A / B',sel('stagger0',opts,s.plan.stagger?.[0]||0)+sel('stagger1',opts,s.plan.stagger?.[1]||0)))
 }

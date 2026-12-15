@@ -265,3 +265,34 @@ receivable|지급 대기|Payment pending|支払待ち|待付款|Pago pendiente|Z
 nilPaid|선수 수령액|Player earnings|選手受取額|球员收入|Ingreso del jugador|Spielereinnahmen|Revenu du joueur
 lapsed|계약 만료|Expired|期限切れ|已到期|Vencido|Abgelaufen|Expiré
 proposal|제안|Offer|提案|提议|Oferta|Angebot|Offre`.split('\n')){let [k,...v]=row.split('|');dict[k]=v}
+
+for(const row of `
+front|단장|General manager|GM専任|总经理|Gerente general|General Manager|Directeur général
+found|기존 팀 대체 창단|Replace club|クラブ再編|替换球队|Sustituir club|Club ersetzen|Remplacer le club
+clubName|새 구단명|New club name|新クラブ名|新队名|Nuevo nombre|Neuer Clubname|Nouveau nom
+colour|팀 색상|Team colour|チームカラー|队色|Color|Teamfarbe|Couleur
+calendar|일정표|Calendar|日程|日历|Calendario|Kalender|Calendrier
+forecast|예정 일정 · 대회 결과에 따라 변경|Projected fixtures · subject to results|予定・結果により変更|赛程随结果调整|Previsión según resultados|Termine nach Ergebnis|Prévisions selon les résultats
+pin|고정|Pin|固定|置顶|Fijar|Anheften|Épingler
+archive|보관|Archive|保管|归档|Archivar|Archiv|Archiver
+unread|안 읽음|Unread|未読|未读|Sin leer|Ungelesen|Non lus
+search|검색|Search|検索|搜索|Buscar|Suchen|Rechercher
+split|대회별 기록|Competition splits|大会別記録|各赛事统计|Por competición|Wettbewerbsstatistik|Par compétition
+cup|국제 클럽대회|Club cups|国際クラブ大会|国际俱乐部杯|Copas de clubes|Vereinspokale|Coupes des clubs
+legacy|이전 버전 합계|Earlier totals|旧版の合計|旧版总计|Totales anteriores|Frühere Summe|Ancien total
+legacyDraw|기존 중복 대진 진행 중 · 선발 이전 저장 권장|Legacy draw overlaps · use a pre-selection save|旧組合せ重複・選考前のセーブを推奨|旧签表重复，建议读取选拔前存档|Cruces repetidos · carga previa recomendada|Doppelte Paarung · älteren Spielstand laden|Doublons · rechargez avant la sélection
+actionsLog|중계 기록|Play by play|実況記録|比赛记录|Jugada a jugada|Spielverlauf|Fil du match
+mainDraw|전국대회|National tournament|全国大会|全国赛|Torneo nacional|Landesturnier|Tournoi national
+secondDraw|초청대회|Invitational|招待大会|邀请赛|Invitacional|Einladungsturnier|Tournoi sur invitation
+benchAuto|감독에게 경기 운영 위임|Coach runs the game|試合は監督に一任|教练指挥比赛|El técnico dirige|Trainer übernimmt|Match confié au coach
+boardAuto|계약과 투자는 구단에서 진행|Contracts and investment handled by the club|契約と投資はクラブ管理|合同与投资由球队管理|Contratos e inversión a cargo del club|Verträge und Investitionen beim Club|Contrats et investissements du club
+captain|주장|Captain|主将|队长|Capitán|Kapitän|Capitaine
+mentor|멘토|Mentor|指導役|导师|Mentor|Mentor|Mentor
+shift|구간별 우선 기용|Rotation priorities|時間帯別優先起用|分时轮换|Rotación por tramo|Einsatz je Abschnitt|Rotation par période
+workout|개인 훈련|Individual training|個別練習|个人训练|Entrenamiento individual|Einzeltraining|Entraînement individuel
+draftSession|드래프트 평가|Draft assessment|ドラフト評価|选秀评估|Evaluación del draft|Draft-Bewertung|Évaluation de draft
+renewOffers|재계약 검토|Renewal review|契約更新審査|续约审核|Revisar renovación|Verlängerung prüfen|Étudier la prolongation
+approval|승인 후 처리|Require approval|承認後に実行|审批后执行|Requiere aprobación|Freigabe nötig|Approbation requise
+approve|승인|Approve|承認|批准|Aprobar|Freigeben|Approuver
+passOffer|보류|Hold|保留|暂缓|Aplazar|Zurückstellen|Reporter
+`.trim().split('\n')){const [key,...values]=row.split('|');dict[key]=values}
