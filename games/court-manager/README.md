@@ -1,4 +1,4 @@
-# Court Manager 1.7
+# Court Manager 1.8
 
 Run with Node 22 or later. Use `npm ci`, `npm test`, then `npm run build`. Open the HTML in dist, or install the packaged LGM through Lucid. Export saves before changing browsers. Each edition uses separate slots. Game data stays on the device in the standalone build.
 
@@ -12,7 +12,7 @@ The JSON in dist has the complete 2026 index. Keep keys unchanged and edit the n
 
 ## Career update
 
-Slots from 1.0, 1.1 and 1.6 and 1.1 are upgraded when opened. Export a backup before moving a career. Use the availability buttons on Home to compare prospects and use the star to shortlist them. Open a player's card for a meeting or a three-game playing-time commitment. The medical screen offers a gradual or expedited return. Check four seasons of cap exposure under Finance before trading players and picks.
+Slots from 1.0, 1.1, 1.6 and 1.7 are upgraded when opened. Export a backup before moving a career. Use the availability buttons on Home to compare prospects and use the star to shortlist them. Open a player's card for a meeting or a three-game playing-time commitment. The medical screen offers a gradual or expedited return. Check four seasons of cap exposure under Finance before trading players and picks.
 
 At a US college, contact prospects, arrange a campus visit, offer support and complete registration. In the offseason, eligible students can declare or withdraw. Accepting a pro job switches the same save to the draft. Draft a former student to retain their college statistics on the player card. Staying in college continues the existing alumni simulation. Cap thresholds, college eligibility, calendars and scouting are simulation rules. The job switch does not simulate every overseas league concurrently.
 
@@ -27,3 +27,9 @@ On campus, transfers need clearance before their first appearance. View academic
 Finance lists the 2026 US cap, tax, both aprons and mid-level allowances. Later US thresholds use a 3% simulation projection. Korean domestic salaries use a fixed conversion of 1,400 won per dollar. The separate Asian slot uses a simulated $260,000 limit. The Finance panel uses USD millions unless marked otherwise. Existing deals keep their signed amounts. Salary and tax accruals only run on league games. Player acquisition limits are relaxed in sandbox.
 
 In an active college season open a player card to accept, disclose and fulfill a third-party NIL deal. The player receives the fee on the next turn. School cash is separate. Reporting and performance deadlines are game rules. League → overseas game log shows scoring lines for up to ten players and the record before a midseason move. Detailed game logs begin with games played in 1.7. Earlier totals are kept on upgrade.
+
+## 1.8 — season rules 26D
+
+Found a club by replacing a selected team in its existing slot. Front office careers leave coaching to staff. Use the inbox to pin, archive or search mail. The calendar projects game dates in UTC and does not represent a real schedule. Delegate renewals with optional final approval. Individual training, mentorship, rotation priorities and draft workouts are available where eligible.
+
+College draws use school IDs across reloads. The 2027 tournament uses a simulated 76-team field and a separate 24-team secondary field. For a legacy draw with duplicate schools and results already recorded, restore a save before selection to regenerate it. Recorded results are never erased automatically. Competition splits start with new games. Unsplit earlier totals are retained.

@@ -22,3 +22,16 @@
 .under{max-width:1540px;margin:18px auto;padding:0 2% 50px}
 #subs .row>div,.row>div{min-width:0;overflow-wrap:anywhere}
 @media(max-width:700px){.full header>div:first-of-type,.full .score .badge{display:none}.full .score>div{width:39%}.full .score strong{white-space:nowrap}#ribbon{bottom:15%;padding:4px 7px 4px 0}#ribbon small{display:none}#controls .tools{gap:4px}#controls button{font-size:12px;padding:6px;min-height:34px}.full .tools select{width:84px}}
+
+.dispatch{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;border-bottom:1px solid #dce7e5;padding:4px 0}
+.dispatch .message{width:100%;overflow-wrap:anywhere;border:0}
+.dispatch .tools{gap:2px;flex-wrap:nowrap}
+.dispatch .tools button{padding:6px 10px;margin:0}
+.dispatch.starred{border-left:3px solid #078465;padding-left:7px}
+.dayline{display:grid;grid-template-columns:92px 1fr;align-items:center;gap:8px;padding:10px;border-bottom:1px solid #e6eeed}
+.dayline time{font-weight:750;color:#096355}
+.dayline.now{background:#e7f7ef;border-radius:8px}
+#newTitle{width:100%;margin:6px 0}
+#mailSearch{flex:1;min-width:95px}
+.shift button{padding:5px 10px}
+@media(max-width:520px){.dispatch .tools{flex-direction:column}.dayline{grid-template-columns:72px 1fr}}
