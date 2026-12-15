@@ -1,8 +1,7 @@
 diff --git a/m044_mesh.go b/m044_mesh.go
-index ce30108..e5326eb 100644
 --- a/m044_mesh.go
 +++ b/m044_mesh.go
-@@ -84,10 +84,11 @@ type Part struct {
+@@ -84,10 +84,11 @@
  type Mesh struct {
 -	Parts []*Part
 -	cur   *Part
@@ -22,22 +21,21 @@ index ce30108..e5326eb 100644
 +	Own       bool
 +	MapDetail bool // 지형과 건축물은 축소해도 정밀한 면과 안티앨리어싱을 유지한다.
  }
-@@ -623,3 +624,4 @@ func planRender(m *Mesh, S float64, shadow bool, shadowAlpha float64) *renderPla
+@@ -623,3 +624,4 @@
  	}
 -	if zb && S <= zbufLowZoom {
 +	lod := zb && !m.MapDetail && S <= zbufLowZoom
 +	if lod {
  		SS = 1 // low zoom: no supersampling
-@@ -635,3 +637,3 @@ func planRender(m *Mesh, S float64, shadow bool, shadowAlpha float64) *renderPla
+@@ -635,3 +637,3 @@
  		W2: int(float64(w) * SS), H2: int(float64(h) * SS), ox: -minX*S + pad, oy: -minY*S + pad,
 -		dmin: dmin, drange: math.Max(0.01, dmax-dmin), light: light, zbuf: zb, lod: zb && S <= zbufLowZoom}
 +		dmin: dmin, drange: math.Max(0.01, dmax-dmin), light: light, zbuf: zb, lod: lod}
  }
 diff --git a/m075_render.go b/m075_render.go
-index ea08d07..b1d4376 100644
 --- a/m075_render.go
 +++ b/m075_render.go
-@@ -774,2 +774,7 @@ func (r *Renderer) sprite(k sprKey, build func() *Mesh, shadow bool) *Sprite {
+@@ -774,2 +774,7 @@
  	}
 +	// 자연물, 작은 지형 장식, 시가지 건물 및 대형 지형. 이동 유닛의 최적화는 유지한다.
 +	switch k.k {
@@ -45,13 +43,15 @@ index ea08d07..b1d4376 100644
 +		m.MapDetail = true
 +	}
  	if asyncBake && (m.ZBuf || zbufAll) && len(r.bakes) < 4 {
-@@ -788,3 +793,3 @@ func (r *Renderer) sprite(k sprKey, build func() *Mesh, shadow bool) *Sprite {
+@@ -788,3 +793,3 @@
  			pp := *j.p
 -			pp.SS, pp.lod, pp.yield = 1, true, false
 +			pp.SS, pp.lod, pp.yield = 1, !m.MapDetail, false
  			pp.W2, pp.H2 = pp.w, pp.h
-@@ -802,2 +807,27 @@ func (r *Renderer) sprite(k sprKey, build func() *Mesh, shadow bool) *Sprite {
- 
+@@ -800,2 +805,27 @@
+ 	return s
++}
++
 +// 새 배율로 그리는 동안 같은 행성, 형태와 변형의 가장 가까운 배율을 쓴다.
 +// 실제 캐시 배율을 함께 넘겨, 건물과 가림 마스크가 같은 위치와 크기를 유지한다.
 +func (r *Renderer) mapSprite(k sprKey, build func() *Mesh, shadow bool) (*Sprite, int) {
@@ -75,10 +75,8 @@ index ea08d07..b1d4376 100644
 +		}
 +	}
 +	return nil, z
-+}
-+
- func (r *Renderer) keep(k sprKey, s *Sprite) {
-@@ -1238,2 +1268,8 @@ func (r *Renderer) Draw(dst *ebiten.Image, g *Game, ui *UI) {
+ }
+@@ -1238,2 +1268,8 @@
  
 +	// 광장 바닥은 건물, 선택선, 그림자, 이동 중인 유닛을 가리지 않는다.
 +	sp := r.visibleSpiresMega(g, hp)
@@ -87,31 +85,31 @@ index ea08d07..b1d4376 100644
 +		sp = sp[1:]
 +	}
  	r.drawDoodads(view, g, zb, hp)
-@@ -1260,3 +1296,2 @@ func (r *Renderer) Draw(dst *ebiten.Image, g *Game, ui *UI) {
+@@ -1260,3 +1296,2 @@
  
 -	sp := r.visibleSpiresMega(g, hp)
  	si := 0
-@@ -1920,3 +1955,3 @@ func (r *Renderer) drawDoodads(dst *ebiten.Image, g *Game, zb int, hp *Player) {
+@@ -1920,3 +1955,3 @@
  			kk, vv := kind, v
 -			s := r.sprite(k, func() *Mesh {
 +			s, drawZ := r.mapSprite(k, func() *Mesh {
  				if curPlanet != nil {
-@@ -1929,3 +1964,3 @@ func (r *Renderer) drawDoodads(dst *ebiten.Image, g *Game, zb int, hp *Player) {
+@@ -1929,3 +1964,3 @@
  			oy := float64((h/100)%100)/100*0.6 - 0.3
 -			r.drawSprite(dst, s, float64(x)+0.5+ox, float64(y)+0.5+oy, 0, zb, 1, RGB{}, !vis)
 +			r.drawSprite(dst, s, float64(x)+0.5+ox, float64(y)+0.5+oy, 0, drawZ, 1, RGB{}, !vis)
  		}
-@@ -2019,3 +2054,3 @@ func (r *Renderer) drawOccluded(dst *ebiten.Image, g *Game, items []drawItem, sp
+@@ -2019,3 +2054,3 @@
  	for j, d := range sp {
 -		s := r.spireSprite(d, zb)
 +		s, drawZ := r.spireSprite(d, zb)
  		if s == nil {
-@@ -2028,3 +2063,3 @@ func (r *Renderer) drawOccluded(dst *ebiten.Image, g *Game, items []drawItem, sp
+@@ -2028,3 +2063,3 @@
  		_, cy := r.ToScreen(x+fp/2, y+fp/2, 0)
 -		top := cy - s.AY*r.S/zoomBuckets[spireZB(d, zb)] + 4*r.S
 +		top := cy - s.AY*r.S/zoomBuckets[drawZ] + 4*r.S
  		bs = append(bs, box{lx, rx, top, ly, ry, by, (lx + rx) / 2, -1 - j, d.s.depth})
-@@ -2100,6 +2135,6 @@ func (r *Renderer) drawOccluded(dst *ebiten.Image, g *Game, items []drawItem, sp
+@@ -2100,6 +2135,6 @@
  				d := sp[-1-b.idx]
 -				if s := r.spireSprite(d, zb); s != nil {
 +				if s, drawZ := r.spireSprite(d, zb); s != nil {
@@ -121,45 +119,31 @@ index ea08d07..b1d4376 100644
 +					bf := r.S / zoomBuckets[drawZ]
  					bop := &ebiten.DrawImageOptions{}
 diff --git a/m089_sf_city.go b/m089_sf_city.go
-index ea1dd5b..a1888ea 100644
 --- a/m089_sf_city.go
 +++ b/m089_sf_city.go
-@@ -548,3 +548,3 @@ func (r *Renderer) visibleSpires(g *Game, hp *Player) []spireDraw {
+@@ -548,3 +548,3 @@
  
 -func (r *Renderer) spireSprite(d spireDraw, zb int) *Sprite {
 +func (r *Renderer) spireSprite(d spireDraw, zb int) (*Sprite, int) {
  	if d.s.mega != 0 {
-@@ -556,3 +556,3 @@ func (r *Renderer) spireSprite(d spireDraw, zb int) *Sprite {
+@@ -556,3 +556,3 @@
  	k := sprKey{k: 9, id: int32(fp*16 + v), fr: s.h, zb: int8(zb), civ: int16(sfPlanetIdx())}
 -	return r.sprite(k, func() *Mesh { return sfSpireMesh(p, fp, hb, v) }, false)
 +	return r.mapSprite(k, func() *Mesh { return sfSpireMesh(p, fp, hb, v) }, false)
  }
-@@ -561,3 +561,3 @@ func (r *Renderer) drawSpire(dst *ebiten.Image, d spireDraw, zb int) {
+@@ -561,3 +561,3 @@
  	s := d.s
 -	sp := r.spireSprite(d, zb)
 +	sp, zb := r.spireSprite(d, zb)
  	if sp == nil {
-@@ -567,3 +567,2 @@ func (r *Renderer) drawSpire(dst *ebiten.Image, d spireDraw, zb int) {
+@@ -567,3 +567,2 @@
  	x, y := float64(s.x)+c, float64(s.y)+c
 -	zb = spireZB(d, zb)
  	if s.mega == mkOrvane && !d.dark {
 diff --git a/m369_sf_mega.go b/m369_sf_mega.go
-index 993db9b..ee992c5 100644
 --- a/m369_sf_mega.go
 +++ b/m369_sf_mega.go
-@@ -595,2 +595,11 @@ func (r *Renderer) visibleSpiresMega(g *Game, hp *Player) []spireDraw {
- 	for _, o := range g.megas {
-+		// 초기 공개판의 정상 바위는 저장된 위치와 면적만 사용해 세계수로 그린다.
-+		// 지역 내 다른 바위와 기존 게임의 기지, 점유 및 경로 정보는 그대로 둔다.
-+		if m.Kind == "p_fogarof" && o.K == mkDeremevCrag251 && o.V == 0 && o.H == 0 {
-+			n := float64(m.W)
-+			fp := math.Round(n * .142)
-+			if float64(o.FP) == fp && float64(o.X) == math.Round(.646*n-fp/2) && float64(o.Y) == math.Round(.169*n-fp/2) {
-+				o.K = mkTerovak
-+			}
-+		}
- 		fp := float64(o.FP)
-@@ -622,3 +631,7 @@ func (r *Renderer) visibleSpiresMega(g *Game, hp *Player) []spireDraw {
+@@ -622,3 +622,7 @@
  		}
 -		out = append(out, spireDraw{cityTower{x: o.X, y: o.Y, fp: o.FP, h: o.H, v: o.V, depth: cx + cy, mega: o.K, big: o.Big}, dark})
 +		depth := cx + cy
@@ -168,43 +152,47 @@ index 993db9b..ee992c5 100644
 +		}
 +		out = append(out, spireDraw{cityTower{x: o.X, y: o.Y, fp: o.FP, h: o.H, v: o.V, depth: depth, mega: o.K, big: o.Big}, dark})
  		added = true
-@@ -647,3 +660,3 @@ func spireZB(d spireDraw, zb int) int {
+@@ -647,3 +651,3 @@
  
 -func (r *Renderer) megaSprite(d spireDraw, zb int) *Sprite {
 +func (r *Renderer) megaSprite(d spireDraw, zb int) (*Sprite, int) {
  	s := d.s
-@@ -657,3 +670,3 @@ func (r *Renderer) megaSprite(d spireDraw, zb int) *Sprite {
+@@ -657,3 +661,3 @@
  	o := megaObj{FP: s.fp, K: s.mega, V: s.v, H: s.h, Big: s.big}
 -	return r.sprite(k, func() *Mesh { return megaMesh(p, o) }, false)
 +	return r.mapSprite(k, func() *Mesh { return megaMesh(p, o) }, false)
  }
 diff --git a/m370_sf_mega_mesh.go b/m370_sf_mega_mesh.go
-index d245e9f..ad79afa 100644
 --- a/m370_sf_mega_mesh.go
 +++ b/m370_sf_mega_mesh.go
-@@ -13,2 +13,3 @@ func megaMesh(p *Planet, o megaObj) *Mesh {
+@@ -13,2 +13,3 @@
  	m.ZBuf = true
 +	m.MapDetail = true
  	seed := int64(o.K)*1000003 + int64(o.FP)*7919 + int64(o.V)*131 + int64(o.H)*17
 diff --git a/m386_sf_planets.go b/m386_sf_planets.go
-index 86b1fbf..d9cd959 100644
 --- a/m386_sf_planets.go
 +++ b/m386_sf_planets.go
-@@ -338,2 +338,5 @@ func sfNatMesh(k NatKind, v int) *Mesh {
+@@ -338,2 +338,5 @@
  	p := curPlanet
 +	if hm := xteResMesh(p, k, v); hm != nil {
 +		return hm
 +	}
  	if p == nil {
-@@ -374,4 +377,3 @@ func sfTreeMesh(v int) *Mesh {
+@@ -374,4 +377,3 @@
  		m.ZBuf = true
 -		m.Cone(0, 0, 0, .43, .20, 6, p.Crystal)
 -		m.Cone(.17, .09, 0, .19, .10, 5, p.Crystal.Scale(.8))
-+		sfMap27QuarryArt(m, "quartz_cluster", v%4)
++		quarry27Field(m, v%4)
  		return m
-@@ -385,2 +387,5 @@ func sfTreeMesh(v int) *Mesh {
+@@ -385,2 +387,5 @@
  func sfPlantMesh(kind int, a, b RGB, v int) *Mesh {
 +	if hm := xtePlant(kind, a, b, v); hm != nil {
 +		return hm
++	}
+ 	m := NewMesh()
+@@ -479,2 +484,5 @@
+ func sfAnimalMesh(kind, v int, beast bool) *Mesh {
++	if animal := detailedWildlife(kind, v, beast); animal != nil {
++		return animal
 +	}
  	m := NewMesh()

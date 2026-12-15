@@ -114,49 +114,7 @@ func (c *mapCtx) jongnoBlocks() {
 			}
 		}
 	}
-	// 월대, 광장과 청계천, 각 본진과 확장 부지에는 도시 건물을 겹치지 않는다.
-	// 작은 상업 블록부터 큰 업무지구까지 도로 사이의 남는 필지에만 배치한다.
-	for pass := 0; pass < 2; pass++ {
-		for r := 0; r < 14; r++ {
-			for k := 0; k < 14; k++ {
-				h := (r*153 + k*977 + pass*541) % 113
-				u, v := -2.45+float64(k)*.432+float64(h%7)*.021, -1.23+float64(r)*.383+float64(h%11)*.013
-				if pass > 0 {
-					u += .172
-					v += .18
-				}
-				if v < -.96 || (v < .99 && u > -.52 && u < .54) || (u > 2.44 && u < 3.06 && v > .22 && v < .93) || math.Hypot(u-.49, v-2.15) < .31 {
-					continue
-				}
-				if pass == 1 && h%3 == 0 {
-					continue
-				}
-				fp := max(3, int(b.s*(.28+.021*float64(h%5)-.076*float64(pass))))
-				x, y := int(b.x+u*b.s)-fp/2, int(b.y+v*b.s)-fp/2
-				if x < 2 || y < 2 || x+fp >= n-1 || y+fp >= n-1 {
-					continue
-				}
-				free := true
-				for j := y - 1; j <= y+fp && free; j++ {
-					for i := x - 1; i <= x+fp; i++ {
-						a := m.I(i, j)
-						if m.Occ[a] != 0 || c.lanes[a] && i >= x && i < x+fp && j >= y && j < y+fp || m.Relief[j*(n+1)+i] > uint8(n/6) || !isLandT(m.T[a]) {
-							free = false
-							break
-						}
-					}
-				}
-				if !free {
-					continue
-				}
-				kind := h % 12
-				if v < .08 || (u > 1.43 && u < 2.29 && v < .9) {
-					kind = 17 + h%2
-				}
-				c.marker(float64(x)+.5*float64(fp), float64(y)+.5*float64(fp), fp, mkSeoulBlock, kind, .86)
-			}
-		}
-	}
+	c.seoulInfill(b)
 }
 func (c *mapCtx) jongnoPaving() {
 	b := c.g.megas[0]

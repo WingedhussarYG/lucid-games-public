@@ -149,6 +149,10 @@ func seoulStatue(m *Mesh, v int) {
 
 // 반복되는 시가지에도 유리 외벽, 창틀과 옥탑, 저층 상가를 별도로 둔다.
 func seoulCityBlock(m *Mesh, v int) {
+	if v >= 21 {
+		seoulFrontage(m, v)
+		return
+	}
 	if v >= 12 {
 		jongnoBuilding(m, v)
 		return
