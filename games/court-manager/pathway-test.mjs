@@ -78,6 +78,7 @@ for(const key of ['academy','school','campus','draft']){
  }
  if(key==='draft'){
   assert.equal(p.pathHistory.length,3)
+  W.draftAdvance(s,true)
   assert(W.assess(s,p))
   assert.equal(W.sign(s,p),'signed')
   assert(!after(id));assert(!p.path)
@@ -108,7 +109,7 @@ const campus=W.create('U',0,'coach',true,114)
 finish(campus)
 const records=structuredClone(campus.book),home=campus.teamId
 assert(W.takeProJob(campus,1))
-const peers=campus.pool.filter(p=>p.source==='draft'&&p.campus.id!==home)
+const peers=campus.pool.filter(p=>p.source==='draft'&&p.campus&&p.campus.id!==home)
 assert.equal(peers.length,14)
 for(const p of peers){
  const r=records[p.campus.id].find(r=>r[0]===p.id)

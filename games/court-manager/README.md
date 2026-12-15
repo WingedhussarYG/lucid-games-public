@@ -1,4 +1,4 @@
-# Court Manager 1.9
+# Court Manager 2.3
 
 Run with Node 22 or later. Use `npm ci`, `npm test`, then `npm run build`. Open the HTML in dist, or install the packaged LGM through Lucid. Export saves before changing browsers. Each edition uses separate slots. Game data stays on the device in the standalone build.
 
@@ -43,3 +43,11 @@ Eight generated prospects enter each year at age 16. Follow them through school 
 Film study, live scouting and interviews have different costs and durations. A live report with at least four games advances two levels. Interviews increase interest. An assigned employee works on one report at a time. Report confidence loses one level after 30 career days, then one per season since the observation. The most recent 240 reports and up to 240 tracked profiles are retained locally. The activity tab preserves the estimates at the time of observation.
 
 For saves with a season already in progress, development schedules start next season. Existing results are kept. Export a backup before upgrading.
+
+## 2.0–2.3
+
+The offseason draft has two rounds in pro careers. Use Scouting to step one pick at a time, run to your turn, select a player, pass or delegate. Advancing the year completes outstanding decisions automatically. A US team can offer its second-round pick for the right to swap first-round positions with another club. These are simulated game rules.
+
+Use Trade for an unequal exchange or choose a third club. The arrows show where each group goes. A counteroffer is rechecked at acceptance and expires after four career days. The Finance page shows outstanding bids.
+
+The office assigns ten simulated specialisms across the existing staff pool. Staff contracts cover two seasons and can be extended in the final year. The news section records your optional statement and the choice that controls its consequences. The broadcast uses the same events for both views. Sponsor names are an offline snapshot of the fictional Sports Empire catalogue, with regional display text.
