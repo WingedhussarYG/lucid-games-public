@@ -1,4 +1,4 @@
-# Court Manager 1.8
+# Court Manager 1.9
 
 Run with Node 22 or later. Use `npm ci`, `npm test`, then `npm run build`. Open the HTML in dist, or install the packaged LGM through Lucid. Export saves before changing browsers. Each edition uses separate slots. Game data stays on the device in the standalone build.
 
@@ -33,3 +33,13 @@ In an active college season open a player card to accept, disclose and fulfill a
 Found a club by replacing a selected team in its existing slot. Front office careers leave coaching to staff. Use the inbox to pin, archive or search mail. The calendar projects game dates in UTC and does not represent a real schedule. Delegate renewals with optional final approval. Individual training, mentorship, rotation priorities and draft workouts are available where eligible.
 
 College draws use school IDs across reloads. The 2027 tournament uses a simulated 76-team field and a separate 24-team secondary field. For a legacy draw with duplicate schools and results already recorded, restore a save before selection to regenerate it. Recorded results are never erased automatically. Competition splits start with new games. Unsplit earlier totals are retained.
+
+## 1.9 — scouting and development leagues
+
+Scouting → Development leagues lists read-only competitions. Each simulated eight-team development circuit plays 14 rounds. In a pro career, the 365 US colleges play a separate 30-round background schedule with byes. These are game schedules. The game tracks individual lines for the candidate pool, not complete box scores for every development team. Select a club to filter its prospects and open a player for the game log.
+
+Eight generated prospects enter each year at age 16. Follow them through school to college recruitment in a college career or to a US college and the draft in a pro career. Their IDs and earlier season lines persist. When taking a pro job from college, the draft class includes eligible graduates and up to 14 actual opponents from the season register.
+
+Film study, live scouting and interviews have different costs and durations. A live report with at least four games advances two levels. Interviews increase interest. An assigned employee works on one report at a time. Report confidence loses one level after 30 career days, then one per season since the observation. The most recent 240 reports and up to 240 tracked profiles are retained locally. The activity tab preserves the estimates at the time of observation.
+
+For saves with a season already in progress, development schedules start next season. Existing results are kept. Export a backup before upgrading.
