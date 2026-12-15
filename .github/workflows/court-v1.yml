@@ -1,4 +1,4 @@
-name: Publish Court Manager 2.5
+name: Publish Court Manager 2.6
 on:
   push:
     branches: [main]
@@ -72,7 +72,7 @@ jobs:
     timeout-minutes: 15
     env:
       TARGET: ${{ github.sha }}
-      COURT: 4abbc3072777753451f5ac51b1db3a1cd0f1229a556563d9b2942815d85744d6
+      COURT: ec3331a13d084f1237860e69abbaf748dfa1c92479671e3e843e56a3b48c7140
     steps:
       - uses: actions/checkout@v4
         with:
@@ -113,13 +113,13 @@ jobs:
           import json, os, pathlib
           data=json.load(open("current.json"))
           files={r["name"]:r["digest"] for r in data["assets"]}
-          assert files["court-manager-v2.5-public.1.lgm"]=="sha256:"+os.environ['COURT']
+          assert files["court-manager-v2.6-public.1.lgm"]=="sha256:"+os.environ['COURT']
           body=data['body']
-          body=body.replace("Includes Court Manager 2.4.","Includes Court Manager 2.5.")
-          if body.startswith('**코트 매니저 2.4') and 'Update 43' in body:
+          body=body.replace("Includes Court Manager 2.5.","Includes Court Manager 2.6.")
+          if body.startswith('**코트 매니저 2.5') and 'Update 43' in body:
               body=body[body.index('Update 43'):]
-          if not body.startswith('**코트 매니저 2.5'):
-              body='**코트 매니저 2.5 · Court Manager 2.5**\n\n리그별 신인 영입, 다자 거래·보호 지명권, AI 제안, 경력과 재활, 팬 여론, 중계 움직임·관중, 계열사 후원 전광판 연동.\n\nRegional rookie intake, multi-team trades and protected picks, incoming offers, player histories, rehab, fan sentiment, broadcast motion, crowd reactions and live group sponsorship boards.\n\n'+body
+          if not body.startswith('**코트 매니저 2.6'):
+              body='**코트 매니저 2.6 · Court Manager 2.6**\n\n배경 리그 이직, 선택형 승강제, 육성 파견·콜업, U18·U20, 복수 상세 리그, 국내·광역 이중 등록, 시즌권·결재와 시점별 저장 복원.\n\nLeague careers, promotion, development assignments, youth tournaments, dual registration, season tickets, approvals and save history.\n\n'+body
           pathlib.Path('notes.md').write_text(body)
           PY
           gh release upload public-latest /tmp/Lucid-Games-Public-Web.zip --clobber

@@ -1,4 +1,4 @@
-# Court Manager 2.5
+# Court Manager 2.6
 
 Run with Node 22 or later. Use `npm ci`, `npm test`, then `npm run build`. Open the HTML in dist, or install the packaged LGM through Lucid. Export saves before changing browsers. Each edition uses separate slots. Game data stays on the device in the standalone build.
 
@@ -69,3 +69,17 @@ The 2026 season ends with the 2027 intake. The simulation uses a 16-team weighte
 Roster → Career timeline and Standings → Career timeline use the same player IDs. The new timeline records the current save going forward and includes earlier seasons when available. It cannot reconstruct missing data in earlier saves. Background leagues simulate aggregate play and generate replacement players. On the player card, use language classes or mediate with a teammate. On the training screen, the star marks a site's preferred rehab plan. Press answers, fulfilled and broken promises, and repeated messages affect local fans, core fans, results-focused fans, and credibility. These scores carry into future seasons and affect gate receipts and merchandise.
 
 Both broadcast views replay the same play with fixed-step motion and collision resolution. Signing an active Sports Empire group sponsorship puts the parent company on the board for the contracted seasons. The in-launcher feed is read-only. The web version listens for saves. Active game and finance screens also refresh at five-second intervals. Pending deals do not buy advertising. The national team keeps its own ads. The feed exposes the issuing group and its support offers for this game and mode. Separate deals for unrelated teams and the group's internal financial records are outside this interface.
+
+## 2.6
+
+Select multiple leagues in setup or Standings. Detailed leagues resolve possessions using the ten-player rotation and their own random stream. The foreign club selector also selects the next job. A non-owner professional manager may take a club in a different pro league in the offseason. The next season stays in the same career. A collegiate coach can use the existing graduation route. Owners keep their club, capital and parent-company records.
+
+Promotion is an optional game rule in domestic professional leagues with open recruitment. Enable it before opening day. The last team exchanges places with the champion of an eight-club second division. Staying after relegation simulates that division without bench control. A promotion restores direct control. A manager can accept another job while an owner keeps the club. This is a simulation rule, not a representation of each country's licensing decisions.
+
+Before opening day a domestic pro club can also enter the regional competition. A regional club can enter its home competition if the country has a playable domestic league. Set the additional list before its first game. Each competition has separate standings and statistics, with only one match per date. The second schedule is a home-and-away round robin. The domestic schedule balances home dates on new seasons without changing a loaded season in progress.
+
+Roster lets the front office assign players age 24 or younger to eight development affiliates for three, six or all remaining games. Pay and contract obligations stay with the parent. Assigned players return automatically, or recall them early. Choose a first-team player in the reserve exchange for a direct activation. Standings lists U18 and U20 priority call-ups, results and individual statistics. Each eight-country competition uses the selected national team or the club's home country.
+
+Finance sells season tickets in advance. Reserved seats are removed from walk-up sales. Each regular home game releases part of the deposit into earnings. Unused balances are refunded. Set a threshold for construction, staff hiring, staff extensions, training upgrades, buyouts, discretionary signing fees and outgoing trade cash. Approvals recheck the offer and funds before posting. Requests expire after five days or at turnover. Regular payroll, tax and compulsory draft processing remain automatic.
+
+The setup screen and Settings show checkpoints per slot. Select the original slot, season, date and time before restoring. SHA-256, edition, mode and optimistic revision checks apply. The previous state is saved separately. Parent company receipt and dividend IDs stay recorded on rewind. Each slot rotates 16 weekly saves, 40 season boundaries and 10 pre-overwrite copies. Manual copies stay until removed. The standalone build uses IndexedDB. The launcher stores snapshots separately in the local game database and object store. Device-local history is not a Drive archive. Export individual JSON saves before clearing browser data or moving devices.
