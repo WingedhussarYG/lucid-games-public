@@ -317,4 +317,36 @@ fieldHint|4경기 이상이면 관찰 2단계 진행|Two levels after four games
 activity|관찰 기록|Scouting log|視察記録|考察记录|Historial de ojeo|Scoutingprotokoll|Carnet de suivi
 current|현재|Current|現在|当前|Actual|Aktuell|Actuel
 roleFit|선수 유형|Archetype|選手タイプ|球员类型|Perfil|Spielertyp|Profil
+draftRoom|드래프트 진행|Draft room|ドラフト会場|选秀大厅|Sala del draft|Draft-Raum|Salle de draft
+onePick|한 순번 진행|Next pick|次の指名|下一顺位|Siguiente turno|Nächste Wahl|Choix suivant
+myTurn|내 순번까지|Until my turn|自分の番まで|到我的顺位|Hasta mi turno|Bis zu meiner Wahl|Jusqu’à mon tour
+passPick|지명 포기|Pass pick|指名辞退|放弃选秀|Pasar turno|Aussetzen|Passer
+autoPick|자동 지명|Auto-pick|自動指名|自动选秀|Selección automática|Automatisch wählen|Choix automatique
+swapRight|1라운드 스왑권 매입 · 2라운드 양도|Buy R1 swap for R2|2巡目で1巡目交換権を取得|以次轮换首轮互换权|Intercambio R1 por R2|Tauschrecht R1 für R2|Droit d’échange T1 contre T2
+scoutRisk|신체 평가|Physical screening|身体評価|身体评估|Pruebas físicas|Körpertest|Bilan physique
+thirdTeam|제3구단|Third club|第3チーム|第三方球队|Tercer club|Drittes Team|Troisième club
+tradeDone|거래 성사|Trade completed|成立|交易完成|Traspaso cerrado|Trade abgeschlossen|Échange conclu
+refused|거절|Rejected|拒否|拒绝|Rechazada|Abgelehnt|Refusée
+withdrawBid|제안 철회|Withdraw bid|提案撤回|撤回报价|Retirar oferta|Angebot zurückziehen|Retirer l’offre
+attackStaff|공격 코치|Offence coach|攻撃コーチ|进攻教练|Entrenador ofensivo|Offensivtrainer|Coach offensif
+defenceStaff|수비 코치|Defence coach|守備コーチ|防守教练|Entrenador defensivo|Defensivtrainer|Coach défensif
+developmentStaff|선수 개발 코치|Development coach|育成コーチ|发展教练|Formador|Entwicklungstrainer|Formateur
+videoStaff|영상 분석관|Video analyst|映像分析官|录像分析师|Analista de vídeo|Videoanalyst|Analyste vidéo
+recruitStaff|영입 책임자|Recruiting lead|獲得担当|招募主管|Jefe de captación|Leiter Scouting|Responsable recrutement
+fitnessStaff|체력 코치|Fitness coach|体力コーチ|体能教练|Preparador físico|Fitnesstrainer|Préparateur physique
+staffExpired|스태프 계약 만료|Staff contract ended|スタッフ契約終了|职员合同到期|Fin de contrato|Vertrag beendet|Fin de contrat
+staffDue|스태프 계약 만료 예정|Staff contract due|スタッフ契約満了予定|职员合同即将到期|Contrato por vencer|Vertragsende naht|Fin de contrat proche
+tradeQ|이번 트레이드가 팀에 어떤 변화를 줄까요?|How will this trade change the team?|交換の狙いは？|交易将带来什么改变？|¿Qué cambia con el traspaso?|Was ändert der Trade?|Que change cet échange ?
+draftQ|지명한 신인에게 기대하는 역할은요?|What role do you see for the rookie?|新人への期待は？|对新秀有何期待？|¿Qué espera del novato?|Welche Rolle hat der Neuling?|Quel rôle pour la recrue ?
+arrivalQ|새 선수와 기존 선수들의 호흡은 어떨까요?|How will the new signing fit in?|新戦力との連携は？|新援如何融入？|¿Cómo encajará el fichaje?|Wie passt der Neuzugang ins Team?|Comment intégrer la recrue ?
+campusQ|신입생의 첫 시즌을 어떻게 준비합니까?|What is the plan for the new student?|新入生の育成方針は？|新生赛季有何计划？|¿Qué plan hay para el estudiante?|Wie fördern Sie den Neuzugang?|Quel projet pour ce nouvel étudiant ?
+promiseWon|약속한 승리를 거뒀습니다. 공을 누구에게 돌리시겠습니까?|You delivered the win. Who deserves credit?|公約通りの勝利。功労者は？|兑现胜利承诺，谁是功臣？|Cumplió su promesa. ¿A quién da crédito?|Sieg wie versprochen. Wem gebührt das Lob?|Victoire promise. À qui le mérite ?
+promiseLost|승리 약속을 지키지 못했습니다. 팬들에게 하실 말씀은요?|You promised a win. What do you tell the fans?|勝利の約束を果たせず。ファンに一言？|未兑现胜利承诺，想对球迷说什么？|Prometió ganar. ¿Qué les dice a los aficionados?|Sieg versprochen und verloren. Was sagen Sie den Fans?|Victoire promise et défaite. Que dire aux fans ?
+statement|직접 답변 입력 (선택)|Optional comment|自由回答（任意）|补充回答（可选）|Comentario opcional|Eigener Kommentar|Commentaire libre
+mediaLog|기자회견과 여론|Press & supporters|会見と反応|发布会与舆论|Prensa y afición|Presse & Fans|Presse et public
+fanWait|다음 경기 결과로 보여 주세요.|Show us next game.|次の試合で証明を。|下场见真章。|Que se vea en el próximo partido.|Zeigt es im nächsten Spiel.|Prouvez-le au prochain match.
+fanDrive|이런 긴장감이 필요했어요.|We needed that push.|この緊張感が必要だった。|需要这股劲。|Hacía falta ese impulso.|Der Anstoß war nötig.|Il fallait cette impulsion.
+fanTrust|선수들을 믿어 준 게 좋았어요.|Glad you backed the players.|選手を信じてよかった。|支持球员真好。|Gracias por apoyar al equipo.|Gut, dass Sie das Team stärken.|Merci de soutenir les joueurs.
+fanExcuse|오늘 경기에도 칭찬만 하시나요?|Only praise after that game?|この試合でも称賛だけ？|这场也只表扬吗？|¿Solo elogios tras ese partido?|Nach dem Spiel nur Lob?|Que des éloges après ce match ?
+fanConcern|팀 분위기가 걱정되네요.|Worried about morale.|士気が心配だ。|担心士气。|Me preocupa el ánimo.|Sorge um die Moral.|Le moral nous inquiète.
 `.trim().split('\n')){const [key,...values]=row.split('|');dict[key]=values}

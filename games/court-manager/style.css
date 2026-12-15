@@ -35,3 +35,7 @@
 #mailSearch{flex:1;min-width:95px}
 .shift button{padding:5px 10px}
 @media(max-width:520px){.dispatch .tools{flex-direction:column}.dayline{grid-template-columns:72px 1fr}}
+.full #ad{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;background:linear-gradient(110deg,#062e40 0 32%,#0a4143 41% 59%,#18233c 68%);color:white;font-weight:800;letter-spacing:.01em;min-height:30px}
+#ad small{color:#a5f3c5;letter-spacing:.08em;font-size:.8em}
+#quote{width:100%;padding:10px;border:1px solid #97b5b0;border-radius:6px}
+details>summary{cursor:pointer;padding:7px 0;color:#156657;font-weight:700}

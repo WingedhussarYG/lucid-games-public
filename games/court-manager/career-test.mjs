@@ -36,7 +36,7 @@ let career=univ.careerId
 while(univ.phase!=='off')W.advance(univ)
 if(!c.declared&&c.eligible>1)assert(W.declare(univ,c))
 const pts=c.stat.pts,id=c.id
-assert(W.takeProJob(univ,2));assert.equal(univ.careerId,career)
+assert(W.takeProJob(univ,(W.leagues.US-univ.year%W.leagues.US)%W.leagues.US));assert.equal(univ.careerId,career)
 univ=save(univ)
 let prospect=univ.pool.find(x=>x.id===id)
 assert.equal(prospect.campus.pts,pts)
