@@ -98,6 +98,9 @@ export function step(m,log=true){
  chance+=((maker.pass+maker.iq)-135)*.0006+(press?.013:0)+(a===0?.009:0)
  if(rim)chance+=(p.jump-d.jump)*.0006+(p.height-d.height)*.0007
  if(pnr)chance+=(maker.handle+screener.cuts-135)*.0007+(p===screener&&press?.03:0)
+ chance+=((maker.chemistry??68)+(p.chemistry??68)-136)*.00032
+ if(p.ramp&&p.priorInjury?.site==='wrist')chance-=.03
+ if(rim&&p.ramp&&['knee','ankle','hamstring','back'].includes(p.priorInjury?.site))chance-=.035
  if(mismatch)chance+=.025
  if(rush)chance+=.062
  if(elapsed<dur)chance*=.57

@@ -1,4 +1,4 @@
-# Court Manager 2.4
+# Court Manager 2.5
 
 Run with Node 22 or later. Use `npm ci`, `npm test`, then `npm run build`. Open the HTML in dist, or install the packaged LGM through Lucid. Export saves before changing browsers. Each edition uses separate slots. Game data stays on the device in the standalone build.
 
@@ -59,3 +59,13 @@ In the launcher, link a pro owner career in Sports Empire. Open Finance in Court
 After accepting support in standard mode, the team distributes 10% of positive season net income, subject to a three-month operating reserve and a $10,000 minimum. Manual offseason payments and automatic rollover share one receipt. Previously settled support stays settled.
 
 On the Staff screen, assign the contract scout or director of basketball operations to alerts, negotiations, or both. The inbox tracks expiration at 12, 6, 3, and 1 month remaining on the regular-season clock. Turn on approval to review offers before signing. Passing suspends automatic negotiations for that player for the season. English uses U.S. basketball terminology and formatting.
+
+## 2.5
+
+Go to Scouting → Trade → Multi-team trades. Select the sender, recipient, and asset of each leg. Submit after reviewing the combined roster, cash, and salary checks. An incoming offer lasts four schedule days and closes at the trade deadline. You can accept it, decline it, or edit the terms. A 10 → 5 → 0 protected first stays with its originating team if it falls in the top ten, then in the top five the next season. It transfers unconditionally in the third season. The obligation can change hands. Reserved years cannot be sold twice.
+
+The 2026 season ends with the 2027 intake. The simulation uses a 16-team weighted first round in the U.S., a two-stage lottery in Korea, a uniform draw in Japan for 2027 followed by a weighted top three, and a weighted draw in China. The Philippines, both Taiwan competitions, and Puerto Rico use reverse standings. The other pro leagues use open signings. Round limits, draft age, eligibility, lottery weights, and some trade exceptions are game rules. This is not an exact reproduction of any league's collective bargaining agreement. Existing drafts in progress retain their order.
+
+Roster → Career timeline and Standings → Career timeline use the same player IDs. The new timeline records the current save going forward and includes earlier seasons when available. It cannot reconstruct missing data in earlier saves. Background leagues simulate aggregate play and generate replacement players. On the player card, use language classes or mediate with a teammate. On the training screen, the star marks a site's preferred rehab plan. Press answers, fulfilled and broken promises, and repeated messages affect local fans, core fans, results-focused fans, and credibility. These scores carry into future seasons and affect gate receipts and merchandise.
+
+Both broadcast views replay the same play with fixed-step motion and collision resolution. Signing an active Sports Empire group sponsorship puts the parent company on the board for the contracted seasons. The in-launcher feed is read-only. The web version listens for saves. Active game and finance screens also refresh at five-second intervals. Pending deals do not buy advertising. The national team keeps its own ads. The feed exposes the issuing group and its support offers for this game and mode. Separate deals for unrelated teams and the group's internal financial records are outside this interface.

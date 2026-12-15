@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {frame,advertising} from './broadcast.mjs'
+import {frame,advertising,reaction} from './broadcast.mjs'
 export {advertising}
 const tau=Math.PI*2
 export function floor(home='#08645c',away='#b74f2b',name='COURT MANAGER'){
@@ -39,6 +39,12 @@ export function paint(canvas,m,mode,camera=0){
  return {dispose(){},draw(e,u){
  let {pts,ball}=frame(m,e,u)
  g.drawImage(court,0,0)
+ for(let j=0;j<100;j++){
+  const r=reaction(m,e,u,j)
+  g.fillStyle=j%6===2?colors[1]:j%6<2?colors[0]:'#a1b7c5'
+  g.fillRect(j*17,0,12,5+Math.max(0,r)*13)
+  g.fillRect(j*17,900,12,-5-Math.max(0,reaction(m,e,u,j+100))*13)
+ }
  for(let j=0;j<10;j++){
  let k=+(j>=5),[x,y,z]=pts[j];x=840+x*60;z=450+z*60
  g.fillStyle=colors[k];g.strokeStyle='white';g.lineWidth=4;g.beginPath();g.arc(x,z,30+y*7,0,tau);g.fill();g.stroke()
@@ -87,7 +93,7 @@ export function paint(canvas,m,mode,camera=0){
  // Reuse geometry across the stands. Each spectator has a head, shirt, arms and seated legs.
  const crowd=new T.InstancedMesh(new T.SphereGeometry(1,6,5),new T.MeshLambertMaterial(),600*8)
  const matrix=new T.Matrix4(),rot=new T.Quaternion(),v=new T.Vector3(),scale=new T.Vector3(),axis=new T.Vector3(0,0,1)
- let ix=0
+ let ix=0,stands=[],lastCrowd=-1
  function personPart(x,y,z,w,h,d,angle,tint){
   matrix.compose(v.set(x,y,z),rot.setFromAxisAngle(axis,angle),scale.set(w,h,d))
   crowd.setMatrixAt(ix,matrix);crowd.setColorAt(ix++,new T.Color(tint))
@@ -98,6 +104,7 @@ export function paint(canvas,m,mode,camera=0){
    const n=j*17+r*31+j*r,x=(j-30)*.69+.21*(r%2),y=.58+r*.47+(n%5)*.013,z=-9.4-r*.85
    const skin=['#96593b','#e8b690','#6c422e','#be876c'][n%4]
    const shirt=[colors[0],colors[0],colors[1],'#f1eeed','#677b97','#293557'][n%6]
+   stands.push({x,y,z,skin,ix})
    personPart(x,y,z,.228,.345,.17,.04,shirt)
    personPart(x,y+.45,z+.045,.132,.161,.132,0,skin)
    personPart(x,y+.545,z+.018,.138,.105,.139,0,n%3?'#2e2526':'#594635')
@@ -108,7 +115,27 @@ export function paint(canvas,m,mode,camera=0){
    }
   }
  }
+ crowd.instanceMatrix.setUsage(T.DynamicDrawUsage)
  scene.add(crowd)
+ function animateCrowd(e,u){
+  const stamp=Math.floor(u*28)
+  if(lastCrowd===stamp)return
+  lastCrowd=stamp
+  for(let j=0;j<stands.length;j++){
+   const {x,y,z,ix}=stands[j],raw=reaction(m,e,u,j),r=raw+(1-ease(u*4))*reaction(m,m.events[m.events.indexOf(e)-1],1,j)
+   const lift=r*.3+Math.sin(j+u*4)*.012
+   for(let h=0;h<3;h++){
+    crowd.getMatrixAt(ix+h,matrix);matrix.elements[13]=y+[0,.45,.545][h]+lift
+    crowd.setMatrixAt(ix+h,matrix)
+   }
+   for(const k of [-1,1]){
+    const angle=k*(.18-r*1.13),p=ix+(k<0?4:6)
+    matrix.compose(v.set(x+k*(.23+.1*r),y+lift+.06+.42*r,z+.09),rot.setFromAxisAngle(axis,angle),scale.set(.067,.236,.077))
+    crowd.setMatrixAt(p,matrix)
+   }
+  }
+  crowd.instanceMatrix.needsUpdate=true
+ }
  let avatars=Array.from({length:10},(_,i)=>{
  let root=new T.Group();scene.add(root)
  let color=colors[+(i>=5)],skin=['#8a5940','#d19469','#603b30','#b5784b'][i%4],limbs=[]
@@ -133,7 +160,7 @@ export function paint(canvas,m,mode,camera=0){
  for(let a of [0,Math.PI/2])obj(new T.TorusGeometry(1,.042,5,24),'#2b1b12',0,0,0,1,1,1,orb).rotation.y=a
  return {dispose(){crowd.dispose();scene.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose()});renderer.dispose()},draw(e,u){
  let {pts,ball,sign}=frame(m,e,u)
- refreshBoard()
+ refreshBoard();animateCrowd(e,u)
  avatars.forEach(({root,limbs,shadow,ink,shirt},i)=>{
  let [x,y,z]=pts[i],side=i>=5?1:0;root.position.set(x,y,z);const attack=side===(e?.a??m.ball),handler=attack&&i%5===e?.h&&u<.24,shoot=attack&&i%5===e?.i&&e?.shot&&u>.35&&u<.83
  root.rotation.y=attack?Math.atan2(12.4*sign-x,-z):Math.atan2(ball[0]-x,ball[2]-z)

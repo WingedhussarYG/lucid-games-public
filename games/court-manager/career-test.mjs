@@ -40,6 +40,7 @@ assert(W.takeProJob(univ,(W.leagues.US-univ.year%W.leagues.US)%W.leagues.US));as
 univ=save(univ)
 let prospect=univ.pool.find(x=>x.id===id)
 assert.equal(prospect.campus.pts,pts)
+W.draftAdvance(univ,true);assert.equal(univ.draft.order[univ.draft.cursor].owner,univ.teamId)
 assert.equal(W.sign(univ,prospect),'signed')
 assert.equal(W.sign(univ,prospect),'ineligible')
 W.rollover(univ);univ=save(univ)

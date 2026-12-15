@@ -11,7 +11,9 @@ for(const l of Object.keys(W.leagues).filter(l=>l!=='U')){
  let s=W.create(l,0,'gm',false,21)
  if(l==='US'){const t=s.teams.find(t=>t.power>=W.me(s).power&&t!==W.me(s));assert(W.buySwap(s,t));assert(!W.buySwap(s,t))}
  end(s)
- assert.equal(s.draft.order.length,2*s.teams.length)
+ const rules=W.draftRules(s)
+ if(!rules.rounds){assert(!s.draft);assert.equal(s.picks,0);assert(!s.pool.some(p=>p.source==='draft'));W.rollover(s);load(s);continue}
+ assert.equal(s.draft.order.length,rules.rounds*s.teams.length)
  const copy=load(s)
  W.draftAdvance(copy,true);W.draftAdvance(s,true)
  assert.deepEqual(s.draft,copy.draft)
