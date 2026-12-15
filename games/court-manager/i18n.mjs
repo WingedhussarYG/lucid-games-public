@@ -295,4 +295,26 @@ renewOffers|재계약 검토|Renewal review|契約更新審査|续约审核|Revi
 approval|승인 후 처리|Require approval|承認後に実行|审批后执行|Requiere aprobación|Freigabe nötig|Approbation requise
 approve|승인|Approve|承認|批准|Aprobar|Freigeben|Approuver
 passOffer|보류|Hold|保留|暂缓|Aplazar|Zurückstellen|Reporter
+pathways|신인 공급 대회|Development leagues|育成大会|人才培养赛事|Ligas de formación|Nachwuchsligen|Ligues de formation
+campus|미국 대학|US colleges|米国大学|美国大学|Universidades de EE. UU.|US-Hochschulen|Universités américaines
+junior|편입 준비 리그|Transfer league|編入準備リーグ|转学预备联赛|Liga de transferencias|Transferliga|Ligue de transfert
+filmStudy|영상 분석|Film study|映像分析|录像分析|Vídeo|Videoanalyse|Analyse vidéo
+fieldStudy|현장 관찰|Live scouting|現地視察|现场考察|En directo|Vor Ort|Sur place
+interview|선수 면담|Interview|選手面談|球员面谈|Entrevista|Gespräch|Entretien
+reviewer|담당자|Evaluator|担当者|评估人|Evaluador|Gutachter|Évaluateur
+desk|분석팀|Analysis team|分析班|分析组|Analistas|Analyseteam|Cellule vidéo
+aged|재관찰 권장|Recheck advised|再視察推奨|建议重新考察|Revisar|Neu bewerten|À réévaluer
+pathLater|다음 시즌부터 대회별 기록이 시작됩니다.|Competition logs start next season.|次シーズンから記録します。|下赛季起记录。|Disponible la próxima temporada.|Ab nächster Saison verfügbar.|Dès la saison prochaine.
+leadGuard|주 볼핸들러|Lead guard|司令塔|主控|Base titular|Spielmacher|Meneur
+spotWing|캐치앤슛 윙|Spot-up wing|シューター|接球投篮侧翼|Alero tirador|Flügelwerfer|Ailier shooteur
+wingStop|수비형 윙|Defensive wing|守備型ウイング|防守侧翼|Alero defensivo|Defensivflügel|Ailier défensif
+rollBig|롤맨|Roll man|ロールマン|顺下内线|Continuador|Abroller|Intérieur mobile
+stretchBig|외곽형 빅맨|Stretch big|ストレッチビッグ|空间型内线|Pívot tirador|Werfender Center|Intérieur tireur
+protectRim|림 보호자|Rim protector|リム守備|护筐者|Protector del aro|Ringverteidiger|Protecteur de cercle
+scoutOnly|관찰 전용|Scouting only|視察のみ|仅限考察|Solo observación|Nur Beobachtung|Observation uniquement
+costMax|희망 연봉 상한|Max asking salary|希望年俸上限|最高要价|Salario máximo|Gehaltsgrenze|Salaire maximal
+fieldHint|4경기 이상이면 관찰 2단계 진행|Two levels after four games|4試合以上で2段階|至少四场可提升两级|Dos niveles tras 4 partidos|Zwei Stufen ab vier Spielen|Deux niveaux après quatre matchs
+activity|관찰 기록|Scouting log|視察記録|考察记录|Historial de ojeo|Scoutingprotokoll|Carnet de suivi
+current|현재|Current|現在|当前|Actual|Aktuell|Actuel
+roleFit|선수 유형|Archetype|選手タイプ|球员类型|Perfil|Spielertyp|Profil
 `.trim().split('\n')){const [key,...values]=row.split('|');dict[key]=values}
