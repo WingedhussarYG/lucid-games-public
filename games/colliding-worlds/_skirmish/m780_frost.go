@@ -28,6 +28,8 @@ func deremevCrown27(m *Mesh, center V3, rx, ry, h, phase float64, color RGB) {
 }
 func deremevWorldTree27(m *Mesh, variant int) {
 	bark, wood, moss, leaf := hexc(0x645052), hexc(0x8e715c), hexc(0x527b52), hexc(0x538e65)
+	pool := hexc(0x72b9b2)
+	f := WorldFrame()
 	phase := .07 * float64(variant%3)
 	m.Begin(1)
 	m.SetMat(MatBark)
@@ -109,6 +111,15 @@ func deremevWorldTree27(m *Mesh, variant int) {
 	m.SetMat(MatLeaf)
 	deremevCrown27(m, v3(-.01, .024, 1.004), .156, .146, .131, 1.7, hexc(0x74a366))
 	deremevCrown27(m, v3(.047, -.032, .973), .115, .108, .075, .3, leaf)
+
+	m.Begin(1)
+	m.SetMat(MatGlass)
+	for j := 0; j < 10; j++ {
+		a0 := -1.47 + .22*float64(j)
+		a1 := a0 + .22
+		p := func(an, r float64) V3 { return f.P(.012+r*math.Cos(an), -.011+r*math.Sin(an), .006) }
+		m.Face(pool.Scale(.85+.08*math.Cos(a0)), p(a0, .11), p(a0, .234), p(a1, .243), p(a1, .11))
+	}
 }
 
 type ice27Ring struct{ z, rx, ry float64 }
@@ -395,7 +406,27 @@ func iceThrone251(m *Mesh) {
 	}
 }
 
-func highTree30(m *Mesh, span float64) {
+// The summit marker still describes the rock and its collision footprint.
+// Recover the map size before rounding the independent canopy scale. Scaling
+// the already-rounded marker would give a different result on most maps.
+func summitTreeSpan(rock float64) float64 {
+	for _, size := range mapSizes {
+		n := float64(size.N)
+		if math.Round(n*.142) == rock {
+			return math.Round(n * .325)
+		}
+	}
+	return math.Round(rock * .325 / .142)
+}
+
+func summitDrawSpan(o megaObj) float64 {
+	if o.K == mkDeremevCrag251 && o.H == 0 && o.V == 0 {
+		return summitTreeSpan(float64(o.FP))
+	}
+	return float64(o.FP)
+}
+
+func highTree31(m *Mesh, rock float64) {
 	var tip V3
 	for _, p := range m.Parts {
 		for _, f := range p.F {
@@ -406,12 +437,76 @@ func highTree30(m *Mesh, span float64) {
 			}
 		}
 	}
+	span := summitTreeSpan(rock)
+	// The ridges below the roots are part of the summit, not the tree.
+	// Keep the root plane level and build the shoulder up underneath it.
+	tip.Z *= .82
+	const segments = 80
+	var prev [segments]V3
+	m.Begin(1)
+	for i := 0; i < 5; i++ {
+		var row [segments]V3
+		for j := range row {
+			a := float64(j) * 2 * math.Pi / segments
+			sn, cs := math.Sincos(a)
+			ridge := .5 + .24*math.Cos(7*a) + .18*math.Sin(11*a+.6) + .08*math.Cos(21*a)
+			reach := .216 + .044*ridge
+			for k := 0; k < 10; k++ {
+				t := float64(k)
+				az := t * 2.39996
+				toe := .268 + .086*(.5+.5*math.Sin(t*1.64+.5)) + .064
+				reach = math.Max(reach, toe-2.8*(1-math.Cos(a-az+.045)))
+			}
+			r := [5]float64{.225, reach, reach + .029*ridge, reach + .074*ridge, reach + .043 + .084*ridge}[i]
+			z := [5]float64{.001, .002 + .002*ridge, -.036 + .025*ridge, -.084 + .037*ridge, -tip.Z / span}[i]
+			row[j] = tip.Add(v3(cs*r, sn*r, z).Mul(span))
+		}
+		for j := range row {
+			k := (j + 1) % segments
+			tone := .82 + .22*xteH(j, 61+i) + .075*math.Sin(float64(j)*.53)
+			if i == 0 {
+				m.SetMat(MatGround)
+				m.Face(hexc(0x576c43).Scale(tone), tip, row[j], row[k])
+				continue
+			}
+			m.SetMat(MatRock)
+			col := [5]uint32{0, 0x617840, 0x515f3d, 0x726e5f, 0x5d6051}[i]
+			m.Face(hexc(col).Scale(tone), prev[j], row[j], row[k], prev[k])
+		}
+		if i == 2 {
+			// Split rock faces and wind-stunted evergreens break up the rim.
+			for j, p := range row {
+				a := float64(j) * 2 * math.Pi / segments
+				sn, cs := math.Sincos(a)
+				u := xteH(j, 812)
+				w := span * (.025 + .043*u)
+				h := p.Z * (.63 + .51*xteH(j, 341))
+				x, y := p.X+w*cs*.44, p.Y+w*sn*.44
+				m.SetMat(MatRock)
+				cliff := WorldFrame().At(x, y, 0).Yaw(a)
+				quarry27Rock(m, cliff, w, w*.77, h, float64(j), hexc(0x655f53), hexc(0x838268))
+				if j%3 != 0 {
+					continue
+				}
+				x += w * cs * .57
+				y += w * sn * .57
+				size := .015 * span * (.65 + xteH(j, 831))
+				m.SetMat(MatBark)
+				m.Cylinder(x, y, .44*h, .27*h+size, .09*size, 6, hexc(0x503d30))
+				m.SetMat(MatLeaf)
+				for n := 0; n < 4; n++ {
+					m.Frustum(x, y, .63*h+float64(n)*.53*size, size*1.55, size*(.92-.13*float64(n)), .04*size, 9, hexc(0x365849).Scale(.91+.115*float64(n)))
+				}
+			}
+		}
+		prev = row
+	}
 	tree := NewMesh()
 	deremevWorldTree27(tree, 0)
 	tree.Transform(func(p V3) V3 {
-		// Drop outlying roots onto the shoulder of the mountain.
-		p.Z -= .061 + math.Max(0, .16-p.Z)*math.Hypot(p.X, p.Y)*4.55
-		return tip.Add(p.Mul(.975 * span))
+		q := p.Mul(span)
+		q.Z = math.Max(0, q.Z)
+		return tip.Add(q)
 	})
 	m.Append(tree)
 }

@@ -122,7 +122,7 @@ function plot(){
   if(!hidden.has('sites'))for(const [i,j,n,k]of m.sites){
    const model=modelAt(m,k,n);
    if(model){
-    const side=k===11||k===41||k===42?n*1.38:n*1.06;
+    const side=k===42?Math.round(w*.325):k===11||k===41?n*1.38:n*1.06;
     const x=i+(n-side)/2,y=Math.max(0,j+n-side);
     s+='<image href="'+model.src+'" x="'+x+'" y="'+y+'" width="'+side+'" height="'+side+'" preserveAspectRatio="xMidYMax meet"><title>'+L(model.label)+'</title></image>';
     continue;
