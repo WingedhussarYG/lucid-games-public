@@ -592,7 +592,7 @@ def campaigns(ctx, M):
                 title = G(ctx, m['title'])
                 mid = 'k-%d-%d' % (i, mi + 1)
                 ages = M.d['ancientAges'] if m['civ'] in M.anc else M.d['ages']
-                mp = esc(G(ctx, M.maps[m['map']]['name'])) + ' · ' if m['map'] in M.maps else ''
+                mp = ctx.atlas_link(GAME, 'm%d-%d' % (i + 1, mi + 1), G(ctx, M.maps[m['map']]['name'])) + ' · ' if m['map'] in M.maps else ''
                 info = [(t('civ'), esc(G(ctx, m['civName']))), (t('map'), mp + esc(t('s_side', n=m['size']))),
                         (t('start_age'), esc(G(ctx, ages[min(max(m['age'], 0), len(ages) - 1)])))]
                 for key in ('allies', 'enemies', 'neutrals'):
@@ -687,7 +687,7 @@ def reference(ctx, M):
         fl = [t(a) for a, on in (('f_naval', m['naval']), ('f_island', m['island']), ('f_nomad', m['nomad']), ('f_nolink', m['nolink']), ('f_real', m['real']),
                                  ('f_tac', m['key'] in tm)) if on]
         nm = G(ctx, m['name'])
-        rows.append(([esc(nm), esc(G(ctx, m['cat'])), esc(ctx.join(fl)), esc(G(ctx, m['desc']))], 'class="it" id="map-%s"' % esc(m['key'])))
+        rows.append(([ctx.atlas_link(GAME, m['key'], nm), esc(G(ctx, m['cat'])), esc(ctx.join(fl)), esc(G(ctx, m['desc']))], 'class="it" id="map-%s"' % esc(m['key'])))
         ctx.add_search(nm, '%s · %s' % (ctx.titles[GAME], t('maps')), 'wor-ref.html#map-%s' % m['key'])
     b.append('<section class="grp">%s%s%s</section>' % (h2('maps', t('maps')), p(esc(t('maps_note')), 'note'), table([t('name'), t('category'), t('traits'), t('desc')], rows)))
     ctx.page('wor-ref', GAME, 'wor-ref', t('p_ref'), esc(t('ref_lead')), ''.join(b), toc=toc, filt=True)

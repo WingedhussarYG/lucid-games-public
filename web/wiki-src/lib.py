@@ -6,6 +6,13 @@ import os
 import re
 
 from texts import TX, LANGS, LANG_NAMES, HTML_LANG
+from pathlib import Path
+
+ATLAS = Path(__file__).resolve().parent / 'atlas'
+ATLAS_TITLES = dict(zip('ko en ja zh es fr de'.split(), next(
+    line.split('|')[1:] for line in (ATLAS / 'labels.txt').read_text(encoding='utf-8').splitlines()
+    if line.startswith('h|'))))
+PLANET_MAPS = {x['key']: x['map'] for x in json.loads((ATLAS / 'data/cw-index.json').read_bytes())['worlds']}
 
 HANGUL = re.compile(r'[가-힣]')
 COMMA_LANGS = {'es', 'fr', 'de'}
@@ -116,6 +123,13 @@ class Ctx:
     def join(self, items):
         return ('、' if self.lang in ('ja', 'zh') else ', ').join(items)
 
+    def atlas_url(self, game, key=''):
+        slug = PLAY[game].rsplit('/', 1)[-1]
+        return '/wiki/maps/%s/%s?lang=%s' % (slug, key + '/' if key else '', self.lang)
+
+    def atlas_link(self, game, key='', label=None):
+        return '<a href="%s">%s</a>' % (esc(self.atlas_url(game, key)), esc(label or ATLAS_TITLES[self.lang]))
+
     def add_search(self, title, sub, url):
         self.search.append([title, sub, url])
 
@@ -137,8 +151,7 @@ class Ctx:
             tabs.append('<span class="sep"></span><b>%s</b>' % esc(self.titles[gm]))
             for s, key in TABS[gm]:
                 tabs.append('<a href="%s.html"%s>%s</a>' % (s, ' aria-current="page"' if (game == gm and tab == s) else '', esc(t(key))))
-            map_slug = PLAY[gm].rsplit('/', 1)[-1]
-            tabs.append('<a href="/wiki/maps/%s/?lang=%s">%s</a>' % (map_slug, self.lang, esc(t('maps'))))
+            tabs.append(self.atlas_link(gm))
         toc_html = ''
         if toc:
             items = ''.join('<li class="l%d"><a href="#%s">%s</a></li>' % (lv, i, esc(lb)) for i, lb, lv in toc)
@@ -242,6 +255,8 @@ def hub(ctx, R, C):
     cards = []
     for game, M, lead in (('realms', R, t('wor_lead')), ('cw', C, t('cw_lead'))):
         links = ''.join('<li><a href="%s.html">%s</a></li>' % (s, esc(t(k))) for s, k in TABS[game])
+        links += '<li>' + ctx.atlas_link(game) + '</li>'
+        ctx.add_search(ATLAS_TITLES[ctx.lang], ctx.titles[game], ctx.atlas_url(game))
         cards.append('<section class="card"><img src="%s" alt="" width="640" height="360" loading="lazy"><div class="body"><h2 id="%s">%s</h2><p>%s</p>%s%s'
                      '<div class="acts"><a class="btn" href="%s.html">%s</a><a class="btn alt" href="%s">%s</a></div></div></section>' % (
                          ART[game], game, esc(ctx.titles[game]), esc(lead), kv(M.glance(ctx)), '<ul>%s</ul>' % links,
@@ -250,7 +265,7 @@ def hub(ctx, R, C):
     redirect = ''
     if ctx.lang == 'ko':
         # the Korean hub is /wiki/: send readers of another site language to their copy
-        redirect = ('<script>(function(){try{if(/[?&]lang=ko/.test(location.search))return;var l=localStorage.getItem("lgp.lang");'
+        redirect = ('<script>(function(){try{var l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("lgp.lang");'
                     'if(!l){l=(navigator.language||"ko").slice(0,2).toLowerCase()}'
                     'if(["en","es","ja","zh","fr","de"].indexOf(l)>=0)location.replace(l+"/"+location.hash)}catch(e){}})()</script>')
     ctx.page('index', None, None, t('wiki'), esc(t('hub_lead')), body, extra_head=redirect)
