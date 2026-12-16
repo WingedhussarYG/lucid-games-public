@@ -532,7 +532,7 @@ func mapZoomFloor(g *Game, w, h int, base float64) float64 {
 	// Reserve space for the top strip and the lower command panel.
 	width := 1.55 * span * isoHX
 	height := 1.68 * span * isoZ
-	fit := math.Min(.88*float64(w)/width, .60*float64(h)/height) / base
+	fit := math.Min(.88*float64(w)/width, .47*float64(h)/height) / base
 	return math.Min(.45, fit)
 }
 
@@ -547,7 +547,9 @@ func summitCameraTop(g *Game, r *Renderer) float64 {
 	x, y := float64(o.X)+half, float64(o.Y)+half
 	cx, cy := projIso(v3(x, y, g.Map.groundZ(x, y)))
 	span := summitDrawSpan(o)
-	top := cy - (1.16*span+.50*float64(o.FP))*isoZ
+	// The front of the crown projects higher than the tallest vertex.
+	// The maximum projected rise across all five sizes is 1.4587 spans.
+	top := cy - 1.46*span*isoZ
 	outside := math.Max(0, math.Abs(r.CamX-cx)-span*isoHX*.45)
 	return math.Min(0, top+.31*float64(r.H)/r.S+outside*1.9)
 }

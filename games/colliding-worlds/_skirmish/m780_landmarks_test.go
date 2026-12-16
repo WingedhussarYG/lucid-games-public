@@ -199,7 +199,7 @@ func TestSkirmishSummitCamera(t *testing.T) {
 			w, h := dims[0], dims[1]
 			base := math.Max(.7, float64(h)/1080*1.3)
 			fit := mapZoomFloor(g, w, h, base) * base
-			r := Renderer{W: w, H: h, S: fit, CamX: cx, CamY: (minY+maxY)/2 + .08*float64(h)/fit}
+			r := Renderer{W: w, H: h, S: fit, CamX: cx, CamY: cy}
 			r.ClampCam(g)
 			first, last := (minY-r.CamY)*fit+float64(h)*.5, (maxY-r.CamY)*fit+float64(h)*.5
 			if first < .08*float64(h) || last > .78*float64(h) || extent*fit > .49*float64(w) {
