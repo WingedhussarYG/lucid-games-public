@@ -137,6 +137,8 @@ class Ctx:
             tabs.append('<span class="sep"></span><b>%s</b>' % esc(self.titles[gm]))
             for s, key in TABS[gm]:
                 tabs.append('<a href="%s.html"%s>%s</a>' % (s, ' aria-current="page"' if (game == gm and tab == s) else '', esc(t(key))))
+            map_slug = PLAY[gm].rsplit('/', 1)[-1]
+            tabs.append('<a href="/wiki/maps/%s/?lang=%s">%s</a>' % (map_slug, self.lang, esc(t('maps'))))
         toc_html = ''
         if toc:
             items = ''.join('<li class="l%d"><a href="#%s">%s</a></li>' % (lv, i, esc(lb)) for i, lb, lv in toc)
