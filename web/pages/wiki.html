@@ -7,7 +7,7 @@
 .directory strong{font-size:clamp(1rem,2vw,1.4rem);display:block;margin-bottom:8px}.directory a:hover{border-color:var(--teal)}
 .directory small{display:block;font-size:.9rem;line-height:1.7;color:var(--soft)}.directory b{display:block;font-size:.93rem;color:var(--teal);margin-top:10px}
 </style></head>
-<body><header id="lgp-bar"><a id="lgp-home" href="/" data-t="home">← 홈으로</a><span class="name" data-t="wiki">공략 위키</span><label><span data-t="language">언어</span><select data-lgp-lang></select></label></header>
+<body><header id="lgp-bar"><a id="lgp-home" href="/" data-t="home">← 홈으로</a><a class="name" id="guide" href="/wiki/" data-t="wiki">공략 위키</a><label><span data-t="language">언어</span><select data-lgp-lang></select></label></header>
 <main class="wrap">
 <section class="hero"><h1 data-t="atlas">전장 지도첩</h1></section>
 <nav class="directory">
@@ -27,7 +27,8 @@ lgpI18n.extend({
 });
 function refreshLinks(){
  const lang=lgpI18n.lang();
- document.title=lgpI18n.t('wiki')+' · Lucid Games';
+ document.title=lgpI18n.t('atlas')+' · Lucid Games';
+ document.getElementById('guide').href=lang==='ko'?'/wiki/?lang=ko':'/wiki/'+lang+'/';
  for(const a of document.querySelectorAll('.directory a'))a.search='?lang='+lang;
 }
 document.addEventListener('lgp:language',refreshLinks);

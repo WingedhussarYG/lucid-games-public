@@ -11,6 +11,7 @@ HERE = Path(__file__).resolve().parent
 WEB = HERE.parents[1]
 sys.path.insert(0, str(HERE.parent))
 import gen  # noqa: E402
+import guide_data  # noqa: E402
 
 
 def refresh(work):
@@ -38,6 +39,7 @@ def refresh(work):
         subprocess.run(['go', 'test', '-mod=vendor', '-buildvcs=false', '-vet=off', '-gcflags=realms=-l',
                         '-run', '^TestWikiDump' + name + 'Atlas$', '-count=1', '-timeout=10m', '.'],
                        cwd=src, env=env, check=True)
+    guide_data.save(work, versions)
     subprocess.run([sys.executable, HERE / 'export.py', work, versions[realms], versions[cw]], check=True)
 
 

@@ -227,24 +227,11 @@ def fact_checks(report):
     report['fact_checks_total'] = len(realms.FACTS) + len(cw.FACTS)
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--out', default=os.path.join(ROOT, 'scratch', 'wiki', 'out'))
-    ap.add_argument('--work', default=os.path.join(ROOT, 'scratch', 'wiki', 'work'))
-    ap.add_argument('--no-go', action='store_true')
-    ap.add_argument('--keep-work', action='store_true')
-    ap.add_argument('--langs', default=','.join(lib.LANGS))
-    a = ap.parse_args()
-    report = {'warnings': [], 'untranslated': {}, 'counts': {}, 'notes': []}
-    os.makedirs(a.work, exist_ok=True)
-    data = {}
-    for game in ('realms', 'cw'):
-        data.update(export(game, a.work, report, not a.no_go))
-    if not data.get('realms') or not data.get('cw'):
-        log('no export data available; run without --no-go on a machine with Go')
-        for w in report['warnings']:
-            log('warning:', w)
-        return 1
+def new_report():
+    return {'warnings': [], 'untranslated': {}, 'counts': {}, 'notes': []}
+
+
+def add_source_data(data, report):
     tac_src = os.path.join(GAMES, GAME_DIRS['realms'])
     data['tac_consts'] = parse_go_consts(os.path.join(tac_src, 'tactical_balance.go'))
     data['tac_notes'] = tac_setup_notes(os.path.join(tac_src, 'tactical_hud.go'))
@@ -262,7 +249,8 @@ def main():
         pass
     fact_checks(report)
 
-    out = a.out
+
+def render(data, report, out, langs):
     if os.path.isdir(out):
         shutil.rmtree(out)
     os.makedirs(out)
@@ -271,7 +259,7 @@ def main():
     site = lib.Site(out, report)
     R = realms.Model(data, report)
     C = cw.Model(data, report)
-    for lang in a.langs.split(','):
+    for lang in langs:
         ctx = lib.Ctx(site, lang)
         ctx.tr = {'realms': (data['realms'].get('tr') or {}).get(lang, {}), 'cw': (data['cw'].get('tr') or {}).get(lang, {})}
         ctx.trciv = (data['realms'].get('trciv') or {}).get(lang, {})
@@ -284,13 +272,35 @@ def main():
         log(lang, 'pages:', ctx.npages)
     uh = report.pop('untranslated_html', {})
     report['untranslated_html'] = {l: [{'text': t, 'pages': sorted(p)} for t, p in sorted(uh.get(l, {}).items())]
-                                   for l in a.langs.split(',') if l != 'ko'}
+                                   for l in langs if l != 'ko'}
     report['counts'] = {'realms': R.counts, 'cw': C.counts, 'files': site.nfiles, 'bytes': site.nbytes, 'largest': sorted(site.sizes, reverse=True)[:5]}
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--out', default=os.path.join(ROOT, 'scratch', 'wiki', 'out'))
+    ap.add_argument('--work', default=os.path.join(ROOT, 'scratch', 'wiki', 'work'))
+    ap.add_argument('--no-go', action='store_true')
+    ap.add_argument('--keep-work', action='store_true')
+    ap.add_argument('--langs', default=','.join(lib.LANGS))
+    a = ap.parse_args()
+    report = new_report()
+    os.makedirs(a.work, exist_ok=True)
+    data = {}
+    for game in ('realms', 'cw'):
+        data.update(export(game, a.work, report, not a.no_go))
+    if not data.get('realms') or not data.get('cw'):
+        log('no export data available; run without --no-go on a machine with Go')
+        for w in report['warnings']:
+            log('warning:', w)
+        return 1
+    add_source_data(data, report)
+    render(data, report, a.out, a.langs.split(','))
     json.dump(report, open(os.path.join(a.work, 'report.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     if not a.keep_work:
         for game in ('realms', 'cw'):
             shutil.rmtree(os.path.join(a.work, game), ignore_errors=True)
-    log('wrote %d files, %.1f MB to %s' % (site.nfiles, site.nbytes / 1e6, out))
+    log('wrote %d files, %.1f MB to %s' % (report['counts']['files'], report['counts']['bytes'] / 1e6, a.out))
     for w in report['warnings']:
         log('warning:', w[:400])
     for w in report['fact_checks_failed']:

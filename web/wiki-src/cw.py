@@ -2,7 +2,7 @@
 """The Colliding Worlds pages."""
 import collections
 
-from lib import esc, table, kv, ul, h2, h3, p, TABS, cheat_section
+from lib import PLANET_MAPS, esc, table, kv, ul, h2, h3, p, TABS, cheat_section
 from texts import TX
 
 GAME = 'cw'
@@ -620,7 +620,7 @@ def campaign(ctx, M):
         toc.append((i, title, lv))
         b.append((h2 if lv == 2 else h3)(i, title))
     sec('modes', t('cq_modes'))
-    b.append(ul(['<b>%s</b> — %s' % (g('은하 정복 (행성 개척)'), esc(t('fam_sf'))), '<b>%s</b> — %s' % (g('대륙 정복 (판타지)'), esc(t('fam_fantasy')))]))
+    b.append(ul(['<b>%s</b> — %s' % (ctx.atlas_link(GAME, 'galaxy', G(ctx, '은하 정복 (행성 개척)')), esc(t('fam_sf'))), '<b>%s</b> — %s' % (ctx.atlas_link(GAME, 'land1', G(ctx, '대륙 정복 (판타지)')), esc(t('fam_fantasy')))]))
     b.append(p(esc(t('no_missions')), 'note'))
     sec('new', t('cq_setup'))
     b.append(ul([esc(t('cq_setup1', sf=col['sfCount'], fa=col['fantasyCount'])),
@@ -692,14 +692,14 @@ def reference(ctx, M):
         fl = [t(a) for a, on in (('f_naval', m['naval']), ('f_island', m['island']), ('f_nomad', m['nomad']), ('f_nolink', m['nolink']), ('f_real', m['real']),
                                  ('f_tac', m['key'] in M.tmaps)) if on]
         nm = G(ctx, m['name'])
-        rows.append(([esc(nm), g(m['cat']), esc(ctx.join(fl)), g(m['desc'])], 'class="it" id="map-%s"' % esc(m['key'])))
+        rows.append(([ctx.atlas_link(GAME, m['key'], nm), g(m['cat']), esc(ctx.join(fl)), g(m['desc'])], 'class="it" id="map-%s"' % esc(m['key'])))
         ctx.add_search(nm, '%s · %s' % (ctx.titles[GAME], t('maps')), 'cw-ref.html#map-%s' % m['key'])
     b.append('<section class="grp">%s%s%s</section>' % (h2('maps', t('maps')), p(esc(t('maps_note')), 'note'), table([t('name'), t('category'), t('traits'), t('desc')], rows)))
     toc.append(('planets', t('planets'), 2))
     rows = []
     for m in d['planets']:
         nm = G(ctx, m['name'])
-        rows.append(([esc(nm), g(m['cat']), g(m['desc'])], 'class="it" id="planet-%s"' % esc(m['key'])))
+        rows.append(([ctx.atlas_link(GAME, PLANET_MAPS[m['key']], nm), g(m['cat']), g(m['desc'])], 'class="it" id="planet-%s"' % esc(m['key'])))
         ctx.add_search(nm, '%s · %s' % (ctx.titles[GAME], t('planets')), 'cw-ref.html#planet-%s' % m['key'])
     b.append('<section class="grp">%s%s%s</section>' % (h2('planets', t('planets')), p(esc(t('cwt_planets_note')), 'note'), table([t('name'), t('category'), t('desc')], rows)))
     ctx.page('cw-ref', GAME, 'cw-ref', t('p_ref'), esc(t('cw_ref_lead')), ''.join(b), toc=toc, filt=True)

@@ -100,7 +100,9 @@ def build(tmp):
 def live():
     # Compare decoded bytes. Cloudflare can change compression on the wire.
     paths = ['launcher/catalog.json', '_site/site-data.json', 'index.html', 'saves/index.html',
-             '_site/home.css', '_site/home.mjs']
+             '_site/home.css', '_site/home.mjs',
+             'wiki/index.html', 'wiki/search.json', 'wiki/wor-civs.html', 'wiki/cw-factions.html',
+             'wiki/maps/world-of-realms/index.html', 'wiki/maps/colliding-worlds/index.html']
     games = json.loads((ASSETS/'launcher/catalog.json').read_text())['modules']
     paths += [f"play/{r['id']}/index.html" for r in games]
     for attempt in range(6):
