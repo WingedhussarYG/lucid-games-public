@@ -469,22 +469,29 @@ func cartMesh(m *Mesh, kind string, st *ArtStyle, pc RGB, l Look, walk float64) 
 	}
 }
 
+func factionUnitMesh(u *UnitData, civ *CivData, pc RGB, dir float64, anim, frame int) *Mesh {
+	m := orbitFort42(sfUnitByID[u.ID], civ, pc, dir, anim, frame)
+	if m == nil {
+		m = periodUnit41(u, civ, pc, dir, anim, frame)
+	}
+	if m == nil {
+		m = sfUnitMesh(u, civ, pc, dir, anim, frame)
+	}
+	if k := fleetScale41(sfUnitByID[u.ID]); k != 1 {
+		m.Transform(func(p V3) V3 { return p.Mul(k) })
+	}
+	return m
+}
+
 func unitMesh(u *UnitData, civ *CivData, pc RGB, dir float64, anim int, frame int) *Mesh {
 	if b := modAddedUnit(u); b != nil {
 		u = b // a unit a user mod added looks like the unit it is based on (m734_mods.go)
 	}
-	if sfUnitByID[u.ID] != nil {
-		m := orbitFort42(sfUnitByID[u.ID], civ, pc, dir, anim, frame)
-		if m == nil {
-			m = periodUnit41(u, civ, pc, dir, anim, frame)
+	if su := sfUnitByID[u.ID]; su != nil {
+		if dim, ok := publicShipDimensions(su); ok {
+			return publicShipMesh(u, civ, pc, dir, anim, frame, dim)
 		}
-		if m == nil {
-			m = sfUnitMesh(u, civ, pc, dir, anim, frame)
-		}
-		if k := fleetScale41(sfUnitByID[u.ID]); k != 1 {
-			m.Transform(func(p V3) V3 { return p.Mul(k) })
-		}
-		return m
+		return factionUnitMesh(u, civ, pc, dir, anim, frame)
 	}
 	inUnitMesh = true
 	defer func() { inUnitMesh = false }()

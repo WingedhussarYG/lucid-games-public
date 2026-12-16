@@ -365,6 +365,10 @@ func phDino(m *Mesh, c *SFCtx, kind publicDinoKind, pt publicDinoPaint) publicSe
 		m.dtBegin(1, DtOrganic)
 	}
 	leg := func(hip, knee, ank, foot V3, r float64, claws int) {
+		if c.kkrLegs {
+			kkrLeg(m, c, kind, hip, hip.X, 0, hip.Z, false, math.Copysign(1, hip.Y), pt.skin, pt.dark)
+			return
+		}
 		phSeg(m, hip, knee, r, r*1.05, r*.55, 1.1, pt.skin)
 		phBall(m, knee, r*.5, pt.skin)
 		phSeg(m, knee, ank, r*.5, r*.45, r*.32, 1, pt.skin)
@@ -446,6 +450,10 @@ func phDino(m *Mesh, c *SFCtx, kind publicDinoKind, pt publicDinoPaint) publicSe
 				ph := w * sd
 				if i == 1 {
 					ph = -ph
+				}
+				if c.kkrLegs {
+					kkrLeg(m, c, kind, v3(x, .188*sd, .593), x, 0, .593, i == 0, sd, pt.skin, pt.dark)
+					continue
 				}
 				top := v3(x, .2*sd, .5)
 				knee := v3(x+.04+.06*ph, .24*sd, .27)
@@ -534,6 +542,10 @@ func phDino(m *Mesh, c *SFCtx, kind publicDinoKind, pt publicDinoPaint) publicSe
 				ph := w * sd
 				if i == 1 {
 					ph = -ph
+				}
+				if c.kkrLegs {
+					kkrLeg(m, c, kind, v3(x, .29*sd, 1.06), x, 0, 1.06, i == 0, sd, pt.skin, pt.dark)
+					continue
 				}
 				top := v3(x, .3*sd, 1.0)
 				knee := v3(x+.03+.05*ph, .33*sd, .55)
@@ -731,6 +743,9 @@ func phSauropodKit(m *Mesh, c *SFCtx, body *DtSurf, hd V3, pt publicDinoPaint) {
 	}
 	for i, x := range []float64{.3, -.55} {
 		for _, sd := range []float64{-1, 1} {
+			if c.kkrLegs {
+				continue // the new pad includes its own toes
+			}
 			ph := c.Walk * sd
 			if i == 1 {
 				ph = -ph
