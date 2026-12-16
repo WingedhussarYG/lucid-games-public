@@ -169,6 +169,12 @@ diff --git a/m370_sf_mega_mesh.go b/m370_sf_mega_mesh.go
  	m.ZBuf = true
 +	m.MapDetail = true
  	seed := int64(o.K)*1000003 + int64(o.FP)*7919 + int64(o.V)*131 + int64(o.H)*17
+@@ -39,2 +40,5 @@
+ 
++	if !xteOld && p != nil {
++		refineHighland(m, p, o)
++	}
+ 	m.Transform(func(q V3) V3 {
 diff --git a/m386_sf_planets.go b/m386_sf_planets.go
 --- a/m386_sf_planets.go
 +++ b/m386_sf_planets.go
@@ -184,15 +190,65 @@ diff --git a/m386_sf_planets.go b/m386_sf_planets.go
 -		m.Cone(.17, .09, 0, .19, .10, 5, p.Crystal.Scale(.8))
 +		quarry27Field(m, v%4)
  		return m
-@@ -385,2 +387,5 @@
+@@ -381,3 +383,7 @@
+ 	}
+-	return sfPlantMesh(p.Plant, p.PlantA, p.PlantB, v)
++	m := sfPlantMesh(p.Plant, p.PlantA, p.PlantB, v)
++	if !xteOld {
++		refineHarvestSite(m, p, v)
++	}
++	return m
+ }
+@@ -385,2 +391,5 @@
  func sfPlantMesh(kind int, a, b RGB, v int) *Mesh {
 +	if hm := xtePlant(kind, a, b, v); hm != nil {
 +		return hm
 +	}
  	m := NewMesh()
-@@ -479,2 +484,5 @@
+@@ -479,2 +488,5 @@
  func sfAnimalMesh(kind, v int, beast bool) *Mesh {
 +	if animal := detailedWildlife(kind, v, beast); animal != nil {
 +		return animal
 +	}
  	m := NewMesh()
+diff --git a/m055_nature.go b/m055_nature.go
+--- a/m055_nature.go
++++ b/m055_nature.go
+@@ -49,2 +49,5 @@
+ func treeMesh(kind int, variant int) *Mesh {
++	if curPlanet == nil && !xteOld {
++		return earthTree(kind, variant)
++	}
+ 	if pm := sfTreeMesh(kind*3 + variant); pm != nil {
+@@ -174,2 +177,7 @@
+ func natMesh(k NatKind, variant int) *Mesh {
++	if curPlanet == nil && !xteOld {
++		if m := earthResource(k, variant); m != nil {
++			return m
++		}
++	}
+ 	if pm := sfNatMesh(k, variant); pm != nil {
+@@ -356,2 +364,5 @@
+ func doodadMesh(kind, v int) *Mesh {
++	if curPlanet == nil && !xteOld {
++		return earthGroundCover(kind, v)
++	}
+ 	m := NewMesh()
+diff --git a/m586_sf_v17_visual.go b/m586_sf_v17_visual.go
+--- a/m586_sf_v17_visual.go
++++ b/m586_sf_v17_visual.go
+@@ -10,2 +10,5 @@
+ func v17FishMesh(variant, frame int) *Mesh {
++	if curPlanet == nil && !xteOld {
++		return earthShoal(variant, frame)
++	}
+ 	m := NewMesh()
+diff --git a/m090_sf_city_mesh.go b/m090_sf_city_mesh.go
+--- a/m090_sf_city_mesh.go
++++ b/m090_sf_city_mesh.go
+@@ -37,2 +37,5 @@
+ 		spBlockMesh(m, w, H, v, fp, body, lit, dk)
++		if !xteOld && p.Key == "c_canyon" {
++			canyonFacade(m, w, H, v, body, lit)
++		}
+ 	}
