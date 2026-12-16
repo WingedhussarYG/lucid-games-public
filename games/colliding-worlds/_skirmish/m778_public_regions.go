@@ -25,10 +25,6 @@ func publicSummit(m *Mesh, span float64) {
 			}
 		}
 	}
-	highTree30(m, span)
-	if len(shelves) == 0 {
-		return
-	}
 	for j := 0; j < min(108, len(shelves)); j++ {
 		s := shelves[j*len(shelves)/min(108, len(shelves))]
 		p := s.p
@@ -45,6 +41,7 @@ func publicSummit(m *Mesh, span float64) {
 			quarry27Rock(m, WorldFrame().At(p.X, p.Y, p.Z-.57*w).Yaw(5.2*xteH(j, 62)), w*1.37, w*.91, w*1.46, float64(j), hexc(0x655f53), hexc(0x838268))
 		}
 	}
+	highTree31(m, span)
 }
 func crownLakeIsland(m *Mesh, legacy bool) {
 	lakeFort30(m)

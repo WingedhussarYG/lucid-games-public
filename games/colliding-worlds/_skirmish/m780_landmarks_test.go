@@ -74,7 +74,7 @@ func TestSkirmishDistinctLandmarks(t *testing.T) {
 	}
 }
 
-// The only change to this battlefield is along the coast and the delta.
+// Check the original homes after reshaping the mainland.
 // Validate starts independently of the regenerated resources and surface relief.
 func TestSkirmishCoastStarts(t *testing.T) {
 	tacLoad()
@@ -116,5 +116,56 @@ func TestSkirmishCoastStarts(t *testing.T) {
 	// Town centres from 2.5.2-public.29, seed 2027.
 	if fmt.Sprintf("%x", sha256.Sum256(raw)) != "8d31377fa5208d0d69b45d42c5fe9a2b9d4d31ce6fa008d829cf238ff67e4c19" {
 		t.Errorf("changed starts: %s", raw)
+	}
+}
+
+// Inspect the final landmark, after both placement and rendering transforms.
+// The only offset allowed on the reference geometry is the summit position.
+func TestSkirmishSummitGeometry(t *testing.T) {
+	tacLoad()
+	prev := curPlanet
+	defer func() { curPlanet = prev }()
+	ref := NewMesh()
+	deremevWorldTree27(ref, 0)
+	for _, tc := range []struct{ n, span int }{{96, 31}, {120, 39}, {144, 47}, {168, 55}, {200, 65}} {
+		g := landmarkGame30(t, "p_fogarof", tc.n, 4)
+		o := g.megas[0]
+		if o.K != mkDeremevCrag251 || o.V != 0 || o.H != 0 || summitDrawSpan(o) != float64(tc.span) {
+			t.Fatal("wrong summit", tc, o)
+		}
+		m := megaMesh(curPlanet, o)
+		base := len(m.Parts) - len(ref.Parts)
+		if base <= 0 {
+			t.Fatal("missing rock or tree", tc)
+		}
+		var origin V3
+		points := 0
+		for i, p := range ref.Parts {
+			part := m.Parts[base+i]
+			if len(p.F) != len(part.F) || p.Layer != part.Layer {
+				t.Fatal("tree topology", tc, i)
+			}
+			for j, src := range p.F {
+				face := part.F[j]
+				if len(src.P) != len(face.P) || src.M != face.M || src.C != face.C {
+					t.Fatal("tree face", tc, i, j)
+				}
+				for k, v := range src.P {
+					q := v.Mul(float64(tc.span))
+					q.Z = math.Max(0, q.Z)
+					if points == 0 {
+						origin = face.P[k].Sub(q)
+					}
+					if face.P[k].Sub(origin.Add(q)).Len() > 1e-9 {
+						t.Fatalf("deformed tree at %d, part %d face %d point %d", tc.n, i, j, k)
+					}
+					points++
+				}
+			}
+		}
+		if points != 25186 || origin.Z <= 0 {
+			t.Fatal("incomplete or unseated tree", tc, points, origin)
+		}
+		t.Logf("size=%d span=%d faces=%d face vertices=%d", tc.n, tc.span, meshFaces(ref), points)
 	}
 }

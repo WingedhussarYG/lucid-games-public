@@ -143,7 +143,17 @@ diff --git a/m089_sf_city.go b/m089_sf_city.go
 diff --git a/m369_sf_mega.go b/m369_sf_mega.go
 --- a/m369_sf_mega.go
 +++ b/m369_sf_mega.go
-@@ -622,3 +622,7 @@
+@@ -598,5 +598,6 @@
+ 		sx, sy := r.ToScreen(cx, cy, 0)
+-		hw := (fp*isoHX*1.2 + 10) * r.S
+-		top := sy - (megaHeight(o)*isoZ+fp*isoHY*0.8+30)*r.S
+-		bot := sy + (fp*isoHY*0.8+10)*r.S
++		width := summitDrawSpan(o)
++		hw := (width*isoHX*1.2 + 10) * r.S
++		top := sy - (megaHeight(o)*isoZ+width*isoHY*0.8+30)*r.S
++		bot := sy + (width*isoHY*0.8+10)*r.S
+ 		if o.K == mkWolfKeep { // 요새 정문 다리는 발자국 밖 해자까지 내려온다
+@@ -622,3 +623,7 @@
  		}
 -		out = append(out, spireDraw{cityTower{x: o.X, y: o.Y, fp: o.FP, h: o.H, v: o.V, depth: cx + cy, mega: o.K, big: o.Big}, dark})
 +		depth := cx + cy
@@ -152,12 +162,22 @@ diff --git a/m369_sf_mega.go b/m369_sf_mega.go
 +		}
 +		out = append(out, spireDraw{cityTower{x: o.X, y: o.Y, fp: o.FP, h: o.H, v: o.V, depth: depth, mega: o.K, big: o.Big}, dark})
  		added = true
-@@ -647,3 +651,3 @@
+@@ -636,5 +641,6 @@
+ 	}
+-	o := megaObj{FP: d.s.fp, K: d.s.mega, H: d.s.h}
+-	w := float64(o.FP) * isoHX * 2.6
+-	if hh := (megaHeight(o)*isoZ + float64(o.FP)*isoHY*1.3) * 1.15; hh > w {
++	o := megaObj{FP: d.s.fp, K: d.s.mega, H: d.s.h, V: d.s.v}
++	width := summitDrawSpan(o)
++	w := width * isoHX * 2.6
++	if hh := (megaHeight(o)*isoZ + width*isoHY*1.3) * 1.15; hh > w {
+ 		w = hh
+@@ -647,3 +653,3 @@
  
 -func (r *Renderer) megaSprite(d spireDraw, zb int) *Sprite {
 +func (r *Renderer) megaSprite(d spireDraw, zb int) (*Sprite, int) {
  	s := d.s
-@@ -657,3 +661,3 @@
+@@ -657,3 +663,3 @@
  	o := megaObj{FP: s.fp, K: s.mega, V: s.v, H: s.h, Big: s.big}
 -	return r.sprite(k, func() *Mesh { return megaMesh(p, o) }, false)
 +	return r.mapSprite(k, func() *Mesh { return megaMesh(p, o) }, false)

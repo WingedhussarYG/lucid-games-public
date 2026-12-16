@@ -64,17 +64,31 @@ diff --git a/m352_sf_crownlake_251_art.go b/m352_sf_crownlake_251_art.go
 diff --git a/m525_sf_skirmish_landmarks.go b/m525_sf_skirmish_landmarks.go
 --- a/m525_sf_skirmish_landmarks.go
 +++ b/m525_sf_skirmish_landmarks.go
-@@ -37,2 +37,9 @@
+@@ -22,2 +22,5 @@
+ func skirmishLandmarkHeight(o megaObj) float64 {
++	if o.K == mkDeremevCrag251 && o.V == 0 && o.H == 0 {
++		return .65*float64(o.FP) + 1.14*summitDrawSpan(o)
++	}
+ 	if o.K == mkThresholdTower {
+@@ -37,2 +40,17 @@
  func skirmishLandmarkMesh(m *Mesh, o megaObj) {
 +	// 이전 버전에서 확장된 표식은 화면에만 기존 공개판 봉우리로 복원한다.
 +	if o.K == mkTerovak {
 +		o.K = mkDeremevCrag251
 +		o.H = 0
 +		o.V = 0
-+		o.FP = int8(math.Round(float64(o.FP) * .142 / .311))
++		old := float64(o.FP)
++		o.FP = int8(math.Round(old * .142 / .311))
++		for _, size := range mapSizes {
++			n := float64(size.N)
++			if math.Round(n*.311) == old {
++				o.FP = int8(math.Round(n * .142))
++				break
++			}
++		}
 +	}
  	if deremevLandmarkMesh251(m, o) {
-@@ -44,2 +51,8 @@
+@@ -44,2 +62,8 @@
  		seoulPalace(m)
 +	case mkSeoulRoad:
 +		jongnoStreetMesh(m, o)
@@ -83,12 +97,12 @@ diff --git a/m525_sf_skirmish_landmarks.go b/m525_sf_skirmish_landmarks.go
 +	case mkSeoulStatue:
 +		seoulStatue(m, v)
  	case mkSeoulBlock:
-@@ -49,3 +62,3 @@
+@@ -49,3 +73,3 @@
  	default:
 -		publicMapLandmark(m, o)
 +		publicSiteDetails(m, o)
  	}
-@@ -61,90 +74 @@
+@@ -61,90 +85 @@
  }
 -
 -func seoulRoof(m *Mesh, x, y, z, w, d, h float64) {
@@ -232,39 +246,102 @@ diff --git a/m530_sf_skirmish_worlds.go b/m530_sf_skirmish_worlds.go
 diff --git a/m128_sf_redcoast_251_terrain.go b/m128_sf_redcoast_251_terrain.go
 --- a/m128_sf_redcoast_251_terrain.go
 +++ b/m128_sf_redcoast_251_terrain.go
-@@ -11,14 +11,20 @@
- 
- var redcoastEast251 = []redcoastXY251{
+@@ -13,2 +13,3 @@
  	{0.706, 0},
 +	{0.748, 0.027},
  	{0.675, 0.06},
- 	{0.653, 0.13},
- 	{0.689, 0.19},
- 	{0.733, 0.24},
+@@ -18,2 +19,5 @@
  	{0.699, 0.32},
 +	{0.784, 0.354},
 +	{0.762, 0.373},
 +	{0.705, 0.397},
  	{0.706, 0.41},
- 	{0.657, 0.48},
+@@ -21,2 +25,4 @@
  	{0.692, 0.55},
 +	{0.698, 0.561},
 +	{0.785, 0.589},
  	{0.728, 0.62},
- 	{0.674, 0.7},
- 	{0.637, 0.76},
-@@ -27,12 +33,12 @@
- 	{0.358, 0.845},
- }
+@@ -29,3 +35,3 @@
  var redcoastWest251 = []redcoastXY251{
 -	{.141, 0}, {.177, .065}, {.180, .119}, {.189, .170}, {.177, .214}, {.146, .254}, {.140, .298}, {.131, .366},
 +	{.141, 0}, {.214, .063}, {.227, .097}, {.173, .131}, {.130, .164}, {.151, .197}, {.177, .214}, {.146, .254}, {.140, .298}, {.131, .366},
  	{.121, .421}, {.125, .476}, {.141, .542}, {.152, .588}, {.169, .643}, {.185, .697}, {.208, .737},
- 	{.236, .769}, {.264, .792}, {.300, .816}, {.344, .839}, {.358, .845},
+@@ -33,6 +39,53 @@
  }
++
++// Keep the starting areas inland. The headlands and river terraces are
++// expansion territory, so extra land cannot move a player's home base.
++func redcoastInterior251(x, y float64) bool {
++	if y > .847 {
++		return false
++	}
++	return x >= redcoastBorder251(redcoastWest251, y) && x <= redcoastBorder251(redcoastEast251, y)+.003*math.Sin(97*y)+.0018*math.Sin(167*y)
++}
++
++// A continuous mainland contour. The north is open at the map boundary.
++// Signed edge distance also controls beach width and coastal relief.
++var redcoastOutline251 = []redcoastXY251{
++	{.305, -.04}, {.302, .009}, {.261, .048}, {.224, .073}, {.228, .097}, {.174, .131}, {.13, .164}, {.151, .197}, {.177, .214}, {.146, .254}, {.14, .298}, {.131, .366},
++	{.121, .421}, {.125, .476}, {.141, .542}, {.152, .588}, {.169, .643},
++	{.185, .697}, {.208, .737}, {.216, .762}, {.161, .820}, {.172, .852}, {.208, .866}, {.265, .851}, {.271, .896}, {.302, .957}, {.353, .979}, {.387, .943}, {.373, .891}, {.403, .830},
++	{.45, .823}, {.48, .861}, {.457, .921}, {.489, .937}, {.552, .897}, {.571, .841}, {.633, .792}, {.66, .742}, {.708, .698},
++	{.716, .640}, {.808, .604}, {.873, .614}, {.917, .58}, {.945, .505}, {.916, .467}, {.898, .519}, {.859, .539}, {.807, .519}, {.792, .469}, {.765, .445}, {.721, .449},
++	{.677, .416}, {.685, .374}, {.731, .338}, {.816, .324}, {.868, .28}, {.88, .248}, {.843, .235}, {.797, .262}, {.739, .262},
++	{.721, .218}, {.761, .168}, {.823, .157}, {.878, .199}, {.939, .189}, {.971, .137}, {.961, .074}, {.908, .035}, {.85, .052}, {.808, .087}, {.763, .079}, {.717, .011}, {.675, -.04},
++}
++
++func redcoastHeadlands251(x, y float64) float64 {
++	inside := false
++	minSqr := math.Inf(1)
++	for i := 1; i < len(redcoastOutline251); i++ {
++		a, b := redcoastOutline251[i-1], redcoastOutline251[i]
++		dx, dy := b.x-a.x, b.y-a.y
++		if (a.y > y) != (b.y > y) && x < a.x+(y-a.y)*dx/dy {
++			inside = !inside
++		}
++		u, v := x-a.x, y-a.y
++		t := clamp01((u*dx + v*dy) / (dx*dx + dy*dy))
++		u -= t * dx
++		v -= t * dy
++		minSqr = math.Min(minSqr, u*u+v*v)
++	}
++	dist := math.Sqrt(minSqr)
++	if !inside {
++		dist = -dist
++	}
++	if x > .717 || y > .835 || y < .042 {
++		dist += .0024*math.Sin(86*x+39*y) + .0017*math.Cos(122*y-48*x)
++	}
++	return dist
++}
++
  var redcoastBarrens251 = []redcoastXY251{
 -	{.104, 0}, {.131, .066}, {.144, .119}, {.146, .168}, {.135, .207}, {.110, .251}, {.110, .298}, {.103, .364},
-+	{.104, 0}, {.154, .063}, {.181, .092}, {.141, .119}, {.087, .166}, {.114, .196}, {.135, .207}, {.110, .251}, {.110, .298}, {.066, .350}, {.109, .397},
++	{.229, 0}, {.203, .027}, {.154, .063}, {.181, .092}, {.141, .119}, {.087, .166}, {.114, .196}, {.135, .207}, {.110, .251}, {.110, .298}, {.066, .350}, {.109, .397},
  	{.088, .426}, {.082, .485}, {.101, .539}, {.118, .599}, {.136, .650}, {.155, .703}, {.171, .743},
- 	{.161, .775}, {.103, .793}, {.084, .821}, {.131, .858}, {.151, .899}, {.246, .936}, {.269, .975}, {.244, 1},
+-	{.161, .775}, {.103, .793}, {.084, .821}, {.131, .858}, {.151, .899}, {.246, .936}, {.269, .975}, {.244, 1},
++	{.108, .775}, {.056, .824}, {.059, .891}, {.157, .925}, {.195, .957}, {.177, 1},
  }
+@@ -69,2 +122,7 @@
+ var redcoastRanges251 = []redcoastSpine251{
++	{[]redcoastXY251{{.731, .106}, {.8, .123}, {.872, .099}, {.922, .128}}, .028, .063},
++	{[]redcoastXY251{{.748, .29}, {.783, .298}, {.839, .269}}, .017, .032},
++	{[]redcoastXY251{{.701, .492}, {.758, .527}, {.815, .573}, {.863, .567}}, .024, .05},
++	{[]redcoastXY251{{.295, .82}, {.33, .86}, {.32, .923}}, .025, .038},
++	{[]redcoastXY251{{.601, .773}, {.541, .815}, {.518, .879}}, .018, .041},
+ 
+@@ -119,5 +177,3 @@
+ func redcoastLand251(x, y float64) (float64, int) {
+-	bank := redcoastBorder251(redcoastWest251, y)
+-	coast := redcoastBorder251(redcoastEast251, y) + .003*math.Sin(97*y) + .0018*math.Sin(167*y)
+-	main := math.Min(x-bank, math.Min(coast-x, (.847-y)*1.8))
++	main := redcoastHeadlands251(x, y)
+ 	west := redcoastBorder251(redcoastBarrens251, y) - x
+diff --git a/m126_sf_redcoast_251_map.go b/m126_sf_redcoast_251_map.go
+--- a/m126_sf_redcoast_251_map.go
++++ b/m126_sf_redcoast_251_map.go
+@@ -61,3 +61,3 @@
+ 			d, k := redcoastLand251(u, v)
+-			mainland[i] = d >= 0 && k == 1
++			mainland[i] = d >= 0 && k == 1 && redcoastInterior251(u, v)
+ 			if isLandT(t) {

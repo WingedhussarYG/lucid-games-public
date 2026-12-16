@@ -8,7 +8,7 @@ import (
 )
 
 // 2.5.2-public.25 (602e0e6)의 공개판 전용 지형과 배치.
-// 적갈빛 연안만 .30의 새 해안선을 적용한다. .29의 시작 지점은 별도로 대조한다.
+// 적갈빛 연안만 .31의 본토와 해안선을 적용한다. .29의 시작 지점은 별도로 대조한다.
 func TestSkirmishPublicCartography(t *testing.T) {
 	tacLoad()
 	prev := curPlanet
@@ -19,7 +19,7 @@ func TestSkirmishPublicCartography(t *testing.T) {
 		"p_tegokeb": "c849eaa3df1fd389df2acde0da8423607fa58e4c2d5cc4483db21c570195d05d",
 		"p_gabosil": "3b4bffe5a5538d3723842a9c511e45682ba71dd8cb60eb8e8f70e541f2959df0",
 		"p_buturov": "2b38d6500918f83d52547b7c2c508c13bc16902fae8f2ae0d513c50e17e354d4",
-		"p_fepesep": "cd81be97a237705dd45a3adf97240f55b12037510290ce0fdc272947e6d4abf5",
+		"p_fepesep": "16a1e333465b9391394a8f737eab2bba5798fe65f4db2c19e179da2c032bb888",
 		"p_podugap": "00f8501054f16061163ea2b5244c9d386e15ada7edf64b5e7cb25153dbf3269a",
 		"p_vorlisk": "d9f6c6eed0e8861d15c0204bb28482f50622c1c548ecbdd792bc556f92f01c7f",
 	}
