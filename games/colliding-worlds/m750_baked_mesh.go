@@ -53,6 +53,7 @@ type bakedUnit struct {
 	colors     []bakedColor
 	groups     []bakedGroup
 	subs       []bakedSub
+	dinosaur   *kkrRig
 }
 
 type bakedPack struct {
@@ -125,6 +126,13 @@ func bakedRequest(pack string) {
 	bakedMu.Unlock()
 	bakedFetch(pack, func(raw []byte) {
 		units := bakedParse(raw)
+		if pack == "kakaruku" {
+			for id, u := range units {
+				if kind, ok := kkrDinoKind(id); ok {
+					kkrBindRig(u, kind)
+				}
+			}
+		}
 		bakedMu.Lock()
 		if units == nil {
 			bakedPacks[pack].state = 3
@@ -325,6 +333,13 @@ func bakedEmit(m *Mesh, u *bakedUnit, c *SFCtx, ft bakedFit) {
 	}
 	sl, cl := math.Sin(lean), math.Cos(lean)
 	m.ZBuf = true
+	if u.dinosaur != nil {
+		// Transform the sockets with the body. The soles stay in the ground plane.
+		u.dinosaur.draw(m, c, func(p V3) V3 {
+			x, z := p.X-bx, p.Z-u.lo.Z
+			return v3(cx+s*(x*cl+z*sl), cy+s*(p.Y-by), ft.lo.Z+s*(-x*sl+z*cl))
+		}, ft.lo.Z, s, cx-bx*s)
+	}
 	for i := range u.subs {
 		sb := &u.subs[i]
 		g := u.groups[sb.group]

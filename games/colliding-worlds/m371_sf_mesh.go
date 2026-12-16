@@ -12,6 +12,7 @@ type SFCtx struct {
 	Main, Sec, Acc, Metal, Glow RGB
 	Dark                        RGB
 	Tier                        int
+	kkrLegs                     bool // display-only fallback, never used to size the baked models
 }
 
 var inSFUnit bool
@@ -92,6 +93,10 @@ func sfUnitMesh(u *UnitData, civ *CivData, pc RGB, dir float64, anim, frame int)
 			m.Own = ft.own
 			baked = true
 		}
+	}
+	if !baked && !trader && f != nil && f.Key == "kakaruku" && su != nil {
+		_, c.kkrLegs = kkrDinoKind(u.ID)
+		phOn = phOn || c.kkrLegs
 	}
 	if !baked && (trader || !publicKakarukuGround(m, c)) {
 		publicUnitModel(m, c)

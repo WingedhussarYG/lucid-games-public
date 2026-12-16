@@ -170,6 +170,16 @@ func sfBCtx(f *SFFaction, k BKind, pc RGB, age, v int) *SFBCtx {
 }
 
 func sfBuildingMesh(k BKind, civ *CivData, pc RGB, age, v int) *Mesh {
+	m := sfBuildingForm(k, civ, pc, age, v)
+	if k == BDock && len(civ.SF.Units) > 0 {
+		if dim, ok := publicDockDimensions(civ.SF.Units[0].ID, age); ok {
+			publicFitDock(m, dim)
+		}
+	}
+	return m
+}
+
+func sfBuildingForm(k BKind, civ *CivData, pc RGB, age, v int) *Mesh {
 	f := civ.SF
 	m := NewMesh()
 	m.Edges = true
