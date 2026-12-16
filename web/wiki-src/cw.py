@@ -2,7 +2,7 @@
 """The Colliding Worlds pages."""
 import collections
 
-from lib import PLANET_MAPS, esc, table, kv, ul, h2, h3, p, TABS, cheat_section
+from lib import ATLAS, PLANET_MAPS, esc, table, kv, ul, h2, h3, p, TABS, cheat_section
 from texts import TX
 
 GAME = 'cw'
@@ -686,13 +686,19 @@ def reference(ctx, M):
         rows.append(([g(x['base']), esc(level(ctx, M, x['age'])), cost(ctx, M, x['cost']), n(x['time']), n(x['hp']), n(x['atk']) if x['atk'] else '—', n(x['rng']) if x['rng'] else '—'], 'class="it"'))
     b.append('<section class="grp">%s%s%s</section>' % (h2('buildings', t('base_blds')), p(esc(t('base_blds_note')), 'note'), table(
         [t('name'), t('level'), t('cost'), t('time'), t('hp'), t('atk'), t('range')], rows, num=(3, 4, 5, 6))))
+    notes = {k[5:]: dict(zip('ko en ja zh es fr de'.split(), words))[ctx.lang]
+             for k, *words in (line.split('|') for line in (ATLAS / 'labels.txt').read_text(encoding='utf-8').splitlines())
+             if k.startswith('site_')}
     toc.append(('maps', t('maps'), 2))
     rows = []
     for m in d['maps']:
         fl = [t(a) for a, on in (('f_naval', m['naval']), ('f_island', m['island']), ('f_nomad', m['nomad']), ('f_nolink', m['nolink']), ('f_real', m['real']),
                                  ('f_tac', m['key'] in M.tmaps)) if on]
         nm = G(ctx, m['name'])
-        rows.append(([ctx.atlas_link(GAME, m['key'], nm), g(m['cat']), esc(ctx.join(fl)), g(m['desc'])], 'class="it" id="map-%s"' % esc(m['key'])))
+        desc = g(m['desc'])
+        if m['key'] in notes:
+            desc += '<br><span class="site-note">%s</span>' % esc(notes[m['key']])
+        rows.append(([ctx.atlas_link(GAME, m['key'], nm), g(m['cat']), esc(ctx.join(fl)), desc], 'class="it" id="map-%s"' % esc(m['key'])))
         ctx.add_search(nm, '%s · %s' % (ctx.titles[GAME], t('maps')), 'cw-ref.html#map-%s' % m['key'])
     b.append('<section class="grp">%s%s%s</section>' % (h2('maps', t('maps')), p(esc(t('maps_note')), 'note'), table([t('name'), t('category'), t('traits'), t('desc')], rows)))
     toc.append(('planets', t('planets'), 2))
