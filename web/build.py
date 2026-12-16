@@ -203,7 +203,7 @@ def add_game(slug, game, path, version, assets, robots, client_id=''):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--modules', type=Path, action='append', default=[], help='folder searched for reviewed <id>-<version>.lgm game modules')
-    ap.add_argument('--wiki', type=Path, help='folder with the strategy wiki (index.html ...); a placeholder page is used without it')
+    ap.add_argument('--wiki', type=Path, help='folder with the strategy wiki (index.html ...); the map directory is used without it')
     ap.add_argument('--out', type=Path, default=HERE / 'dist')
     ap.add_argument('--open', default='', help='testing only: comma-separated game ids (or "all") treated as ready, without the approvedSha256 pin, regardless of catalog.json')
     ap.add_argument('--release-manifest', type=Path, default=HERE / 'release-manifest.json', help='what the GitHub release holds (default: release-manifest.json next to this script)')
@@ -283,6 +283,9 @@ def main():
     wiki = assets / 'wiki'
     if a.wiki: shutil.copytree(a.wiki, wiki)
     else: wiki.mkdir(); (wiki / 'index.html').write_text((HERE / 'pages/wiki.html').read_text('utf-8').replace('<head>', '<head>' + robots, 1), 'utf-8')
+    # The map directory is available with and without the extended strategy wiki.
+    import runpy
+    runpy.run_path(str(HERE / 'wiki-src/atlas/site.py'))['write'](wiki / 'maps')
     (assets / 'robots.txt').write_text('User-agent: *\n' + ('Disallow: /\n' if noindex else 'Disallow: /play/\nAllow: /\n'))
     (assets / '_headers').write_text('/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: same-origin\n' + ('  X-Robots-Tag: noindex, nofollow\n' if noindex else '')
         + '/_site/*\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n/launcher/*\n  Cache-Control: no-cache\n  Access-Control-Allow-Origin: *\n')

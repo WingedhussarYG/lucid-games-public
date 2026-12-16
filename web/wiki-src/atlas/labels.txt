@@ -1,0 +1,70 @@
+wiki|공략 위키|Strategy wiki|攻略ウィキ|攻略维基|Wiki de estrategia|Wiki de stratégie|Strategie-Wiki
+h|전장 지도첩|Battlefield atlas|戦場地図帳|战场图集|Atlas de mapas|Atlas des cartes|Kartenatlas
+start|시작 위치|Starting positions|開始位置|起始位置|Posiciones iniciales|Positions de départ|Startpunkte
+games|게임 선택|Select game|ゲーム選択|选择游戏|Elegir juego|Choisir le jeu|Spiel auswählen
+realms|왕국의 세계|World of Realms|王国の世界|王国世界|El Mundo de los Reinos|Le Monde des royaumes|Welt der Königreiche
+cw|충돌하는 세계|The Colliding Worlds|The Colliding Worlds|The Colliding Worlds|The Colliding Worlds|The Colliding Worlds|The Colliding Worlds
+menu|스커미시|Skirmish|スカーミッシュ|遭遇战|Escaramuza|Escarmouche|Gefecht
+archive|이전 지도|Legacy maps|旧マップ|旧地图|Mapas anteriores|Anciennes cartes|Frühere Karten
+legacy|캠페인·저장 호환용|Campaigns and saves|キャンペーン・セーブ用|战役及存档兼容|Campañas y partidas guardadas|Campagnes et sauvegardes|Kampagnen und Spielstände
+mission|캠페인 임무|Missions|ミッション|战役任务|Misiones|Missions|Missionen
+tactical|전술 전투|Tactical combat|戦術戦闘|战术战斗|Combate táctico|Combat tactique|Taktischer Kampf
+areas|대륙 정복|Continental conquest|大陸征服|大陆征服|Conquista continental|Conquête continentale|Kontinentaleroberung
+space|은하 정복|Galactic conquest|銀河征服|银河征服|Conquista galáctica|Conquête galactique|Galaktische Eroberung
+environs|행성 환경 도감|Planet directory|惑星環境一覧|行星环境图鉴|Entornos planetarios|Milieux planétaires|Planetenverzeichnis
+type|지형 분류|Terrain class|地形分類|地形类型|Tipo de terreno|Type de terrain|Geländetyp
+all|모든 분류|All categories|すべて|所有分类|Todas las categorías|Toutes les catégories|Alle Kategorien
+query|지도명·지형·임무 검색|Find a map, terrain or mission|地図・地形・任務を検索|搜索地图、地形或任务|Buscar mapa, terreno o misión|Carte, terrain ou mission|Karte, Gelände oder Mission suchen
+empty|일치하는 항목이 없습니다.|No results.|該当なし。|没有匹配的条目。|Sin resultados.|Aucun résultat.|Keine Treffer.
+reset|초기화|Reset|リセット|重置|Restablecer|Réinitialiser|Zurücksetzen
+back|목록으로|Back to list|一覧へ|返回列表|Volver a la lista|Retour à la liste|Zur Liste
+random|무작위 선택|Random selection|ランダム選択|随机选择|Selección aleatoria|Choix aléatoire|Zufallsauswahl
+pool|추첨 대상 지도|Eligible maps|抽選対象|候选地图|Mapas posibles|Cartes possibles|Mögliche Karten
+sample|4인 · 144 × 144칸 · 시드 2027|4 players · 144 × 144 tiles · seed 2027|4人 · 144 × 144マス · シード2027|4人 · 144 × 144格 · 种子2027|4 jugadores · 144 × 144 casillas · semilla 2027|4 joueurs · 144 × 144 cases · graine 2027|4 Spieler · 144 × 144 Felder · Startwert 2027
+note|예시 지도의 수치입니다. 인원·크기·시드에 따라 배치가 달라집니다.|Figures refer to this sample. Player count, size and seed affect the layout.|例の数値です。配置は人数・広さ・シードで変化します。|数值来自此示例。人数、大小及种子影响布局。|Cifras del ejemplo. La distribución depende de los jugadores, el tamaño y la semilla.|Données de cet exemple. La disposition dépend de la taille, du nombre de joueurs et de la graine.|Beispielwerte. Spielerzahl, Größe und Startwert beeinflussen die Anordnung.
+real|실제 지형|Real geography|実在地形|真实地形|Geografía real|Géographie réelle|Reale Geografie
+naval|육로 단절 가능|Land routes may break|陸路が途切れる場合あり|陆路可能中断|Posible separación por agua|Liaison terrestre incertaine|Landweg nicht garantiert
+island|섬에서 시작|Island starts|島から開始|岛屿开局|Inicio en islas|Départ insulaire|Inselstart
+nomad|중심 회당 없이 시작|No starting town centre|町の中心なし|开局无城镇中心|Sin centro urbano inicial|Départ sans forum|Start ohne Dorfzentrum
+nolink|통로 자동 생성 없음|No forced connection|自動接続なし|不强制连通|Sin conexión garantizada|Pas de liaison imposée|Keine erzwungene Verbindung
+water|깊은 물|Deep water|深水|深水|Agua profunda|Eau profonde|Tiefwasser
+lava|용암 지대|Lava|溶岩|熔岩|Lava|Lave|Lava
+void|공허|Void|虚空|虚空|Vacío|Vide|Leere
+ice|물·해빙|Water and sea ice|水域・海氷|水域与海冰|Agua y hielo|Eau et banquise|Wasser und Meereis
+ford|여울·얕은 지형|Shallows|浅瀬|浅滩|Bajíos|Hauts-fonds|Flachstellen
+forest|숲 바닥|Forest floor|林床|林地|Suelo forestal|Sol forestier|Waldboden
+sites|건물·지형물|Structures and landmarks|建築・地物|建筑与地标|Edificios e hitos|Bâtiments et repères|Bauten und Landmarken
+nodes|자원·생물 개체 수|Resource nodes and wildlife|資源と動物の個数|资源及动物数量|Recursos y fauna|Ressources et faune|Vorkommen und Tiere
+minerals|광물|Minerals|鉱物|矿物|Minerales|Minéraux|Mineralien
+food|식량원|Food sources|食料源|食物来源|Alimentos|Nourriture|Nahrung
+relic|유물|Relics|聖遺物|遗物|Reliquias|Reliques|Relikte
+near|1번 시작점에서 가까운 자원|Nearest resources from start 1|開始地点1の周辺資源|1号起点附近资源|Recursos cerca del inicio 1|Ressources proches du départ 1|Ressourcen nahe Start 1
+distance|직선거리 · 칸|Straight-line distance in tiles|直線距離・マス|直线距离（格）|Distancia directa en casillas|Distance à vol d’oiseau en cases|Luftlinie in Feldern
+sizes|선택 크기 · 한 변의 칸 수|Available side lengths|選択可能な一辺の長さ|可选边长|Longitudes de lado|Longueurs du côté|Verfügbare Seitenlängen
+camp|캠페인|Campaign|キャンペーン|战役|Campaña|Campagne|Kampagne
+layout|기본 지도|Base map|基本マップ|基础地图|Mapa base|Carte de base|Grundkarte
+towns|중심 회당 위치|Town centres|町の中心|城镇中心|Centros urbanos|Forums|Dorfzentren
+ally|아군·동맹|Friendly|味方|友方|Aliados|Alliés|Verbündete
+enemy|상대|Opposition|敵|敌方|Rivales|Adversaires|Gegner
+neutral|중립|Neutral|中立|中立|Neutral|Neutre|Neutral
+story|임무별 고정 시드로 생성한 시작 지형입니다.|Starting terrain from the mission’s own seed.|任務ごとの固定シードで生成した開始地形です。|使用任务的固定种子生成的初始地形。|Terreno inicial generado con la semilla de la misión.|Terrain initial généré avec la graine de la mission.|Startgelände mit dem festen Wert dieser Mission.
+coast|해안 영지|Coastal territories|沿岸領地|沿海领地|Territorios costeros|Territoires côtiers|Küstengebiete
+routes|해상 연결|Sea links|海上連絡|海路|Rutas marítimas|Liaisons maritimes|Seewege
+pattern|기본형 14종 · 단독 또는 혼합 생성|14 templates, used alone or combined|基本形14種・単独または混合生成|14种基础模板，可组合生成|14 plantillas individuales o combinadas|14 modèles seuls ou combinés|14 Vorlagen, einzeln oder kombiniert
+lands|영지 수|Territories|領地数|领地数|Territorios|Territoires|Gebiete
+landtip|시드 2027 · 60개 영지의 기본형 예시입니다. 색 경계는 영지 구분을 나타냅니다.|Seed 2027 · 60 territories. Colours separate individual territories.|シード2027・領地60。色の境界は領地を区切ります。|种子2027 · 60块领地。颜色区分各领地。|Semilla 2027 · 60 territorios separados por colores.|Graine 2027 · 60 territoires délimités par couleur.|Startwert 2027 · 60 farblich getrennte Gebiete.
+lane|항로|Lanes|航路|航线|Rutas|Routes|Routen
+planet|행성|Planets|惑星|行星|Planetas|Planètes|Planeten
+sector|구역|Regions|区域|区域|Regiones|Régions|Regionen
+spaceinfo|4세력 · 시드 2027의 예시입니다. 번호를 선택하면 연결된 항로와 전장 환경이 표시됩니다.|Four factions · seed 2027. Select a number for routes and terrain.|4勢力・シード2027。番号で航路と戦場を表示します。|4势力 · 种子2027。选择编号查看航线与战场。|4 facciones · semilla 2027. Elige un número para ver rutas y terreno.|4 factions · graine 2027. Sélectionnez un numéro pour voir les routes et le terrain.|4 Fraktionen · Startwert 2027. Nummer für Routen und Gelände wählen.
+envinfo|행성 환경 이름과 스커미시 지도명을 함께 표시합니다. 통합된 환경은 현재 선택 가능한 지도로 연결됩니다.|Environment names are paired with current skirmish maps, including merged entries.|環境名と現在の対戦マップ名を併記します。統合済みの環境は現行マップにリンクします。|环境名与当前遭遇战地图对应，已合并的环境链接至现有地图。|Cada entorno remite al mapa actual, incluidos los unificados.|Chaque milieu renvoie à la carte actuelle, y compris après fusion.|Umgebungen verweisen auch nach Zusammenlegungen auf die aktuelle Karte.
+guide|지도 읽기|Map notes|地図の見方|地图说明|Claves del mapa|Lecture de la carte|Kartenhinweise
+seoul|경복궁 남쪽 광화문광장에서 세종대로가 이어집니다. 사거리 동쪽의 종로와 청계천을 따라 다리와 건물 사이의 빈터를 확인하세요.|Sejong-daero runs south from the palace through Gwanghwamun Square. East of the junction, follow Jongno and Cheonggyecheon to find bridges and open plots.|景福宮南の光化門広場から世宗大路が伸びます。交差点東側の鐘路と清渓川沿いで橋と空き地を確認しましょう。|世宗大路从景福宫南侧的光化门广场延伸。沿路口东侧的钟路和清溪川寻找桥梁和空地。|Sejong-daero sale de la plaza de Gwanghwamun hacia el sur. Al este del cruce, busca puentes y solares junto a Jongno y Cheonggyecheon.|Sejong-daero part vers le sud depuis la place de Gwanghwamun. À l’est du carrefour, repérez les ponts et terrains libres le long de Jongno et Cheonggyecheon.|Vom Gwanghwamun-Platz südlich des Palastes führt Sejong-daero nach Süden. Östlich der Kreuzung liegen an Jongno und Cheonggyecheon Brücken und freie Flächen.
+keep|산성 주변은 일반 물 호수입니다. 호숫가를 따라 섬으로 통하는 길과 외곽 자원 지대를 확인하세요.|A freshwater lake surrounds the keep. Trace the shore to find access to the island and outer resources.|山城の周囲は湖です。湖岸をたどって島への道と外周の資源を確認してください。|山城周围是普通湖水。沿湖岸查找通往岛屿的道路及外围资源。|Un lago rodea la fortaleza. Sigue la orilla para localizar los accesos a la isla y los recursos exteriores.|Un lac entoure le fort. Longez la rive pour repérer les accès à l’île et les ressources périphériques.|Ein See umgibt die Festung. Folge dem Ufer zu den Inselzugängen und äußeren Ressourcen.
+link|링크 복사|Copy link|リンクをコピー|复制链接|Copiar enlace|Copier le lien|Link kopieren
+copied|복사됨|Copied|コピー済み|已复制|Copiado|Copié|Kopiert
+prev|이전|Previous|前へ|上一个|Anterior|Précédent|Zurück
+next|다음|Next|次へ|下一个|Siguiente|Suivant|Weiter
+zoom|지도 확대|Enlarge|地図を拡大|放大地图|Ampliar|Agrandir|Vergrößern
+close|닫기|Close|閉じる|关闭|Cerrar|Fermer|Schließen
+home|런처|Launcher|ランチャー|启动器|Lanzador|Lanceur|Launcher

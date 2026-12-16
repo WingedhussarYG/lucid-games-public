@@ -1,0 +1,12 @@
+나무|Tree|木|树木|Árbol|Arbre|Baum
+금광|Gold deposit|金鉱|金矿|Mina de oro|Mine d’or|Goldmine
+석재 광산|Stone deposit|石切り場|石矿|Cantera|Carrière|Steinbruch
+열매 덤불|Berry bush|果実の茂み|浆果丛|Arbusto de bayas|Buisson de baies|Beerenstrauch
+양|Sheep|羊|羊|Oveja|Mouton|Schaf
+사슴|Deer|鹿|鹿|Ciervo|Cerf|Hirsch
+멧돼지|Wild boar|イノシシ|野猪|Jabalí|Sanglier|Wildschwein
+물고기|Fish|魚|鱼|Peces|Poisson|Fisch
+유물|Relic|聖遺物|遗物|Reliquia|Relique|Relikt
+에테르 수정|Aether crystal|エーテル結晶|以太水晶|Cristal de éter|Cristal d’éther|Ätherkristall
+광석 광맥|Ore vein|鉱脈|矿脉|Veta de mineral|Veine de minerai|Erzader
+과일 덤불|Fruit bush|果実の低木|果丛|Arbusto frutal|Buisson fruitier|Fruchtstrauch

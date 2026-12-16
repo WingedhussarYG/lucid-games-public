@@ -1,5 +1,36 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Strategy wiki · Lucid Games Public</title>
 <script>if(top!==self){try{top.location.replace(location.href)}catch(e){}}</script>
-<link rel="icon" href="/_site/art/mark.svg"><link rel="stylesheet" href="/_site/home.css"><link rel="stylesheet" href="/_site/bar.css"><script src="/_site/i18n.js"></script><script src="/_site/swipe-guard.js"></script></head>
+<link rel="icon" href="/_site/art/mark.svg"><link rel="stylesheet" href="/_site/home.css"><link rel="stylesheet" href="/_site/bar.css"><script src="/_site/i18n.js"></script><script src="/_site/swipe-guard.js"></script><style>
+.directory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;padding-bottom:44px}
+.directory a{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);display:flex;align-items:center;gap:22px;color:var(--ink);text-decoration:none;padding:18px}
+.directory img{width:32%;border-radius:8px;aspect-ratio:1}
+.directory strong{font-size:clamp(1rem,2vw,1.4rem);display:block;margin-bottom:8px}.directory a:hover{border-color:var(--teal)}
+.directory small{display:block;font-size:.9rem;line-height:1.7;color:var(--soft)}.directory b{display:block;font-size:.93rem;color:var(--teal);margin-top:10px}
+</style></head>
 <body><header id="lgp-bar"><a id="lgp-home" href="/" data-t="home">← 홈으로</a><span class="name" data-t="wiki">공략 위키</span><label><span data-t="language">언어</span><select data-lgp-lang></select></label></header>
-<main class="wrap"><section class="hero"><h1 data-t="wiki">공략 위키</h1><p data-t="wikiSoon"></p></section></main></body></html>
+<main class="wrap">
+<section class="hero"><h1 data-t="atlas">전장 지도첩</h1></section>
+<nav class="directory">
+<a href="/wiki/maps/world-of-realms/"><img alt="" src="/wiki/maps/realms.png"><span><strong data-t="realms">왕국의 세계</strong><small data-t="realmsInfo">스커미시 · 전술 전투 · 캠페인 임무 · 이전 지도</small><b data-t="browseAtlas">지도 보기 →</b></span></a>
+<a href="/wiki/maps/colliding-worlds/"><img alt="" src="/wiki/maps/cw.png"><span><strong data-t="worlds">충돌하는 세계</strong><small data-t="worldsInfo">스커미시 · 전술 전투 · 대륙 정복 · 은하 정복</small><b data-t="browseAtlas">지도 보기 →</b></span></a>
+</nav>
+</main>
+<script>
+const words=(ko,en,ja,zh,es,fr,de)=>({ko,en,ja,zh,es,fr,de});
+lgpI18n.extend({
+ atlas:words('전장 지도첩','Battlefield atlas','戦場地図帳','战场图集','Atlas de mapas','Atlas des cartes','Kartenatlas'),
+ realms:words('왕국의 세계','World of Realms','王国の世界','王国世界','El Mundo de los Reinos','Le Monde des royaumes','Welt der Königreiche'),
+ worlds:words('충돌하는 세계','The Colliding Worlds','The Colliding Worlds','The Colliding Worlds','The Colliding Worlds','The Colliding Worlds','The Colliding Worlds'),
+ realmsInfo:words('스커미시 · 전술 전투 · 캠페인 임무 · 이전 지도','Skirmish · Tactical combat · Missions · Legacy maps','スカーミッシュ · 戦術戦闘 · ミッション · 旧マップ','遭遇战 · 战术战斗 · 战役任务 · 旧地图','Escaramuza · Combate táctico · Misiones · Mapas anteriores','Escarmouche · Combat tactique · Missions · Anciennes cartes','Gefecht · Taktischer Kampf · Missionen · Frühere Karten'),
+ worldsInfo:words('스커미시 · 전술 전투 · 대륙 정복 · 은하 정복','Skirmish · Tactical combat · Continental and galactic conquest','スカーミッシュ · 戦術戦闘 · 大陸と銀河の征服','遭遇战 · 战术战斗 · 大陆与银河征服','Escaramuza · Combate táctico · Conquista continental y galáctica','Escarmouche · Combat tactique · Conquête continentale et galactique','Gefecht · Taktischer Kampf · Kontinental- und Galaxieeroberung'),
+ browseAtlas:words('지도 보기 →','Browse maps →','地図を見る →','查看地图 →','Ver mapas →','Voir les cartes →','Karten öffnen →')
+});
+function refreshLinks(){
+ const lang=lgpI18n.lang();
+ document.title=lgpI18n.t('wiki')+' · Lucid Games';
+ for(const a of document.querySelectorAll('.directory a'))a.search='?lang='+lang;
+}
+document.addEventListener('lgp:language',refreshLinks);
+refreshLinks();
+</script>
+</body></html>
