@@ -31,9 +31,23 @@ def bundle():
         result[g]=d
     return result
 
+def models(dest=None):
+    # The playable map and the terrain diagram both use the same 144-tile sample.
+    result={}
+    for path in sorted((HERE/'landmarks').glob('*.webp')):
+        key,kind,*variant=path.stem.split('-')
+        label='model_'+kind+('_'+variant[0] if kind=='14' else '')
+        if dest:
+            (dest/path.name).write_bytes(path.read_bytes())
+            src='/wiki/maps/landmarks/'+path.name
+        else:
+            src='data:image/webp;base64,'+base64.b64encode(path.read_bytes()).decode()
+        result.setdefault(key,[]).append(dict(kind=int(kind),label=label,src=src))
+    return result
+
 def write(dest,offline=None):
     b=bundle()
-    payload='const ATLAS='+json.dumps(b,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')+';'
+    def payload():return 'const ATLAS='+json.dumps(b,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')+';'
     css=(HERE/'atlas.css').read_text()
     js=(HERE/'atlas.js').read_text()
     def doc(title,body,extra,footer):
@@ -41,13 +55,21 @@ def write(dest,offline=None):
                 '<meta name="robots" content="noindex,nofollow"><title>'+html.escape(title)+' · Lucid Games</title>'+extra+
                 '</head><body><div id="atlas">'+body+'</div>'+footer+'</body></html>')
     if offline:
+        b['cw']['models']=models()
         Path(offline).write_text(doc('전장 지도첩','<noscript>JavaScript를 켜 주세요.</noscript>','<style>'+css+'</style>',
-            '<script>const LOCAL=true;'+payload+'</script><script>'+js+'</script>'),encoding='utf-8')
+            '<script>const LOCAL=true;'+payload()+'</script><script>'+js+'</script>'),encoding='utf-8')
     if not dest:return
     dest=Path(dest)
     dest.mkdir(exist_ok=True,parents=True)
     (dest/'atlas.css').write_text(css)
-    (dest/'data.js').write_text(payload)
+    (dest/'landmarks').mkdir(exist_ok=True)
+    b['cw']['models']=models(dest/'landmarks')
+    for key,entries in b['cw']['models'].items():
+        if key not in {x['key'] for x in b['cw']['maps']} or 'site_'+key not in b['labels']:
+            raise ValueError('Missing map or note for '+key)
+        for row in entries:
+            if row['label'] not in b['labels']:raise ValueError(row['label'])
+    (dest/'data.js').write_text(payload())
     (dest/'atlas.js').write_text(js)
     def page(key,title,body):
         p=dest/key
@@ -70,6 +92,7 @@ def write(dest,offline=None):
             desc=ko[x['desc']] if 'desc'in x else ''
             index.append('<li><a href="./'+k+'/">'+html.escape(name)+'</a></li>')
             body='<p>'+html.escape(desc)+'</p>'
+            if k in data.get('models',{}):body+='<p>'+html.escape(b['labels']['site_'+k]['ko'])+'</p>'
             if 'pic'in x:body+='<img width="480" style="max-width:100%" alt="'+html.escape(name)+'" src="data:image/png;base64,'+x['pic']+'">'
             if 'pool'in x:body+=''.join('<p><a href="../'+v['key']+'/">'+html.escape(ko[v['name']])+'</a></p>' for v in data['maps'] if v['key']in x['pool'])
             page(slug+'/'+k,name+' · '+title,body+'<p><a href="../">'+title+'</a></p>')

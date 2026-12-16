@@ -25,6 +25,7 @@ func publicSummit(m *Mesh, span float64) {
 			}
 		}
 	}
+	highTree30(m, span)
 	if len(shelves) == 0 {
 		return
 	}
@@ -46,20 +47,7 @@ func publicSummit(m *Mesh, span float64) {
 	}
 }
 func crownLakeIsland(m *Mesh, legacy bool) {
-	a := publicPainter(m, megaObj{})
-	a.stone, a.trim, a.slate = hexc(0x546064), hexc(0x818b85), hexc(0x373c52)
-	a.courses(-.32, -.26, .28, .26, 0, .05, 2, 9)
-	a.courses(-.26, -.21, .17, .22, .05, .12, 4, 8)
-	a.courses(-.16, -.16, .09, .17, .17, .21, 6, 6)
-	a.openings(-.16, -.16, .09, .17, .17, .21, 3, 2)
-	a.tiles(-.19, -.19, .12, .20, .38, .16, 7)
-	a.turret(.19, -.15, .05, .24, .072, 4, 15)
-	a.pennant(-.035, .005, .535, .103, hexc(0x769b94))
-	m.Crenel(-.255, -.207, .166, .216, .17, .027, a.trim)
-	for j := 0; j < 9; j++ {
-		t := float64(j) * .013
-		m.Box(-.09, .213+t, 0, .042, .226+t, .093-t*.834, a.stone, a.trim)
-	}
+	lakeFort30(m)
 	if !legacy {
 		return
 	}
@@ -130,29 +118,6 @@ func (a sitePainter) works(o megaObj) {
 			m.Cylinder(x+.25*f, -.01+f, 0, .13-.089*f, .009, 6, rust)
 		}
 	}
-}
-func (a sitePainter) windTowers() {
-	m := a.m
-	for i := 0; i < 3; i++ {
-		t := 2.094*float64(i) + .34
-		x, y, h := .26*math.Cos(t), .26*math.Sin(t), .52+.21*float64(i)
-		a.turret(x, y, 0, h, .077, 6+i, 24)
-		a.courses(x-.10, y-.09, x+.10, y+.09, h, .055, 2, 7)
-		m.SetMat(MatMetal)
-		for j := 0; j < 12; j++ {
-			b := float64(j) * math.Pi / 6
-			at := func(u, r, z float64) V3 { return v3(x+r*math.Cos(u), y+r*math.Sin(u), z) }
-			m.Rod(at(b, .1, .022), at(b, .082, h), .005, .004, 7, a.trim)
-			for k := 0; k < 4; k++ {
-				z := float64(k) * h / 4
-				m.Rod(at(b, .088, z), at(b+math.Pi/6, .088, z+h/4), .0028, .0028, 6, a.slate)
-			}
-			m.Rod(at(b, .075, h+.055), at(b, .075, h+.09), .004, .004, 6, a.trim)
-			m.Rod(at(b, .075, h+.09), at(b+math.Pi/6, .075, h+.09), .003, .003, 6, a.trim)
-		}
-		m.Lathe(x, y, h+.055, .077, [][2]float64{{0, .062}, {.21, .063}, {.32, .054}, {.66, .038}, {.75, .031}, {1, .024}}, 16, a.glass, true)
-	}
-	a.turret(0, 0, 0, .21, .14, 3, 18)
 }
 func (a sitePainter) span() {
 	m := a.m

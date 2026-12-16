@@ -232,26 +232,39 @@ func publicSiteDetails(m *Mesh, o megaObj) {
 	if o.K == mkTifelit && o.V >= 18 && a.coast(o) {
 		return
 	}
+	switch o.K {
+	case mkRainkeep:
+		portCity30(m, int(o.V))
+		return
+	case mkTifelit:
+		if o.V == 0 || o.V == redcoastCapital251 || o.V == redcoastGate251 {
+			coastFort30(m, int(o.V))
+			return
+		}
+	case mkTemplePrime:
+		quarry27Temple(m)
+		return
+	case mkThresholdTower:
+		windGate30(m)
+		return
+	case mkFrostward:
+		iceThrone251(m)
+		return
+	case mkPlaguehostWall, mkPlaguehostGate:
+		frostwardWall27(m, o.K == mkPlaguehostGate, int(o.V)/4)
+		return
+	}
 	publicMapLandmark(m, o)
 	switch o.K {
-	case mkTemplePrime, mkIbrebelRuin, mkStuttgartBlock, mkStuttgartPower:
+	case mkIbrebelRuin, mkStuttgartBlock, mkStuttgartPower:
 		a.works(o)
-	case mkThresholdTower:
-		a.windTowers()
+
 	case mkLigiSpire:
 		for i := 0; i < 6; i++ {
 			t := .96 * float64(i)
 			f := WorldFrame().At(.18*math.Cos(t), .18*math.Sin(t), 0)
 			quarry27Crystal(m, f, .082, .19+.045*float64(i%4), .042, t, hexc(0x699eaf), hexc(0xbed8e5))
 			quarry27Rock(m, f, .107, .095, .046, t, a.stone, a.trim)
-		}
-	case mkPlaguehostWall, mkPlaguehostGate:
-		for _, s := range []float64{-1, 1} {
-			a.turret(s*.28, 0, 0, .25, .07, 2, 12)
-			m.Crenel(s*.28-.19, -.055, s*.28+.19, .065, .18, .032, a.trim)
-		}
-		if o.K == mkPlaguehostGate {
-			a.courses(-.21, -.075, .21, .075, .22, .08, 2, 7)
 		}
 	case mkIceCliff251, mkTusevoRock251, mkTusevoCairn251:
 		for i := 0; i < 5; i++ {

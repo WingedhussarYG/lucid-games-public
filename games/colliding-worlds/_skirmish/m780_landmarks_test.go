@@ -1,0 +1,120 @@
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"math"
+	"testing"
+)
+
+func landmarkGame30(t *testing.T, key string, size, count int) *Game {
+	t.Helper()
+	s := Settings{Mode: "random", FactionFamily: v22Science, MapType: key, MapSize: size, Difficulty: 1, Seed: 2027}
+	for i := 0; i < count; i++ {
+		s.Players = append(s.Players, PlayerSetup{CivKey: v22FamilyCivs(v22Science)[0].Key, Color: i})
+	}
+	g := NewGame(s)
+	if g.Map.Kind != key {
+		t.Fatalf("%s generated %s", key, g.Map.Kind)
+	}
+	return g
+}
+
+// Check markers from the actual maps, including the two versions of the coastal fort.
+// The summit must be unique: ordinary crags should never acquire the canopy.
+func TestSkirmishDistinctLandmarks(t *testing.T) {
+	tacLoad()
+	prev := curPlanet
+	defer func() { curPlanet = prev }()
+	type landmark struct {
+		k, v     int8
+		minFaces int
+		height   float64
+	}
+	for _, world := range []struct {
+		key   string
+		sites []landmark
+	}{
+		{"p_buturov", []landmark{{mkRainkeep, 1, 12000, .32}}},
+		{"p_fepesep", []landmark{{mkTifelit, redcoastCapital251, 7800, .33}, {mkTifelit, redcoastGate251, 3500, .33}}},
+		{"p_fogarof", []landmark{{mkDeremevCrag251, 0, 14000, 1.23}, {mkDeremevPorubul251, 0, 14000, 1.46}}},
+		{"p_podugap", []landmark{{mkFrostward, 24, 3500, 1.34}, {mkPlaguehostWall, -1, 1500, .34}, {mkPlaguehostGate, -1, 1700, .50}}},
+		{"p_supidar", []landmark{{mkTemplePrime, 0, 1300, .66}}},
+		{"p_gabosil", []landmark{{mkThresholdTower, 0, 7400, 1.80}}},
+	} {
+		g := landmarkGame30(t, world.key, 144, 4)
+		for _, spec := range world.sites {
+			count := 0
+			for _, o := range g.megas {
+				if o.K != spec.k || (spec.v >= 0 && o.V != spec.v) || (spec.k == mkDeremevCrag251 && o.H != 0) {
+					continue
+				}
+				count++
+				m := megaMesh(curPlanet, o)
+				top := 0.
+				for _, p := range m.Parts {
+					for _, face := range p.F {
+						for _, v := range face.P {
+							if z := v.X + v.Y + v.Z; math.IsNaN(z) || math.IsInf(z, 0) {
+								t.Fatal("nonfinite geometry", world.key, o)
+							}
+							top = math.Max(top, v.Z)
+						}
+					}
+				}
+				if !m.ZBuf || !m.MapDetail || meshFaces(m) < spec.minFaces || top < spec.height*float64(o.FP) || top > megaHeight(o) {
+					t.Errorf("%s %+v faces=%d peak=%.3f bounds=%.3f", world.key, o, meshFaces(m), top, megaHeight(o))
+				}
+			}
+			if count == 0 || (spec.v >= 0 && count != 1) {
+				t.Errorf("%s marker %d/%d appeared %d times", world.key, spec.k, spec.v, count)
+			}
+		}
+	}
+}
+
+// The only change to this battlefield is along the coast and the delta.
+// Validate starts independently of the regenerated resources and surface relief.
+func TestSkirmishCoastStarts(t *testing.T) {
+	tacLoad()
+	prev := curPlanet
+	defer func() { curPlanet = prev }()
+	starts := map[string][][2]int{}
+	for _, n := range []int{96, 120, 144, 168, 200} {
+		for count := 2; count <= 8; count++ {
+			g := landmarkGame30(t, "p_fepesep", n, count)
+			key := fmt.Sprintf("%d-%d", n, count)
+			for _, p := range g.P {
+				c := g.townCenter(p.ID)
+				if c == nil {
+					t.Fatal("missing start", key, p.ID)
+				}
+				starts[key] = append(starts[key], [2]int{int(c.CX()), int(c.CY())})
+			}
+			if len(starts[key]) != count {
+				t.Fatal(key, starts[key])
+			}
+			for _, o := range g.megas {
+				if o.K != mkTifelit || o.V != redcoastGate251 {
+					continue
+				}
+				x := int(o.X) + int(o.FP)/2
+				for dy := -1; dy <= 1; dy++ {
+					i := g.Map.I(x, int(o.Y)+int(o.FP)/2+dy)
+					if g.Map.Occ[i] == megaOcc || !isLandT(g.Map.T[i]) {
+						t.Errorf("blocked south gate %s", key)
+					}
+				}
+			}
+		}
+	}
+	raw, err := json.Marshal(starts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Town centres from 2.5.2-public.29, seed 2027.
+	if fmt.Sprintf("%x", sha256.Sum256(raw)) != "8d31377fa5208d0d69b45d42c5fe9a2b9d4d31ce6fa008d829cf238ff67e4c19" {
+		t.Errorf("changed starts: %s", raw)
+	}
+}

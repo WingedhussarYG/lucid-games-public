@@ -91,7 +91,7 @@ function drawer(isOpen){
 function results(){
  const term=norm(q);
  const base=rows();
- const matches=x=>!term||norm([x.key,title(x),category(x),x.desc!=null?W(x.desc):'',x.civ!=null?W(x.civ):'',x.map?title(byKey.get(x.map)):'',x.name!=null?data.words.ko[x.name]:'',x.name!=null?data.words.en[x.name]:'',...(x.flags||[]).map(L),...(x.names||[]).map(W),x.key==='p_kolari'?L('seoul'):''].join(' ')).includes(term);
+ const matches=x=>!term||norm([x.key,title(x),category(x),ATLAS.labels['site_'+x.key]?.[lang]||'',...(data.models?.[x.key]||[]).map(v=>L(v.label)),x.desc!=null?W(x.desc):'',x.civ!=null?W(x.civ):'',x.map?title(byKey.get(x.map)):'',x.name!=null?data.words.ko[x.name]:'',x.name!=null?data.words.en[x.name]:'',...(x.flags||[]).map(L),...(x.names||[]).map(W),x.key==='p_kolari'?L('seoul'):''].join(' ')).includes(term);
  list=base.filter(x=>(!filter||(x.kinds?x.kinds.map(i=>W(data.kinds[i])).includes(filter):category(x)===filter))&&matches(x));
  $('#count').textContent=L(mode)+'　'+list.length+' / '+base.length;
  $('.results').innerHTML=list.map(x=>{
@@ -100,6 +100,14 @@ function results(){
  }).join('')||'<p class="empty">'+L('empty')+'</p>';
  const active=$('.result[aria-current=true]'),box=$('.results');
  if(active)box.scrollTop=Math.max(0,active.offsetTop-box.offsetTop-box.clientHeight/3);else box.scrollTop=0;
+}
+function modelAt(m,k,n){
+ // Only the summit and the two large coastal sites get their distinct models.
+ // Smaller crags, camps and the bridge also use those same marker kinds.
+ if(k===42&&n!==20)return;
+ const rows=data.models?.[m.key];
+ if(k===14)return rows?.find(v=>v.label===({22:'model_14_16',24:'model_14_17'})[n]);
+ return rows?.find(v=>v.kind===k);
 }
 function plot(){
  const m=item,mission=m.camp!=null,land=!!m.kinds,w=m.size|| (land?256:144),h=land?160:w;
@@ -112,6 +120,13 @@ function plot(){
  if(mission&&!hidden.has('towns'))for(const [x,y,t]of m.base)s+='<rect x="'+(x-2)+'" y="'+(y-2)+'" width="4" height="4" fill="'+(['','#65f1ff','#ff876b','#f5eebc'][t]||'#fff')+'" stroke="#142d35" stroke-width=".6"/>';
  if(m.pts){
   if(!hidden.has('sites'))for(const [i,j,n,k]of m.sites){
+   const model=modelAt(m,k,n);
+   if(model){
+    const side=k===11||k===41||k===42?n*1.38:n*1.06;
+    const x=i+(n-side)/2,y=Math.max(0,j+n-side);
+    s+='<image href="'+model.src+'" x="'+x+'" y="'+y+'" width="'+side+'" height="'+side+'" preserveAspectRatio="xMidYMax meet"><title>'+L(model.label)+'</title></image>';
+    continue;
+   }
    // The diagram uses the footprint as a scale, and the map's own site type as the symbol.
    const mount=k===4||k===42||k===43;
    const stone=k===2||k===6||k===41||k===15;
@@ -174,6 +189,9 @@ function atlasMap(m){
  const hint=m.key==='p_kolari'?'seoul':m.key==='p_fogarof'?'keep':null;
  let html='<div class="content">'+figure(keys,L('sample'))+'<div class="info">'+info+'</div></div><p class="note">'+L('note')+'</p>';
  if(hint)html+='<div class="callout"><b>'+L('guide')+'</b>'+W(m.desc)+'</div>';
+ const models=data.models?.[m.key];
+ if(models)html+=section(L('sites'),'<div class="model-list">'+models.map((v,i)=>
+  '<button data-view="'+i+'" aria-label="'+L(v.label)+' · '+L('zoom')+'"><img alt="" src="'+v.src+'"><span>'+L(v.label)+'　⤢</span></button>').join('')+'</div>');
  const worlds=(data.worlds||[]).filter(x=>x.map===m.key);
  if(worlds.length)html+=section(L('environs'),worlds.map(x=>'<div class="node"><b>'+title(x)+'</b><span>'+category(x)+'</span></div>').join(''));
  const missions=data.missions.filter(x=>x.map===m.key);
@@ -210,6 +228,7 @@ function galaxy(){
 }
 function detail(){
  const m=item,kind=groupOf(m),idx=list.findIndex(x=>target(x)===item.key);
+ const note=ATLAS.labels['site_'+m.key]?.[lang];
  const sub=m.key==='p_kolari'?L('seoul'):m.key==='p_fogarof'?L('keep'):m.gal?L('spaceinfo'):m.kinds?L('pattern'):m.camp!=null?category(m):W(m.desc);
  const tags=(m.flags||[]).map(k=>'<span class="tag">'+L(k)+'</span>').join('');
  const crumb=[L(game),L(kind),...(m.gal||m.camp!=null?[]:[category(m)])].join('　/　');
@@ -217,11 +236,18 @@ function detail(){
  const body=m.pool?section(L('pool')+' · '+m.pool.length,'<div class="refcards">'+m.pool.map(k=>nav(byKey.get(k),thumb(byKey.get(k))+title(byKey.get(k)))).join('')+'</div>'):
  m.gal?galaxy():m.kinds?shape(m):m.camp!=null?mission(m):atlasMap(m);
  const move=(i,t)=>i>=0&&i<list.length?nav(byKey.get(target(list[i])),t):'';
- $('#detail').innerHTML='<div class="head"><div class="row between"><div class="kicker">'+crumb+'</div><div class="row">'+tags+'</div></div><h2>'+title(m)+'</h2><p>'+sub+'</p></div>'+
+ $('#detail').innerHTML='<div class="head"><div class="row between"><div class="kicker">'+crumb+'</div><div class="row">'+tags+'</div></div><h2>'+title(m)+'</h2><p>'+sub+'</p>'+(note?'<p class="site-note">'+escape(note)+'</p>':'')+'</div>'+
  (mode==='environs'?'<p class="note">'+L('envinfo')+'</p>':'')+body+
  '<div class="row between detailfoot"><div class="row">'+(idx>=0?move(idx-1,'← '+L('prev'))+move(idx+1,L('next')+' →'):'')+'</div>'+
  (LOCAL?'':'<button id="copy">'+L('link')+'</button>')+'</div>';
  if($('#copy'))$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(new URL(url(game,m.key),location.href).href);$('#copy').textContent=L('copied')}catch{window.prompt(L('link'),location.href)}};
+ document.querySelectorAll('button[data-view]').forEach(btn=>btn.onclick=()=>{
+  const v=data.models[m.key][Number(btn.dataset.view)],dlg=$('.mapdialog');
+  dlg.innerHTML='<div class="row between"><strong>'+L(v.label)+'</strong><button>'+L('close')+' ×</button></div><img class="model-view" alt="'+L(v.label)+'" src="'+v.src+'">';
+  dlg.querySelector('button').onclick=()=>dlg.close();
+  dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
+  dlg.showModal();
+ });
  if($('.chart'))$('.chart').onclick=()=>{
   const dlg=$('.mapdialog');
   dlg.innerHTML='<div class="row between"><strong>'+title(item)+'</strong><button>'+L('close')+' ×</button></div>'+plot();
