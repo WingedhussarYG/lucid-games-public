@@ -35,6 +35,11 @@ diff --git a/m044_mesh.go b/m044_mesh.go
 diff --git a/m075_render.go b/m075_render.go
 --- a/m075_render.go
 +++ b/m075_render.go
+@@ -730,3 +730,3 @@
+ 	r.CamX = math.Max(-n*isoHX, math.Min(n*isoHX, r.CamX))
+-	r.CamY = math.Max(0, math.Min(2*n*isoHY, r.CamY))
++	r.CamY = math.Max(summitCameraTop(g, r), math.Min(2*n*isoHY, r.CamY))
+ }
 @@ -774,2 +774,7 @@
  	}
 +	// 자연물, 작은 지형 장식, 시가지 건물 및 대형 지형. 이동 유닛의 최적화는 유지한다.
@@ -271,4 +276,17 @@ diff --git a/m090_sf_city_mesh.go b/m090_sf_city_mesh.go
 +		if !xteOld && p.Key == "c_canyon" {
 +			canyonFacade(m, w, H, v, body, lit)
 +		}
+ 	}
+diff --git a/m033_hud.go b/m033_hud.go
+--- a/m033_hud.go
++++ b/m033_hud.go
+@@ -446,3 +446,3 @@
+ 		bx, by := r.ToWorld(mx, my)
+-		h.zoom = math.Max(0.45, math.Min(2.4, h.zoom*math.Pow(1.12, wy)))
++		h.zoom = math.Max(mapZoomFloor(g, u.W, u.H, h.baseS), math.Min(2.4, h.zoom*math.Pow(1.12, wy)))
+ 		r.S = h.baseS * h.zoom
+@@ -458,3 +458,3 @@
+ 	if inpututil.IsKeyJustPressed(ebiten.KeyMinus) || inpututil.IsKeyJustPressed(ebiten.KeyNumpadSubtract) {
+-		h.zoom = math.Max(0.45, h.zoom/1.15)
++		h.zoom = math.Max(mapZoomFloor(g, u.W, u.H, h.baseS), h.zoom/1.15)
  	}
