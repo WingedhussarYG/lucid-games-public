@@ -169,3 +169,54 @@ func TestSkirmishSummitGeometry(t *testing.T) {
 		t.Logf("size=%d span=%d faces=%d face vertices=%d", tc.n, tc.span, meshFaces(ref), points)
 	}
 }
+
+// Project the full mesh, including its relief offset, at the actual camera
+// limits. A tall tree can otherwise exist but be impossible to see in full.
+func TestSkirmishSummitCamera(t *testing.T) {
+	tacLoad()
+	prev := curPlanet
+	defer func() { curPlanet = prev }()
+	for _, size := range mapSizes {
+		g := landmarkGame30(t, "p_fogarof", size.N, 4)
+		o, ok := summitCamera(g)
+		if !ok {
+			t.Fatal("missing summit", size.N)
+		}
+		x, y := float64(o.X)+float64(o.FP)/2, float64(o.Y)+float64(o.FP)/2
+		cx, cy := projIso(v3(x, y, g.Map.groundZ(x, y)))
+		minY, maxY, extent := cy, cy, 0.
+		for _, part := range megaMesh(curPlanet, o).Parts {
+			for _, face := range part.F {
+				for _, p := range face.P {
+					u, v := projIso(p)
+					extent = math.Max(extent, math.Abs(u))
+					minY = math.Min(minY, cy+v)
+					maxY = math.Max(maxY, cy+v)
+				}
+			}
+		}
+		for _, dims := range [][2]int{{1320, 775}, {1280, 720}, {1920, 1080}, {1024, 640}, {800, 390}} {
+			w, h := dims[0], dims[1]
+			base := math.Max(.7, float64(h)/1080*1.3)
+			fit := mapZoomFloor(g, w, h, base) * base
+			r := Renderer{W: w, H: h, S: fit, CamX: cx, CamY: cy}
+			r.ClampCam(g)
+			first, last := (minY-r.CamY)*fit+float64(h)*.5, (maxY-r.CamY)*fit+float64(h)*.5
+			if first < .08*float64(h) || last > .78*float64(h) || extent*fit > .49*float64(w) {
+				t.Errorf("clipped %v %d %g %g", dims, size.N, first, last)
+			}
+			r.S = base
+			r.CamY = -1e5
+			r.ClampCam(g)
+			if (minY-r.CamY)*r.S+float64(h)*.5 < .08*float64(h) {
+				t.Fatal("cannot pan to canopy", size.N, dims)
+			}
+		}
+	}
+	coast := landmarkGame30(t, "p_fepesep", 144, 4)
+	r := Renderer{S: 1, W: 1280, H: 720, CamY: -500}
+	r.ClampCam(coast)
+	if r.CamY != 0 || mapZoomFloor(coast, 1280, 720, 1) != .45 {
+		t.Fatal("unrelated camera changed")
+	}
+}

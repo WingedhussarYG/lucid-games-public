@@ -510,3 +510,46 @@ func highTree31(m *Mesh, rock float64) {
 	})
 	m.Append(tree)
 }
+
+// Keep the normal starting zoom. On this one map a player can keep
+// scrolling out to frame the entire tree, including its rocky base.
+func summitCamera(g *Game) (megaObj, bool) {
+	if g.Map.Kind == "p_fogarof" && len(g.megas) > 0 {
+		o := g.megas[0]
+		if o.K == mkDeremevCrag251 && o.H == 0 && o.V == 0 {
+			return o, true
+		}
+	}
+	return megaObj{}, false
+}
+
+func mapZoomFloor(g *Game, w, h int, base float64) float64 {
+	o, ok := summitCamera(g)
+	if !ok || base <= 0 || w <= 0 || h <= 0 {
+		return .45
+	}
+	span := summitDrawSpan(o)
+	// Reserve space for the top strip and the lower command panel.
+	width := 1.55 * span * isoHX
+	height := 1.68 * span * isoZ
+	fit := math.Min(.88*float64(w)/width, .47*float64(h)/height) / base
+	return math.Min(.45, fit)
+}
+
+// Allow vertical panning above the northern edge only near the crown.
+// At full zoom-out the ordinary map boundary is sufficient.
+func summitCameraTop(g *Game, r *Renderer) float64 {
+	o, ok := summitCamera(g)
+	if !ok || r.S <= 0 {
+		return 0
+	}
+	half := float64(o.FP) / 2
+	x, y := float64(o.X)+half, float64(o.Y)+half
+	cx, cy := projIso(v3(x, y, g.Map.groundZ(x, y)))
+	span := summitDrawSpan(o)
+	// The front of the crown projects higher than the tallest vertex.
+	// The maximum projected rise across all five sizes is 1.4587 spans.
+	top := cy - 1.46*span*isoZ
+	outside := math.Max(0, math.Abs(r.CamX-cx)-span*isoHX*.45)
+	return math.Min(0, top+.31*float64(r.H)/r.S+outside*1.9)
+}
