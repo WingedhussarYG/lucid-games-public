@@ -69,7 +69,7 @@ func TestCampaignRelationsAllMissions(t *testing.T) {
 
 func TestCampaignProtectedLandmarks(t *testing.T) {
 	for _, row := range [][3]string{
-		{"살라딘", "예루살렘", "성묘 성당"},
+		{"살라딘", "성당을 비켜 간 돌", "성묘 성당"},
 		{"알라리크", "살라리아 문", "성 베드로 성당"},
 		{"무로마치 막부", "오닌의 난", "꽃의 궁전"},
 		{"엘 시드", "알메나르", "알메나르 성"},
@@ -132,7 +132,7 @@ func TestCampaignChangesOfSide(t *testing.T) {
 	if harpagus.Owner != 0 || harpagus.ScenarioOrigin != pid || !g.P[0].Enemy(m.facPID("엑바타나")) {
 		t.Fatal("Media failed to join Cyrus")
 	}
-	g, m = campaignGameFor(t, "타리크 이븐 지야드", "과달레테")
+	g, m = campaignGameFor(t, "타리크 이븐 지야드", "위티자의 아들들이 돌아설 때")
 	w, r := m.facPID("위티자의 아들들"), m.facPID("로데리크의 대군")
 	if g.P[w].Enemy(r) || g.P[w].Enemy(0) {
 		t.Fatal("wings attacked before betrayal")
@@ -152,7 +152,7 @@ func TestCampaignChangesOfSide(t *testing.T) {
 	if sent == 0 {
 		t.Fatal("no reinforcements marched on Roderic")
 	}
-	g, m = campaignGameFor(t, "빈란드 사가", "카를세프니")
+	g, m = campaignGameFor(t, "빈란드 사가", "붉은 천 한 뼘")
 	pid = m.facPID("스크렐링 교역지")
 	initial := g.count(pid, func(e *Ent) bool { return e.T == EUnit })
 	g.Time = 331
@@ -241,7 +241,7 @@ func TestCampaignLegacyDiplomacy(t *testing.T) {
 	if l.P[0].Diplomacy[pid] != 2 || l.P[pid].Diplomacy[0] != 2 {
 		t.Fatal("historical neutral village was not restored")
 	}
-	g, m = campaignGameFor(t, "빈란드 사가", "카를세프니")
+	g, m = campaignGameFor(t, "빈란드 사가", "붉은 천 한 뼘")
 	m.fireObj(g, "o2")
 	l = loadAsLegacyCampaign(t, g, func(s *SaveGame) {})
 	if !l.P[0].Enemy(m.facPID("스크렐링 교역지")) {

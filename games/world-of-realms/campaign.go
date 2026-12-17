@@ -56,7 +56,7 @@ func (m *Mission) seed() int64 {
 		name = "고구려의 마지막 불꽃(여수-여당전쟁)"
 	}
 	// 명칭을 바꿔도 기존 공개판의 지형과 배치는 유지한다.
- title := m.Title
+ title := originalMissionTitle(m.Campaign, m.Title)
  if name == levantName62 {
   name = "천상의 왕국(Kingdom of Heaven)"
   if title == "하틴 그 이후" { title = "하틴 패전과 피란민 호위" }

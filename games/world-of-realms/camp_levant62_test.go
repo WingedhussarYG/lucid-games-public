@@ -28,7 +28,7 @@ func TestLevantDone62(t *testing.T) {
 func TestLevantCampaign62(t *testing.T) {
 	ci := campIndex(t, levantName62)
 	c := campData[ci]
-	if len(c.Ms) != 7 || c.Ms[3].Title != "발리앙 디블랭" || c.Ms[5].Title != "하틴 그 이후" || c.Ms[6].Title != "예루살렘 공성전" {
+	if len(c.Ms) != 7 || c.Ms[3].Title != "발리앙 디블랭" || c.Ms[5].Title != "하틴 그 이후" || c.Ms[6].Title != "발리앙의 사흘" {
 		t.Fatalf("missions: %d", len(c.Ms))
 	}
 	escort := c.Ms[5]
@@ -76,14 +76,14 @@ func TestLevantOldSaves62(t *testing.T) {
 		return name
 	}
 	// 옛 8번째 임무(예루살렘 공성전) → 지금의 7번째
-	g, m := campaignGameFor(t, levantName62, "예루살렘 공성전")
+	g, m := campaignGameFor(t, levantName62, "발리앙의 사흘")
 	name := save(g, "예루살렘 공성전", 7)
 	defer DeleteSave(name)
 	l, err := LoadGameFrom(name)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if lm := l.S.Campaign; lm == nil || lm.CI != ci || lm.MI != 6 || lm.Title != "예루살렘 공성전" || len(lm.Obj) != len(m.Obj) || lm.legacyLevant62 {
+	if lm := l.S.Campaign; lm == nil || lm.CI != ci || lm.MI != 6 || lm.Title != "발리앙의 사흘" || len(lm.Obj) != len(m.Obj) || lm.legacyLevant62 {
 		t.Fatalf("siege save: %+v", l.S.Campaign)
 	}
 	// 옛 4번째 임무(이벨린): 제목만 바뀜
@@ -110,7 +110,7 @@ func TestLevantOldSaves62(t *testing.T) {
 	if lm == nil || lm.Title != levantRetired62 || !lm.legacyLevant62 || len(lm.Obj) != len(old.Obj) || lm.Campaign != levantName62 {
 		t.Fatalf("retired mission save: %+v", lm)
 	}
-	if next := nextMissionIndex56(campData[ci], lm.MI); next != 6 || campData[ci].Ms[next].Title != "예루살렘 공성전" {
+	if next := nextMissionIndex56(campData[ci], lm.MI); next != 6 || campData[ci].Ms[next].Title != "발리앙의 사흘" {
 		t.Errorf("next mission after the retired one: %d", next)
 	}
 	if campData[ci].Ms[levantLegacySlot].Title != "하틴 그 이후" {

@@ -149,7 +149,7 @@ func (m *Mission) repairCampaignSave(g *Game) {
 			m.changeSide(g, pid, 1)
 		}
 	}
-	if m.Title == "과달레테" && g.Allied(g.Human, m.facPID("위티자의 아들들")) && !g.Over {
+	if m.Campaign == "타리크 이븐 지야드" && originalMissionTitle(m.Campaign, m.Title) == "과달레테" && g.Allied(g.Human, m.facPID("위티자의 아들들")) && !g.Over {
 		m.run(g, []ScnAct{alliedAttack56("위티자의 아들들", "로데리크의 대군")})
 	}
 	for i, o := range m.scn.Objs {
