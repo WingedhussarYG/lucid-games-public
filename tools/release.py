@@ -5,7 +5,7 @@ Every file written here becomes one GitHub release asset. The website (web/build
 Nothing is uploaded by this tool.
 """
 from pathlib import Path
-import argparse, gzip, hashlib, json, os, re, shutil, struct, subprocess, zipfile
+import argparse, io, gzip, hashlib, json, os, re, shutil, struct, subprocess, zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 STATIC = {'world-of-realms', 'colliding-worlds'}
@@ -75,6 +75,58 @@ def write_zip(target, members, compress=zipfile.ZIP_DEFLATED):
             info.external_attr = (0o755 if os.access(path, os.X_OK) else 0o644) << 16
             with open(path, 'rb') as src, z.open(info, 'w', force_zip64=True) as dst: shutil.copyfileobj(src, dst, 1 << 20)
 
+def add_court_extras(archive, module):
+    """Generate offline files from the exact module bundled with the launcher."""
+    edition = "public"
+    required = {'config.json', 'mod-template.json', 'www/index.html', 'www/_portable/game.js'}
+    data = {}
+    with gzip.open(module, 'rb') as src:
+        while True:
+            size, = struct.unpack('>I', src.read(4))
+            if not size:
+                break
+            if size > 65536:
+                raise ValueError('Invalid module header')
+            header = json.loads(src.read(size))
+            key, length = header['path'], header['size']
+            if not 0 <= length <= 64 * 1024 * 1024:
+                raise ValueError('Invalid Court Manager file size')
+            content = src.read(length)
+            if len(content) != length or key in data:
+                raise ValueError('Incomplete or duplicated Court Manager file')
+            if key in required:
+                data[key] = content
+    config = json.loads(data['config.json'])
+    if config['edition'] != edition or config['slug'] != 'court-manager' or module.name != 'court-manager-' + config['releaseTag'] + '.lgm':
+        raise ValueError('Wrong Court Manager edition or release')
+    page = data['www/index.html']
+    boot = b'<script>/*PORTABLE_BOOT*/</script><script type="module" src="/_portable/game.js"></script>'
+    if page.count(boot) != 1:
+        raise ValueError('Review the updated Court Manager standalone template')
+    script = data['www/_portable/game.js'].replace(b'</script', br'<\/script')
+    standalone = page.replace(boot, b'<script>' + script + b'</script>')
+    template = json.loads(data['mod-template.json'])
+    if template.pop('game') != 'court-manager' or template.pop('schema') != 1:
+        raise ValueError('Unexpected names template')
+    names = json.dumps(dict(format='lucid-mod', schema=1, id='court-names', version='1.0.0',
+                            name='Court Names', author='Lucid Games', permissions=['names'],
+                            games={'court-manager': template}), ensure_ascii=False, separators=(',', ':')).encode()
+    def put(z, name, content):
+        info = zipfile.ZipInfo(name, FIXED)
+        info.external_attr = 0o100644 << 16
+        z.writestr(info, content, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+    mod = io.BytesIO()
+    with zipfile.ZipFile(mod, 'w') as z:
+        put(z, 'mod.json', names)
+    prefix = 'Extras/Court-Manager/'
+    with zipfile.ZipFile(archive, 'a') as z:
+        if any(key.startswith(prefix) for key in z.namelist()):
+            raise ValueError('Duplicate offline game files')
+        put(z, prefix + 'Court-Manager-' + edition + '.html', standalone)
+        put(z, prefix + 'Court-Names-' + edition + '.json', names)
+        put(z, prefix + 'Court-Names-' + edition + '.zip', mod.getvalue())
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--modules', action='append', default=[], type=Path, help='folder searched for <game>-<version>.lgm (repeatable)')
@@ -115,7 +167,12 @@ def main():
     for name in ('LICENSE', 'CONTENT-LICENSE', 'THIRD-PARTY-NOTICES.txt', 'README.md'):
         if (ROOT / name).is_file(): collection.append((name, ROOT / name))
     collection += [('Launchers/' + n, out / n) for n in launchers if not n.endswith('.aab')]
-    if not a.no_collection: write_zip(out / 'Lucid-Games-Public-Collection.zip', collection, zipfile.ZIP_STORED)
+    if not a.no_collection:
+        archive = out / 'Lucid-Games-Public-Collection.zip'
+        write_zip(archive, collection, zipfile.ZIP_STORED)
+        for row in rows:
+            if row['id'] == 'court-manager':
+                add_court_extras(archive, out / row['file'])
     if not a.no_source:
         write_zip(out / 'Lucid-Games-Public-Source.zip', [('lucid-games-public/' + n, ROOT / n) for n in source_files()])
     sums = [f'{sha256(f)}  {f.name}' for f in sorted(out.iterdir()) if f.is_file()]

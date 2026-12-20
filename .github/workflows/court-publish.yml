@@ -85,14 +85,12 @@ jobs:
           PYTHON
           python3 tools/release.py --modules "$RUNNER_TEMP/modules" --desktop "$RUNNER_TEMP/desktop" --output "$RUNNER_TEMP/release" --require-all --ready-only --link
           (cd web && npm ci && python3 build.py --modules "$RUNNER_TEMP/modules" --require-all)
-          (cd games/court-manager/dist && cp Court-Names-public.json mod.json && zip -q Court-Names-public.zip mod.json && zip -q "$RUNNER_TEMP/release/Court-Manager-public.zip" Court-Manager-public.html Court-Names-public.json Court-Names-public.zip "$RUNNER_TEMP"/modules/court-manager-*.lgm -j)
-          cp games/court-manager/dist/Court-Manager-public.html "$RUNNER_TEMP/release/"
       - name: Publish updated modules, verified launchers, source and catalogue
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/release"
           export GH_REPO="$GITHUB_REPOSITORY"
-          gh release upload public-latest court-manager-*.lgm sports-empire-v28-public.23.lgm Court-Manager-public.html Court-Manager-public.zip lucid-games-public-1.6.0-*.zip --clobber
+          gh release upload public-latest court-manager-*.lgm sports-empire-v28-public.23.lgm lucid-games-public-1.6.0-*.zip --clobber
           gh release upload public-latest Lucid-Games-Public-Source.zip Lucid-Games-Public-Collection.zip catalog.json --clobber
           gh release view public-latest --json assets --jq '.assets[] | select(.name!="SHA256SUMS.txt") | select(.digest!=null) | [.digest,.name] | @tsv' | sed 's/^sha256://;s/	/  /' | sort -k2 > SHA256SUMS.txt
           grep -q 'court-manager-' SHA256SUMS.txt

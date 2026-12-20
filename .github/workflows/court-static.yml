@@ -26,9 +26,10 @@ jobs:
           set -euo pipefail
           node games/court-manager/verify-aliases.mjs
           mkdir -p site/play/court-manager
-          gh release download public-latest -p 'Court-Manager-public.html'
-          echo '3185352822b2f048abdc818cd1ac151cc78dfeb05ad83d74de079ec346342d28  Court-Manager-public.html' | sha256sum -c -
-          cp Court-Manager-public.html site/play/court-manager/index.html
+          gh release download public-latest -p Lucid-Games-Public-Collection.zip -p SHA256SUMS.txt
+          grep '  Lucid-Games-Public-Collection.zip$' SHA256SUMS.txt | sha256sum -c -
+          unzip -p Lucid-Games-Public-Collection.zip Extras/Court-Manager/Court-Manager-public.html > site/play/court-manager/index.html
+          test -s site/play/court-manager/index.html
           cp web/art/court-manager.svg site/
           touch site/.nojekyll
           echo '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Lucid Games · Court Manager</title><meta http-equiv="refresh" content="0;url=play/court-manager/"><a href="play/court-manager/">Court Manager</a>' > site/index.html

@@ -36,7 +36,8 @@ function render() {
     host.append(el('section', { className: 'shelf' }, el('h2', { textContent: I.t(GROUP[group.id]) }), ...note, grid));
   }
   const link = d => {
-    const label = d.labelKey ? I.t(d.labelKey) : d.label;
+    const label = (d.labelKey ? I.t(d.labelKey) : d.label) +
+      (d.id === 'collection' ? ' · ' + I.title('court-manager') + ' HTML / MOD' : '');
     if (d.status !== 'ready' || !d.url) { const s = el('span', { className: 'btn alt' }, label, el('small', { textContent: I.t('soon') })); s.setAttribute('aria-disabled', 'true'); s.dataset.download = d.id; return s; }
     const a = el('a', { className: d.kind === 'launcher' ? 'btn' : 'btn alt', href: d.url, rel: 'noopener' }, label, el('small', { textContent: size(d.bytes) })); a.dataset.download = d.id; return a;
   };

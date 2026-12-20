@@ -1,16 +1,22 @@
 # Lucid Games Public
 
-Eleven browser and desktop games with their launchers, the public website and every build tool.
-일반 공개판 소스입니다. 게임 11종, 런처(데스크톱·모바일), 공개 웹사이트, 빌드 도구가 들어 있습니다.
+Twelve browser and desktop games with their launchers, the public website and every build tool.
+일반 공개판 소스입니다. 게임 12종, 런처(데스크톱·모바일), 공개 웹사이트, 빌드 도구가 들어 있습니다.
 
 | 폴더 | 내용 |
 | --- | --- |
-| `games/<game>` | 게임 11종의 소스. 9종은 웹(휴대용 모듈) 게임, `world-of-realms`·`colliding-worlds` 는 Go/WASM 실시간 전략 게임 |
+| `games/<game>` | 게임 12종의 소스. 10종은 웹(휴대용 모듈) 게임, `world-of-realms`·`colliding-worlds` 는 Go/WASM 실시간 전략 게임 |
 | `web` | 공개 웹사이트(Cloudflare Workers 정적 자산). 홈, 브라우저 플레이, 세이브 내려받기·올리기, 다운로드, 위키 |
 | `launcher-desktop` | Electron 데스크톱 런처(Windows·macOS·Linux) |
 | `launcher-mobile` | Flutter 모바일 런처(Android·iOS) |
 | `tools` | 게임 모듈 포장, 릴리스 조립, 제3자 고지 재생성 |
 | `.github/workflows` | 전체 빌드 → 릴리스 자산 → 웹 배포 초안 |
+
+## 12종 통합 다운로드 · Complete collection
+
+[Lucid-Games-Public-Collection.zip](https://github.com/WingedhussarYG/lucid-games-public/releases/download/public-latest/Lucid-Games-Public-Collection.zip)에서 런처와 12종을 한 번에 받으세요. 코트 매니저를 포함한 12개 모듈은 `Lucid Public Content`에 있습니다. 코트 매니저의 독립 실행 HTML과 명단 MOD는 `Extras/Court-Manager`에 있습니다. 설치한 게임은 런처에서 목록을 새로고침하고 업데이트하세요.
+
+All twelve modules are in `Lucid Public Content`. The standalone Court Manager HTML and name mod are in `Extras/Court-Manager`. Individual LGM files support updates through the launcher.
 
 ## 설정은 한 곳
 
@@ -34,7 +40,7 @@ Node.js 22.13 이상, Python 3.12 이상, pnpm(게임별 잠금 파일 기준), 
 ## 처음부터 빌드하기
 
 ```sh
-# 1. 게임 모듈(.lgm) 11개. 각 게임 폴더에서 잠금 파일대로 의존성을 설치한 뒤 실행합니다.
+# 1. 게임 모듈(.lgm) 12개. 각 게임 폴더에서 잠금 파일대로 의존성을 설치한 뒤 실행합니다.
 #    (pnpm-lock.yaml 이 있으면 pnpm install --frozen-lockfile, 아니면 npm ci; portable/package-lock.json 이 있으면 npm ci --prefix portable)
 python3 tools/pack-game.py <game> ../out/<game>
 
@@ -108,7 +114,7 @@ cd dist && npx wrangler deploy        # 배포(Cloudflare 계정 필요)
 
 ## English summary
 
-`site.config.json` is the only place that names the site address and the GitHub repository. Build the eleven game modules with `tools/pack-game.py`, the desktop launchers with `launcher-desktop/package.py`, the mobile launcher with Flutter, assemble release assets with `tools/release.py`, then build the site with `web/build.py` and deploy `web/dist` with `npx wrangler deploy`. `web/catalog.json` opens a game on the site; `repositoryPublished` and `releasesPublished` in `site.config.json` open the repository link and the release downloads once they exist. Download links and the launchers' module catalog come from `web/release-manifest.json`, which lists what the GitHub release holds (`tools/release.py --manifest web/release-manifest.json` writes it); `/play` uses the approved modules, which can be newer than the release. `build.py` stops if a download link names a file the manifest does not list.
+`site.config.json` is the only place that names the site address and the GitHub repository. Build the twelve game modules with `tools/pack-game.py`, the desktop launchers with `launcher-desktop/package.py`, the mobile launcher with Flutter, assemble release assets with `tools/release.py`, then build the site with `web/build.py` and deploy `web/dist` with `npx wrangler deploy`. `web/catalog.json` opens a game on the site; `repositoryPublished` and `releasesPublished` in `site.config.json` open the repository link and the release downloads once they exist. Download links and the launchers' module catalog come from `web/release-manifest.json`, which lists what the GitHub release holds (`tools/release.py --manifest web/release-manifest.json` writes it); `/play` uses the approved modules, which can be newer than the release. `build.py` stops if a download link names a file the manifest does not list.
 
 Saves: by default only in the browser's storage on that device (lost when site data is cleared, a private window closes, or another browser or computer is used; closing a normal window does not delete them). Optional Google Drive sync (`drive.file` scope, token kept in the tab's sessionStorage for about an hour) writes one `<game>.lpsave.json` per game to a "Lucid Games Public" folder at the top of the account's My Drive, asks before loading a newer Drive save, warns before overwriting newer saves and keeps one backup per game in a `백업` subfolder for 7 days; files copied into that folder by hand are not visible to the site, use the import button. See `/saves/`. Android: release-signed APK. iOS: unsigned IPA, installed by sideloading (Sideloadly or AltStore, re-sign every 7 days with a free Apple ID); see `/ios/`.
 

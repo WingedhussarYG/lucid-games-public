@@ -21,7 +21,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir "$RUNNER_TEMP/modules"
-          gh release download public-latest -p '*.lgm' -D "$RUNNER_TEMP/modules"
+          gh release download public-latest -p catalog.json -D "$RUNNER_TEMP"
+          jq -e '(.modules | length)==12 and (.modules | map(.id) | unique | length)==12' "$RUNNER_TEMP/catalog.json"
+          jq -r '.modules[] | select(.id!="court-manager") | .file' "$RUNNER_TEMP/catalog.json" |
+            while read -r file; do
+              [[ "$file" =~ ^[a-z0-9.-]+\.lgm$ ]]
+              gh release download public-latest -p "$file" -D "$RUNNER_TEMP/modules"
+            done
           node games/court-manager/verify-aliases.mjs
           (cd games/court-manager && npm ci --ignore-scripts && npm test)
           gh release download public-latest -p 'lucid-games-public-1.6.2-*.zip' -D "$RUNNER_TEMP/desktop"
@@ -37,16 +43,37 @@ jobs:
           PYTHON
           python3 tools/release.py --modules "$RUNNER_TEMP/modules" --desktop "$RUNNER_TEMP/desktop" --mobile "$RUNNER_TEMP/mobile" --output "$RUNNER_TEMP/release" --require-all --ready-only --link
           (cd web && npm ci && python3 build.py --modules "$RUNNER_TEMP/modules" --require-all)
-          (cd games/court-manager/dist && cp Court-Names-public.json mod.json && zip -q Court-Names-public.zip mod.json && zip -q "$RUNNER_TEMP/release/Court-Manager-public.zip" Court-Manager-public.html Court-Names-public.json Court-Names-public.zip -j "$RUNNER_TEMP"/modules/court-manager-*.lgm)
-          cp games/court-manager/dist/Court-Manager-public.html "$RUNNER_TEMP/release/"
+          python3 - "$RUNNER_TEMP/release" <<'PYTHON'
+          import sys, pathlib, json, hashlib, zipfile, io
+          root=pathlib.Path(sys.argv[1])
+          with zipfile.ZipFile(root/'Lucid-Games-Public-Collection.zip') as z:
+              base='Lucid Public Content/'
+              assert z.read(base+'catalog.json')==(root/'catalog.json').read_bytes()
+              modules=json.loads(z.read(base+'catalog.json'))['modules']
+              assert len(modules)==12
+              for r in modules:
+                  with z.open(base+r['file']) as f:
+                      assert hashlib.file_digest(f,'sha256').hexdigest()==r['sha256']
+              folder='Extras/Court-Manager/'
+              for file in ['Court-Manager-public.html','Court-Names-public.json']:
+                  assert z.read(folder+file)==(pathlib.Path('games/court-manager/dist')/file).read_bytes()
+              with zipfile.ZipFile(io.BytesIO(z.read(folder+'Court-Names-public.zip'))) as mod:
+                  assert mod.read('mod.json')==z.read(folder+'Court-Names-public.json')
+          PYTHON
       - name: Publish updated modules, verified launchers, source and catalogue
         run: |
           set -euo pipefail
           test "$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)" = "$GITHUB_SHA"
           cd "$RUNNER_TEMP/release"
           export GH_REPO="$GITHUB_REPOSITORY"
-          gh release upload public-latest court-manager-*.lgm Court-Manager-public.html Court-Manager-public.zip --clobber
+          module=$(jq -r '.modules[]|select(.id=="court-manager")|.file' catalog.json)
+          hash=$(sha256sum "$module" | cut -d' ' -f1)
+          remote=$(gh release view public-latest --json assets | jq -r --arg m "$module" '.assets[] | select(.name==$m) | .digest')
+          if [[ "$remote" != "sha256:$hash" ]]; then gh release upload public-latest "$module" --clobber; fi
           gh release upload public-latest Lucid-Games-Public-Source.zip Lucid-Games-Public-Collection.zip catalog.json --clobber
+          gh release view public-latest --json assets | jq -r '.assets[] | select(.name=="Lucid-Games-Public-Collection.zip" or .name=="Lucid-Games-Public-Source.zip" or .name=="catalog.json") | [.digest,.name] | @tsv' | sed 's/^sha256://;s/\t/  /' > deployed.txt
+          test "$(wc -l < deployed.txt)" -eq 3
+          sha256sum -c deployed.txt
           gh release view public-latest --json assets --jq '.assets[] | select(.name!="SHA256SUMS.txt") | select(.digest!=null) | [.digest,.name] | @tsv' | sed 's/^sha256://;s/	/  /' | sort -k2 > SHA256SUMS.txt
           grep -q 'court-manager-' SHA256SUMS.txt
           gh release upload public-latest SHA256SUMS.txt --clobber
@@ -114,16 +141,25 @@ jobs:
           files={r["name"]:r["digest"] for r in data["assets"]}
           assert files["court-manager-v2.7-public.2.lgm"]=="sha256:"+os.environ['COURT']
           body=data['body']
-          body=body.replace("Includes Court Manager 2.7.0.","Includes Court Manager 2.7.1.")
-          if body.startswith('**코트 매니저 2.7.0') and '\n\n' in body:
-              body=body.split('\n\n',3)[-1]
-          if not body.startswith('**코트 매니저 2.7.1'):
-              body='**코트 매니저 2.7.1 · Court Manager 2.7.1**\n\nU16~U20 연령별 대회와 관찰 기록, 대학 콘퍼런스 일정, 국내 컵과 결선, 국제대회 참가권, 일간·주간 보고와 저장 복구를 반영했습니다. 진행 중인 대진은 유지되며 새 일정은 다음 시즌부터 적용됩니다.\n\nUpdated U16–U20 scouting and events, conference schedules, domestic cups and playoffs, international qualification, inbox reports and save recovery. Existing tournament draws are preserved.\n\n'+body
+          header="**루시드 게임 12종 통합판 · Lucid Games Collection**"
+          if header not in body:
+              body=header+"\n\n게임과 런처는 `Lucid-Games-Public-Collection.zip`에 있습니다. 왕국의 세계와 코트 매니저를 포함한 12종은 `Lucid Public Content`에서, 코트 매니저의 독립 실행 HTML과 명단 MOD는 `Extras/Court-Manager`에서 찾을 수 있습니다. 개별 LGM은 런처 업데이트용입니다.\n\nThe collection includes all 12 games and the launchers. Court Manager's offline HTML and name mod are in `Extras/Court-Manager`. Individual LGM files support launcher updates.\n\n"+body
           pathlib.Path('notes.md').write_text(body)
           PY
           gh release upload public-latest /tmp/Lucid-Games-Public-Web.zip --clobber
-          if jq -e '.assets[]|select(.name=="court-manager-v2.7-public.1.lgm" and .digest=="sha256:04bbb5a67d35a7a70781d1ec3fa80cc87223e6878a7a535d5e433d0dfb29361e")' current.json > /dev/null; then
-            gh release delete-asset public-latest court-manager-v2.7-public.1.lgm --yes
+          # Retire exact superseded attachments only after a verified collection and site release.
+          jq -e '.assets[] | select(.name=="world-of-realms-6.0.2-public.18.lgm" and .digest=="sha256:baff86baa828c2053fb0cb95112313c76908c4f41de376e4eea0d85415e3451f")' current.json > /dev/null
+          if jq -e '.assets[] | select(.name=="Court-Manager-public.html" and .digest=="sha256:3c4f09481292232d4802ae4fd4212cf019e42cd6a30e6cc19ed63d4f04fb4730")' current.json > /dev/null; then
+            gh release delete-asset public-latest Court-Manager-public.html --yes
+          fi
+          if jq -e '.assets[] | select(.name=="Court-Manager-public.zip" and .digest=="sha256:95a9d4eda58685292e51763ba6a959cf3da8312af92b03b34be4efd4742e4c73")' current.json > /dev/null; then
+            gh release delete-asset public-latest Court-Manager-public.zip --yes
+          fi
+          if jq -e '.assets[] | select(.name=="world-of-realms-6.0.2-public.16.lgm" and .digest=="sha256:33b2ad992cb3bc131a42fee4a847be4fa3c1325afb634644361f9719be19cb3f")' current.json > /dev/null; then
+            gh release delete-asset public-latest world-of-realms-6.0.2-public.16.lgm --yes
+          fi
+          if jq -e '.assets[] | select(.name=="world-of-realms-6.0.2-public.17.lgm" and .digest=="sha256:6ee040412739e4a5dad58b8cec4ceab69a21c4946450725855ecaa0c1530e369")' current.json > /dev/null; then
+            gh release delete-asset public-latest world-of-realms-6.0.2-public.17.lgm --yes
           fi
           gh release view public-latest --json assets --jq '.assets[] | select(.name!="SHA256SUMS.txt") | select(.digest!=null) | [.digest,.name] | @tsv' | sed 's/^sha256://;s/\t/  /' | sort -k2 > SHA256SUMS.txt
           test "$(sha256sum /tmp/Lucid-Games-Public-Web.zip | cut -d' ' -f1)" = "$(awk '$2=="Lucid-Games-Public-Web.zip"{print $1}' SHA256SUMS.txt)"
