@@ -223,6 +223,10 @@ func migrateSaveMeta(meta *SaveMeta) bool {
 		} else if n, ok := migrateLookup("pmission", oldCamp+"\x1f"+title); ok {
 			title, changed = n, true
 		}
+		// Apply after older aliases have been resolved, including retired public names.
+		if current, ok := publicNames[publicMissionName{camp, title}]; ok {
+			title, changed = current, true
+		}
 		meta.Campaign = camp + " — " + title
 	}
 	return changed

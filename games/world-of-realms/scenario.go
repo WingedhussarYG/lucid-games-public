@@ -1207,6 +1207,12 @@ func (m *Mission) objFailed(g *Game, i int) string {
 
 func scnTick(g *Game, m *Mission) {
 	sc := m.scn
+	if m.op != nil && g.Time >= m.op.next {
+		m.op.update()
+		if g.Over || m.ended {
+			return
+		}
+	}
 	m.tickAncient56(g)
 	m.tickRagnar59(g)
 	if g.Over || m.ended {

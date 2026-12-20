@@ -69,7 +69,7 @@ func TestCampaignRelationsAllMissions(t *testing.T) {
 
 func TestCampaignProtectedLandmarks(t *testing.T) {
 	for _, row := range [][3]string{
-		{"살라딘", "예루살렘", "성묘 성당"},
+		{"살라딘", "예루살렘 공방전", "성묘 성당"},
 		{"알라리크", "살라리아 문", "성 베드로 성당"},
 		{"무로마치 막부", "오닌의 난", "꽃의 궁전"},
 		{"엘 시드", "알메나르", "알메나르 성"},

@@ -25,4 +25,9 @@ func joinCamps(lists ...[]Camp) []Camp {
 	return out
 }
 
-func init() { reviewCampaignOperations52(); configureAncient56() }
+func init() {
+	reviewCampaignOperations52()
+	configureAncient56()
+	applyPublicMissionTitles()
+	configureOperations()
+}

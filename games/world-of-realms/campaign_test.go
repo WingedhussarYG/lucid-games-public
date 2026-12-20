@@ -157,6 +157,25 @@ func autoSolve(g *Game, m *Mission) {
 		}
 		a := o.Args
 		switch o.Kind {
+		case "event":
+			if op := m.op; op != nil {
+				switch {
+				case op.ci < 10:
+					solveWest(op, o.ID)
+				case op.ci < 21:
+					solveNorth(op, o.ID)
+				case op.ci < 28:
+					solveLevant(op, o.ID)
+				case op.ci < 49:
+					solveEast(op, o.ID)
+				case op.ci < 62:
+					solveOcean(op, o.ID)
+				case op.ci < 76:
+					solveClassical(op, o.ID)
+				default:
+					solveFrontier(op, o.ID)
+				}
+			}
 		case "conquer":
 			names := a
 			if len(names) == 0 {

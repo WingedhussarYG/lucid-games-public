@@ -65,6 +65,9 @@ type SaveEnt struct {
 }
 
 type SaveGame struct {
+	OperationRevision      int
+	OperationState         map[string]float64
+	OperationBase          map[int]int
 	CampaignLegacy56       bool
 	CampaignLegacyYamato57 bool
 	CampaignLegacyLevant62 bool
@@ -113,6 +116,13 @@ func SaveGameTo(g *Game) (string, error) {
 	sg.Mods, sg.ModUnits, sg.ModCivs = saveModRecords()
 	if m := g.S.Campaign; m != nil {
 		sg.HasCamp, sg.CI, sg.MI, sg.Said = true, m.CI, m.MI, m.said
+		if !m.classicOps {
+			sg.OperationRevision = 1
+			if m.op != nil {
+				sg.OperationState = m.op.v
+			}
+			sg.OperationBase = m.base
+		}
 		sg.CampaignLegacy56 = m.legacy56
 		sg.CampaignLegacyYamato57 = m.legacyYamato57
 		sg.CampaignLegacyLevant62 = m.legacyLevant62
@@ -385,7 +395,7 @@ func LoadGameFrom(file string) (*Game, error) {
 	var savedCampaign *Mission
 	if sg.HasCamp {
 		if sg.CI >= 0 && sg.CI < len(campData) && sg.MI >= 0 && sg.MI < len(campData[sg.CI].Ms) {
-			savedCampaign = loadCampaign57(sg)
+			savedCampaign = operationLoad(sg)
 		}
 	}
 	if m := savedCampaign; m != nil {
@@ -415,6 +425,10 @@ func LoadGameFrom(file string) (*Game, error) {
 		if sg.RulesRevision < 61 {
 			m.repairCampaignSave(g)
 		}
+	}
+	if savedCampaign != nil && !savedCampaign.classicOps {
+		savedCampaign.base = sg.OperationBase
+		savedCampaign.startOperation(g, sg.OperationState)
 	}
 	g.restoreRagnar59()
 	g.refreshTeamUnits()

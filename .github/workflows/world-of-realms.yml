@@ -1,0 +1,163 @@
+name: Publish World of Realms
+on:
+  push:
+    branches: [main]
+    paths: ['desktop-release/world-of-realms.request']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release-public-latest
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && github.repository == 'WingedhussarYG/lucid-games-public' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.5'
+          cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build and test only the public campaign update
+        env:
+          GOTOOLCHAIN: local
+          GOPROXY: 'off'
+          GOMAXPROCS: '2'
+        run: |
+          set -euo pipefail
+          sudo apt-get -o Acquire::Retries=3 update -qq
+          sudo apt-get -o Acquire::Retries=3 install -y -qq libx11-dev libxext-dev libxrender-dev libasound2-dev libgl1-mesa-dev libxcursor-dev libxi-dev libxinerama-dev libxrandr-dev libxxf86vm-dev xvfb xauth
+          mkdir -p "$RUNNER_TEMP/modules"
+          cd games/world-of-realms
+          export REALMS_WASM="$RUNNER_TEMP/realms.wasm"
+          GOOS=js GOARCH=wasm go build -trimpath -p=1 -mod=vendor -buildvcs=false '-gcflags=realms=-c 1' '-ldflags=-s -w -buildid=' -o "$REALMS_WASM" .
+          xvfb-run -a go test -vet=off -mod=vendor -buildvcs=false -count=1 -v -run '^Test(Operation|RuntimeLocalisation57|CampaignData|CampaignSolvable|CampaignPlacement|CampaignAllStartsAndProtection|East|North|West|LevantOps|Classical|Ocean)' .
+          xvfb-run -a python3 packaging/web_module.py "$RUNNER_TEMP/modules" --wasm "$REALMS_WASM"
+          cd ../..
+          python3 - "$RUNNER_TEMP" <<'PY'
+          import hashlib, json, sys
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          req=json.loads(Path('desktop-release/world-of-realms.request').read_text())
+          game=json.loads(Path('web/catalog.json').read_text())['games']['world-of-realms']
+          row=json.loads((root/'modules/modules.json').read_text())[0]
+          assert row['version']==req['version'] and row['sha256']==req['sha256']==game['approvedSha256'],row
+          assert hashlib.sha256((root/'realms.wasm').read_bytes()).hexdigest()==req['wasmSha256']
+          PY
+      - name: Keep the eleven other released modules and the current launchers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download public-latest -p catalog.json -D "$RUNNER_TEMP"
+          jq -r '.modules[]|select(.id!="world-of-realms")|.file' "$RUNNER_TEMP/catalog.json" |
+            while read -r file; do
+              [[ "$file" =~ ^[a-z0-9.-]+\.lgm$ ]]
+              gh release download public-latest -p "$file" -D "$RUNNER_TEMP/modules"
+            done
+          eval_versions=$(python3 tools/site-settings.py)
+          desktop=$(sed -n 's/^desktop=//p' <<<"$eval_versions")
+          mobile=$(sed -n 's/^mobile=//p' <<<"$eval_versions")
+          gh release download public-latest -p "lucid-games-public-$desktop-*.zip" -D "$RUNNER_TEMP/desktop"
+          gh release download public-latest -p "lucid-games-public-$mobile-*" -D "$RUNNER_TEMP/mobile"
+          python3 tools/release.py --modules "$RUNNER_TEMP/modules" --desktop "$RUNNER_TEMP/desktop" --mobile "$RUNNER_TEMP/mobile" --output "$RUNNER_TEMP/release" --require-all --ready-only --link
+          python3 - "$RUNNER_TEMP" <<'PY'
+          from pathlib import Path
+          import sys,json
+          root=Path(sys.argv[1])
+          def rows(p):
+              return {r['id']:(r['file'],r['sha256'],r['bytes']) for r in json.loads(p.read_text())['modules']}
+          old,new=rows(root/'catalog.json'),rows(root/'release/catalog.json')
+          assert new==rows(Path('web/release-manifest.json')) and old.keys()==new.keys()
+          assert all(new[k]==old[k] for k in old if k!='world-of-realms')
+          PY
+          (cd web && npm ci --ignore-scripts --no-audit --no-fund && python3 build.py --modules "$RUNNER_TEMP/modules" --require-all)
+      - name: Publish the game, matching sources, collection and launcher catalog
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GH_REPO/commits/main --jq .sha)" = "$GITHUB_SHA"
+          cd "$RUNNER_TEMP/release"
+          gh release upload public-latest world-of-realms-*.lgm --clobber
+          module=$(jq -r '.modules[]|select(.id=="world-of-realms")|.file' catalog.json)
+          gh release download public-latest -p "$module" -D "$RUNNER_TEMP/review"
+          cmp "$module" "$RUNNER_TEMP/review/$module"
+          gh release upload public-latest Lucid-Games-Public-Source.zip Lucid-Games-Public-Collection.zip --clobber
+          gh release upload public-latest catalog.json --clobber
+          gh release view public-latest --json assets --jq '.assets[]|select(.name!="SHA256SUMS.txt" and .digest!=null)|[.digest,.name]|@tsv' | sed 's/^sha256://;s/\t/  /' | sort -k2 > SHA256SUMS.txt
+          grep -E '  (world-of-realms-.*.lgm|Lucid-Games-Public-(Collection|Source).zip|catalog.json)$' SHA256SUMS.txt | sha256sum -c --ignore-missing -
+          gh release upload public-latest SHA256SUMS.txt --clobber
+  web:
+    needs: publish
+    uses: ./.github/workflows/website.yml
+    with:
+      tag: public-latest
+      deploy: true
+    secrets:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  verify:
+    needs: web
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Compare deployed website and actual game bytes
+        run: |
+          set -euo pipefail
+          cd web
+          npm ci --ignore-scripts --no-fund --no-audit
+          python3 tools/release-site.py build
+          python3 tools/release-site.py live
+          origin=$(jq -r '.siteOrigin' ../site.config.json)
+          ver=$(jq -r '.version' ../desktop-release/world-of-realms.request)
+          sha=$(jq -r '.wasmSha256' ../desktop-release/world-of-realms.request)
+          path=play/world-of-realms
+          for file in manifest.json app/game/index.html; do
+            curl --compressed --fail --retry 3 -sSL "$origin/$path/$file?check=$GITHUB_SHA" -o "$RUNNER_TEMP/check"
+            cmp "dist/assets/$path/$file" "$RUNNER_TEMP/check"
+          done
+          curl -fsSL --retry 3 --compressed "$origin/$path/app/game/realms-$ver.wasm.gz?check=$GITHUB_SHA" -o "$RUNNER_TEMP/game"
+          if gzip -t "$RUNNER_TEMP/game" 2>/dev/null; then gzip -dc "$RUNNER_TEMP/game" > "$RUNNER_TEMP/web.wasm"; else cp "$RUNNER_TEMP/game" "$RUNNER_TEMP/web.wasm"; fi
+          echo "$sha  $RUNNER_TEMP/web.wasm" | sha256sum -c -
+          echo "$ver verified $sha" >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p "$RUNNER_TEMP/site/tools"
+          cp -r dist "$RUNNER_TEMP/site/"
+          cp tools/dev-server.mjs "$RUNNER_TEMP/site/tools/"
+          cp ../{LICENSE,CONTENT-LICENSE,THIRD-PARTY-NOTICES.txt} "$RUNNER_TEMP/site/"
+          echo 'Node.js 22+ · node tools/dev-server.mjs 8788 · http://127.0.0.1:8788/' > "$RUNNER_TEMP/site/README.txt"
+          (cd "$RUNNER_TEMP/site" && zip -qr "$RUNNER_TEMP/Lucid-Games-Public-Web.zip" .)
+          unzip -tq "$RUNNER_TEMP/Lucid-Games-Public-Web.zip"
+      - name: Refresh the verified offline web archive and checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GH_REPO/commits/main --jq .sha)" = "$GITHUB_SHA"
+          cd "$RUNNER_TEMP"
+          gh release upload public-latest Lucid-Games-Public-Web.zip --clobber
+          gh release view public-latest --json assets --jq '.assets[]|select(.name!="SHA256SUMS.txt" and .digest!=null)|[.digest,.name]|@tsv' | sed 's/^sha256://;s/\t/  /' | sort -k2 > SHA256SUMS.txt
+          grep '  Lucid-Games-Public-Web.zip$' SHA256SUMS.txt | sha256sum -c -
+          gh release upload public-latest SHA256SUMS.txt --clobber

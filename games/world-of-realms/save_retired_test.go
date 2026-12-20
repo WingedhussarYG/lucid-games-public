@@ -109,10 +109,10 @@ func TestRetiredPublicNamesTable(t *testing.T) {
 	}
 	// 저장 목록: 이전 공개판 이름은 바뀌고, 지금 이름은 그대로 남는다.
 	meta := SaveMeta{Campaign: "루아르에서 랭스까지 — 오를레앙 포위 해제", MapType: "bashul_bay"}
-	if !migrateSaveMeta(&meta) || meta.Campaign != "잔 다르크 — 오를레앙의 처녀" || meta.MapType != "bashul_bay" {
+	if !migrateSaveMeta(&meta) || meta.Campaign != "잔 다르크 — 생루에서 투렐까지" || meta.MapType != "bashul_bay" {
 		t.Errorf("retired meta: %+v", meta)
 	}
-	if migrateSaveMeta(&meta) || meta.Campaign != "잔 다르크 — 오를레앙의 처녀" {
+	if migrateSaveMeta(&meta) || meta.Campaign != "잔 다르크 — 생루에서 투렐까지" {
 		t.Errorf("restored meta rewritten: %+v", meta)
 	}
 }
@@ -215,7 +215,7 @@ func TestRetiredPublicSaveLoads(t *testing.T) {
 	for _, s := range ListSaves() {
 		if s.File == name2 {
 			found = true
-			if s.Meta.Campaign != "살라딘 — 하틴의 뿔" || mapName(s.Meta.MapType) != "지중해" {
+			if s.Meta.Campaign != "살라딘 — 왕에게 남겨 둔 물 한 잔" || mapName(s.Meta.MapType) != "지중해" {
 				t.Errorf("listed meta %+v (%s)", s.Meta, mapName(s.Meta.MapType))
 			}
 		}

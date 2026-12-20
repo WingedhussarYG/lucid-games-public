@@ -66,6 +66,7 @@ type Config struct {
 	UIScale           float64
 	Done              map[string]bool
 	CampaignRewards59 map[string]bool
+	Operations        map[string]float64
 	// 소리(0~10)
 	SoundSet                   bool
 	MusicVol, SfxVol, VoiceVol int
@@ -263,6 +264,7 @@ func (a *App) Update() error {
 			a.recorded = true
 			a.cfg.Done[missionKey(g.S.Campaign.CI, g.S.Campaign.MI)] = true
 			a.cfg.recordRagnar59(g)
+			a.cfg.recordOperations(g)
 			a.cfg.save()
 		}
 	default:
@@ -1066,6 +1068,7 @@ func (a *App) startSkirmish() {
 
 func (a *App) startGame(s Settings) {
 	s.CampaignRewards59 = cloneRewards59(a.cfg.CampaignRewards59)
+	s.Operations = operationHistory(a.cfg.Operations, s.Campaign)
 	a.lastSet = s
 	a.game = NewGame(s)
 	a.recorded = false

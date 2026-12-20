@@ -627,6 +627,7 @@ type Msg struct {
 
 type Settings struct {
 	CampaignRewards59 map[string]bool
+	Operations        map[string]float64
 	Mode              string
 	Sandbox           bool // 모든 진영 직접 지휘, AI와 자동 승패 없음
 	MapType           string

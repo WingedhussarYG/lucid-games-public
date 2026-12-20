@@ -9,10 +9,15 @@ import (
 
 func ancientMarkers56(g *Game) []fpt {
 	m := g.S.Campaign
-	if m == nil || m.scn.Code56 == "" {
-		return nil
-	}
 	var points []fpt
+	if m != nil && m.op != nil {
+		for _, p := range m.op.points {
+			points = append(points, p.pos)
+		}
+	}
+	if m == nil || m.scn == nil || m.scn.Code56 == "" {
+		return points
+	}
 	if m.isRagnar59() {
 		for _, at := range m.ragnarPoints59() {
 			points = append(points, regionAt(g.Map.W, at))

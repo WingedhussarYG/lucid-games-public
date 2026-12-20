@@ -159,6 +159,13 @@ func NewGame(s Settings) *Game {
 	g.rebuildGrid()
 	g.updatePop()
 	g.updateVisibility()
+	if s.Campaign != nil {
+		// Initialise field decisions after sight is allocated and starting messages cleared.
+		s.Campaign.startOperation(g, nil)
+		g.rebuildGrid()
+		g.updatePop()
+		g.updateVisibility()
+	}
 	if s.Campaign == nil {
 		g.msg(T(modeName(s.Mode))+" — "+T(mapName(g.Map.Kind)), hexc(0xf0d890))
 		if s.Treaty > 0 {
@@ -932,6 +939,9 @@ func (g *Game) win(team int, why string) {
 	}
 	g.Over = true
 	g.Winner = team
+	if g.S.Campaign != nil && g.S.Campaign.op != nil {
+		why += oceanEpilogue(g) + westEpilogue(g)
+	}
 	if teamOf(g.P[g.Human]) == team {
 		g.WinText = "승리! " + why
 	} else {
