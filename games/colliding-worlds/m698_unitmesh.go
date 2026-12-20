@@ -470,6 +470,9 @@ func cartMesh(m *Mesh, kind string, st *ArtStyle, pc RGB, l Look, walk float64) 
 }
 
 func factionUnitMesh(u *UnitData, civ *CivData, pc RGB, dir float64, anim, frame int) *Mesh {
+	if s := sfUnitByID[u.ID]; publicFleetTier(s) > 0 {
+		return publicCombatHull(s, publicFleetTier(s), pc, dir, anim, frame)
+	}
 	m := orbitFort42(sfUnitByID[u.ID], civ, pc, dir, anim, frame)
 	if m == nil {
 		m = periodUnit41(u, civ, pc, dir, anim, frame)

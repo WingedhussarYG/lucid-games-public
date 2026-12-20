@@ -804,7 +804,7 @@ func (a *AI) research(g *Game, p *Player, s *aiState) {
 				}
 				pr, ok := aiTechPrio[o.ID]
 				if o.ID < 0 {
-					ok, pr = a.usesLine(o.Line), 20
+					ok, pr = a.usesLine(o.Line) || (k == BDock && publicWarship(sfUnitByID[-o.ID])), 20
 				} else if a.isUT(p, o.ID) {
 					ok, pr = true, 19
 				}
@@ -982,6 +982,9 @@ func (a *AI) chooseUnit(g *Game, p *Player, s *aiState, b *Ent, lines []Line) (i
 		return 0, false
 	}
 	if b.BK == BDock {
+		if p.Civ.SF != nil {
+			return publicFleetOrder(g, p, s, lines), false
+		}
 		if !a.waterNear(g, s.tc) {
 			return 0, false
 		}

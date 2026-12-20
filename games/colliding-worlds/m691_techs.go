@@ -495,6 +495,12 @@ func (g *Game) CmdTrain(p *Player, b *Ent, uid int, hero bool) bool {
 	if b == nil || b.Dead || b.T != EBuilding || b.Owner != p.ID || len(b.BQueue) >= 15 || !b.Built {
 		return false
 	}
+	if su := sfUnitByID[uid]; publicFleetTier(su) > 0 && !modLineAt(p.Civ, b.BK, uid) {
+		// Also enforce yard, age and research for queued network and AI commands.
+		if b.BK != BDock || !p.Civ.HasUnit(uid) || p.Age < su.Age || p.Tier["sf:"+su.Line]+1 != publicFleetTier(su) {
+			return false
+		}
+	}
 	if b.BK == BCastle || (sfUnitByID[uid] != nil && sfUnitByID[uid].Bld == BCastle) {
 		if !publicCastleRecruit(p, b, uid) && !modLineAt(p.Civ, b.BK, uid) {
 			return false

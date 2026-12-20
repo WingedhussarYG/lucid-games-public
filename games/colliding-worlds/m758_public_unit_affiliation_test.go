@@ -10,6 +10,7 @@ import (
 func TestUnitNamesShowAffiliation(t *testing.T) {
 	factionOrderData()
 	defer setLang("ko")
+	var names []*SFUnit
 	old := []string{"멧돼지", "철쭉", "소나무", "살쾡이", "엉겅퀴", "매화", "표범", "고래"}
 	for _, c := range sfCivs() {
 		if c.SF == nil || publicFactionRecords[c.SF.Key].name == "" {
@@ -41,16 +42,19 @@ func TestUnitNamesShowAffiliation(t *testing.T) {
 				t.Errorf("%s: duplicate name %q", c.SF.Key, n)
 			}
 			seen[n] = true
-			for _, l := range []string{"en", "ja", "zh", "fr", "de", "es"} {
-				setLang(l)
-				if v := tr(n); hasHangul(v) {
-					t.Errorf("%s %s: untranslated %q", l, su.Key, v)
-				}
-			}
-			setLang("ko")
+			names = append(names, su)
 		}
 	}
-	setLang("en")
+	// Changing language parses the full dictionary. Check the complete
+	// roster before switching to the next dictionary.
+	for _, l := range []string{"ja", "zh", "fr", "de", "es", "en"} {
+		setLang(l)
+		for _, su := range names {
+			if v := tr(su.U.Name); hasHangul(v) {
+				t.Errorf("%s %s: untranslated %q", l, su.Key, v)
+			}
+		}
+	}
 	if f := sfByKey["ironcohort"]; f != nil && !strings.HasPrefix(tr(f.Units[0].U.Name), "Hector ") {
 		t.Errorf("en ironcohort name: %q", tr(f.Units[0].U.Name))
 	}

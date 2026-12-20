@@ -422,6 +422,12 @@ func migConvertSave(meta *SaveMeta, sg *SaveGame) int {
 				}
 				it.Unit = n
 			}
+			// An upgrade in progress stores the negative target unit ID.
+			if it.Tech < 0 {
+				if id, ok := migUnit(-it.Tech); ok && GD.Upgrades[id] != nil {
+					it.Tech = -id
+				}
+			}
 			conv("line", &it.Line)
 			q = append(q, it)
 		}

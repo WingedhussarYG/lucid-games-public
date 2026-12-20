@@ -54,7 +54,7 @@ func qgUnit(f *SFFaction, key, name, model string, role Role, bld BKind, age int
 		Desc: fmt.Sprintf("%s. 유인 기동병기로 운용합니다.", name), Note: ""}
 	u.Tune = func(d *UnitData) {
 		qgMechanical(d)
-		if role != RWorker && role != RHarvester && role != RFisher && role != RTransport && role != RTrader && !d.Fly {
+		if role != RWorker && role != RHarvester && role != RFisher && role != RTransport && role != RTrader && !d.Fly && d.Cat != "ship" {
 			d.Cat = "vehicle"
 		}
 	}

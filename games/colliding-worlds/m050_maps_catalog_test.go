@@ -13,7 +13,7 @@ import (
 const legacyMapIDs = `arabia arena blackforest goldrush nomad basidek steppe highland rivers riverdivide valley mountainpass fortress hideout lombardia hillfort acropolis goldenpit budapest oasis cenotes africanclearing kilimanjaro mongolia yucatan atacama ghostlake frigidlake fourlakes craterlake alpinelakes mirata megarandom randommap randomwater randomreal islands teamislands archipelago migration mediterranean baltic coastal continental lakes scandinavia saltmarsh bogislands pacificislands sandbank britain france iberia italy mideast norway eastsea texas byzantium centralamerica caucasus india indochina blacksea aralsea westafrica hornofafrica caribbean amazon siberia levant mexico korea aegean egypt china japan anatolia city_canyon city_rooftops city_hive p_pakobar p_razosa p_tosime p_mupuvo p_vigila p_latusep p_tapezuk p_vireluk p_divovuf p_ravogal p_ludipar p_dadotev p_bitates p_naruvit p_simupa p_zikafe p_veronad p_zurimad e_forge e_city e_ice e_desert e_agri e_temperate e_ocean e_hulk e_mining e_ruins e_senike e_zikikar e_jungle e_migration p_makura p_genitef p_lesobiz p_nusolov p_dunoriv p_pirefaf p_vabena p_pivovos p_zofadug p_lemutol p_lebobus p_ripimu p_zezofal p_lagavir p_zadulug p_rakizev p_rulezim p_foburor p_nubusu p_pebivo p_tobadar p_nakisu p_pagumaz p_fuzumuz p_nuramo p_vipavaf c_canyon c_rooftops c_hive p_desebeb p_mumivig p_fadode p_zefogi p_bonume p_rekemod p_fogarof p_supidar p_tegokeb p_gabosil p_buturov p_fepesep p_kolari p_podugap p_random`
 
 func TestMapCatalog(t *testing.T) {
-	loadGameData()
+	tacLoad()
 	count := map[string]int{}
 	seen := map[string]bool{}
 	gens := map[string]string{}
@@ -270,7 +270,7 @@ var mapWaterBands = map[string]waterBand{
 }
 
 func TestMapGeneration(t *testing.T) {
-	loadGameData()
+	tacLoad()
 	type cfg struct {
 		size, np int
 		teams    bool

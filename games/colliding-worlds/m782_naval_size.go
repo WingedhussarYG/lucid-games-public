@@ -16,6 +16,9 @@ func publicShipDimensions(s *SFUnit) (V3, bool) {
 	if !(s.Role >= RNavalLight && s.Role <= RFisher || s.Role == RTrader && s.Bld == BDock) {
 		return V3{}, false
 	}
+	if dim, ok := restoredHullExtents[s.Key]; ok {
+		return dim, true
+	}
 	dim, ok := publicForms[publicFormKey{'u', s.ID, 0}]
 	return dim.extent, ok
 }
@@ -25,11 +28,18 @@ type shipFitKey struct {
 	pack *bakedUnit
 }
 
-var shipFits sync.Map // shipFitKey -> V3; fallback and loaded models have different geometry
+type shipFit struct {
+	scale, lo, hi V3
+}
+
+var shipFits sync.Map // shipFitKey -> shipFit; fallback and loaded models have different geometry
 
 func maritimeFactors(m *Mesh, target V3) V3 {
 	lo, hi := meshBounds(m)
-	d := hi.Sub(lo)
+	return hullFactors(hi.Sub(lo), target)
+}
+
+func hullFactors(d, target V3) V3 {
 	if d.X <= 0 || d.Y <= 0 || d.Z <= 0 {
 		return v3(1, 1, 1)
 	}
@@ -53,10 +63,13 @@ func publicShipMesh(u *UnitData, civ *CivData, pc RGB, dir float64, anim, frame 
 		if anim != 0 || frame != 0 {
 			neutral = factionUnitMesh(u, civ, pc, 0, 0, 0)
 		}
-		cached, _ = shipFits.LoadOrStore(key, maritimeFactors(neutral, dim))
+		lo, hi := meshBounds(neutral)
+		fit := shipFit{hullFactors(hi.Sub(lo), dim), lo, hi}
+		cached, _ = shipFits.LoadOrStore(key, fit)
 	}
-	scale := cached.(V3)
-	m.Transform(func(p V3) V3 { return rotZ(publicScalePoint(p, scale), dir) })
+	fit := cached.(shipFit)
+	publicDeckVolume(m, sfUnitByID[u.ID], pc, fit.lo, fit.hi)
+	m.Transform(func(p V3) V3 { return rotZ(publicScalePoint(p, fit.scale), dir) })
 	return m
 }
 

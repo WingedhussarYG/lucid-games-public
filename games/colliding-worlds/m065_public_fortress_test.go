@@ -3,7 +3,7 @@ package main
 import "testing"
 
 func TestPublicGalacticFortresses(t *testing.T) {
-	loadGameData()
+	tacLoad()
 	factions, slots := 0, 0
 	for _, f := range sfDefs {
 		forts := 0

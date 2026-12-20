@@ -40,6 +40,9 @@ func g9FootOf(su *SFUnit) float64 {
 	switch {
 	case su.U != nil && su.U.Fly:
 		k = 0.9
+	case su.Key == "sn_bt_naval" || su.Key == "sn_fed_naval" || su.Key == "sn_nz_naval":
+		// Changing these three boats to water pathing must preserve their .33 contact radius.
+		k = 0.75
 	case su.U != nil && su.U.Cat == "ship":
 		k = 0.6
 	case su.U != nil && (su.U.Cat == "vehicle" || su.U.Cat == "siege" || su.U.Cat == "cavalry" || su.U.Cat == "horsearcher"):

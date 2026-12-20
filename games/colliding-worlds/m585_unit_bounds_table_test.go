@@ -15,7 +15,7 @@ var unitBoundsLateState = map[string]bool{"kabu_pesinu": true}
 // TestUnitBoundsTable measures every unit in the shipped table again and fails when a
 // model changed without the table being rebuilt.
 func TestUnitBoundsTable(t *testing.T) {
-	loadGameData()
+	tacLoad()
 	unitBoundsLoad()
 	if len(unitFootTab) == 0 {
 		t.Fatal("unit-bounds.tsv is empty")
@@ -63,7 +63,7 @@ func TestUnitBoundsTableRebuild(t *testing.T) {
 	if os.Getenv("CW_REBUILD_UNIT_BOUNDS") == "" {
 		t.Skip("set CW_REBUILD_UNIT_BOUNDS=1 to rebuild assets/unit-bounds.tsv")
 	}
-	loadGameData()
+	tacLoad()
 	unitBoundsLoad()
 	var civ0 *CivData
 	if cs := sfCivs(); len(cs) > 0 {

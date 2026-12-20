@@ -6,7 +6,7 @@ import (
 )
 
 func TestPublicDoctrinesAndNames(t *testing.T) {
-	loadGameData()
+	tacLoad()
 	seen := map[int]map[string]bool{}
 	for _, f := range sfDefs {
 		group, ok := publicDoctrineGroup[f.Key]
