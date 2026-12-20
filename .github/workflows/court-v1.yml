@@ -1,4 +1,4 @@
-name: Publish Court Manager 2.6
+name: Publish Court Manager 2.7.0
 on:
   push:
     branches: [main]
@@ -23,11 +23,10 @@ jobs:
           mkdir "$RUNNER_TEMP/modules"
           gh release download public-latest -p '*.lgm' -D "$RUNNER_TEMP/modules"
           node games/court-manager/verify-aliases.mjs
-          (cd games/court-manager && npm test)
+          (cd games/court-manager && npm ci --ignore-scripts && npm test)
           gh release download public-latest -p 'lucid-games-public-1.6.2-*.zip' -D "$RUNNER_TEMP/desktop"
           gh release download public-latest -p 'lucid-games-public-1.5.2-*' -D "$RUNNER_TEMP/mobile"
           rm -f "$RUNNER_TEMP"/modules/court-manager-*.lgm
-          (cd games/court-manager && npm ci)
           python3 tools/pack-game.py court-manager "$RUNNER_TEMP/modules"
           python3 - "$RUNNER_TEMP/modules" <<'PYTHON'
           import sys, json, pathlib
@@ -72,7 +71,7 @@ jobs:
     timeout-minutes: 15
     env:
       TARGET: ${{ github.sha }}
-      COURT: ec3331a13d084f1237860e69abbaf748dfa1c92479671e3e843e56a3b48c7140
+      COURT: 04bbb5a67d35a7a70781d1ec3fa80cc87223e6878a7a535d5e433d0dfb29361e
     steps:
       - uses: actions/checkout@v4
         with:
@@ -113,16 +112,19 @@ jobs:
           import json, os, pathlib
           data=json.load(open("current.json"))
           files={r["name"]:r["digest"] for r in data["assets"]}
-          assert files["court-manager-v2.6-public.1.lgm"]=="sha256:"+os.environ['COURT']
+          assert files["court-manager-v2.7-public.1.lgm"]=="sha256:"+os.environ['COURT']
           body=data['body']
-          body=body.replace("Includes Court Manager 2.5.","Includes Court Manager 2.6.")
-          if body.startswith('**코트 매니저 2.5') and 'Update 43' in body:
+          body=body.replace("Includes Court Manager 2.6.","Includes Court Manager 2.7.0.")
+          if body.startswith('**코트 매니저 2.6') and 'Update 43' in body:
               body=body[body.index('Update 43'):]
-          if not body.startswith('**코트 매니저 2.6'):
-              body='**코트 매니저 2.6 · Court Manager 2.6**\n\n배경 리그 이직, 선택형 승강제, 육성 파견·콜업, U18·U20, 복수 상세 리그, 국내·광역 이중 등록, 시즌권·결재와 시점별 저장 복원.\n\nLeague careers, promotion, development assignments, youth tournaments, dual registration, season tickets, approvals and save history.\n\n'+body
+          if not body.startswith('**코트 매니저 2.7.0'):
+              body='**코트 매니저 2.7.0 · Court Manager 2.7.0**\n\n대학 콘퍼런스 일정, 국내 컵과 결선, 국제대회 참가권, 일간·주간 보고와 저장 충돌 복구를 반영했습니다. 진행 중인 대회는 기존 대진을 유지합니다.\n\nUpdated conference schedules, domestic cups and playoffs, international qualification, inbox reports and save recovery. Existing tournament draws are preserved.\n\n'+body
           pathlib.Path('notes.md').write_text(body)
           PY
           gh release upload public-latest /tmp/Lucid-Games-Public-Web.zip --clobber
+          if jq -e '.assets[]|select(.name=="court-manager-v2.6-public.1.lgm" and .digest=="sha256:ec3331a13d084f1237860e69abbaf748dfa1c92479671e3e843e56a3b48c7140")' current.json > /dev/null; then
+            gh release delete-asset public-latest court-manager-v2.6-public.1.lgm --yes
+          fi
           gh release view public-latest --json assets --jq '.assets[] | select(.name!="SHA256SUMS.txt") | select(.digest!=null) | [.digest,.name] | @tsv' | sed 's/^sha256://;s/\t/  /' | sort -k2 > SHA256SUMS.txt
           test "$(sha256sum /tmp/Lucid-Games-Public-Web.zip | cut -d' ' -f1)" = "$(awk '$2=="Lucid-Games-Public-Web.zip"{print $1}' SHA256SUMS.txt)"
           gh release upload public-latest SHA256SUMS.txt --clobber

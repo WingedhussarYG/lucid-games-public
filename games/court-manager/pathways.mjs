@@ -1,6 +1,7 @@
 // Background competitions are read-only. Their fixtures never advance the career RNG.
 import {seq,roll,sum,clamp} from './match.mjs'
 import {pack} from './pack.mjs'
+import {campusCalendar} from './campus-calendar.mjs'
 const tiers=['academy','school','reserve','college','junior','campus']
 const cache=new Map()
 export function circuits(s){return s.l==='U'?tiers.slice(0,-1):tiers}
@@ -8,7 +9,23 @@ export function pathwayTeam(key,i){
  if(key==='campus')return pack.U[i]
  return {id:key+'-'+i,name:'#'+String(i+1).padStart(2,'0')}
 }
-function circuit(key){
+// The calendar marker is deliberately absent on saves from earlier versions.
+// Recomputing their partially played draw would rewrite past scouting reports.
+function circuit(key,s){
+ if(key==='campus'&&s.pathways?.conferenceSeason){
+  const year=s.pathways.conferenceSeason
+  const saved=cache.get('campus27')
+  if(saved?.year===year)return saved
+  const n=pack.U.length,byTeam=seq(n,()=>[])
+  const rounds=campusCalendar(year).map((day,d)=>day.map(([i,k])=>{
+   const fixture=[d+1,i,k]
+   byTeam[i].push(fixture);byTeam[k].push(fixture)
+   return fixture
+  }))
+  const value={year,n,days:rounds.length,byTeam,rounds}
+  cache.set('campus27',value)
+  return value
+ }
  if(cache.has(key))return cache.get(key)
  const n=key==='campus'?pack.U.length:8,days=key==='campus'?30:14
  const ring=seq(n+n%2),byTeam=seq(n,()=>[]),rounds=seq(days,d=>{
@@ -35,7 +52,7 @@ function score(seed,key,[d,i,k]){
 }
 export function pathwayTable(s,key){
  if(!s.pathways||!circuits(s).includes(key))return []
- const {n,rounds}=circuit(key),rows=seq(n,i=>({i,w:0,l:0,pf:0,pa:0}))
+ const {n,rounds}=circuit(key,s),rows=seq(n,i=>({i,w:0,l:0,pf:0,pa:0}))
  for(const pairs of rounds.slice(0,s.pathways.played[key]))for(const f of pairs){
   const [,i,k]=f,[a,b]=score(s.pathways.seed,key,f)
   for(const [r,x,y] of [[rows[i],a,b],[rows[k],b,a]]){
@@ -48,7 +65,7 @@ export function pathwayLog(s,p){
  const path=p?.path
  if(!path||!s.pathways||path.year!==s.year||!circuits(s).includes(path.key))return []
  const {key,team,slot}=path
- return circuit(key).byTeam[team].filter(([d])=>d<=s.pathways.played[key]).map(f=>{
+ return circuit(key,s).byTeam[team].filter(([d])=>d<=s.pathways.played[key]).map(f=>{
   const [d,i,k]=f,[a,b,seed]=score(s.pathways.seed,key,f),home=i===team
   const pf=home?a:b,pa=home?b:a
   // Up to ten prospect slots share the same points and minutes budget per team.
@@ -75,12 +92,12 @@ export function startPaths(s){
  if(s.role==='national')return
  const played={},seed=(s.year*541+Number(s.seed))>>>0
  for(const key of circuits(s))played[key]=0
- s.pathways={seed,year:s.year,played}
+ s.pathways={seed,year:s.year,played,conferenceSeason:s.year}
  const slots={}
  for(const p of s.pool){
   const key=p.source==='draft'?'campus':p.source==='portal'?'junior':p.source
   if(!circuits(s).includes(key)||p.source==='freeAgent')continue
-  const {n}=circuit(key)
+  const {n}=circuit(key,s)
   let team=key==='campus'?Number(p.campus?.id?.slice(1)):p.id%n
   if(!Number.isInteger(team)||team<0||team>=n)team=p.id%n
   let tries=0
@@ -98,7 +115,7 @@ export function advancePaths(s,day){
  if(!s.pathways||s.role==='national')return
  const changed=new Set()
  for(const key of circuits(s)){
-  const next=Math.min(circuit(key).days,Math.floor(circuit(key).days*day/s.rounds))
+  const next=Math.min(circuit(key,s).days,Math.floor(circuit(key,s).days*day/s.rounds))
   if(next<=s.pathways.played[key])continue
   s.pathways.played[key]=next;changed.add(key)
  }

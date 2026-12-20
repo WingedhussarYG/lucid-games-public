@@ -2,6 +2,10 @@ const edition='public'
 export function validatePortableState(s){
  if(!s||s.gameId!=='court-manager'||s.schemaVersion!==1||s.edition!==edition||typeof s.careerId!=='string'||!Number.isSafeInteger(s.revision)||!Array.isArray(s.teams)||!s.teams.find(t=>t.id===s.teamId)||!Array.isArray(s.queue)||!Array.isArray(s.roster)||!Array.isArray(s.pool)||!Array.isArray(s.mail)||!s.career||!s.plan||typeof s.sandbox!=='boolean'||s.sandbox!==s.career.sandbox||!Number.isInteger(s.year)||!Number.isInteger(s.day)||!Number.isSafeInteger(s.seed))throw Error('Invalid save')
  if(!Array.isArray(s.reserve)||!Array.isArray(s.ledger)||!Array.isArray(s.staff)||!Array.isArray(s.cups)||!s.teams.some(t=>t.id===s.teamId&&Number.isFinite(t.budget)&&t.facilities))throw Error('Invalid club')
+ if(s.lineage!=null){
+  const {head,parents}=s.lineage,valid=x=>typeof x==='string'&&/^[a-z0-9-]{8,80}$/i.test(x)
+  if(!valid(head)||!Array.isArray(parents)||parents.length>48||new Set(parents).size!==parents.length||parents.includes(head)||!parents.every(valid))throw Error('Invalid lineage')
+ }
  const persons=[...s.roster,...s.reserve,...s.pool]
  if(new Set(persons.map(p=>p.id)).size!==persons.length||persons.some(p=>!Number.isSafeInteger(p.id)||!Number.isFinite(p.salary)||p.salary<0))throw Error('Invalid contract')
  if(s.parentSupport){
@@ -41,10 +45,13 @@ export async function dispatch(req){
  if(req.method!=='POST'||!req.headers.get('content-type')?.includes('application/json'))return json({},400)
  let {state:s,summary,rev}=await req.json()
  try{validatePortableState(s)}catch{return json({},400)}
+ if(s.slot!==slot)return json({},400)
+ summary=slotSummary(s)
  if(s.sandbox!==(mode==='sandbox')||(old?.revision||'')!==(rev||''))return json({},409)
  let id=crypto.randomUUID(),key='careers/'+id+'.json',now=new Date().toISOString()
  await BUCKET.put(key,JSON.stringify(s))
- let r=await DB.prepare('INSERT INTO career_saves(owner_id,slot,revision,object_key,summary,created_at,updated_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(owner_id,slot) DO UPDATE SET revision=excluded.revision,object_key=excluded.object_key,summary=excluded.summary,updated_at=excluded.updated_at WHERE career_saves.revision=?').bind(user,slot,id,key,JSON.stringify(summary),now,now,rev||'').run()
+ let r
+ try{r=await DB.prepare('INSERT INTO career_saves(owner_id,slot,revision,object_key,summary,created_at,updated_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(owner_id,slot) DO UPDATE SET revision=excluded.revision,object_key=excluded.object_key,summary=excluded.summary,updated_at=excluded.updated_at WHERE career_saves.revision=?').bind(user,slot,id,key,JSON.stringify(summary),now,now,rev||'').run()}catch(err){await BUCKET.delete(key);throw err}
  if(r.meta?.changes===0){await BUCKET.delete(key);return json({},409)}
  // Only the object superseded by this successful revision belongs to this write.
  if(old?.object_key&&old.object_key!==key){
@@ -82,11 +89,65 @@ async function historyRoute(req,mode,DB,BUCKET,json){
  if(req.method!=='POST')return json({},400)
  const {state,meta}=await req.json()
  try{validatePortableState(state)}catch{return json({},400)}
- if(!meta||state.sandbox!==(mode==='sandbox')||state.slot!==meta.slot||meta.digest!==await fingerprint(state))return json({},409)
+ if(!meta||!isSlot(state.slot)||state.careerId!==meta.careerId||state.year!==meta.year||state.day!==meta.day||state.phase!==meta.phase||state.sandbox!==(mode==='sandbox')||state.slot!==meta.slot||meta.digest!==await fingerprint(state))return json({},409)
  meta.id=crypto.randomUUID()
  const key='court-history/'+scope+'/'+meta.id+'.json'
  await BUCKET.put(key,JSON.stringify(state))
  try{await DB.prepare('INSERT INTO court_history(scope,id,meta) VALUES(?,?,?)').bind(scope,meta.id,JSON.stringify(meta)).run()}
  catch(err){await BUCKET.delete(key);throw err}
  return json(meta)
+}
+
+// Both editions retain their historical wire format. Only the active edition can open a slot.
+const wireFormat='lucid-public-slot'
+const isSlot=n=>Number.isInteger(n)&&n>=1&&n<=5
+export function slotSummary(s){
+ const teamName=s.role==='national'?s.nat:s.teams.find(t=>t.id===s.teamId).name
+ return {slot:s.slot,sandbox:s.sandbox,teamName,title:teamName,leagueName:s.l,day:s.year+' / '+s.day,careerId:s.careerId,revision:s.revision,head:s.lineage?.head}
+}
+export async function courtEnvelope(s){
+ validatePortableState(s)
+ if(!isSlot(s.slot))throw Error('Slot')
+ const summary=slotSummary(s),now=new Date().toISOString()
+ const payload={game:s.gameId,exportedAt:now,mode:s.sandbox?'sandbox':'player',slot:s.slot,title:summary.title,savedAt:now,summary,state:s}
+ return {format:wireFormat,version:1,checksum:await fingerprint(payload),payload}
+}
+export async function decodeCourt(file){
+ // Early standalone saves consist of the state only.
+ if(file?.gameId==='court-manager'&&!file.format)return courtEnvelope(file)
+ const p=file?.payload
+ if(file?.format!==wireFormat||file.version!==1||p?.game!=='court-manager'||!isSlot(p.slot)||
+    p.state?.slot!==p.slot||p.summary?.sandbox!==p.state?.sandbox||p.mode!==(p.state?.sandbox?'sandbox':'player')||
+    (p.summary.careerId!=null&&p.summary.careerId!==p.state.careerId)||
+    (p.summary.slot!=null&&p.summary.slot!==p.slot)||!Number.isFinite(Date.parse(p.savedAt))||
+    !Number.isFinite(Date.parse(p.exportedAt))||file.checksum!==await fingerprint(p))throw Error('Invalid transfer')
+ validatePortableState(p.state)
+ return file
+}
+export function branchRelation(incoming,prior){
+ if(incoming.careerId!==prior.careerId)return 'other'
+ const a=incoming.lineage,b=prior.lineage
+ if(!a||!b)return 'legacy'
+ if(a.head===b.head)return 'same'
+ if(a.parents.includes(b.head))return 'newer'
+ if(b.parents.includes(a.head))return 'older'
+ return 'fork'
+}
+export function nextRevision(state,prior){
+ const same=state.careerId===prior?.careerId
+ const sources=[state.lineage,same&&prior.lineage].filter(Boolean)
+ state.lineage={head:crypto.randomUUID(),parents:[...new Set([...sources.map(r=>r.head),...sources.flatMap(r=>r.parents)])].slice(0,48)}
+ state.revision=Math.max(state.revision,same?prior.revision:0)+1
+ if(!same||!prior.parentSupport)return
+ // A chosen save replaces the full career. Keep only irrevocable settlement records
+ // across branches. Never merge players, contracts, cash or duplicated annual payouts.
+ const ps=state.parentSupport??={receipts:[],dividends:[]}
+ for(const key of ['receipts','dividends']){
+  const list=ps[key]??=[]
+  for(const record of prior.parentSupport[key]||[]){
+   const found=list.find(x=>x.id===record.id)
+   if(found&&(found.status!==record.status||found.amount!==record.amount))throw Error('Conflicting settlement')
+   if(!found)list.push(record)
+  }
+ }
 }

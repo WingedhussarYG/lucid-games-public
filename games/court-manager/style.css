@@ -39,3 +39,12 @@
 #ad small{color:#a5f3c5;letter-spacing:.08em;font-size:.8em}
 #quote{width:100%;padding:10px;border:1px solid #97b5b0;border-radius:6px}
 details>summary{cursor:pointer;padding:7px 0;color:#156657;font-weight:700}
+
+.mailDigest,.dispatchFilters{margin:12px 0;border-top:1px solid #d2e3df;padding:10px 0}
+.mailDigest summary,.dispatchFilters summary{font-weight:650;cursor:pointer;line-height:1.55;color:#134949;overflow-wrap:anywhere}
+.mailChoices{display:flex;flex-wrap:wrap;gap:4px;padding-bottom:7px}
+.mailChoices button{font-size:12px;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.dispatch>div:first-child{min-width:0}
+.dispatchFilters .tools{margin-top:8px}
+.dispatchFilters select{max-width:100%}
+@media(max-width:600px){.dispatch{grid-template-columns:1fr}.dispatch>.tools{justify-content:flex-end}}

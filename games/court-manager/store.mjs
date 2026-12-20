@@ -1,11 +1,11 @@
-import {validatePortableState} from './portable/routes.mjs'
+import {validatePortableState,slotSummary,nextRevision,courtEnvelope,decodeCourt,branchRelation} from './portable/routes.mjs'
 import {me} from './world.mjs'
 export const boot=window.__PORTABLE__,edition='public'
 let queue=Promise.resolve()
 export let slots=[],active=1,mode=boot?.mode||'player'
 export async function request(path,body){
  const r=await fetch(path,{method:body?'POST':'GET',headers:{'content-type':'application/json','x-portable-mode':mode},body:body?JSON.stringify(body):undefined})
- if(!r.ok)throw Error('Save error '+r.status)
+ if(!r.ok)throw Object.assign(Error('Save error '+r.status),{status:r.status})
  return r.json()
 }
 function local(slot,write){
@@ -21,28 +21,85 @@ function local(slot,write){
  }
  })
 }
-export async function refresh(m=mode){mode=m;slots=boot?await request('/api/court'):(await local()).map(r=>({...r.summary,slot:r.slot,rev:r.rev}));points=[];try{await listPoints()}catch{historyError=true}return slots}
-export async function load(slot){await queue;let r=boot?await request('/api/court?slot='+slot):await local(slot);validatePortableState(r.state);if(r.state.sandbox!==(mode==='sandbox'))throw Error('Mode');active=slot;return r.state}
+export async function refresh(m=mode){
+ await queue
+ if(!['player','sandbox'].includes(m)||boot&&m!==boot.mode)throw Error('Mode')
+ mode=m;slots=[];points=[]
+ slots=boot?await request('/api/court'):(await local()).map(r=>({...r.summary,slot:r.slot,rev:r.rev}))
+ try{await listPoints()}catch{historyError=true}
+ return slots
+}
+const current=slot=>boot?request('/api/court?slot='+slot):local(slot)
+function track(slot,state,rev){
+ slots=slots.filter(x=>x.slot!==slot);slots.push({...slotSummary(state),slot,rev})
+ active=slot
+}
+export async function load(slot){
+ await queue
+ const r=await current(slot)
+ verify(r.state)
+ if(r.state.slot!==slot)throw Error('Slot')
+ track(slot,r.state,r.rev)
+ return r.state
+}
+const conflict=()=>Object.assign(Error('Conflict'),{status:409})
 export function save(s,slot=active,safe=false){
- s.slot=slot;s.edition=edition;s.revision++
- let t=me(s),summary={slot,sandbox:s.sandbox,teamName:s.role==='national'?s.nat:t.name,title:s.role==='national'?s.nat:t.name,leagueName:s.l,day:s.year+' / '+s.day,careerId:s.careerId}
- let state=JSON.parse(JSON.stringify(s));validatePortableState(state)
- let job=queue.then(async()=>{
- let payload={state,summary,rev:slots.find(x=>x.slot===slot)?.rev||''}
- const entry=slots.find(x=>x.slot===slot)
- if(entry&&(safe||entry.careerId!==state.careerId))await checkpoint(await previous(slot,payload.rev),'safety')
- let result=boot?await request('/api/court?slot='+slot,payload):await local(slot,payload)
- active=slot;slots=slots.filter(x=>x.slot!==slot);slots.push({...summary,rev:result.rev})
- try{await automatic(state)}catch{historyError=true}
+ if(!Number.isInteger(slot)||slot<1||slot>5||s.edition&&s.edition!==edition)throw Error('Slot')
+ const state=JSON.parse(JSON.stringify({...s,slot,edition}))
+ verify(state)
+ const job=queue.then(async()=>{
+  const old=slots.find(x=>x.slot===slot),rev=old?.rev||''
+  try{
+   const replacing=old&&(safe||old.careerId!==state.careerId||!old.head||s.slot!==slot)
+   let prior
+   if(replacing){
+    prior=await previous(slot,rev)
+    await checkpoint(prior,'safety')
+   }else if(old){
+    // A prior save queued by this game may have finished after this snapshot was taken.
+    if(s.lineage?.head!==old.head)throw conflict()
+    state.revision=s.revision
+    state.lineage=s.lineage
+   }
+   nextRevision(state,prior)
+   verify(state)
+   const payload={state,summary:slotSummary(state),rev}
+   const r=boot?await request('/api/court?slot='+slot,payload):await local(slot,payload)
+   if(!r?.rev)throw Error('Missing revision')
+   Object.assign(s,{slot,edition,revision:state.revision,lineage:state.lineage})
+   if(prior?.careerId===s.careerId&&state.parentSupport)for(const key of ['receipts','dividends']){
+    const rows=(s.parentSupport??={})[key]??=[]
+    for(const record of state.parentSupport[key])if(!rows.some(r=>r.id===record.id))rows.push(record)
+   }
+   track(slot,state,r.rev)
+   try{await automatic(state)}catch{historyError=true}
+  }catch(error){
+   if(error.status===409||error.message==='Conflict'){
+    // Keep the slot revision stale until the player explicitly chooses a copy.
+    // A retry must not replace another device's career by silently loading its rev.
+    try{await checkpoint(state,'conflict');error.notice='conflictSaved'}
+    catch{historyError=true;error.notice='historyError'}
+   }
+   throw error
+  }
  })
- queue=job.catch(()=>{});return job
+ queue=job.catch(()=>{})
+ return job
 }
 export function verify(s){validatePortableState(s);if(s.sandbox!==(mode==='sandbox'))throw Error('Mode')}
-export function exportSave(s){
- let a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}))
- a.href=url;a.download='Court-'+edition+'-'+s.year+'-'+s.day+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
+export async function inspectImport(file,slot){
+ await queue
+ const {payload:{state}}=await decodeCourt(file)
+ verify(state)
+ const old=slots.find(x=>x.slot===slot)
+ const relation=old?branchRelation(state,await previous(slot,old.rev)):null
+ return {state,relation}
 }
-
+export async function exportSave(s,launcher=false){
+ const data=launcher?await courtEnvelope(JSON.parse(JSON.stringify(s))):s
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}))
+ a.href=url;a.download='Court-'+edition+'-'+s.year+'-'+s.day+(launcher?'.lpsave.json':'.json');a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
+}
 export const drain=()=>queue
 
 import {fingerprint} from './portable/routes.mjs'
@@ -102,24 +159,20 @@ async function automatic(state){
 }
 async function previous(slot,rev){
  const r=boot?await request('/api/court?slot='+slot):await local(slot)
- if(!r||r.rev!==rev)throw Error('Conflict')
+ if(!r||r.rev!==rev)throw conflict()
  return r.state
 }
 export async function restore(id,slot){
  await queue
  const state=await readPoint(id)
- const old=slots.find(x=>x.slot===slot)
- if(old){
-  const prior=await previous(slot,old.rev)
-  if(prior.careerId===state.careerId){
-   // Keep transaction IDs already handed to the parent game even when rewinding.
-   for(const key of ['receipts','dividends']){
-    const list=state.parentSupport[key]??=[]
-    for(const r of prior.parentSupport?.[key]||[])if(!list.some(x=>x.id===r.id))list.push(r)
-   }
-  }
-  state.revision=Math.max(state.revision,prior.revision)
- }
+ // This explicit selection allows replacing a stale slot. The previous copy is
+ // preserved by save() and another concurrent write will still fail revision checks.
+ const latest=await current(slot)
+ if(latest){
+  verify(latest.state)
+  const old=slots.find(x=>x.slot===slot)
+  if(old?.rev!==latest.rev)throw conflict()
+ }else if(slots.some(x=>x.slot===slot))throw conflict()
  await save(state,slot,true)
  return state
 }

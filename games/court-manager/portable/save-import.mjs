@@ -1,9 +1,13 @@
+import {decodeCourt,nextRevision,slotSummary,validatePortableState} from './routes.mjs';
 import {createHash,randomUUID} from 'node:crypto';
 const CAREERS=new Set(['touchline-manager','dugout-manager','gridiron-manager','court-manager','pit-manager']);
 const hash=text=>createHash('sha256').update(text).digest('hex');
 export async function inspectSave(bytes,config,validateState){
  if(bytes.length>32*1024*1024)throw Error('세이브파일은 최대 32MB입니다.');
  let file;try{file=JSON.parse(bytes.toString('utf8'));}catch{throw Error('세이브파일의 JSON이 손상되었습니다.');}
+ if(config.slug==='court-manager'){
+  try{file=await decodeCourt(file)}catch{throw Error('농구 세이브의 판본, 슬롯 또는 무결성을 확인하세요.')}
+ }
  if(file?.format!=='lucid-public-slot'||file.version!==1||!file.payload||typeof file.payload!=='object')throw Error('지원하지 않는 세이브 형식입니다. 공개판 웹·런처에서 다시 내려받으세요.');
  if(file.payload.game!==config.slug)throw Error('다른 게임의 세이브파일입니다.');
  if(!/^[a-f0-9]{64}$/.test(file.checksum)||hash(JSON.stringify(file.payload))!==file.checksum)throw Error('세이브파일의 무결성 검사에 실패했습니다.');
@@ -22,6 +26,20 @@ export async function inspectSave(bytes,config,validateState){
 export function describeSave(p){return {title:p.title,mode:p.mode,slot:p.slot,savedAt:p.savedAt,exportedAt:p.exportedAt};}
 export async function importSave(p,store){
  // Validate before this call. Backup must succeed before any existing row is changed.
+ let prior
+ if(p.game==='court-manager'){
+  const row=store.db.prepare('SELECT object_key,revision FROM career_saves WHERE owner_id=? AND slot=?').get('portable-'+p.mode,p.slot)
+  if(row){
+   const file=await store.bucket.get(row.object_key)
+   if(!file)throw Error('기존 진행을 확인할 수 없습니다.')
+   prior={rev:row.revision,stateKey:row.object_key,state:await file.json()}
+   validatePortableState(prior.state)
+  }
+  const state=structuredClone(p.state)
+  nextRevision(state,prior?.state)
+  validatePortableState(state)
+  p={...p,state,summary:slotSummary(state)}
+ }
  await store.snapshot();
  const mode=p.mode,user='portable-'+mode,now=new Date().toISOString(),revision=randomUUID();let objectKey;
  if(CAREERS.has(p.game)){
@@ -30,6 +48,7 @@ export async function importSave(p,store){
  try{
   store.db.exec('BEGIN IMMEDIATE');
   if(CAREERS.has(p.game)){
+   if(p.game==='court-manager'&&store.db.prepare('SELECT revision FROM career_saves WHERE owner_id=? AND slot=?').get(user,p.slot)?.revision!==prior?.rev)throw Error('저장이 변경되었습니다. 다시 확인하세요.')
    store.db.prepare(`INSERT INTO career_saves(owner_id,slot,revision,object_key,summary,created_at,updated_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(owner_id,slot) DO UPDATE SET revision=excluded.revision,object_key=excluded.object_key,summary=excluded.summary,updated_at=excluded.updated_at`).run(user,p.slot,revision,objectKey,JSON.stringify(p.summary),now,now);
    if(p.game==='dugout-manager')store.db.prepare('UPDATE career_saves SET match_json=NULL WHERE owner_id=? AND slot=?').run(user,p.slot);
   }else if(p.game==='e-champion-manager'){
@@ -46,9 +65,10 @@ export async function importSave(p,store){
   }
   store.db.exec('COMMIT');
  }catch(e){try{store.db.exec('ROLLBACK');}catch{}if(objectKey)await store.bucket.delete(objectKey);throw e;}
+ if(prior)await store.bucket.delete(prior.stateKey).catch(()=>{});
  return {ok:true,...describeSave(p)};
 }
-export const importSection=`<section><h2>통합 세이브 불러오기</h2><p>공개판 웹·런처에서 내려받은 .lpsave.json 통합 세이브 파일을 선택하세요. 원래 일반·샌드박스 모드와 슬롯으로 복원됩니다. 같은 슬롯의 기존 진행은 백업 후 대체됩니다. 다른 게임 창은 먼저 닫으세요.</p><input id="save-file" type="file" accept=".json,application/json"><button id="save-check" onclick="checkSave()">파일 확인</button><p id="save-info" role="status"></p><label id="save-confirm-label" hidden><input id="save-confirm" type="checkbox"> 위 파일로 해당 모드의 저장을 대체합니다. 샌드박스인 경우 아래 차이 안내도 확인했습니다.</label><button id="save-import" hidden onclick="doImport()">확인한 세이브 불러오기</button><p>웹사이트 진행과 자동 동기화되지 않습니다. 온라인 연결·PvP는 오프라인에서 사용할 수 없습니다.</p></section><script>
+export const importSection=`<section><h2>통합 세이브 불러오기</h2><p>공개판 웹·런처에서 내려받은 .lpsave.json 파일이나 독립판 코트 매니저의 JSON 저장을 선택하세요. 원래 일반·샌드박스 모드와 슬롯으로 복원됩니다. 같은 슬롯의 기존 진행은 백업 후 대체됩니다. 다른 게임 창은 먼저 닫으세요.</p><input id="save-file" type="file" accept=".json,application/json"><button id="save-check" onclick="checkSave()">파일 확인</button><p id="save-info" role="status"></p><label id="save-confirm-label" hidden><input id="save-confirm" type="checkbox"> 위 파일로 해당 모드의 저장을 대체합니다. 샌드박스인 경우 아래 차이 안내도 확인했습니다.</label><button id="save-import" hidden onclick="doImport()">확인한 세이브 불러오기</button><p>웹사이트 진행과 자동 동기화되지 않습니다. 온라인 연결·PvP는 오프라인에서 사용할 수 없습니다.</p></section><script>
 let checkedSave=null;
 const input=document.getElementById('save-file'),info=document.getElementById('save-info'),apply=document.getElementById('save-import'),check=document.getElementById('save-check'),confirmBox=document.getElementById('save-confirm');
 function resetSave(){checkedSave=null;apply.hidden=true;document.getElementById('save-confirm-label').hidden=true;confirmBox.checked=false;info.textContent='';}

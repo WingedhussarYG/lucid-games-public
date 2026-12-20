@@ -19,7 +19,7 @@ for(const l in W.leagues){
  assert(balance.every(x=>Math.abs(x)<=1),l)
 }
 {
- let s=W.create('ES',2,'owner',false,321)
+ let s=W.create('RS',2,'owner',false,321)
  const id=s.careerId,team=s.teamId
  assert(W.pyramidMode(s))
  assert(W.detailLeague(s,'JP')&&W.detailLeague(s,'KR'))

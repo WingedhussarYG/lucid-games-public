@@ -1,4 +1,4 @@
-# Court Manager 2.6
+# Court Manager 2.7.0
 
 Run with Node 22 or later. Use `npm ci`, `npm test`, then `npm run build`. Open the HTML in dist, or install the packaged LGM through Lucid. Export saves before changing browsers. Each edition uses separate slots. Game data stays on the device in the standalone build.
 
@@ -83,3 +83,13 @@ Roster lets the front office assign players age 24 or younger to eight developme
 Finance sells season tickets in advance. Reserved seats are removed from walk-up sales. Each regular home game releases part of the deposit into earnings. Unused balances are refunded. Set a threshold for construction, staff hiring, staff extensions, training upgrades, buyouts, discretionary signing fees and outgoing trade cash. Approvals recheck the offer and funds before posting. Requests expire after five days or at turnover. Regular payroll, tax and compulsory draft processing remain automatic.
 
 The setup screen and Settings show checkpoints per slot. Select the original slot, season, date and time before restoring. SHA-256, edition, mode and optimistic revision checks apply. The previous state is saved separately. Parent company receipt and dividend IDs stay recorded on rewind. Each slot rotates 16 weekly saves, 40 season boundaries and 10 pre-overwrite copies. Manual copies stay until removed. The standalone build uses IndexedDB. The launcher stores snapshots separately in the local game database and object store. Device-local history is not a Drive archive. Export individual JSON saves before clearing browser data or moving devices.
+
+## 2.7.0
+
+Inbox groups daily and weekly reports and keeps the original messages. Injury cover links three evaluations, signing, minutes and return to the rotation. Use the pending view to find decisions before advancing.
+
+Standings shows domestic series lengths, cup draws and results. The Philippines plays three separate tournaments on top of the combined 33-game record. In Japan the game uses two seeded districts, two wild cards and a projected payroll review. The game simulates its own future budgets, league rules and conditional invitations.
+
+College teams play 30 games across 33 dates with three byes. Every school plays every conference rival at least once. Conference standings determine conference tournament seeds. The seven club events have separate invitations and qualification paths. Regional entry requires an eligible club. National team berths now carry forward across seasons, with regional World qualifiers and four final Summer qualifier winners.
+
+Existing regular schedules and competition draws finish on their original terms. New season rules apply at rollover. Incomplete historical rankings are reconstructed where needed. New recovery controls retain local and incoming states when revisions conflict. Save IDs and edition boundaries are unchanged.

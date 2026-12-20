@@ -1,5 +1,13 @@
 export const langs=['ko','en','ja','zh','es','de','fr']
-const labels=`home|업무 홈|Dashboard|ホーム|首页|Inicio|Übersicht|Accueil
+const labels=`launcherFile|런처용 저장 내보내기|Export launcher save|ランチャー用に書き出す|导出启动器存档|Exportar para el lanzador|Für Launcher exportieren|Exporter pour le lanceur
+conflictSaved|다른 저장을 유지했습니다. 현재 진행은 시점별 복원에서 확인하세요.|Other save kept. Your progress is in checkpoints.|別の保存を維持しました。現在の進行は時点別復元にあります。|已保留另一份存档，当前进度可在时间点恢复中找到。|Se conservó la otra partida. Tu progreso está en las copias.|Anderer Spielstand behalten. Dein Fortschritt ist in den Sicherungen.|Autre partie conservée. Votre progression est dans les sauvegardes.
+conflictReload|슬롯이 변경됐습니다. 저장을 다시 불러오세요.|Slot changed. Reload the save.|保存先が更新されました。再読込してください。|存档位已改变，请重新加载。|La ranura cambió. Vuelve a cargar la partida.|Spielstand geändert. Bitte erneut laden.|Emplacement modifié. Rechargez la partie.
+conflictCopy|저장 충돌 시 내 진행|My progress at conflict|保存競合時の進行|发生冲突时的进度|Mi progreso en el conflicto|Mein Stand beim Konflikt|Ma progression lors du conflit
+divergent|서로 다른 진행입니다. 파일 쪽을 선택하시겠습니까?|These versions diverged. Use the file?|進行が分岐しています。ファイルを選びますか？|两份进度已分叉。使用文件吗？|Las partidas divergen. ¿Usar el archivo?|Abweichende Spielstände. Datei verwenden?|Les parties divergent. Utiliser le fichier ?
+olderFile|현재 슬롯보다 이전 진행입니다. 복원하시겠습니까?|This file is older than the slot. Restore it?|現在より前の保存です。復元しますか？|文件早于当前存档。恢复吗？|Este archivo es anterior. ¿Restaurarlo?|Die Datei ist älter. Wiederherstellen?|Ce fichier est antérieur. Le restaurer ?
+otherCareer|다른 경력입니다. 이 슬롯을 교체하시겠습니까?|Different career. Replace this slot?|別のキャリアです。置き換えますか？|不同生涯。替换此存档位吗？|Otra carrera. ¿Reemplazar la ranura?|Andere Karriere. Spielstand ersetzen?|Carrière différente. Remplacer cet emplacement ?
+legacyFile|이전 저장의 계보를 확인할 수 없습니다. 교체하시겠습니까?|Save ancestry unavailable. Replace the slot?|以前の保存履歴を確認できません。置き換えますか？|无法核实旧存档的历史。要替换吗？|Historial desconocido. ¿Reemplazar la ranura?|Verlauf unbekannt. Ersetzen?|Historique inconnu. Remplacer la sauvegarde ?
+home|업무 홈|Dashboard|ホーム|首页|Inicio|Übersicht|Accueil
 inbox|메일함|Inbox|受信箱|收件箱|Correo|Postfach|Messages
 roster|선수단|Roster|選手名簿|阵容|Plantilla|Kader|Effectif
 tactics|전술·교체|Game plan|戦術|战术|Táctica|Taktik|Tactique
@@ -117,6 +125,40 @@ free|자유투|Free throws|フリースロー|罚球|Tiros libres|Freiwürfe|Lan
 andOne|추가 자유투|And-one|追加投|加罚|Adicional|Bonus|Bonus
 foul|파울|Foul|ファウル|犯规|Falta|Foul|Faute`
 const dict=Object.fromEntries(labels.split('\n').map(row=>{let [key,...values]=row.split('|');return [key,values]}))
+for(const row of `dayReport|일간 보고|Daily report|日報|日报|Informe diario|Tagesbericht|Rapport quotidien
+weekReport|주간 보고|Weekly report|週報|周报|Informe semanal|Wochenbericht|Rapport hebdomadaire
+mailList|개별 메일|Individual messages|個別メール|单封邮件|Mensajes individuales|Einzelmeldungen|Messages individuels
+mailDone|완료|Completed|完了|完成|Completado|Erledigt|Terminé
+mailHold|보류|On hold|保留|暂缓|En espera|Zurückgestellt|En attente
+mailOpen|미처리|Open|未処理|待处理|Pendiente|Offen|À traiter
+mailInfo|보고|Report|報告|报告|Informe|Bericht|Rapport
+mailExpired|기한 만료|Expired|期限切れ|已到期|Vencido|Abgelaufen|Expiré
+mailUnavailable|영입 종료|No longer available|交渉終了|无法签约|Ya no está disponible|Nicht mehr verfügbar|Indisponible
+mailAssigned|위임|Delegated|委任済み|已委派|Delegado|Delegiert|Délégué
+mailWorking|진행 중|In progress|進行中|进行中|En curso|In Bearbeitung|En cours
+mailDecision|결정 필요|Decision required|要決定|需要决定|Requiere decisión|Entscheidung nötig|Décision requise
+mailWarning|경고|Warning|警告|警告|Alerta|Warnung|Alerte
+mailNews|소식·기록|News and records|ニュース・記録|新闻和记录|Noticias y registros|Nachrichten und Rekorde|Actualités et records
+mailCritical|마감 임박|Due soon|締切間近|即将到期|Vence pronto|Bald fällig|Échéance proche
+mailImportant|중요|Important|重要|重要|Importante|Wichtig|Important
+mailNormal|일반|Normal|通常|普通|Normal|Normal|Normal
+mailGeneral|공통|General|共通|通用|General|Allgemein|Général
+mailWithdrawn|철회|Withdrawn|撤回済み|已撤回|Retirado|Zurückgezogen|Retiré
+mailFilters|업무 상세 필터|Task filters|業務フィルター|任务筛选|Filtros de tareas|Aufgabenfilter|Filtres des tâches
+mailClass|분류|Category|区分|类别|Categoría|Kategorie|Catégorie
+mailPriority|우선순위|Priority|優先度|优先级|Prioridad|Priorität|Priorité
+mailStatus|처리 상태|Task status|処理状況|处理状态|Estado|Status|État
+mailCompetition|대회|Competition|大会|赛事|Competición|Wettbewerb|Compétition
+mailReopen|보류 해제|Resume task|保留解除|恢复任务|Reanudar|Fortsetzen|Reprendre
+mailRotate|복귀 후 출전시간 조정|Adjust minutes after return|復帰後の時間配分|调整复出时间|Ajustar minutos tras el alta|Spielzeit nach Rückkehr anpassen|Ajuster les minutes au retour
+readGroup|이 보고 묶음 읽음|Mark this report as read|この報告を既読にする|标记本组已读|Marcar informe como leído|Bericht als gelesen markieren|Marquer ce rapport comme lu
+clearMail|필터 초기화|Reset filters|絞り込み解除|清除筛选|Restablecer filtros|Filter zurücksetzen|Réinitialiser les filtres
+pauseMail|업무 확인 후 진행하세요. 즉시 진행으로 하루를 넘길 수 있습니다.|Review pending tasks. Simulate to advance one day.|要確認の業務があります。即時進行で1日進めます。|请先核查待办事项。快速模拟可前进一天。|Revisa las tareas. Simula para avanzar un día.|Aufgaben prüfen. Mit Simulieren einen Tag vorspulen.|Vérifiez vos tâches. Simulez pour avancer d’un jour.
+stopOnLimit|위임 협상 실패 시 일시정지|Pause on failed negotiations|委任交渉の失敗時に中断|委派谈判失败时暂停|Pausar si falla la negociación|Bei gescheiterten Verhandlungen pausieren|Pause si la négociation échoue
+secondCreator|보조 볼핸들러|Secondary playmaker|第2ハンドラー|第二组织者|Creador secundario|Zweiter Spielmacher|Créateur secondaire
+switchDefender|스위치 수비수|Switch defender|スイッチ対応|换防球员|Defensor versátil|Flexibler Verteidiger|Défenseur polyvalent
+saveCriteria|탐색 조건 저장|Save search|検索条件を保存|保存搜索条件|Guardar búsqueda|Suche speichern|Enregistrer la recherche
+loadCriteria|저장 조건 불러오기|Load search|検索条件を呼び出す|载入搜索条件|Cargar búsqueda|Suche laden|Charger la recherche`.split('\n')){const [key,...values]=row.split('|');dict[key]=values}
 export function tr(key,lang){return dict[key]?.[langs.indexOf(lang)]||String(key)}
 
 for(let row of `office|스태프|Staff|スタッフ|职员|Personal|Personal|Personnel
@@ -188,6 +230,14 @@ discipline|파울 억제|Discipline|自制|纪律|Disciplina|Disziplin|Disciplin
 orb|공격 리바운드|Offensive rebounds|攻撃リバウンド|进攻篮板|Rebote ofensivo|Offensivrebound|Rebond offensif
 drb|수비 리바운드|Defensive rebounds|守備リバウンド|防守篮板|Rebote defensivo|Defensivrebound|Rebond défensif
 box|박스아웃|Box out|ボックスアウト|卡位|Cierre|Ausboxen|Écran retard`.split('\n')){let [k,...v]=row.split('|');dict[k]=v}
+dict.confTable=['콘퍼런스 순위','Conference standings','地区順位','分区排名','Clasificación de conferencia','Konferenztabelle','Classement de conférence']
+dict.confGame=['콘퍼런스 정규전','Conference game','地区リーグ戦','分区常规赛','Partido de conferencia','Konferenzspiel','Match de conférence']
+dict.nonconfGame=['비콘퍼런스전','Nonconference game','地区外対戦','跨区赛','Partido interconferencia','Interkonferenzspiel','Match interconférence']
+dict.collegeBye=['휴식일','Bye','休養日','轮空','Descanso','Spielfrei','Repos']
+dict.confSeed=['콘퍼런스 성적으로 토너먼트 시드를 정합니다. 각 우승팀은 전국대회에 자동 진출합니다.','Your conference record sets your tournament seed. Each champion earns a national bid.','地区成績でシードが決まり、地区優勝校は全国大会に進みます。','分区战绩决定种子顺位，分区冠军直通全国赛。','El récord de conferencia define la siembra. Cada campeón pasa al torneo nacional.','Die Konferenzbilanz bestimmt die Setzliste. Jeder Meister ist für das nationale Turnier qualifiziert.','Le bilan de conférence détermine les têtes de série. Chaque champion accède au tournoi national.']
+dict.campusTip=['선발은 전적과 상대 전력을 함께 봅니다. 예상 순위는 남은 경기와 자동 진출팀에 따라 달라집니다.','Selection weighs records and opponent strength. Results and automatic bids can change projections.','戦績と対戦相手の強さで選考します。残り試合と自動出場枠により予想順位は変わります。','选拔综合战绩与对手实力。预测会因赛果和直通名额而变化。','Se valoran el récord y el nivel de los rivales. Los resultados y las plazas automáticas pueden alterar la previsión.','Bilanz und Gegnerstärke zählen. Ergebnisse und Direktplätze können die Prognose ändern.','La sélection tient compte du bilan et de la force des adversaires. Les résultats et les places automatiques peuvent modifier les projections.']
+dict.campusOpp=['상대 평균 전력','Average opponent rating','対戦相手の平均戦力','对手平均实力','Nivel medio de rivales','Mittlere Gegnerstärke','Niveau moyen des adversaires']
+dict.campusProjection=['예상 선발 순위','Projected selection rank','予想選考順位','预计选拔排名','Posición prevista','Voraussichtlicher Rang','Rang prévisionnel']
 dict.confRound=['콘퍼런스 토너먼트','Conference tournament','地区大会','分区锦标赛','Torneo regional','Konferenzturnier','Tournoi de conférence']
 
 for(const row of `vacancy|포지션 보강|Depth alert|補強候補|补强建议|Refuerzos|Kaderlücke|Renforts
@@ -403,6 +453,25 @@ fan_trust|발언 신뢰도|Credibility|発言の信頼度|发言可信度|Credib
  const [key,...values]=row.split('|');dict[key]=values
 }
 for(const row of `detailed|상세 시뮬레이션 리그|Detailed leagues|詳細シミュレーション|详细模拟联赛|Ligas detalladas|Detaillierte Ligen|Ligues détaillées
+clubLicense|장기 라이선스|Multi-year license|長期ライセンス|长期许可|Licencia plurianual|Mehrjahreslizenz|Licence pluriannuelle
+clubInvite|시즌 초청|Season invitation|シーズン招待|赛季邀请|Invitación de temporada|Saisoneinladung|Invitation de saison
+clubWild|와일드카드|Wild card|ワイルドカード|外卡|Invitación especial|Wildcard|Invitation spéciale
+clubDirect|국내 성적 배정|Domestic berth|国内成績枠|国内成绩席位|Plaza nacional|Nationaler Platz|Place nationale
+clubAllocation|시즌별 배정|Season allocation|シーズン配分|赛季分配|Cupo de temporada|Saisonkontingent|Quota de saison
+clubPrelim|클럽 예선|Club qualifiers|クラブ予選|俱乐部预选赛|Previa de clubes|Clubqualifikation|Qualifications des clubs
+clubEast|동부 예선|Eastern qualifiers|東部予選|东区预选|Previa este|Qualifikation Ost|Qualifications Est
+clubWest|서부 예선|Western qualifiers|西部予選|西区预选|Previa oeste|Qualifikation West|Qualifications Ouest
+clubReserve|예선 탈락 시 대체 참가 신청|Opt in if eliminated in qualifying|予選敗退時の参加申請|预选出局后申请参赛|Solicitar plaza si cae en la previa|Bei Quali-Aus Ersatzplatz beantragen|Candidature en cas d’élimination en qualifications
+clubGroups|조별 리그|Group stage|グループ戦|小组赛|Grupos|Gruppenphase|Phase de groupes
+clubFinals|결선|Knockout stage|決勝ラウンド|淘汰赛|Eliminatorias|K.-o.-Runde|Phase finale
+clubComplete|대회 종료|Competition ended|大会終了|赛事结束|Torneo terminado|Wettbewerb beendet|Compétition terminée
+clubSeats|참가 자격|Entry rights|出場資格|参赛资格|Acceso|Teilnahmerecht|Droit de participation
+clubSlots|전 시즌 순위·첫 시즌 시드|Last season’s rank or initial seed|昨季順位・初年度シード|上季排名或首季种子|Posición anterior o inicial|Vorjahresrang oder Startplatz|Rang précédent ou tête de série initiale
+clubMiss|이번 시즌 배정 없음|No berth this season|今季の出場枠なし|本季未获席位|Sin plaza esta temporada|Kein Startplatz in dieser Saison|Aucune place cette saison
+clubRule|대회별 배정은 독립적입니다. 예선 대체 참가를 제외하고 탈락 후 다른 대회로 이동하지 않습니다.|Each event awards its own places. Only a qualifying opt-in can lead to another event.|大会ごとに枠を決定。予選時の事前申請を除き敗退後の移籍はありません。|各赛事独立分配名额。除预选赛预先申请外，出局后不转入其他赛事。|Cada torneo reparte sus plazas. Solo cabe entrar en otro con solicitud previa en la fase de clasificación.|Jeder Wettbewerb vergibt eigene Plätze. Ein Wechsel ist nur nach Voranmeldung in der Qualifikation möglich.|Les places sont propres à chaque tournoi. Seule une inscription préalable en qualifications permet un transfert.
+clubRegionRule|광역리그 신규 초청은 세르비아 상위 4팀으로 제한됩니다. 기존 회원은 자국 대회에 참가할 수 있습니다.|New regional invitations go to the top four Serbian teams. Existing members can enter their domestic competition.|広域リーグ新規枠はセルビア上位4チーム。既存加盟クラブは自国大会に参加できます。|跨区联赛只新邀塞尔维亚前四队。现有成员可参加本国赛事。|Nuevas invitaciones para los cuatro primeros de Serbia. Los miembros pueden competir en su país.|Neue Einladungen für die besten vier Teams Serbiens. Mitglieder dürfen in ihrer Heimat antreten.|Invitations réservées aux quatre premiers de Serbie. Les membres peuvent jouer leur compétition nationale.
+clubDomestic|자국 리그|Domestic league|国内リーグ|国内联赛|Liga nacional|Heimatliga|Championnat national
+clubReplacement|부상·이적 등으로 출전 가능 선수가 8명 미만이면 대체 등록합니다.|Replacements enter if fewer than eight players are available.|出場可能選手が8人未満なら代替登録します。|可出场球员不足8人时自动补录。|Se añaden reemplazos si hay menos de ocho disponibles.|Bei weniger als acht verfügbaren Spielern wird Ersatz gemeldet.|En dessous de huit joueurs disponibles, des remplaçants sont inscrits.
 dual|국내·광역 이중 등록|Domestic and regional entry|国内・広域二重登録|国内及跨区双注册|Doble inscripción|Doppelmeldung|Double inscription
 opening|개막 전 등록|Preseason enrollment|開幕前登録|赛前登记|Inscripción de pretemporada|Vor Saisonbeginn|Inscription avant saison
 pyramid|승강제|Promotion and relegation|昇降格|升降级|Ascenso y descenso|Auf- und Abstieg|Montée et relégation
@@ -435,3 +504,20 @@ deletePoint|이 백업만 삭제|Delete this backup|このバックアップを�
 historyError|백업 오류 · 현재 저장을 내보내세요|Backup failed. Export the current save.|保存エラー。現在のデータを書き出してください|备份失败，请导出当前存档|Error de copia. Exporta la partida.|Sicherung fehlgeschlagen. Spielstand exportieren.|Échec de la copie. Exportez la partie.`.split('\n')){
  const [key,...values]=row.split('|');dict[key]=values
 }
+
+for(const row of `domFormat|국내 대회 방식과 결과|Domestic format and results|国内大会の方式と結果|国内赛制与结果|Formato y resultados nacionales|Nationale Wettbewerbe und Ergebnisse|Format et résultats nationaux
+domEntry|결선 진출 팀|Postseason field|決勝進出チーム|季后赛球队|Equipos clasificados|Endrundenteilnehmer|Équipes qualifiées
+domGate|진출 결정전|Play-in|プレーイン|附加赛|Repesca|Qualifikationsrunde|Barrages
+domSeries|시리즈별 최대 경기 수|Maximum games per series|シリーズ最大試合数|系列赛最多场次|Máximo de partidos por serie|Spiele je Serie, maximal|Maximum de matchs par série
+domRuleNote|게임용 규정입니다. 동률은 동률 팀 간 승패 차, 득실 차, 득점 순으로 비교합니다. 별도 컵은 정규 순위에 합산하지 않습니다.|Game rules. Ties use head-to-head win differential, point differential and points scored. Cup games do not count toward league standings.|ゲーム内規定です。同率時は直接対戦の勝敗差、得失点差、総得点の順。カップは順位に加算しません。|游戏规则。同率时依次比较相互胜负差、净胜分、总得分。杯赛不计入联赛排名。|Reglas del juego. Desempate por balance directo, diferencia de puntos y puntos anotados. La copa no cuenta en la liga.|Spielregeln. Bei Gleichstand zählen direkter Vergleich, Korbdifferenz und erzielte Punkte. Pokale zählen nicht zur Ligatabelle.|Règles du jeu. Départage par bilan direct, différence de points et points marqués. La coupe est hors classement.
+domesticCup|국내 컵|Domestic cup|国内カップ|国内杯赛|Copa nacional|Landespokal|Coupe nationale
+domHalf|정규시즌 중간 상위 8팀 · 단판|Top eight at midseason · single elimination|前半上位8チーム・一発勝負|半程前八名 · 单场淘汰|Ocho primeros a mitad de temporada · partido único|Beste acht zur Halbzeit · K.-o.|Huit premiers à mi-saison · élimination directe
+domFinal|결승|Finals|決勝|决赛|Final|Finale|Finale
+domDistrict|양 지구 상위팀과 와일드카드|District seeds and wild cards|両地区上位とワイルドカード|分区席位和外卡|Distritos e invitados|Bezirke und Wildcards|Districts et invitations
+domLicence|일본 구단 참가 심사|Japan club licensing|日本のクラブ審査|日本俱乐部审核|Licencia de club japonés|Japanische Klublizenz|Licence de club japonais
+domfunds|자금|Cash|資金|资金|Fondos|Mittel|Fonds
+domfacility|경기장|Arena|アリーナ|球馆|Pabellón|Arena|Salle
+domceiling|급여 상한|Salary cap|年俸上限|工资帽|Límite salarial|Gehaltsgrenze|Plafond salarial`.split('\n')){
+ const [k,...v]=row.split('|');dict[k]=v
+}
+for(const n of [1,2,3])dict['phStage'+n]=['필리핀 제'+n+'대회','Philippines Cup '+n,'フィリピン第'+n+'大会','菲律宾第'+n+'届杯赛','Copa Filipinas '+n,'Philippinen-Pokal '+n,'Coupe des Philippines '+n]
