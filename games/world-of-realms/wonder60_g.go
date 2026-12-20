@@ -534,6 +534,19 @@ func romansWonderG60(m *Mesh, civ *CivData, pc RGB) {
 	m.Face(dark, v3(3.737, 2.3, z), v3(3.737, 2.7, z), v3(3.737, 2.7, z+ch*.78), v3(3.737, 2.3, z+ch*.78))
 	m.Face(gilt.Scale(.8), v3(3.744, 2.3, z), v3(3.744, 2.36, z), v3(3.744, 2.36, z+ch*.78), v3(3.744, 2.3, z+ch*.78))
 	m.Face(gilt.Scale(.8), v3(3.744, 2.64, z), v3(3.744, 2.7, z), v3(3.744, 2.7, z+ch*.78), v3(3.744, 2.64, z+ch*.78))
+	// Second pronaos and doorway, also visible in the rotated model.
+	m.SetMat(MatMarble)
+	for _, y := range []float64{1.93, 2.99} {
+		m.Box(.81, y, z, 1.03, y+.08, z+ch, wall, wall)
+	}
+	for _, y := range []float64{2.13, 2.376, 2.624, 2.87} {
+		colG60(m, .84, y, z, ch, cr*.9, 2, 6, marble, marble)
+	}
+	m.SetMat(MatFlat)
+	m.Box(1.022, 2.3, z, 1.03, 2.7, z+ch*.78, dark, dark)
+	for _, y := range []float64{2.3, 2.64} {
+		m.Box(1.016, y, z, 1.022, y+.06, z+ch*.78, gilt, gilt)
+	}
 	// 켈라 옆벽의 벽기둥 줄눈
 	for x := 1.2; x < 3.7; x += .37 {
 		m.Face(wall.Scale(.86), v3(x, 3.077, z), v3(x+.04, 3.077, z), v3(x+.04, 3.077, z+ch), v3(x, 3.077, z+ch))
@@ -836,38 +849,55 @@ func spartansWonderG60(m *Mesh, civ *CivData, pc RGB) {
 		m.Glow(hexc(0xff8a20), v3(2.43, y-.07, .33), v3(2.43, y+.07, .33), v3(2.43, y, .52))
 		m.Glow(hexc(0xffd060), v3(2.39, y, .33), v3(2.47, y, .33), v3(2.43, y, .45))
 	}
-	// 말굽 꼴 관람석: 제단을 에워싸고 신전 쪽으로 열린 다섯 단, 바깥 옹벽
-	const cx, cy = 2.85, 2.5
-	a0, a1 := -125*math.Pi/180, 125*math.Pi/180
-	m.Begin(1)
-	m.SetMat(MatFlat)
-	m.Lathe(cx, cy, .03, .012, [][2]float64{{0, .9}, {1, .9}}, 24, hexc(0xc8bc98), true)
-	m.SetMat(MatCut)
-	for k := 0; k < 5; k++ {
-		r0 := .86 + .115*float64(k)
-		arcBoxG60(m, cx, cy, r0, r0+.115, .03, .1+.075*float64(k+1), a0, a1, 28, seat.Scale(.82), seat.Scale(1-.02*float64(k%2)))
-	}
-	m.SetMat(MatStone)
-	arcBoxG60(m, cx, cy, 1.435, 1.52, .03, .56, a0, a1, 28, lime.Scale(.82), lime.Scale(.95))
-	m.SetMat(MatFlat)
-	// 관람석을 가르는 계단 통로와 바깥 벽의 아치 벽감
-	for _, ad := range []float64{-90, -45, 0, 45, 90} {
-		a := ad * math.Pi / 180
-		c, s := math.Cos(a), math.Sin(a)
-		px, py := -s*.03, c*.03
-		m.Face(hexc(0xece4cc), v3(cx+c*.86-px, cy+s*.86-py, .19), v3(cx+c*.86+px, cy+s*.86+py, .19),
-			v3(cx+c*1.43+px, cy+s*1.43+py, .49), v3(cx+c*1.43-px, cy+s*1.43-py, .49))
-	}
-	for i := 0; i < 14; i++ {
-		a := a0 + (a1-a0)*(float64(i)+.5)/14
-		if math.Cos(a)+math.Sin(a) < .2 {
-			continue
+	if civ.heritageYear >= 200 {
+		// 말굽 꼴 관람석: 제단을 에워싸고 신전 쪽으로 열린 다섯 단, 바깥 옹벽
+		const cx, cy = 2.85, 2.5
+		a0, a1 := -125*math.Pi/180, 125*math.Pi/180
+		m.Begin(1)
+		m.SetMat(MatFlat)
+		m.Lathe(cx, cy, .03, .012, [][2]float64{{0, .9}, {1, .9}}, 24, hexc(0xc8bc98), true)
+		m.SetMat(MatCut)
+		for k := 0; k < 5; k++ {
+			r0 := .86 + .115*float64(k)
+			arcBoxG60(m, cx, cy, r0, r0+.115, .03, .1+.075*float64(k+1), a0, a1, 28, seat.Scale(.82), seat.Scale(1-.02*float64(k%2)))
 		}
-		c, s := math.Cos(a), math.Sin(a)
-		px, py := -s*.07, c*.07
-		r := 1.53
-		m.Face(lime.Scale(.5), v3(cx+c*r-px, cy+s*r-py, .05), v3(cx+c*r+px, cy+s*r+py, .05), v3(cx+c*r+px, cy+s*r+py, .3),
-			v3(cx+c*r, cy+s*r, .37), v3(cx+c*r-px, cy+s*r-py, .3))
+		m.SetMat(MatStone)
+		arcBoxG60(m, cx, cy, 1.435, 1.52, .03, .56, a0, a1, 28, lime.Scale(.82), lime.Scale(.95))
+		m.SetMat(MatFlat)
+		// 관람석을 가르는 계단 통로와 바깥 벽의 아치 벽감
+		for _, ad := range []float64{-90, -45, 0, 45, 90} {
+			a := ad * math.Pi / 180
+			c, s := math.Cos(a), math.Sin(a)
+			px, py := -s*.03, c*.03
+			m.Face(hexc(0xece4cc), v3(cx+c*.86-px, cy+s*.86-py, .19), v3(cx+c*.86+px, cy+s*.86+py, .19),
+				v3(cx+c*1.43+px, cy+s*1.43+py, .49), v3(cx+c*1.43-px, cy+s*1.43-py, .49))
+		}
+		for i := 0; i < 14; i++ {
+			a := a0 + (a1-a0)*(float64(i)+.5)/14
+			if math.Cos(a)+math.Sin(a) < .2 {
+				continue
+			}
+			c, s := math.Cos(a), math.Sin(a)
+			px, py := -s*.07, c*.07
+			r := 1.53
+			m.Face(lime.Scale(.5), v3(cx+c*r-px, cy+s*r-py, .05), v3(cx+c*r+px, cy+s*r+py, .05), v3(cx+c*r+px, cy+s*r+py, .3),
+				v3(cx+c*r, cy+s*r, .37), v3(cx+c*r-px, cy+s*r-py, .3))
+		}
+
+	} else {
+		// Open classical sanctuary with two groups of offerings.
+		m.Begin(2)
+		m.SetMat(MatCut)
+		for _, y := range []float64{1.22, 3.77} {
+			m.Box(2.22, y-.15, .03, 3.73, y+.15, .16, lime, lime)
+			for i := 0; i < 6; i++ {
+				x := 2.35 + .244*float64(i)
+				m.SetMat(MatMetal)
+				m.Lathe(x, y, .16, .23, [][2]float64{{0, .082}, {.15, .046}, {.45, .085}, {.83, .102}, {1, .064}}, 9, ternRGB(i%2 == 0, terra, hexc(0x7d8c72)), true)
+			}
+			m.SetMat(MatCut)
+		}
+
 	}
 	// 낫을 박은 봉헌 비석(소년 경기 우승자), 향로 받침
 	m.Begin(3)
@@ -1747,8 +1777,23 @@ func phoeniciansWonderG60(m *Mesh, civ *CivData, pc RGB) {
 	t.Begin(1)
 	t.Box(1.0, 1.6, .08, 3.3, 3.4, .42, lime.Scale(.9), lime.Scale(.98))
 	for i := 0; i < 5; i++ {
-		t.Box(3.3, 2.12, .08, 3.3+.085*float64(5-i), 2.88, .08+.068*float64(i+1), lime.Scale(.88), lime)
+		t.Box(3.3, 2.12, .08, 3.3+.11*float64(5-i), 2.88, .08+.068*float64(i+1), lime.Scale(.88), lime)
 	}
+	// 번제단 양옆의 돌길과 남쪽 외곽 회랑
+	for _, y := range []float64{2.06, 2.82} {
+		for i := 0; i < 7; i++ {
+			x := 3.85 + float64(i)*.136
+			t.Box(x, y, .08, x+.13, y+.12, .107, lime.Scale(.78), lime)
+		}
+	}
+	for i := 0; i < 9; i++ {
+		x := 1.0 + .31*float64(i)
+		t.SetMat(MatPlank)
+		t.Rod(v3(x, 4.16, .08), v3(x, 4.16, .46), .03, .026, 6, cedar)
+		t.SetMat(MatCut)
+		t.Box(x-.07, 4.125, .46, x+.07, 4.195, .5, lime, lime)
+	}
+	t.Box(.88, 4.11, .5, 3.57, 4.62, .56, lime.Scale(.97), lime.Scale(.9))
 	// 신전: 본당과 현관(안타와 상인방), 삼나무 들보 띠, 청동 문과 자줏빛 휘장
 	const pz, tz = .42, 1.7
 	t.Box(1.15, 1.78, pz, 2.55, 3.22, tz, lime, lime)

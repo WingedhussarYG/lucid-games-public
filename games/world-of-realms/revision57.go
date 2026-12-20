@@ -84,7 +84,7 @@ func addRevision57() {
 		GD.Units[id].Desc = "적 유닛에 마지막 타격을 가해 처치할 때마다 식량·목재·금을 각각 1 얻습니다."
 	}
 	for _, id := range []int{232, 534} {
-		GD.Units[id].Desc = "빠른 쌍도끼 보병. 첫 공격 한 번은 짧게 돌진해 기본 공격력의 50% 추가 피해를 줍니다."
+		GD.Units[id].Desc = fieldAxeText
 	}
 	for _, id := range []int{282, 556} {
 		u := GD.Units[id]
@@ -100,6 +100,12 @@ func addRevision57() {
 		u.Spd = 1.2
 		u.Armors = [][2]int{{4, int(u.MA)}, {3, int(u.PA)}, {8, 0}, {19, 0}, {31, 0}}
 		u.Desc = "중기병. 공격 모드와 방패 방어 모드를 수동 전환합니다. 방어 모드에서는 근접·원거리 방어 +10, 공격 불가, 대열 최선두에 배치됩니다."
+	}
+	rome := GD.CivByKey["roma"]
+	for i, uu := range rome.UU {
+		if uu.ID == 1790 {
+			rome.UU[i].Kind = "보병"
+		}
 	}
 	for _, id := range []int{1790, 1792} {
 		u := GD.Units[id]

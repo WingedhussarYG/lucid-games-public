@@ -442,13 +442,8 @@ func etemenankiWonderH60(m *Mesh, civ *CivData, pc RGB) {
 			m.Face(gold, v3(px-.16, 4.792, zz), v3(px+.16, 4.792, zz), v3(px+.16, 4.792, zz+.035), v3(px-.16, 4.792, zz+.035))
 			m.Face(gold, v3(px+.172, 4.4, zz), v3(px+.172, 4.78, zz), v3(px+.172, 4.78, zz+.035), v3(px+.172, 4.4, zz+.035))
 		}
-		// 유약 벽돌의 짐승 무늬(황소·용)를 점으로
-		for r := 0; r < 2; r++ {
-			for k := 0; k < 2; k++ {
-				x, zz := px-.08+.16*float64(k), .42+.16*float64(r)
-				m.Face(ternRGB((r+k)%2 == 0, gold, hexc(0xe8e0d0)), v3(x-.04, 4.792, zz), v3(x+.04, 4.792, zz), v3(x+.04, 4.792, zz+.06), v3(x-.04, 4.792, zz+.06))
-			}
-		}
+		glazedBeast(m, px, 4.795, .38, .27, s, true, gold)
+		glazedBeast(m, px, 4.795, .55, .27, s, false, hexc(0xe8e0d0))
 		m.SetMat(MatTile)
 	}
 	palmH60(m, .75, 4.5, zs[0], .7)
@@ -1020,8 +1015,8 @@ func ninevehWonderH60(m *Mesh, civ *CivData, pc RGB) {
 	// 라마수 한 쌍: 몸은 문길 벽을 따라, 머리는 밖을 본다
 	for _, s := range []float64{-1, 1} {
 		l := lamassuH60(alab)
-		l.Transform(func(p V3) V3 { return v3(p.X*.86, p.Y*.86, p.Z*.86) })
-		placeH60(m, l, 2.5+s*.215, 4.34, zt, math.Pi/2)
+		l.Transform(func(p V3) V3 { return p.Mul(1.16) })
+		placeH60(m, l, 2.5+s*.255, 4.34, zt, math.Pi/2)
 	}
 
 	// 안채: 옥좌의 방 정면(세 문), 창이 난 위층, 뒤쪽의 신전 탑

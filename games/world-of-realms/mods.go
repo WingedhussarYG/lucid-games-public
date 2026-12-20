@@ -736,7 +736,7 @@ func (rt *modRuntime) cloneCiv(base *CivData, key string) *CivData {
 }
 
 func (rt *modRuntime) giveUnit(c *CivData, id int) {
-	if c.unitSet[id] {
+	if c.unitSet[id] || c.ancientArms() && ancientReplacement(id) != 0 {
 		return
 	}
 	c.unitSet[id] = true
@@ -1093,6 +1093,9 @@ func modLines(c *CivData, lines []Line) []Line {
 		return lines
 	}
 	for _, l := range modRT.lines[c.Index] {
+		if l.Bld == BBombard && c.ancientArms() {
+			continue
+		}
 		if c.HasUnit(l.Tiers[0][0]) {
 			lines = append(lines, l)
 		}

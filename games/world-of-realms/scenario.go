@@ -299,6 +299,11 @@ var unitKeys = map[string]int{
 // unitID: 이름을 그 문명의 유닛 ID로. 문명에 없으면 비슷한 일반 유닛으로.
 func unitID(civ *CivData, key string) int {
 	if n, err := strconv.Atoi(key); err == nil {
+		if civ.ancientArms() {
+			if id := ancientReplacement(n); id != 0 {
+				return id
+			}
+		}
 		return n
 	}
 	switch key {
@@ -330,6 +335,11 @@ func unitID(civ *CivData, key string) int {
 	id, ok := unitKeys[key]
 	if !ok {
 		return 74
+	}
+	if civ.ancientArms() {
+		if next := ancientReplacement(id); next != 0 {
+			return next
+		}
 	}
 	if civ != nil && civ.Ancient != AncientNone && !civ.HasUnit(id) {
 		if a := ancAltFor(civ, id); a != 0 {
@@ -1511,7 +1521,12 @@ func (m *Mission) run(g *Game, acts []ScnAct) {
 				continue
 			}
 			pos := regionAt(n, arg(a.Args, 2))
-			for k := range bldKinds(arg(a.Args, 1)) {
+			// Objectives count both tower types. Ancient placements create one watchtower.
+			kinds := bldKinds(arg(a.Args, 1))
+			if g.P[pid].Civ.ancientArms() {
+				delete(kinds, BBombard)
+			}
+			for k := range kinds {
 				g.placeNear(pid, k, int(pos.X), int(pos.Y), 0, 6, true)
 			}
 		case "wallline":
@@ -1560,10 +1575,12 @@ func (m *Mission) humanCenter(g *Game) fpt {
 
 // convertOwner: 주인을 바꾼다(합류한 세력의 유닛·건물)
 func (g *Game) convertOwner(e *Ent, to int) {
+	g.cancelAncientTransferOrders(e, to)
 	if e.T == EBuilding {
 		g.occupy(e, false)
 	}
 	e.Owner = to
+	g.restoreAncientArms(e)
 	p := g.P[to]
 	if e.T == EUnit {
 		e.St = entStats(p, e)

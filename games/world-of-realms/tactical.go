@@ -323,8 +323,12 @@ func (g *Game) tacSyncLines(p *Player) {
 		if p.Age >= 2 && p.Civ.HasTech(96028) && !p.Techs[96028] {
 			g.researchDone(p, QItem{Tech: 96028})
 		}
-		if p.Age >= 3 && p.Civ.HasTech(47) && !p.Techs[47] {
-			g.researchDone(p, QItem{Tech: 47})
+		id := 47
+		if p.Civ.ancientArms() {
+			id = techArrowheads
+		}
+		if p.Age >= 3 && p.Civ.HasTech(id) && !p.Techs[id] {
+			g.researchDone(p, QItem{Tech: id})
 		}
 	}
 	if changed {
@@ -1108,6 +1112,7 @@ func (g *Game) tacLoadBldStats(e *Ent) *Stats {
 
 func (g *Game) tacLoadDone() {
 	if g.Tac != nil {
+		g.restoreAncientSquads()
 		g.tacRefreshSquads()
 	}
 }

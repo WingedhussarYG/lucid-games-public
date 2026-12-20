@@ -259,6 +259,9 @@ func LoadGameFrom(file string) (*Game, error) {
 	migrateSave57(&sg)
 	restrictSettings55(&sg.S)
 	if sg.HasCamp {
+		if sg.CI >= 0 && sg.CI < len(campData) && campData[sg.CI].Cont == ancientCont {
+			sg.S.Ancient = true
+		}
 		sg.S.Sandbox = false
 		sg.S.AllTech = false
 	}
@@ -383,6 +386,7 @@ func LoadGameFrom(file string) (*Game, error) {
 			e.St = buildingStats(g.P[e.Owner], e.BK)
 			e.St = g.tacLoadBldStats(e) // [전술 전투 2/3] 본부·방어탑 능력치(기존 모드는 그대로)
 		}
+		g.restoreAncientArms(e)
 	}
 	g.nextID = sg.NextID
 	g.Time, g.ModeT = sg.Time, sg.Time
@@ -422,6 +426,7 @@ func LoadGameFrom(file string) (*Game, error) {
 			m.facAt = append(m.facAt, fpt{float64(g.Map.W) / 2, float64(g.Map.H) / 2})
 		}
 		g.S.Campaign, g.Script = m, m
+		applyCampaignHeritage(g, m)
 		if sg.RulesRevision < 61 {
 			m.repairCampaignSave(g)
 		}

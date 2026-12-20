@@ -60,6 +60,11 @@ func TestStandardNoAncient(t *testing.T) {
 		for _, l := range LinesFor(playerCiv(c, false, true)) {
 			for _, tier := range l.Tiers {
 				id := tier[0]
+				assertAncientUnit(t, c.Key, id)
+				// Commanders have separate campaign IDs outside the ancient troop range.
+				if land, sea := commanderIDs(c); l.Hero && (id == land || id == sea) && c.HasUnit(id) {
+					continue
+				}
 				if allowedLegacyAncient57(c, id) {
 					continue
 				}
@@ -128,5 +133,5 @@ func allowedLegacyAncient57(c *CivData, id int) bool {
 			return true
 		}
 	}
-	return inInts([]int{1793, 1795, 1942, 1948, 1944, 1946, 2626, 2627, 2628, 546, 441, 1105, 548, 532, 1104, 527, 528}, id)
+	return inInts([]int{1793, 1795, 1942, 1948, 1944, 1946, 2626, 2627, 2628, 546, 441, 1105, 548, 532}, id)
 }

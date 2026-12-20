@@ -940,7 +940,8 @@ func (g *Game) fire(e *Ent, t *Ent) {
 	}
 	n := 1 + e.St.ExtraProj
 	k := projKind(e.U)
-	g.snd(shootSnd(e.U, k), e.X, e.Y, e.Owner)
+	visible := serviceShot(g.P[e.Owner].Civ, e.U, k)
+	g.snd(shootSnd(e.U, visible), e.X, e.Y, e.Owner)
 	if k == 6 {
 		// 포구 연기: 배 옆에서 목표 쪽으로 잠깐 피어오른다
 		a := math.Atan2(t.CY()-e.Y, t.CX()-e.X)
@@ -948,6 +949,8 @@ func (g *Game) fire(e *Ent, t *Ent) {
 	}
 	for i := 0; i < n; i++ {
 		g.launch(e.Owner, e.ID, e.St, e.X, e.Y, 0.5, t, k, e.St.Blast)
+		// Preserve flight time, aim and damage. Only presentation changes.
+		g.Proj[len(g.Proj)-1].Kind = visible
 		if k == 5 && (e.U.Int == "HWACHA" || e.U.Int == "HHWACHA") {
 			// 신기전: 차례로 날아가며 넓게 흩어진다
 			p := g.Proj[len(g.Proj)-1]
@@ -1837,8 +1840,12 @@ func (g *Game) convertStep(e *Ent, dt float64) {
 			return
 		}
 		old := t.Owner
-		t.Owner = e.Owner
-		t.St = g.P[e.Owner].Stats(t.U)
+		if t.T == EBuilding || g.P[e.Owner].Civ.ancientArms() {
+			g.convertOwner(t, e.Owner)
+		} else {
+			t.Owner = e.Owner
+			t.St = g.P[e.Owner].Stats(t.U)
+		}
 		t.Ord = OIdle
 		t.Sel = false
 		g.FX = append(g.FX, &FX{X: t.X, Y: t.Y, Z: 1, Dur: 1.5, Kind: 2, Text: "개종!", Col: g.P[e.Owner].Color})
@@ -2081,6 +2088,9 @@ func (g *Game) CmdBuild(e *Ent, b *Ent) {
 
 // CanPlace: 건물을 놓을 수 있는지 확인한다.
 func (g *Game) CanPlace(p *Player, k BKind, x, y int) bool {
+	if k == BBombard && p.Civ.ancientArms() {
+		return false
+	}
 	if isGateK(k) {
 		return g.CanPlaceGate(p, k, x, y, 0)
 	}

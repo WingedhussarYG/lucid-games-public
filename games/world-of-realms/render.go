@@ -254,15 +254,16 @@ func Fragment(dstPos vec4, srcPos vec2, color vec4) vec4 {
 `
 
 type sprKey struct {
-	k    uint8 // 0 유닛, 1 건물, 2 자연, 3 아이콘
-	id   int32
-	civ  int16
-	col  int8
-	dir  int8
-	anim int8
-	fr   int8
-	age  int8
-	zb   int8
+	period int16 // keep cached models from a different campaign year separate
+	k      uint8 // 0 유닛, 1 건물, 2 자연, 3 아이콘
+	id     int32
+	civ    int16
+	col    int8
+	dir    int8
+	anim   int8
+	fr     int8
+	age    int8
+	zb     int8
 }
 
 var zoomBuckets = []float64{0.4, 0.5, 0.625, 0.75, 0.875, 1, 1.125, 1.25, 1.4, 1.6, 1.8, 2, 2.25, 2.5, 2.8, 3.2, 3.6, 4, 4.5, 5}
@@ -515,9 +516,12 @@ func (r *Renderer) unitSprite(g *Game, e *Ent, zb int) (*Sprite, bool) {
 		anim = 3
 	}
 	d, mir := dir16(e.Dir)
-	k := sprKey{k: 0, id: int32(e.U.ID), civ: int16(p.Civ.Index), col: int8(p.ColorIdx), dir: d, anim: anim, fr: fr, zb: int8(zb)}
+	k := sprKey{k: 0, period: int16(p.Civ.heritageYear), id: int32(e.U.ID), civ: int16(p.Civ.Index), col: int8(p.ColorIdx), dir: d, anim: anim, fr: fr, zb: int8(zb)}
+	variant := fieldVariantFor(g, e, p)
+	variant = missionFreightVariant(g, e, variant)
+	k.age = int8(variant) // 유닛 캐시에서만 사용. 연구·시대·진영에 따라 장비가 달라진다.
 	s := r.sprite(k, func() *Mesh {
-		return unitMesh(e.U, p.Civ, p.Color, float64(d)*math.Pi/8, int(anim), int(fr))
+		return fieldUnitMesh(e.U, p.Civ, p.Color, float64(d)*math.Pi/8, int(anim), int(fr), variant)
 	}, false)
 	if s == nil {
 		// 아직 못 그린 동작은 서 있는 모습으로 대신한다
@@ -594,7 +598,8 @@ func (r *Renderer) bldSprite(g *Game, e *Ent, zb int) *Sprite {
 	// 시대가 오르면 이미 지은 건물도 모두 새 시대 모습으로 바뀐다(주인의 지금 시대로 그린다)
 	age := p.Age
 	v := bldVariant(g, e)
-	k := sprKey{k: 1, id: int32(e.BK) | int32(v)<<8, civ: int16(p.Civ.Index), col: int8(p.ColorIdx), age: int8(age), zb: int8(zb)}
+	role := buildingArtRole(e)
+	k := sprKey{k: 1, period: int16(p.Civ.heritageYear), dir: role, id: int32(e.BK) | int32(v)<<8, civ: int16(p.Civ.Index), col: int8(p.ColorIdx), age: int8(age), zb: int8(zb)}
 	if e.BK == BDock && civVariant(p.Civ, BDock) == bHarbor {
 		k.id |= 1 << 24 // 같은 시대에 제해권을 연구해도 선착장 스프라이트를 다시 만든다.
 	}
@@ -605,16 +610,18 @@ func (r *Renderer) bldSprite(g *Game, e *Ent, zb int) *Sprite {
 		k.anim = int8(stage + 1)
 		fw, fh := e.fw(), e.fh()
 		return r.sprite(k, func() *Mesh {
-			return constructionMesh(buildingMeshV(bk, p.Civ, p.Color, age, v), bk, styleOf(p.Civ), fw, fh, stage)
+			return constructionMesh(roleBuildingMesh(bk, p.Civ, p.Color, age, v, role), bk, styleOf(p.Civ), fw, fh, stage)
 		}, true)
 	}
-	return r.sprite(k, func() *Mesh { return buildingMeshV(bk, p.Civ, p.Color, age, v) }, true)
+	return r.sprite(k, func() *Mesh { return roleBuildingMesh(bk, p.Civ, p.Color, age, v, role) }, true)
 }
 
 // bldVariant: 성벽 이음새·성문 방향과 열림 등 모양 변형
 func bldVariant(g *Game, e *Ent) int {
 	p := g.P[e.Owner]
 	switch {
+	case e.BK == BHouse:
+		return heritageHouseVariant(g, e, p.Civ)
 	case e.BK == BPasture:
 		return pastureAnimals(e)
 	case isWallK(e.BK):
@@ -1115,6 +1122,9 @@ func (r *Renderer) drawProjectile(dst *ebiten.Image, p *Projectile) {
 	}
 	sx, sy := r.ToScreen(p.X, p.Y, p.Z)
 	switch p.Kind {
+	case 4: // burning oil jar, without the rocket trail
+		vector.FillCircle(dst, float32(sx), float32(sy), float32(2.4*r.S), color.NRGBA{123, 63, 25, 255}, true)
+		vector.FillCircle(dst, float32(sx), float32(sy-1.7*r.S), float32(1.9*r.S), color.NRGBA{255, 161, 35, 255}, true)
 	case 5:
 		// 신기전: 불꼬리와 연기 줄
 		f := math.Max(0, p.T/p.Dur-0.08)

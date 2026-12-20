@@ -7,6 +7,7 @@ var teamUnits = map[string][]int{}
 // playerCiv: 나라 데이터 복제. allTech면 다른 나라의 고유 유닛·고유 기술을 뺀 모든 유닛·기술·건물을 쓸 수 있다.
 func playerCiv(c *CivData, allTech, ancient bool) *CivData {
 	n := *c
+	n.ancientBattle = ancient
 	describeCiv58(&n)
 	n.unitSet, n.techSet, n.bldSet = map[int]bool{}, map[int]bool{}, map[int]bool{}
 	for k, v := range c.unitSet {
@@ -87,6 +88,7 @@ func playerCiv(c *CivData, allTech, ancient bool) *CivData {
 	}
 	// 항구는 제해권을 연구해야 선착장을 대체한다. 문명 목록에 있다는 이유로 미리 지급하지 않는다.
 	delete(n.bldSet, bHarbor)
+	n.filterAncientArms()
 	return &n
 }
 
@@ -112,5 +114,6 @@ func (g *Game) refreshTeamUnits() {
 				}
 			}
 		}
+		p.Civ.filterAncientArms()
 	}
 }

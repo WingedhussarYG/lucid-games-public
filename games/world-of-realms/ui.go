@@ -477,6 +477,7 @@ type iconKey struct {
 
 func (u *UI) unitIcon(id int, civ *CivData, col int, size float64) *ebiten.Image {
 	k := iconKey{0, id, civ.Index, col, int(size)}
+	k.civ |= heritageIconVariant(civ) << 14
 	if im, ok := u.icons[k]; ok {
 		return im
 	}
@@ -491,6 +492,7 @@ func (u *UI) unitIcon(id int, civ *CivData, col int, size float64) *ebiten.Image
 
 func (u *UI) bldIcon(bk BKind, civ *CivData, col, age int, size float64) *ebiten.Image {
 	k := iconKey{1, int(bk)*10 + age, civ.Index, col, int(size)}
+	k.id |= heritageIconVariant(civ) << 10
 	if bk == BDock && civVariant(civ, BDock) == bHarbor {
 		k.id |= 1 << 24
 	}

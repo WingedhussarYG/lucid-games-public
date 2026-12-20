@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"os"
 	"sort"
+	"strings"
 	"testing"
 )
 
@@ -53,15 +54,26 @@ func wdFields(c *CivData) []int {
 }
 
 func wdBldName(c *CivData, k BKind) string {
-	if c.Ancient != AncientNone {
-		if n, ok := ancBldNames[k]; ok {
-			return n
+	return bldNameFor(&Player{Civ: c}, k)
+}
+
+// Unit numbers and base stats are shared. Keep the few owner-specific names
+// and descriptions on the roster, including changes in dated campaigns.
+func wdForms(c, base *CivData, ids map[int]bool) wd {
+	forms := wd{}
+	for id := range ids {
+		if u := GD.Units[id]; u != nil {
+			name, desc := serviceName(c, u), unitDescForArms(c, u)
+			if name != serviceName(base, u) || desc != unitDescForArms(base, u) {
+				forms[itoa(id)] = wd{"name": name, "desc": desc}
+			}
 		}
 	}
-	if n := variantName(c, k); n != "" {
-		return n
-	}
-	return k.Name()
+	return forms
+}
+
+func wdCaption(c *CivData) string {
+	return strings.TrimPrefix(heritageCaption(c), " · ")
 }
 
 func TestWikiDump(t *testing.T) {
@@ -70,6 +82,8 @@ func TestWikiDump(t *testing.T) {
 		t.Skip("set WIKI_DUMP")
 	}
 	out := wd{"title": gameTitle, "ages": GD.Ages, "ancientAges": ancientAges, "help": helpLines}
+	out["ancientRules"] = wd{"roster": ancientRosterTip, "reserves": ancientReserveMessage, "archery": techArrowheads,
+		"blockedResearch": []int{47, 64}, "blockedBuilding": int(BBombard)}
 	var extra []string
 	if p := os.Getenv("WIKI_EXTRA"); p != "" {
 		if b, err := os.ReadFile(p); err == nil {
@@ -80,7 +94,14 @@ func TestWikiDump(t *testing.T) {
 	usedUnits := map[int]bool{}
 	civNames := map[string]bool{}
 	var civs []wd
-	for _, c := range GD.Civs {
+	rosters := map[string]*CivData{}
+	rosterIDs := map[string]map[int]bool{}
+	uniqueTechs := map[int]TechDef{}
+	for _, stock := range GD.Civs {
+		c := playerCiv(stock, false, stock.Ancient == AncientOnly)
+		rosters[c.Key] = c
+		idsForCiv := map[int]bool{}
+		rosterIDs[c.Key] = idsForCiv
 		civNames[c.Name] = true
 		var lines []wd
 		for _, l := range LinesFor(c) {
@@ -92,20 +113,22 @@ func TestWikiDump(t *testing.T) {
 				} else {
 					ups = append(ups, 0)
 				}
-				usedUnits[tr[0]] = true
+				idsForCiv[tr[0]] = true
 			}
 			lines = append(lines, wd{"key": l.Key, "bld": int(l.Bld), "bldName": wdBldName(c, l.Bld), "ids": ids, "ups": ups, "ages": l.Ages, "hero": l.Hero})
 		}
 		var uu []wd
 		for _, x := range c.UU {
 			uu = append(uu, wd{"id": x.ID, "elite": x.Elite, "name": x.Name, "kind": x.Kind})
-			usedUnits[x.ID] = true
+			idsForCiv[x.ID] = true
 			if x.Elite != 0 {
-				usedUnits[x.Elite] = true
+				idsForCiv[x.Elite] = true
 			}
 		}
 		var ut []wd
-		for _, x := range c.UT {
+		for i, x := range c.UT {
+			age := researchAge55(&Player{Civ: c}, TechDef{ID: x.ID, Age: 2 + i})
+			uniqueTechs[x.ID] = TechDef{ID: x.ID, Bld: BCastle, Age: age}
 			ut = append(ut, wd{"id": x.ID, "name": x.Name, "effect": x.Effect})
 		}
 		var blds []wd
@@ -121,20 +144,28 @@ func TestWikiDump(t *testing.T) {
 			}
 		}
 		sort.Ints(techs)
+		idsForCiv[publicCommanders[c.Key]] = true
+		if publicAdmirals[c.Key] != 0 {
+			idsForCiv[publicAdmirals[c.Key]] = true
+		}
+		for id := range idsForCiv {
+			usedUnits[id] = true
+		}
 		civs = append(civs, wd{"key": c.Key, "name": c.Name, "ancient": c.Ancient, "type": c.Type, "bonuses": c.Bonuses, "team": c.Team,
 			"uu": uu, "ut": ut, "wonder": c.Wonder.Name, "fields": wdFields(c), "lines": lines, "blds": blds, "techs": techs,
+			"wonderNote": wdCaption(c), "forms": wdForms(c, nil, idsForCiv),
 			"commander": publicCommanders[c.Key], "admiral": publicAdmirals[c.Key]})
-		usedUnits[publicCommanders[c.Key]] = true
-		if publicAdmirals[c.Key] != 0 {
-			usedUnits[publicAdmirals[c.Key]] = true
-		}
 	}
 	out["civs"] = civs
 
 	units := wd{}
 	for id := range usedUnits {
 		if u := GD.Units[id]; u != nil {
-			units[itoa(id)] = wdUnit(u)
+			rec := wdUnit(u)
+			if ancientReplacement(id) != 0 {
+				rec["regularOnly"] = true
+			}
+			units[itoa(id)] = rec
 		}
 	}
 	out["units"] = units
@@ -165,10 +196,20 @@ func TestWikiDump(t *testing.T) {
 	techs := wd{}
 	for id, td := range GD.Techs {
 		e := wd{"id": id, "name": techName(id), "desc": td.Desc, "cost": wdCost(td.Cost), "time": td.Time}
-		if d := techByID[id]; d != nil {
+		d := techByID[id]
+		if unique, ok := uniqueTechs[id]; ok {
+			d = &unique
+		}
+		if d != nil {
 			e["bld"] = d.Bld.Name()
+			if n := ancBldNames[d.Bld]; n != "" {
+				e["ancBld"] = n
+			}
 			e["age"] = d.Age
 			e["req"] = d.Req
+		}
+		if id >= 101 && id <= 103 {
+			e["ancName"] = ancientAges[id-100]
 		}
 		techs[itoa(id)] = e
 	}
@@ -239,8 +280,31 @@ func TestWikiDump(t *testing.T) {
 				civName = cv.Name
 				civNames[cv.Name] = true
 			}
-			ms = append(ms, wd{"title": m.Title, "year": m.Year, "civ": m.Civ, "civName": civName, "brief": m.Brief, "guide": m.Guide,
-				"map": m.Map, "size": m.Size, "age": m.StartAge, "obj": objs, "allies": allies, "enemies": enemies, "neutrals": neutrals})
+			rec := wd{"title": m.Title, "year": m.Year, "civ": m.Civ, "civName": civName, "brief": m.Brief, "guide": m.Guide,
+				"map": m.Map, "size": m.Size, "age": m.StartAge, "obj": objs, "allies": allies, "enemies": enemies, "neutrals": neutrals}
+			if stock := GD.CivByKey[m.Civ]; stock != nil {
+				base := rosters[stock.Key]
+				p := &Player{Civ: base}
+				ids := rosterIDs[stock.Key]
+				if m.Ancient && !base.ancientArms() {
+					// Several ancient campaigns convert a standard civilisation.
+					// Look up its campaign roster after the era substitution.
+					p.Civ = playerCiv(stock, false, true)
+					ids = p.Civ.unitSet
+					if p.Civ.Name != base.Name {
+						rec["periodCivName"] = p.Civ.Name
+						civNames[p.Civ.Name] = true
+					}
+				}
+				applyCampaignHeritage(&Game{P: []*Player{p}}, m)
+				if p.Civ.Wonder.Name != base.Wonder.Name || wdCaption(p.Civ) != wdCaption(base) {
+					rec["wonder"], rec["wonderNote"] = p.Civ.Wonder.Name, wdCaption(p.Civ)
+				}
+				if forms := wdForms(p.Civ, base, ids); len(forms) > 0 {
+					rec["forms"] = forms
+				}
+			}
+			ms = append(ms, rec)
 		}
 		civName := ""
 		if cv := GD.CivByKey[c.Civ]; cv != nil {

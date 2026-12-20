@@ -102,17 +102,18 @@ type CivUT struct {
 }
 
 type CivData struct {
-	Index   int
-	Key     string   `json:"key"`
-	Name    string   `json:"name"`
-	DLC     string   `json:"dlc"`
-	Type    string   `json:"type"`
-	Bonuses []string `json:"bonuses"`
-	Team    string   `json:"team"`
-	UU      []CivUU  `json:"uu"`
-	UT      []CivUT  `json:"ut"`
-	Art     string   `json:"art"`
-	Wonder  struct {
+	heritageYear int // per-match period for the art and captions
+	Index        int
+	Key          string   `json:"key"`
+	Name         string   `json:"name"`
+	DLC          string   `json:"dlc"`
+	Type         string   `json:"type"`
+	Bonuses      []string `json:"bonuses"`
+	Team         string   `json:"team"`
+	UU           []CivUU  `json:"uu"`
+	UT           []CivUT  `json:"ut"`
+	Art          string   `json:"art"`
+	Wonder       struct {
 		Name     string `json:"name"`
 		Recipe   string `json:"recipe"`
 		Verified bool   `json:"verified"`
@@ -126,14 +127,21 @@ type CivData struct {
 	// civilisation's rules apply; ModKey is its own id in setups and saves.
 	ModKey string `json:"-"`
 
-	unitSet map[int]bool
-	techSet map[int]bool
-	bldSet  map[int]bool
+	ancientBattle bool // player copy, distinct from AncientBoth in the catalogue
+	unitSet       map[int]bool
+	techSet       map[int]bool
+	bldSet        map[int]bool
 }
 
-func (c *CivData) HasUnit(id int) bool     { return c.unitSet[id] }
-func (c *CivData) HasTech(id int) bool     { return c.techSet[id] }
-func (c *CivData) HasBuilding(id int) bool { return c.bldSet[id] }
+func (c *CivData) HasUnit(id int) bool {
+	return c.unitSet[id] && (!c.ancientArms() || ancientReplacement(id) == 0)
+}
+func (c *CivData) HasTech(id int) bool {
+	return c.techSet[id] && (!c.ancientArms() || id != 47 && id != 64)
+}
+func (c *CivData) HasBuilding(id int) bool {
+	return c.bldSet[id] && (id != 236 || !c.ancientArms())
+}
 
 func (c *CivData) IsUU(id int) bool {
 	for _, u := range c.UU {
@@ -222,8 +230,11 @@ func loadGameData() {
 	addRevision57()
 	addRevision58()
 	addRevision60()
+	configureHeritage()
+	describeFieldEquipment()
 	configurePublicResearch()
 	addPublicCommanders()
+	prepareAncientArms()
 }
 
 func civKeysSorted() []string {

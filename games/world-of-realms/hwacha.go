@@ -2,7 +2,7 @@ package main
 
 import "math"
 
-// 신기전 화차: 동아시아 문명은 망고넬 투석기·아너저 투석기 대신 수레에 실은 로켓 화살 발사틀을 쓴다.
+// 동아시아 일제 사격 병기. 같은 전투 계통이지만 조선만 신기전 발사틀을 쓴다.
 // 한 번에 신기전 여러 발을 차례로 쏘아 넓게 흩뿌리며, 모인 보병·궁수에 강하고 건물에는 약하다.
 
 const (
@@ -54,6 +54,16 @@ func hwachaVolley(u *UnitData) int {
 
 // hwachaMesh: 두 바퀴 수레 위에 비스듬히 세운 신기전 발사틀(구멍마다 화살촉이 보인다).
 func hwachaMesh(m *Mesh, st *ArtStyle, pc RGB, anim float64, tier int) {
+	switch st.Civ {
+	case "khitan_liao":
+		liaoThrower(m, st, pc, anim, tier)
+		return
+	case "haedong":
+		// 조선형은 아래에서 그린다. 고려 임무는 fieldUnitMesh에서 분기한다.
+	default:
+		volleyBowCart(m, st, pc, anim, tier)
+		return
+	}
 	wood := hexc(0x7a5634)
 	dark := wood.Scale(0.7)
 	iron := hexc(0x4a4a4e)

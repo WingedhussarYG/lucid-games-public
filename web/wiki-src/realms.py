@@ -45,13 +45,14 @@ FACTS = [
 
 MIL_WORDS = ['공격', '방어', '체력', '사거리', '보병', '궁병', '궁수', '기병', '기마', '공성', '군함', '전함', '코끼리', '낙타', '창병', '화약',
              '망루', '성벽', '요새', '전투', '수군', '함선', '전차', '투석']
-GUN_KEYS = {'matchlock', 'siegegun', 'cannonsailer'}
 CIV_SLUG = {0: 'wor-civs', 1: 'wor-civs-ancient'}
 
 
 class Model:
     def __init__(self, data, report):
         d = self.d = data['realms']
+        self.version = data.get('realms_version', '')
+        self.rules = d.get('ancientRules', {})
         self.tac = data.get('realms_tac')
         self.cheat = data.get('realms_cheat')
         self.tc = data.get('tac_consts')
@@ -66,9 +67,25 @@ class Model:
         self.maps = {m['key']: m for m in d['maps']}          # every map, for looking up names (campaigns use older ones)
         self.pick = [m for m in d['maps'] if not m.get('legacy')]   # the maps the setup screen lists
         self.used = collections.Counter()
+        self.forms = collections.defaultdict(list)
+        self.campaign_forms = collections.defaultdict(dict)
+        for campaign in d['campaigns']:
+            for mission in campaign['ms']:
+                for uid, form in mission.get('forms', {}).items():
+                    key = (form['name'], form['desc'])
+                    campaigns = self.campaign_forms[int(uid)].setdefault(key, [])
+                    if campaign['name'] not in campaigns:
+                        campaigns.append(campaign['name'])
+        self.research = [set(), set()]
+        self.buildings = [set(), set()]
         self.up = {}
         ups = {int(k): v for k, v in d.get('upgrades', {}).items()}
         for c in self.civs:
+            pool = int(bool(c['ancient']))
+            self.research[pool].update(c['techs'])
+            self.buildings[pool].update(b['k'] for b in c['blds'])
+            for uid, form in c.get('forms', {}).items():
+                self.forms[int(uid)].append((c, form))
             ids = set()
             for l in c['lines']:
                 ids.update(l['ids'])
@@ -118,7 +135,8 @@ class Model:
         t, k = ctx.t, self.counts
         return [(t('n_civs'), esc(t('n_civs_v', n=k['civilisations'], a=k['general'], b=k['ancient_only']))),
                 (t('n_units'), str(k['units'])), (t('n_modes'), str(k['modes'])),
-                (t('n_camps'), esc(t('n_camps_v', n=k['campaigns'], m=k['missions']))), (t('n_maps'), str(k['maps']))]
+                (t('n_camps'), esc(t('n_camps_v', n=k['campaigns'], m=k['missions']))), (t('n_maps'), str(k['maps'])),
+                (t('version'), esc(self.version))]
 
 
 # ---------------------------------------------------------------- helpers
@@ -126,11 +144,51 @@ def G(ctx, s):
     return ctx.g(GAME, s)
 
 
-def ulink(ctx, M, uid, text=None):
+def uname(ctx, M, uid, owner=None):
+    form = (owner or {}).get('forms', {}).get(str(uid), M.U[uid])
+    return G(ctx, form['name'])
+
+
+def ulink(ctx, M, uid, owner=None):
     u = M.U.get(uid)
     if not u:
         return ''
-    return '<a href="wor-ref.html#u-%d">%s</a>' % (uid, esc(text or G(ctx, u['name'])))
+    return '<a href="wor-ref.html#u-%d">%s</a>' % (uid, esc(uname(ctx, M, uid, owner)))
+
+
+def wonder(ctx, record):
+    text = esc(G(ctx, record['wonder']))
+    if record.get('wonderNote'):
+        text += ' <small>· %s</small>' % esc(G(ctx, record['wonderNote']))
+    return text
+
+
+def research_site(ctx, M, tech):
+    """Show the building and age as each applicable pool sees them."""
+    if not tech.get('bld'):
+        return '', ''
+    tid = tech['id']
+    sites, ages = [], []
+    if tid in M.research[0]:
+        sites.append(tech['bld'])
+        ages.append(M.d['ages'][tech['age']])
+    if tid in M.research[1]:
+        sites.append(tech.get('ancBld', tech['bld']))
+        ages.append(M.d['ancientAges'][tech['age']])
+    return tuple(' / '.join(esc(G(ctx, s)) for s in dict.fromkeys(items)) for items in (sites, ages))
+
+
+def ancient_rules(ctx, M):
+    if not M.rules:
+        return ''
+    tid = M.rules['archery']
+    tech = M.T[tid]
+    site, age = research_site(ctx, M, tech)
+    blocked = [G(ctx, M.T[i]['name']) for i in M.rules['blockedResearch']]
+    blocked.append(G(ctx, M.B[M.rules['blockedBuilding']]['name']))
+    return kv([(ctx.t('research'), '%s · %s · <a href="wor-ref.html#t-%d">%s</a> — %s' % (
+        age, site, tid, esc(G(ctx, tech['name'])), esc(G(ctx, tech['desc'])))),
+        (ctx.t('wor_no_ancient'), esc(ctx.join(blocked)))])
 
 
 def cost(ctx, c):
@@ -188,7 +246,12 @@ def overview(ctx, M):
     sec('controls', t('controls'))
     b.append(p(esc(t('controls_note')), 'note'))
     b.append(ul(esc(G(ctx, x)) for x in d['help']))
-    cheat_section(ctx, M.cheat, sec, b)
+    cheats = M.cheat
+    if M.rules and cheats:
+        intro = dict(cheats.get('intro') or {})
+        intro[ctx.lang] = (intro.get(ctx.lang, '') + ' ' + G(ctx, M.rules['reserves'])).strip()
+        cheats = dict(cheats, intro=intro)
+    cheat_section(ctx, cheats, sec, b)
     sec('research', t('research'))
     b.append(p(esc(t('studies_note'))))
     prim, seco = collections.Counter(c['fields'][0] for c in M.civs), collections.Counter(c['fields'][1] for c in M.civs)
@@ -198,8 +261,9 @@ def overview(ctx, M):
         if not tk:
             continue
         f = s['field']
+        site, age = research_site(ctx, M, tk)
         rows.append(([esc(t('field%d' % f)) if f < 5 else str(f), str(s['stage'] + 1), esc(G(ctx, tk['name'])), esc(G(ctx, tk['desc'])),
-                      cost(ctx, tk['cost']), ctx.num(tk['time']), esc(G(ctx, s['bld'])), esc(G(ctx, d['ages'][s['age']])),
+                      cost(ctx, tk['cost']), ctx.num(tk['time']), site, age,
                       '—' if f == 0 else '%d / %d' % (prim[f], seco[f])], 'class="it"'))
     b.append(table([t('field'), t('step'), t('name'), t('effect'), t('cost'), t('time'), t('built_at'), t('age'), t('civ_count')], rows, num=(5,)))
     sec('commanders', t('commanders'))
@@ -237,7 +301,7 @@ def civ_notes(ctx, M, c, pi):
         u0 = M.U.get(l['ids'][0])
         if not u0 or u0['cat'] in ('villager', 'herdable', 'other') or u0['atk'] <= 0 or st['max'][k] < 2:
             continue
-        last = G(ctx, M.U[l['ids'][-1]]['name'])
+        last = uname(ctx, M, l['ids'][-1], c)
         if len(l['ids']) >= st['max'][k]:
             full.append(last)
         elif len(l['ids']) < st['med'][k]:
@@ -252,7 +316,7 @@ def civ_notes(ctx, M, c, pi):
     uus = []
     for l in c['lines']:
         if l['key'].startswith('uu:') and l['ids'][0] in M.U:
-            uus.append('%s — %s, %s' % (G(ctx, M.U[l['ids'][0]]['name']), G(ctx, l['bldName']), t('from_age', age=G(ctx, age_names(M, c)[l['ages'][0]]))))
+            uus.append('%s — %s, %s' % (uname(ctx, M, l['ids'][0], c), G(ctx, l['bldName']), t('from_age', age=G(ctx, age_names(M, c)[l['ages'][0]]))))
     if uus:
         notes.append(t('h_uu', x='; '.join(uus)))
     nv = M.navy(c)
@@ -263,7 +327,9 @@ def civ_notes(ctx, M, c, pi):
     guns = []
     for l in c['lines']:
         u = M.U.get(l['ids'][-1])
-        if u and (u['cat'] == 'gunner' or l['key'] in GUN_KEYS):
+        # The Hunnic oil boats and East Asian crossbows share a base ID
+        # with gunpowder equipment, but carry a different weapon in service.
+        if u and u.get('regularOnly') and str(u['id']) not in c.get('forms', {}):
             guns.append(G(ctx, u['name']))
     if not c['ancient']:
         notes.append(t('h_gun', x=ctx.join(guns)) if guns else t('h_nogun'))
@@ -276,15 +342,15 @@ def civ_card(ctx, M, c, pi):
     name = G(ctx, c['name'])
     out = ['<section class="card it" id="c-%s"><h2>%s <small>%s</small></h2>' % (esc(c['key']), esc(name), esc(G(ctx, c['type'])))]
     rows = [(t('bonuses'), ul(esc(G(ctx, x)) for x in c['bonuses'] or [])), (t('team_bonus'), esc(G(ctx, c['team']))),
-            (gname(ctx, '대기념물', 'wonder'), esc(G(ctx, c['wonder'])))]
+            (gname(ctx, '대기념물', 'wonder'), wonder(ctx, c))]
     uu = []
     for x in c['uu'] or []:
         u = M.U.get(x['id'])
         if not u:
             continue
-        s = '%s <small>(%s)</small> — %s' % (ulink(ctx, M, x['id']), esc(G(ctx, x['kind'])), statline(ctx, u))
+        s = '%s <small>(%s)</small> — %s' % (ulink(ctx, M, x['id'], c), esc(G(ctx, x['kind'])), statline(ctx, u))
         if x.get('elite') and x['elite'] in M.U:
-            s += ' → ' + ulink(ctx, M, x['elite'])
+            s += ' → ' + ulink(ctx, M, x['elite'], c)
         uu.append(s)
     if uu:
         rows.append((t('uu'), ul(uu)))
@@ -292,7 +358,7 @@ def civ_card(ctx, M, c, pi):
         rows.append((t('ut'), ul('<b>%s</b>: %s' % (esc(G(ctx, x['name'])), esc(G(ctx, x['effect']))) for x in c['ut'])))
     for key in ('commander', 'admiral'):
         if c.get(key) and c[key] in M.U:
-            rows.append((t(key), '%s — %s' % (ulink(ctx, M, c[key]), statline(ctx, M.U[c[key]]))))
+            rows.append((t(key), '%s — %s' % (ulink(ctx, M, c[key], c), statline(ctx, M.U[c[key]]))))
     f = c.get('fields') or []
     if len(f) == 2:
         rows.append((t('fields'), esc(t('fields_v', a=t('field%d' % f[0]), b=t('field%d' % f[1])))))
@@ -302,13 +368,14 @@ def civ_card(ctx, M, c, pi):
     out.append(kv(rows))
     by = collections.OrderedDict()
     for l in c['lines']:
-        chain = ' → '.join('%s <small>(%s)</small>' % (ulink(ctx, M, uid), esc(G(ctx, ages[a]))) for uid, a in zip(l['ids'], l['ages']) if uid in M.U)
+        chain = ' → '.join('%s <small>(%s)</small>' % (ulink(ctx, M, uid, c), esc(G(ctx, ages[a]))) for uid, a in zip(l['ids'], l['ages']) if uid in M.U)
         by.setdefault(l['bldName'], []).append(chain)
     out.append('<details><summary>%s</summary><p class="note">%s</p>%s</details>' % (
         esc(t('roster')), esc(t('roster_note')), table([t('built_at'), t('roster')], [([esc(G(ctx, k)), '<br>'.join(v)], '') for k, v in by.items()])))
     out.append('<h4>%s</h4>%s' % (esc(t('howto')), ul(esc(x) for x in civ_notes(ctx, M, c, pi))))
     out.append('</section>')
     ctx.add_search(name, '%s · %s' % (ctx.titles[GAME], t('p_civs')), '%s.html#c-%s' % (CIV_SLUG[pi], c['key']))
+    ctx.add_search(G(ctx, c['wonder']), '%s · %s' % (name, t('wonder')), '%s.html#c-%s' % (CIV_SLUG[pi], c['key']))
     return ''.join(out)
 
 
@@ -316,8 +383,9 @@ def civs(ctx, M, pi):
     t = ctx.t
     pool = sorted(M.pools[pi], key=lambda c: G(ctx, c['name']))
     slug = CIV_SLUG[pi]
-    lead = esc(t('civs_pool_ancient' if pi else 'civs_pool_general', n=len(pool))) + ' ' + esc(t('civs_lead'))
-    body = [p(esc(t('howto_note')), 'note')]
+    intro = G(ctx, M.rules['roster']) if pi and M.rules else t('civs_pool_ancient' if pi else 'civs_pool_general', n=len(pool))
+    lead = esc(intro) + ' ' + esc(t('civs_lead'))
+    body = [ancient_rules(ctx, M) if pi else '', p(esc(t('howto_note')), 'note')]
     body += [civ_card(ctx, M, c, pi) for c in pool]
     toc = [('c-' + c['key'], G(ctx, c['name']), 2) for c in pool]
     ctx.page(slug, GAME, slug, t('p_civs_anc' if pi else 'p_civs'), lead, ''.join(body), toc=toc, filt=True)
@@ -371,7 +439,7 @@ def setup_table(ctx, M):
     sep = ' · '
     rows = [
         (g('플레이어'), esc(t('s_players_v')), ''),
-        (g('문명 묶음'), '%s (%d) · %s (%d)' % (g('일반'), len(M.pools[0]), g('고대 문명'), len(M.pools[1])), ''),
+        (g('문명 묶음'), '%s (%d) · %s (%d)' % (g('일반'), len(M.pools[0]), g('고대 문명'), len(M.pools[1])), g(M.rules.get('roster'))),
         (g('게임 모드'), sep.join(g(m['name']) for m in d['modes']), '<a href="#modes">%s</a>' % esc(t('modes'))),
         (g('지도'), esc(t('s_map_v', n=len(M.pick), cats=ctx.join(G(ctx, c) for c in s['mapCats']))), '<a href="wor-ref.html#maps">%s</a>' % esc(t('maps'))),
         (g('시작 위치'), sep.join([g('고정 (고른 원형 배치)'), g('고정 (역사 속 자리)'), g('무작위')]),
@@ -492,7 +560,8 @@ def tactical(ctx, M, toc):
                         seen.setdefault(x['id'], x)
         rows = []
         for uid, x in sorted(seen.items(), key=lambda e: (M.U[e[0]]['cat'], G(ctx, M.U[e[0]]['name']))):
-            rows.append(([ulink(ctx, M, uid), esc(catname(ctx, M.U[uid]['cat'])), str(x['size']), n(x['sec'])], 'class="it"'))
+            names = [ulink(ctx, M, uid)] + [ulink(ctx, M, uid, c) for c, _ in M.forms[uid]]
+            rows.append(([' / '.join(dict.fromkeys(names)), esc(catname(ctx, M.U[uid]['cat'])), str(x['size']), n(x['sec'])], 'class="it"'))
         out.append('<details class="m grp" id="tac-units"><summary>%s <small>%d</small></summary><p class="note">%s</p>%s</details>' % (
             esc(t('tac_units')), len(rows), esc(t('tac_units_note')), table([t('units'), t('kind'), t('tac_size'), t('time')], rows, num=(2, 3))))
     rows = [(['<code>%s</code>' % esc(a), n(v, 4)], 'class="it"') for a, v, _ in k('_order', [])]
@@ -591,10 +660,22 @@ def campaigns(ctx, M):
             for mi, m in enumerate(c['ms']):
                 title = G(ctx, m['title'])
                 mid = 'k-%d-%d' % (i, mi + 1)
-                ages = M.d['ancientAges'] if m['civ'] in M.anc else M.d['ages']
+                # The campaign selects the era, even for a civilisation
+                # originally drawn from the standard skirmish roster.
+                ages = M.d['ancientAges'] if cont == '고대 문명' else M.d['ages']
                 mp = ctx.atlas_link(GAME, 'm%d-%d' % (i + 1, mi + 1), G(ctx, M.maps[m['map']]['name'])) + ' · ' if m['map'] in M.maps else ''
-                info = [(t('civ'), esc(G(ctx, m['civName']))), (t('map'), mp + esc(t('s_side', n=m['size']))),
+                info = [(t('civ'), esc(G(ctx, m.get('periodCivName', m['civName'])))), (t('map'), mp + esc(t('s_side', n=m['size']))),
                         (t('start_age'), esc(G(ctx, ages[min(max(m['age'], 0), len(ages) - 1)])))]
+                if m.get('wonder'):
+                    info.append((t('wonder'), wonder(ctx, m)))
+                    ctx.add_search(G(ctx, m['wonder']), '%s · %s' % (name, title), '%s.html#%s' % (slug, mid))
+                if m.get('forms'):
+                    by_desc = collections.defaultdict(list)
+                    for uid, form in m['forms'].items():
+                        link = ulink(ctx, M, int(uid), m) or esc(G(ctx, form['name']))
+                        by_desc[form['desc']].append(link)
+                    info.append((t('units'), '<br>'.join(ctx.join(names) + ' — ' + esc(G(ctx, desc))
+                                                         for desc, names in by_desc.items())))
                 for key in ('allies', 'enemies', 'neutrals'):
                     if m.get(key):
                         info.append((t(key), ctx.join(esc(G(ctx, x)) for x in m[key])))
@@ -615,6 +696,30 @@ def campaigns(ctx, M):
 
 
 # ---------------------------------------------------------------- reference
+def unit_names(ctx, M, uid, u):
+    names = ['<b>%s</b>' % esc(G(ctx, u['name']))]
+    if u.get('regularOnly'):
+        names.append('<small>%s</small>' % esc(ctx.t('wor_no_ancient')))
+    if u.get('desc'):
+        names.append('<small>%s</small>' % esc(G(ctx, u['desc'])))
+    if uid in (9242, 9243):
+        names.append('<small>%s</small>' % esc(ctx.t('wor_gaema_lance')))
+    for c, form in M.forms[uid]:
+        alias = G(ctx, form['name'])
+        civ = G(ctx, c['name'])
+        names.append('<b>%s</b> · <a href="%s.html#c-%s">%s</a>' % (
+            esc(alias), CIV_SLUG[int(bool(c['ancient']))], esc(c['key']), esc(civ)))
+        if form.get('desc'):
+            names.append('<small>%s</small>' % esc(G(ctx, form['desc'])))
+        ctx.add_search(alias, '%s · %s' % (civ, ctx.t('units')), 'wor-ref.html#u-%d' % uid)
+    for (alias, desc), campaigns in M.campaign_forms[uid].items():
+        titles = ctx.join(esc(G(ctx, s)) for s in campaigns)
+        names.append('<b>%s</b> · %s' % (esc(G(ctx, alias)), titles))
+        if desc:
+            names.append('<small>%s</small>' % esc(G(ctx, desc)))
+    return '<br>'.join(names)
+
+
 def reference(ctx, M):
     t, d = ctx.t, M.d
     n = ctx.num
@@ -638,7 +743,7 @@ def reference(ctx, M):
             rng = n(u['rng']) if u['rng'] > 0 else '—'
             if u.get('minr'):
                 rng = '%s–%s' % (n(u['minr']), rng)
-            rows.append((['<b>%s</b>%s' % (esc(nm), '<br><small>%s</small>' % esc(G(ctx, u['desc'])) if u.get('desc') else ''), cost(ctx, u['cost']), n(u['time']),
+            rows.append(([unit_names(ctx, M, uid, u), cost(ctx, u['cost']), n(u['time']),
                           n(u['hp']), n(u['atk']), '%s / %s' % (n(u['ma']), n(u['pa'])), rng, n(u['spd']), n(u['reload']), n(u['los']),
                           (cost(ctx, up['cost']) + ' · ' + esc(t('seconds', n=n(up['time'])))) if up else '', str(M.used.get(uid, 0))], 'class="it" id="u-%d"' % uid))
             ctx.add_search(nm, '%s · %s · %s' % (ctx.titles[GAME], t('units'), cn), 'wor-ref.html#u-%d' % uid)
@@ -653,8 +758,17 @@ def reference(ctx, M):
             marks.append('%s %d' % (t('garrison'), x['garrison']))
         if x.get('req'):
             marks.append('%s: %s' % (t('requires'), G(ctx, x['req'])))
+        if x['k'] not in M.buildings[1]:
+            marks.append(t('wor_no_ancient'))
         nm = G(ctx, x['name'])
-        rows.append((['<b>%s</b>%s' % (esc(nm), '<br><small>%s</small>' % esc(G(ctx, x['desc'])) if x.get('desc') else ''), esc(G(ctx, d['ages'][x['age']])),
+        label = esc(nm)
+        if x['k'] in M.buildings[1]:
+            names = {b['name'] for c in M.pools[1] for b in c['blds'] if b['k'] == x['k'] and not b['variant']}
+            for name in sorted(names - {x['name']}):
+                label += ' / ' + esc(G(ctx, name))
+                ctx.add_search(G(ctx, name), '%s · %s' % (t('age_ancient'), t('buildings')), 'wor-ref.html#b-%d' % x['k'])
+        age = age2(ctx, M, x['age']) if x['k'] in M.buildings[1] else G(ctx, d['ages'][x['age']])
+        rows.append((['<b>%s</b>%s' % (label, '<br><small>%s</small>' % esc(G(ctx, x['desc'])) if x.get('desc') else ''), esc(age),
                       cost(ctx, x['cost']), n(x['time']), n(x['hp']), n(x['atk']) if x['atk'] else '—', n(x['rng']) if x['rng'] else '—',
                       '%d×%d' % (x['size'], x['size']), esc(ctx.join(marks))], 'class="it" id="b-%d"' % x['k']))
         ctx.add_search(nm, '%s · %s' % (ctx.titles[GAME], t('buildings')), 'wor-ref.html#b-%d' % x['k'])
@@ -667,11 +781,18 @@ def reference(ctx, M):
     rows = []
     for tid, x in sorted(M.T.items()):
         nm = G(ctx, x['name'])
+        if x.get('ancName'):
+            nm += ' / ' + G(ctx, x['ancName'])
         req = M.T.get(x.get('req') or 0)
-        rows.append(([esc(nm), esc(G(ctx, x['desc'])), cost(ctx, x['cost']), n(x['time']), esc(G(ctx, x['bld'])) if x.get('bld') else '',
-                      esc(G(ctx, d['ages'][x['age']])) if x.get('bld') else '', esc(G(ctx, req['name'])) if req else ''], 'class="it" id="t-%d"' % tid))
+        site, age = research_site(ctx, M, x)
+        label = esc(nm)
+        if tid not in M.research[0] or tid not in M.research[1]:
+            availability = 'wor_no_ancient' if tid in M.research[0] else 'age_ancient' if tid in M.research[1] else 'wor_no_roster'
+            label += '<br><small>%s</small>' % esc(t(availability))
+        rows.append(([label, esc(G(ctx, x['desc'])), cost(ctx, x['cost']), n(x['time']), site, age,
+                      esc(G(ctx, req['name'])) if req else ''], 'class="it" id="t-%d"' % tid))
         ctx.add_search(nm, '%s · %s' % (ctx.titles[GAME], t('techs')), 'wor-ref.html#t-%d' % tid)
-    b.append('<section class="grp">%s%s</section>' % (h2('techs', t('techs')), table(
+    b.append('<section class="grp">%s%s%s</section>' % (h2('techs', t('techs')), ancient_rules(ctx, M), table(
         [t('name'), t('effect'), t('cost'), t('time'), t('built_at'), t('age'), t('requires')], rows, num=(3,))))
     ut = []
     for c in M.civs:

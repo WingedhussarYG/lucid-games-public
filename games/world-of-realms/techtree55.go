@@ -59,6 +59,9 @@ func buildingAge55(c *CivData, k BKind) int {
 
 // 일반 대전·캠페인은 문명별 기술표를 따른다. 전체 기술은 샌드박스에서만 명시적으로 선택한다.
 func restrictSettings55(s *Settings) {
+	if s.Campaign != nil && s.Campaign.Ancient {
+		s.Ancient = true
+	}
 	if s.Campaign != nil || s.Mode == "campaign" {
 		s.Sandbox = false
 	}
@@ -136,6 +139,9 @@ func lineRules55(c *CivData, l Line) Line {
 }
 
 func unitResearchReady55(p *Player, uid int) (bool, string) {
+	if p.Civ.ancientArms() && ancientReplacement(uid) != 0 {
+		return false, "이 문명은 지을 수 없음"
+	}
 	if !ancientUnitReady52(p, uid) {
 		return false, "바퀴 필요"
 	}
@@ -199,6 +205,9 @@ func restoreResearch55(p *Player, saved map[int]bool) map[int]bool {
 	for id, done := range saved {
 		if id == 9413 {
 			id = techTranshum
+		}
+		if id == 47 && p.Civ.ancientArms() {
+			id = techArrowheads
 		}
 		if done && allowedResearch55(p, id) {
 			out[id] = true

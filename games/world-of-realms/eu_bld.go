@@ -1499,6 +1499,23 @@ func ebLithuania(m *Mesh, k BKind, st *ArtStyle, pc RGB) bool {
 			m.Rod(p, p.Add(v3(0, -0.1, 0.12)), 0.012, 0.012, 4, log)
 			m.Rod(p, p.Add(v3(0, 0.1, 0.12)), 0.012, 0.012, 4, log)
 		}
+		if k == BCastle {
+			// A paired gatehouse overlooks the palisade and its inner plank walk.
+			m.Begin(2)
+			for _, x := range []float64{1.54, 2.46} {
+				woodTower(m, x, 3.16, .23, 1.48, log, log.Scale(.69))
+			}
+			m.SetMat(MatPlank)
+			m.Box(1.57, 3.05, .8, 2.43, 3.28, .94, log, log)
+			m.GableX(1.58, 3.01, 2.42, 3.32, 1.04, .21, .04, log.Scale(.75), log)
+			for i := 0; i < 14; i++ {
+				if i == 3 {
+					continue
+				}
+				a := (float64(i) + .5) * math.Pi / 7
+				oboxB60(m, 2+1.1*math.Cos(a), 2+1.1*math.Sin(a), .26, .32, .27, .1, a+math.Pi/2, log, log.Scale(1.23))
+			}
+		}
 		liftParts(m, p0, 0, 0, h)
 		flagAt(m, 2.0, 2.0, h+1.2, pc)
 	case BMonastery:

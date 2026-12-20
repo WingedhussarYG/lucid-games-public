@@ -96,7 +96,7 @@ def generate(folder,key):
                 tiles=base64.b64decode(a['t'])
                 # One pixel per mission tile. Keep the mission's own seed and placement.
                 out['missions'].append(dict(key='m%d-%d'%(i+1,j+1),camp=local(c['name']),name=local(m['title']),
-                    map=m['map'],size=w,civ=local(m['civName']),base=a['base'] or [],pic=diagram(w,w,pal,tiles)))
+                    map=m['map'],size=w,civ=local(m.get('periodCivName',m['civName'])),base=a['base'] or [],pic=diagram(w,w,pal,tiles)))
         assert len(out['missions'])==len(extra['missions'])
     else:
         out['shapes']=[]

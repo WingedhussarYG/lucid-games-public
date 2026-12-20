@@ -776,20 +776,22 @@ func buildingMeshV(k BKind, civ *CivData, pc RGB, age int, v int) *Mesh {
 
 func buildingMeshV59(k BKind, civ *CivData, pc RGB, age int, v int) *Mesh {
 	if k == BNursery {
-		return nurseryMesh58(civ, age, pc)
+		m := nurseryMesh58(civ, age, pc)
+		nurseryPens(m, civ, ageStyle(styleOf(civ), age))
+		return m
 	}
 	st := ageStyle(styleOf(civ), age)
 	switch k {
 	case BPalisade, BWall:
-		return wallMesh(k, st, pc, v&255, v&vFort != 0)
+		return localFinish(wallMesh(k, st, pc, v&255, v&vFort != 0), k, st, civ, v)
 	case BPalGate, BGate:
 		axis := 0
 		if v&vGateY != 0 {
 			axis = 1
 		}
-		return gateMesh(k, st, pc, axis, v&vGateOpen != 0, v&vGateFort != 0)
+		return localFinish(gateMesh(k, st, pc, axis, v&vGateOpen != 0, v&vGateFort != 0), k, st, civ, v)
 	case BFishTrap:
-		return fishTrapMesh(st, pc, v == 1)
+		return localFinish(fishTrapMesh(st, pc, v == 1), k, st, civ, v)
 	case BBombard:
 		m := bombardMesh(st, pc)
 		decorateBuilding(m, k, st, pc, age, 1)
@@ -800,15 +802,35 @@ func buildingMeshV59(k BKind, civ *CivData, pc RGB, age int, v int) *Mesh {
 	m.SetMat(wallM(st, age))
 	s := float64(bdefs[k].Size)
 	if k == BCastle && revision57Fortress(m, civ, st, pc) {
+		finishCourt(m, k, civ, st, pc, age)
+		decorateSample(m, k, st, age, s)
+		return m
+	}
+	// Only these three variants used to be hidden by a generic sample.
+	// A donjon, harbour or other special building keeps its own routing.
+	switch civVariant(civ, k) {
+	case bFolwark, bFortChurch, bSettlement:
+		uniqueBldMesh(m, k, civ, st, age, pc)
+		sampleAge(m, k, age, pc, s)
+		ageShape60(m, k, civ, st, age, pc, s)
+		decorateSample(m, k, st, age, s)
+		return m
+	}
+	if heritageBuilding(m, k, civ, st, pc, age, v) || archV2 && planBuilding(m, k, civ, st, pc, age) {
+		s := float64(bldSize(civ, k))
+		sampleAge(m, k, age, pc, s)
+		ageShape60(m, k, civ, st, age, pc, s)
 		decorateSample(m, k, st, age, s)
 		return m
 	}
 	if siamBuilding52(m, k, civ, st, pc, age) {
+		finishCourt(m, k, civ, st, pc, age)
 		sampleAge(m, k, age, pc, s)
 		decorateSample(m, k, st, age, s)
 		return m
 	}
 	if archV2 && (eaSampleMesh(m, k, civ, st, age, pc) || ancSampleMesh(m, k, civ, st, age, pc) || kitMesh(m, k, civ, st, pc)) {
+		finishCourt(m, k, civ, st, pc, age)
 		sampleAge(m, k, age, pc, s)
 		ageShape60(m, k, civ, st, age, pc, s) // 6.0.0 시대별 크기·딸린 집·소품·꼭대기 장식
 		decorateSample(m, k, st, age, s)      // 견본(archsample.go): 흙 토대만
@@ -923,20 +945,7 @@ func buildingMeshV59(k BKind, civ *CivData, pc RGB, age int, v int) *Mesh {
 	case BPasture:
 		pastureMesh(m, st, pc, age, v)
 	case BFarm:
-		m.Begin(0)
-		m.parts0NoShadow()
-		m.SetMat(MatMud)
-		soil := hexc(0x7a5a38)
-		m.Face(soil, v3(0.1, 0.1, 0.01), v3(2.9, 0.1, 0.01), v3(2.9, 2.9, 0.01), v3(0.1, 2.9, 0.01))
-		crop := hexc(0x9ab03a)
-		if age >= 2 {
-			crop = hexc(0xc8b04a)
-		}
-		for i := 0; i < 7; i++ {
-			x := 0.3 + float64(i)*0.38
-			m.Face(soil.Scale(0.8), v3(x-0.04, 0.2, 0.012), v3(x+0.04, 0.2, 0.012), v3(x+0.04, 2.8, 0.012), v3(x-0.04, 2.8, 0.012))
-			m.Box(x+0.07, 0.25, 0.01, x+0.2, 2.75, 0.08, crop, crop.Scale(1.1))
-		}
+		fieldRows(m, st, age)
 	case BDock:
 		dockMesh(m, st, civ, age, pc)
 	case BBarracks:
@@ -1037,6 +1046,7 @@ func buildingMeshV59(k BKind, civ *CivData, pc RGB, age int, v int) *Mesh {
 		wm.Transform(func(p V3) V3 { return V3{p.X*1.5 + 0.25, p.Y*1.5 + 0.25, p.Z * 1.5} })
 		m.Append(wm)
 	}
+	finishCourt(m, k, civ, st, pc, age)
 	decorateBuilding(m, k, st, pc, age, s)
 	return m
 }

@@ -109,18 +109,23 @@ func ageShape60(m *Mesh, k BKind, civ *CivData, st *ArtStyle, age int, pc RGB, s
 			}
 		}
 	}
+	// 부두에는 연령별 잔교·하역기·등대가 이미 있다. 마당용 울타리나
+	// 포석, 화로를 빈 수면에 띄우지 않는다.
+	if k == BDock {
+		return
+	}
 	if annexDepth60 > 0 {
 		return // 딸린 집 자체에는 소품·축대·깃발을 달지 않는다
 	}
 	// 3) 평지붕 건물(흙벽돌·돌 상자형): 성주에 윗층, 제국에 더 높은 윗층과 색 띠·총안을 올린다
 	top := topPoint60(m)
-	if age >= 2 && annexKind60(k) && k != BMill && k != BLumber && k != BMining {
+	if age >= 2 && (k == BTownCenter || k == BMonastery) && !reservedCourt(k, civ) {
 		if upperStorey60(m, st, age, pc) {
 			top = v3(0, 0, 0) // 윗층이 꼭대기 장식을 대신한다
 		}
 	}
 	// 4) 딸린 집(천막): 시대마다 하나씩 늘어난다. 본채가 차지한 모서리는 건너뛴다
-	if annexKind60(k) && civ != nil {
+	if annexKind60(k) && civ != nil && !reservedCourt(k, civ) {
 		addAnnexes60(m, k, civ, age, pc, size)
 	}
 	r := func(x, y float64) (float64, float64) {
@@ -154,8 +159,10 @@ func ageShape60(m *Mesh, k BKind, civ *CivData, st *ArtStyle, age int, pc RGB, s
 				m.Rod(v3(x0, y0, z), v3(x1, y1, z), .008, .008, 4, wood.Scale(.85))
 			}
 		}
-		lx, ly := r(size*.5, .14)
-		logPile(m, st, lx-.15, ly)
+		if k != BMining && k != BMill {
+			lx, ly := r(size*.5, .14)
+			logPile(m, st, lx-.15, ly)
+		}
 	case 1:
 		// 돌로 두른 경계와 물통
 		m.SetMat(MatStone)
@@ -204,7 +211,7 @@ func ageShape60(m *Mesh, k BKind, civ *CivData, st *ArtStyle, age int, pc RGB, s
 			m.Glow(hexc(0xffb040), v3(fx-.04, fy, .35), v3(fx+.04, fy, .35), v3(fx, fy, .45))
 		}
 		// 지붕 꼭대기 금빛 장식(실루엣이 높아진다)
-		if top.Z > .3 {
+		if top.Z > .3 && !reservedCourt(k, civ) {
 			m.SetMat(MatMetal)
 			gold := hexc(0xe0b848)
 			m.Rod(top, top.Add(v3(0, 0, .16)), .012, .006, 6, gold)

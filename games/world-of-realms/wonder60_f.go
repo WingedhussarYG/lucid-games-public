@@ -1081,7 +1081,7 @@ func muiscaWonderF60(m *Mesh, civ *CivData, pc RGB) {
 	m.SetMat(MatBark)
 	for i := 0; i < 24; i++ {
 		a := door + 2*math.Pi*(float64(i)+.5)/24
-		x, y := cx+math.Cos(a)*(wr+.05), cy+math.Sin(a)*(wr+.05)
+		x, y := cx+math.Cos(a)*(wr+.27), cy+math.Sin(a)*(wr+.27)
 		m.Rod(v3(x, y, z0), v3(x, y, z0+wh+.05), .05, .045, 6, post.Scale(.9+.2*hashF60(i)))
 	}
 	// 문: 굵은 문기둥과 상인방, 양옆의 금판
@@ -1124,7 +1124,7 @@ func muiscaWonderF60(m *Mesh, civ *CivData, pc RGB) {
 
 	// 둘레 울타리(세르카도): 가는 말뚝과 가로대, 문 앞의 높은 붉은 장대
 	m.Begin(1)
-	const fr = 2.24
+	const fr = 2.35
 	const nf = 72
 	near := func(a, b, w float64) bool {
 		return math.Abs(math.Mod(a-b+3*math.Pi, 2*math.Pi)-math.Pi) < w
@@ -1165,10 +1165,10 @@ func muiscaWonderF60(m *Mesh, civ *CivData, pc RGB) {
 		m.SetMat(MatCloth)
 		m.Face(pc, v3(x, y, 2.28), v3(x+s*.22, y-s*.22, 2.24), v3(x+s*.22, y-s*.22, 2.02), v3(x, y, 2.06))
 	}
-	// 작은 보이오 둘
-	for i, a := range []float64{door + 1.42, door - 1.42} {
+	// 작은 보이오 넷
+	for i, a := range []float64{door + 1.42, door - 1.42, door + 2.39, door - 2.39} {
 		m.Begin(2)
-		muiscaHutF60(m, cx+math.Cos(a)*1.94, cy+math.Sin(a)*1.94, .06, .27, .34, .5, a+math.Pi-ternF(i == 0, .9, -.9), thatch.Scale(.94))
+		muiscaHutF60(m, cx+math.Cos(a)*2.04, cy+math.Sin(a)*2.04, .06, .245, .34, .5, a+math.Pi-ternF(i%2 == 0, .9, -.9), thatch.Scale(.94))
 	}
 }
 
@@ -1309,7 +1309,16 @@ func chosonWonderF60(m *Mesh, civ *CivData, pc RGB) {
 
 	// 들머리의 제단 돌: 비파형 동검과 청동 거울, 민무늬 토기, 모닥불
 	m.Begin(3)
-	ax, ay := camF60(cx, cy, 0, 1.55)
+	// A separate forecourt beyond the burial mound.
+	ax, ay := camF60(cx, cy, 0, 2.36)
+	m.SetMat(MatGround)
+	oboxB60(m, ax, ay, .05, .081, .69, .45, -math.Pi/4, cMud, hexc(0xd9c599))
+	for _, s := range []float64{-1, 1} {
+		for j := 0; j < 5; j++ {
+			x, y := camF60(cx, cy, .37*s, 1.42+.12*float64(j))
+			m.Cylinder(x, y, .08, .063, .056, 6, gneiss)
+		}
+	}
 	slabF60(m, ax, ay, .32, .24, .08, .12, 0, 9, 17, gneiss.Scale(1.08))
 	m.SetMat(MatMetal)
 	bz := hexc(0xc09a4a)
@@ -1331,8 +1340,8 @@ func chosonWonderF60(m *Mesh, civ *CivData, pc RGB) {
 	m.Glow(hexc(0xffb040), v3(fx-.06, fy, .1), v3(fx+.06, fy, .1), v3(fx, fy, .32))
 	m.Glow(hexc(0xff7a2a), v3(fx, fy-.06, .1), v3(fx, fy+.06, .1), v3(fx, fy, .26))
 	// 솟대 한 쌍과 금줄에 건 천
-	sx0, sy0 := camF60(cx, cy, -.42, 2.2)
-	sx1, sy1 := camF60(cx, cy, .42, 2.2)
+	sx0, sy0 := camF60(cx, cy, -.61, 2.73)
+	sx1, sy1 := camF60(cx, cy, .61, 2.73)
 	sotdaeF60(m, sx0, sy0, .05, 1.25, math.Pi/4+.4)
 	sotdaeF60(m, sx1, sy1, .05, 1.4, math.Pi/4-.5)
 	m.SetMat(MatCloth)

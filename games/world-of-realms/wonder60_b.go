@@ -2138,22 +2138,28 @@ func polesWonderB60(m *Mesh, civ *CivData, pc RGB) {
 		m.Face(gold, w.w.p(w.c-.006, 2.74, .024), w.w.p(w.c+.006, 2.74, .024), w.w.p(w.c+.006, 2.8, .024), w.w.p(w.c-.006, 2.8, .024))
 	}
 	m.Begin(3)
-	m.SetMat(MatMetal)
-	m.Lathe(kx, ky, 2.96, 1.4, [][2]float64{{0, .4}, {.06, .38}, {.16, .3}, {.26, .17}, {.3, .15}, {.46, .15}, {.48, .21}, {.56, .2}, {.66, .11}, {.74, .06}, {.8, .08}, {.86, .04}, {1, .01}}, 8, cop, false)
-	m.SetMat(MatFlat)
-	for i := 0; i < 8; i++ {
-		a := math.Pi/8 + math.Pi/4*float64(i)
-		if math.Cos(a-math.Pi/4) > -.1 {
-			winB60(m, wallAB60(kx, ky, .15*math.Cos(math.Pi/8), a, 2.96+1.4*.3), 0, .04, .06, .16, 1, glass)
+	if civ.heritageYear >= 1715 {
+		m.SetMat(MatMetal)
+		m.Lathe(kx, ky, 2.96, 1.4, [][2]float64{{0, .4}, {.06, .38}, {.16, .3}, {.26, .17}, {.3, .15}, {.46, .15}, {.48, .21}, {.56, .2}, {.66, .11}, {.74, .06}, {.8, .08}, {.86, .04}, {1, .01}}, 8, cop, false)
+		m.SetMat(MatFlat)
+		for i := 0; i < 8; i++ {
+			a := math.Pi/8 + math.Pi/4*float64(i)
+			if math.Cos(a-math.Pi/4) > -.1 {
+				winB60(m, wallAB60(kx, ky, .15*math.Cos(math.Pi/8), a, 2.96+1.4*.3), 0, .04, .06, .16, 1, glass)
+			}
 		}
-	}
-	m.SetMat(MatMetal)
-	m.Sphere(kx, ky, 4.38, .035, 5, gold)
-	crossB60(m, kx, ky, 4.4, .2, gold, false)
-	for _, d := range [][2]float64{{-1, -1}, {1, -1}, {1, 1}, {-1, 1}} {
-		statueB60(m, kx+d[0]*.3, ky+d[1]*.3, 2.96, .26, gold.Scale(.95))
-	}
+		m.SetMat(MatMetal)
+		m.Sphere(kx, ky, 4.38, .035, 5, gold)
+		crossB60(m, kx, ky, 4.4, .2, gold, false)
+		for _, d := range [][2]float64{{-1, -1}, {1, -1}, {1, 1}, {-1, 1}} {
+			statueB60(m, kx+d[0]*.3, ky+d[1]*.3, 2.96, .26, gold.Scale(.95))
+		}
 
+	} else {
+		m.SetMat(MatSlate)
+		m.Pyramid(kx-.38, ky-.38, kx+.38, ky+.38, 2.96, .71, cLead)
+		crossB60(m, kx, ky, 3.67, .18, gold, false)
+	}
 	// 지그문트 탑(북쪽, 굵고 조금 낮다): 큰 종 창, 낮은 투구 지붕
 	m.Begin(2)
 	const sx, sy, shh = 2.5, 1.36, .36

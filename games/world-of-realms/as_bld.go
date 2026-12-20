@@ -795,6 +795,9 @@ func graniteWall(m *Mesh, a, b V3, h, t float64, c RGB) {
 }
 
 func sbSaGurjara(m *Mesh, k BKind, st *ArtStyle, pc RGB) bool {
+	return rajputBuilding(m, k, st, pc, true)
+}
+func rajputBuilding(m *Mesh, k BKind, st *ArtStyle, pc RGB, victory bool) bool {
 	sand, marble := hexc(0xd8b890), hexc(0xf0ece0)
 	switch k {
 	case BBarracks:
@@ -829,7 +832,13 @@ func sbSaGurjara(m *Mesh, k BKind, st *ArtStyle, pc RGB) bool {
 		chhatri(m, st, 1.1, 1.7, 0.6, 0.16)
 		liftParts(m, p0, 0, 0, 0.35)
 		m.Begin(2)
-		victoryTower(m, 2.9, 2.0, 0.35, 9, sand, marble)
+		if victory {
+			victoryTower(m, 2.9, 2.0, 0.35, 9, sand, marble)
+		} else {
+			m.SetMat(MatCut)
+			m.Box(2.41, 1.44, .35, 3.25, 2.58, .85, sand, sand)
+			m.Crenel(2.41, 1.44, 3.25, 2.58, .85, .066, sand)
+		}
 		flagAt(m, 0.5, 2.0, 1.6, pc)
 	case BTower:
 		victoryTower(m, 0.5, 0.5, 0, 5, sand, marble)

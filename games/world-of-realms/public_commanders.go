@@ -92,7 +92,7 @@ func publicProductionLines(c *CivData, lines []Line) []Line {
 		id int
 		at BKind
 	}{{publicCommanders[c.Key], BCastle}, {publicAdmirals[c.Key], BDock}} {
-		if item.id != 0 {
+		if item.id != 0 && (!c.ancientArms() || c.HasUnit(item.id)) {
 			lines = append(lines, Line{Key: "commander:" + strconv.Itoa(item.id), Bld: item.at, Tiers: [][]int{{item.id}}, Ages: []int{2}, Hero: true})
 		}
 	}

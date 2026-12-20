@@ -18,7 +18,7 @@ func eaSampleMesh(m *Mesh, k BKind, civ *CivData, st *ArtStyle, age int, pc RGB)
 	}
 	switch k {
 	case BTownCenter:
-		eaTC(m, c, key, st, pc)
+		eaTC(m, c, key, st, pc, civ)
 	case BHouse:
 		if !eaHouse(m, c, key, st, civ, age) {
 			return false
@@ -53,7 +53,7 @@ func minorOf(c *eaCiv, f func(*eaRoofP)) *eaRoofP { return roofWith(c.minor, f) 
 func hallOf(c *eaCiv, f func(*eaRoofP)) *eaRoofP  { return roofWith(c.hall, f) }
 
 // ---- 중심 회당 ----
-func eaTC(m *Mesh, c *eaCiv, key string, st *ArtStyle, pc RGB) {
+func eaTC(m *Mesh, c *eaCiv, key string, st *ArtStyle, pc RGB, civ *CivData) {
 	switch key {
 	case "zhongyuan":
 		// 흰 돌난간 2단 기단 위 겹처마 우진각(황유리) + 곁채 + 붉은 담과 문
@@ -89,13 +89,25 @@ func eaTC(m *Mesh, c *eaCiv, key string, st *ArtStyle, pc RGB) {
 		eaHall2(m, c, hg, 2.55, 3.3, 3.7, 3.75, 0.06, 0.38, false)
 		gate := hallOf(c, func(p *eaRoofP) { p.o, p.pitch, p.figs, p.ridgeH, p.liftL = 0.18, 0.85, 0, 0.045, 0.5 })
 		eaHall2(m, c, gate, 1.45, 3.25, 2.55, 3.8, 0.1, 0.5, false)
-		// 품계석: 정전 앞 마당 양쪽에 작은 돌 줄
-		m.Begin(1)
-		m.SetMat(MatCut)
-		for i := 0; i < 4; i++ {
-			y := 2.75 + 0.12*float64(i)
-			for _, x := range []float64{1.2, 2.2} {
-				m.Box(x-0.025, y-0.02, 0, x+0.025, y+0.02, 0.07, c.baseC, c.baseC)
+		// 품계석은 후기 조선 장면에만 둔다. 신라의 중문 앞은 비운다.
+		if civ.Key == "baekje" {
+			// Low edging to the central path, with a pair of broad side yards.
+			pave(m, .42, 2.58, 1.52, 3.22, hexc(0xb9966b))
+			pave(m, 2.37, 2.58, 3.18, 3.22, hexc(0xb9966b))
+			m.Begin(1)
+			m.SetMat(MatCut)
+			for _, x := range []float64{1.58, 2.3} {
+				m.Box(x, 2.56, .012, x+.04, 3.24, .045, c.baseC, c.baseC)
+			}
+		} else if civ.Key == "haedong" && civ.heritageYear >= 1777 {
+			// 품계석: 정전 앞 마당 양쪽에 작은 돌 줄
+			m.Begin(1)
+			m.SetMat(MatCut)
+			for i := 0; i < 4; i++ {
+				y := 2.75 + 0.12*float64(i)
+				for _, x := range []float64{1.2, 2.2} {
+					m.Box(x-0.025, y-0.02, 0, x+0.025, y+0.02, 0.07, c.baseC, c.baseC)
+				}
 			}
 		}
 	case "nihon":
@@ -187,15 +199,20 @@ func eaTC(m *Mesh, c *eaCiv, key string, st *ArtStyle, pc RGB) {
 		m.Face(c.baseC.Scale(0.9), v3(1.25, 2.8, 0), v3(1.75, 2.8, 0), v3(1.75, 2.45, 0.62), v3(1.25, 2.45, 0.62))
 		m.Face(c.baseC.Scale(0.8), v3(1.75, 2.8, 0), v3(1.75, 2.45, 0.62), v3(1.75, 2.45, 0))
 	case "dongwu":
-		// 혼병 장원: 3층 누각 + 쌍궐 문 + 둥근 곡식 창고 + 강가 목책
-		pave(m, 0.15, 0.15, 3.85, 3.85, hexc(0xa89a80))
+		// Low granaries and a waterside walk. Keep the high tower for the wonder.
+		pave(m, .15, .15, 3.85, 3.85, hexc(0xa89a80))
+		eaHall2(m, c, &c.hall, .44, .5, 2.59, 1.83, .2, .59, true)
+		roof := minorOf(c, func(p *eaRoofP) { p.o = .12; p.pitch = .54 })
+		eaHall2(m, c, roof, .35, 2.25, 2.94, 2.66, .11, .35, false)
 		m.Begin(1)
-		eaBase(m, c, 0.8, 0.8, 2.4, 2.4, 0.14, true)
-		top := wangLou(m, c, 1.6, 1.6, 0.62, 3, 0.14)
-		wuBirds(m, 1.6, 1.6, top, 0.3)
-		for _, x := range []float64{1.0, 2.2} {
-			m.Begin(2)
-			que(m, x, 3.05, 0.2, 0.14, 0.5, hexc(0xc8b8a0), c.hall.roof, false)
+		water(m, v3(.14, 3, .022), v3(3.69, 3, .022), v3(3.69, 3.68, .022), v3(.14, 3.68, .022))
+		m.SetMat(MatPlank)
+		for i := 0; i < 12; i++ {
+			x := .32 + float64(i)*.26
+			m.Box(x, 2.79, .02, x+.25, 3.2, .125, c.col, c.beam)
+			if i%2 == 0 {
+				m.Cylinder(x, 3.17, .02, .29, .036, 6, c.col)
+			}
 		}
 		for _, p := range [][2]float64{{3.2, 0.6}, {3.2, 1.25}} {
 			granary(m, p[0], p[1], 0.24, 0.38, c)

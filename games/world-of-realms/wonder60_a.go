@@ -1332,14 +1332,17 @@ func teutonsWonderA60(m *Mesh, civ *CivData, pc RGB) {
 	wpd.arch(bas, cy, zb, .46, .3, false)
 	wpd.arch(tuffL, cy, zb, .43, .25, false)
 	wpd.arch(dark, cy, zb, .39, .19, false)
-	// 사자 샘
-	m.Begin(3)
-	m.Cylinder(4.18, cy, zb, .07, .1, 8, hexc(0xa8a498))
-	m.SetMat(MatFlat)
-	m.Cylinder(4.18, cy, zb+.07, .005, .08, 8, hexc(0x4a7a9a))
-	m.SetMat(MatCut)
-	m.Cylinder(4.18, cy, zb, .16, .025, 5, hexc(0xa8a498))
-	m.Sphere(4.18, cy, zb+.19, .035, 5, hexc(0x8a8478))
+	if civ.heritageYear >= 1928 {
+		// 사자 샘
+		m.Begin(3)
+		m.Cylinder(4.18, cy, zb, .07, .1, 8, hexc(0xa8a498))
+		m.SetMat(MatFlat)
+		m.Cylinder(4.18, cy, zb+.07, .005, .08, 8, hexc(0x4a7a9a))
+		m.SetMat(MatCut)
+		m.Cylinder(4.18, cy, zb, .16, .025, 5, hexc(0xa8a498))
+		m.Sphere(4.18, cy, zb+.19, .035, 5, hexc(0x8a8478))
+
+	}
 	// 탑 꼭대기마다 금빛 십자가
 	m.SetMat(MatMetal)
 	for _, q := range [][3]float64{{ax + .11, cy + hw + .11, 3.1}, {ax + .11, cy - hw - .11, 3.1}, {ox, cy, 2.42}, {wx0, cy + .86, 2.82}, {wx0, cy - .86, 2.82}} {
@@ -1567,11 +1570,14 @@ func italiansWonderA60(m0 *Mesh, civ *CivData, pc RGB) {
 	// 계단 양옆의 사자 상
 	m.Begin(3)
 	m.SetMat(MatMarble)
-	for _, s := range []float64{-1, 1} {
-		ly := cy + s*.74
-		m.Box(4.46, ly-.06, .05, 4.72, ly+.06, .2, hexc(0xd8d4c8), hexc(0xe4e0d4))
-		m.Ellipsoid(v3(4.5, ly, .26), v3(4.68, ly, .25), .05, 6, white)
-		m.Sphere(4.68, ly, .31, .045, 6, white)
+	if civ.heritageYear >= 1840 {
+		for _, s := range []float64{-1, 1} {
+			ly := cy + s*.74
+			m.Box(4.46, ly-.06, .05, 4.72, ly+.06, .2, hexc(0xd8d4c8), hexc(0xe4e0d4))
+			m.Ellipsoid(v3(4.5, ly, .26), v3(4.68, ly, .25), .05, 6, white)
+			m.Sphere(4.68, ly, .31, .045, 6, white)
+		}
+
 	}
 	// 포털 문설주의 가는 기둥, 처마 밑 작은 맹아치 줄, 옆벽의 줄무늬 벽기둥
 	for _, q := range [][3]float64{{cy, .4, .88}, {cy - .56, .32, .76}, {cy + .56, .32, .76}} {
@@ -1604,13 +1610,16 @@ func italiansWonderA60(m0 *Mesh, civ *CivData, pc RGB) {
 		wal.box(white, white, x-.03, x+.03, zb, hA-.1, 0, .03)
 		wal2.stripesA60(grey, x-.03, x+.03, zb+.04, hA-.12, .09, .04)
 	}
-	// 사자 상의 다리와 갈기
-	for _, s := range []float64{-1, 1} {
-		ly := cy + s*.74
-		for _, x := range []float64{4.52, 4.66} {
-			m.Box(x-.015, ly-.04, .2, x+.015, ly+.04, .24, white, white)
+	if civ.heritageYear >= 1840 {
+		// 사자 상의 다리와 갈기
+		for _, s := range []float64{-1, 1} {
+			ly := cy + s*.74
+			for _, x := range []float64{4.52, 4.66} {
+				m.Box(x-.015, ly-.04, .2, x+.015, ly+.04, .24, white, white)
+			}
+			m.Sphere(4.66, ly, .285, .05, 5, hexc(0xdcd8cc))
 		}
-		m.Sphere(4.66, ly, .285, .05, 5, hexc(0xdcd8cc))
+
 	}
 	m.Flag(4.7, cy+1.15, .03, 1.0, pc)
 	swapXYA60(m)
@@ -1640,28 +1649,46 @@ func burgundiansWonderA60(m *Mesh, civ *CivData, pc RGB) {
 	m.SetMat(MatStone)
 	m.Box(.1, .1, 0, 4.9, 4.9, zb, hexc(0x8a8680), hexc(0x97928a))
 
-	// 뒤쪽 안뜰 날개(고전 양식, 낮은 우진각 슬레이트 지붕)
-	m.Begin(1)
-	m.SetMat(MatCut)
-	rear := hexc(0xd2cdc0)
-	m.Box(x0, 1.5, zb, x0+.75, y0, .92, rear, rear)
-	m.Box(x1-.75, 1.5, zb, x1, y0, .92, rear, rear)
-	m.Box(x0, 1.5, zb, x1, 2.2, .92, rear, rear)
-	m.SetMat(MatSlate)
-	m.Hip(x0, 1.5, x0+.75, y0+.2, .92, .3, .03, .7, slate)
-	m.Hip(x1-.75, 1.5, x1, y0+.2, .92, .3, .03, .7, slate)
-	m.Hip(x0, 1.5, x1, 2.2, .92, .3, .03, .8, slate)
-	m.SetMat(MatCut)
-	wr := wxA60(m, x1)
-	wr.rect(trim, 1.5, y0, .86, .92)
-	wr.rect(trim, 1.5, y0, .44, .47)
-	for i := 0; i < 8; i++ {
-		y := 1.62 + .2*float64(i)
-		wr.rect(glass, y-.04, y+.04, .12, .36)
-		wr.rect(glass, y-.04, y+.04, .54, .8)
-	}
-	wr.arch(dark, 2.42, zb, .36, .14, false)
+	if civ.heritageYear >= 1706 {
+		// 뒤쪽 안뜰 날개(고전 양식, 낮은 우진각 슬레이트 지붕)
+		m.Begin(1)
+		m.SetMat(MatCut)
+		rear := hexc(0xd2cdc0)
+		m.Box(x0, 1.5, zb, x0+.75, y0, .92, rear, rear)
+		m.Box(x1-.75, 1.5, zb, x1, y0, .92, rear, rear)
+		m.Box(x0, 1.5, zb, x1, 2.2, .92, rear, rear)
+		m.SetMat(MatSlate)
+		m.Hip(x0, 1.5, x0+.75, y0+.2, .92, .3, .03, .7, slate)
+		m.Hip(x1-.75, 1.5, x1, y0+.2, .92, .3, .03, .7, slate)
+		m.Hip(x0, 1.5, x1, 2.2, .92, .3, .03, .8, slate)
+		m.SetMat(MatCut)
+		wr := wxA60(m, x1)
+		wr.rect(trim, 1.5, y0, .86, .92)
+		wr.rect(trim, 1.5, y0, .44, .47)
+		for i := 0; i < 8; i++ {
+			y := 1.62 + .2*float64(i)
+			wr.rect(glass, y-.04, y+.04, .12, .36)
+			wr.rect(glass, y-.04, y+.04, .54, .8)
+		}
+		wr.arch(dark, 2.42, zb, .36, .14, false)
 
+	} else {
+		// The open cloth-hall site, without the eighteenth-century south wing.
+		m.Begin(1)
+		m.SetMat(MatCut)
+		for _, y := range []float64{1.5, 2.2} {
+			m.Box(x0, y, zb, x1, y+.065, zb+.044, stone, stone)
+		}
+		for _, x := range []float64{x0, x1 - .064} {
+			m.Box(x, 1.5, zb, x+.064, 2.2, zb+.044, stone, stone)
+		}
+		for i := 0; i < 5; i++ {
+			x := x0 + .39 + .68*float64(i)
+			m.SetMat(MatCloth)
+			m.Rod(v3(x, 1.74, zb+.08), v3(x+.48, 1.74, zb+.08), .075, .075, 8, ternRGB(i%2 == 0, pc, cRed))
+		}
+		m.SetMat(MatCut)
+	}
 	// 앞채: 두 날개와 가파른 지붕
 	m.Box(x0, y0, zb, x1, y1, hW, stone, stone)
 	gableA60(m, true, x0, y0, x1, y1, hW, hR, .0, slate, stone, MatSlate)
@@ -1842,12 +1869,15 @@ func burgundiansWonderA60(m *Mesh, civ *CivData, pc RGB) {
 			pinA60(m, q[0]+d*float64(i), y1+.012, hW+.085, .036, .17, trim)
 		}
 	}
-	wrc := wyA60(m, 2.2)
-	for i := 0; i < 11; i++ {
-		x := 1.5 + .2*float64(i)
-		wrc.rect(glass, x-.04, x+.04, .56, .8)
+	if civ.heritageYear >= 1706 {
+		wrc := wyA60(m, 2.2)
+		for i := 0; i < 11; i++ {
+			x := 1.5 + .2*float64(i)
+			wrc.rect(glass, x-.04, x+.04, .56, .8)
+		}
+		wrc.rect(trim, x0+.75, x1-.75, .86, .92)
+
 	}
-	wrc.rect(trim, x0+.75, x1-.75, .86, .92)
 	m.Begin(3)
 	m.Flag(x1+.2, y1+.3, zb, 1.0, pc)
 }
@@ -2116,49 +2146,64 @@ func saxonsWonderA60(m0 *Mesh, civ *CivData, pc RGB) {
 
 	m.Begin(1)
 	m.SetMat(MatStone)
-	// 성단(노르만): 낮은 맹아치 띠와 좁은 창
-	m.Box(.4, cy-.42, zb, 1.6, cy+.42, zb+.85, iron, iron)
-	gableA60(m, true, .4, cy-.42, 1.6, cy+.42, zb+.85, .24, .03, lead, iron, MatSlate)
-	wch := wyA60(m, cy+.42)
-	for i := 0; i < 7; i++ {
-		wch.archStrokeA60(ironL, .52+.16*float64(i), zb+.08, zb+.4, .14, .018, false)
-	}
-	for _, x := range []float64{.7, 1.25} {
-		wch.win(glass, ironL, x, zb+.48, zb+.74, .07, 1, true)
-	}
-	wch.rect(ironL, .4, 1.6, zb+.8, zb+.85)
-	wch.arch(dark, 1.0, zb, zb+.3, .09, false)
-	// 본랑과 측랑: 장식식 창, 버팀벽, 낮은 납 지붕과 총안 난간
-	const hA, hL, hC = zb + .7, zb + .86, zb + 1.25
-	basilicaA60(m, 1.6, 3.5, cy, .42, .95, zb, hA, hL, hC, .12, iron, lead, MatSlate)
-	wa, wc := wyA60(m, cy+.95), wyA60(m, cy+.42)
-	wa.rect(ironL, 1.6, 3.5, hA-.05, hA)
-	for i, x := range []float64{1.92, 2.45, 3.3} {
-		wa.win(glass, ironL, x, zb+.2, zb+.55, .2, 3, true)
-		_ = i
-	}
-	for _, x := range []float64{1.63, 2.18, 2.7, 3.47} {
-		wa.butt(iron, x, .06, zb, hA-.04, .1)
-	}
-	wxA60(m, 3.5).win(glass, ironL, cy+.7, zb+.2, zb+.52, .16, 2, true)
-	for i := 0; i < 4; i++ {
-		x := 1.84 + .47*float64(i)
-		wc.rect(ironL, x-.1, x+.1, hL+.07, hC-.1)
-		wc.rect(glass, x-.085, x-.005, hL+.085, hC-.115)
-		wc.rect(glass, x+.005, x+.085, hL+.085, hC-.115)
-	}
-	wc.box(ironL, ironL, 1.6, 3.5, hC-.03, hC+.03, 0, .025)
-	for i := 0; i < 12; i++ {
-		x := 1.68 + .158*float64(i)
-		wc.box(ironL, ironL, x-.04, x+.04, hC+.03, hC+.09, 0, .025)
-	}
-	// 남쪽 포치
-	m.Box(2.75, cy+.95, zb, 3.15, cy+1.3, zb+.52, iron, iron)
-	gableA60(m, false, 2.75, cy+.95, 3.15, cy+1.3, zb+.52, .22, .02, lead, iron, MatSlate)
-	wpo := wyA60(m, cy+1.3)
-	wpo.arch(ironL, 2.95, zb, zb+.46, .24, true)
-	wpo.arch(dark, 2.95, zb, zb+.42, .18, true)
+	if civ.heritageYear >= 1100 {
+		// 성단(노르만): 낮은 맹아치 띠와 좁은 창
+		m.Box(.4, cy-.42, zb, 1.6, cy+.42, zb+.85, iron, iron)
+		gableA60(m, true, .4, cy-.42, 1.6, cy+.42, zb+.85, .24, .03, lead, iron, MatSlate)
+		wch := wyA60(m, cy+.42)
+		for i := 0; i < 7; i++ {
+			wch.archStrokeA60(ironL, .52+.16*float64(i), zb+.08, zb+.4, .14, .018, false)
+		}
+		for _, x := range []float64{.7, 1.25} {
+			wch.win(glass, ironL, x, zb+.48, zb+.74, .07, 1, true)
+		}
+		wch.rect(ironL, .4, 1.6, zb+.8, zb+.85)
+		wch.arch(dark, 1.0, zb, zb+.3, .09, false)
+		// 본랑과 측랑: 장식식 창, 버팀벽, 낮은 납 지붕과 총안 난간
+		const hA, hL, hC = zb + .7, zb + .86, zb + 1.25
+		basilicaA60(m, 1.6, 3.5, cy, .42, .95, zb, hA, hL, hC, .12, iron, lead, MatSlate)
+		wa, wc := wyA60(m, cy+.95), wyA60(m, cy+.42)
+		wa.rect(ironL, 1.6, 3.5, hA-.05, hA)
+		for i, x := range []float64{1.92, 2.45, 3.3} {
+			wa.win(glass, ironL, x, zb+.2, zb+.55, .2, 3, true)
+			_ = i
+		}
+		for _, x := range []float64{1.63, 2.18, 2.7, 3.47} {
+			wa.butt(iron, x, .06, zb, hA-.04, .1)
+		}
+		wxA60(m, 3.5).win(glass, ironL, cy+.7, zb+.2, zb+.52, .16, 2, true)
+		for i := 0; i < 4; i++ {
+			x := 1.84 + .47*float64(i)
+			wc.rect(ironL, x-.1, x+.1, hL+.07, hC-.1)
+			wc.rect(glass, x-.085, x-.005, hL+.085, hC-.115)
+			wc.rect(glass, x+.005, x+.085, hL+.085, hC-.115)
+		}
+		wc.box(ironL, ironL, 1.6, 3.5, hC-.03, hC+.03, 0, .025)
+		for i := 0; i < 12; i++ {
+			x := 1.68 + .158*float64(i)
+			wc.box(ironL, ironL, x-.04, x+.04, hC+.03, hC+.09, 0, .025)
+		}
+		// 남쪽 포치
+		m.Box(2.75, cy+.95, zb, 3.15, cy+1.3, zb+.52, iron, iron)
+		gableA60(m, false, 2.75, cy+.95, 3.15, cy+1.3, zb+.52, .22, .02, lead, iron, MatSlate)
+		wpo := wyA60(m, cy+1.3)
+		wpo.arch(ironL, 2.95, zb, zb+.46, .24, true)
+		wpo.arch(dark, 2.95, zb, zb+.42, .18, true)
 
+	} else {
+		// Hypothetical low timber nave. The later aisles and porch are absent.
+		m.SetMat(MatPlank)
+		m.Box(1, cy-.43, zb, 3.5, cy+.43, zb+.58, iron, iron)
+		m.GableX(1, cy-.43, 3.5, cy+.43, zb+.58, .47, .065, lead, ironL)
+		for i := 0; i < 10; i++ {
+			x := 1.08 + .26*float64(i)
+			m.Box(x-.034, cy+.43, zb, x+.034, cy+.48, zb+.58, strip, strip)
+			if i%2 == 0 {
+				wyA60(m, cy+.43).arch(dark, x+.12, zb+.24, zb+.49, .07, false)
+			}
+		}
+		crossA60(m, 1, cy, zb+1.05, .15, false, ironL)
+	}
 	// 색슨 탑: 네 단
 	m.Begin(2)
 	m.SetMat(MatPlaster)
@@ -2215,7 +2260,7 @@ func saxonsWonderA60(m0 *Mesh, civ *CivData, pc RGB) {
 					w.poly(strip, [][2]float64{{s - d, z0}, {s - d + .024, z0}, {s + .012, z0 + .2}, {s - .012, z0 + .2}})
 					w.poly(strip, [][2]float64{{s + d, z0}, {s + d - .024, z0}, {s - .012, z0 + .2}, {s + .012, z0 + .2}})
 				}
-				if i == 1 {
+				if i == 1 && civ.heritageYear >= 1650 {
 					// 남쪽 면의 시계
 					w.disc(hexc(0xd8b040), c0, z0+.4, .1, 12)
 					w.disc(hexc(0x24304e), c0, z0+.4, .085, 12)
@@ -2262,15 +2307,20 @@ func saxonsWonderA60(m0 *Mesh, civ *CivData, pc RGB) {
 	m.SetMat(MatBark)
 	m.Rod(v3(1.1, 3.6, zb), v3(1.1, 3.6, zb+.15), .03, .03, 5, hexc(0x5a4530))
 	m.Rod(v3(.75, 2.9, zb), v3(.75, 2.9, zb+.15), .03, .03, 5, hexc(0x5a4530))
-	// 측랑 난간의 총안, 박공 십자가, 묘지 담과 문기둥, 무덤 십자가, 느릅나무
-	m.SetMat(MatStone)
-	for i := 0; i < 16; i++ {
-		x := 1.68 + .118*float64(i)
-		wa.box(ironL, ironL, x-.036, x+.036, hA, hA+.06, -.03, 0)
+	if civ.heritageYear >= 1100 {
+		wa := wyA60(m, cy+.95)
+		const hA, hC = zb + .7, zb + 1.25
+		// 측랑 난간의 총안, 박공 십자가, 묘지 담과 문기둥, 무덤 십자가, 느릅나무
+		m.SetMat(MatStone)
+		for i := 0; i < 16; i++ {
+			x := 1.68 + .118*float64(i)
+			wa.box(ironL, ironL, x-.036, x+.036, hA, hA+.06, -.03, 0)
+		}
+		crossA60(m, .4, cy, zb+1.09, .16, false, ironL)
+		crossA60(m, 1.6, cy, hC+.12, .14, false, ironL)
+		crossA60(m, 2.95, cy+1.3, zb+.74, .12, true, ironL)
+
 	}
-	crossA60(m, .4, cy, zb+1.09, .16, false, ironL)
-	crossA60(m, 1.6, cy, hC+.12, .14, false, ironL)
-	crossA60(m, 2.95, cy+1.3, zb+.74, .12, true, ironL)
 	const nw = 26
 	for i := 0; i < nw; i++ {
 		a0, a1 := 2*math.Pi*float64(i)/nw, 2*math.Pi*float64(i+1)/nw
@@ -2297,7 +2347,7 @@ func saxonsWonderA60(m0 *Mesh, civ *CivData, pc RGB) {
 // ---- 에스파냐: 세비야 황금의 탑 ----
 
 // spanishWonderA60: 황금의 탑(토레 델 오로).
-// 근거: 과달키비르 강가의 열두 모 망루. 알모하드 때(1220~21)의 굵은 첫째 몸통과 총안, 14세기에 올린 가는 둘째 열두 모 몸통(녹색 타일 틀의 맹아치),
+// 근거: 과달키비르 강가의 열두 모 망루. 알모하드 때(1220~21)의 굵은 첫째 몸통과 총안, 연대가 불확실한 가는 둘째 열두 모 몸통(녹색 타일 틀의 맹아치),
 // 1760년의 원통 셋째 단과 금빛 돔. 금빛 석회 반죽 벽, 뾰족 지붕을 인 총안, 알카사르 쪽으로 이어지던 성벽(코라차, 1821년 철거 — 중세 모습으로 넣음).
 func spanishWonderA60(m *Mesh, civ *CivData, pc RGB) {
 	wall, trim := hexc(0xe4cc94), hexc(0xc6a468)
@@ -2397,24 +2447,26 @@ func spanishWonderA60(m *Mesh, civ *CivData, pc RGB) {
 		w.box(wall, wall, w.l/2-.045, w.l/2+.045, z2, z2+.12, -.06, 0)
 		w.gablet(wall, wall.Scale(.92), w.l/2, .09, z2+.12, .06, -.06, 0)
 	}
-	// 셋째 단: 원통과 금빛 돔, 꼭대기 장식
-	m.Cylinder(cx, cy, z2, z3-z2, r3, 12, wall)
-	m.Cylinder(cx, cy, z3-.05, .06, r3+.025, 12, trim)
-	for k, w := range polyWallsA60(m, cx, cy, r3*1.02, 12, 0) {
-		if w.vis() {
-			if k%2 == 0 {
-				w.rect(dark, w.l/2-.022, w.l/2+.022, z2+.16, z2+.36)
-			} else {
-				w.rect(trim, w.l/2-.016, w.l/2+.016, z2+.02, z3-.06)
+	if civ.heritageYear >= 1760 {
+		// 셋째 단: 원통과 금빛 돔, 꼭대기 장식
+		m.Cylinder(cx, cy, z2, z3-z2, r3, 12, wall)
+		m.Cylinder(cx, cy, z3-.05, .06, r3+.025, 12, trim)
+		for k, w := range polyWallsA60(m, cx, cy, r3*1.02, 12, 0) {
+			if w.vis() {
+				if k%2 == 0 {
+					w.rect(dark, w.l/2-.022, w.l/2+.022, z2+.16, z2+.36)
+				} else {
+					w.rect(trim, w.l/2-.016, w.l/2+.016, z2+.02, z3-.06)
+				}
 			}
 		}
-	}
-	m.SetMat(MatMetal)
-	m.Dome(cx, cy, z3+.01, r3*.95, .22, 12, gold)
-	m.Cylinder(cx, cy, z3+.22, .08, .03, 6, gold)
-	m.Sphere(cx, cy, z3+.33, .035, 6, gold)
-	m.Rod(v3(cx, cy, z3+.35), v3(cx, cy, z3+.52), .008, .005, 4, gold)
+		m.SetMat(MatMetal)
+		m.Dome(cx, cy, z3+.01, r3*.95, .22, 12, gold)
+		m.Cylinder(cx, cy, z3+.22, .08, .03, 6, gold)
+		m.Sphere(cx, cy, z3+.33, .035, 6, gold)
+		m.Rod(v3(cx, cy, z3+.35), v3(cx, cy, z3+.52), .008, .005, 4, gold)
 
+	}
 	// 선착장의 야자나무, 강의 작은 배, 깃발
 	m.Begin(3)
 	palmA60(m, 3.2, 1.0, zb, .9)

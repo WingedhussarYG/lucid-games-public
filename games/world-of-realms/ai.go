@@ -86,7 +86,7 @@ func civPrefs(c *CivData) []string {
 	if strings.Contains(t, "보병") || strings.Contains(t, "카운터") {
 		add("levy", "spear", "runner")
 	}
-	if strings.Contains(t, "화약") {
+	if !c.ancientArms() && strings.Contains(t, "화약") {
 		add("matchlock", "siegegun")
 	}
 	if strings.Contains(t, "공성") {
@@ -754,7 +754,7 @@ func (a *AI) placeDock(g *Game, p *Player, s *aiState) {
 
 // 기술 우선순위(낮을수록 먼저). 목록에 없는 일반 기술은 연구하지 않는다.
 var aiTechPrio = func() map[int]int {
-	priority := map[int]int{47: 15, 64: 18}
+	priority := map[int]int{47: 15, 64: 18, techArrowheads: 15}
 	for _, study := range publicStudies {
 		rank := 2 + study.stage*2
 		if study.field == fieldFortress || study.field == fieldSupply {

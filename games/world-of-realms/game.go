@@ -211,6 +211,9 @@ func (e *Ent) Name() string {
 		if e.King {
 			return "왕"
 		}
+		if g := nameGame; g != nil && e.Owner >= 0 && e.Owner < len(g.P) && g.P[e.Owner] != nil {
+			return serviceName(g.P[e.Owner].Civ, e.U)
+		}
 		return e.U.Name
 	case EBuilding:
 		if e.TacRole != 0 {
@@ -752,6 +755,7 @@ func (g *Game) newEnt(t EType, owner int) *Ent {
 }
 
 func (g *Game) SpawnUnit(owner int, uid int, x, y float64) *Ent {
+	uid = g.ancientSpawnID(owner, uid, x, y)
 	u := GD.Units[uid]
 	if u == nil {
 		return nil
@@ -775,6 +779,9 @@ func (g *Game) PlaceBuilding(owner int, k BKind, x, y int, built bool) *Ent {
 
 // PlaceBuildingA: axis는 성문 방향(0 x, 1 y)
 func (g *Game) PlaceBuildingA(owner int, k BKind, x, y int, built bool, axis int) *Ent {
+	if k == BBombard && g.P[owner].Civ.ancientArms() {
+		k = BTower
+	}
 	e := g.newEnt(EBuilding, owner)
 	e.BK = k
 	e.X, e.Y = float64(x), float64(y)

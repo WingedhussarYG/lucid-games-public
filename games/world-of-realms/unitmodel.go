@@ -490,6 +490,7 @@ func humanMesh(m *Mesh, st *ArtStyle, l Look, pc RGB, base V3, pose humanPose) {
 	if hdModels && !l.Robe {
 		hdTorso(m, st, l, pc, base, s, hipZ, chestZ, metalLimbs, l.Bare, cos)
 	}
+	fieldTunics(m, l, base, s, tw, chestZ)
 	if hdModels {
 		// 몸통 단면을 옆으로 넓고 앞뒤로 얇게(마네킹 같은 원통 대신 사람 몸통)
 		for _, pt := range m.Parts[torso0:] {
@@ -524,8 +525,13 @@ func humanMesh(m *Mesh, st *ArtStyle, l Look, pc RGB, base V3, pose humanPose) {
 		m.Begin(1)
 		m.SetMat(MatCloth)
 		fl := 0.04 + math.Abs(sw)*0.05
-		m.Face(pc.Scale(0.8), neck.Add(v3(-0.06*s, 0.075*s, -0.02*s)), neck.Add(v3(-0.06*s, -0.075*s, -0.02*s)), neck.Add(v3(-(0.1+fl)*s, -0.1*s, -0.38*s)), neck.Add(v3(-(0.1+fl)*s, 0.1*s, -0.38*s)))
+		if l.Equipment == kitOrder {
+			orderMantle(m, neck, s, fl, pc)
+		} else {
+			m.Face(pc.Scale(0.8), neck.Add(v3(-0.06*s, 0.075*s, -0.02*s)), neck.Add(v3(-0.06*s, -0.075*s, -0.02*s)), neck.Add(v3(-(0.1+fl)*s, -0.1*s, -0.38*s)), neck.Add(v3(-(0.1+fl)*s, 0.1*s, -0.38*s)))
+		}
 	}
+	fieldBackGear(m, l, neck, s, pc)
 	// 신기전 로켓 화살 통: 등에 비스듬히 진 대나무 화살 다발(화약 통이 달린 붉은 끝)
 	if l.Rockets {
 		m.Begin(1)
@@ -610,7 +616,9 @@ func humanMesh(m *Mesh, st *ArtStyle, l Look, pc RGB, base V3, pose humanPose) {
 				m.Face(hair.Scale(0.9), head.Add(v3(0.04*s, -0.035*s, -0.025*s)), head.Add(v3(0.04*s, 0.035*s, -0.025*s)), head.Add(v3(0.055*s, 0.015*s, -0.075*s)), head.Add(v3(0.052*s, -0.015*s, -0.075*s)))
 			}
 		}
-		helmet(m, st, l, head, s, pc)
+		if !fieldHeadgear(m, l, head, s, pc) {
+			helmet(m, st, l, head, s, pc)
+		}
 		if cd.ok && hdModels {
 			clergyHat(m, cd, head, s, pc)
 		}
@@ -787,6 +795,10 @@ func humanMesh(m *Mesh, st *ArtStyle, l Look, pc RGB, base V3, pose humanPose) {
 		hL = hR.Add(v3(-0.03*s, 0.035*s, -0.035*s))
 		elL = lerp3(shL, hL, 0.5).Add(v3(0.02*s, 0.02*s, -0.06*s))
 	}
+	if l.attire.id != 0 {
+		roleEquipment(m, st, &l, pc, pose, P(0, 0, hipZ), s, &elR, &hR, &elL, &hL)
+	}
+	fieldGrip(l, pose, shR, shL, s, &elR, &hR, &elL, &hL)
 	for _, arm := range [][3]V3{{shR, elR, hR}, {shL, elL, hL}} {
 		m.Begin(1)
 		armMat := MatCloth
@@ -818,7 +830,7 @@ func humanMesh(m *Mesh, st *ArtStyle, l Look, pc RGB, base V3, pose humanPose) {
 		left.Weapon, left.Offhand = l.Offhand, WNone
 		weaponMesh(m, st, left, hL, hR, ws, 1-att, pc, rest, base.Z+0.01*s)
 	}
-	if l.Shield > 0 {
+	if l.Shield > 0 && !fieldShield(m, st, l, pc, base, elL, hL, s, ws, rest) {
 		shieldMesh(m, l.Shield, hL.Add(v3(0.02*s, 0.03*s, 0.02*s)), ws, pc, st)
 	}
 	m.SetMat(MatFlat)
@@ -1035,6 +1047,13 @@ func weaponMesh(m *Mesh, st *ArtStyle, l Look, hand, handL V3, s, swing float64,
 			dirSw = v3(0.22, -0.05, 0.97).Norm() // 도끼·연장·횃불은 머리를 위로
 		}
 	}
+	if l.Equipment == kitShock && !rest {
+		dirSw = v3(.44+.56*swing, -.22, .64-.71*swing).Norm()
+	}
+	if l.Equipment != 0 && fieldWeapon(m, l, hand, handL, dirSw, s, swing, pc, metal, rest) {
+		m.SetMat(MatFlat)
+		return
+	}
 	side := v3(0, 1, 0)
 	blade := func(base, tip V3, w float64, col RGB, curve float64) {
 		// 납작한 칼날(양면) + 가운데 밝은 줄
@@ -1180,7 +1199,7 @@ func weaponMesh(m *Mesh, st *ArtStyle, l Look, hand, handL V3, s, swing float64,
 			default: // 월도·언월도: 넓게 휜 큰 날
 				blade(tip, tip.Add(d.Mul(0.13*s)), 0.026, metal, 0.03)
 			}
-		case l.EA != eaNone && l.Weapon == WLance:
+		case l.FireTube && l.Weapon == WLance:
 			// 화창: 창날 아래 묶은 화약 통
 			blade(tip, tip.Add(d.Mul(0.075*s)), 0.016, metal, 0)
 			m.SetMat(MatPlank)
@@ -1212,11 +1231,21 @@ func weaponMesh(m *Mesh, st *ArtStyle, l Look, hand, handL V3, s, swing float64,
 			m.Lathe(g.X, g.Y, g.Z-0.03*s, 0.05*s, [][2]float64{{0, 0.01 * s}, {1, 0.035 * s}}, 8, metal, false)
 		}
 	case WBow, WLongbow:
+		if l.Equipment == kitEbony {
+			wood = hexc(0x291811)
+		}
 		h := 0.2 * s * wl
 		if l.Weapon == WLongbow {
 			h = 0.32 * s
+			if l.Equipment == kitEbony {
+				h = .36 * s
+			}
 		}
+		fitted := l.Equipment == kitJade || l.Equipment == kitRattan || l.Equipment == kitEbony
 		c := handL.Add(v3(0.01*s, 0, 0.01*s))
+		if fitted {
+			c = handL.Sub(v3(.03*s, 0, 0))
+		}
 		hT, hB := h, h
 		if l.EA == eaJapan {
 			hT, hB = 0.36*s, 0.18*s // 유미: 줌통이 아래 1/3에 있는 긴 활
@@ -1231,6 +1260,14 @@ func weaponMesh(m *Mesh, st *ArtStyle, l Look, hand, handL V3, s, swing float64,
 			p := c.Add(v3(0.03*s*(1-t*t)-0.035*s*t*t, 0, ternF(t > 0, hT, hB)*t))
 			if l.Weapon == WBow {
 				p = p.Add(v3(-0.015*s*math.Abs(t*t*t), 0, 0))
+			}
+			if fitted {
+				if i == 0 {
+					bot = p
+				}
+				if i == k {
+					top = p
+				}
 			}
 			if i > 0 {
 				m.Rod(prev, p, 0.008*s, 0.008*s, 4, wood.Scale(0.85))
@@ -1251,6 +1288,9 @@ func weaponMesh(m *Mesh, st *ArtStyle, l Look, hand, handL V3, s, swing float64,
 			// 화살
 			m.Rod(nock, c.Add(v3(0.06*s, 0, 0)), 0.003*s, 0.003*s, 3, hexc(0xb89a6a))
 		}
+		if fitted {
+			break
+		} // 등에 멘 화살통은 팔을 움직여도 몸통에 고정
 		// 화살통
 		m.SetMat(MatCloth)
 		m.Rod(qb, qb.Add(v3(-0.03*s, 0.02*s, 0.17*s)), 0.022*s, 0.024*s, 6, hexc(0x6a4a2a))
@@ -1263,6 +1303,7 @@ func weaponMesh(m *Mesh, st *ArtStyle, l Look, hand, handL V3, s, swing float64,
 		pr := c.Add(v3(0.08*k, 0, 0.005*k))
 		m.Rod(pr.Add(v3(-0.02*k, -0.11*k, 0)), pr, 0.007*k, 0.008*k, 4, metal.Scale(0.8))
 		m.Rod(pr, pr.Add(v3(-0.02*k, 0.11*k, 0)), 0.008*k, 0.007*k, 4, metal.Scale(0.8))
+		fieldBolt(m, l, c, k)
 		if l.Repeater {
 			// 연노: 활대 위의 화살 통과 지렛대
 			m.SetMat(MatPlank)
@@ -1335,12 +1376,24 @@ func weaponMesh(m *Mesh, st *ArtStyle, l Look, hand, handL V3, s, swing float64,
 		m.Glow(hexc(0xff9020), tip.Add(v3(-0.035*s, 0, 0)), tip.Add(v3(0.035*s, 0, 0)), tip.Add(v3(0, 0, 0.11*s)))
 		m.Glow(hexc(0xffe080), tip.Add(v3(-0.015*s, 0, 0.01*s)), tip.Add(v3(0.015*s, 0, 0.01*s)), tip.Add(v3(0, 0, 0.06*s)))
 	case WChakram:
-		m.LatheAxis(hand.Add(v3(0.03*s, 0, 0.06*s)), v3(0, 1, 0.2), 0.01*s, [][2]float64{{0, 0.06 * s}, {1, 0.06 * s}}, 12, metal, true)
+		// 안쪽 구멍을 막는 뚜껑 없이, 안팎 두 원 사이의 날만 그린다.
+		axis := v3(0, 1, .18+swing*.62).Norm()
+		up := v3(1, 0, 0).Cross(axis)
+		center := hand.Add(up.Mul(.047 * s))
+		m.LatheAxis(center.Sub(axis.Mul(.003*s)), axis, .006*s, [][2]float64{
+			{0, .042 * s}, {0, .054 * s}, {.5, .063 * s}, {1, .054 * s}, {1, .042 * s}, {0, .042 * s},
+		}, 20, metal, false)
 	case WWhip:
+		// 일정한 길이의 연검을 손목부터 끝으로 지연시켜 굽힌다.
 		p := hand
-		for i := 0; i < 5; i++ {
-			q := p.Add(v3(0.06*s, -0.02*s+float64(i%2)*0.04*s, -0.02*s+swing*0.04*s))
-			m.Rod(p, q, 0.005*s, 0.005*s, 3, metal)
+		for i := 0; i < 18; i++ {
+			u := float64(i) / 17
+			a := -.15 - .88*u
+			if !rest {
+				a = 1.15 - 1.55*swing + .78*math.Sin(5*u-3.8*swing)
+			}
+			q := p.Add(v3(math.Cos(a), .23*math.Sin(3*u-2*swing), math.Sin(a)).Norm().Mul(.021 * s))
+			m.Rod(p, q, .005*s, .005*s, 4, metal)
 			p = q
 		}
 	}
@@ -1647,8 +1700,10 @@ func elephantHowdah(m *Mesh, s, h float64, howdah int, st *ArtStyle, pc RGB) V3 
 		for _, c := range [][2]float64{{-0.16, -0.14}, {0.12, -0.14}, {-0.16, 0.14}, {0.12, 0.14}} {
 			m.Rod(P(c[0], c[1], h+0.52), P(c[0], c[1], h+0.72), 0.01*s, 0.01*s, 4, st.Wood)
 		}
-		m.SetMat(MatCloth)
-		m.Pyramid(-0.19*s, -0.17*s, 0.15*s, 0.17*s, (h+0.72)*s, 0.12*s, pc.Mix(hexc(0xd8b040), 0.3))
+		if howdah != 2 {
+			m.SetMat(MatCloth)
+			m.Pyramid(-0.19*s, -0.17*s, 0.15*s, 0.17*s, (h+0.72)*s, 0.12*s, pc.Mix(hexc(0xd8b040), 0.3))
+		}
 		if howdah == 2 {
 			m.SetMat(MatPlank)
 			m.Rod(P(-0.05, -0.2, h+0.62), P(-0.05, 0.2, h+0.62), 0.015*s, 0.015*s, 4, st.Wood)
@@ -1693,37 +1748,20 @@ func siegeMesh(m *Mesh, kind string, st *ArtStyle, pc RGB, anim float64, tier in
 	defer m.SetMat(old)
 	wood := st.Wood.Mix(hexc(0x8a6a44), 0.3)
 	iron := hexc(0x4a4a4e)
+	f := frameFor(st)
 	switch kind {
 	case "hwacha":
 		hwachaMesh(m, st, pc, anim, tier)
 	case "ram":
 		for _, x := range []float64{-0.22, 0.22} {
 			for _, y := range []float64{-0.17, 0.17} {
-				wheel(m, v3(x, y, 0.09), 0.09, wood.Scale(0.8))
+				f.wheel(m, x, y, .09)
 			}
 		}
 		m.Begin(1)
 		m.SetMat(MatPlank)
 		m.Box(-0.32, -0.15, 0.09, 0.32, 0.15, 0.32, wood, wood)
-		// 지붕: 가죽 덮개(충차) → 판자와 쇠띠(대형 충차) → 쇠판(공성 망치)
-		switch {
-		case tier >= 2:
-			m.SetMat(MatMetal)
-			m.GableX(-0.32, -0.17, 0.32, 0.17, 0.32, 0.24, 0.05, hexc(0x5a5a60), wood)
-			for _, x := range []float64{-0.24, -0.08, 0.08, 0.24} {
-				m.Sphere(x, 0.11, 0.42, 0.012, 4, hexc(0x2a2a2a))
-			}
-		case tier == 1:
-			m.SetMat(MatPlank)
-			m.GableX(-0.32, -0.17, 0.32, 0.17, 0.32, 0.23, 0.045, wood.Scale(0.8), wood)
-			m.SetMat(MatMetal)
-			for _, x := range []float64{-0.2, 0.0, 0.2} {
-				m.Face(iron, v3(x-0.02, 0.215, 0.3), v3(x+0.02, 0.215, 0.3), v3(x+0.02, 0, 0.555), v3(x-0.02, 0, 0.555))
-			}
-		default:
-			m.SetMat(MatFur)
-			m.GableX(-0.32, -0.17, 0.32, 0.17, 0.32, 0.22, 0.04, hexc(0x7a5a3a), wood)
-		}
+		ramCover(m, st, pc, tier)
 		m.SetMat(MatFlat)
 		m.Flag(-0.28, 0, 0.5, 0.3, pc)
 		m.Begin(1)
@@ -1735,7 +1773,7 @@ func siegeMesh(m *Mesh, kind string, st *ArtStyle, pc RGB, anim float64, tier in
 	case "stonecart":
 		for _, x := range []float64{-0.18, 0.18} {
 			for _, y := range []float64{-0.17, 0.17} {
-				wheel(m, v3(x, y, 0.07), 0.07, wood.Scale(0.8))
+				f.wheel(m, x, y, .07)
 			}
 		}
 		m.Begin(1)
@@ -1757,7 +1795,9 @@ func siegeMesh(m *Mesh, kind string, st *ArtStyle, pc RGB, anim float64, tier in
 		m.SetMat(MatCloth)
 		m.Lathe(tip.X, tip.Y, tip.Z-0.03, 0.06, [][2]float64{{0, 0.01}, {0.5, 0.06}, {1, 0.05}}, 8, hexc(0x6a4a2a), false)
 		m.SetMat(MatRock)
-		m.Sphere(tip.X, tip.Y, tip.Z+0.03, 0.04+0.008*float64(tier), 6, hexc(0x8a8a86))
+		if anim < .78 {
+			m.Sphere(tip.X, tip.Y, tip.Z+0.03, 0.04+0.008*float64(tier), 6, hexc(0x8a8a86))
+		}
 		if tier >= 1 {
 			// 강화형: 팔과 틀을 감은 쇠띠
 			m.SetMat(MatMetal)
@@ -1770,13 +1810,13 @@ func siegeMesh(m *Mesh, kind string, st *ArtStyle, pc RGB, anim float64, tier in
 				m.Face(iron, v3(0.16, y, 0.07), v3(0.2, y, 0.07), v3(0.2, y, 0.15), v3(0.16, y, 0.15))
 			}
 		}
+		stoneFrame(m, st, pc, tier)
 	case "boltcart":
 		m.Begin(1)
 		m.SetMat(MatPlank)
 		m.Rod(v3(0, 0, 0), v3(0, 0, 0.22), 0.03, 0.03, 6, wood)
-		for _, d := range [][2]float64{{0.16, 0.15}, {0.16, -0.15}, {-0.18, 0}} {
-			m.Rod(v3(0, 0, 0.13), v3(d[0], d[1], 0), 0.02, 0.02, 4, wood)
-		}
+		boltCarriage(m, st, pc, tier)
+		m.SetMat(MatPlank)
 		m.Begin(1)
 		m.Box(-0.24, -0.035, 0.22, 0.26, 0.035, 0.28, wood, wood.Scale(1.1))
 		m.SetMat(MatMetal)
@@ -1788,15 +1828,17 @@ func siegeMesh(m *Mesh, kind string, st *ArtStyle, pc RGB, anim float64, tier in
 		m.Rod(v3(0.08, -0.26, 0.27), v3(-0.18+anim*0.1, 0, 0.29), 0.003, 0.003, 3, hexc(0xe8e0d0))
 		m.Rod(v3(0.08, 0.26, 0.27), v3(-0.18+anim*0.1, 0, 0.29), 0.003, 0.003, 3, hexc(0xe8e0d0))
 		m.SetMat(MatMetal)
-		m.Rod(v3(-0.15, 0, 0.3), v3(0.38, 0, 0.3), 0.008, 0.006, 4, st.Metal)
+		if anim < .78 {
+			m.Rod(v3(-0.15, 0, 0.3), v3(0.38, 0, 0.3), 0.008, 0.006, 4, st.Metal)
+		}
 		if tier >= 1 {
 			// 중형 쇠뇌: 사수 보호 철판
 			m.Face(iron, v3(0.2, -0.12, 0.2), v3(0.2, 0.12, 0.2), v3(0.2, 0.1, 0.42), v3(0.2, -0.1, 0.42))
 			m.Face(iron.Scale(1.2), v3(0.201, -0.02, 0.27), v3(0.201, 0.02, 0.27), v3(0.201, 0.02, 0.33), v3(0.201, -0.02, 0.33))
 		}
 	case "cannon", "organ":
-		wheel(m, v3(-0.02, 0.17, 0.13), 0.13, wood.Scale(0.7))
-		wheel(m, v3(-0.02, -0.17, 0.13), 0.13, wood.Scale(0.7))
+		f.wheel(m, -.02, .17, .13)
+		f.wheel(m, -.02, -.17, .13)
 		m.Begin(1)
 		m.SetMat(MatPlank)
 		m.Box(-0.42, -0.06, 0.06, 0.12, 0.06, 0.17, wood, wood)
@@ -1814,12 +1856,14 @@ func siegeMesh(m *Mesh, kind string, st *ArtStyle, pc RGB, anim float64, tier in
 			m.SetMat(MatFlat)
 			m.Sphere(-0.15, 0, 0.19, 0.03, 5, bronze)
 		}
+		gunChocks(m, st, pc, tier)
 	case "counterweight":
 		m.Begin(1)
 		m.SetMat(MatLog)
 		m.Box(-0.45, -0.28, 0.04, 0.45, 0.28, 0.12, wood, wood)
 		m.SetMat(MatPlank)
 		for _, y := range []float64{-0.2, 0.2} {
+			f.plate(m, st, pc, 0, y*1.07, .51, .104)
 			m.Rod(v3(-0.28, y, 0.12), v3(0, y, 0.95), 0.03, 0.026, 5, wood)
 			m.Rod(v3(0.28, y, 0.12), v3(0, y, 0.95), 0.03, 0.026, 5, wood)
 			m.Rod(v3(-0.15, y, 0.5), v3(0.15, y, 0.5), 0.018, 0.018, 4, wood.Scale(0.9))
@@ -1845,7 +1889,7 @@ func siegeMesh(m *Mesh, kind string, st *ArtStyle, pc RGB, anim float64, tier in
 		m.Box(-0.55, -0.24, 0.16, 0.55, 0.24, 0.26, wood, wood)
 		for _, x := range []float64{-0.38, 0.38} {
 			for _, y := range []float64{-0.27, 0.27} {
-				wheel(m, v3(x, y, 0.15), 0.15, wood.Scale(0.75))
+				f.wheel(m, x, y, .15)
 			}
 		}
 		m.SetMat(MatPlank)
@@ -1859,6 +1903,9 @@ func siegeMesh(m *Mesh, kind string, st *ArtStyle, pc RGB, anim float64, tier in
 		m.Box(-0.425, -0.135, 0.36, -0.175, 0.135, 0.39, iron, iron)
 		m.SetMat(MatFlat)
 		m.Flag(0.5, 0.2, 0.26, 0.35, pc)
+		for _, s := range []float64{-1, 1} {
+			f.plate(m, st, pc, -.30, s*.15, .362, .071)
+		}
 	case "tower":
 		m.Begin(1)
 		m.SetMat(MatPlank)
@@ -1872,9 +1919,10 @@ func siegeMesh(m *Mesh, kind string, st *ArtStyle, pc RGB, anim float64, tier in
 		m.Crenel(-0.32, -0.32, 0.32, 0.32, 1.25, 0.07, wood)
 		m.SetMat(MatFlat)
 		m.Flag(0, 0, 1.25, 0.4, pc)
+		towerPanels(m, st, pc)
 		for _, x := range []float64{-0.26, 0.26} {
 			for _, y := range []float64{-0.33, 0.33} {
-				wheel(m, v3(x, y, 0.08), 0.08, wood.Scale(0.7))
+				f.wheel(m, x, y, .08)
 			}
 		}
 	}

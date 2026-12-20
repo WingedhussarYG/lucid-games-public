@@ -213,6 +213,13 @@ T('civs_pool_ancient', '설정에서 문명 묶음을 고대 문명으로 바꾸
 T('bonuses', '문명 보너스', 'Civilisation bonuses', 'Bonificaciones de civilización', '文明ボーナス', '文明加成', 'Bonus de civilisation', 'Zivilisationsboni')
 T('team_bonus', '팀 보너스', 'Team bonus', 'Bonificación de equipo', 'チームボーナス', '团队加成', 'Bonus d’équipe', 'Teambonus')
 T('wonder', '대기념물', 'Wonder', 'Maravilla', '大記念建造物', '大型纪念建筑', 'Merveille', 'Wunder')
+T('wor_no_ancient', '고대전 사용 불가', 'Unavailable in ancient battles', 'No disponible en batallas antiguas',
+  '古代戦では使用不可', '古代战役中不可用', 'Indisponible dans les batailles antiques', 'In antiken Schlachten nicht verfügbar')
+T('wor_no_roster', '연구 가능한 문명 없음', 'No civilisation can research this', 'Ninguna civilización puede investigarla',
+  '研究できる文明なし', '没有文明可研究', 'Aucune civilisation ne peut effectuer cette recherche', 'Keine Zivilisation kann dies erforschen')
+T('wor_gaema_lance', '기수는 화약통이 없는 장창으로 찌릅니다.', 'The rider thrusts with a long lance without a powder tube.',
+  'El jinete ataca con una lanza larga sin tubo de pólvora.', '騎手は火薬筒の付いていない長槍で突きます。', '骑手使用不带火药筒的长矛刺击。',
+  'Le cavalier frappe avec une longue lance sans tube à poudre.', 'Der Reiter stößt mit einer langen Lanze ohne Pulverrohr zu.')
 T('uu', '고유 유닛', 'Unique units', 'Unidades únicas', '固有ユニット', '特色单位', 'Unités uniques', 'Einzigartige Einheiten')
 T('ut', '고유 기술', 'Unique technologies', 'Tecnologías únicas', '固有技術', '特色科技', 'Technologies uniques', 'Einzigartige Technologien')
 T('commander', '지휘관', 'Commander', 'Comandante', '指揮官', '指挥官', 'Commandant', 'Kommandant')

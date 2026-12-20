@@ -202,6 +202,7 @@ func (g *Game) tacNewSquad(p *Player, u *UnitData, hero bool) *TacSquad {
 
 // tacSpawnSquad: (x,y) 둘레에 분대를 만든다.
 func (g *Game) tacSpawnSquad(p *Player, uid int, x, y float64, hero bool) *TacSquad {
+	uid = g.ancientSpawnID(p.ID, uid, x, y)
 	u := GD.Units[uid]
 	if u == nil {
 		return nil

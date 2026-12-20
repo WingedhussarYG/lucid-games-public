@@ -38,7 +38,7 @@ var civShipArch = map[string]shipArch{
 	"armenia": aMedGalley, "georgia": aMedGalley, "castile": aIberian, "portugal": aIberian, "caliphate": aMedGalley,
 	"maghreb": aDhow, "eranshahr": aDhow, "abyssinia": aDhow, "osman": aOttoman, "zhongyuan": aJunk, "shuhan": aJunk,
 	"caowei": aJunk, "dongwu": aJunk, "jurchen_jin": aJunk, "khitan_liao": aJunk, "ulus": aJunk, "daiviet": aJunk,
-	"nihon": aJapan, "haedong": aKorea, "angkor_realm": aSEAsia, "irrawaddy": aSEAsia, "nusantara": aMalay, "hindsultan": aIndia,
+	"nihon": aJapan, "haedong": aKorea, "siam_realm": aSEAsia, "angkor_realm": aSEAsia, "irrawaddy": aSEAsia, "nusantara": aMalay, "hindsultan": aIndia, "paurava": aIndia,
 	"bengal": aIndia, "tamil": aIndia, "rajput": aDhow, "mexica": aCanoe, "maya_cities": aCanoe, "tupinamba": aCanoe,
 	"arauco": aCanoe, "zipa": aCanoe, "tawantin": aBalsa, "manden": aAfrica,
 }
@@ -56,7 +56,7 @@ func shipArchOf(st *ArtStyle) shipArch {
 		return aDhow
 	case "eastasia":
 		return aJunk
-	case "seasia":
+	case "seasia", "ayutthaya":
 		return aSEAsia
 	case "southasia":
 		return aIndia
@@ -467,6 +467,12 @@ func shipDims(kind string) (L, W, H float64) {
 }
 
 func shipMesh(m *Mesh, kind string, st *ArtStyle, pc RGB, anim float64, tier int) {
+	drawShip(m, kind, st, pc, anim, tier, 0, 0)
+}
+
+// Decorations on buildings use shipMesh without a unit identity. In battle the
+// same hull can carry a different deck, crew and moving siege engine.
+func drawShip(m *Mesh, kind string, st *ArtStyle, pc RGB, anim float64, tier, id int, atk float64) {
 	old := m.SetMat(MatPlank)
 	defer m.SetMat(old)
 	if kind == "turtle" {
@@ -477,13 +483,15 @@ func shipMesh(m *Mesh, kind string, st *ArtStyle, pc RGB, anim float64, tier int
 		baekjeShip60(m, st, pc, anim, tier)
 		return
 	}
-	if ancientShip(m, kind, st, pc, anim, tier) {
+	if ancientShip(m, kind, st, pc, anim, tier, id, atk) {
 		return
 	}
 	arch := shipArchOf(st)
 	switch kind {
 	case "dragonboat":
-		arch = aLongship
+		if st.Civ != "nihon" {
+			arch = aLongship
+		}
 	case "caravel":
 		arch = aIberian
 	case "siphonship":
@@ -505,11 +513,18 @@ func shipMesh(m *Mesh, kind string, st *ArtStyle, pc RGB, anim float64, tier int
 		h.band = st.Band.Mix(pc, 0.3)
 	}
 	h.L, h.W, h.H = L, W, H
+	defer fitBoat(m, h, st, pc)
 	curSail.em, curSail.st = st.SailEm, st
 	defer func() { curSail.em, curSail.st = 0, nil }()
 	if hdModels {
 		rigTops = rigTops[:0]
 		defer func() { hdShip(m, h, wood) }()
+	}
+	if kind == "demo" && st.Civ == "hunnic" {
+		h.bowUp, h.sternUp, h.strakes = .04, .04, 2
+		h.draw(m)
+		oilDeck(m, h, tier)
+		return
 	}
 	if kind == "demo" {
 		// 폭파선: 화약통을 실은 작은 배·뗏목
@@ -541,7 +556,17 @@ func shipMesh(m *Mesh, kind string, st *ArtStyle, pc RGB, anim float64, tier int
 	case aDhow:
 		shipDhow(m, h, kind, st, pc, anim, tier, cloth, big)
 	case aJunk:
-		shipJunk(m, h, kind, st, pc, anim, tier, big)
+		if id == 9237 && st.Civ == "dongwu" {
+			// Keep the oarship dimensions and scale, borrow the tower deck only.
+			shipJunk(m, h, "louchuan", st, pc, anim, tier, big)
+		} else {
+			deck := kind
+			if id == 9236 && st.Civ == "zhongyuan" || id == 529 && st.Civ == "dongwu" {
+				deck = "oarTender"
+			}
+			shipJunk(m, h, deck, st, pc, anim, tier, big)
+		}
+		junkMissionDeck(m, h, kind, st, pc, id, tier, atk)
 	case aJapan:
 		shipJapan(m, h, kind, st, pc, anim, tier, big)
 	case aKorea:
@@ -560,6 +585,9 @@ func shipMesh(m *Mesh, kind string, st *ArtStyle, pc RGB, anim float64, tier int
 		shipAfrica(m, h, kind, st, pc, anim, tier, big)
 	default:
 		shipCog(m, h, kind, st, pc, anim, tier, cloth, big)
+	}
+	if kind == "transport" || kind == "cog" {
+		civilianDeck(m, h, st, pc, kind, arch)
 	}
 	if kind == "fishing" {
 		// 그물 장대
@@ -648,7 +676,11 @@ func shipLongship(m *Mesh, h *hull, kind string, st *ArtStyle, pc RGB, anim floa
 	m.SetMat(MatPlank)
 	// 이물 기둥과 용머리, 고물 꼬리
 	bz, sz := h.sheer(1), h.sheer(-1)
-	if kind != "transport" && kind != "cog" && kind != "fishing" && st.Civ != "norse" && st.Civ != "" {
+	if kind == "galley" && (st.Civ == "denmark" || st.Civ == "norse") {
+		// 낮은 선수, 열린 좌판과 전투형의 긴 엄폐판
+		m.Rod(v3(L, 0, bz-.02), v3(L+.025, 0, bz+.04), .018, .013, 5, h.wood)
+		fightingBenches(m, h, pc, tier)
+	} else if kind != "transport" && kind != "cog" && kind != "fishing" && st.Civ != "norse" && st.Civ != "" {
 		// 용머리 없는 높은 이물대(데인 스쿨델레우·색슨·게일 버를린)
 		m.Rod(v3(L, 0, bz-0.02), v3(L+0.06, 0, bz+0.17), 0.024, 0.016, 6, h.wood)
 		m.Rod(v3(-L, 0, sz-0.02), v3(-L-0.05, 0, sz+0.13), 0.022, 0.014, 6, h.wood)
@@ -673,7 +705,11 @@ func shipLongship(m *Mesh, h *hull, kind string, st *ArtStyle, pc RGB, anim floa
 	mast(m, 0, H-0.03, mh, 0.02, h.wood)
 	squareSail(m, 0.03, H+mh*0.32, H+mh*0.93, ternF(kind == "fishing", 0.14, 0.28), cloth, pc, 2, h.wood)
 	if kind == "galley" || kind == "dragonboat" || kind == "fire" || kind == "siphonship" {
-		shieldRow(m, h, 6+tier*2, pc, hexc(0xe8dcc0), 0.035)
+		if kind == "dragonboat" {
+			longshipDetails(m, h, pc, tier)
+		} else if kind != "galley" || (st.Civ != "denmark" && st.Civ != "norse") {
+			shieldRow(m, h, 6+tier*2, pc, hexc(0xe8dcc0), 0.035)
+		}
 		oars(m, h, 5+tier, -L*0.6, L*0.55, anim, h.wood)
 	}
 }
@@ -733,10 +769,11 @@ func shipGalleyMed(m *Mesh, h *hull, kind string, st *ArtStyle, pc RGB, anim flo
 	m.SetMat(MatCloth)
 	aw := ternRGB(ottoman, hexc(0xa02020), pc.Mix(cloth, 0.3))
 	sz := h.sheer(-0.75)
-	m.Face(aw, v3(-L*0.95, -h.W*0.8, sz+0.11), v3(-L*0.55, -h.W*0.8, sz+0.11), v3(-L*0.55, 0, sz+0.16), v3(-L*0.95, 0, sz+0.16))
-	m.Face(aw, v3(-L*0.95, h.W*0.8, sz+0.11), v3(-L*0.55, h.W*0.8, sz+0.11), v3(-L*0.55, 0, sz+0.16), v3(-L*0.95, 0, sz+0.16))
+	capEnd := ternF(kind == "transport", .715, .55)
+	m.Face(aw, v3(-L*0.95, -h.W*0.8, sz+0.11), v3(-L*capEnd, -h.W*0.8, sz+0.11), v3(-L*capEnd, 0, sz+0.16), v3(-L*0.95, 0, sz+0.16))
+	m.Face(aw, v3(-L*0.95, h.W*0.8, sz+0.11), v3(-L*capEnd, h.W*0.8, sz+0.11), v3(-L*capEnd, 0, sz+0.16), v3(-L*0.95, 0, sz+0.16))
 	m.SetMat(MatFlat)
-	for _, x := range []float64{-L * 0.93, -L * 0.57} {
+	for _, x := range []float64{-L * 0.93, -L * (capEnd + .02)} {
 		for _, s := range []float64{-1, 1} {
 			m.Rod(v3(x, s*h.W*0.78, sz), v3(x, s*h.W*0.78, sz+0.11), 0.005, 0.005, 3, gold)
 		}
@@ -774,6 +811,14 @@ func shipGalleyMed(m *Mesh, h *hull, kind string, st *ArtStyle, pc RGB, anim flo
 		oars(m, h, ternI(big, 9, 7)+tier, -L*0.5, L*0.6, anim, h.wood)
 	}
 	if kind == "siphonship" || (kind == "fire" && st.Civ == "eastrome") {
+		for _, sd := range []float64{-1, 1} {
+			y := sd * h.W * .5
+			m.Box(L*.62, y-.012, H-.02, L*.86, y+.012, H+.093, h.wood, gold)
+		}
+		if nm == 1 {
+			mast(m, -L*.36, H-.03, .43, .012, h.wood)
+			lateenSail(m, -L*.36, H, .43, .27, cloth, pc, h.wood)
+		}
 		// 그리스 불 사이펀(뱃머리 청동관)과 가운데 망루
 		m.Begin(1)
 		m.SetMat(MatMetal)
@@ -821,7 +866,7 @@ func shipIberian(m *Mesh, h *hull, kind string, st *ArtStyle, pc RGB, anim float
 	}
 	// 카라벨 라티나
 	xs := []float64{L * 0.3, -L * 0.15, -L * 0.55}
-	n := 2 + boolInt(tier >= 1 || kind == "caravel")
+	n := 2 + boolInt(tier >= 1)
 	for i := 0; i < n; i++ {
 		hh := 0.7 - 0.15*float64(i)
 		mast(m, xs[i], H-0.03, hh, 0.017, h.wood)
@@ -906,7 +951,7 @@ func shipJunk(m *Mesh, h *hull, kind string, st *ArtStyle, pc RGB, anim float64,
 		return
 	}
 	eyes(m, h, 0.86)
-	if kind != "fishing" {
+	if kind != "fishing" && kind != "oarTender" {
 		junkStern(m, h, pc, hexc(0x9a2a1a))
 	}
 	if kind == "fishing" {
@@ -914,13 +959,24 @@ func shipJunk(m *Mesh, h *hull, kind string, st *ArtStyle, pc RGB, anim float64,
 		junkSail(m, 0.06, H+0.06, H+0.4, 0.3, sailC, h.wood)
 		return
 	}
+	if kind == "oarTender" {
+		mast(m, 0, H-.03, .52, .016, h.wood)
+		junkSail(m, .02, H+.13, H+.48, .34, sailC, h.wood)
+		oars(m, h, 7, -L*.57, L*.56, anim, h.wood)
+		fightingBenches(m, h, pc, 0)
+		return
+	}
 	// 고물 다락(처마 들린 지붕)
 	m.Begin(1)
 	m.SetMat(MatPlank)
 	hz := h.sheer(-0.75)
-	m.Box(-L*0.95, -h.W*0.7, hz-0.03, -L*0.55, h.W*0.7, hz+0.08, hexc(0x8a3a24), h.wood)
+	end := -.55
+	if st.Civ == "irrawaddy" || st.Civ == "angkor_realm" || st.Civ == "siam_realm" {
+		end = ternF(kind == "cog", -.42, -.68)
+	}
+	m.Box(-L*.95, -h.W*.7, hz-.03, L*end, h.W*.7, hz+.08, hexc(0x8a3a24), h.wood)
 	m.SetMat(MatTile)
-	m.CurvedHip(-L*0.98, -h.W*0.8, -L*0.52, h.W*0.8, hz+0.08, 0.06, 0.02, hexc(0x3a3a3a))
+	m.CurvedHip(-L*.98, -h.W*.8, L*(end+.03), h.W*.8, hz+.08, .06, .02, ternRGB(end != -.55, hexc(0x993825), hexc(0x3a3a3a)))
 	// 키
 	m.SetMat(MatPlank)
 	m.Box(-L*1.04, -0.012, -0.02, -L*0.98, 0.012, hz, h.wood.Scale(0.8), h.wood)
@@ -959,6 +1015,10 @@ func shipJunk(m *Mesh, h *hull, kind string, st *ArtStyle, pc RGB, anim float64,
 	if big && tier >= 2 || kind == "cannon" {
 		nm = 3
 	}
+	// Clear the foredeck for the moving arm and the shielded fire station.
+	if kind == "cattrireme" || kind == "juggernaut" || kind == "fire" && st.Civ == "dongwu" {
+		nm = 1
+	}
 	xs := []float64{L * 0.02, L * 0.55, -L * 0.45}
 	hs := []float64{0.78, 0.52, 0.48}
 	for i := 0; i < nm; i++ {
@@ -968,7 +1028,7 @@ func shipJunk(m *Mesh, h *hull, kind string, st *ArtStyle, pc RGB, anim float64,
 	m.Begin(1)
 	m.SetMat(MatFlat)
 	m.Face(pc, v3(xs[0], 0, H+hs[0]+0.04), v3(xs[0]-0.18, 0.01, H+hs[0]+0.02), v3(xs[0], 0, H+hs[0]-0.03))
-	if kind == "galley" || kind == "fire" {
+	if kind == "galley" || kind == "fire" || kind == "cattrireme" || kind == "juggernaut" {
 		oars(m, h, 4+tier, -L*0.35, L*0.5, anim, h.wood)
 	}
 }
@@ -993,6 +1053,17 @@ func shipJapan(m *Mesh, h *hull, kind string, st *ArtStyle, pc RGB, anim float64
 		squareSail(m, 0.02, H+0.1, H+0.38, 0.13, matSail, pc, 4, wood)
 		return
 	}
+	if kind == "dragonboat" {
+		// 세키부네의 얕은 방패판, 노와 열린 중앙 갑판.
+		fightingBenches(m, h, pc, 1+tier)
+		oars(m, h, 7+tier, -L*.66, L*.59, anim, wood)
+		mast(m, L*.1, H-.03, .62, .018, wood)
+		squareSail(m, L*.1+.03, H+.15, H+.57, .3, matSail, pc, 4, wood)
+		for _, sd := range []float64{-1, 1} {
+			obangFlag(m, -L*.64, sd*h.W*.58, H, .29, .084, pc, wood)
+		}
+		return
+	}
 	// 다락(야구라): 판자벽에 총안, 아타케는 위에 망루
 	ab := big || kind == "cannon"
 	m.Begin(1)
@@ -1000,6 +1071,9 @@ func shipJapan(m *Mesh, h *hull, kind string, st *ArtStyle, pc RGB, anim float64
 	x0, x1 := -L*0.8, L*0.62
 	w := h.W * 0.95
 	top := H + 0.12
+	if kind == "cog" || kind == "transport" {
+		top = H
+	}
 	if ab {
 		top = H + 0.17
 	}
@@ -1166,8 +1240,13 @@ func shipSEAsia(m *Mesh, h *hull, kind string, st *ArtStyle, pc RGB, anim float6
 		shipJunk(m, h, kind, st, pc, anim, tier, big)
 		return
 	}
-	h.W *= 0.8
-	h.bowUp, h.sternUp = 0.22, 0.18
+	if st.Civ == "siam_realm" {
+		// Keep the original beam. A lower sheer leaves the river oars exposed.
+		h.bowUp, h.sternUp = .095, .102
+	} else {
+		h.W *= 0.8
+		h.bowUp, h.sternUp = 0.22, 0.18
+	}
 	h.full, h.bottom, h.strakes = 2, 0.55, 3
 	h.band = hexc(0x8a2a1a).Mix(gold, 0.3)
 	h.draw(m)
@@ -1188,6 +1267,10 @@ func shipSEAsia(m *Mesh, h *hull, kind string, st *ArtStyle, pc RGB, anim float6
 	m.Rod(v3(-L, 0, h.sheer(-1)), v3(-L-0.05, 0, h.sheer(-1)+0.16), 0.02, 0.006, 5, gold)
 	if kind == "fishing" {
 		paddles(m, h, 3, anim, h.wood, st.Skin)
+		return
+	}
+	if st.Civ == "siam_realm" {
+		siamRiverDeck(m, h, pc, anim, tier, kind)
 		return
 	}
 	// 정자: 기둥 넷 위 겹지붕(뾰족)
@@ -1250,10 +1333,11 @@ func shipMalay(m *Mesh, h *hull, kind string, st *ArtStyle, pc RGB, anim float64
 	}
 	// 종: 돛대 셋에 탄자 돛, 고물 갑판실
 	m.Begin(1)
+	cabin := ternF(kind == "transport", .715, .55)
 	m.SetMat(MatPlank)
-	m.Box(-L*0.95, -h.W*0.7, H-0.02, -L*0.55, h.W*0.7, H+0.1, h.wood.Scale(0.9), h.wood)
+	m.Box(-L*0.95, -h.W*0.7, H-0.02, -L*cabin, h.W*0.7, H+0.1, h.wood.Scale(0.9), h.wood)
 	m.SetMat(MatThatch)
-	m.GableX(-L*0.98, -h.W*0.78, -L*0.52, h.W*0.78, H+0.1, 0.07, 0.02, hexc(0x8a7040), h.wood)
+	m.GableX(-L*0.98, -h.W*0.78, -L*(cabin-.03), h.W*0.78, H+0.1, 0.07, 0.02, hexc(0x8a7040), h.wood)
 	for i, x := range []float64{L * 0.45, L * 0.05, -L * 0.4} {
 		hh := []float64{0.55, 0.75, 0.55}[i]
 		mast(m, x, H-0.03, hh, 0.017, h.wood)
@@ -1338,7 +1422,7 @@ func shipCanoe(m *Mesh, h *hull, kind string, st *ArtStyle, pc RGB, anim float64
 		paddles(m, h, 2, anim, h.wood, st.Skin)
 		return
 	}
-	if big || kind == "transport" || kind == "cog" || tier >= 1 {
+	if big || tier >= 1 {
 		// 가운데 덮개(야자 이엉)
 		m.SetMat(MatFlat)
 		for _, x := range []float64{-L * 0.2, L * 0.12} {
@@ -1376,7 +1460,7 @@ func shipBalsa(m *Mesh, h *hull, kind string, st *ArtStyle, pc RGB, anim float64
 	H := 0.08
 	m.SetMat(MatPlank)
 	m.Box(-L*0.6, -W*0.9, H, L*0.6, W*0.9, H+0.015, hexc(0xa89060), hexc(0xb8a070))
-	if kind != "fishing" {
+	if kind != "fishing" && kind != "transport" && kind != "cog" {
 		m.SetMat(MatThatch)
 		m.Box(-L*0.55, -W*0.45, H+0.015, -L*0.1, W*0.45, H+0.1, hexc(0xb8a060), hexc(0xb8a060))
 		m.GableX(-L*0.6, -W*0.55, -L*0.05, W*0.55, H+0.1, 0.07, 0.02, hexc(0xc8b070), hexc(0xb8a060))
@@ -1413,11 +1497,14 @@ func shipAfrica(m *Mesh, h *hull, kind string, st *ArtStyle, pc RGB, anim float6
 		m.Begin(1)
 		m.SetMat(MatThatch)
 		x0, x1 := -L*0.45, L*0.25
+		if kind == "transport" {
+			x0, x1 = -L*.7, -L*.45
+		}
 		n := 6
 		for i := 0; i < n; i++ {
 			a0, a1 := math.Pi*float64(i)/float64(n), math.Pi*float64(i+1)/float64(n)
 			w := h.W * 0.85
-			r := 0.12
+			r := ternF(kind == "cog", .205, .12)
 			p := func(x, a float64) V3 { return v3(x, -math.Cos(a)*w, H-0.02+math.Sin(a)*r) }
 			m.Face(hexc(0xb89a5a), p(x0, a0), p(x1, a0), p(x1, a1), p(x0, a1))
 		}

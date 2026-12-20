@@ -14,8 +14,6 @@ func revision57UnitStyle(u *UnitData, st *ArtStyle) *ArtStyle {
 		key = "haedong"
 	} else if u.ID == 9631 {
 		key = "osman"
-	} else if u.ID == 2708 || u.ID == 2709 {
-		key = "rusnorse" // 문명이 바뀌어도 기존 야를의 복식·재질을 유지한다.
 	}
 	if c := GD.CivByKey[key]; c != nil {
 		return styleOf(c)
@@ -29,9 +27,9 @@ func revision57UnitLook(u *UnitData, l *Look, st *ArtStyle) {
 		return
 	}
 	switch u.ID {
-	case 232, 534: // 갤로글래스: 사슬 갑옷, 두 손의 도끼
-		l.Mount, l.Weapon, l.Offhand, l.Shield = MFoot, WAxe, WAxe, 0
-		l.Helm, l.Armor, l.Bare, l.HasPnt, l.Cape = HelmNasal, .52, false, false, true
+	case 232, 534: // 갤로글래스: 사슬 갑옷, 두 손으로 쥔 긴 도끼
+		l.Mount, l.Weapon, l.Offhand, l.Shield = MFoot, WAxe, WNone, 0
+		l.Helm, l.Armor, l.Bare, l.HasPnt, l.Cape = HelmNasal, .48, false, false, true
 		l.WLen = 1.12
 	case 282, 556: // 맘루크: 말 위의 중장 돌격병
 		l.Mount, l.Weapon, l.Shield, l.Helm = MHorse, WScimitar, 1, HelmTurban
@@ -321,6 +319,18 @@ func revision57Fortress(m *Mesh, civ *CivData, st *ArtStyle, pc RGB) bool {
 		f.gate(1.77, 3.46, .08, 1.36, .7, false)
 		f.hall(1.22, 1.55, 2.5, 2.4, .08, 1.12, .4, MatTile)
 		f.columns(1.2, 2.6, 2.55, .08, .8, 3, f.wall)
+		if st.Age >= 2 {
+			f.mat = MatCut
+			for _, x := range []float64{.68, 3.32} {
+				f.tower(x, 3.31, .08, 1.44, .303, false, true)
+			}
+			m.SetMat(MatTile)
+			m.GableX(1.25, 3.11, 2.27, 3.76, 1.46, .27, .06, terraTil, f.wall)
+			m.SetMat(MatCut)
+			for _, x := range []float64{1.29, 2.25} {
+				m.Box(x-.08, 3.21, 1.06, x+.08, 3.68, 1.46, f.wall, f.wall)
+			}
+		}
 	case "thracia": // 타원형 토루·목책, 한쪽에 돌 망루
 		f.wall, f.roof, f.mat = hexc(0x8d7b57), hexc(0xa18c57), MatMud
 		f.ring(2, 1.9, 1.6, 1.35, .08, .42, .45, 12, false)
@@ -390,9 +400,9 @@ func revision57Fortress(m *Mesh, civ *CivData, st *ArtStyle, pc RGB) bool {
 		blue.tower(2.78, 3.36, .08, 1.65, .34, false, false)
 		blue.gate(2, 3.52, .08, 1.3, .68, true)
 		m.SetMat(MatFlat)
-		for _, x := range []float64{1.14, 1.3, 2.7, 2.86} {
-			for _, z := range []float64{.5, .8, 1.1} {
-				m.Box(x-.035, 3.705, z, x+.035, 3.715, z+.06, cGold, cGold)
+		for _, s := range []float64{-1, 1} {
+			for i, z := range []float64{.39, .76, 1.13} {
+				glazedBeast(m, 2+.78*s, 3.718, z, .51, s, i == 1, ternRGB(i == 1, cWhite, cGold))
 			}
 		}
 	case "sumer": // 타원 진흙 성벽과 높은 백색 계단 성소

@@ -1063,12 +1063,9 @@ func ishtarGate(m *Mesh, cx, y float64, blue, yel RGB) {
 	flatBox(m, cx-0.2, y-0.2, cx+0.2, y+0.2, 0, 1.05, MatTile, blue, parStepped, 0.1, RGB{})
 	archDoor(m, wface{'y', y + 0.2}, cx, 0.26, 0.65)
 	m.SetMat(MatFlat)
-	for _, z := range []float64{0.3, 0.55, 0.8} {
-		for _, s := range []float64{-1, 1} {
-			for k := 0; k < 3; k++ {
-				u := cx + s*0.38 - 0.13 + float64(k)*0.13
-				wface{'y', y + 0.25}.quad(m, yel, u-0.04, z, u+0.04, z+0.06, 0.005)
-			}
+	for _, s := range []float64{-1, 1} {
+		for i, z := range []float64{.29, .54, .79} {
+			glazedBeast(m, cx+s*.38, y+.257, z, .33, s, i == 1, ternRGB(i == 1, cWhite, yel))
 		}
 	}
 }

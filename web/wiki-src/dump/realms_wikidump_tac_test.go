@@ -38,7 +38,8 @@ func TestWikiDumpTac(t *testing.T) {
 	}
 	out["menu"] = menu
 	civs := map[string]any{}
-	for _, c := range GD.Civs {
+	for _, stock := range GD.Civs {
+		c := playerCiv(stock, false, stock.Ancient == AncientOnly)
 		var opts []map[string]any
 		for _, l := range LinesFor(c) {
 			if !tacLineOK(l) {

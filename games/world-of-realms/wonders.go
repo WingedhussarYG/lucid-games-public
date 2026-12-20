@@ -87,6 +87,9 @@ func onionChurch(m *Mesh, cx, cy, z0, r float64, wall, dome RGB) {
 }
 
 func wonderMesh(m *Mesh, civ *CivData, pc RGB) {
+	if heritageWonder(m, civ, pc) {
+		return
+	}
 	if wonder60On {
 		if f := wonderFine60[civ.Key]; f != nil {
 			f(m, civ, pc) // 6.0.0 세밀화한 대기념물(wonder60_*.go)

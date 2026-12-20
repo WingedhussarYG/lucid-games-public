@@ -58,6 +58,15 @@ func shipKorea(m *Mesh, h *hull, kind string, st *ArtStyle, pc RGB, anim float64
 	L, H := h.L, h.H
 	wood := h.wood
 	sailC := hexc(0xddd2b6) // 무명 돛
+	if kind == "cog" {
+		// The two merchant sails keep their masthead positions above the hold.
+		for i, x := range []float64{L * .42, -L * .42} {
+			hh := .62 - .08*float64(i)
+			mast(m, x, H-.03, hh+.13, .017, wood)
+			rectBattenSail(m, x+.02, H+.22, H+.12+hh*.93, .30, sailC, wood, 7)
+		}
+		return
+	}
 	if kind == "fishing" || kind == "transport" && tier == 0 {
 		mast(m, 0, H-0.03, 0.45, 0.015, wood)
 		rectBattenSail(m, 0.02, H+0.06, H+0.42, 0.26, sailC, wood, 6)

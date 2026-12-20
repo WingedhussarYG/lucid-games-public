@@ -72,6 +72,9 @@ func cheatHelpLines() []string {
 		}
 		out = append(out, code+" — "+T(c.Desc))
 	}
+	if theApp != nil && theApp.game != nil && theApp.game.S.Ancient {
+		return append(out, T(ancientReserveMessage))
+	}
 	for _, r := range reserveUnits {
 		out = append(out, r.code+" — "+Tf("%s 1대를 내 기지 옆에 불러옵니다", r.name))
 	}
@@ -102,6 +105,9 @@ func (g *Game) Cheat(pid int, text string) (string, bool) {
 		return label + " 등장!"
 	}
 	if uid, ok := reserveCodes[t]; ok {
+		if p.Civ.ancientArms() {
+			return T(ancientReserveMessage), true
+		}
 		return spawnNear(uid, GD.Units[uid].Name), true
 	}
 	switch t {
@@ -147,6 +153,9 @@ func (g *Game) Cheat(pid int, text string) (string, bool) {
 		if p.Age < 3 {
 			p.Techs[ageTechs[p.Age]] = true
 			g.setAge(p, p.Age+1)
+			if g.Tac != nil && p.Civ.ancientArms() {
+				g.tacSyncLines(p)
+			}
 		}
 		return "시대 발전", true
 	}

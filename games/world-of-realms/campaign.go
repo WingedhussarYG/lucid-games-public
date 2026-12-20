@@ -97,6 +97,7 @@ func (m *Mission) Settings(diff int) Settings {
 }
 
 func (m *Mission) Setup(g *Game) {
+	applyCampaignHeritage(g, m)
 	m.said = map[string]bool{}
 	m.ended = false
 	for i := range m.Obj {

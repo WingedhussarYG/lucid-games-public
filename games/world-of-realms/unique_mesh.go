@@ -162,7 +162,7 @@ func folwarkMesh(m *Mesh, st *ArtStyle, age int, pc RGB) {
 	m.Box(.10, .10, 0, 1.90, 1.90, .05, wood, hexc(0xa19872))
 	m.Begin(1)
 	realmsStore(m, .15, .24, .65, 1.17, .08, .54, hexc(0xc8b995), roof)
-	for _, q := range [][2]float64{{1.22, .56}, {1.63, .93}, {1.17, 1.42}} {
+	for _, q := range [][2]float64{{1.22, .56}, {1.63, .93}, {1.57, 1.53}} {
 		x, y := q[0], q[1]
 		m.SetMat(MatStone)
 		m.Cylinder(x, y, .05, .19, .16, 7, hexc(0x857d6c))
@@ -170,6 +170,21 @@ func folwarkMesh(m *Mesh, st *ArtStyle, age int, pc RGB) {
 		m.Frustum(x, y, .24, .47, .17, .23, 9, wood)
 		m.SetMat(MatThatch)
 		m.Cone(x, y, .71, .28, .27, 9, roof.Scale(1.18))
+	}
+	// The loading doors face the field and the open aisle between the bins.
+	m.Begin(1)
+	m.SetMat(MatPlank)
+	for _, x := range []float64{.30, .46} {
+		m.Box(x, 1.405, .05, x+.15, 1.44, .48, wood.Scale(.70), wood)
+		for _, z := range []float64{.14, .39} {
+			m.Box(x, 1.44, z, x+.15, 1.457, z+.027, wood.Scale(1.25), wood)
+		}
+	}
+	m.Box(.25, 1.4, .49, .67, 1.52, .55, wood, wood.Scale(1.17))
+	m.Box(.25, 1.4, .05, .67, 1.61, .12, wood, wood.Scale(1.22))
+	for _, x := range []float64{.18, .76} {
+		m.Box(x, .25, .05, x+.038, 1.4, .1, wood, wood)
+		m.Box(x, 1.4, .05, x+.038, 1.45, .62, wood, wood)
 	}
 	m.Flag(.22, .35, .75, .43, pc)
 }
@@ -194,7 +209,25 @@ func settlementMesh(m *Mesh, st *ArtStyle, civ *CivData, age int, pc RGB) {
 		}
 		m.SetMat(MatPlank)
 		m.Box(.22, .26, .43, 1.07, 1.36, .51, wood, wood.Scale(1.2))
-		realmsStore(m, .27, .32, .74, .86, .51, .44, plaster, wood)
+		m.Box(.27, .32, .51, 1.01, 1.18, .95, wood, wood)
+		door(m, wface{'y', 1.18}, .64, .23, .51, .36)
+		m.SetMat(MatThatch)
+		m.GableX(.22, .29, 1.06, 1.23, .95, .33, .045, hexc(0xa18455), wood)
+		loadingLadder(m, .63, 1.35, .51, .43, wood)
+		m.Begin(1)
+		m.SetMat(MatBark)
+		for i := 0; i < 3; i++ {
+			z := .16 + .084*float64(i)
+			m.Rod(v3(.14, 1.46, z), v3(.40, 1.46, z), .043, .043, 6, wood)
+		}
+		m.SetMat(MatRock)
+		for _, x := range []float64{1.51, 1.71} {
+			m.Sphere(x, 1.42, .20, .10, 6, stone.Scale(.83))
+		}
+		m.SetMat(MatMud)
+		for _, x := range []float64{1.21, 1.42} {
+			grainJar(m, x, 1.13, .13, .24, plaster)
+		}
 		m.SetMat(MatThatch)
 		m.Cone(1.44, .72, .43, .39, .31, 7, hexc(0xa18455))
 		m.Cylinder(1.44, .72, .13, .30, .24, 7, wood)
@@ -203,31 +236,32 @@ func settlementMesh(m *Mesh, st *ArtStyle, civ *CivData, age int, pc RGB) {
 }
 
 func fortChurchMesh(m *Mesh, st *ArtStyle, civ *CivData, age int, pc RGB) {
-	stone := st.Stone.Mix(hexc(0xb7a192), .58)
-	roof := hexc(0x796e65)
-	if civ != nil && civ.Key == "armenia" {
-		stone = stone.Mix(hexc(0xcc9887), .60)
-	}
-	m.Begin(0)
-	m.SetMat(MatCut)
-	m.Box(.17, .23, 0, 2.81, 2.71, .12, stone.Scale(.73), stone)
+	stone := hexc(0xc08878)
+	roof := hexc(0x983d2d)
+	pave(m, .12, .12, 2.88, 2.88, st.Stone)
+	armenianChurch(m, 1.42, 1.17, .94, stone, 1)
+	m.SetMat(MatTile)
+	m.Cone(1.42, 1.17, 1.052, .321, .234, 12, roof)
 	m.Begin(1)
-	realmsStore(m, .42, .55, 1.78, .90, .12, 1.02, stone, roof)
-	m.Frustum(2.12, 1.01, .12, .80, .43, .36, 8, stone)
-	m.Cone(2.12, 1.01, .92, .49, .44, 8, roof)
-	for _, y := range []float64{1.81, 2.20} {
-		m.Rod(v3(.73, y, .12), v3(.73, y, 1.91), .078, .062, 6, stone)
-		m.Rod(v3(1.25, y, .12), v3(1.25, y, 1.91), .078, .062, 6, stone)
+	meBox(m, .50, 1.78, 2.28, 2.35, .46, MatCut, stone.Scale(.94), parLip, 1)
+	wallLoop(m, .17, .17, 2.83, 2.83, .39, .105, MatCut, stone, parSquare, .055, 0, 0, 0, 0, RGB{}, .58)
+	for _, x := range []float64{1.12, 1.84} {
+		m.SetMat(MatCut)
+		m.Box(x-.094, 2.48, 0, x+.094, 2.91, .71, stone, stone)
+		m.WinY(2.915, x, .28, .51, .055, darkDoor, false)
 	}
-	m.GableX(.56, 1.65, 1.43, 2.35, 1.90, .38, .05, roof, stone)
+	m.Box(.97, 2.45, .62, 1.99, 2.92, .85, stone, stone.Scale(1.12))
+	m.SetMat(MatTile)
+	m.GableX(.95, 2.43, 2.01, 2.92, .86, .22, .04, roof, stone)
 	m.SetMat(MatMetal)
-	m.Frustum(.98, 2.01, 1.37, .30, .15, .079, 8, hexc(0x957952))
-	m.Cylinder(.98, 2.01, 1.67, .18, .018, 5, hexc(0x957952))
-	for i := 0; i < 4; i++ {
-		x := 1.62 + .25*float64(i)
-		m.Box(x, 2.30, .12, x+.18, 2.47, .43, stone, stone)
-	}
-	m.Flag(.62, .68, 1.39, .43, pc)
+	m.Frustum(1.48, 2.67, .35, .18, .091, .042, 8, hexc(0xa9793d))
+	m.Rod(v3(1.48, 2.67, .53), v3(1.48, 2.67, .63), .011, .011, 6, st.Wood)
+	m.SetMat(MatCut)
+	m.Box(2.45, 2.20, 0, 2.61, 2.28, .44, stone, stone)
+	f := wface{'y', 2.28}
+	f.quad(m, stone.Scale(.62), 2.51, .09, 2.55, .37, .008)
+	f.quad(m, stone.Scale(.62), 2.47, .25, 2.59, .29, .008)
+	flagAt(m, .28, 2.69, .94, pc)
 }
 
 // A double-frame harbour signal crane with a suspended lantern and timber deck.

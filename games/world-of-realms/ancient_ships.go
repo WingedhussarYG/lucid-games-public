@@ -72,15 +72,24 @@ func ancKuphar(m *Mesh, kind string, pc RGB, anim float64) {
 		m.Lathe(0, 0, z, 0.005, [][2]float64{{0, rr + 0.002}, {1, rr + 0.002}}, 16, hide.Scale(0.65), false)
 	}
 	m.Lathe(0, 0, 0.12, 0.012, [][2]float64{{0, r * 0.98}, {1, r * 0.98}}, 16, pc, false)
-	// 짐: 바구니·항아리
-	m.SetMat(MatMud)
-	n := 2
-	if r > 0.3 {
-		n = 4
-	}
-	for i := 0; i < n; i++ {
-		a := float64(i) / float64(n) * 2 * math.Pi
-		m.Lathe(math.Cos(a)*r*0.4, math.Sin(a)*r*0.4, 0.0, 0.1, [][2]float64{{0, 0.02}, {0.4, 0.035}, {0.85, 0.024}, {1, 0.018}}, 8, hexc(0xb86a3a), true)
+	if kind == "cog" {
+		m.SetMat(MatThatch)
+		m.Lathe(0, 0, .093, .181, [][2]float64{{0, .106}, {.43, .135}, {.85, .093}, {1, .02}}, 12, hexc(0xc49a51), true)
+		m.Cylinder(0, 0, .164, .016, .137, 12, hide.Scale(.62))
+		for i := 0; i < 6; i++ {
+			a := float64(i) * math.Pi / 3
+			m.Rod(v3(.132*math.Cos(a), .132*math.Sin(a), .176), v3(0, 0, .28), .005, .005, 3, hide.Scale(.7))
+		}
+	} else if kind == "transport" {
+		m.SetMat(MatPlank)
+		for _, s := range []float64{-1, 1} {
+			y := s * r * .62
+			m.Box(-.16, y-.044, .12, .16, y+.044, .155, hide.Scale(.6), hexc(0xd4ac73))
+		}
+	} else {
+		for _, s := range []float64{-1, 1} {
+			deckJar(m, 0, s*r*.38, 0, hexc(0xb86a3a))
+		}
 	}
 	// 서서 젓는 두 사람
 	for _, sd := range []float64{-1, 1} {
@@ -126,17 +135,13 @@ func ancMerchant(m *Mesh, h *hull, kind string, st *ArtStyle, pc RGB, anim float
 		m.SetMat(MatCloth)
 		m.Face(cloth.Scale(0.95), tip.Add(v3(-0.03, -0.09, -0.01)), tip.Add(v3(-0.03, 0.09, -0.01)), tip.Add(v3(-0.08, 0.09, -0.13)), tip.Add(v3(-0.08, -0.09, -0.13)))
 	}
-	if kind == "cog" || kind == "transport" {
-		m.SetMat(MatMud)
-		for i := 0; i < 4; i++ {
-			x := -L*0.4 + float64(i)*0.1
-			m.Lathe(x, 0, H-0.02, 0.09, [][2]float64{{0, 0.005}, {0.2, 0.028}, {0.7, 0.022}, {0.85, 0.01}, {1, 0.012}}, 8, hexc(0xb86a3a), false)
-		}
-	}
 	if war {
 		// 호위선: 노 한 단과 궁수 자리 방패 줄
 		ancOars(m, h, 7+tier, -L*0.5, L*0.55, 0.2, anim, h.wood)
-		shieldRow(m, h, 6, pc, hexc(0x7a2a3a), 0.02)
+		shieldRow(m, h, 6+tier, pc, hexc(0x7a2a3a), 0.026)
+		if tier > 0 {
+			fightingBenches(m, h, pc, tier)
+		}
 	}
 	_ = st
 }

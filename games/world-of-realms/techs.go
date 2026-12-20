@@ -231,6 +231,7 @@ func eco(f func(p *Player)) func(g *Game, p *Player) { return func(g *Game, p *P
 
 var techDefs = []TechDef{
 	{ID: 437, Bld: BArchery, Age: 2, Req: 97200, Apply: eco(func(p *Player) { p.mul(selArcher, "reload", 1/1.10) })},
+	{ID: techArrowheads, Bld: BUniversity, Age: 3, Apply: eco(func(p *Player) { p.mod(selArcher, "atk", 1) })},
 	{ID: 47, Bld: BUniversity, Age: 3, Apply: eco(func(p *Player) { p.mod(selArcher, "atk", 1) })},
 	{ID: 64, Bld: BUniversity, Age: 3, Req: 47, Apply: eco(func(p *Player) {})}, // 화포 망루 건설 가능
 }
@@ -385,7 +386,7 @@ func (g *Game) TechOptions(p *Player, b *Ent) []TechOpt {
 		if t == 0 && p.Age < firstAge {
 			continue
 		}
-		add(TechOpt{ID: key, Line: l.Key, Name: GD.Units[next].Name + "(으)로 업그레이드", Desc: GD.Units[next].Desc, Cost: p.TechCost(key), OK: ok, Why: why})
+		add(TechOpt{ID: key, Line: l.Key, Name: serviceName(p.Civ, GD.Units[next]) + "(으)로 업그레이드", Desc: unitDescForArms(p.Civ, GD.Units[next]), Cost: p.TechCost(key), OK: ok, Why: why})
 	}
 	return out
 }
@@ -507,7 +508,7 @@ func (g *Game) researchDone(p *Player, q QItem) {
 		}
 		g.refreshStats(p)
 		if p.ID == g.Human {
-			g.msg(GD.Units[uid].Name+" 업그레이드 완료", hexc(0xc0e0a0))
+			g.msg(serviceName(p.Civ, GD.Units[uid])+" 업그레이드 완료", hexc(0xc0e0a0))
 		}
 		return
 	}

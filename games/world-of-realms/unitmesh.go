@@ -33,6 +33,7 @@ const (
 	WWhip
 	WGe           // 상나라 과: 옆으로 뻗는 청동 날
 	WBronzeDagger // 고조선 세형동검
+	WIronBomb     // 진천뢰 투척병의 철제 탄체
 )
 
 type Mount int
@@ -45,35 +46,38 @@ const (
 )
 
 type Look struct {
-	Mount    Mount
-	Weapon   Weapon
-	Offhand  Weapon // 두 번째 손에 든 무기(0이면 없음)
-	Shield   int    // 0 없음, 1 둥근, 2 연(카이트), 3 큰 사각
-	Helm     HelmKind
-	Armor    float64 // 0~1 금속 갑옷 정도
-	Barding  bool    // 말 갑옷
-	Scale    float64
-	Paint    RGB // 몸 칠(갈로글러 등)
-	HasPnt   bool
-	Robe     bool
-	Plume    bool
-	Wings    bool // 윙드 후사르
-	Cape     bool
-	Howdah   int // 코끼리: 0 없음, 1 궁수 가마, 2 노포
-	Siege    string
-	Ship     string
-	Cart     string
-	Bare     bool    // 웃통 벗음
-	Tier     int     // 업그레이드 단계(0 기본, 높을수록 강화형)
-	Elite    bool    // 정예(금 장식)
-	WLen     float64 // 무기 길이 배율(0이면 1)
-	Rockets  bool    // 등에 진 신기전 로켓 화살 통
-	EA       eaKind  // 동북아 복식 계통(eastasia_look.go). 0이면 일반 모형
-	Sashi    bool    // 등에 꽂은 깃발(일본 사시모노)
-	Repeater bool    // 연노(쇠뇌 위 화살 통)
-	Lacquer  bool    // 검은 옻칠 찰갑(백제 결사대, 공산성 옻칠 갑옷)
-	Gun      int     // 1편 치트 우주병 총: 1 레이저 소총, 2 핵탄 발사기
-	Suit     bool    // 몸에 붙는 우주복(자락 없음)
+	Equipment fieldEquipment // 무기 계통은 그대로 두고 특정 병종의 형태와 쥐는 법만 구분한다.
+	FireTube  bool           // 장창과 화창을 구분한다. 동아시아 투구·복식과는 무관하다.
+	attire    roleAttire     // 렌더링에만 쓰는 복식과 장비 정보
+	Mount     Mount
+	Weapon    Weapon
+	Offhand   Weapon // 두 번째 손에 든 무기(0이면 없음)
+	Shield    int    // 0 없음, 1 둥근, 2 연(카이트), 3 큰 사각
+	Helm      HelmKind
+	Armor     float64 // 0~1 금속 갑옷 정도
+	Barding   bool    // 말 갑옷
+	Scale     float64
+	Paint     RGB // 몸 칠(갈로글러 등)
+	HasPnt    bool
+	Robe      bool
+	Plume     bool
+	Wings     bool // 윙드 후사르
+	Cape      bool
+	Howdah    int // 코끼리: 0 없음, 1 궁수 가마, 2 노포
+	Siege     string
+	Ship      string
+	Cart      string
+	Bare      bool    // 웃통 벗음
+	Tier      int     // 업그레이드 단계(0 기본, 높을수록 강화형)
+	Elite     bool    // 정예(금 장식)
+	WLen      float64 // 무기 길이 배율(0이면 1)
+	Rockets   bool    // 등에 진 신기전 로켓 화살 통
+	EA        eaKind  // 동북아 복식 계통(eastasia_look.go). 0이면 일반 모형
+	Sashi     bool    // 등에 꽂은 깃발(일본 사시모노)
+	Repeater  bool    // 연노(쇠뇌 위 화살 통)
+	Lacquer   bool    // 검은 옻칠 찰갑(백제 결사대, 공산성 옻칠 갑옷)
+	Gun       int     // 1편 치트 우주병 총: 1 레이저 소총, 2 핵탄 발사기
+	Suit      bool    // 몸에 붙는 우주복(자락 없음)
 }
 
 func baseLook(u *UnitData, st *ArtStyle) Look {
@@ -239,6 +243,7 @@ func baseLook(u *UnitData, st *ArtStyle) Look {
 	siamUnitLook(u, &l, st)
 	revision57UnitLook(u, &l, st)
 	samgukUnitLook60(u, &l, st)
+	fieldLook(u, &l, st)
 	return l
 }
 
@@ -279,7 +284,7 @@ func applyUULook(u *UnitData, l *Look) {
 	case is("order_heavy_footman", "order_heavy_footman_v"):
 		l.Weapon, l.Shield, l.Helm, l.Armor, l.Scale, l.Cape = WSword, 2, HelmGreat, 1, 1.1, true
 	case is("sultans_matchlock_corps", "UJANN"):
-		l.Weapon, l.Helm, l.Armor = WGun, HelmTurban, 0.1
+		l.Weapon, l.Helm, l.Armor = WGun, HelmBork, 0.1
 	case is("wolfskin_warrior", "UVBRS"):
 		l.Weapon, l.Shield, l.Helm, l.Armor, l.Bare = WAxe, 1, HelmFur, 0, true
 	case is("obsidian_blade_warrior", "UJAGUAR"):
@@ -328,6 +333,7 @@ func applyUULook(u *UnitData, l *Look) {
 		l.Mount, l.Howdah, l.Siege = MElephant, 2, ""
 	case is("fire_lance_trooper", "fire_lance_trooper_v"):
 		// 화창 돌격병: 창 끝에 화약 통을 단 기병
+		l.FireTube = true
 		l.Mount, l.Weapon, l.Armor, l.Shield = MHorse, WLance, 0.5, 0
 	case is("black_lacquer_rider", "armoured_black_lacquer_rider"):
 		l.Mount, l.Weapon, l.Armor, l.Barding, l.Shield = MHorse, WSpear, 0.85, true, 0
@@ -394,7 +400,7 @@ func applyUULook(u *UnitData, l *Look) {
 	case is("chained_heavy_rider", "chained_heavy_rider_v"):
 		l.Weapon, l.Barding, l.Armor, l.Helm = WMace, true, 1, HelmConical
 	case is("thunder_bomb_thrower"):
-		l.Weapon, l.Helm, l.Armor = WTorch, HelmCap, 0.3
+		l.Weapon, l.Helm, l.Armor = WIronBomb, HelmCap, 0.3
 	case is("two_hand_glaive_footman", "two_hand_glaive_footman_v"):
 		l.Weapon, l.Shield, l.Helm, l.Armor = WHalberd, 0, HelmConical, 0.6
 	case is("camel_stone_engine"):
@@ -414,7 +420,7 @@ func applyUULook(u *UnitData, l *Look) {
 	case is("danyang_picked_soldier"):
 		l.Weapon, l.Shield, l.Helm, l.Armor = WSword, 1, HelmConical, 0.5
 	case is("mounted_lance_brave", "mounted_lance_brave_v"):
-		l.Weapon, l.Helm, l.Armor = WClub, HelmNone, 0
+		l.Weapon, l.Helm, l.Armor = WSpear, HelmNone, 0
 	case is("thong_stone_rider", "thong_stone_rider_v"):
 		l.Weapon, l.Helm = WSling, HelmNone
 	case is("highland_dart_warrior", "highland_dart_warrior_v"):
@@ -440,7 +446,7 @@ func applyUULook(u *UnitData, l *Look) {
 	}
 }
 
-func cartMesh(m *Mesh, kind string, st *ArtStyle, pc RGB, l Look, walk float64) {
+func cartMesh(m *Mesh, kind string, st *ArtStyle, pc RGB, l Look, walk float64, attack humanPose) {
 	wood := st.Wood.Mix(hexc(0x8a6a44), 0.3)
 	switch kind {
 	case "mule":
@@ -454,19 +460,17 @@ func cartMesh(m *Mesh, kind string, st *ArtStyle, pc RGB, l Look, walk float64) 
 		m.Box(-0.4, -0.15, 0.12, 0.02, 0.15, 0.25, wood, wood)
 		m.Box(-0.35, -0.12, 0.25, -0.05, 0.12, 0.38, hexc(0xc8a870), hexc(0xd8b880))
 	case "chariot", "warchariot", "scythe":
-		chariotMesh(m, kind, st, pc, l, walk)
-	case "wagon", "hussite":
-		if kind != "hussite" {
-			horseMesh(m, hexc(0x6a4a3a), false, pc, walk, 0.85)
-			m.Transform(func(p V3) V3 { return p.Add(v3(0.3, 0, 0)) })
-		}
+		chariotMesh(m, kind, st, pc, l, walk, attack)
+	case "wagon":
+		horseMesh(m, hexc(0x6a4a3a), false, pc, walk, 0.85)
+		m.Transform(func(p V3) V3 { return p.Add(v3(0.3, 0, 0)) })
 		m.Begin(2)
 		wheel(m, v3(-0.15, 0.2, 0.12), 0.12, wood.Scale(0.8))
 		wheel(m, v3(-0.15, -0.2, 0.12), 0.12, wood.Scale(0.8))
 		m.Box(-0.4, -0.18, 0.12, 0.05, 0.18, 0.2, wood, wood)
 		m.Box(-0.4, -0.18, 0.2, 0.05, -0.15, 0.4, wood, wood)
 		m.Box(-0.4, 0.15, 0.2, 0.05, 0.18, 0.4, wood, wood)
-		m.GableX(-0.4, -0.18, 0.05, 0.18, 0.4, 0.15, 0.02, ternRGB(kind == "hussite", wood.Scale(0.8), hexc(0x9a3a2a)), wood)
+		m.GableX(-0.4, -0.18, 0.05, 0.18, 0.4, 0.15, 0.02, hexc(0x9a3a2a), wood)
 	case "firecamel":
 		top := camelMesh(m, walk, 1)
 		m.Begin(3)
@@ -477,6 +481,10 @@ func cartMesh(m *Mesh, kind string, st *ArtStyle, pc RGB, l Look, walk float64) 
 
 // unitMesh는 유닛 하나의 3D 모형을 만든다(+x 방향을 바라봄). dir은 회전각(라디안).
 func unitMesh(u *UnitData, civ *CivData, pc RGB, dir float64, anim int, frame int) *Mesh {
+	return fieldUnitMesh(u, civ, pc, dir, anim, frame, 0)
+}
+
+func fieldUnitMesh(u *UnitData, civ *CivData, pc RGB, dir float64, anim int, frame int, variant fieldVariant) *Mesh {
 	if b := modAddedUnit(u); b != nil {
 		u = b // a unit a user mod added looks like the unit it is based on (mods.go)
 	}
@@ -485,6 +493,8 @@ func unitMesh(u *UnitData, civ *CivData, pc RGB, dir float64, anim int, frame in
 	st := styleOf(civ)
 	st = revision57UnitStyle(u, st)
 	l := baseLook(u, st)
+	fieldPeriod(u, civ).apply(&l)
+	variant.apply(&l)
 	m := NewMesh()
 	m.Unit = true
 	walk, atk := 0.0, 0.0
@@ -495,6 +505,7 @@ func unitMesh(u *UnitData, civ *CivData, pc RGB, dir float64, anim int, frame in
 		atk = []float64{0, 0.5, 1, 0.5}[frame%4]
 	}
 	fight := anim == 2
+	fitRoleAttire(u, st, &l, walk, anim)
 	if sm := specialMesh(u, civ, pc, walk, atk, fight); sm != nil {
 		sm.Unit = true
 		if dir != 0 {
@@ -510,15 +521,30 @@ func unitMesh(u *UnitData, civ *CivData, pc RGB, dir float64, anim int, frame in
 	}()
 	switch {
 	case l.Ship != "":
-		shipMesh(m, l.Ship, st, pc, walk, l.Tier)
+		drawShip(m, l.Ship, st, pc, walk, l.Tier, u.ID, atk)
+	case l.Cart == "hussite":
+		hussiteWagon(m, st, pc, anim, walk, atk, u.ID == 1706)
 	case l.Cart != "":
-		cartMesh(m, l.Cart, st, pc, l, walk)
+		cartMesh(m, l.Cart, st, pc, l, walk, humanPose{attack: atk, fight: fight})
+		roleCartCargo(m, st, pc, u, l, variant)
 	case l.Siege == "counterweight" && anim == 3:
 		siegeMesh(m, "trebpacked", st, pc, 0, 0) // 해체해 수레에 실은 모습
+	case l.Siege == "pullrope" && st.Civ == "yinshang":
+		shangSlingTeam(m, st, pc, walk, atk)
 	case l.Siege == "pullrope":
 		tractionTrebuchetMesh58(m, st, pc, walk, atk)
+		tractionBindings(m, st, pc)
+	case l.Siege == "hwacha" && st.Civ == "haedong" && civ.heritageYear > 0 && civ.heritageYear < 1451:
+		volleyBowCart(m, st, pc, atk, l.Tier)
+	case l.Siege == "stonecart" && u.ID >= 9229 && u.ID <= 9231:
+		slingCart(m, st, pc, atk, l.Tier)
+	case l.Siege == "cannon" && u.ID == 1709:
+		haufniceMesh(m, st, pc, atk)
 	case l.Siege != "":
 		siegeMesh(m, l.Siege, st, pc, atk, l.Tier)
+		if u.ID == 9233 {
+			towerBoltDeck(m, st, atk)
+		}
 	case l.Mount == MHorse:
 		coat := hexc(0x6a4a32)
 		if u.Int == "outrider" || u.Int == "light_horseman" {
@@ -527,6 +553,7 @@ func unitMesh(u *UnitData, civ *CivData, pc RGB, dir float64, anim int, frame in
 		horseKit = eaHorseKit(u, l, st)
 		seat := horseMesh(m, coat, l.Barding, pc, walk, 1)
 		horseKit = horseKitT{}
+		fieldHorseGear(m, l, pc, seat)
 		humanMesh(m, st, l, pc, seat, humanPose{attack: atk, sit: true, fight: fight})
 	case l.Mount == MCamel:
 		seat := camelMesh(m, walk, 1)
@@ -537,7 +564,9 @@ func unitMesh(u *UnitData, civ *CivData, pc RGB, dir float64, anim int, frame in
 		if u.Int == "ramming_tusker" || u.Int == "siege_ramming_tusker" {
 			armoredElephant58(m, l, st)
 		}
-		if l.Howdah != 2 {
+		if l.Howdah == 2 {
+			boltElephantCrew(m, st, l, pc, seat, atk)
+		} else {
 			hl := l
 			hl.Scale = 0.85
 			humanMesh(m, st, hl, pc, seat, humanPose{attack: atk, sit: true, fight: fight})
@@ -546,7 +575,11 @@ func unitMesh(u *UnitData, civ *CivData, pc RGB, dir float64, anim int, frame in
 		humanMesh(m, st, l, pc, v3(0, 0, 0), humanPose{walk: walk, attack: atk, fight: fight})
 	}
 	campaignHeroDecoration(m, u, pc)
-	revision57UnitDecoration(m, u, st, l, pc)
+	if variant == fieldRaiseLadder {
+		raiseSiegeLadder(m, st, l, pc, atk)
+	} else {
+		revision57UnitDecoration(m, u, st, l, pc)
+	}
 	if dir != 0 {
 		m.Transform(func(p V3) V3 { return rotZ(p, dir) })
 	}

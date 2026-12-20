@@ -469,6 +469,11 @@ func templeHeavenD60(m *Mesh, civ *CivData, pc RGB) {
 	bl, gr := hexc(0x2a5a9a), hexc(0x2f8060)
 	zTab := 0.
 	for ti, t := range tiers {
+		// Roof courses run from bottom to top. The all-blue roof is later.
+		tile := blue
+		if civ.heritageYear >= 1368 && civ.heritageYear <= 1644 {
+			tile = [3]RGB{gr, hexc(0xe1ad33), blue}[ti]
+		}
 		m.Begin(3 + ti)
 		rw, re, rt := t[0], t[1], t[2]
 		if ti > 0 {
@@ -525,7 +530,7 @@ func templeHeavenD60(m *Mesh, civ *CivData, pc RGB) {
 			d := re - rt
 			prof = [][2]float64{{0, re}, {.1, re - d*.3}, {.3, re - d*.58}, {.6, re - d*.83}, {1, rt}}
 		}
-		m.Lathe(cx, cy, ze, rise, prof, 40, blue, false)
+		m.Lathe(cx, cy, ze, rise, prof, 40, tile, false)
 		z = ze + rise
 	}
 	// 금빛 보정
@@ -1456,6 +1461,9 @@ func yinshanD60(m *Mesh, civ *CivData, pc RGB) {
 	}
 	// 원대 작은 탑 둘: 육각 받침과 처마 위에 복발과 상륜을 올린 꼴
 	for i, p := range [][2]float64{{1.25, 4.15}, {4.15, 1.25}} {
+		if civ.heritageYear <= 1234 {
+			break
+		}
 		m.Begin(8 + i)
 		x, y := p[0], p[1]
 		c := hexc(0xb8b2a4)

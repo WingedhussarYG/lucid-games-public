@@ -58,7 +58,7 @@ var techGlyph = map[int][2]int{
 	81: {int(gHorseshoe), 1}, 82: {int(gHorseshoe), 2}, 80: {int(gHorseshoe), 3},
 	211: {int(gVest), 1}, 212: {int(gVest), 2}, 219: {int(gVest), 3},
 	215: {int(gBoot), 0}, 602: {int(gFlame), 0}, 437: {int(gRing), 0}, 436: {int(gArrow), 0},
-	435: {int(gHorse), 1}, 39: {int(gHorse), 2},
+	435: {int(gHorse), 1}, 39: {int(gHorse), 2}, techArrowheads: {int(gArrow), 0},
 	93: {int(gTarget), 0}, 50: {int(gBrick), 1}, 51: {int(gBrick), 2}, 47: {int(gFlask), 0}, 140: {int(gTower), 1}, 63: {int(gTower), 2},
 	322: {int(gTower), 0}, 377: {int(gGear), 0}, 54: {int(gGear), 1},
 	608: {int(gArrow), 0}, 380: {int(gFlame), 2}, 194: {int(gBrick), 3}, 64: {int(gFlask), 1},

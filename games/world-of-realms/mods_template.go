@@ -111,7 +111,8 @@ func modTemplate() map[string]any {
 	}
 	produces := map[BKind][]string{}
 	var factions []faction
-	for _, c := range GD.Civs {
+	for _, stock := range GD.Civs {
+		c := playerCiv(stock, false, stock.Ancient == AncientOnly)
 		f := faction{ID: c.Key, modTemplateNames: modTemplateName(c.Name, true)}
 		for _, l := range LinesFor(c) {
 			for _, t := range l.Tiers {
@@ -119,7 +120,9 @@ func modTemplate() map[string]any {
 			}
 		}
 		for k := BKind(0); k < NumBKinds; k++ {
-			f.Buildings = append(f.Buildings, modBuildingIDs[k])
+			if c.HasBuilding(bdefs[k].DataID) || civVariant(c, k) != 0 {
+				f.Buildings = append(f.Buildings, modBuildingIDs[k])
+			}
 		}
 		factions = append(factions, f)
 	}

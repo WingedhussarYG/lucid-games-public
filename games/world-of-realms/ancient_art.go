@@ -1108,8 +1108,15 @@ func ancientLook(u *UnitData, l *Look, st *ArtStyle) {
 
 // ---- 배 ----
 
-func ancientShip(m *Mesh, kind string, st *ArtStyle, pc RGB, anim float64, tier int) bool {
+func ancientShip(m *Mesh, kind string, st *ArtStyle, pc RGB, anim float64, tier, id int, atk float64) bool {
 	arch, ok := ancShipArch[st.Civ]
+	if st.Civ == "nihon" && id == 9237 {
+		// The old mission token "trireme" denotes the Wa reinforcements.
+		arch, ok = aaHaniwa, true
+	}
+	if arch == aaMycenae && (kind == "galley" && tier >= 2 || kind == "cattrireme" || kind == "juggernaut") {
+		arch = aaGreek
+	}
 	if !ok {
 		return false
 	}
@@ -1135,6 +1142,9 @@ func ancientShip(m *Mesh, kind string, st *ArtStyle, pc RGB, anim float64, tier 
 	case kind == "fire":
 		banks = 2
 	}
+	if arch == aaMinoan {
+		banks = 1
+	}
 	wood := st.Wood.Mix(hexc(0x8a6a44), 0.25)
 	cloth := sailCloth(st, hexc(0xf0e8d8))
 	if kind == "fire" {
@@ -1147,6 +1157,13 @@ func ancientShip(m *Mesh, kind string, st *ArtStyle, pc RGB, anim float64, tier 
 	curSail.em, curSail.st = st.SailEm, st
 	defer func() { curSail.em, curSail.st = 0, nil }()
 	h.L, h.W, h.H = L, W, H
+	if arch != aaKuphar {
+		defer fitBoat(m, h, st, pc)
+	}
+	if (kind == "transport" || kind == "cog") && arch != aaKuphar {
+		// Wait for the hull builder to apply its regional dimensions.
+		defer civilianDeck(m, h, st, pc, kind, aCog)
+	}
 	gold := hexc(0xc8a040)
 	bronze := hexc(0xb08040)
 	switch arch {
@@ -1186,7 +1203,7 @@ func ancientShip(m *Mesh, kind string, st *ArtStyle, pc RGB, anim float64, tier 
 			m.Rod(v3(-L*0.8, sd*W*0.7, H+0.1), v3(-L*1.05, sd*W*1.1, -0.04), 0.008, 0.008, 3, h.wood)
 		}
 		// 갑판 위 정자(채색 띠)
-		if kind != "fishing" {
+		if kind != "fishing" && kind != "transport" {
 			m.SetMat(MatPlank)
 			m.Box(-L*0.55, -W*0.5, H-0.02, -L*0.2, W*0.5, H+0.12, h.wood.Scale(0.9), h.wood)
 			m.SetMat(MatFlat)
@@ -1229,7 +1246,7 @@ func ancientShip(m *Mesh, kind string, st *ArtStyle, pc RGB, anim float64, tier 
 				m.Sphere(bow.X+0.05, sd*0.02, bow.Z+0.155, 0.006, 4, hexc(0x1a1410))
 			}
 			m.SetMat(MatPlank)
-			if kind != "fishing" {
+			if war {
 				m.Box(-L*0.05, -W*0.4, H, L*0.15, W*0.4, H+0.08, h.wood.Scale(0.9), h.wood)
 			}
 			sz := h.sheer(-1)
@@ -1237,7 +1254,7 @@ func ancientShip(m *Mesh, kind string, st *ArtStyle, pc RGB, anim float64, tier 
 				m.Face(hexc(0xe8dcc0), v3(-L, 0, sz), v3(-L-0.1, float64(i)*0.04, sz+0.14), v3(-L-0.05, float64(i)*0.04, sz+0.16))
 			}
 			paddles(m, h, 6+tier, anim, h.wood, st.Skin)
-			if kind != "fishing" {
+			if war {
 				bronzeDrum(m, -L*0.15, 0, H-0.02, 0.05, 0.05, hexc(0xa8884a))
 			}
 		} else {
@@ -1251,7 +1268,7 @@ func ancientShip(m *Mesh, kind string, st *ArtStyle, pc RGB, anim float64, tier 
 			paddles(m, h, 6+tier, anim, h.wood, st.Skin)
 			if kind != "fishing" && samgukCiv60(st.Civ) {
 				samgukMatSail60(m, h, st, pc, tier)
-			} else if kind != "fishing" {
+			} else if war && st.Civ == "yamato_court" && id >= 95100 && id <= 95151 {
 				// 갑판의 일산(둥근 덮개)과 세운 큰칼(다카라즈카 1호분 배 하니와)
 				m.SetMat(MatFlat)
 				m.Rod(v3(-L*0.2, 0, H), v3(-L*0.2, 0, H+0.3), 0.007, 0.007, 4, h.wood.Scale(0.7))
@@ -1260,6 +1277,12 @@ func ancientShip(m *Mesh, kind string, st *ArtStyle, pc RGB, anim float64, tier 
 				m.SetMat(MatMetal)
 				m.Rod(v3(L*0.25, 0, H), v3(L*0.25, 0, H+0.22), 0.01, 0.006, 4, hexc(0xb8bcc0))
 				m.Rod(v3(L*0.25, -0.03, H+0.05), v3(L*0.25, 0.03, H+0.05), 0.006, 0.006, 3, hexc(0xc8a040))
+			}
+		}
+		if war && arch == aaHaniwa && (st.Civ == "yamato_court" || st.Civ == "nihon") {
+			fightingBenches(m, h, pc, min(tier, 1))
+			if tier > 1 {
+				shieldRow(m, h, 6, pc, h.wood.Scale(1.6), .036)
 			}
 		}
 		// 동선 카누·하니와 배는 돛이 없다(노·패들만)
@@ -1292,7 +1315,7 @@ func ancientShip(m *Mesh, kind string, st *ArtStyle, pc RGB, anim float64, tier 
 		}
 		h.draw(m)
 		m.Begin(1)
-		if war && arch != aaMycenae && arch != aaThrace {
+		if war && arch != aaMycenae && arch != aaThrace && arch != aaMinoan {
 			// 청동 충각(물 높이로 뻗은 부리)
 			m.SetMat(MatMetal)
 			m.Rod(v3(L*0.92, 0, H*0.35), v3(L*1.22, 0, H*0.22), 0.035, 0.012, 6, bronze)
@@ -1304,8 +1327,14 @@ func ancientShip(m *Mesh, kind string, st *ArtStyle, pc RGB, anim float64, tier 
 		case aaPhoen:
 			// 말머리 이물(히포스)과 물고기 꼬리 고물
 			bz := h.sheer(1)
-			m.Rod(v3(L, 0, bz), v3(L*1.04, 0, bz+0.12), 0.02, 0.016, 6, h.wood)
-			m.Ellipsoid(v3(L*1.03, 0, bz+0.12), v3(L*1.12, 0, bz+0.1), 0.025, 6, h.wood.Scale(1.1))
+			if war {
+				m.SetMat(MatMetal)
+				m.Rod(v3(L*.91, 0, H*.34), v3(L*1.2, 0, H*.26), .046, .022, 6, bronze)
+				m.SetMat(MatPlank)
+			} else {
+				m.Rod(v3(L, 0, bz), v3(L*1.04, 0, bz+.12), .02, .016, 6, h.wood)
+				m.Ellipsoid(v3(L*1.03, 0, bz+.12), v3(L*1.12, 0, bz+.1), .025, 6, h.wood.Scale(1.1))
+			}
 			m.Rod(v3(-L, 0, sz), v3(-L*1.08, 0, sz+0.14), 0.02, 0.01, 5, h.wood)
 			for _, sd := range []float64{-1, 1} {
 				m.Face(h.wood.Scale(0.9), v3(-L*1.08, 0, sz+0.14), v3(-L*1.02, sd*0.06, sz+0.2), v3(-L*1.12, sd*0.03, sz+0.22))
@@ -1326,7 +1355,7 @@ func ancientShip(m *Mesh, kind string, st *ArtStyle, pc RGB, anim float64, tier 
 			m.Rod(v3(-L, 0, sz), v3(-L*1.06, 0, sz+0.1), 0.02, 0.012, 5, h.wood)
 			m.Rod(v3(-L*1.06, 0, sz+0.1), v3(-L*1.0, 0, sz+0.17), 0.012, 0.006, 5, h.wood)
 			m.SetMat(MatCloth)
-			m.Box(-L*0.82, -W*0.55, H-0.01, -L*0.6, W*0.55, H+0.08, hexc(0xe8dcc0), hexc(0xd8a838))
+			m.Box(-L*0.82, -W*0.55, H-0.01, -L*ternF(kind == "transport", .69, .6), W*0.55, H+0.08, hexc(0xe8dcc0), hexc(0xd8a838))
 			m.SetMat(MatFlat)
 			// 선체 옆 흰 나선·꽃 띠
 			for i := 0; i < 7; i++ {
@@ -1360,7 +1389,7 @@ func ancientShip(m *Mesh, kind string, st *ArtStyle, pc RGB, anim float64, tier 
 			m.Rod(v3(-L*1.08, 0, sz+0.12), v3(-L*1.03, 0, sz+0.2), 0.014, 0.01, 5, hexc(0xc8a040))
 			m.Sphere(-L*1.02, 0, sz+0.21, 0.018, 5, hexc(0xc8a040))
 			eyes(m, h, 0.86)
-			if tier >= 1 {
+			if tier >= 1 && kind == "galley" {
 				castleBox(m, L*0.45, L*0.7, W*0.6, H-0.02, H+0.1, h.wood.Scale(1.4), pc, true)
 			}
 		case aaPunic:
@@ -1414,12 +1443,6 @@ func ancientShip(m *Mesh, kind string, st *ArtStyle, pc RGB, anim float64, tier 
 			return true
 		}
 		if kind == "cog" || kind == "transport" {
-			// 상선: 갑판 위 항아리(암포라)
-			m.SetMat(MatMud)
-			for i := 0; i < 4; i++ {
-				x := -L*0.45 + float64(i)*0.1
-				m.Lathe(x, 0, H-0.02, 0.09, [][2]float64{{0, 0.005}, {0.2, 0.028}, {0.7, 0.022}, {0.85, 0.01}, {1, 0.012}}, 8, hexc(0xb86a3a), false)
-			}
 			ancOars(m, h, 5, -L*0.4, L*0.4, 0.2, anim, h.wood)
 			return true
 		}
@@ -1439,24 +1462,26 @@ func ancientShip(m *Mesh, kind string, st *ArtStyle, pc RGB, anim float64, tier 
 			}
 		}
 	}
+	if id == 95135 {
+		agrippaDeck(m, h, pc)
+	}
+	if arch == aaMinoan && kind == "galley" && tier > 0 || arch == aaEgypt && kind == "galley" && tier >= 2 {
+		deckBowmen(m, h, st.Skin, pc, 2*tier, atk)
+	}
 	switch kind {
 	case "cattrireme", "juggernaut":
-		// 갑판 투석기
-		m.Begin(1)
-		m.SetMat(MatPlank)
-		x := L * 0.3
-		s := ternF(kind == "juggernaut", 1.3, 1)
-		m.Box(x-0.08*s, -0.07*s, H, x+0.08*s, 0.07*s, H+0.05*s, h.wood.Scale(0.8), h.wood)
-		for _, sd := range []float64{-1, 1} {
-			m.Rod(v3(x-0.06*s, sd*0.06*s, H+0.05*s), v3(x, sd*0.06*s, H+0.16*s), 0.01, 0.01, 4, h.wood.Scale(0.8))
-		}
-		m.Rod(v3(x-0.02*s, 0, H+0.06*s), v3(x+0.12*s, 0, H+0.2*s), 0.008, 0.006, 4, h.wood.Scale(0.7))
-		m.SetMat(MatRock)
-		m.Sphere(x+0.12*s, 0, H+0.21*s, 0.018*s, 5, hexc(0x8a8a82))
-		if kind == "juggernaut" {
-			castleBox(m, -L*0.75, -L*0.45, W*0.65, H-0.02, H+0.14, h.wood, pc, true)
+		if arch == aaMinoan {
+			deckBowmen(m, h, st.Skin, pc, ternI(kind == "juggernaut", 6, 4), atk)
+		} else {
+			deckStoneEngine(m, h, kind == "juggernaut", atk)
+			if kind == "juggernaut" {
+				castleBox(m, -L*.75, -L*.45, W*.65, H-.02, H+.14, h.wood, pc, true)
+			}
 		}
 	case "fire":
+		for _, sd := range []float64{-1, 1} {
+			deckJar(m, L*.39, W*.42*sd, H-.033, hexc(0xb05c32))
+		}
 		m.Begin(1)
 		m.SetMat(MatFlat)
 		m.Rod(v3(L*0.85, 0, H), v3(L*1.05, 0, H+0.14), 0.006, 0.006, 3, h.wood)

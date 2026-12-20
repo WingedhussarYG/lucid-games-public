@@ -52,9 +52,9 @@ func chariotStyleOf(civ string) chariotStyle {
 		s.siding, s.trim, s.panel, s.quiver, s.trap = hexc(0x7a5a3a), hexc(0xc8a040), hexc(0x2a4a8a), 2, hexc(0x9a2a2a)
 		s.coat = hexc(0x5a3e2e)
 	case "babylon":
-		// 신바빌로니아: 아시리아형(8살, 추정)에 청색 유약 빛 칠(추정)
+		// 신바빌로니아: 아시리아형(8살, 추정)에 나무 차체와 좁은 청색 띠
 		s.spokes, s.wheelR, s.axleBack, s.carL, s.carW, s.frontH, s.backH = 8, 0.15, true, 0.25, 0.28, 0.18, 0.15
-		s.siding, s.trim, s.panel, s.quiver, s.trap = hexc(0x2a4a8a), hexc(0xd8b040), hexc(0xc8a040), 2, hexc(0x2a4a8a)
+		s.siding, s.trim, s.panel, s.quiver = hexc(0x956136), hexc(0x533621), hexc(0x2a4a8a), 2
 	case "sumer":
 		// 우르의 깃발: 통바퀴 넷, 높은 앞가림판, 오나거 넷, 앞에 창 통
 		s.spokes, s.wheelR, s.wheels4, s.carL, s.carW, s.frontH, s.backH = 0, 0.11, true, 0.3, 0.22, 0.24, 0.1
@@ -126,9 +126,19 @@ func chariotWheel(m *Mesh, c V3, r float64, n int, col, rim RGB, hub float64) {
 }
 
 // chariotMesh: 짐승(앞) + 끌채·멍에 + 바퀴 + 차체 + 승무원. 앞이 +x.
-func chariotMesh(m *Mesh, kind string, st *ArtStyle, pc RGB, l Look, walk float64) {
+func chariotMesh(m *Mesh, kind string, st *ArtStyle, pc RGB, l Look, walk float64, attack humanPose) {
 	cs := chariotStyleOf(st.Civ)
-	scythe := kind == "scythe"
+	reinforceHatti := kind == "scythe" && st.Civ == "hatti"
+	reinforceSumer := kind == "scythe" && st.Civ == "sumer"
+	scythe := kind == "scythe" && !reinforceHatti && !reinforceSumer
+	if reinforceHatti {
+		cs.frontH, cs.backH = .192, .167
+		cs.panel = hexc(0xb88045)
+	}
+	if reinforceSumer {
+		cs.frontH = .298
+		cs.xband = hexc(0x704328)
+	}
 	if scythe && cs.beasts < 4 {
 		cs.beasts = 4 // 낫날 병거는 넷이 끈다
 	}
@@ -278,6 +288,29 @@ func chariotMesh(m *Mesh, kind string, st *ArtStyle, pc RGB, l Look, walk float6
 			m.Rod(v3(x1+0.01, w*0.5+float64(k-1)*0.01, fz), v3(x1+0.02, w*0.5+float64(k-1)*0.01, fz+0.16), 0.003, 0.002, 3, hexc(0xa08a60))
 		}
 	}
+	if reinforceHatti {
+		for _, sd := range []float64{-1, 1} {
+			// 양측 널판 위에 가죽을 씌운 둥근 보조 방패.
+			c := v3(x1-.081, sd*(w+.017), fz-.012)
+			m.SetMat(MatPlank)
+			m.LatheAxis(c, v3(0, sd, 0), .016, [][2]float64{{0, .069}, {1, .067}}, 12, cs.trim, true)
+			m.SetMat(MatCloth)
+			m.LatheAxis(c.Add(v3(0, sd*.017, 0)), v3(0, sd, 0), .008, [][2]float64{{0, .057}, {1, .052}}, 12, pc, true)
+			m.SetMat(MatMetal)
+			m.Sphere(c.X, c.Y+sd*.027, c.Z, .014, 6, hexc(0xb5894c))
+		}
+	}
+	if reinforceSumer {
+		m.SetMat(MatPlank)
+		m.Rod(v3(x1+.015, -w*.53, z0+.047), v3(x1+.017, -w*.53, fz+.043), .027, .033, 8, cs.trim)
+		for i := -1; i <= 1; i++ {
+			y := -w*.53 + .017*float64(i)
+			a := v3(x1+.017, y, fz+.04)
+			b := v3(x1+.052, y+.016*float64(i), fz+.155)
+			m.Rod(a, b, .004, .004, 4, wood)
+			m.Rod(b, b.Add(v3(.01, 0, .043)), .009, .001, 4, hexc(0xa98448))
+		}
+	}
 	// ---- 끌채(들려 올라가 멍에로)와 멍에 ----
 	yokeX := hx + 0.14*bs/0.72
 	yokeZ := 0.42 * bs / 0.72
@@ -322,7 +355,7 @@ func chariotMesh(m *Mesh, kind string, st *ArtStyle, pc RGB, l Look, walk float6
 			sh.Shield = 1
 		}
 		humanMesh(m, st, sh, pc, v3(x0+0.07, -w*0.45, z0), humanPose{})
-		humanMesh(m, st, fighter, pc, v3(x0+0.07, w*0.45, z0), humanPose{})
+		humanMesh(m, st, fighter, pc, v3(x0+0.07, w*0.45, z0), attack)
 		if cs.crew >= 4 {
 			// 푸루: 궁수 하나 더(히다스페스의 6인승 전차를 넷으로 줄임)
 			ar := hl
@@ -330,7 +363,7 @@ func chariotMesh(m *Mesh, kind string, st *ArtStyle, pc RGB, l Look, walk float6
 			humanMesh(m, st, ar, pc, v3(x0+cs.carL*0.55, w*0.5, z0), humanPose{})
 		}
 	} else {
-		humanMesh(m, st, fighter, pc, v3(x0+0.07, w*0.3, z0), humanPose{})
+		humanMesh(m, st, fighter, pc, v3(x0+0.07, w*0.3, z0), attack)
 	}
 	humanMesh(m, st, driver, pc, v3(cx, -w*0.15, z0), humanPose{})
 }

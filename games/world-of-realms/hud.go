@@ -1781,12 +1781,12 @@ func (h *HUD) commands(u *UI) []Cmd {
 			if p.Pop >= p.PopCap && !hero && un.Cat != "herdable" {
 				why = "인구 한도: 집을 더 지으세요"
 			}
-			cname, cdesc := un.Name, g.commanderDesc(p.Civ, uid, un.Desc)
+			cname, cdesc := serviceName(p.Civ, un), g.commanderDesc(p.Civ, uid, unitDescForArms(p.Civ, un))
 			if g.Tac != nil {
 				if hero {
-					cname, cdesc = Tf("%s 소환", un.Name), "지휘관은 한 명뿐입니다. 쓰러지면 본부에서 다시 부를 수 있습니다."
+					cname, cdesc = Tf("%s 소환", cname), "지휘관은 한 명뿐입니다. 쓰러지면 본부에서 다시 부를 수 있습니다."
 				} else {
-					cname = Tf("%s 분대 (%d명)", un.Name, tacSquadSize(un))
+					cname = Tf("%s 분대 (%d명)", cname, tacSquadSize(un))
 					if g.tacSquadCount(p.ID)+g.tacQueued(p.ID) >= g.tacSquadCap(p) {
 						ok, why = false, "분대 한도에 도달했습니다"
 					}
@@ -2159,7 +2159,7 @@ func (h *HUD) drawInfo(dst *ebiten.Image, u *UI, ir rect) {
 			y += 18 * u.Sc
 			u.text(dst, Tf("교역으로 번 금(누적) %.0f", g.P[e.Owner].TradeGold), tx, y, 12, colTextDim, alignLeft)
 		} else if e.U.Desc != "" {
-			for i, l := range u.wrap(e.U.Desc, ir.X+ir.W-tx-10*u.Sc, 12) {
+			for i, l := range u.wrap(unitDescForArms(g.P[e.Owner].Civ, e.U), ir.X+ir.W-tx-10*u.Sc, 12) {
 				if i >= 3 {
 					break
 				}
@@ -2667,7 +2667,7 @@ func (h *HUD) drawCivInfo(dst *ebiten.Image, u *UI) {
 		section("고유 기술", uts)
 	}
 	section("팀 보너스", []string{c.Team})
-	section("대기념물", []string{c.Wonder.Name})
+	section("대기념물", []string{T(c.Wonder.Name) + heritageCaption(c)})
 	if u.button(dst, rect{r.X + r.W - 130*u.Sc, r.Y + 14*u.Sc, 110 * u.Sc, 34 * u.Sc}, "닫기", true) {
 		h.civInfo = false
 	}
