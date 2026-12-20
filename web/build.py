@@ -207,7 +207,7 @@ def main():
     ap.add_argument('--out', type=Path, default=HERE / 'dist')
     ap.add_argument('--open', default='', help='testing only: comma-separated game ids (or "all") treated as ready, without the approvedSha256 pin, regardless of catalog.json')
     ap.add_argument('--release-manifest', type=Path, default=HERE / 'release-manifest.json', help='what the GitHub release holds (default: release-manifest.json next to this script)')
-    ap.add_argument('--require-all', action='store_true', help='fail unless all eleven games are published')
+    ap.add_argument('--require-all', action='store_true', help='fail unless all twelve games are published')
     a = ap.parse_args()
     cfg = settings(); catalog = json.loads((HERE / 'catalog.json').read_text()); games = catalog['games']; ver = versions()
     manifest = read_manifest(cfg, games, a.release_manifest); held = set(manifest['files'])
