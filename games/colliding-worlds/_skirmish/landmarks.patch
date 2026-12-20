@@ -64,31 +64,18 @@ diff --git a/m352_sf_crownlake_251_art.go b/m352_sf_crownlake_251_art.go
 diff --git a/m525_sf_skirmish_landmarks.go b/m525_sf_skirmish_landmarks.go
 --- a/m525_sf_skirmish_landmarks.go
 +++ b/m525_sf_skirmish_landmarks.go
-@@ -22,2 +22,5 @@
+@@ -22,2 +22,6 @@
  func skirmishLandmarkHeight(o megaObj) float64 {
-+	if o.K == mkDeremevCrag251 && o.V == 0 && o.H == 0 {
++	if isSummitMarker(o) {
++		o = summitRenderMarker(o)
 +		return .65*float64(o.FP) + 1.14*summitDrawSpan(o)
 +	}
  	if o.K == mkThresholdTower {
-@@ -37,2 +40,17 @@
+@@ -37,2 +41,3 @@
  func skirmishLandmarkMesh(m *Mesh, o megaObj) {
-+	// 이전 버전에서 확장된 표식은 화면에만 기존 공개판 봉우리로 복원한다.
-+	if o.K == mkTerovak {
-+		o.K = mkDeremevCrag251
-+		o.H = 0
-+		o.V = 0
-+		old := float64(o.FP)
-+		o.FP = int8(math.Round(old * .142 / .311))
-+		for _, size := range mapSizes {
-+			n := float64(size.N)
-+			if math.Round(n*.311) == old {
-+				o.FP = int8(math.Round(n * .142))
-+				break
-+			}
-+		}
-+	}
++	o = summitRenderMarker(o)
  	if deremevLandmarkMesh251(m, o) {
-@@ -44,2 +62,8 @@
+@@ -44,2 +49,8 @@
  		seoulPalace(m)
 +	case mkSeoulRoad:
 +		jongnoStreetMesh(m, o)
@@ -97,12 +84,12 @@ diff --git a/m525_sf_skirmish_landmarks.go b/m525_sf_skirmish_landmarks.go
 +	case mkSeoulStatue:
 +		seoulStatue(m, v)
  	case mkSeoulBlock:
-@@ -49,3 +73,3 @@
+@@ -49,3 +60,3 @@
  	default:
 -		publicMapLandmark(m, o)
 +		publicSiteDetails(m, o)
  	}
-@@ -61,90 +85 @@
+@@ -61,90 +72 @@
  }
 -
 -func seoulRoof(m *Mesh, x, y, z, w, d, h float64) {

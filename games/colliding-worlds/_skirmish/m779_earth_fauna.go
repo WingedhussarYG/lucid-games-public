@@ -123,6 +123,19 @@ func earthShoal(variant, frame int) *Mesh {
 			}
 		}
 		fm.Face(col.Scale(.7), v3(-.163, 0, .078), v3(-.069, 0, .19), v3(.111, 0, .076))
+		// Dorsal spines are anchored at the fin's base. The narrow
+		// operculum and anal fins follow the local cross-sections.
+		for j := 0; j < 5; j++ {
+			x := -.145 + .048*float64(j)
+			fm.Face(col.Mix(hexc(0xd9f3e6), .54), v3(x, .002, .078), v3(x+.013, .002, .078), v3(-.069, 0, .19))
+		}
+		for _, s := range []float64{-1, 1} {
+			edge := v3(.153, s*.081, .023)
+			fm.Face(col.Scale(1.48), v3(.153, s*.073, .053), v3(.127, s*.083, .014), edge)
+			fm.Face(col.Scale(.74), v3(.127, s*.083, .014), v3(.153, s*.073, -.018), edge)
+			fm.Face(col.Scale(.70), v3(-.152, s*.016, -.052), v3(-.228, s*.018, -.077), v3(-.207, s*.015, -.031))
+			fm.Face(col.Mix(hexc(0xbde7ce), .57), v3(-.228, s*.018, -.077), v3(-.19, s*.023, -.054), v3(-.152, s*.016, -.052))
+		}
 		scale, yaw := .6+float64(i)*.06, float64(variant)*.35+.4
 		off := v3(float64(i-1)*.27, float64(i%2)*.3-.15, -.02)
 		fm.Transform(func(p V3) V3 { return rotZ(p.Mul(scale), yaw).Add(off) })

@@ -35,12 +35,18 @@ diff --git a/m044_mesh.go b/m044_mesh.go
 diff --git a/m075_render.go b/m075_render.go
 --- a/m075_render.go
 +++ b/m075_render.go
-@@ -730,3 +730,3 @@
+@@ -728,7 +728,7 @@
+ func (r *Renderer) ClampCam(g *Game) {
+ 	n := float64(g.Map.W)
  	r.CamX = math.Max(-n*isoHX, math.Min(n*isoHX, r.CamX))
 -	r.CamY = math.Max(0, math.Min(2*n*isoHY, r.CamY))
 +	r.CamY = math.Max(summitCameraTop(g, r), math.Min(2*n*isoHY, r.CamY))
  }
-@@ -774,2 +774,7 @@
+ 
+ // bakedSeen: the baked-model generation the cached unit sprites were built with (m750_baked_mesh.go).
+@@ -772,6 +772,11 @@
+ 	if m == nil {
+ 		return nil
  	}
 +	// 자연물, 작은 지형 장식, 시가지 건물 및 대형 지형. 이동 유닛의 최적화는 유지한다.
 +	switch k.k {
@@ -48,12 +54,20 @@ diff --git a/m075_render.go b/m075_render.go
 +		m.MapDetail = true
 +	}
  	if asyncBake && (m.ZBuf || zbufAll) && len(r.bakes) < 4 {
-@@ -788,3 +793,3 @@
+ 
+ 		ensureRenderInit()
+@@ -786,7 +791,7 @@
+ 		if j.p.SS > 1 && j.p.w*j.p.h > 14000 {
+ 			// big sprite: quick low-resolution preview until the full bake lands
  			pp := *j.p
 -			pp.SS, pp.lod, pp.yield = 1, true, false
 +			pp.SS, pp.lod, pp.yield = 1, !m.MapDetail, false
  			pp.W2, pp.H2 = pp.w, pp.h
-@@ -800,2 +805,27 @@
+ 			prev = finishRender(&pp, zbufRaster(&pp))
+ 			r.keep(k, prev)
+@@ -798,6 +803,31 @@
+ 	r.keep(k, s)
+ 	r.spent += time.Since(t0)
  	return s
 +}
 +
@@ -81,7 +95,20 @@ diff --git a/m075_render.go b/m075_render.go
 +	}
 +	return nil, z
  }
-@@ -1238,2 +1268,8 @@
+ 
+ func (r *Renderer) keep(k sprKey, s *Sprite) {
+@@ -1111,7 +1141,7 @@
+ 	if e.NK == NTree && v/3 == 0 && (int(e.X)*7+int(e.Y)*13)%9 == 0 {
+ 		tv += 3
+ 	}
+-	k := sprKey{k: 2, id: int32(e.NK), fr: int8(v), anim: int8(tv), zb: int8(zb), civ: int16(sfPlanetIdx())}
++	k := sprKey{k: 2, id: int32(e.NK), fr: int8(v), anim: int8(tv), zb: int8(zb), civ: landscapeSlot35()}
+ 	return r.sprite(k, func() *Mesh {
+ 		if e.NK == NTree {
+ 			return treeMesh(v/3, tv)
+@@ -1236,6 +1266,12 @@
+ 		return items[i].e.ID < items[j].e.ID
+ 	})
  
 +	// 광장 바닥은 건물, 선택선, 그림자, 이동 중인 유닛을 가리지 않는다.
 +	sp := r.visibleSpiresMega(g, hp)
@@ -90,31 +117,64 @@ diff --git a/m075_render.go b/m075_render.go
 +		sp = sp[1:]
 +	}
  	r.drawDoodads(view, g, zb, hp)
-@@ -1260,3 +1296,2 @@
+ 	r.drawRemains(view, g, zb)
+ 	r.drawScorch(view, g, hp)
+@@ -1258,7 +1294,6 @@
+ 	r.drawUnitShadows(view, g, items, zb)
+ 	r.drawTeamRings(view, g, items)
  
 -	sp := r.visibleSpiresMega(g, hp)
  	si := 0
-@@ -1920,3 +1955,3 @@
+ 	for _, it := range items {
+ 		if it.e.T == EBuilding && isFieldK(it.e.BK) {
+@@ -1877,7 +1912,7 @@
+ 	if r.S < 0.5 {
+ 		return
+ 	}
+-	pidx := int16(sfPlanetIdx())
++	pidx := landscapeSlot35()
+ 	var xs, ys []float64
+ 	for _, c := range [][2]float64{{float64(r.OX), float64(r.OY)}, {float64(r.OX + r.W), float64(r.OY)}, {float64(r.OX), float64(r.OY + r.H)}, {float64(r.OX + r.W), float64(r.OY + r.H)}} {
+ 		x, y := r.ToWorld(c[0], c[1])
+@@ -1918,7 +1953,7 @@
+ 			}
+ 			k := sprKey{k: 4, id: int32(kind), fr: int8(v), zb: int8(zb), civ: pidx}
  			kk, vv := kind, v
 -			s := r.sprite(k, func() *Mesh {
 +			s, drawZ := r.mapSprite(k, func() *Mesh {
  				if curPlanet != nil {
-@@ -1929,3 +1964,3 @@
+ 					return sfDoodadMesh(kk, vv)
+ 				}
+@@ -1927,7 +1962,7 @@
+ 			h := uint32(x*2654435761) ^ uint32(y*40503)
+ 			ox := float64(h%100)/100*0.6 - 0.3
  			oy := float64((h/100)%100)/100*0.6 - 0.3
 -			r.drawSprite(dst, s, float64(x)+0.5+ox, float64(y)+0.5+oy, 0, zb, 1, RGB{}, !vis)
 +			r.drawSprite(dst, s, float64(x)+0.5+ox, float64(y)+0.5+oy, 0, drawZ, 1, RGB{}, !vis)
  		}
-@@ -2019,3 +2054,3 @@
+ 	}
+ }
+@@ -2017,7 +2052,7 @@
+ 	}
+ 
  	for j, d := range sp {
 -		s := r.spireSprite(d, zb)
 +		s, drawZ := r.spireSprite(d, zb)
  		if s == nil {
-@@ -2028,3 +2063,3 @@
+ 			continue
+ 		}
+@@ -2026,7 +2061,7 @@
+ 		rx, ry := r.ToScreen(x+fp, y, 0)
+ 		_, by := r.ToScreen(x+fp, y+fp, 0)
  		_, cy := r.ToScreen(x+fp/2, y+fp/2, 0)
 -		top := cy - s.AY*r.S/zoomBuckets[spireZB(d, zb)] + 4*r.S
 +		top := cy - s.AY*r.S/zoomBuckets[drawZ] + 4*r.S
  		bs = append(bs, box{lx, rx, top, ly, ry, by, (lx + rx) / 2, -1 - j, d.s.depth})
-@@ -2100,6 +2135,6 @@
+ 	}
+ 	if len(bs) == 0 {
+@@ -2098,10 +2133,10 @@
+ 			maskDone[b.idx] = true
+ 			if b.idx < 0 {
  				d := sp[-1-b.idx]
 -				if s := r.spireSprite(d, zb); s != nil {
 +				if s, drawZ := r.spireSprite(d, zb); s != nil {
@@ -123,6 +183,8 @@ diff --git a/m075_render.go b/m075_render.go
 -					bf := r.S / zoomBuckets[spireZB(d, zb)]
 +					bf := r.S / zoomBuckets[drawZ]
  					bop := &ebiten.DrawImageOptions{}
+ 					bop.GeoM.Translate(-s.AX, -s.AY)
+ 					bop.GeoM.Scale(bf, bf)
 diff --git a/m089_sf_city.go b/m089_sf_city.go
 --- a/m089_sf_city.go
 +++ b/m089_sf_city.go
@@ -190,32 +252,58 @@ diff --git a/m369_sf_mega.go b/m369_sf_mega.go
 diff --git a/m370_sf_mega_mesh.go b/m370_sf_mega_mesh.go
 --- a/m370_sf_mega_mesh.go
 +++ b/m370_sf_mega_mesh.go
-@@ -13,2 +13,3 @@
+@@ -11,6 +11,7 @@
+ func megaMesh(p *Planet, o megaObj) *Mesh {
+ 	m := NewMesh()
  	m.ZBuf = true
 +	m.MapDetail = true
  	seed := int64(o.K)*1000003 + int64(o.FP)*7919 + int64(o.V)*131 + int64(o.H)*17
-@@ -39,2 +40,5 @@
+ 	if o.Big {
+ 		seed += 55
+@@ -37,6 +38,10 @@
+ 		skirmishLandmarkMesh(m, o)
+ 	}
  
 +	if !xteOld && p != nil {
 +		refineHighland(m, p, o)
++		refineSite35(m, p, o)
 +	}
  	m.Transform(func(q V3) V3 {
+ 		if q.Z < 0 && o.K != mkWolfKeep { // 겨울 늑대 요새의 비탈길·다리는 언덕 아래 해자까지 내려간다
+ 			q.Z = 0
 diff --git a/m386_sf_planets.go b/m386_sf_planets.go
 --- a/m386_sf_planets.go
 +++ b/m386_sf_planets.go
-@@ -338,2 +338,5 @@
+@@ -264,7 +264,7 @@
+ 	return sfDefaultMap
+ }
+ 
+-func setPlanet(kind string) { curPlanet = sfPlanetByKey[kind] }
++func setPlanet(kind string) { curPlanet = sfPlanetByKey[kind]; region35 = terrestrial35[kind] }
+ 
+ func sfThemeUniforms(u map[string]any, g *Game) {
+ 	p := curPlanet
+@@ -336,6 +336,9 @@
+ 
+ func sfNatMesh(k NatKind, v int) *Mesh {
  	p := curPlanet
 +	if hm := xteResMesh(p, k, v); hm != nil {
 +		return hm
 +	}
  	if p == nil {
-@@ -374,4 +377,3 @@
+ 		return nil
+ 	}
+@@ -372,17 +375,23 @@
+ 	if pesoselSkirmish(p.Key) {
+ 		m := NewMesh()
  		m.ZBuf = true
 -		m.Cone(0, 0, 0, .43, .20, 6, p.Crystal)
 -		m.Cone(.17, .09, 0, .19, .10, 5, p.Crystal.Scale(.8))
 +		quarry27Field(m, v%4)
  		return m
-@@ -381,3 +383,7 @@
+ 	}
+ 	if p.Key == wolfKey {
+ 		return wolfTreeMesh(v)
  	}
 -	return sfPlantMesh(p.Plant, p.PlantA, p.PlantB, v)
 +	m := sfPlantMesh(p.Plant, p.PlantA, p.PlantB, v)
@@ -224,59 +312,135 @@ diff --git a/m386_sf_planets.go b/m386_sf_planets.go
 +	}
 +	return m
  }
-@@ -385,2 +391,5 @@
+ 
  func sfPlantMesh(kind int, a, b RGB, v int) *Mesh {
 +	if hm := xtePlant(kind, a, b, v); hm != nil {
 +		return hm
 +	}
  	m := NewMesh()
-@@ -479,2 +488,5 @@
+ 	m.ZBuf = true
+ 	shape := (kind%5 + 5) % 5
+@@ -477,6 +486,9 @@
+ }
+ 
  func sfAnimalMesh(kind, v int, beast bool) *Mesh {
 +	if animal := detailedWildlife(kind, v, beast); animal != nil {
 +		return animal
 +	}
  	m := NewMesh()
+ 	m.ZBuf = true
+ 	coat := hexc(0x878266)
 diff --git a/m055_nature.go b/m055_nature.go
 --- a/m055_nature.go
 +++ b/m055_nature.go
-@@ -49,2 +49,5 @@
+@@ -47,6 +47,17 @@
+ }
+ 
  func treeMesh(kind int, variant int) *Mesh {
++	m := raw35TreeMesh(kind, variant)
++	if !xteOld && m != nil {
++		refineNature35(m, NTree, kind*3+variant)
++	}
++	return m
++}
++
++func raw35TreeMesh(kind int, variant int) *Mesh {
 +	if curPlanet == nil && !xteOld {
 +		return earthTree(kind, variant)
 +	}
  	if pm := sfTreeMesh(kind*3 + variant); pm != nil {
-@@ -174,2 +177,7 @@
+ 		return pm
+ 	}
+@@ -172,6 +183,19 @@
+ }
+ 
  func natMesh(k NatKind, variant int) *Mesh {
++	m := raw35NatMesh(k, variant)
++	if !xteOld && m != nil {
++		refineNature35(m, k, variant)
++	}
++	return m
++}
++
++func raw35NatMesh(k NatKind, variant int) *Mesh {
 +	if curPlanet == nil && !xteOld {
 +		if m := earthResource(k, variant); m != nil {
 +			return m
 +		}
 +	}
  	if pm := sfNatMesh(k, variant); pm != nil {
-@@ -356,2 +364,5 @@
+ 		return pm
+ 	}
+@@ -354,6 +378,18 @@
+ )
+ 
  func doodadMesh(kind, v int) *Mesh {
++	m := raw35DoodadMesh(kind, v)
++	if !xteOld && m != nil && curPlanet == nil {
++		refineDoodad35(m, nil, kind, v)
++		regionalTint35(m)
++	}
++	return m
++}
++
++func raw35DoodadMesh(kind, v int) *Mesh {
 +	if curPlanet == nil && !xteOld {
 +		return earthGroundCover(kind, v)
 +	}
  	m := NewMesh()
+ 	rnd := func(i int) float64 { return math.Abs(math.Sin(float64(i*17+v*31) * 1.13)) }
+ 	blades := func(n int, h float64, c RGB) {
 diff --git a/m586_sf_v17_visual.go b/m586_sf_v17_visual.go
 --- a/m586_sf_v17_visual.go
 +++ b/m586_sf_v17_visual.go
-@@ -10,2 +10,5 @@
+@@ -8,6 +8,9 @@
+ )
+ 
  func v17FishMesh(variant, frame int) *Mesh {
 +	if curPlanet == nil && !xteOld {
 +		return earthShoal(variant, frame)
 +	}
  	m := NewMesh()
+ 	m.ZBuf = true
+ 	for n := 0; n < 3; n++ {
+@@ -28,6 +31,9 @@
+ 			fm.Face(col.Scale(.65), v3(.03, s*.07, .01), v3(-.09, s*.15, -.035), v3(-.13, s*.06, .01))
+ 			fm.GlowDot(hexc(0x15252a), v3(.22, s*.042, .035), .012)
+ 		}
++		if !xteOld {
++			refineFish35(fm, col, sway)
++		}
+ 		scale, yaw := .6+float64(n)*.06, float64(variant)*.35+.4
+ 		off := v3(float64(n-1)*.27, float64(n%2)*.3-.15, -.02)
+ 		fm.Transform(func(p V3) V3 { return rotZ(p.Mul(scale), yaw).Add(off) })
 diff --git a/m090_sf_city_mesh.go b/m090_sf_city_mesh.go
 --- a/m090_sf_city_mesh.go
 +++ b/m090_sf_city_mesh.go
-@@ -37,2 +37,5 @@
+@@ -22,6 +22,9 @@
+ 	if f := sfSpireX[p.Spire]; f != nil {
+ 		f(m, w, H, v, fp, body, lit, dk)
+ 		xteSpireHD(m, p, fp, false)
++		if !xteOld {
++			refineSpire35(m, p, fp, hb, v)
++		}
+ 		return m
+ 	}
+ 	switch p.Spire {
+@@ -35,8 +38,14 @@
+ 		spRuinMesh(m, w, H, v, fp, body, lit, dk)
+ 	default:
  		spBlockMesh(m, w, H, v, fp, body, lit, dk)
 +		if !xteOld && p.Key == "c_canyon" {
 +			canyonFacade(m, w, H, v, body, lit)
 +		}
  	}
+ 	xteSpireHD(m, p, fp, p.Spire != spRuin)
++	if !xteOld {
++		refineSpire35(m, p, fp, hb, v)
++	}
+ 	return m
+ }
+ 
 diff --git a/m033_hud.go b/m033_hud.go
 --- a/m033_hud.go
 +++ b/m033_hud.go
@@ -289,4 +453,22 @@ diff --git a/m033_hud.go b/m033_hud.go
  	if inpututil.IsKeyJustPressed(ebiten.KeyMinus) || inpututil.IsKeyJustPressed(ebiten.KeyNumpadSubtract) {
 -		h.zoom = math.Max(0.45, h.zoom/1.15)
 +		h.zoom = math.Max(mapZoomFloor(g, u.W, u.H, h.baseS), h.zoom/1.15)
+ 	}
+diff --git a/m119_sf_doodads.go b/m119_sf_doodads.go
+--- a/m119_sf_doodads.go
++++ b/m119_sf_doodads.go
+@@ -116,6 +116,14 @@
+ }
+ 
+ func sfDoodadMesh(kind, v int) *Mesh {
++	m := raw35SfDoodadMesh(kind, v)
++	if !xteOld && m != nil && curPlanet != nil {
++		refineDoodad35(m, curPlanet, kind, v)
++	}
++	return m
++}
++
++func raw35SfDoodadMesh(kind, v int) *Mesh {
+ 	if kind >= sdExtra && sfDoodadMeshX != nil {
+ 		return sfDoodadMeshX(kind, v)
  	}

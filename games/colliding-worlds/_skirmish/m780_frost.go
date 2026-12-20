@@ -419,9 +419,33 @@ func summitTreeSpan(rock float64) float64 {
 	return math.Round(rock * .325 / .142)
 }
 
+// Older saves used a large footprint for the tree instead of a smaller
+// footprint for the rock. Convert a copy for local mesh coordinates and
+// draw bounds only. World position, fog and pathing use the saved footprint.
+func summitRenderMarker(o megaObj) megaObj {
+	if o.K != mkTerovak {
+		return o
+	}
+	o.K, o.H, o.V = mkDeremevCrag251, 0, 0
+	old := float64(o.FP)
+	for _, size := range mapSizes {
+		n := float64(size.N)
+		if math.Round(n*.311) == old {
+			o.FP = int8(math.Round(n * .142))
+			return o
+		}
+	}
+	o.FP = int8(math.Round(old * .142 / .311))
+	return o
+}
+
+func isSummitMarker(o megaObj) bool {
+	return o.FP > 0 && (o.K == mkTerovak || o.K == mkDeremevCrag251 && o.H == 0 && o.V == 0)
+}
+
 func summitDrawSpan(o megaObj) float64 {
-	if o.K == mkDeremevCrag251 && o.H == 0 && o.V == 0 {
-		return summitTreeSpan(float64(o.FP))
+	if isSummitMarker(o) {
+		return summitTreeSpan(float64(summitRenderMarker(o).FP))
 	}
 	return float64(o.FP)
 }
@@ -514,10 +538,13 @@ func highTree31(m *Mesh, rock float64) {
 // Keep the normal starting zoom. On this one map a player can keep
 // scrolling out to frame the entire tree, including its rocky base.
 func summitCamera(g *Game) (megaObj, bool) {
-	if g.Map.Kind == "p_fogarof" && len(g.megas) > 0 {
-		o := g.megas[0]
-		if o.K == mkDeremevCrag251 && o.H == 0 && o.V == 0 {
-			return o, true
+	if g.Map.Kind == "p_fogarof" {
+		for _, o := range g.megas {
+			if isSummitMarker(o) {
+				// Keep the original centre, even if the two footprints
+				// differ by an odd number of tiles.
+				return o, true
+			}
 		}
 	}
 	return megaObj{}, false
