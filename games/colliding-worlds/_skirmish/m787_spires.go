@@ -176,3 +176,13 @@ func refineSpire35(m *Mesh, p *Planet, fp, hb, v int) {
 		m.Append(add)
 	}
 }
+
+// Only the map renderer requests facade relief. Player buildings also use the
+// base spire, then rotate it and fit it into a different footprint.
+func mapSpire35(p *Planet, fp, hb, v int) *Mesh {
+	m := sfSpireMesh(p, fp, hb, v)
+	if !xteOld && p != nil {
+		refineSpire35(m, p, fp, hb, v)
+	}
+	return m
+}

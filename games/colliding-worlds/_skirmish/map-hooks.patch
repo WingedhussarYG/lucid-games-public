@@ -188,25 +188,36 @@ diff --git a/m075_render.go b/m075_render.go
 diff --git a/m089_sf_city.go b/m089_sf_city.go
 --- a/m089_sf_city.go
 +++ b/m089_sf_city.go
-@@ -548,3 +548,3 @@
+@@ -546,7 +546,7 @@
+ 	return out
+ }
  
 -func (r *Renderer) spireSprite(d spireDraw, zb int) *Sprite {
 +func (r *Renderer) spireSprite(d spireDraw, zb int) (*Sprite, int) {
  	if d.s.mega != 0 {
-@@ -556,3 +556,3 @@
+ 		return r.megaSprite(d, zb)
+ 	}
+@@ -554,18 +554,17 @@
+ 	s := d.s
+ 	fp, hb, v := int(s.fp), int(s.h), int(s.v)
  	k := sprKey{k: 9, id: int32(fp*16 + v), fr: s.h, zb: int8(zb), civ: int16(sfPlanetIdx())}
 -	return r.sprite(k, func() *Mesh { return sfSpireMesh(p, fp, hb, v) }, false)
-+	return r.mapSprite(k, func() *Mesh { return sfSpireMesh(p, fp, hb, v) }, false)
++	return r.mapSprite(k, func() *Mesh { return mapSpire35(p, fp, hb, v) }, false)
  }
-@@ -561,3 +561,3 @@
+ 
+ func (r *Renderer) drawSpire(dst *ebiten.Image, d spireDraw, zb int) {
  	s := d.s
 -	sp := r.spireSprite(d, zb)
 +	sp, zb := r.spireSprite(d, zb)
  	if sp == nil {
-@@ -567,3 +567,2 @@
+ 		return
+ 	}
+ 	c := float64(s.fp) / 2
  	x, y := float64(s.x)+c, float64(s.y)+c
 -	zb = spireZB(d, zb)
  	if s.mega == mkOrvane && !d.dark {
+ 		r.drawOrvaneTemple(dst, sp, d, zb, x, y)
+ 		return
 diff --git a/m369_sf_mega.go b/m369_sf_mega.go
 --- a/m369_sf_mega.go
 +++ b/m369_sf_mega.go
@@ -416,17 +427,7 @@ diff --git a/m586_sf_v17_visual.go b/m586_sf_v17_visual.go
 diff --git a/m090_sf_city_mesh.go b/m090_sf_city_mesh.go
 --- a/m090_sf_city_mesh.go
 +++ b/m090_sf_city_mesh.go
-@@ -22,6 +22,9 @@
- 	if f := sfSpireX[p.Spire]; f != nil {
- 		f(m, w, H, v, fp, body, lit, dk)
- 		xteSpireHD(m, p, fp, false)
-+		if !xteOld {
-+			refineSpire35(m, p, fp, hb, v)
-+		}
- 		return m
- 	}
- 	switch p.Spire {
-@@ -35,8 +38,14 @@
+@@ -35,6 +35,9 @@
  		spRuinMesh(m, w, H, v, fp, body, lit, dk)
  	default:
  		spBlockMesh(m, w, H, v, fp, body, lit, dk)
@@ -435,12 +436,7 @@ diff --git a/m090_sf_city_mesh.go b/m090_sf_city_mesh.go
 +		}
  	}
  	xteSpireHD(m, p, fp, p.Spire != spRuin)
-+	if !xteOld {
-+		refineSpire35(m, p, fp, hb, v)
-+	}
  	return m
- }
- 
 diff --git a/m033_hud.go b/m033_hud.go
 --- a/m033_hud.go
 +++ b/m033_hud.go
