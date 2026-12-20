@@ -86,7 +86,7 @@ func TestAncientIdentity56(t *testing.T) {
 			t.Fatalf("고대 유닛에 화약 분류 잔류: %s", d.name)
 		}
 	}
-	want := map[string]int{"광개토대왕": 9, "고구려의 마지막 불꽃": 12, "로마, 제국으로의 길": 4, "제갈공명": 10}
+	want := map[string]int{"광개토대왕": 9, "고구려의 마지막 불꽃": 9, "로마, 제국으로의 길": 4, "제갈공명": 10}
 	if len(campData) != 90 {
 		t.Fatalf("campaign count %d", len(campData))
 	}
@@ -199,7 +199,8 @@ func TestAncientOperations56(t *testing.T) {
 	}
 }
 func TestAncientConvoy56(t *testing.T) {
-	g, m := mission56(t, "GK01", 1)
+	m := operationLoad(SaveGame{CI: 86, MI: 0, RulesRevision: 61, OperationRevision: 1})
+	g := NewGame(m.Settings(1))
 	e := g.byLabel("요서 군량 수레 1")
 	g.kill(e, 1)
 	if e.Dead || !g.Flags["disabled56:"+e.Label] {

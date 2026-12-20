@@ -101,6 +101,7 @@ func loadConfig() Config {
 		c.Done = map[string]bool{}
 	}
 	migrateDone62(c.Done) // 이름이 바뀐 캠페인의 완료 기록
+	migrateCampaignNames19(c.Done)
 	// 제한 해제는 새 실행마다 명시적으로 선택한다. 저장한 대전의 규칙은 save.go에서 복원한다.
 	c.AllTech = false
 	if !offeredMode(c.Mode) { // 공개판에서 뺀 모드(retiredModes)가 설정에 남아 있으면 기본 모드로
@@ -262,7 +263,7 @@ func (a *App) Update() error {
 		}
 		if g := a.game; g.Over && g.S.Campaign != nil && !a.recorded && strings.HasPrefix(g.WinText, "승리") {
 			a.recorded = true
-			a.cfg.Done[missionKey(g.S.Campaign.CI, g.S.Campaign.MI)] = true
+			a.cfg.Done[g.S.Campaign.completionKey19()] = true
 			a.cfg.recordRagnar59(g)
 			a.cfg.recordOperations(g)
 			a.cfg.save()
@@ -1084,6 +1085,9 @@ func (a *App) loadGame(file string) error {
 	}
 	a.game = g
 	a.lastSet = g.S
+	if g.S.Campaign != nil {
+		a.campDiff = clampi(g.S.Difficulty, 0, len(diffNames)-1)
+	}
 	a.speed = g.S.Speed
 	if a.speed <= 0 {
 		a.speed = 1
@@ -1103,6 +1107,8 @@ func (a *App) restart() {
 		if !offeredMode(s.Mode) { // 뺀 모드로 저장한 게임을 다시 시작하면 랜덤 맵으로(새로 고를 수 없는 모드)
 			s.Mode, s.Turbo = "random", false
 		}
+	} else if m := s.Campaign; m.legacyGoguryeo19 {
+		s.Campaign = legacyGoguryeoMission19(m.CI, m.MI, m.classicOps)
 	} else {
 		s.Campaign = buildMission(s.Campaign.CI, s.Campaign.MI)
 	}
@@ -1355,7 +1361,7 @@ func (a *App) nextMission() bool {
 	if m == nil {
 		return false
 	}
-	ci, mi := m.CI, nextMissionIndex56(campData[m.CI], m.MI)
+	ci, mi := m.CI, m.nextIndex19()
 	if mi < 0 || mi >= len(campData[ci].Ms) {
 		return false
 	}

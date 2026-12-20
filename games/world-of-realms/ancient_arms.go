@@ -12,7 +12,7 @@ const (
 	techArrowheads        = 97247
 	regularRosterTip      = "일반전에서는 문명과 시대에 따라 건물과 병종, 연구할 수 있는 기술이 달라집니다."
 	ancientRosterTip      = "고대전에서는 기본 문명 27개 중 하나를 선택합니다. 문명 제한을 해제해도 화약 무기와 현대 예비대는 사용할 수 없습니다."
-	ancientCampaignHelp   = "[고대 문명] 캠페인 26개에 임무가 153개 있습니다. 고대전에서는 철기 제국기에 서기관 학당에서 화살촉 개량을 연구해 궁병의 공격력을 1 높일 수 있습니다."
+	ancientCampaignHelp   = "[고대 문명] 캠페인 26개에 임무가 150개 있습니다. 고대전에서는 철기 제국기에 서기관 학당에서 화살촉 개량을 연구해 궁병의 공격력을 1 높일 수 있습니다."
 	arrowheadName         = "화살촉 개량"
 	arrowheadEffect       = "궁병과 기마 궁병, 코끼리 등 사수의 공격력 +1"
 	ancientReserveMessage = "고대전에서는 현대 예비대를 부를 수 없습니다."
@@ -257,12 +257,12 @@ func unitDescForArms(c *CivData, u *UnitData) string {
 
 func localiseAncientArms(code string, m map[string]string) {
 	tips := map[string][3]string{
-		"en": {"In a regular match, your civilisation and age determine the buildings, units and technologies available.", "Choose from 27 base civilisations in ancient battles. Gunpowder weapons and modern reserves remain unavailable even with an unrestricted tech tree.", "[Ancient Civilisations] There are 153 missions in 26 campaigns. In ancient battles, research Improved arrowheads at the Scribes' School in the Iron Empire Phase to give archers +1 attack."},
-		"ja": {"通常戦では、文明と時代によって使用できる建物・兵種・技術が変わります。", "古代戦の基本文明は27種類です。文明制限を解除しても、火薬兵器と現代の予備部隊は使用できません。", "【古代文明】26のキャンペーンに153の任務があります。古代戦では鉄器帝国期に書記学堂で「矢じりの改良」を研究すると、弓兵の攻撃力が1上がります。"},
-		"zh": {"常规战中，可用的建筑、兵种和科技取决于文明和时代。", "古代战役提供27个基础文明。即使解除文明限制，也不能使用火药武器和现代预备队。", "【古代文明】26个战役共含153个任务。在古代战役中，进入铁器帝国期后可在书吏学堂研究“改良箭镞”，使弓手攻击力提高1点。"},
-		"es": {"En las partidas normales, las construcciones, las unidades y las tecnologías dependen de la civilización y la época.", "En las batallas antiguas puedes elegir entre 27 civilizaciones básicas. Las armas de pólvora y las reservas modernas siguen sin estar disponibles incluso con el árbol sin restricciones.", "[Civilizaciones antiguas] Hay 153 misiones en 26 campañas. En la fase de los imperios del hierro, investiga Puntas de flecha mejoradas en la Escuela de escribas para dar +1 de ataque a los arqueros."},
-		"fr": {"En partie normale, les bâtiments, unités et technologies disponibles dépendent de la civilisation et de l’époque.", "Les batailles antiques proposent 27 civilisations de base. Les armes à poudre et les réserves modernes restent indisponibles même avec l’arbre sans restrictions.", "[Civilisations antiques] Les 26 campagnes comptent 153 missions. À la phase des empires du fer, étudiez les Pointes de flèche améliorées à l’École des scribes pour donner +1 en attaque aux archers."},
-		"de": {"In regulären Partien hängen die verfügbaren Gebäude, Einheiten und Technologien von der Zivilisation und der Epoche ab.", "In antiken Schlachten stehen 27 Grundzivilisationen zur Wahl. Auch mit uneingeschränktem Technologiebaum sind Schießpulverwaffen und moderne Reserven nicht verfügbar.", "[Antike Zivilisationen] Die 26 Kampagnen umfassen 153 Missionen. Erforscht in der Eisenreichsphase an der Schreiberschule „Verbesserte Pfeilspitzen“, um den Angriff der Bogenschützen um 1 zu erhöhen."},
+		"en": {"In a regular match, your civilisation and age determine the buildings, units and technologies available.", "Choose from 27 base civilisations in ancient battles. Gunpowder weapons and modern reserves remain unavailable even with an unrestricted tech tree.", "[Ancient Civilisations] There are 150 missions in 26 campaigns. In ancient battles, research Improved arrowheads at the Scribes' School in the Iron Empire Phase to give archers +1 attack."},
+		"ja": {"通常戦では、文明と時代によって使用できる建物・兵種・技術が変わります。", "古代戦の基本文明は27種類です。文明制限を解除しても、火薬兵器と現代の予備部隊は使用できません。", "【古代文明】26のキャンペーンに150の任務があります。古代戦では鉄器帝国期に書記学堂で「矢じりの改良」を研究すると、弓兵の攻撃力が1上がります。"},
+		"zh": {"常规战中，可用的建筑、兵种和科技取决于文明和时代。", "古代战役提供27个基础文明。即使解除文明限制，也不能使用火药武器和现代预备队。", "【古代文明】26个战役共含150个任务。在古代战役中，进入铁器帝国期后可在书吏学堂研究“改良箭镞”，使弓手攻击力提高1点。"},
+		"es": {"En las partidas normales, las construcciones, las unidades y las tecnologías dependen de la civilización y la época.", "En las batallas antiguas puedes elegir entre 27 civilizaciones básicas. Las armas de pólvora y las reservas modernas siguen sin estar disponibles incluso con el árbol sin restricciones.", "[Civilizaciones antiguas] Hay 150 misiones en 26 campañas. En la fase de los imperios del hierro, investiga Puntas de flecha mejoradas en la Escuela de escribas para dar +1 de ataque a los arqueros."},
+		"fr": {"En partie normale, les bâtiments, unités et technologies disponibles dépendent de la civilisation et de l’époque.", "Les batailles antiques proposent 27 civilisations de base. Les armes à poudre et les réserves modernes restent indisponibles même avec l’arbre sans restrictions.", "[Civilisations antiques] Les 26 campagnes comptent 150 missions. À la phase des empires du fer, étudiez les Pointes de flèche améliorées à l’École des scribes pour donner +1 en attaque aux archers."},
+		"de": {"In regulären Partien hängen die verfügbaren Gebäude, Einheiten und Technologien von der Zivilisation und der Epoche ab.", "In antiken Schlachten stehen 27 Grundzivilisationen zur Wahl. Auch mit uneingeschränktem Technologiebaum sind Schießpulverwaffen und moderne Reserven nicht verfügbar.", "[Antike Zivilisationen] Die 26 Kampagnen umfassen 150 Missionen. Erforscht in der Eisenreichsphase an der Schreiberschule „Verbesserte Pfeilspitzen“, um den Angriff der Bogenschützen um 1 zu erhöhen."},
 	}
 	if row, ok := tips[code]; ok {
 		m[regularRosterTip], m[ancientRosterTip], m[ancientCampaignHelp] = row[0], row[1], row[2]

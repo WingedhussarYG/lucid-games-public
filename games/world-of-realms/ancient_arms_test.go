@@ -155,8 +155,8 @@ func TestAncientArmsCampaigns(t *testing.T) {
 			}
 		}
 	}
-	if missions < 153 {
-		t.Fatalf("only %d missions", missions)
+	if missions != 150 {
+		t.Fatalf("expected 150 missions, got %d", missions)
 	}
 	t.Logf("%d missions, %d player slots across four difficulties", missions, slots)
 	g := buildGame572("goguryeo", 3)

@@ -224,6 +224,12 @@ func migrateSaveMeta(meta *SaveMeta) bool {
 			title, changed = n, true
 		}
 		// Apply after older aliases have been resolved, including retired public names.
+		if current, ok := campaignAliases19[camp]; ok {
+			camp, changed = current, true
+		}
+		if camp == "살라딘" && title == "왕에게 남겨둔 물 한 잔" {
+			title, changed = "하틴의 뿔", true
+		}
 		if current, ok := publicNames[publicMissionName{camp, title}]; ok {
 			title, changed = current, true
 		}

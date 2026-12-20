@@ -215,7 +215,7 @@ func TestRetiredPublicSaveLoads(t *testing.T) {
 	for _, s := range ListSaves() {
 		if s.File == name2 {
 			found = true
-			if s.Meta.Campaign != "살라딘 — 왕에게 남겨 둔 물 한 잔" || mapName(s.Meta.MapType) != "지중해" {
+			if s.Meta.Campaign != "살라딘 — 하틴의 물 한 잔" || mapName(s.Meta.MapType) != "지중해" {
 				t.Errorf("listed meta %+v (%s)", s.Meta, mapName(s.Meta.MapType))
 			}
 		}

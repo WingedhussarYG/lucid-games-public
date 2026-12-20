@@ -15,7 +15,7 @@ const (
 	levantRetired62  = "성 안의 방위 준비"
 	levantRetiredAt  = 6 // 빠진 임무의 옛 순번(0부터)
 	vladOldName62    = "블라드 드라큘라"
-	vladName62       = "블라드 3세 드러쿨레아(Vlad III Drăculea)"
+	vladName62       = "블라드 3세 드라쿨레아"
 	levantLegacySlot = levantRetiredAt - 1
 )
 

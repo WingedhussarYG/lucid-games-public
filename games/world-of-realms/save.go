@@ -71,6 +71,7 @@ type SaveGame struct {
 	CampaignLegacy56       bool
 	CampaignLegacyYamato57 bool
 	CampaignLegacyLevant62 bool
+	GoguryeoNine           bool
 	RulesRevision          int
 	S                      Settings
 	HasCamp                bool
@@ -126,6 +127,7 @@ func SaveGameTo(g *Game) (string, error) {
 		sg.CampaignLegacy56 = m.legacy56
 		sg.CampaignLegacyYamato57 = m.legacyYamato57
 		sg.CampaignLegacyLevant62 = m.legacyLevant62
+		sg.GoguryeoNine = m.Campaign == goguryeoCampaign19 && !m.legacyGoguryeo19
 		for _, o := range m.Obj {
 			sg.ObjDone = append(sg.ObjDone, o.Done)
 			sg.ObjHidden = append(sg.ObjHidden, o.Hidden)
@@ -398,9 +400,7 @@ func LoadGameFrom(file string) (*Game, error) {
 	}
 	var savedCampaign *Mission
 	if sg.HasCamp {
-		if sg.CI >= 0 && sg.CI < len(campData) && sg.MI >= 0 && sg.MI < len(campData[sg.CI].Ms) {
-			savedCampaign = operationLoad(sg)
-		}
+		savedCampaign = operationLoad(sg)
 	}
 	if m := savedCampaign; m != nil {
 		m.said = sg.Said

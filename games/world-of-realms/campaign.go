@@ -42,6 +42,7 @@ type Mission struct {
 	legacy56       bool
 	legacyYamato57 bool
 	legacyLevant62 bool
+	legacyGoguryeo19 bool
 	scn            *Scn
 	facs           []*Fac
 	facAt          []fpt
@@ -53,12 +54,20 @@ type Mission struct {
 // seed: 캠페인·임무 이름으로 정한다(목록 순서가 바뀌어도 같은 임무는 같은 지형)
 func (m *Mission) seed() int64 {
 	h := fnv.New64a()
-	name := m.Campaign
+	name := originalCampaignName19(m.Campaign)
 	if name == "고구려의 마지막 불꽃" {
 		name = "고구려의 마지막 불꽃(여수-여당전쟁)"
 	}
 	// 명칭을 바꿔도 기존 공개판의 지형과 배치는 유지한다.
 	title := originalMissionTitle(m.Campaign, m.Title)
+	if m.Campaign == "고구려의 마지막 불꽃" {
+		switch title {
+		case "제국의 마지막 원정":
+			title = "비사성의 사신"
+		case "안시성":
+			title = "토산 위의 성벽"
+		}
+	}
 	if m.CI == 26 && m.MI == 4 && !m.classicOps && m.scn != nil && m.scn.Map == campData[23].Ms[4].Map {
 		name, title = campData[23].Name, campData[23].Ms[4].Title
 	}
@@ -438,4 +447,10 @@ func (g *Game) spawnArmy(p *Player, x, y, age int) {
 }
 
 // 임무 키 목록(완료 기록용)
-func missionKey(ci, mi int) string { return fmt.Sprintf("%s/%d", campData[ci].Name, mi) }
+func missionKey(ci, mi int) string {
+	name := campData[ci].Name
+	if name == goguryeoCampaign19 && mi >= 0 && mi < len(goguryeoOriginalSlot19) {
+		mi = goguryeoOriginalSlot19[mi]
+	}
+	return fmt.Sprintf("%s/%d", name, mi)
+}

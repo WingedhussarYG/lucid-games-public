@@ -31,9 +31,15 @@ for p in glob.glob('*.go') + ['assets/gamedata.json']:
             for ch in t:
                 if ord(ch) > 127:
                     chars.add(ch)
+sources = [('소스', chars)]
+for path in sorted(glob.glob('assets/lang/*.json.gz')):
+    with gzip.open(path) as catalog:
+        sources.append((path.split('/')[-1][:-8], set(''.join(json.load(catalog).values())) - set('\n')))
+for path in sorted(glob.glob('assets/lang/*.tsv')):
+    with open(path, encoding='utf-8') as catalog:
+        sources.append((path.split('/')[-1], set(catalog.read()) - set('\n\t')))
 bad = 0
-for name, cs in [('소스', chars)] + [(p.split('/')[-1][:-8], set(''.join(json.load(gzip.open(p)).values())) - set('\n'))
-                                   for p in sorted(glob.glob('assets/lang/*.json.gz'))]:
+for name, cs in sources:
     missing = sorted(c for c in cs if ord(c) > 127 and any(ord(c) not in cm for cm in cmaps.values()))
     print(f'{name}: 문자 {len(cs)}개 중 글꼴에 없는 것 {len(missing)}개', ''.join(missing)[:200])
     bad += len(missing)

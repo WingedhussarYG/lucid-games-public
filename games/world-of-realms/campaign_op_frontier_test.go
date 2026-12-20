@@ -76,20 +76,30 @@ func solveFrontier(o *operation, id string) {
 	}
 }
 func TestOperationTitles(t *testing.T) {
-	expected := map[[2]int]string{{1, 2}: "생루에서 투렐까지", {26, 3}: "왕에게 남겨 둔 물 한 잔", {26, 4}: "예루살렘 공방전", {46, 7}: "노량의 북소리", {87, 2}: "군단이 황제를 세우는 날", {87, 3}: "황제의 빈 안장"}
-	// Hash of all 521 ordered mission IDs, campaign names and titles in
-	// the .16 public atlas. Undoing precisely the six changes must match it.
+	expected := map[[2]int]string{
+		{1, 2}: "생루에서 투렐까지", {26, 3}: "하틴의 물 한 잔", {26, 4}: "예루살렘 공방전",
+		{46, 1}: "옥포의 첫 승리", {46, 2}: "사천과 당포", {46, 3}: "날개를 펼친 학",
+		{46, 4}: "진주성의 등불", {46, 5}: "언덕 위 행주산성", {46, 6}: "명량, 울부짖는 바다",
+		{46, 7}: "노량의 북소리", {87, 2}: "군단이 황제를 세우는 날", {87, 3}: "황제의 빈 안장",
+	}
+	// Restore the three old campaign labels and the full legacy Goguryeo
+	// sequence to check the same 521 atlas keys as the original .16 test.
 	prior := sha256.New()
+	count := 0
 	for ci, c := range campData {
+		count += len(c.Ms)
+		if ci == 86 {
+			c = goguryeo56()
+		}
 		for mi, s := range c.Ms {
-			fmt.Fprintf(prior, "m%d-%d\t%s\t%s\n", ci+1, mi+1, c.Name, originalMissionTitle(c.Name, s.Title))
+			fmt.Fprintf(prior, "m%d-%d\t%s\t%s\n", ci+1, mi+1, originalCampaignName19(c.Name), originalMissionTitle(c.Name, s.Title))
 		}
 	}
 	if fmt.Sprintf("%x", prior.Sum(nil)) != "e184d706eff45ce472ddb09acf44b55c8c4298c535b437fd16528922efb9fb2e" {
 		t.Fatal("unapproved public campaign or title change")
 	}
-	if len(publicTitleChanges) != 6 {
-		t.Fatal("only six approved titles")
+	if len(publicTitleChanges) != 11 || len(campData) != 90 || count != 518 {
+		t.Fatal("title or campaign totals", len(publicTitleChanges), len(campData), count)
 	}
 	for k, title := range expected {
 		if campData[k[0]].Ms[k[1]-1].Title != title {
@@ -172,7 +182,8 @@ func TestOperationReturnAndLegacy(t *testing.T) {
 		t.Fatal("legacy convoy changed")
 	}
 	oldPy := operationLoad(SaveGame{CI: 86, MI: 11, RulesRevision: 61})
-	if oldPy.Civ != "silla" || buildMission(86, 11).Civ != "goguryeo" {
+	previousPy := operationLoad(SaveGame{CI: 86, MI: 11, RulesRevision: 61, OperationRevision: 1})
+	if oldPy.Civ != "silla" || previousPy.Civ != "goguryeo" || buildMission(86, 8).Civ != "silla" {
 		t.Fatal("wrong side on resume")
 	}
 }
@@ -195,7 +206,42 @@ func TestOperationCarry(t *testing.T) {
 	if NewGame(s).S.Campaign.op.past("landing") != 1 {
 		t.Fatal("lost chapter bonus")
 	}
-	if len(operationHistory(c.Operations, buildMission(86, 11))) != 0 {
+	if len(operationHistory(c.Operations, buildMission(86, 8))) != 0 {
 		t.Fatal("reward leaked across campaigns")
+	}
+}
+
+func TestOperationCampaigns19(t *testing.T) {
+	want := map[int]string{7: "블라드 3세 드라쿨레아", 63: "메소포타미아 도시들", 67: "갈라진 헬라스", 86: "고구려의 마지막 불꽃"}
+	for i, name := range want {
+		if campData[i].Name != name {
+			t.Fatalf("campaign %d: %q", i, campData[i].Name)
+		}
+		for j := range campData[i].Ms {
+			m := buildMission(i, j)
+			old := *m
+			old.Campaign = originalCampaignName19(name)
+			if m.seed() != old.seed() {
+				t.Fatal("changed terrain", name, j)
+			}
+		}
+	}
+	gk := []string{"요동의 성벽", "비워 둔 외곽", "살수의 퇴로", "제국의 마지막 원정", "안시성", "해안의 봉수", "얼어붙은 사수", "갈라진 길", "평양성"}
+	if len(campData[86].Ms) != len(gk) {
+		t.Fatal("unexpected chapter count")
+	}
+	for i, title := range gk {
+		if campData[86].Ms[i].Title != title {
+			t.Fatal("chapter", i+1, title)
+		}
+	}
+	defer setLang(curLang)
+	for _, code := range []string{"en", "es", "ja", "zh", "fr", "de"} {
+		setLang(code)
+		for _, k := range []string{want[7], want[63], want[67], campData[67].Desc, gk[3], gk[4], "하틴의 물 한 잔", "명량, 울부짖는 바다"} {
+			if T(k) == "" || T(k) == k {
+				t.Errorf("%s missing translation: %s", code, k)
+			}
+		}
 	}
 }

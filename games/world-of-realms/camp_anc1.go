@@ -187,7 +187,7 @@ func ancHittites() Camp {
 }
 
 func ancBabylon() Camp {
-	c := Camp{RecoveredHistory: true, Cont: ancientCont, Name: "메소포타미아 도시들의 패권", Civ: "babylon", Era: "기원전 2450–575", Desc: "수메르의 도시 국가 싸움에서 함무라비의 바빌론, 네부카드네자르의 이슈타르 문까지.", Ms: []*Scn{
+	c := Camp{RecoveredHistory: true, Cont: ancientCont, Name: mesoName19, Civ: "babylon", Era: "기원전 2450–575", Desc: "수메르의 도시 국가 싸움에서 함무라비의 바빌론, 네부카드네자르의 이슈타르 문까지.", Ms: []*Scn{
 		S("독수리의 비석", "기원전 2450", "mideast",
 			"라가시와 움마는 구에디나 들판의 물길을 두고 몇 세대째 싸운다. 라가시의 왕 에안나툼은 큰 방패를 맞댄 창병 대열을 세웠다.",
 			"들판의 경계를 되찾고 움마의 성전(신전)과 왕궁을 무너뜨려라.").

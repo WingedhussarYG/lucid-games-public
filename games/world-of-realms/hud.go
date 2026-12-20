@@ -2317,7 +2317,7 @@ func (h *HUD) drawGameOver(dst *ebiten.Image, u *UI) {
 	}
 	bw, bh := 160*u.Sc, 42*u.Sc
 	y := r.Y + r.H - bh - 22*u.Sc
-	if g.S.Campaign != nil && c != colRed && nextMissionIndex56(campData[g.S.Campaign.CI], g.S.Campaign.MI) >= 0 {
+	if g.S.Campaign != nil && c != colRed && g.S.Campaign.nextIndex19() >= 0 {
 		if u.button(dst, rect{r.X + 24*u.Sc, y, bw, bh}, "다음 임무", true) {
 			h.app.nextMission()
 			return

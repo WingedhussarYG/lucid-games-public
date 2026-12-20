@@ -48,6 +48,16 @@ func configureOperations() {
 	}
 }
 func operationLoad(s SaveGame) *Mission {
+	if s.CI < 0 || s.CI >= len(campData) || s.MI < 0 {
+		return nil
+	}
+	c := &campData[s.CI]
+	if c.Name == goguryeoCampaign19 && !s.GoguryeoNine {
+		return legacyGoguryeoMission19(s.CI, s.MI, s.OperationRevision == 0)
+	}
+	if s.MI >= len(c.Ms) {
+		return nil
+	}
 	if s.OperationRevision > 0 {
 		return loadCampaign57(s)
 	}
@@ -81,6 +91,9 @@ type operation struct {
 
 func (m *Mission) startOperation(g *Game, v map[string]float64) {
 	ch := chapterIndex[m.scn]
+	if m.legacyGoguryeo19 {
+		ch = m.MI + 1
+	}
 	if ch == 0 || m.classicOps {
 		return
 	}

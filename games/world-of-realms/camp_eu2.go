@@ -1,6 +1,6 @@
 package main
 
-// 유럽 캠페인 2: 스포르차, 바리, 블라드 3세 드러쿨레아, 이바일로, 쾨텐 칸 (독자 시나리오)
+// 유럽 캠페인 2: 스포르차, 바리, 블라드 3세 드라쿨레아, 이바일로, 쾨텐 칸 (독자 시나리오)
 
 func euSforza() Camp {
 	c := Camp{RecoveredHistory: true, Cont: "유럽", Name: "스포르차", Civ: "comuni", Era: "1424–1450", Desc: "용병 대장 프란체스코 스포르차가 밀라노 공작이 되기까지.", Ms: []*Scn{

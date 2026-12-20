@@ -1,7 +1,7 @@
 package main
 
 func ancientExpansion56() []Camp {
-	return []Camp{gwanggaeto56(), goguryeo56(), rome56(), zhuge56()}
+	return []Camp{gwanggaeto56(), goguryeo19(), rome56(), zhuge56()}
 }
 func plan56(code, terrain, profile, hero string) *Scn {
 	t := ancientTexts56[code]

@@ -17,8 +17,12 @@ func historicalExpansion52() []Camp {
 }
 
 func reviewCampaignOperations52() {
-	for ci := range campData {
-		c := &campData[ci]
+	reviewCampaignRange52(0, campData)
+}
+
+func reviewCampaignRange52(first int, camps []Camp) {
+	for i := range camps {
+		ci, c := first+i, &camps[i]
 		for _, s := range c.Ms {
 			// 시설 파괴가 실제 증원 차단으로 이어지도록 기존 목표와 사건을 연결한다.
 			seen := map[string]bool{}

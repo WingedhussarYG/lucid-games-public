@@ -77,6 +77,7 @@ func setLang(code string) {
 		localiseServiceNames(code, m)
 		localiseFieldEquipment(code, m)
 		localiseAncientArms(code, m)
+		localiseCampaign19(code, m)
 		for i, key := range hattinText["ko"] {
 			if rows := hattinText[code]; i < len(rows) {
 				m[key] = rows[i]
