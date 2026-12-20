@@ -83,7 +83,21 @@ for(const l in W.leagues){
  assert(!s.roster.find(x=>x.id===p.id)?.loan)
  assert(s.passports[p.id].games.some(x=>x[1]==='II'&&x[3]===3))
  end(s)
- assert.equal(s.youthLog.length,2)
+ assert.equal(s.youthLog.length,5)
+ for(const age of [16,17,18,19,20]){
+  const c=reload(s).youthLog.find(x=>x.age===age)
+  assert.equal(Object.keys(c.box).length,96)
+  assert(Object.values(c.box).every(p=>p.age<age&&p.age>=14))
+  c.sheets.forEach((pair,i)=>pair.forEach((team,k)=>{
+   assert.equal(team.length,12)
+   assert.equal(team.reduce((v,r)=>v+r[2],0),c.results[i][k+2])
+   for(const [id] of team)assert.equal(c.box[id].nation,c.results[i][k])
+  }))
+ }
+ const old=W.create('KR',1,'gm',false,123)
+ old.juniors=old.juniors.filter(c=>[18,20].includes(c.age))
+ assert.equal(reload(reload(old)).juniors.length,5)
+ assert(W.youthPool(old,16).length>0&&W.youthPool(old,16).every(p=>p.age===15))
  assert(s.youthLog.every(c=>c.results.length===7&&c.winner))
 }
 {

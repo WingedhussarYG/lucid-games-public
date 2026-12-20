@@ -521,3 +521,8 @@ domceiling|급여 상한|Salary cap|年俸上限|工资帽|Límite salarial|Geha
  const [k,...v]=row.split('|');dict[k]=v
 }
 for(const n of [1,2,3])dict['phStage'+n]=['필리핀 제'+n+'대회','Philippines Cup '+n,'フィリピン第'+n+'大会','菲律宾第'+n+'届杯赛','Copa Filipinas '+n,'Philippinen-Pokal '+n,'Coupe des Philippines '+n]
+dict.jrWorld=['월드컵','World Cup','ワールドカップ','世界杯','Copa Mundial','Weltmeisterschaft','Coupe du monde']
+dict.jrOpp=['상대 선발 평균','Opposing starters','相手先発平均','对手首发平均','Titulares rivales','Gegnerische Starter','Cinq adverse']
+dict.jrRole=['선발 / 교체','Starter / bench','先発 / 控え','首发 / 替补','Titular / suplente','Start / Bank','Titulaire / banc']
+dict.jrRate=['40분 환산','Per 40 minutes','40分換算','每40分钟','Por 40 minutos','Pro 40 Minuten','Pour 40 minutes']
+dict.jrSample=['관찰 시간 부족','Limited minutes','出場時間不足','样本不足','Muestra insuficiente','Zu wenig Spielzeit','Temps de jeu limité']

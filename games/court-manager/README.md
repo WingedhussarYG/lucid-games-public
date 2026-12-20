@@ -1,4 +1,4 @@
-# Court Manager 2.7.0
+# Court Manager 2.7.1
 
 Run with Node 22 or later. Use `npm ci`, `npm test`, then `npm run build`. Open the HTML in dist, or install the packaged LGM through Lucid. Export saves before changing browsers. Each edition uses separate slots. Game data stays on the device in the standalone build.
 
@@ -93,3 +93,7 @@ Standings shows domestic series lengths, cup draws and results. The Philippines 
 College teams play 30 games across 33 dates with three byes. Every school plays every conference rival at least once. Conference standings determine conference tournament seeds. The seven club events have separate invitations and qualification paths. Regional entry requires an eligible club. National team berths now carry forward across seasons, with regional World qualifiers and four final Summer qualifier winners.
 
 Existing regular schedules and competition draws finish on their original terms. New season rules apply at rollover. Incomplete historical rankings are reconstructed where needed. New recovery controls retain local and incoming states when revisions conflict. Save IDs and edition boundaries are unchanged.
+
+## 2.7.1
+
+New seasons include U16, U17 and U19 alongside U18 and U20. View the youth results and scouting records under Standings. Active draws keep their current dates. Live matches now retain a separate snapshot of each player's statistics at tip-off so resuming a saved match and playing through give identical match records.

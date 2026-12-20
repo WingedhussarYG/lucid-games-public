@@ -122,3 +122,22 @@ try{
  for(const db of Object.values(stores))db.close()
  rmSync(root,{recursive:true,force:true})
 }
+
+// The immutable pregame box must not share counters with season totals.
+{
+ const league = await import('./world.mjs'), match = await import('./match.mjs')
+ const clean = obj => JSON.parse(JSON.stringify(obj))
+ for(const id of ['US','U','KR']){
+  const init = league.create(id,1,'gm',false,37)
+  const expected = clean(league.advance(clean(init)))
+  for(const pace of [1,7,20]){
+   let state = clean(init),live = league.begin(state)
+   for(let i=0;i<7;i++){
+    for(let j=0;j<pace;j++)match.step(live)
+    match.report(live,0);league.worldTable(state,'KR')
+    if(i===2){state=league.upgrade(clean(state));live=state.live}
+   }
+   assert.deepEqual(clean(league.advance(state)),expected)
+  }
+ }
+}

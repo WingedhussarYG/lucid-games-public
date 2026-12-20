@@ -1,4 +1,4 @@
-name: Publish Court Manager 2.7.0
+name: Publish Court Manager 2.7.1
 on:
   push:
     branches: [main]
@@ -71,7 +71,7 @@ jobs:
     timeout-minutes: 15
     env:
       TARGET: ${{ github.sha }}
-      COURT: 04bbb5a67d35a7a70781d1ec3fa80cc87223e6878a7a535d5e433d0dfb29361e
+      COURT: b6b939ea418bd1c42470a39e26c8f80ee6dcbf15dffd486056c8afaa72203c18
     steps:
       - uses: actions/checkout@v4
         with:
@@ -112,18 +112,18 @@ jobs:
           import json, os, pathlib
           data=json.load(open("current.json"))
           files={r["name"]:r["digest"] for r in data["assets"]}
-          assert files["court-manager-v2.7-public.1.lgm"]=="sha256:"+os.environ['COURT']
+          assert files["court-manager-v2.7-public.2.lgm"]=="sha256:"+os.environ['COURT']
           body=data['body']
-          body=body.replace("Includes Court Manager 2.6.","Includes Court Manager 2.7.0.")
-          if body.startswith('**코트 매니저 2.6') and 'Update 43' in body:
-              body=body[body.index('Update 43'):]
-          if not body.startswith('**코트 매니저 2.7.0'):
-              body='**코트 매니저 2.7.0 · Court Manager 2.7.0**\n\n대학 콘퍼런스 일정, 국내 컵과 결선, 국제대회 참가권, 일간·주간 보고와 저장 충돌 복구를 반영했습니다. 진행 중인 대회는 기존 대진을 유지합니다.\n\nUpdated conference schedules, domestic cups and playoffs, international qualification, inbox reports and save recovery. Existing tournament draws are preserved.\n\n'+body
+          body=body.replace("Includes Court Manager 2.7.0.","Includes Court Manager 2.7.1.")
+          if body.startswith('**코트 매니저 2.7.0') and '\n\n' in body:
+              body=body.split('\n\n',3)[-1]
+          if not body.startswith('**코트 매니저 2.7.1'):
+              body='**코트 매니저 2.7.1 · Court Manager 2.7.1**\n\nU16~U20 연령별 대회와 관찰 기록, 대학 콘퍼런스 일정, 국내 컵과 결선, 국제대회 참가권, 일간·주간 보고와 저장 복구를 반영했습니다. 진행 중인 대진은 유지되며 새 일정은 다음 시즌부터 적용됩니다.\n\nUpdated U16–U20 scouting and events, conference schedules, domestic cups and playoffs, international qualification, inbox reports and save recovery. Existing tournament draws are preserved.\n\n'+body
           pathlib.Path('notes.md').write_text(body)
           PY
           gh release upload public-latest /tmp/Lucid-Games-Public-Web.zip --clobber
-          if jq -e '.assets[]|select(.name=="court-manager-v2.6-public.1.lgm" and .digest=="sha256:ec3331a13d084f1237860e69abbaf748dfa1c92479671e3e843e56a3b48c7140")' current.json > /dev/null; then
-            gh release delete-asset public-latest court-manager-v2.6-public.1.lgm --yes
+          if jq -e '.assets[]|select(.name=="court-manager-v2.7-public.1.lgm" and .digest=="sha256:04bbb5a67d35a7a70781d1ec3fa80cc87223e6878a7a535d5e433d0dfb29361e")' current.json > /dev/null; then
+            gh release delete-asset public-latest court-manager-v2.7-public.1.lgm --yes
           fi
           gh release view public-latest --json assets --jq '.assets[] | select(.name!="SHA256SUMS.txt") | select(.digest!=null) | [.digest,.name] | @tsv' | sed 's/^sha256://;s/\t/  /' | sort -k2 > SHA256SUMS.txt
           test "$(sha256sum /tmp/Lucid-Games-Public-Web.zip | cut -d' ' -f1)" = "$(awk '$2=="Lucid-Games-Public-Web.zip"{print $1}' SHA256SUMS.txt)"

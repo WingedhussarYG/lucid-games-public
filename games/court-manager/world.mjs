@@ -144,7 +144,7 @@ export function talent(s){
   // Separate random stream, stable identities for prospective entrants.
   const g={seed:(s.year*2477+s.seed)>>>0}
   for(let j=0;j<8;j++){
-   const p=player(g,j,53+roll(g,17),j%2?me(s).nation:nations[roll(g,nations.length)],16,++s.uid)
+   const p=player(g,j,53+roll(g,17),j%2?me(s).nation:nations[roll(g,nations.length)],j<5?16:15,++s.uid)
    s.pool.push({...p,source:'academy',youthTrack:true,collegeBound:!u,academic:52+roll(g,44),salary:salary(s,p),interest:40+roll(g,45),grade:1,eligible:4,error:roll(g,17)-8})
   }
  }
@@ -452,7 +452,7 @@ export function begin(s){
   })
  }
  const slot=s.l==='KR'?korean(team.players,areas[1]).slot:null
- return {id:t.id,name:t.name,color:t.color,players:numbers(team.players.map(p=>({...p,fatigue:clamp((p.fatigue||0)+(s.passports[p.id]?.travel||0),0,95),foreign:s.l==='KR'&&!n.nt&&p.nation!=='KR'&&p.id!==slot})))}
+ return {id:t.id,name:t.name,color:t.color,players:numbers(team.players.map(p=>({...p,...(p.stat?{stat:{...p.stat}}:{}),fatigue:clamp((p.fatigue||0)+(s.passports[p.id]?.travel||0),0,95),foreign:s.l==='KR'&&!n.nt&&p.nation!=='KR'&&p.id!==slot})))}
  })
  let plans=teams.map((t,k)=>k===n.k?{...(n.nt?s.ntPlan:s.plan)}:{...plan(),def:roll(s,4),attack:roll(s,5),pace:roll(s,3)})
  let m=game(roll(s,4294967295),n.nt?'N':n.q.kind==='cup'?'F':s.l,teams,plans)
@@ -806,6 +806,12 @@ export function upgrade(s){
  if(!s)return s
  s.detail??=[];s.circuitsByLeague??={};s.mobility??=[];s.youthLog??=[];s.requests??=[];s.threshold??=s.l==='US'?2000000:500000;s.ticketHistory??=[];s.assignments??=[]
  if(s.queue&&!s.juniors){if(s.phase==='regular')youthStart(s);else s.juniors=[]}
+ if(s.phase==='regular'&&s.juniors)for(const c of juniorCalendar(s)){
+  if(!s.juniors.some(x=>x.age===c.age)&&!s.youthLog.some(x=>x.year===s.year&&x.age===c.age)){
+   c.day=Math.max(c.day,s.day+2+s.juniors.length*2)
+   s.juniors.push(c)
+  }
+ }
  s.worldRanks??={};s.replacements??={};s.internationalLog??=[];s.builds??=[];s.load??=1;s.transfers??=[];s.profile??={rep:50,until:s.year+2,years:[]};s.encumbered??=[];s.pickLog??=[];s.pending??=[];s.ruleSetVersion="26F";s.notebook??=[];s.reportLog??=[];s.nilBook??=[];s.taxYears??=[];s.recruitSpent??=0;s.guarantees??=[];s.draftAssets??=picksFor(s);s.splitStats??=[];s.moves??=[];s.vacancies??=[];s.directors??={};s.trainingBase??=[...s.staff];s.delegate??=0;s.limit??=10;s.book??={};s.leaders??=[];s.posts??=[];s.mle??=false
  s.rightsBook??=[];s.offers??=[];s.passports??={};s.bonds??={};s.fanBase??={local:50,core:50,results:50,trust:50,kept:0,broken:0,years:[]}
  s.parentSupport??={}
@@ -2758,7 +2764,10 @@ export function youthPool(s,age){
  .sort((a,b)=>b.rating-a.rating)
 }
 function youthStart(s){
- s.juniors=[18,20].map((age,i)=>({age,day:s.day+(i?10:4),selected:[],nation:youthCountry(s)}))
+ s.juniors=juniorCalendar(s)
+}
+function juniorCalendar(s){
+ return [[18,4],[16,7],[20,10],[17,13],[19,16]].map(([age,day])=>({age,day,selected:[],nation:youthCountry(s)}))
 }
 export function youthPick(s,age,id){
  const c=s.juniors.find(c=>c.age===age)
@@ -2784,21 +2793,35 @@ function youthDay(s,close=false){
   let field=[nation,...seq(7,()=>pool.splice(roll(g,pool.length),1)[0])]
   const real=[...members(s),...s.pool].filter(p=>c.roster.includes(p.id)&&!p.hurt&&p.juniorDuty===age)
   const squads=Object.fromEntries(field.map(n=>{
-   const players=n===nation?real.map(p=>({...p})):[],base=53+roll(g,13)
-   while(players.length<12)players.push(player(g,players.length,base,n,age-1-roll(g,2),'U'+age+n+players.length))
+   const players=n===nation?real.map(p=>({...p})):[]
+   while(players.length<12){
+    // A cohort keeps its identity and develops as it moves to the next age band.
+    const i=players.length,a=age-1-roll(g,2),born=s.year-a
+    const stream={seed:(born*3623+nations.indexOf(n)*81719+i*751)>>>0}
+    const p=player(stream,i,48+roll(stream,11)+2*(a-14),n,a,'J'+n+'-'+born+'-'+i)
+    p.height-=Math.max(0,18-a)*2
+    players.push(p)
+   }
    players.sort((a,b)=>b.rating-a.rating).forEach((p,i)=>{p.start=p.close=i<5;p.minutes=i<5?28:12})
    return [n,{id:n,name:n,players}]
   }))
-  c.results=[];c.box={}
+  c.results=[];c.box={};c.sheets=[]
+  for(const {players} of Object.values(squads))for(const p of players){
+   c.box[p.id]={id:p.id,name:p.name,nation:p.nation,age:p.age,pos:p.pos,rating:p.rating,start:p.start,gp:0,pts:0,reb:0,ast:0,sec:0,opp:0}
+  }
   while(field.length>1){
    const winners=[]
    for(let i=0;i<field.length;i+=2){
     const pair=field.slice(i,i+2),m=finish(game(roll(g,4294967295),'N',pair.map(n=>squads[n])))
     c.results.push([...pair,...m.score]);winners.push(pair[winner(m)])
-    if(pair[0]===nation)for(const x of m.players[0])if(x.stat.sec){
-     const r=c.box[x.id]??={id:x.id,name:x.name,gp:0,pts:0,reb:0,ast:0}
-     r.gp++;r.pts+=x.stat.pts;r.reb+=x.stat.orb+x.stat.drb;r.ast+=x.stat.ast
-    }
+    c.sheets.push(m.players.map((team,k)=>{
+     const strength=Math.round(sum(m.players[1-k].slice(0,5),p=>p.rating)/5)
+     return team.map(({id,stat:t})=>{
+      const r=c.box[id],reb=t.orb+t.drb
+      if(t.sec){r.gp++;r.pts+=t.pts;r.reb+=reb;r.ast+=t.ast;r.sec+=t.sec;r.opp+=strength}
+      return [id,t.sec,t.pts,reb,t.ast]
+     })
+    }))
    }
    field=winners
   }
