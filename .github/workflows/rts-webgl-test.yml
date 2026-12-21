@@ -21,6 +21,10 @@ jobs:
             tools/rts-qa
             games/colliding-worlds
             games/world-of-realms
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.26.x'
+          cache: false
       - name: Replay the same public battle before and after the change
         working-directory: tools/rts-qa
         env:
