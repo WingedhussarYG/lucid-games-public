@@ -1,0 +1,60 @@
+diff --git a/m682_sim.go b/m682_sim.go
+--- a/m682_sim.go
++++ b/m682_sim.go
+@@ -433,6 +433,10 @@
+ 	p := g.P[e.Owner]
+ 	var best *Ent
+ 	bd := math.Inf(1)
++	// Per search only: the attacker's state is fixed and canHit currently
++	// distinguishes targets by building or unit, and flight state.
++	var allowed [3]int8
++	ax0, ay0, ax1, ay1 := bounds(e)
+ 	g.near(e.X, e.Y, r, func(o *Ent) bool {
+ 		if o.Owner < 0 || !p.Enemy(o.Owner) || !o.Alive() || o.IsHerd() || o.In != 0 {
+ 			return false
+@@ -446,10 +450,18 @@
+ 		if e.IsShip() != o.IsShip() && e.St.Rng < 2 && o.T == EUnit {
+ 			return false
+ 		}
+-		if !canHit(e, o) {
++		// No candidate with an axis gap >= bd can win. The same edge
++		// coordinates, distance, score penalties and strict tie rule apply.
++		bx0, by0, bx1, by1 := bounds(o)
++		dx := max(0.0, bx0-ax1, ax0-bx1)
++		if dx >= bd {
+ 			return false
+ 		}
+-		d := edgeDist(e, o)
++		dy := max(0.0, by0-ay1, ay0-by1)
++		if dy >= bd {
++			return false
++		}
++		d := math.Hypot(dx, dy)
+ 
+ 		if o.T == EBuilding {
+ 			d += 4
+@@ -457,7 +469,23 @@
+ 		if o.IsVillager() {
+ 			d += 0.5
+ 		}
+-		if d < bd {
++		if !(d < bd) {
++			return false
++		}
++		layer := 0
++		if o.T == EUnit {
++			layer = 1
++			if o.Flies() {
++				layer = 2
++			}
++		}
++		if allowed[layer] == 0 {
++			allowed[layer] = -1
++			if canHit(e, o) {
++				allowed[layer] = 1
++			}
++		}
++		if allowed[layer] > 0 {
+ 			best, bd = o, d
+ 		}
+ 		return false

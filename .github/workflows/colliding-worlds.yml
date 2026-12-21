@@ -30,7 +30,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Build and test only the map update
+      - name: Build and test Colliding Worlds
         env:
           GOTOOLCHAIN: local
           GOPROXY: 'off'
@@ -161,6 +161,21 @@ jobs:
           test "$(gh api repos/$GH_REPO/commits/main --jq .sha)" = "$GITHUB_SHA"
           cd "$RUNNER_TEMP"
           gh release upload public-latest Lucid-Games-Public-Web.zip --clobber
+          if [ "$(jq -r .version "$GITHUB_WORKSPACE/desktop-release/colliding-worlds.request")" = '2.5.2-public.38' ]; then
+            mkdir -p audit38
+            gh release download public-latest -D audit38 -p catalog.json -p Lucid-Games-Public-Collection.zip -p Lucid-Games-Public-Source.zip
+            gh api repos/$GH_REPO/releases/tags/public-latest > audit38/assets.json
+            test "$(jq -r .id audit38/assets.json)" = 467568478
+            python3 "$GITHUB_WORKSPACE/tools/check-collection-38.py" audit38
+            test "$(gh api repos/$GH_REPO/commits/main --jq .sha)" = "$GITHUB_SHA"
+            while read -r asset; do
+              case "$asset" in
+                colliding-worlds-2.5.2-public.35.lgm|colliding-worlds-2.5.2-public.36.lgm|colliding-worlds-2.5.2-public.37.lgm)
+                  gh release delete-asset public-latest "$asset" --yes ;;
+                *) exit 1 ;;
+              esac
+            done < audit38/obsolete.txt
+          fi
           gh release view public-latest --json assets --jq '.assets[]|select(.name!="SHA256SUMS.txt" and .digest!=null)|[.digest,.name]|@tsv' | sed 's/^sha256://;s/\t/  /' | sort -k2 > SHA256SUMS.txt
           grep '  Lucid-Games-Public-Web.zip$' SHA256SUMS.txt | sha256sum -c -
           gh release upload public-latest SHA256SUMS.txt --clobber
