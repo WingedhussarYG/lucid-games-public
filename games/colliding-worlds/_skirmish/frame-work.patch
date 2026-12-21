@@ -1,0 +1,955 @@
+diff --git a/m031_game.go b/m031_game.go
+--- a/m031_game.go
++++ b/m031_game.go
+@@ -632,6 +632,7 @@
+ }
+ 
+ type Game struct {
++	search37   searchGrid37
+ 	Tac        *TacState // 전술 전투 상태(nil 이면 기존 모드)
+ 	V17Other   V17OtherWorld
+ 	cheatView  *V3
+@@ -1160,119 +1161,6 @@
+ 	}
+ }
+ 
+-func (g *Game) rebuildGrid() {
+-	n := g.Map.W * g.Map.H
+-	if len(g.grid) != n {
+-		g.grid = make([][]int32, n)
+-	}
+-	for i := range g.grid {
+-		g.grid[i] = g.grid[i][:0]
+-	}
+-	for _, e := range g.Kuli {
+-		if e.Dead || e.T == ENature || e.In != 0 {
+-			continue
+-		}
+-		if e.T == EUnit {
+-			x, y := int(e.X), int(e.Y)
+-			if g.Map.In(x, y) {
+-				i := g.Map.I(x, y)
+-				g.grid[i] = append(g.grid[i], int32(e.ID))
+-			}
+-		} else {
+-			for y := int(e.Y); y < int(e.Y)+e.fh(); y++ {
+-				for x := int(e.X); x < int(e.X)+e.fw(); x++ {
+-					if g.Map.In(x, y) {
+-						i := g.Map.I(x, y)
+-						g.grid[i] = append(g.grid[i], int32(e.ID))
+-					}
+-				}
+-			}
+-		}
+-	}
+-}
+-
+-func (g *Game) near(x, y, r float64, f func(e *Ent) bool) {
+-	x0, y0 := int(x-r)-1, int(y-r)-1
+-	x1, y1 := int(x+r)+1, int(y+r)+1
+-	seen := map[int32]bool{}
+-	for ty := y0; ty <= y1; ty++ {
+-		for tx := x0; tx <= x1; tx++ {
+-			if !g.Map.In(tx, ty) {
+-				continue
+-			}
+-			for _, id := range g.grid[g.Map.I(tx, ty)] {
+-				if seen[id] {
+-					continue
+-				}
+-				seen[id] = true
+-				e := g.byID[int(id)]
+-				if e == nil || e.Dead {
+-					continue
+-				}
+-				if f(e) {
+-					return
+-				}
+-			}
+-		}
+-	}
+-}
+-
+-func (g *Game) updateVisibility() {
+-	for _, p := range g.P {
+-		if p.Visible == nil {
+-			p.Visible = make([]bool, g.Map.W*g.Map.H)
+-			p.Explored = make([]bool, g.Map.W*g.Map.H)
+-		}
+-		for i := range p.Visible {
+-			p.Visible[i] = p.NoFog
+-		}
+-		if p.RevealAll {
+-			for i := range p.Explored {
+-				p.Explored[i] = true
+-			}
+-		}
+-	}
+-	for _, e := range g.Kuli {
+-		if e.Dead || e.Owner < 0 || e.T == ENature {
+-			continue
+-		}
+-		p := g.P[e.Owner]
+-		los := 4.0
+-		if e.St != nil && e.St.LOS > 0 {
+-			los = e.St.LOS
+-		}
+-		if e.T == EBuilding && !e.Built {
+-			los = 2
+-		}
+-		cx, cy := e.CX(), e.CY()
+-		r := int(math.Ceil(los))
+-		for dy := -r; dy <= r; dy++ {
+-			for dx := -r; dx <= r; dx++ {
+-				if float64(dx*dx+dy*dy) > los*los+0.5 {
+-					continue
+-				}
+-				x, y := int(cx)+dx, int(cy)+dy
+-				if !g.Map.In(x, y) {
+-					continue
+-				}
+-				i := g.Map.I(x, y)
+-				p.Visible[i] = true
+-				p.Explored[i] = true
+-
+-				for _, q := range g.P {
+-					if q.ID != p.ID && q.Team == p.Team && p.Team != 0 {
+-						if q.Visible != nil {
+-							q.Visible[i] = true
+-							q.Explored[i] = true
+-						}
+-					}
+-				}
+-			}
+-		}
+-	}
+-	g.abVisibility()
+-}
+-
+ func (g *Game) VisibleTo(p *Player, e *Ent) bool {
+ 	if e.Ab != nil && g.abHidden(p, e) {
+ 		return false
+diff --git a/m044_mesh.go b/m044_mesh.go
+--- a/m044_mesh.go
++++ b/m044_mesh.go
+@@ -659,8 +659,19 @@
+ 	if p.shadow {
+ 
+ 		sh := ebiten.NewImageWithOptions(image.Rect(0, 0, w, h), &ebiten.NewImageOptions{Unmanaged: true})
+-		var sv []ebiten.Vertex
+-		var si []uint16
++		nv, ni := 0, 0
++		for _, pt := range m.Parts {
++			if !pt.NoShad {
++				for i := range pt.F {
++					if n := len(pt.F[i].P); n >= 3 {
++						nv += n
++						ni += 3 * (n - 2)
++					}
++				}
++			}
++		}
++		sv := make([]ebiten.Vertex, 0, min(nv, 60000))
++		si := make([]uint16, 0, min(ni, 180000))
+ 		flushS := func() {
+ 			if len(si) > 0 {
+ 				sh.DrawTriangles(sv, si, matTex[MatFlat], &ebiten.DrawTrianglesOptions{AntiAlias: true})
+diff --git a/m052_mesh_zbuf.go b/m052_mesh_zbuf.go
+--- a/m052_mesh_zbuf.go
++++ b/m052_mesh_zbuf.go
+@@ -94,6 +94,9 @@
+ }
+ 
+ func zSmoothNormals(fs []zFace, crease float64) {
++	smoothBakeNormals(fs, crease, func() {})
++}
++func smoothBakeNormals(fs []zFace, crease float64, yield func()) {
+ 	if crease == 0 {
+ 		crease = zCrease
+ 	}
+@@ -101,19 +104,47 @@
+ 	q := func(p V3) key {
+ 		return key{int32(math.Round(p.X * 2e4)), int32(math.Round(p.Y * 2e4)), int32(math.Round(p.Z * 2e4))}
+ 	}
+-	at := make(map[key][]int32, len(fs)*3)
++	// Flat links preserve face order, including coincident vertices within a face.
++	// Quantise once; avoid allocating a growing slice for every distinct point.
++	if len(fs) == 0 {
++		return
++	}
++	total := 0
+ 	for i := range fs {
++		total += len(fs[i].f.P)
++	}
++	normals := make([]V3, total)
++	type link struct{ face, first, next int32 }
++	links := make([]link, total+1)
++	tails := make(map[key]int32, len(fs))
++	cursor := int32(0)
++	for i := range fs {
++		yield()
+ 		for _, p := range fs[i].f.P {
++			cursor++
+ 			k := q(p)
+-			at[k] = append(at[k], int32(i))
+-		}
+-	}
++			tail := tails[k]
++			first := cursor
++			if tail != 0 {
++				first = links[tail].first
++				links[tail].next = cursor
++			}
++			links[cursor] = link{face: int32(i), first: first}
++			tails[k] = cursor
++		}
++	}
++	cursor = 0
+ 	for i := range fs {
++		yield()
+ 		f := &fs[i]
+-		f.vn = make([]V3, len(f.f.P))
+-		for j, p := range f.f.P {
++		n := len(f.f.P)
++		f.vn = normals[:n:n]
++		normals = normals[n:]
++		for j := range f.f.P {
++			cursor++
+ 			s := V3{}
+-			for _, o := range at[q(p)] {
++			for at := links[cursor].first; at != 0; at = links[at].next {
++				o := links[at].face
+ 				if fs[o].n.Dot(f.n) >= crease {
+ 					s = s.Add(fs[o].n)
+ 				}
+@@ -153,11 +184,16 @@
+ 	zb := zbPool.Get().(*zBufs)
+ 	defer zb.release()
+ 	yield := zYielder(rp.yield)
+-	var fs []zFace
++	count, nv, no, nt := 0, 0, 0, 0
++	for _, pt := range m.Parts {
++		count += len(pt.F)
++	}
++	fs := make([]zFace, 0, count)
+ 	for _, pt := range m.Parts {
+ 		start := len(fs)
+ 		detail := rp.lod && pt.Layer >= 2
+ 		for i := range pt.F {
++			yield()
+ 			f := &pt.F[i]
+ 			if len(f.P) < 3 {
+ 				continue
+@@ -180,17 +216,25 @@
+ 			if f.Glow {
+ 				mat = MatFlat
+ 			}
++			nv += len(f.P)
++			if f.Alpha >= 0.99 && f.VA == nil {
++				no += len(f.P) - 2
++			} else {
++				nt += len(f.P) - 2
++			}
+ 			fs = append(fs, zFace{f: f, n: n, bias: float64(pt.Layer) * zLayerBias, tAx: tAx, bAx: bAx,
+ 				sc: float64(texN) / matScale[mat], depth: centroid(f.P).Dot(viewDir), opaque: f.Alpha >= 0.99 && f.VA == nil})
+ 		}
+-		zSmoothNormals(fs[start:], pt.Crease)
++		smoothBakeNormals(fs[start:], pt.Crease, yield)
+ 	}
+ 	zb.grow(W * H)
+ 	zr := &zRaster{pix: make([]byte, W*H*4), dpx: make([]byte, W*H*4)}
+ 
+-	var vs []zVert
+-	var tris, trans []zTri
++	vs := make([]zVert, 0, nv)
++	tris := make([]zTri, 0, no)
++	trans := make([]zTri, 0, nt)
+ 	for fi := range fs {
++		yield()
+ 		zf := &fs[fi]
+ 		f := zf.f
+ 		mat := f.M
+@@ -310,6 +354,7 @@
+ 		}
+ 	})
+ 
++	halfLight := light.Add(viewDir).Norm()
+ 	shade := func(t *zTri, w0, w1, w2 float64) (float32, float32, float32, float32, V3) {
+ 		a, b, c := &vs[t.a], &vs[t.b], &vs[t.c]
+ 		zf := &fs[t.face]
+@@ -320,7 +365,7 @@
+ 		if f.Glow {
+ 			mat = MatFlat
+ 		} else {
+-			col = zLight(col, n, light, f.M)
++			col = zLightHalf(col, n, light, halfLight, f.M)
+ 		}
+ 		tr, tg, tb := texSample(matPixels(mat), a.u*w0+b.u*w1+c.u*w2, a.v*w0+b.v*w1+c.v*w2, mat == MatFlat)
+ 		r := float32(tr * clamp01(col.R*(a.mr*w0+b.mr*w1+c.mr*w2)))
+@@ -354,9 +399,11 @@
+ 
+ 	sort.SliceStable(trans, func(i, j int) bool { return fs[trans[i].face].depth < fs[trans[j].face].depth })
+ 	for ti := range trans {
++		yield()
+ 		t := &trans[ti]
+ 		a, b, c := &vs[t.a], &vs[t.b], &vs[t.c]
+ 		for y := int(t.y0); y <= int(t.y1); y++ {
++			yield()
+ 			for x := int(t.x0); x <= int(t.x1); x++ {
+ 				w0, w1, w2 := bary(t, float64(x)+0.5, float64(y)+0.5)
+ 				if w0 < -1e-7 || w1 < -1e-7 || w2 < -1e-7 {
+@@ -381,6 +428,7 @@
+ 
+ 	zParallel(H-1, func(lo, hi int) {
+ 		for y := lo; y < hi; y++ {
++			yield()
+ 			for x := 0; x < W-1; x++ {
+ 				i := y*W + x
+ 				if zb.id[i] == 0 || zb.nrm[i*3]+zb.nrm[i*3+1]+zb.nrm[i*3+2] == 0 {
+@@ -404,6 +452,9 @@
+ 	})
+ 	zParallel(H, func(lo, hi int) {
+ 		for i := lo * W; i < hi*W; i++ {
++			if i&511 == 0 {
++				yield()
++			}
+ 			a := zb.col[i*4+3]
+ 			if a <= 0 {
+ 				continue
+@@ -431,6 +482,9 @@
+ }
+ 
+ func zLight(c RGB, n, light V3, mt Mat) RGB {
++	return zLightHalf(c, n, light, light.Add(viewDir).Norm(), mt)
++}
++func zLightHalf(c RGB, n, light, hv V3, mt Mat) RGB {
+ 	d := math.Max(0, n.Dot(light))
+ 	sky := 0.5 + 0.5*n.Z
+ 	amb := 0.38 + 0.14*sky
+@@ -450,17 +504,24 @@
+ 	}
+ 	if hdModels && mt == MatPaint {
+ 
+-		hv := light.Add(viewDir).Norm()
+ 		sp := zPow16(math.Max(0, n.Dot(hv))) * 0.32
+ 		col = RGB{col.R + sp*(0.45+0.55*c.R), col.G + sp*(0.45+0.55*c.G), col.B + sp*(0.45+0.55*c.B)}
+ 	}
+ 	if hdModels && (mt == MatMetal || mt == MatPanel || mt == MatCeramic) {
+-		hv := light.Add(viewDir).Norm()
+-		sp := zPow16(math.Max(0, n.Dot(hv))) * zPow16(math.Max(0, n.Dot(hv))) * 0.55
++
++		spec := zPow16(math.Max(0, n.Dot(hv)))
++		sp := spec * spec * 0.55
+ 		col = RGB{col.R + sp*(0.3+0.7*c.R), col.G + sp*0.97*(0.3+0.7*c.G), col.B + sp*0.9*(0.3+0.7*c.B)}
+ 	}
+ 	return col
+ }
++
++var zByteUnit = func() (v [256]float64) {
++	for i := range v {
++		v[i] = float64(i) / 255
++	}
++	return
++}()
+ 
+ func texSample(t *image.RGBA, u, v float64, flat bool) (float64, float64, float64) {
+ 	if flat {
+@@ -474,7 +535,7 @@
+ 		x &= texN - 1
+ 		y &= texN - 1
+ 		o := y*t.Stride + x*4
+-		return float64(t.Pix[o]) / 255, float64(t.Pix[o+1]) / 255, float64(t.Pix[o+2]) / 255
++		return zByteUnit[t.Pix[o]], zByteUnit[t.Pix[o+1]], zByteUnit[t.Pix[o+2]]
+ 	}
+ 	ix, iy := int(x0), int(y0)
+ 	r00, g00, b00 := at(ix, iy)
+@@ -519,10 +580,10 @@
+ 	n := 0
+ 	return func() {
+ 		n++
+-		if n&63 != 0 {
++		if n&31 != 0 {
+ 			return
+ 		}
+-		if time.Since(last) > 4*time.Millisecond {
++		if time.Since(last) > 3*time.Millisecond {
+ 			time.Sleep(time.Millisecond)
+ 			last = time.Now()
+ 		}
+diff --git a/m075_render.go b/m075_render.go
+--- a/m075_render.go
++++ b/m075_render.go
+@@ -4,6 +4,7 @@
+ 	"image/color"
+ 	"math"
+ 	"os"
++	"runtime"
+ 	"sort"
+ 	"time"
+ 
+@@ -365,6 +366,16 @@
+ 	b := iso.y / 16.0
+ 	p := vec2((a+b)*0.5, (b-a)*0.5)
+  if Relief>0.5 {p=custom.xy}
++	// An opaque black pixel cannot contribute terrain, water or cloud colour.
++	fogLight := 1.0
++	if Fog > 0.5 {
++		fq := p - 0.5
++		j0 := floor(fq)
++		ff := smoothstep(0.0, 1.0, fract(fq))
++		v := mix(mix(fogAt(j0), fogAt(j0+vec2(1, 0)), ff.x), mix(fogAt(j0+vec2(0, 1)), fogAt(j0+vec2(1, 1)), ff.x), ff.y)
++		fogLight = smoothstep(0.05, 0.5, v)*0.55 + smoothstep(0.5, 0.95, v)*0.45
++		if fogLight == 0.0 {return vec4(0.0, 0.0, 0.0, 1.0)}
++	}
+ 	n1 := vnoise(p*0.8)*0.6 + vnoise(p*2.1)*0.4
+ 	n2 := vnoise(p * 5.0)
+ 	n3 := vnoise(p*21.0)*0.6 + vnoise(p*43.0)*0.4
+@@ -390,11 +401,21 @@
+ 	}
+ 	t01 := t00
+ 	if abs(id01-id00) > 0.5 {
+-		t01 = tcol(id01, p, n1, n2, n3) * gtex(id01, guv)
++		if id01 == id10 {
++			t01 = t10
++		} else {
++			t01 = tcol(id01, p, n1, n2, n3) * gtex(id01, guv)
++		}
+ 	}
+ 	t11 := t00
+ 	if abs(id11-id00) > 0.5 {
+-		t11 = tcol(id11, p, n1, n2, n3) * gtex(id11, guv)
++		if id11 == id10 {
++			t11 = t10
++		} else if id11 == id01 {
++			t11 = t01
++		} else {
++			t11 = tcol(id11, p, n1, n2, n3) * gtex(id11, guv)
++		}
+ 	}
+ 	c := t00*w00 + t10*w10 + t01*w01 + t11*w11
+ 	ww := isWater(id00)*w00 + isWater(id10)*w10 + isWater(id01)*w01 + isWater(id11)*w11
+@@ -537,14 +558,7 @@
+ 		c *= mix(1.0, sh, land)
+ 	}
+ 	c = grade(c)
+-	if Fog > 0.5 {
+-		fq := p - 0.5
+-		j0 := floor(fq)
+-		ff := smoothstep(0.0, 1.0, fract(fq))
+-		v := mix(mix(fogAt(j0), fogAt(j0+vec2(1, 0)), ff.x), mix(fogAt(j0+vec2(0, 1)), fogAt(j0+vec2(1, 1)), ff.x), ff.y)
+-		br := smoothstep(0.05, 0.5, v)*0.55 + smoothstep(0.5, 0.95, v)*0.45
+-		c *= br
+-	}
++	if Fog > 0.5 {c *= fogLight}
+ 	if Relief>0.5 {c*=custom.z}
+ 	return vec4(c, 1.0)
+ }
+@@ -575,6 +589,18 @@
+ }
+ 
+ type Renderer struct {
++	webBakeTail <-chan struct{}
++	webTurn     sprKey
++	webTurnSet  bool
++	webSerial   uint64
++	webWaiting  map[sprKey]bakeTicket
++	webShapes   map[sprKey]bakeShape
++	webPoints   int
++	unitFrames  map[*Ent]lastSpr
++	unitTime    float64
++	bakedSeen   int32
++
++	pixels37 terrainPixels37
+ 	relief   reliefRender
+ 	shader   *ebiten.Shader
+ 	mapTex   *ebiten.Image
+@@ -597,11 +623,11 @@
+ 	OX, OY   int
+ 	clock    float64
+ 	terrGen  int
+-	wearSig  int
+-	silL     *ebiten.Image
+-	silM     *ebiten.Image
+-	depth    []byte
+-	wearBuf  []float64
++
++	silL  *ebiten.Image
++	silM  *ebiten.Image
++	depth []byte
++
+ 	miniImg  *ebiten.Image
+ 	miniPix  []byte
+ 	miniT    float64
+@@ -622,6 +648,11 @@
+ }
+ 
+ func (r *Renderer) Reset(g *Game) {
++	r.webTurnSet = false
++	r.webWaiting = nil
++	r.webShapes = nil
++	r.webPoints = 0
++	r.unitFrames = nil
+ 	for _, p := range g.P { // start fetching the players' unit model packs now (m750_baked_mesh.go)
+ 		if p != nil && p.Civ != nil && p.Civ.SF != nil && len(p.Civ.SF.Units) > 0 {
+ 			bakedLookup(p.Civ.SF.Units[0].ID)
+@@ -648,6 +679,7 @@
+ }
+ 
+ func (r *Renderer) updateTerrain(g *Game) {
++	r.pixels37 = terrainPixels37{}
+ 	for i := range g.Map.T {
+ 		r.mapPix[i*4] = renderTileID(g.Map, i)
+ 		r.mapPix[i*4+2] = 0
+@@ -689,25 +721,6 @@
+ 	}
+ }
+ 
+-func (r *Renderer) updateFog(g *Game) {
+-	p := g.P[g.Human]
+-	for i := range g.Map.T {
+-		v := byte(0)
+-		if p.Visible != nil {
+-			if p.Visible[i] {
+-				v = 128
+-			} else if p.Explored[i] {
+-				v = 64
+-			}
+-		}
+-		if i < len(r.depth) {
+-			v += r.depth[i]
+-		}
+-		r.mapPix[i*4+1] = v
+-	}
+-	r.mapTex.WritePixels(r.mapPix)
+-}
+-
+ func (r *Renderer) ToScreen(wx, wy, wz float64) (float64, float64) {
+ 	ix, iy := projIso(V3{wx, wy, wz + r.relief.world.groundZ(wx, wy)})
+ 	return (ix-r.CamX)*r.S + float64(r.OX) + float64(r.W)/2, (iy-r.CamY)*r.S + float64(r.OY) + float64(r.H)/2
+@@ -731,32 +744,30 @@
+ 	r.CamY = math.Max(summitCameraTop(g, r), math.Min(2*n*isoHY, r.CamY))
+ }
+ 
+-// bakedSeen: the baked-model generation the cached unit sprites were built with (m750_baked_mesh.go).
+-var bakedSeen int
+-
+-// bakedStale: unit sprites that were mid-bake when a model pack arrived.
+-var bakedStale map[sprKey]bool
++// Only invalidate models supplied by the arriving packs. Keep the last
++// visible sprite alive until its replacement is ready.
++func (r *Renderer) syncBakePacks() {
++	if r.bakedSeen == bakedGen.Load() {
++		return
++	}
++	bakedMu.Lock()
++	defer bakedMu.Unlock()
++	for k, s := range r.sprites {
++		if k.k == 0 && bakedRevision[int(k.id)] > r.bakedSeen {
++			r.sprBytes -= s.W * s.H * 4
++			delete(r.sprites, k)
++		}
++	}
++	for k, j := range r.bakes {
++		if k.k == 0 && bakedRevision[int(k.id)] > r.bakedSeen {
++			j.stale = true
++		}
++	}
++	r.bakedSeen = bakedGen.Load()
++}
+ 
+ func (r *Renderer) sprite(k sprKey, build func() *Mesh, shadow bool) *Sprite {
+-	if bakedSeen != bakedGen {
+-		// a faction's model pack arrived: drop the unit sprites drawn with the stand-in models
+-		bakedSeen = bakedGen
+-		for sk, s := range r.sprites {
+-			if sk.k == 0 {
+-				// units keep showing the old image (r.last) until the new one is baked
+-				r.sprBytes -= s.W * s.H * 4
+-				delete(r.sprites, sk)
+-			}
+-		}
+-		for bk := range r.bakes { // sprites still being baked from a stand-in model are redone when they land
+-			if bk.k == 0 {
+-				if bakedStale == nil {
+-					bakedStale = map[sprKey]bool{}
+-				}
+-				bakedStale[bk] = true
+-			}
+-		}
+-	}
++	r.syncBakePacks()
+ 	if s, ok := r.sprites[k]; ok {
+ 		s.last = r.clock
+ 		return s
+@@ -764,18 +775,29 @@
+ 	if _, busy := r.bakes[k]; busy {
+ 		return nil
+ 	}
++	webLimit := webSpriteBake && asyncBake && shotPath == ""
++	scenery := k.k == 2 || k.k == 4
++	if webLimit && !scenery && !r.bakeAdmission(k) {
++		return nil
++	}
+ 	if shotPath == "" && r.spent > 14*time.Millisecond {
+ 		return nil
+ 	}
+ 	t0 := time.Now()
+-	m := build()
++	m := r.bakeMesh(k, build)
++	if webLimit && scenery && m != nil && (m.ZBuf || zbufAll) && !r.bakeAdmission(k) {
++		r.spent += time.Since(t0)
++		return nil
++	}
+ 	if m == nil {
+ 		return nil
+ 	}
+ 	// 자연물, 작은 지형 장식, 시가지 건물 및 대형 지형. 이동 유닛의 최적화는 유지한다.
+ 	switch k.k {
+ 	case 2, 4, 9, 13:
+-		m.MapDetail = true
++		if !m.MapDetail {
++			m.MapDetail = true
++		}
+ 	}
+ 	if asyncBake && (m.ZBuf || zbufAll) && len(r.bakes) < 4 {
+ 
+@@ -786,9 +808,23 @@
+ 			r.bakes = map[sprKey]*bakeJob{}
+ 		}
+ 		r.bakes[k] = j
+-		go func() { j.done <- zbufRaster(j.p) }()
++		if webSpriteBake {
++			// Only one rasterizer keeps large scratch buffers live on the browser thread.
++			prev := r.webBakeTail
++			tail := make(chan struct{})
++			r.webBakeTail = tail
++			go func() {
++				if prev != nil {
++					<-prev
++				}
++				j.done <- zbufRaster(j.p)
++				close(tail)
++			}()
++		} else {
++			go func() { j.done <- zbufRaster(j.p) }()
++		}
+ 		var prev *Sprite
+-		if j.p.SS > 1 && j.p.w*j.p.h > 14000 {
++		if !webSpriteBake && j.p.SS > 1 && j.p.w*j.p.h > 14000 {
+ 			// big sprite: quick low-resolution preview until the full bake lands
+ 			pp := *j.p
+ 			pp.SS, pp.lod, pp.yield = 1, !m.MapDetail, false
+@@ -843,27 +879,38 @@
+ var asyncBake = os.Getenv("CW_SYNCBAKE") == ""
+ 
+ type bakeJob struct {
+-	p    *renderPlan
+-	done chan *zRaster
++	stale bool
++	p     *renderPlan
++	done  chan *zRaster
+ }
+ 
+ func (r *Renderer) pumpBakes() {
++	r.webTurnSet = false
++	var oldest uint64
++	for k, t := range r.webWaiting {
++		if t.frame != r.clock {
++			delete(r.webWaiting, k)
++			continue
++		}
++		if !r.webTurnSet || t.order < oldest {
++			r.webTurn, r.webTurnSet, oldest = k, true, t.order
++		}
++	}
++	r.syncBakePacks()
++
+ 	for k, j := range r.bakes {
+ 		if r.spent > 10*time.Millisecond {
+ 			return
+ 		}
+ 		select {
+ 		case zr := <-j.done:
++			if j.stale {
++				delete(r.bakes, k)
++				continue
++			}
+ 			t0 := time.Now()
+ 			r.keep(k, finishRender(j.p, zr))
+ 			delete(r.bakes, k)
+-			if bakedStale[k] {
+-				delete(bakedStale, k)
+-				if s := r.sprites[k]; s != nil {
+-					r.sprBytes -= s.W * s.H * 4
+-					delete(r.sprites, k)
+-				}
+-			}
+ 			r.spent += time.Since(t0)
+ 		default:
+ 		}
+@@ -946,6 +993,21 @@
+ }
+ 
+ func (r *Renderer) unitSprite(g *Game, e *Ent, zb int) (*Sprite, bool) {
++	if r.unitFrames == nil {
++		r.unitFrames = make(map[*Ent]lastSpr)
++	}
++	if r.unitTime != r.clock {
++		clear(r.unitFrames)
++		r.unitTime = r.clock
++	}
++	if v, ok := r.unitFrames[e]; ok && v.zb == zb {
++		return v.s, v.mir
++	}
++	s, mir := r.resolveUnitSprite(g, e, zb)
++	r.unitFrames[e] = lastSpr{s, zb, mir}
++	return s, mir
++}
++func (r *Renderer) resolveUnitSprite(g *Game, e *Ent, zb int) (*Sprite, bool) {
+ 	if modRT != nil { // a user mod's unit (m734_mods.go): its sprite sheet, or the model of the unit it is based on
+ 		if s, mir, ok := r.modUnitSpriteFor(e, zb); ok {
+ 			return s, mir
+@@ -1010,6 +1072,22 @@
+ 	}, false)
+ 	if s == nil {
+ 
++		if webSpriteBake && r.last[e.ID].s == nil && (k.anim == 1 || k.anim == 2) {
++			// The first completed walk/attack pose may no longer be current.
++			// Reuse it only for the same direction, action, palette and zoom.
++			pose := k
++			n := 4
++			if k.anim == 1 {
++				n = walkFrames
++			}
++			for d := 1; d < n; d++ {
++				pose.fr = int8((int(k.fr) + n - d) % n)
++				if s := r.sprites[pose]; s != nil {
++					s.last = r.clock
++					return s, mir
++				}
++			}
++		}
+ 		k.anim, k.fr = 0, 0
+ 		if s2, ok := r.sprites[k]; ok {
+ 			return s2, mir
+@@ -1166,9 +1244,6 @@
+ 	r.used[zb] = r.clock
+ 	r.purge()
+ 	if g.dirty {
+-		for i := range g.Map.T {
+-			r.mapPix[i*4] = renderTileID(g.Map, i)
+-		}
+ 		r.updateWear(g)
+ 	}
+ 	r.updateFog(g)
+@@ -1971,61 +2046,6 @@
+ 
+ var paveK = map[BKind]bool{BTownCenter: true, BMarket: true, BCastle: true, BMonastery: true, BUniversity: true, BWonder: true, BKrepost: true}
+ 
+-func (r *Renderer) updateWear(g *Game) {
+-	sig := 0
+-	for _, e := range g.Kuli {
+-		if e.T == EBuilding && !e.Dead && !isFieldK(e.BK) && wallFam(e.BK) == 0 {
+-			sig = sig*31 + e.ID*7 + e.Size
+-			if e.Owner >= 0 && g.P[e.Owner].Age >= 2 {
+-				sig += 3
+-			}
+-		}
+-	}
+-	if sig == r.wearSig && r.wearBuf != nil {
+-		return
+-	}
+-	r.wearSig = sig
+-	n := g.Map.W
+-	if len(r.wearBuf) != n*n*2 {
+-		r.wearBuf = make([]float64, n*n*2)
+-	}
+-	for i := range r.wearBuf {
+-		r.wearBuf[i] = 0
+-	}
+-	stamp := func(cx, cy, rad float64, ch int, v float64) {
+-		for y := int(cy - rad - 1); y <= int(cy+rad+1); y++ {
+-			for x := int(cx - rad - 1); x <= int(cx+rad+1); x++ {
+-				if x < 0 || y < 0 || x >= n || y >= n {
+-					continue
+-				}
+-				d := math.Max(math.Abs(float64(x)+0.5-cx), math.Abs(float64(y)+0.5-cy))
+-				if d > rad+1 {
+-					continue
+-				}
+-				w := v * (1 - math.Max(0, d-rad))
+-				if i := (y*n+x)*2 + ch; w > r.wearBuf[i] {
+-					r.wearBuf[i] = w
+-				}
+-			}
+-		}
+-	}
+-	for _, e := range g.Kuli {
+-		if e.T != EBuilding || e.Dead || isFieldK(e.BK) || wallFam(e.BK) != 0 {
+-			continue
+-		}
+-		half := float64(e.Size) / 2
+-		stamp(e.CX(), e.CY(), half+0.7, 0, 1)
+-		if paveK[e.BK] && e.Owner >= 0 && g.P[e.Owner].Age >= 2 {
+-			stamp(e.CX(), e.CY(), half+1.3, 1, 1)
+-		}
+-	}
+-	for i := 0; i < n*n; i++ {
+-		d := int(math.Round(clamp01(r.wearBuf[i*2]) * 15))
+-		p := int(math.Round(clamp01(r.wearBuf[i*2+1]) * 15))
+-		r.mapPix[i*4+2] = byte(d*16 + p)
+-	}
+-}
+-
+ func (r *Renderer) drawOccluded(dst *ebiten.Image, g *Game, items []drawItem, sp []spireDraw, zb int) {
+ 	type box struct {
+ 		x0, x1, top, yl, yr, yb, cx float64
+@@ -2192,3 +2212,90 @@
+ `
+ 
+ var maskShader *ebiten.Shader
++
++type bakeTicket struct {
++	frame float64
++	order uint64
++}
++
++const webSpriteBake = runtime.GOOS == "js" && runtime.GOARCH == "wasm"
++
++// A denied request reserves the next free slot for one draw only. Never
++// enqueue closures that capture changing entities or global planet state.
++func (r *Renderer) bakeAdmission(k sprKey) bool {
++	key := k
++	if key.k == 0 {
++		key.fr = 0
++	}
++	turn := r.webTurnSet && r.webTurn == key
++	if len(r.bakes) >= 4 || (r.webTurnSet && !turn && len(r.bakes) >= 3) {
++		if r.webWaiting == nil {
++			r.webWaiting = make(map[sprKey]bakeTicket)
++		}
++		t, ok := r.webWaiting[key]
++		if !ok {
++			r.webSerial++
++			t.order = r.webSerial
++		}
++		t.frame = r.clock
++		r.webWaiting[key] = t
++		return false
++	}
++	delete(r.webWaiting, key)
++	if turn {
++		r.webTurnSet = false
++	}
++	return true
++}
++
++// Reuse immutable scenery between zoom buckets without sharing raster data.
++// The full key (planet, exposure, kind, variant) except zoom stays intact.
++type bakeShape struct {
++	m      *Mesh
++	points int
++	last   float64
++}
++
++func (r *Renderer) bakeMesh(k sprKey, build func() *Mesh) *Mesh {
++	if !webSpriteBake || (k.k != 2 && k.k != 4) {
++		return build()
++	}
++	k.zb = 0
++	if s, ok := r.webShapes[k]; ok {
++		s.last = r.clock
++		r.webShapes[k] = s
++		return s.m
++	}
++	m := build()
++	if m == nil {
++		return nil
++	}
++	m.MapDetail = true
++	n := 0
++	for _, p := range m.Parts {
++		for i := range p.F {
++			n += len(p.F[i].P)
++		}
++	}
++	const limit = 128 * 1024
++	if n > limit {
++		return m
++	}
++	if r.webShapes == nil {
++		r.webShapes = make(map[sprKey]bakeShape)
++	}
++	for len(r.webShapes) >= 96 || r.webPoints+n > limit {
++		old := math.Inf(1)
++		var key sprKey
++		for sk, v := range r.webShapes {
++			if v.last < old {
++				key, old = sk, v.last
++			}
++		}
++		r.webPoints -= r.webShapes[key].points
++		delete(r.webShapes, key)
++	}
++	r.webShapes[k] = bakeShape{m, n, r.clock}
++	r.webPoints += n
++	return m
++}
+diff --git a/m750_baked_mesh.go b/m750_baked_mesh.go
+--- a/m750_baked_mesh.go
++++ b/m750_baked_mesh.go
+@@ -9,6 +9,7 @@
+ 	"math"
+ 	"os"
+ 	"sync"
++	"sync/atomic"
+ )
+ 
+ // Baked unit models. The unit shapes come from the v2 concept meshes: an offline tool turns the
+@@ -67,11 +68,12 @@
+ }
+ 
+ var (
+-	bakedMu     sync.Mutex
+-	bakedPackOf map[int]string
+-	bakedPacks  = map[string]*bakedPack{}
+-	bakedGen    int // bumped whenever a pack arrives; the renderer then rebuilds its unit sprites
+-	bakedFits   = map[int]bakedFit{}
++	bakedMu       sync.Mutex
++	bakedPackOf   map[int]string
++	bakedPacks    = map[string]*bakedPack{}
++	bakedGen      atomic.Int32
++	bakedRevision = map[int]int32{}
++	bakedFits     = map[int]bakedFit{}
+ )
+ 
+ // bakedCodeDrawn: factions whose units are drawn in code only, so their pack is neither listed nor
+@@ -138,7 +140,10 @@
+ 			bakedPacks[pack].state = 3
+ 		} else {
+ 			bakedPacks[pack].units, bakedPacks[pack].state = units, 2
+-			bakedGen++
++			rev := bakedGen.Add(1)
++			for id := range units {
++				bakedRevision[id] = rev
++			}
+ 		}
+ 		bakedMu.Unlock()
+ 	})
+@@ -156,13 +161,13 @@
+ 	}
+ 	bakedMu.Lock()
+ 	p := bakedPacks[pack]
+-	bakedMu.Unlock()
+ 	if p == nil {
++		bakedMu.Unlock()
+ 		bakedRequest(pack)
+ 		bakedMu.Lock()
+ 		p = bakedPacks[pack]
+-		bakedMu.Unlock()
+-	}
++	}
++	defer bakedMu.Unlock()
+ 	if p == nil || p.state != 2 {
+ 		return nil
+ 	}

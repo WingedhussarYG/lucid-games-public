@@ -30,7 +30,7 @@ def map_source(destination):
             if hashlib.sha256((dest / name).read_bytes()).hexdigest() != checksums[side]:
                 raise ValueError('Recheck skirmish map integration for ' + name)
     verify(0)
-    for patch in ('landmarks.patch', 'map-hooks.patch'):
+    for patch in ('landmarks.patch', 'map-hooks.patch', 'frame-work.patch'):
         data = (MAPS / patch).read_bytes()
         args = ['git', 'apply', '--no-index', '--whitespace=error']
         stat = subprocess.check_output(args + ['--numstat'], cwd=dest, input=data)
