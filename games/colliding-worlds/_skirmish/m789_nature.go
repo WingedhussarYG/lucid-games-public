@@ -69,6 +69,16 @@ func (b confines35) offset(p, d V3) V3 {
 }
 
 func refineNature35(m *Mesh, k NatKind, v int) {
+	slot := 0
+	if curPlanet != nil {
+		slot = sfPlanetIdx()
+	}
+	refineNaturePlanet35(m, k, v, curPlanet, slot)
+}
+
+// A colony may be rendered between two battles, so its mesh must use
+// the requested planet even if the last battle used a terrestrial map.
+func refineNaturePlanet35(m *Mesh, k NatKind, v int, p *Planet, slot int) {
 	if meshFaces(m) == 0 {
 		return
 	}
@@ -83,13 +93,14 @@ func refineNature35(m *Mesh, k NatKind, v int) {
 	if k == NFish {
 		return
 	}
-	regionalTint35(m)
+	if p == nil {
+		regionalTint35(m)
+	}
 	width, drop := .31, .18
 	seed := v*101 + int(k)*37
 	ice := false
-	if curPlanet != nil {
-		p := curPlanet
-		seed += sfPlanetIdx() * 971
+	if p != nil {
+		seed += slot * 971
 		ice = p.Biome == bSnow || planetPlantVariants[p.Key] == plantFrost
 		switch p.Plant {
 		case plRedwood, plConifer:

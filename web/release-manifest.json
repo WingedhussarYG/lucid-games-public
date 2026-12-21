@@ -41,12 +41,12 @@
       "edition": "public",
       "id": "colliding-worlds",
       "title": "The Colliding Worlds",
-      "version": "2.5.2-public.35",
+      "version": "2.5.2-public.36",
       "kind": "static",
       "entry": "index.html",
-      "bytes": 70482720,
-      "sha256": "2d7b2f61e1e05ebcf5381c46af495a346c85bfe4cf48c3965b219894f00c513d",
-      "file": "colliding-worlds-2.5.2-public.35.lgm"
+      "bytes": 70501415,
+      "sha256": "b12b33dc476c576f29d7168d602acd24337af6f96b19fad3b912cf25a744de99",
+      "file": "colliding-worlds-2.5.2-public.36.lgm"
     },
     {
       "edition": "public",
@@ -139,7 +139,7 @@
     "bluewater-command-v32-public.11.lgm",
     "catalog.json",
     "chronica-divina-v53-public.19.lgm",
-    "colliding-worlds-2.5.2-public.35.lgm",
+    "colliding-worlds-2.5.2-public.36.lgm",
     "court-manager-v2.7-public.2.lgm",
     "dugout-manager-v42-public.28.lgm",
     "e-champion-manager-v27-public.28.lgm",

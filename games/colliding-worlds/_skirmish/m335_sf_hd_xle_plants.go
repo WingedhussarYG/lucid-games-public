@@ -52,6 +52,10 @@ var planetPlantVariants = map[string]plantVariant{
 }
 
 func xtePlant(kind int, a, b RGB, v int) *Mesh {
+	return xtePlantFor36(kind, a, b, v, curPlanet)
+}
+
+func xtePlantFor36(kind int, a, b RGB, v int, p *Planet) *Mesh {
 	if xteOld {
 		return nil
 	}
@@ -60,7 +64,6 @@ func xtePlant(kind int, a, b RGB, v int) *Mesh {
 	seed := v*7919 + kind*131 + 17
 	r := func(i int) float64 { return 0.5 + 0.5*math.Sin(float64(v*13+i*7)) }
 	h := 1.0 + 0.4*r(1)
-	p := curPlanet
 	variant := plantDefault
 	snow := false
 	fruit := RGB{}

@@ -13,7 +13,7 @@
   ],
   "m075_render.go": [
     "568210e9cc0bd28d9b0ad86b886f213bc458ab04a12f91158a58486b575fb977",
-    "e42e7184be35fd4584c38c82d75ca01d0eba2a4059ca738b8ca865bd715bfe64"
+    "afdd7cbff17fea67b32b8c0941cd9ed0d6c21dbaf5752855049285d124ea7ebf"
   ],
   "m089_sf_city.go": [
     "c4f5fc90f7eb2f8729503d503285c20dfbcdc17e09633648e9f9b503a796b6bf",
@@ -22,6 +22,18 @@
   "m090_sf_city_mesh.go": [
     "23880ab5786ed5e53875a0dd6eba0021ab5fda2ec827604a30ad1f48d8cfdc3f",
     "b3c904a2a477ac12413f9f6c5600aff0b61723ccd78856a1c0ff1c20a64ce17c"
+  ],
+  "m098_sf_colony_landscape.go": [
+    "5120e95faa43c7e724c43b7973685f3a17e611c6e18825382396a414c02c8126",
+    "229c4c04b94e4b6b03cf77f4a9d21fcd7445f633d3f8c0146265b8aa57a18588"
+  ],
+  "m099_sf_colony_models.go": [
+    "ef0141080d3ee498ab55c4d8f7baffe166c350f2208656f147e301db1dc2db78",
+    "8f0b4010a4b183e3e1e02bb6de1f35c629efd376ae2f020879f8f1cdadfc836c"
+  ],
+  "m100_sf_colony_render.go": [
+    "22114e33804a4ac91222b8eb0c1ed819b611d95f7b9e7bf183eb8fd597e911b8",
+    "9503d68e7fb020769acb060d9acd7fe19d312d8e0a3c8373109ca7dff3b0b8b4"
   ],
   "m119_sf_doodads.go": [
     "9b9dcfb6a881a34cbfa067ca382402b22932c560ee6aef972b20a6ceb7cb274c",

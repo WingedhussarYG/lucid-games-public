@@ -97,16 +97,41 @@ diff --git a/m075_render.go b/m075_render.go
  }
  
  func (r *Renderer) keep(k sprKey, s *Sprite) {
-@@ -1111,7 +1141,7 @@
+@@ -930,7 +960,7 @@
+ 
+ 	if u, owner, tree := zraV17DisguiseAppearance(g, g.P[g.Human], e); tree {
+ 		n := &Ent{NK: NTree, X: e.X, Y: e.Y}
+-		return r.natSprite(n, zb), false
++		return r.natSprite(g.Map, n, zb), false
+ 	} else if u != nil {
+ 		copy := *e
+ 		copy.U = u
+@@ -1105,18 +1135,19 @@
+ 	return defaultVariant(e.BK)
+ }
+ 
+-func (r *Renderer) natSprite(e *Ent, zb int) *Sprite {
++func (r *Renderer) natSprite(m *Map, e *Ent, zb int) *Sprite {
+ 	v := e.Var
+ 	tv := v % 3
  	if e.NK == NTree && v/3 == 0 && (int(e.X)*7+int(e.Y)*13)%9 == 0 {
  		tv += 3
  	}
 -	k := sprKey{k: 2, id: int32(e.NK), fr: int8(v), anim: int8(tv), zb: int8(zb), civ: int16(sfPlanetIdx())}
-+	k := sprKey{k: 2, id: int32(e.NK), fr: int8(v), anim: int8(tv), zb: int8(zb), civ: landscapeSlot35()}
++	zone := natureExposure36(m, e)
++	k := sprKey{k: 2, dir: zone, id: int32(e.NK), fr: int8(v), anim: int8(tv), zb: int8(zb), civ: landscapeSlot35()}
  	return r.sprite(k, func() *Mesh {
  		if e.NK == NTree {
- 			return treeMesh(v/3, tv)
-@@ -1236,6 +1266,12 @@
+-			return treeMesh(v/3, tv)
+-		}
+-		return natMesh(e.NK, v%3)
++			return coatExposure36(treeMesh(v/3, tv), zone)
++		}
++		return coatExposure36(natMesh(e.NK, v%3), zone)
+ 	}, true)
+ }
+ 
+@@ -1236,6 +1267,12 @@
  		return items[i].e.ID < items[j].e.ID
  	})
  
@@ -119,7 +144,7 @@ diff --git a/m075_render.go b/m075_render.go
  	r.drawDoodads(view, g, zb, hp)
  	r.drawRemains(view, g, zb)
  	r.drawScorch(view, g, hp)
-@@ -1258,7 +1294,6 @@
+@@ -1258,7 +1295,6 @@
  	r.drawUnitShadows(view, g, items, zb)
  	r.drawTeamRings(view, g, items)
  
@@ -127,7 +152,16 @@ diff --git a/m075_render.go b/m075_render.go
  	si := 0
  	for _, it := range items {
  		if it.e.T == EBuilding && isFieldK(it.e.BK) {
-@@ -1877,7 +1912,7 @@
+@@ -1493,7 +1529,7 @@
+ 			r.drawV17Fish(dst, e, zb, it.dark)
+ 			return
+ 		}
+-		s, zb := r.stick(e.ID, r.natSprite(e, zb), zb)
++		s, zb := r.stick(e.ID, r.natSprite(g.Map, e, zb), zb)
+ 		z := 0.0
+ 		r.drawSprite(dst, s, e.X, e.Y, z, zb, 1, RGB{}, it.dark)
+ 		if e == g.Hill && g.HillOwner >= 0 {
+@@ -1877,7 +1913,7 @@
  	if r.S < 0.5 {
  		return
  	}
@@ -136,16 +170,23 @@ diff --git a/m075_render.go b/m075_render.go
  	var xs, ys []float64
  	for _, c := range [][2]float64{{float64(r.OX), float64(r.OY)}, {float64(r.OX + r.W), float64(r.OY)}, {float64(r.OX), float64(r.OY + r.H)}, {float64(r.OX + r.W), float64(r.OY + r.H)}} {
  		x, y := r.ToWorld(c[0], c[1])
-@@ -1918,7 +1953,7 @@
+@@ -1916,18 +1952,19 @@
+ 			if sx < float64(r.OX)-40*r.S || sx > float64(r.OX+r.W)+40*r.S || sy < float64(r.OY)-40*r.S || sy > float64(r.OY+r.H)+40*r.S {
+ 				continue
  			}
- 			k := sprKey{k: 4, id: int32(kind), fr: int8(v), zb: int8(zb), civ: pidx}
+-			k := sprKey{k: 4, id: int32(kind), fr: int8(v), zb: int8(zb), civ: pidx}
++			zone := coverExposure36(m, x, y, kind)
++			k := sprKey{k: 4, dir: zone, id: int32(kind), fr: int8(v), zb: int8(zb), civ: pidx}
  			kk, vv := kind, v
 -			s := r.sprite(k, func() *Mesh {
 +			s, drawZ := r.mapSprite(k, func() *Mesh {
  				if curPlanet != nil {
- 					return sfDoodadMesh(kk, vv)
+-					return sfDoodadMesh(kk, vv)
++					return coatExposure36(sfDoodadMesh(kk, vv), zone)
  				}
-@@ -1927,7 +1962,7 @@
+-				return doodadMesh(kk, vv)
++				return coatExposure36(doodadMesh(kk, vv), zone)
+ 			}, kind == dRock || kind == dPebbles || kind >= numDoodads)
  			h := uint32(x*2654435761) ^ uint32(y*40503)
  			ox := float64(h%100)/100*0.6 - 0.3
  			oy := float64((h/100)%100)/100*0.6 - 0.3
@@ -154,7 +195,7 @@ diff --git a/m075_render.go b/m075_render.go
  		}
  	}
  }
-@@ -2017,7 +2052,7 @@
+@@ -2017,7 +2054,7 @@
  	}
  
  	for j, d := range sp {
@@ -163,7 +204,7 @@ diff --git a/m075_render.go b/m075_render.go
  		if s == nil {
  			continue
  		}
-@@ -2026,7 +2061,7 @@
+@@ -2026,7 +2063,7 @@
  		rx, ry := r.ToScreen(x+fp, y, 0)
  		_, by := r.ToScreen(x+fp, y+fp, 0)
  		_, cy := r.ToScreen(x+fp/2, y+fp/2, 0)
@@ -172,7 +213,7 @@ diff --git a/m075_render.go b/m075_render.go
  		bs = append(bs, box{lx, rx, top, ly, ry, by, (lx + rx) / 2, -1 - j, d.s.depth})
  	}
  	if len(bs) == 0 {
-@@ -2098,10 +2133,10 @@
+@@ -2098,10 +2135,10 @@
  			maskDone[b.idx] = true
  			if b.idx < 0 {
  				d := sp[-1-b.idx]
@@ -468,3 +509,87 @@ diff --git a/m119_sf_doodads.go b/m119_sf_doodads.go
  	if kind >= sdExtra && sfDoodadMeshX != nil {
  		return sfDoodadMeshX(kind, v)
  	}
+diff --git a/m098_sf_colony_landscape.go b/m098_sf_colony_landscape.go
+--- a/m098_sf_colony_landscape.go
++++ b/m098_sf_colony_landscape.go
+@@ -118,13 +118,13 @@
+ 		if s.style == "jungle" {
+ 			w, h = 1.5, 2.1
+ 		}
+-		return colonyFitMesh(sfPlantMesh(p.Plant, p.PlantA, p.PlantB, variant), w, h)
++		return colonyFitMesh(colonyPlant36(p, variant), w, h)
+ 	case -6:
+ 		ore := p.Ore.Mix(p.Pal[2][0], .68)
+ 		if s.style == "ice" {
+ 			ore = hexc(0xafd2df)
+ 		}
+-		return colonyFitMesh(sfOreMesh(ore, variant), 1.9, .65+.3*float64(variant))
++		return colonyFitMesh(colonyOre36(p, ore, variant), 1.9, .65+.3*float64(variant))
+ 	default:
+ 		copy := *p
+ 		if kind == -8 {
+@@ -136,7 +136,7 @@
+ 		if copy.Spire == spNone {
+ 			copy.Spire = spBlock
+ 		}
+-		return colonyFitMesh(sfSpireMesh(&copy, 2+variant%2, 4+variant, variant), 1.7, 1.8+.55*float64(variant))
++		return colonyFitMesh(mapSpire35(&copy, 2+variant%2, 4+variant, variant), 1.7, 1.8+.55*float64(variant))
+ 	}
+ }
+ 
+@@ -210,6 +210,9 @@
+ 			base := s.ground(float64(x)+1, float64(y)+1, n)
+ 			colonyWorldPolygon(dst, p, base, a, b, c)
+ 			colonyWorldPolygon(dst, p, base.Scale(.975), a, c, d)
++			if x < -1 || y < -1 || x > p.n || y > p.n {
++				colonyGrain36(dst, p, s, x, y, seed, 0, base)
++			}
+ 		}
+ 	}
+ 
+diff --git a/m099_sf_colony_models.go b/m099_sf_colony_models.go
+--- a/m099_sf_colony_models.go
++++ b/m099_sf_colony_models.go
+@@ -75,7 +75,7 @@
+ 		m.SetMat(MatFerro)
+ 		m.Box(-.44, -.44, 0, .44, .44, .025, hexc(0x526b66), hexc(0x668e75))
+ 		for i, pos := range []V3{v3(-.2, -.15, .03), v3(.22, .12, .03), v3(-.13, .24, .03)} {
+-			tree := colonyFitMesh(sfPlantMesh(p.Plant, p.PlantA, p.PlantB, i), .25, .35+.12*float64(level))
++			tree := colonyFitMesh(colonyPlant36(p, i), .25, .35+.12*float64(level))
+ 			tree.Transform(func(v V3) V3 { return v.Add(pos) })
+ 			m.Append(tree)
+ 		}
+diff --git a/m100_sf_colony_render.go b/m100_sf_colony_render.go
+--- a/m100_sf_colony_render.go
++++ b/m100_sf_colony_render.go
+@@ -128,10 +128,10 @@
+ 		mesh = colonySceneryMesh(key.env, key.kind, key.variant)
+ 	case -1:
+ 		p := colonyModelPlanet(civ, key.env)
+-		mesh = colonyFitMesh(sfPlantMesh(p.Plant, p.PlantA, p.PlantB, key.variant), .33, .48)
++		mesh = colonyFitMesh(colonyPlant36(p, key.variant), .33, .48)
+ 	case -2:
+ 		p := colonyModelPlanet(civ, key.env)
+-		mesh = colonyFitMesh(sfOreMesh(p.Ore, key.variant), .69, .3)
++		mesh = colonyFitMesh(colonyOre36(p, p.Ore, key.variant), .69, .3)
+ 	case -3, -4:
+ 		mesh = colonyTrafficMesh(civ, pc, key.kind == -4, key.variant)
+ 	case -9, -10:
+@@ -159,6 +159,7 @@
+ 	v.drawLandscape(gx.Planets[pi].Env, pi*31+ri, p, gates, func() { v.r24cDrawGateRoads(p, gates, qf, water) })
+ 	n := c.Size
+ 	v.edges = v.edges[:0]
++	landscape := colonyLandscapeFor(gx.Planets[pi].Env)
+ 	for y := 0; y < n; y++ {
+ 		for x := 0; x < n; x++ {
+ 			i := y*n + x
+@@ -178,6 +179,9 @@
+ 				land = land.Mix(hexc(0x3a484d), .45)
+ 			}
+ 			colonyDiamond(dst, p, float64(x), float64(y), rgba(land, 255))
++			if tile.Kind == cbEmpty {
++				colonyGrain36(dst, p, landscape, x, y, pi*31+ri, terrain, land)
++			}
+ 			sx, sy := p.project(float64(x), float64(y), 0)
+ 			vector.StrokeLine(dst, float32(sx), float32(sy), float32(sx+p.hx), float32(sy+p.hy), .5, color.NRGBA{180, 217, 222, 20}, false)
+ 			vector.StrokeLine(dst, float32(sx), float32(sy), float32(sx-p.hx), float32(sy+p.hy), .5, color.NRGBA{10, 26, 31, 45}, false)
