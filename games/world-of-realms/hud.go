@@ -2044,7 +2044,7 @@ func (h *HUD) drawInfo(dst *ebiten.Image, u *UI, ir rect) {
 	case EBuilding:
 		ic = u.bldIcon(e.BK, g.P[e.Owner].Civ, g.P[e.Owner].ColorIdx, g.P[e.Owner].Age, 128)
 	case ENature:
-		ic = u.natIcon(e.NK, 128)
+		ic = u.natIcon(realmNatureKey(u.r.realmTerrain(g), e, 0, 0), 128)
 	}
 	if e.Owner >= 0 {
 		owner = T(g.P[e.Owner].Name) + " (" + TCiv(g.P[e.Owner].Civ.Name) + ")"

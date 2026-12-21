@@ -1,5 +1,5 @@
 {
-  "version": "6.0.2-public.19",
-  "sha256": "bc64452e7ee96089eb48d453686642438c1934d39eb798197b8588dc1d895ab5",
-  "wasmSha256": "ab70cf47f1eb0c1bfeaf9e654f5ecbecb273d986090a831ac38c875b105e740b"
+  "version": "6.0.2-public.20",
+  "sha256": "40a4d7dd8c871a664c7efba90778e587d9be4f48028cca7493fc08599eedaeb9",
+  "wasmSha256": "9501b3e9560c6d0272ff4a54f58a240fee49a599f27d672b4f209177a9b86c92"
 }

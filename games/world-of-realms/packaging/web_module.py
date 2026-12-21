@@ -11,11 +11,16 @@ import subprocess
 import tempfile
 
 GAME = 'world-of-realms'
-VERSION = '6.0.2-public.19'
+VERSION = '6.0.2-public.20'
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def make_module(output, wasm):
+    # The complete source release ships both games. A standalone game already
+    # has the materialized Go models and needs no sibling source tree.
+    sync = ROOT.parents[1] / 'tools/nature/realms/apply.py'
+    if sync.is_file() and (ROOT.parent / 'colliding-worlds/_skirmish').is_dir():
+        subprocess.run(['python3', str(sync), str(ROOT), '--check'], check=True)
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as staging:
         temp = Path(staging)

@@ -254,8 +254,9 @@ func Fragment(dstPos vec4, srcPos vec2, color vec4) vec4 {
 `
 
 type sprKey struct {
-	period int16 // keep cached models from a different campaign year separate
-	k      uint8 // 0 유닛, 1 건물, 2 자연, 3 아이콘
+	nature realmSite // map, biome and local exposure for nature and ground props only
+	period int16     // keep cached models from a different campaign year separate
+	k      uint8     // 0 유닛, 1 건물, 2 자연, 3 아이콘
 	id     int32
 	civ    int16
 	col    int8
@@ -279,34 +280,35 @@ func bucketOf(s float64) int {
 }
 
 type Renderer struct {
-	shader   *ebiten.Shader
-	mapTex   *ebiten.Image
-	hgtTex   *ebiten.Image // 땅 높이 그림자·바위·눈(elevation.go heightTex)
-	mapPix   []byte
-	hgtPix   []byte
-	mapW     int
-	sprites  map[sprKey]*Sprite
-	last     map[int]lastSpr // 개체별 마지막으로 그린 그림(새 그림이 아직 없을 때 대신 써서 깜박임을 막는다)
-	used     map[int]float64 // 줌 단계별 마지막 사용 시각
-	budget   time.Time
-	spent    time.Duration
-	CamX     float64 // 화면 가운데의 등각 좌표(논리 px)
-	CamY     float64
-	S        float64 // 화면 px / 논리 px
-	W, H     int     // 월드가 보이는 화면 영역
-	OX, OY   int
-	clock    float64
-	terrGen  int
-	wearSig  int           // 건물 배치가 바뀌었는지(닳은 흙·포장 다시 계산)
-	silL     *ebiten.Image // 가린 유닛 실루엣 층
-	silM     *ebiten.Image // 가리는 건물 층
-	depth    []byte
-	wearBuf  []float64
-	miniImg  *ebiten.Image
-	miniPix  []byte
-	miniT    float64
-	miniMark []miniMark // 미니맵 위 유닛·건물 표시(지형 그림 위에 따로 그린다)
-	whiteImg *ebiten.Image
+	natureView *Map
+	shader     *ebiten.Shader
+	mapTex     *ebiten.Image
+	hgtTex     *ebiten.Image // 땅 높이 그림자·바위·눈(elevation.go heightTex)
+	mapPix     []byte
+	hgtPix     []byte
+	mapW       int
+	sprites    map[sprKey]*Sprite
+	last       map[int]lastSpr // 개체별 마지막으로 그린 그림(새 그림이 아직 없을 때 대신 써서 깜박임을 막는다)
+	used       map[int]float64 // 줌 단계별 마지막 사용 시각
+	budget     time.Time
+	spent      time.Duration
+	CamX       float64 // 화면 가운데의 등각 좌표(논리 px)
+	CamY       float64
+	S          float64 // 화면 px / 논리 px
+	W, H       int     // 월드가 보이는 화면 영역
+	OX, OY     int
+	clock      float64
+	terrGen    int
+	wearSig    int           // 건물 배치가 바뀌었는지(닳은 흙·포장 다시 계산)
+	silL       *ebiten.Image // 가린 유닛 실루엣 층
+	silM       *ebiten.Image // 가리는 건물 층
+	depth      []byte
+	wearBuf    []float64
+	miniImg    *ebiten.Image
+	miniPix    []byte
+	miniT      float64
+	miniMark   []miniMark // 미니맵 위 유닛·건물 표시(지형 그림 위에 따로 그린다)
+	whiteImg   *ebiten.Image
 }
 
 func NewRenderer() *Renderer {
@@ -321,6 +323,17 @@ func NewRenderer() *Renderer {
 }
 
 func (r *Renderer) Reset(g *Game) {
+	// A sprite retained to bridge zoom levels must not cross into a new map.
+	r.natureView = realmMapView(g)
+	r.last = nil
+	for key, sprite := range r.sprites {
+		if key.nature.zone != 0 {
+			if sprite != nil && sprite.Img != nil {
+				sprite.Img.Deallocate()
+			}
+			delete(r.sprites, key)
+		}
+	}
 	n := g.Map.W
 	if r.mapTex == nil || r.mapW != n {
 		if r.mapTex != nil {
@@ -651,24 +664,11 @@ func bldVariant(g *Game, e *Ent) int {
 	return defaultVariant(e.BK)
 }
 
-func (r *Renderer) natSprite(e *Ent, zb int) *Sprite {
-	v := e.Var
-	tv := v % 3
-	if e.NK == NTree && v/3 == 0 && (int(e.X)*7+int(e.Y)*13)%9 == 0 {
-		tv += 3 // 활엽수 아홉 그루 중 하나쯤 단풍
-	}
-	k := sprKey{k: 2, id: int32(e.NK), fr: int8(v), anim: int8(tv), zb: int8(zb)}
-	return r.sprite(k, func() *Mesh {
-		switch e.NK {
-		case NStump:
-			return stumpMesh58(v)
-		case NTree:
-			return treeMesh(v/3, tv)
-		case NPeak:
-			return peakMesh(v)
-		}
-		return natMesh(e.NK, v%3)
-	}, true)
+func (r *Renderer) natSprite(g *Game, e *Ent, zb int) *Sprite {
+	key := realmNatureKey(r.realmTerrain(g), e, zb, r.clock)
+	return r.sprite(key, func() *Mesh {
+		return realmNatureMesh(key)
+	}, e.NK != NFish)
 }
 
 // ---- 그리기 ----
@@ -967,13 +967,10 @@ func (r *Renderer) drawEnt(dst *ebiten.Image, g *Game, it drawItem, zb int) {
 		if e.NK == NCarcass && e.Amount <= 0 {
 			return
 		}
-		s, zb := r.stick(e.ID, r.natSprite(e, zb), zb)
+		s, zb := r.stick(e.ID, r.natSprite(g, e, zb), zb)
 		z := 0.0
 		if e.NK == NFish {
-			// 물고기: 수면 아래 그림자처럼
-			sx, sy := r.ToScreen(e.X+0.1*math.Sin(r.clock+float64(e.ID)), e.Y, 0)
-			vector.FillCircle(dst, float32(sx), float32(sy), float32(5*r.S), color.NRGBA{20, 40, 60, 90}, true)
-			vector.FillCircle(dst, float32(sx+4*r.S), float32(sy+1*r.S), float32(3*r.S), color.NRGBA{20, 40, 60, 80}, true)
+			r.drawSprite(dst, s, e.X+0.1*math.Sin(r.clock+float64(e.ID)), e.Y, 0, zb, .87, RGB{}, it.dark)
 			return
 		}
 		r.drawSprite(dst, s, e.X, e.Y, z, zb, 1, RGB{}, it.dark)
@@ -1518,9 +1515,10 @@ func (r *Renderer) drawDoodads(dst *ebiten.Image, g *Game, zb int, hp *Player) {
 			if sx < float64(r.OX)-40*r.S || sx > float64(r.OX+r.W)+40*r.S || sy < float64(r.OY)-40*r.S || sy > float64(r.OY+r.H)+40*r.S {
 				continue
 			}
-			k := sprKey{k: 4, id: int32(kind), fr: int8(v), zb: int8(zb)}
+			site := realmSiteAt(r.realmTerrain(g), x, y)
+			k := sprKey{k: 4, nature: site, id: int32(kind), fr: int8(v), zb: int8(zb)}
 			kk, vv := kind, v
-			s := r.sprite(k, func() *Mesh { return doodadMesh(kk, vv) }, kind == dRock || kind == dPebbles)
+			s := r.sprite(k, func() *Mesh { return realmGroundMesh(site, kk, vv) }, kind == dRock || kind == dPebbles)
 			h := uint32(x*2654435761) ^ uint32(y*40503)
 			ox := float64(h%100)/100*0.6 - 0.3
 			oy := float64((h/100)%100)/100*0.6 - 0.3

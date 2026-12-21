@@ -503,18 +503,17 @@ func (u *UI) bldIcon(bk BKind, civ *CivData, col, age int, size float64) *ebiten
 	return u.meshIcon(k, m, size, RGB{0.35, 0.3, 0.22})
 }
 
-func (u *UI) natIcon(nk NatKind, size float64) *ebiten.Image {
-	k := iconKey{3, int(nk), 0, 0, int(size)}
+func (u *UI) natIcon(key sprKey, size float64) *ebiten.Image {
+	// Keep selected portraits aligned with the same site, seasonal variant
+	// and tree species as the field model. The school holds a still pose.
+	habitat := key.nature.palette()
+	slot := int(habitat.slot)*32 + int(key.nature.zone)
+	variant := int(uint8(key.fr))*256 + int(uint8(key.anim))
+	k := iconKey{3, int(key.id), slot, variant, int(size)}
 	if im, ok := u.icons[k]; ok {
 		return im
 	}
-	var m *Mesh
-	if nk == NTree {
-		m = treeMesh(0, 0)
-	} else {
-		m = natMesh(nk, 0)
-	}
-	return u.meshIcon(k, m, size, RGB{0.3, 0.36, 0.2})
+	return u.meshIcon(k, realmNatureMesh(key), size, RGB{0.3, 0.36, 0.2})
 }
 
 func (u *UI) meshIcon(k iconKey, m *Mesh, size float64, bg RGB) *ebiten.Image {
