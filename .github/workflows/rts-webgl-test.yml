@@ -1,0 +1,29 @@
+name: RTS WebGL device check
+on:
+  push:
+    branches: [test/web-rts-48-20261221]
+permissions: {}
+jobs:
+  renderer:
+    runs-on: macos-15
+    timeout-minutes: 5
+    steps:
+      - name: Check available graphics device and WebGL renderer
+        run: |
+          system_profiler SPDisplaysDataType
+          node --version
+          npm install --ignore-scripts --no-fund --no-audit --no-save playwright-core@1.55.0
+          node <<'JS'
+          const { chromium }=require("playwright-core");
+          (async()=>{
+            for (const args of [[],['--use-angle=metal']]) {
+              const b=await chromium.launch({channel:"chrome",headless:false,args});
+              try {
+                const page=await b.newPage();
+                let gpu=await page.evaluate(()=>{const gl=document.createElement("canvas").getContext("webgl2"); if(!gl)return null; const d=gl.getExtension('WEBGL_debug_renderer_info');return d && gl.getParameter(d.UNMASKED_RENDERER_WEBGL)});
+                let c=await b.newBrowserCDPSession(), data=await c.send("SystemInfo.getInfo");
+                console.log("RTS_DEVICE",JSON.stringify({args,gpu,devices:data.gpu.devices,status:data.gpu.featureStatus}));
+              }finally{await b.close()}
+            }
+          })().catch(e=>{console.error(e);process.exitCode=1})
+          JS
