@@ -685,6 +685,7 @@ func RenderMesh(m *Mesh, S float64, shadow bool, shadowAlpha float64) *Sprite {
 	if postShader == nil {
 		initRenderShaders()
 	}
+	dmin, dmax := math.Inf(1), math.Inf(-1)
 	minX, minY, maxX, maxY := math.Inf(1), math.Inf(1), math.Inf(-1), math.Inf(-1)
 	add := func(p V3) {
 		x, y := projIso(p)
@@ -698,6 +699,8 @@ func RenderMesh(m *Mesh, S float64, shadow bool, shadowAlpha float64) *Sprite {
 		for _, f := range pt.F {
 			for _, p := range f.P {
 				add(p)
+				d := p.Dot(viewDir)
+				dmin, dmax = math.Min(dmin, d), math.Max(dmax, d)
 				if shadow && !pt.NoShad {
 					add(shadowPt(p))
 				}
@@ -724,16 +727,6 @@ func RenderMesh(m *Mesh, S float64, shadow bool, shadowAlpha float64) *Sprite {
 	W2, H2 := int(float64(w)*SS), int(float64(h)*SS)
 	big := ebiten.NewImageWithOptions(image.Rect(0, 0, W2, H2), &ebiten.NewImageOptions{Unmanaged: true})
 	defer big.Deallocate()
-	// 깊이 그림(주변광 차폐용): 카메라 쪽일수록 밝게
-	dmin, dmax := math.Inf(1), math.Inf(-1)
-	for _, pt := range m.Parts {
-		for _, f := range pt.F {
-			for _, p := range f.P {
-				d := p.Dot(viewDir)
-				dmin, dmax = math.Min(dmin, d), math.Max(dmax, d)
-			}
-		}
-	}
 	drange := math.Max(0.01, dmax-dmin)
 	dep := ebiten.NewImageWithOptions(image.Rect(0, 0, W2, H2), &ebiten.NewImageOptions{Unmanaged: true})
 	defer dep.Deallocate()
@@ -791,9 +784,14 @@ func RenderMesh(m *Mesh, S float64, shadow bool, shadowAlpha float64) *Sprite {
 		p     *Part
 		depth float64
 	}
+	useSW := hdModels && (m.Unit || swBuildings)
 	parts := make([]partRef, 0, len(m.Parts))
 	for _, pt := range m.Parts {
 		if len(pt.F) == 0 {
+			continue
+		}
+		if useSW {
+			parts = append(parts, partRef{p: pt})
 			continue
 		}
 		var c V3
@@ -807,7 +805,7 @@ func RenderMesh(m *Mesh, S float64, shadow bool, shadowAlpha float64) *Sprite {
 		parts = append(parts, partRef{pt, c.Mul(1 / float64(n)).Dot(viewDir)})
 	}
 	// 깊이 버퍼로 그릴 때는 만든 순서를 지킨다(가림은 깊이로 정하고, 같은 면에 붙인 장식은 나중에 붙인 것이 위)
-	useSW := hdModels && (m.Unit || swBuildings)
+
 	sort.SliceStable(parts, func(i, j int) bool {
 		if parts[i].p.Layer != parts[j].p.Layer {
 			return parts[i].p.Layer < parts[j].p.Layer
@@ -885,7 +883,7 @@ func RenderMesh(m *Mesh, S float64, shadow bool, shadowAlpha float64) *Sprite {
 	if hdModels && (m.Unit || swBuildings) {
 		swT0 = time.Now()
 		// 깊이 버퍼(겹치는 부품의 앞뒤를 픽셀마다 가린다). eps: 장식 면이 묻히지 않을 만큼의 여유(월드 단위)
-		sw = newSWRaster(W2, H2, 0.004)
+		sw = takeRealmRaster(W2, H2, 0.004)
 		sw.decEps = 0.016
 	}
 	var faces []faceRef
@@ -895,7 +893,11 @@ func RenderMesh(m *Mesh, S float64, shadow bool, shadowAlpha float64) *Sprite {
 		faces = faces[:0]
 		for i := range pr.p.F {
 			f := &pr.p.F[i]
-			faces = append(faces, faceRef{f, centroid(f.P).Dot(viewDir)})
+			var depth float64
+			if !useSW {
+				depth = centroid(f.P).Dot(viewDir)
+			}
+			faces = append(faces, faceRef{f, depth})
 		}
 		if !useSW {
 			sort.SliceStable(faces, func(i, j int) bool { return faces[i].depth < faces[j].depth })
@@ -1027,6 +1029,7 @@ func RenderMesh(m *Mesh, S float64, shadow bool, shadowAlpha float64) *Sprite {
 		big.DrawImage(fg, nil)
 		fg.Deallocate()
 		dep.WritePixels(db)
+		releaseRealmRaster(sw)
 		swSpent += time.Since(swT0)
 	}
 	img := ebiten.NewImageWithOptions(image.Rect(0, 0, w, h), nil)

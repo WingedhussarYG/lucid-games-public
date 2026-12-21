@@ -170,6 +170,15 @@ func Fragment(dstPos vec4, srcPos vec2, color vec4) vec4 {
 	a := iso.x / 32.0
 	b := iso.y / 16.0
 	p := vec2((a+b)*0.5, (b-a)*0.5)
+	br := 1.0
+	if Fog > 0.5 {
+		fq := p - 0.5
+		j0 := floor(fq)
+		ff := smoothstep(0.0, 1.0, fract(fq))
+		v := mix(mix(fogAt(j0), fogAt(j0+vec2(1, 0)), ff.x), mix(fogAt(j0+vec2(0, 1)), fogAt(j0+vec2(1, 1)), ff.x), ff.y)
+		br = smoothstep(0.05, 0.5, v)*0.55 + smoothstep(0.5, 0.95, v)*0.45
+		if br == 0.0 { return vec4(0.0, 0.0, 0.0, 1.0) }
+	}
 	n1 := vnoise(p*0.8)*0.6 + vnoise(p*2.1)*0.4
 	n2 := vnoise(p * 5.0)
 	n3 := vnoise(p*21.0)*0.6 + vnoise(p*43.0)*0.4
@@ -185,7 +194,14 @@ func Fragment(dstPos vec4, srcPos vec2, color vec4) vec4 {
 	w10 := f.x * (1.0 - f.y)
 	w01 := (1.0 - f.x) * f.y
 	w11 := f.x * f.y
-	c := tcol(id00, p, n1, n2, n3)*w00 + tcol(id10, p, n1, n2, n3)*w10 + tcol(id01, p, n1, n2, n3)*w01 + tcol(id11, p, n1, n2, n3)*w11
+	t00 := tcol(id00, p, n1, n2, n3)
+	t10 := t00
+	t01 := t00
+	t11 := t00
+	if id10 != id00 { t10 = tcol(id10, p, n1, n2, n3) }
+	if id01 != id00 { t01 = tcol(id01, p, n1, n2, n3) }
+	if id11 != id00 { t11 = tcol(id11, p, n1, n2, n3) }
+	c := t00*w00 + t10*w10 + t01*w01 + t11*w11
 	ww := isWater(id00)*w00 + isWater(id10)*w10 + isWater(id01)*w01 + isWater(id11)*w11
 	if ww > 0.01 {
 		// 물: 물가에서 멀수록 깊은 파랑, 가까울수록 맑은 청록. 일렁이는 물결 무늬와 반짝임.
@@ -241,14 +257,7 @@ func Fragment(dstPos vec4, srcPos vec2, color vec4) vec4 {
 		c *= mix(1.0, hv.r*2.0, land)
 	}
 	c = grade(c)
-	if Fog > 0.5 {
-		fq := p - 0.5
-		j0 := floor(fq)
-		ff := smoothstep(0.0, 1.0, fract(fq))
-		v := mix(mix(fogAt(j0), fogAt(j0+vec2(1, 0)), ff.x), mix(fogAt(j0+vec2(0, 1)), fogAt(j0+vec2(1, 1)), ff.x), ff.y)
-		br := smoothstep(0.05, 0.5, v)*0.55 + smoothstep(0.5, 0.95, v)*0.45
-		c *= br
-	}
+	c *= br
 	return vec4(c, 1.0)
 }
 `
@@ -280,6 +289,7 @@ func bucketOf(s float64) int {
 }
 
 type Renderer struct {
+	work       realmDrawWork
 	natureView *Map
 	shader     *ebiten.Shader
 	mapTex     *ebiten.Image
@@ -299,16 +309,16 @@ type Renderer struct {
 	OX, OY     int
 	clock      float64
 	terrGen    int
-	wearSig    int           // 건물 배치가 바뀌었는지(닳은 흙·포장 다시 계산)
-	silL       *ebiten.Image // 가린 유닛 실루엣 층
-	silM       *ebiten.Image // 가리는 건물 층
-	depth      []byte
-	wearBuf    []float64
-	miniImg    *ebiten.Image
-	miniPix    []byte
-	miniT      float64
-	miniMark   []miniMark // 미니맵 위 유닛·건물 표시(지형 그림 위에 따로 그린다)
-	whiteImg   *ebiten.Image
+
+	silL     *ebiten.Image // 가린 유닛 실루엣 층
+	silM     *ebiten.Image // 가리는 건물 층
+	depth    []byte
+	wearBuf  []float64
+	miniImg  *ebiten.Image
+	miniPix  []byte
+	miniT    float64
+	miniMark []miniMark // 미니맵 위 유닛·건물 표시(지형 그림 위에 따로 그린다)
+	whiteImg *ebiten.Image
 }
 
 func NewRenderer() *Renderer {
@@ -324,6 +334,8 @@ func NewRenderer() *Renderer {
 
 func (r *Renderer) Reset(g *Game) {
 	// A sprite retained to bridge zoom levels must not cross into a new map.
+	r.work = realmDrawWork{}
+	r.wearBuf = nil
 	r.natureView = realmMapView(g)
 	r.last = nil
 	for key, sprite := range r.sprites {
@@ -413,7 +425,6 @@ func (r *Renderer) updateFog(g *Game) {
 		}
 		r.mapPix[i*4+1] = v
 	}
-	r.mapTex.WritePixels(r.mapPix)
 }
 
 // ---- 좌표 ----
@@ -452,7 +463,7 @@ func (r *Renderer) sprite(k sprKey, build func() *Mesh, shadow bool) *Sprite {
 		return nil
 	}
 	t0 := time.Now()
-	m := build()
+	m := r.modelForSprite(k, build)
 	if m == nil {
 		return nil
 	}
@@ -686,13 +697,9 @@ func (r *Renderer) Draw(dst *ebiten.Image, g *Game, ui *UI) {
 	zb := bucketOf(r.S)
 	r.used[zb] = r.clock
 	r.purge()
-	if g.dirty {
-		for i, t := range g.Map.T {
-			r.mapPix[i*4] = byte(t)
-		}
-		r.updateWear(g)
+	if r.changedMap(g) {
+		r.mapTex.WritePixels(r.mapPix)
 	}
-	r.updateFog(g)
 	view := dst.SubImage(imageRect(r.OX, r.OY, r.W, r.H)).(*ebiten.Image)
 	// 지형
 	var vs [4]ebiten.Vertex
@@ -730,7 +737,7 @@ func (r *Renderer) Draw(dst *ebiten.Image, g *Game, ui *UI) {
 	maxA := math.Max(wx1-wy1, wx3-wy3) + 6
 	minB := math.Min(wx0+wy0, wx1+wy1) - 6 // x+y 범위
 	maxB := math.Max(wx2+wy2, wx3+wy3) + 12
-	items := make([]drawItem, 0, 1024)
+	items := r.work.items[:0]
 	explored := func(x, y float64) (bool, bool) {
 		if hp.NoFog {
 			return true, true
@@ -767,6 +774,8 @@ func (r *Renderer) Draw(dst *ebiten.Image, g *Game, ui *UI) {
 		items = append(items, drawItem{e, depthOf(e), dark})
 	}
 	// 깊이가 같으면 ID로 정해 프레임마다 그리는 순서가 뒤바뀌지 않게(겹친 유닛 깜박임 방지)
+	r.work.items = items
+	defer clear(items)
 	sort.Slice(items, func(i, j int) bool {
 		if items[i].depth != items[j].depth {
 			return items[i].depth < items[j].depth
@@ -886,8 +895,12 @@ func (r *Renderer) drawEnt(dst *ebiten.Image, g *Game, it drawItem, zb int) {
 	e := it.e
 	switch e.T {
 	case EUnit:
-		s0, mir := r.unitSprite(g, e, zb)
-		s, mir, zb := r.stickU(e.ID, s0, mir, zb)
+		l, ready := r.last[e.ID]
+		if e.Dead || !ready {
+			s0, mir := r.unitSprite(g, e, zb)
+			l.s, l.mir, l.zb = r.stickU(e.ID, s0, mir, zb)
+		}
+		s, mir, zb := l.s, l.mir, l.zb
 		alpha := 1.0
 		if e.Dead {
 			alpha = math.Max(0, 1-e.DeadT/2)
@@ -1533,19 +1546,6 @@ var paveK = map[BKind]bool{BTownCenter: true, BMarket: true, BCastle: true, BMon
 // updateWear: 건물 둘레의 닳은 흙(발자국)과 마을 중심 돌 포장을 지형 텍스처 b 채널에 적는다.
 // 건물이 생기거나 없어질 때만 다시 계산한다.
 func (r *Renderer) updateWear(g *Game) {
-	sig := 0
-	for _, e := range g.Ents {
-		if e.T == EBuilding && !e.Dead && !isFieldK(e.BK) && wallFam(e.BK) == 0 {
-			sig = sig*31 + e.ID*7 + e.Size
-			if e.Owner >= 0 && g.P[e.Owner].Age >= 2 {
-				sig += 3
-			}
-		}
-	}
-	if sig == r.wearSig && r.wearBuf != nil {
-		return
-	}
-	r.wearSig = sig
 	n := g.Map.W
 	if len(r.wearBuf) != n*n*2 {
 		r.wearBuf = make([]float64, n*n*2)

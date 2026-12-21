@@ -118,6 +118,7 @@ func (g *Game) Cheat(pid int, text string) (string, bool) {
 		return "모든 자원 +100000", true
 	case "survey land":
 		p.RevealAll = !p.RevealAll
+		g.fast.sight++
 		if !p.RevealAll && p.Explored != nil {
 			for i := range p.Explored {
 				p.Explored[i] = false

@@ -1490,6 +1490,7 @@ func (m *Mission) run(g *Game, acts []ScnAct) {
 				g.msg(arg(a.Args, 0)+"이(가) 동맹이 되었습니다.", hexc(0xa0e0a0))
 			}
 		case "reveal":
+			g.fast.sight++
 			pos := m.target(g, arg(a.Args, 0))
 			hp := g.P[g.Human]
 			for y := int(pos.Y) - 12; y <= int(pos.Y)+12; y++ {

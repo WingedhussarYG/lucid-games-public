@@ -793,6 +793,7 @@ func (g *Game) tacNearPoint(p *Player, kind int, x, y, r float64) bool {
 
 // tacVisionTick: 감시탑을 가진 편은 그 둘레를 본다. 시야 갱신(updateVisibility) 바로 뒤에 불린다.
 func (g *Game) tacVisionTick() {
+	g.fast.sight++
 	m := g.Map
 	r := int(math.Ceil(tacWatchVision))
 	for i := range g.Tac.Points {

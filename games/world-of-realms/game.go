@@ -660,6 +660,7 @@ type PlayerSetup struct {
 }
 
 type Game struct {
+	fast            realmSpatial
 	cmdLand, cmdSea []commandAura // 주인별 지휘관 위치(commander_aura.go, 틱마다 다시 찾는다)
 	cmdLossUntil    []float64     // 주인별 지휘관 전사 벌칙이 끝나는 시각(저장하지 않는다)
 	specB           []*Ent        // 둘레에 효과를 주는 고유 건물(대상 숙소·성벽 교회), 프레임마다 갱신
@@ -1169,13 +1170,7 @@ func (g *Game) refreshStats(p *Player) {
 // ---- 공간 격자 ----
 
 func (g *Game) rebuildGrid() {
-	n := g.Map.W * g.Map.H
-	if len(g.grid) != n {
-		g.grid = make([][]int32, n)
-	}
-	for i := range g.grid {
-		g.grid[i] = g.grid[i][:0]
-	}
+	g.beginGrid()
 	for _, e := range g.Ents {
 		if e.Dead || e.T == ENature || e.In != 0 {
 			continue
@@ -1183,15 +1178,13 @@ func (g *Game) rebuildGrid() {
 		if e.T == EUnit {
 			x, y := int(e.X), int(e.Y)
 			if g.Map.In(x, y) {
-				i := g.Map.I(x, y)
-				g.grid[i] = append(g.grid[i], int32(e.ID))
+				g.addGrid(x, y, int32(e.ID))
 			}
 		} else {
 			for y := int(e.Y); y < int(e.Y)+e.fh(); y++ {
 				for x := int(e.X); x < int(e.X)+e.fw(); x++ {
 					if g.Map.In(x, y) {
-						i := g.Map.I(x, y)
-						g.grid[i] = append(g.grid[i], int32(e.ID))
+						g.addGrid(x, y, int32(e.ID))
 					}
 				}
 			}
@@ -1199,36 +1192,8 @@ func (g *Game) rebuildGrid() {
 	}
 }
 
-// near는 (x,y) 반경 r 안의 유닛·건물 ID를 넘긴다.
-func (g *Game) near(x, y, r float64, f func(e *Ent) bool) {
-	x0, y0 := int(x-r)-1, int(y-r)-1
-	x1, y1 := int(x+r)+1, int(y+r)+1
-	seen := map[int32]bool{}
-	for ty := y0; ty <= y1; ty++ {
-		for tx := x0; tx <= x1; tx++ {
-			if !g.Map.In(tx, ty) {
-				continue
-			}
-			for _, id := range g.grid[g.Map.I(tx, ty)] {
-				if seen[id] {
-					continue
-				}
-				seen[id] = true
-				e := g.byID[int(id)]
-				if e == nil || e.Dead {
-					continue
-				}
-				if f(e) {
-					return
-				}
-			}
-		}
-	}
-}
-
-// ---- 시야 ----
-
 func (g *Game) updateVisibility() {
+	g.prepareSight()
 	for _, p := range g.P {
 		if p.Visible == nil {
 			p.Visible = make([]bool, g.Map.W*g.Map.H)
@@ -1273,13 +1238,9 @@ func (g *Game) updateVisibility() {
 				p.Visible[i] = true
 				p.Explored[i] = true
 				// 동맹 시야 공유
-				for _, q := range g.P {
-					if q.ID != p.ID && (g.S.Campaign != nil && g.Allied(q.ID, p.ID) || g.S.Campaign == nil && q.Team == p.Team && p.Team != 0) {
-						if q.Visible != nil {
-							q.Visible[i] = true
-							q.Explored[i] = true
-						}
-					}
+				for _, q := range g.fast.allies[e.Owner] {
+					q.Visible[i] = true
+					q.Explored[i] = true
 				}
 			}
 		}

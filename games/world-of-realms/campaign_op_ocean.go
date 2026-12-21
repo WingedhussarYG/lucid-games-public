@@ -762,6 +762,7 @@ func oceanLake(o *operation) {
 		if o.t < v["end"] {
 			o.status(Tf("해안 정찰 보고 %d초 남음", int(v["end"]-o.t)))
 			// Track, rather than permanently reveal, the enemy column.
+			g.fast.sight++
 			for _, e := range g.Ents {
 				if e.Alive() && e.IsMilitary() && (e.Owner == o.m.facPID("셈포알라") || e.Owner == o.m.facPID("코르테스의 원정대")) {
 					o.mark("expedition", oceanCoord(o, fpt{e.X, e.Y}), "사절의 정찰 보고")
