@@ -1,29 +1,65 @@
-name: RTS WebGL device check
+name: Public RTS combat and camera test
 on:
   push:
     branches: [test/web-rts-48-20261221]
-permissions: {}
+permissions:
+  contents: read
 jobs:
-  renderer:
+  webgl:
+    name: Metal ${{ matrix.arena }}
     runs-on: macos-15
-    timeout-minutes: 5
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        arena: [cw, wor, cw-sea, wor-sea]
     steps:
-      - name: Check available graphics device and WebGL renderer
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tools/rts-qa
+            games/colliding-worlds
+            games/world-of-realms
+      - name: Replay the same public battle before and after the change
+        working-directory: tools/rts-qa
+        env:
+          ARENA: ${{ matrix.arena }}
         run: |
-          system_profiler SPDisplaysDataType
-          node --version
-          npm install --ignore-scripts --no-fund --no-audit --no-save playwright-core@1.55.0
-          node <<'JS'
-          const { chromium }=require("playwright-core");
-          (async()=>{
-            for (const args of [[],['--use-angle=metal']]) {
-              const b=await chromium.launch({channel:"chrome",headless:false,args});
-              try {
-                const page=await b.newPage();
-                let gpu=await page.evaluate(()=>{const gl=document.createElement("canvas").getContext("webgl2"); if(!gl)return null; const d=gl.getExtension('WEBGL_debug_renderer_info');return d && gl.getParameter(d.UNMASKED_RENDERER_WEBGL)});
-                let c=await b.newBrowserCDPSession(), data=await c.send("SystemInfo.getInfo");
-                console.log("RTS_DEVICE",JSON.stringify({args,gpu,devices:data.gpu.devices,status:data.gpu.featureStatus}));
-              }finally{await b.close()}
-            }
-          })().catch(e=>{console.error(e);process.exitCode=1})
-          JS
+          set -eu
+          npm install --ignore-scripts --no-save --no-audit --no-fund playwright-core@1.55.0
+          go build -o count count.go
+          export QA_OUTPUT="$RUNNER_TEMP" GOMAXPROCS=3
+          if [[ "$ARENA" == cw* ]];then
+            app="$RUNNER_TEMP/cw"
+            python3 ../../games/colliding-worlds/packaging/skirmish.py "$app"
+            cp cw_test.go "$app/web_stress_test.go"
+          else
+            app="$RUNNER_TEMP/wor"
+            cp -R ../../games/world-of-realms "$app"
+            cp wor_test.go "$app/web_stress_test.go"
+          fi
+          (cd "$app" && go test -mod=vendor -buildvcs=false -vet=off -count=1 -run '^(TestBattleCapture48|TestWorStress48)$' -v .)
+          cp "$RUNNER_TEMP/$ARENA.rsav" battle.rsav
+          ./count battle.rsav
+          if [[ "$ARENA" == cw* ]]; then
+            key=collidingStorage
+            files=(colliding-worlds-2.5.2-public.36.lgm colliding-worlds-2.5.2-public.37.lgm)
+            sums=(b12b33dc476c576f29d7168d602acd24337af6f96b19fad3b912cf25a744de99 db7030dd42df81e75f6215b9796250f02c4da7656e7ad463d145408824b62f22)
+          else
+            key=realmsStorage
+            files=(world-of-realms-6.0.2-public.20.lgm world-of-realms-6.0.2-public.21.lgm)
+            sums=(40a4d7dd8c871a664c7efba90778e587d9be4f48028cca7493fc08599eedaeb9 18c530aea0ce0e250c92cb8f657a4dcdce0c500b86aea72ff8d77c695ea59875)
+          fi
+          for i in 1 0;do
+            curl -fsSL --retry 2 --max-time 120 "https://github.com/WingedhussarYG/lucid-games-public/releases/download/public-latest/${files[$i]}" -o "$i.lgm"
+            python3 extract.py "$i.lgm" "app-$i" "${sums[$i]}"
+          done
+          rc=0
+          for i in 1 0 0 1; do
+            tag="$ARENA-$i"
+            if [[ -d "results/$tag" ]];then tag="$tag-repeat";fi
+            node battle.cjs "app-$i" battle.rsav "$key" "$tag" || rc=1
+            ./count "results/$tag/after.rsav" || rc=1
+          done
+          exit "$rc"
