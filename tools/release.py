@@ -9,7 +9,7 @@ import argparse, io, gzip, hashlib, json, os, re, shutil, struct, subprocess, zi
 
 ROOT = Path(__file__).resolve().parents[1]
 STATIC = {'world-of-realms', 'colliding-worlds'}
-SKIP_DIRS = {'.git', 'node_modules', '.dart_tool', '__pycache__', 'portable-build', '.next', '.wrangler', 'Pods'}
+SKIP_DIRS = {'.git', 'node_modules', '.pnpm-store', '.dart_tool', '__pycache__', 'portable-build', '.next', '.wrangler', 'Pods'}
 SKIP_PATHS = ('web/dist/', 'launcher-mobile/build/', 'launcher-mobile/android/.gradle/')
 SKIP_SUFFIX = {'.lgm', '.apk', '.aab', '.ipa', '.keystore', '.jks', '.p12', '.pfx', '.pem', '.mobileprovision', '.pyc', '.tsbuildinfo'}
 FIXED = (2026, 1, 1, 0, 0, 0)

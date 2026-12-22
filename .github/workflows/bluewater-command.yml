@@ -32,7 +32,7 @@ jobs:
           set -euo pipefail
           cd games/bluewater-command
           corepack enable
-          pnpm install --frozen-lockfile
+          pnpm install --frozen-lockfile --store-dir "$RUNNER_TEMP/pnpm-store"
           npm ci --prefix portable --no-audit --no-fund
           node scripts/check-campaign.cjs
           node scripts/check-languages.cjs
@@ -76,6 +76,12 @@ jobs:
           old,new=rows(root/'catalog.json'),rows(root/'release/catalog.json')
           assert new==rows(Path('web/release-manifest.json')) and old.keys()==new.keys()
           assert all(new[k]==old[k] for k in old if k!='bluewater-command')
+          PY
+          python3 - "$RUNNER_TEMP/release/Lucid-Games-Public-Source.zip" <<'PY'
+          import sys, zipfile
+          names=zipfile.ZipFile(sys.argv[1]).namelist()
+          assert 'lucid-games-public/games/bluewater-command/lib/campaign.ts' in names
+          assert not [n for n in names if '/.pnpm-store/' in n or '/node_modules/' in n]
           PY
           (cd web && npm ci --ignore-scripts --no-audit --no-fund && python3 build.py --modules "$RUNNER_TEMP/modules" --require-all)
       - name: Publish the game, matching sources, collection and launcher catalog
