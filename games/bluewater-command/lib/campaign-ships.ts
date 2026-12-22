@@ -2,7 +2,7 @@ import {NATIONS,type ClassId,type Ship} from './naval';
 // Campaign fleets are issued separately from researched ships. Each class row reuses the
 // catalogue's tier formula and an existing hull model; individual rows are real ships of
 // that class. `ready` is the commissioning month (yyyymm).
-export type CampaignShip={id:string;name:string;english:string;nation:string;classId:ClassId;tier:number;hull:string;ready:number};
+export type CampaignShip={id:string;name:string;english:string;nation:string;classId:ClassId;tier:number;hull:string;ready:number;fictional?:boolean};
 type Row=[ClassId,number,string,string];
 const ROWS:Record<string,Row[]>={
  US:[
@@ -170,7 +170,9 @@ const ROWS:Record<string,Row[]>={
   ['DD',3,'Novik','무아베네티 밀리예|Muavenet-i Milliye|191008,야디가르 밀레트|Yadigar-i Millet|191008'],
  ],
 };
-export const CAMPAIGN_SHIPS:CampaignShip[]=Object.entries(ROWS).flatMap(([nation,rows])=>rows.flatMap(([classId,tier,hull,list])=>list.split(',').map(item=>{const [name,english,ready]=item.split('|');return {id:`c-${nation}-${english}`,name,english,nation,classId,tier,hull,ready:Number(ready)};})));
+// Hidden with its navy: a fictional Korean liberation squadron, ships lent by the United States and named after sea battles.
+ROWS.KR=[['CA',14,'Exeter','한산|Hansan|194111,부산포|Busanpo|194301'],['DD',15,'Fletcher','명량|Myeongnyang|194111,노량|Noryang|194111,옥포|Okpo|194206,사천|Sacheon|194306'],['BB',10,'New York','광복|Gwangbok|194209'],['SS',13,'Salmon','안골포|Angolpo|194111']];
+export const CAMPAIGN_SHIPS:CampaignShip[]=Object.entries(ROWS).flatMap(([nation,rows])=>rows.flatMap(([classId,tier,hull,list])=>list.split(',').map(item=>{const [name,english,ready]=item.split('|');return {id:`c-${nation}-${english}`,name,english,nation,classId,tier,hull,ready:Number(ready),...(nation==='KR'?{fictional:true}:{})};})));
 const byId=new Map(CAMPAIGN_SHIPS.map(s=>[s.id,s]));
 export const campaignShip=(id:string)=>{const s=byId.get(id);if(!s)throw new Error('전역 함선을 확인하십시오.');return s;};
 /** Battle-ready ship. Same class/tier formula as the catalogue, with this navy's trait.
@@ -180,7 +182,7 @@ export function battleShip(id:string,catalog:Ship[]):Ship{
  const cached=built.get(id);if(cached)return cached;
  const c=campaignShip(id),base=catalog.find(s=>s.era==='historical'&&s.classId===c.classId&&s.tier===c.tier)!,from=NATIONS[base.nation].bonus,to=NATIONS[c.nation].bonus;
  const swap=(k:'hp'|'damage'|'speed'|'range'|'reload'|'armor')=>base[k]/(from[k]||1)*(to[k]||1);
- const ship:Ship={...base,id:c.id,name:c.name,english:c.hull,nation:c.nation,year:String(Math.floor(c.ready/100)),kind:'실함',note:undefined,hp:Math.round(swap('hp')),damage:Math.round(swap('damage')),speed:swap('speed'),range:swap('range'),reload:swap('reload'),armor:swap('armor'),price:0};
+ const ship:Ship={...base,id:c.id,name:c.name,english:c.hull,nation:c.nation,year:String(Math.floor(c.ready/100)),kind:c.fictional?'독자 가상 설계':'실함',note:undefined,hp:Math.round(swap('hp')),damage:Math.round(swap('damage')),speed:swap('speed'),range:swap('range'),reload:swap('reload'),armor:swap('armor'),price:0};
  built.set(id,ship);return ship;
 }
 export const shipCost=(s:{classId:ClassId;tier:number})=>Math.max(1,Math.round({DD:3,SS:3,CA:5,BB:9,CV:9,FF:2}[s.classId]*(.45+s.tier/22)));

@@ -92,15 +92,19 @@ function commission(c:Campaign){
    if(date<=before||date>now||c.ships[ship.id]||c.gone.includes(ship.id)||assigned(c,f).length>=FLEET_LIMIT)continue;
    c.ships[ship.id]={hp:1,repair:1,fleet:f.id};if(n.id===c.nation)event(c,'ship',`${ship.name} 취역 · ${f.name}`,true);}});
 }
-/** Ships this navy can commission now: its own list plus those of countries it liberated. */
+/** Ships this navy can commission now: its own list plus those of liberated allies that field a navy. */
 export function recruitable(c:Campaign,nation:string){
- const s=defOf(c),now=stamp(s,c.turn),lists=new Set([fleetNation(nation),...(c.nations[nation]?.aid||[]).map(fleetNation)]);
- return CAMPAIGN_SHIPS.filter(x=>lists.has(x.nation)&&readyDate(s,x)<=now&&!c.ships[x.id]&&!c.gone.includes(x.id)).filter(x=>x.ready>(s.year-28)*100).sort((a,b)=>b.tier-a.tier||a.id.localeCompare(b.id));
+ const s=defOf(c),now=stamp(s,c.turn),lists=new Set([fleetNation(nation),...(c.nations[nation]?.aid||[]).filter(id=>nationDef(c,id)).map(fleetNation)]);
+ const free=nationDef(c,nation)?.free;if(free&&nation!=='KR')lists.add('GB');
+ return CAMPAIGN_SHIPS.filter(x=>lists.has(x.nation)&&readyDate(s,x)<=now&&!c.ships[x.id]&&!c.gone.includes(x.id)&&(x.nation===fleetNation(nation)||!free||['DD','CA','SS'].includes(x.classId))).filter(x=>x.ready>(s.year-28)*100).sort((a,b)=>b.tier-a.tier||a.id.localeCompare(b.id));
 }
 export function campaignIncome(c:Campaign,nation:string){
  const def=nationDef(c,nation);if(!def||!c.nations[nation]?.joined)return 0;
  let total=def.income;
- for(const l of defOf(c).lands){const state=c.lands[l.id],owner=state.aid??state.controller;const payee=c.nations[owner]?.joined?owner:lead(c,sideOf(c,state.controller));
+ for(const l of defOf(c).lands){const state=c.lands[l.id],owner=state.aid??state.controller;
+  // A power that has not entered the war yet keeps its own income; countries without a navy support their side's leader.
+  if(c.nations[owner]&&!c.nations[owner].joined)continue;
+  const payee=c.nations[owner]?owner:lead(c,sideOf(c,state.controller));
   if(payee===nation&&!(l.core&&controlFor(c,l.zone,sideOf(c,nation))<=-LAND_CONTROL))total+=l.income;}
  return total;
 }
@@ -188,26 +192,28 @@ const distanceTo=(c:Campaign,from:string,to:string)=>{let reach=new Set([from]),
 /** Navies keep to the seas they could supply. Only the player may send a fleet further. */
 const FAR_SEAS=['korea','japan','aleutian','central','hawaii','philippine','solomon','malacca'];
 export function sails(c:{scenario:string},nation:string,zone:string){
- if(['DE','IT','FR','SU','RU','TR'].includes(nation))return !FAR_SEAS.includes(zone);
- if(nation==='JP')return zoneDef(zone).theatre==='pacific';
+ if(['DE','IT','FR','FF','SU','PL','NO','RU','TR'].includes(nation))return !FAR_SEAS.includes(zone);
+ if(['JP','CW','KR'].includes(nation))return zoneDef(zone).theatre==='pacific';
  return true;
 }
-/** The joint operation of one side in the theatre that contains this sea. */
-export const planAt=(c:Pick<Campaign,'plans'>,side:Side,zone:string)=>c.plans.find(p=>p.side===side&&zoneDef(p.zone).theatre===zoneDef(zone).theatre);
+/** Admirals plan each front apart, so a crisis in the North Sea does not empty the Mediterranean. */
+const front=(zone:string)=>zone==='wmed'||zone==='emed'?'mediterranean':zoneDef(zone).theatre;
+/** The joint operation of one side on the front that contains this sea. */
+export const planAt=(c:Pick<Campaign,'plans'>,side:Side,zone:string)=>c.plans.find(p=>p.side===side&&front(p.zone)===front(zone));
 const REASON:Record<WarPlan['reason'],string>={offensive:'공세',revenge:'보복 공세',recover:'탈환 작전',defend:'방어 작전',request:'공동 작전'};
 export const planName=(p:WarPlan)=>REASON[p.reason];
 /** Each side keeps one joint operation. It answers what the other side just did: losses
  * invite revenge, lost lands a counter-landing, and a breakthrough a combined defence. */
 function makePlans(c:Campaign){
  const s=defOf(c);
- const theatres=[...new Set(s.zones.filter(z=>zoneOpen(c,z)).map(z=>zoneDef(z).theatre))].filter(t=>s.zones.filter(z=>zoneOpen(c,z)&&zoneDef(z).theatre===t).length>1);
+ const theatres=[...new Set(s.zones.filter(z=>zoneOpen(c,z)).map(front))].filter(t=>s.zones.filter(z=>zoneOpen(c,z)&&front(z)===t).length>1);
  for(const side of ['A','B'] as const)for(const theatre of theatres){
-  const plan=c.plans.find(p=>p.side===side&&zoneDef(p.zone).theatre===theatre),foe=other(side);
+  const plan=c.plans.find(p=>p.side===side&&front(p.zone)===theatre),foe=other(side);
   if(plan&&plan.until>=c.turn&&zoneOpen(c,plan.zone)&&!(plan.reason!=='defend'&&controlFor(c,plan.zone,side)>=90))continue;
   const navies=s.nations.filter(n=>n.side===side&&c.nations[n.id]?.joined),fleets=c.fleets.filter(f=>sideOf(c,f.nation)===side&&active(c,f));c.plans=c.plans.filter(p=>p!==plan);if(!fleets.length)continue;
   const total=fleets.reduce((n,f)=>n+fleetPower(c,f),0),player=side!==mySide(c)?c.nation:null,anger=navies.reduce((n,x)=>n+c.nations[x.id].anger,0);
   let best:{score:number;plan:WarPlan}|null=null;
-  for(const z of s.zones.filter(z=>zoneOpen(c,z)&&zoneDef(z).theatre===theatre)){
+  for(const z of s.zones.filter(z=>zoneOpen(c,z)&&front(z)===theatre)){
    const near=fleets.filter(f=>sails(c,f.nation,z)&&distanceTo(c,f.zone,z)<=2);if(!near.length)continue;
    const control=controlFor(c,z,side),enemy=presence(c,z,foe),power=near.reduce((n,f)=>n+fleetPower(c,f),0);
    const taken=s.lands.some(l=>l.zone===z&&sideOf(c,l.owner)===side&&sideOf(c,c.lands[l.id].controller)===foe);
@@ -249,7 +255,8 @@ function planFleet(c:Campaign,f:CFleet,committed:Record<string,number>){
   // A small fleet kept in the rear is advised to close with the nearest front.
   if(f.nation===c.nation&&c.quiet>1){const front=Math.min(...defOf(c).zones.filter(x=>zoneOpen(c,x)&&presence(c,x,foe)>0).map(x=>distanceTo(c,z,x)),4);score+=(4-front)*Math.min(3,c.quiet*.8);}
   if(f.nation===c.nation&&enemy&&ratio>.8)score+=1.5+Math.min(4,c.quiet*1.5);
-  const plan=planAt(c,side,z);if(plan&&sails(c,f.nation,plan.zone)){const d=distanceTo(c,z,plan.zone);score+=d===0?(plan.reason==='request'?9:6):d===1?3:d===2?1:0;if(d===0&&enemy&&ratio>.6)score+=3;}
+  const plan=planAt(c,side,z);if(plan&&sails(c,f.nation,plan.zone)){const d=distanceTo(c,z,plan.zone);// Once enough ships are on their way, the next fleet looks for another front.
+   const enough=plan.reason!=='request'&&(committed[plan.zone]||0)>Math.max(power,presence(c,plan.zone,foe))*1.5?.35:1;score+=(d===0?(plan.reason==='request'?9:6):d===1?3:d===2?1:0)*enough;if(d===0&&enemy&&ratio>.6)score+=3;}
   // Look one step further so a rear fleet keeps sailing towards the front.
   score+=Math.max(0,...neighbours(c,z).map(x=>sails(c,f.nation,x)?zoneValue(c,x,f.nation):0))*.35+rand(c)*1.6;
   if(score>bestScore){bestScore=score;best=z;}
@@ -394,7 +401,7 @@ function finishTurn(c:Campaign){
   const l=s.lands.find(l=>l.id===id)!,side=sideOf(c,nation);delete c.landing[id];
   if(controlFor(c,l.zone,side)<30||!presence(c,l.zone,side)){event(c,'land',`${l.name} 상륙 실패`,side!==mySide(c));continue;}
   const free=sideOf(c,l.owner)===side,state=c.lands[id],from=state.controller;c.report?.lands.push({id,from,to:free?l.owner:nation});if(side===mySide(c))for(const n of s.nations)if(n.side!==side&&c.nations[n.id])c.nations[n.id].anger+=nation===c.nation?1.5:0;state.controller=free?l.owner:nation;delete state.aid;c.nations[nation].landed++;
-  if(free&&l.owner!==nation){state.aid=nation;if(!c.nations[nation].aid.includes(l.owner)&&CAMPAIGN_SHIPS.some(x=>x.nation===fleetNation(l.owner)))c.nations[nation].aid.push(l.owner);c.nations[nation].points+=4;}
+  if(free&&l.owner!==nation){state.aid=nation;if(!c.nations[nation].aid.includes(l.owner)&&nationDef(c,l.owner))c.nations[nation].aid.push(l.owner);c.nations[nation].points+=4;}
   event(c,'land',free?`${l.name} 해방`:`${l.name} 점령`,side===mySide(c));
  }
  raidCoasts(c,fought);

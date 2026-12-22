@@ -1,6 +1,7 @@
 import type {Island,SeaMap} from './naval';
+import {enabledHidden} from './campaign-hidden';
 // Data for the World War scenarios. Side A: Allies/Entente. Side B: Axis/Central Powers.
-// Only the great powers field fleets. Smaller countries appear as lands to occupy or liberate;
+// Only the great powers field fleets (the rest is kept in campaign-hidden.ts). Smaller countries appear as lands to occupy or liberate;
 // their supply goes to the leading navy of their side.
 // Sea control runs from -100 (side B) to +100 (side A). Turn length is two months.
 export type Side='A'|'B';
@@ -33,7 +34,7 @@ export const zoneDef=(id:string)=>ZONES.find(z=>z.id===id)!;
 export type LandDef={id:string;name:string;zone:string;owner:string;controller:string;income:number;cost:number;core?:boolean;flag?:string};
 const land=(id:string,name:string,zoneId:string,owner:string,controller:string,income:number,cost:number,extra:Partial<LandDef>={}):LandDef=>({id,name,zone:zoneId,owner,controller,income,cost,...extra});
 export type Goal={lands?:string[];control?:[string,number][];hold?:{zones:string[];count:number}};
-export type NationDef={id:string;name:string;side:Side;playable?:boolean;joins:number;starts?:number;income:number;home:string;goal:Goal;goalText:string;brief:string;fleets:{name:string;zone:string;ships:string}[]};
+export type NationDef={id:string;name:string;side:Side;playable?:boolean;free?:boolean;fictional?:boolean;joins:number;starts?:number;income:number;home:string;goal:Goal;goalText:string;brief:string;fleets:{name:string;zone:string;ships:string}[]};
 export type HistoricalOp={id:string;name:string;zone:string;from:number;to:number;text:string};
 export type ScenarioDef={id:ScenarioId;name:string;period:string;year:number;month:number;turns:number;zones:string[];view:[number,number,number,number];summary:string;control:Record<string,number>;opens?:Record<string,number>;lands:LandDef[];nations:NationDef[];sideGoal:Record<Side,Goal>;past:{turn:number;land?:[string,string];control?:[string,number][]}[];ops:HistoricalOp[];refit?:Record<string,number>};
 const PACIFIC=ZONES.filter(z=>z.theatre==='pacific').map(z=>z.id),ATLANTIC=ZONES.filter(z=>z.theatre==='atlantic').map(z=>z.id);
@@ -89,7 +90,7 @@ export const SCENARIOS:ScenarioDef[]=[
 {id:'pacific',name:'태평양 전쟁',period:'1941년 12월 ~ 1945년 8월',year:1941,month:12,turns:23,zones:PACIFIC,view:[655,70,475,275],
  summary:'하와이에서 인도양까지 해역 9곳. 항공모함과 섬을 두고 다투는 전역입니다.',
  control:{japan:-90,korea:-90,philippine:-45,malacca:-40,central:0,aleutian:20,solomon:45,hawaii:80,indian:60},
- lands:pacificLands,nations:pacificNations(1),sideGoal:{A:{lands:['philippines','marianas'],control:[['japan',0]]},B:{hold:{zones:PACIFIC,count:5}}},past:[],
+ lands:pacificLands,nations:[...pacificNations(1),...enabledHidden('pacific')],sideGoal:{A:{lands:['philippines','marianas'],control:[['japan',0]]},B:{hold:{zones:PACIFIC,count:5}}},past:[],
  ops:[
   {id:'java',name:'자바해 해전',zone:'malacca',from:2,to:3,text:'동인도로 향하는 길목입니다.'},
   {id:'midway',name:'미드웨이',zone:'central',from:4,to:5,text:'항공모함 결전입니다.'},
@@ -102,28 +103,29 @@ export const SCENARIOS:ScenarioDef[]=[
  opens:Object.fromEntries(PACIFIC.filter(z=>z!=='indian').map(z=>[z,14])),
  lands:[...europeLands,...pacificLands],
  nations:[
-  {id:'GB',name:'영국',side:'A',playable:true,joins:1,income:3,home:'channel',goal:{lands:['france','norway','lowlands'],control:[['baltic',80],['wmed',60]]},goalText:'프랑스·노르웨이·저지대를 우리 편으로 두고 발트해 제해권 +80, 서지중해 제해권 +60 달성',brief:'가장 큰 해군이지만 지킬 바다도 가장 넓습니다. 어디를 비울지가 승부처입니다.',fleets:[
+  {id:'GB',name:'영국',side:'A',playable:true,joins:1,income:3,home:'channel',goal:{lands:['france','norway','lowlands','poland'],control:[['baltic',80],['wmed',60],['emed',60]]},goalText:'프랑스·노르웨이·저지대·폴란드를 우리 편으로 두고 발트해 제해권 +80, 지중해 두 해역 제해권 +60 달성',brief:'가장 큰 해군이지만 지킬 바다도 가장 넓습니다. 어디를 비울지가 승부처입니다.',fleets:[
    {name:'본토함대',zone:'channel',ships:'Nelson Rodney Ark_Royal Norfolk Jervis Jersey'},
    {name:'북방 초계대',zone:'natlantic',ships:'Hood Renown Sheffield Belfast Cossack Kelly'},
    {name:'지중해함대',zone:'emed',ships:'Warspite Malaya Ajax Nubian Electra Truant'},
    {name:'남대서양 전대',zone:'satlantic',ships:'Exeter Dorsetshire Kent Express'}]},
-  {id:'FR',name:'프랑스',side:'A',playable:true,joins:1,income:1,home:'wmed',goal:{lands:['france','northafrica'],control:[['wmed',60],['emed',60]]},goalText:'프랑스와 북아프리카를 우리 편으로 두고 지중해 두 해역 제해권 +60 달성',brief:'빠른 함대로 지중해를 지킵니다. 본토가 넘어가도 함대는 계속 싸웁니다.',fleets:[
+  {id:'FR',name:'프랑스',side:'A',playable:true,joins:1,income:1,home:'wmed',goal:{lands:['france','northafrica','poland','norway'],control:[['baltic',60],['wmed',60],['emed',60]]},goalText:'프랑스·북아프리카를 지키고 폴란드·노르웨이를 해방하며 발트해와 지중해 두 해역 제해권 +60 달성',brief:'빠른 함대로 지중해를 지킵니다. 본토가 넘어가도 함대는 계속 싸웁니다.',fleets:[
    {name:'대서양 기동부대',zone:'eatlantic',ships:'Dunkerque Strasbourg Montcalm Gloire Le_Fantasque Le_Triomphant'},
    {name:'지중해 함대',zone:'wmed',ships:'Provence Bretagne Algérie Foch Le_Terrible Casabianca'}]},
-  {id:'DE',name:'독일',side:'B',playable:true,joins:1,income:6,home:'baltic',goal:{hold:{zones:ATLANTIC,count:3}},goalText:'마지막 턴까지 대서양·지중해 해역 9곳 가운데 3곳 이상 유지',brief:'수는 적지만 강한 전함과 잠수함. 적을 나누어 상대하고 수송로를 끊어야 합니다.',fleets:[
+  {id:'DE',name:'독일',side:'B',playable:true,joins:1,income:14,home:'baltic',goal:{hold:{zones:ATLANTIC,count:2}},goalText:'마지막 턴까지 대서양·지중해 해역 9곳 가운데 2곳 이상 유지',brief:'수는 적지만 강한 전함과 잠수함. 적을 나누어 상대하고 수송로를 끊어야 합니다.',fleets:[
    {name:'대양 전투단',zone:'baltic',ships:'Scharnhorst Gneisenau Admiral_Hipper Leberecht_Maass Hans_Lody Karl_Galster'},
    {name:'발트 순양전대',zone:'baltic',ships:'Blücher Admiral_Scheer Königsberg Köln Leipzig'},
    {name:'통상 파괴대',zone:'satlantic',ships:'Admiral_Graf_Spee Deutschland'},
    {name:'잠수함대',zone:'natlantic',ships:'U-47 U-48'}]},
-  {id:'IT',name:'이탈리아',side:'B',playable:true,joins:6,starts:6,income:3,home:'wmed',goal:{lands:['greece','egypt'],hold:{zones:['wmed','emed'],count:2}},goalText:'그리스와 이집트를 우리 편으로 두고 마지막 턴까지 지중해 두 해역 유지',brief:'지중해 한가운데의 고속 함대. 영국 지중해함대를 막고 그리스를 차지해야 합니다.',fleets:[
+  {id:'IT',name:'이탈리아',side:'B',playable:true,joins:6,starts:6,income:4,home:'wmed',goal:{lands:['greece'],hold:{zones:['wmed','emed'],count:1}},goalText:'그리스를 우리 편으로 두고 마지막 턴까지 지중해 두 해역 가운데 1곳 이상 유지',brief:'지중해 한가운데의 고속 함대. 영국 지중해함대를 막고 그리스를 차지해야 합니다.',fleets:[
    {name:'제1함대',zone:'wmed',ships:'Giulio_Cesare Conte_di_Cavour Zara Fiume Maestrale Libeccio'},
    {name:'제2함대',zone:'wmed',ships:'Vittorio_Veneto Trento Bolzano Lanciere Ascari Scirè'}]},
-  {id:'SU',name:'소련',side:'A',playable:true,joins:11,starts:11,income:3,home:'baltic',goal:{lands:['poland','norway'],control:[['baltic',80]]},goalText:'폴란드와 노르웨이를 우리 편으로 두고 발트해 제해권 +80 달성',brief:'발트해에 갇힌 함대로 시작합니다. 동맹의 지원을 받아 바닷길을 뚫어야 합니다.',fleets:[
+  {id:'SU',name:'소련',side:'A',playable:true,joins:11,starts:11,income:3,home:'baltic',goal:{lands:['poland','norway'],control:[['baltic',60]]},goalText:'폴란드와 노르웨이를 우리 편으로 두고 발트해 제해권 +60 달성',brief:'발트해에 갇힌 함대로 시작합니다. 동맹의 지원을 받아 바닷길을 뚫어야 합니다.',fleets:[
    {name:'발트 함대',zone:'baltic',ships:'Gangut Petropavlovsk Kirov Maxim_Gorky Storozhevoy L-3'},
    {name:'북방 함대',zone:'norwegian',ships:'Gremyashchy Sokrushitelny K-21'}]},
-  ...pacificNations(14).filter(n=>n.id!=='GB').map(n=>n.id==='US'?{...n,home:'america',goal:{lands:['philippines'],control:[['central',50]] as [string,number][]},goalText:'필리핀을 우리 편으로 두고 중부 태평양 제해권 +50 달성',brief:'두 바다에서 동시에 싸웁니다. 새로 만든 함대를 어느 쪽에 보낼지 정해야 합니다.',fleets:[...n.fleets,{name:'대서양 함대',zone:'america',ships:'Texas New_York Wasp Ranger Gleaves Benson'}]}:{...n,goal:{hold:{zones:PACIFIC,count:6}},goalText:'마지막 턴까지 태평양·인도양 해역 9곳 가운데 6곳 이상 유지'}),
+  ...pacificNations(14).filter(n=>n.id!=='GB').map(n=>n.id==='US'?{...n,home:'america',goal:{lands:['philippines'],control:[['central',50]] as [string,number][]},goalText:'필리핀을 우리 편으로 두고 중부 태평양 제해권 +50 달성',brief:'두 바다에서 동시에 싸웁니다. 새로 만든 함대를 어느 쪽에 보낼지 정해야 합니다.',fleets:[...n.fleets,{name:'대서양 함대',zone:'america',ships:'Texas New_York Wasp Ranger Gleaves Benson'}]}:{...n,income:8,goal:{hold:{zones:PACIFIC,count:7}},goalText:'마지막 턴까지 태평양·인도양 해역 9곳 가운데 7곳 이상 유지'}),
+  ...enabledHidden('ww2'),
  ],
- sideGoal:{A:{lands:['france','philippines'],control:[['baltic',60],['japan',0]]},B:{hold:{zones:ZONES.map(z=>z.id),count:8}}},
+ sideGoal:{A:{lands:['france','philippines'],control:[['baltic',60]]},B:{hold:{zones:ZONES.map(z=>z.id),count:10}}},
  past:[
   {turn:1,land:['poland','DE'],control:[['baltic',-80]]},
   {turn:4,land:['denmark','DE']},{turn:5,land:['norway','DE'],control:[['norwegian',-55]]},
@@ -160,19 +162,19 @@ export const SCENARIOS:ScenarioDef[]=[
    {name:'대함대',zone:'channel',ships:'Iron_Duke Marlborough Erin Bellerophon Acasta Shark'},
    {name:'순양전함대',zone:'norwegian',ships:'Lion Queen_Mary Arethusa Glasgow Dreadnought E9'},
    {name:'남대서양 전대',zone:'satlantic',ships:'Invincible Bristol Kent_(1901)'}]},
-  {id:'DE',name:'독일',side:'B',playable:true,joins:1,income:10,home:'baltic',goal:{hold:{zones:ATLANTIC,count:3}},goalText:'마지막 턴까지 해역 9곳 가운데 3곳 이상 유지',brief:'수는 뒤지지만 장갑이 두꺼운 대양함대. 영국 함대를 나누어 꺾어야 합니다.',fleets:[
+  {id:'DE',name:'독일',side:'B',playable:true,joins:1,income:12,home:'baltic',goal:{hold:{zones:ATLANTIC,count:3}},goalText:'마지막 턴까지 해역 9곳 가운데 3곳 이상 유지',brief:'수는 뒤지지만 장갑이 두꺼운 대양함대. 영국 함대를 나누어 꺾어야 합니다.',fleets:[
    {name:'대양함대 전열',zone:'baltic',ships:'König Grosser_Kurfürst Kaiser Friedrich_der_Grosse V-25 V-26'},
    {name:'정찰함대',zone:'channel',ships:'Seydlitz Moltke Von_der_Tann Derfflinger U-9'},
    {name:'제2전대',zone:'baltic',ships:'Nassau Westfalen'},
    {name:'순양 전대',zone:'satlantic',ships:'Dresden Emden'},
    {name:'지중해 잠수함대',zone:'emed',ships:'U-35 U-38'}]},
-  {id:'FR',name:'프랑스',side:'A',playable:true,joins:1,income:1,home:'eatlantic',goal:{lands:['belgium'],control:[['emed',60],['wmed',60]]},goalText:'벨기에를 해방하고 지중해 두 해역 제해권 +60 달성',brief:'지중해를 맡은 함대입니다. 다르다넬스를 열고 북해의 동맹을 도와야 합니다.',fleets:[
+  {id:'FR',name:'프랑스',side:'A',playable:true,joins:1,income:1,home:'eatlantic',goal:{lands:['belgium'],control:[['emed',60],['wmed',60],['baltic',50]]},goalText:'벨기에를 해방하고 지중해 두 해역 제해권 +60, 발트해 제해권 +50 달성',brief:'지중해를 맡은 함대입니다. 다르다넬스를 열고 북해의 동맹을 도와야 합니다.',fleets:[
    {name:'지중해 함대',zone:'wmed',ships:'Courbet Jean_Bart Waldeck-Rousseau Casque Bisson Curie'}]},
   {id:'RU',name:'러시아',side:'A',playable:true,joins:1,income:3,home:'baltic',goal:{control:[['baltic',60]]},goalText:'발트해 제해권 +60 달성',brief:'좁은 발트해에서 독일 함대와 맞섭니다. 새 전함이 들어올 때까지 버티십시오.',fleets:[
    {name:'발트 함대',zone:'baltic',ships:'Bogatyr Admiral_Makarov Novik Sevastopol'}]},
-  {id:'IT',name:'이탈리아',side:'A',playable:true,joins:6,starts:6,income:2,home:'wmed',goal:{lands:['dardanelles'],control:[['wmed',80],['emed',80]]},goalText:'다르다넬스를 점령하고 지중해 두 해역 제해권 +80 달성',brief:'1915년에 참전합니다. 지중해의 주도권을 놓고 동쪽으로 나아가십시오.',fleets:[
+  {id:'IT',name:'이탈리아',side:'A',playable:true,joins:6,starts:6,income:2,home:'wmed',goal:{lands:['dardanelles'],control:[['wmed',80],['emed',80],['baltic',20]]},goalText:'다르다넬스를 점령하고 지중해 두 해역 제해권 +80, 발트해 제해권 +20 달성',brief:'1915년에 참전합니다. 지중해의 주도권을 놓고 동쪽으로 나아가십시오.',fleets:[
    {name:'이탈리아 전함대',zone:'wmed',ships:'Dante_Alighieri Giulio_Cesare Conte_di_Cavour Quarto Indomito Ardito'}]},
-  {id:'TR',name:'오스만 제국',side:'B',joins:2,income:1,home:'emed',goal:{},goalText:'',brief:'',fleets:[{name:'오스만 함대',zone:'emed',ships:'Yavuz_Sultan_Selim Midilli Hamidiye Muavenet-i_Milliye'}]},
+  {id:'TR',name:'오스만 제국',side:'B',joins:2,income:7,home:'emed',goal:{},goalText:'',brief:'',fleets:[{name:'오스만 함대',zone:'emed',ships:'Yavuz_Sultan_Selim Midilli Hamidiye Muavenet-i_Milliye'}]},
   {id:'US',name:'미국',side:'A',joins:17,income:2,home:'america',goal:{},goalText:'',brief:'',fleets:[{name:'제6전투전대',zone:'america',ships:'New_York Texas Arkansas Smith Lamson'}]}],
  sideGoal:{A:{lands:['belgium','dardanelles'],control:[['baltic',80]]},B:{hold:{zones:ATLANTIC,count:3}}},
  past:[{turn:5,land:['cameroon','GB'],control:[['satlantic',50]]}],
@@ -183,8 +185,8 @@ export const SCENARIOS:ScenarioDef[]=[
   {id:'jutland',name:'유틀란트 해전',zone:'channel',from:11,to:12,text:'두 나라 주력함대의 결전입니다.'}]},
 ];
 export const scenarioDef=(id:string)=>{const s=SCENARIOS.find(s=>s.id===id);if(!s)throw new Error('시나리오를 확인하십시오.');return s;};
-/** Russia uses the pre-Soviet part of the Soviet ship list. */
-export const fleetNation=(id:string)=>id==='RU'?'SU':id;
+/** Russia uses the pre-Soviet part of the Soviet ship list; Free French ships use the French one. */
+export const fleetNation=(id:string)=>id==='FF'?'FR':id==='RU'?'SU':id;
 const island=(rows:number[][]):Island[]=>rows.map(([x,y,rx,ry,angle=0],i)=>({x,y,rx,ry,angle,seed:i*3+7}));
 export const CAMPAIGN_MAPS:SeaMap[]=[
  {id:'ocean',name:'대양',region:'원양 · 개방 수역',coords:'원양 항로',climate:'temperate',terrain:'개방 수역',description:'엄폐할 섬이 없는 먼바다. 사거리와 진형, 함재기가 승부를 가릅니다.',sea:'#123a52',land:'#5c7a64',islands:[],captureZones:[{x:800,y:480},{x:1200,y:800},{x:1600,y:1120}]},

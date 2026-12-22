@@ -11,12 +11,23 @@ const cases=[];for(const [i,boot] of boots.entries())for(const [file,props] of [
  ['NavalBase',{boot,busy:false,signedIn:true,act,onManage:act}],['OfficerCorps',{boot,busy:false,signedIn:true,act}],['Operations',{boot,busy:false,signedIn:true,act,onBattle:noop,mode:'raid'}],['Operations',{boot,busy:false,signedIn:true,act,onBattle:noop,mode:'dispatch'}],['EquipmentBay',{profile:boot.profile,ships:boot.catalog,busy:false,act}],['Pvp',{boot,signedIn:true,onBoot:noop,onReport:noop,onPort:noop}],
 ])cases.push([`${file}-${i}-${props.mode||''}`,require(root+`/components/game/${file}.tsx`).default,props]);
 cases.push(['Game',require(root+'/components/game/Game.tsx').default,{initialCatalog:CATALOG,account:null}],['Battle',require(root+'/components/game/Battle.tsx').default,{config,onFinish:act,onReturnToPort:act,onForfeit:noop,practice:true}],['PvP-live',require(root+'/components/game/Pvp.tsx').PvpBattle,{room:{id:'test',mine:0,hostSlot:0,players:[],sim},request:act,onPort:noop}]);
+// World War campaign: nation choice, orders, a clash and both endings, for every scenario.
+{const D=require(root+'/lib/campaign-data.ts'),C=require(root+'/lib/campaign.ts'),View=require(root+'/components/game/Campaign.tsx').default,{applyAction}=require(root+'/lib/state.ts');
+ const add=(name,state)=>cases.push([`Campaign-${name}`,View,{boot:JSON.parse(JSON.stringify(publicState(state,CATALOG,false,'Player',1))),busy:false,signedIn:true,act,onBattle:noop}]);
+ add('setup',freshState(CATALOG));
+ for(const s of D.SCENARIOS)for(const n of s.nations.filter(n=>n.playable)){
+  const state=freshState(CATALOG);applyAction(state,{action:'campaignStart',scenario:s.id,nation:n.id,difficulty:3},CATALOG,false);add(`${s.id}-${n.id}-orders`,state);
+  const c=C.campaignSlot(state).current;let clash=false,step=0;
+  while(c.phase!=='over'){C.suggestOrders(c);C.endOrders(c);if(c.phase==='clash'){if(!clash){clash=true;add(`${s.id}-${n.id}-clash`,state);}C.resolveRest(c);}if(++step%8===0)add(`${s.id}-${n.id}-turn${step}`,state);}
+  assert.ok(clash,`${s.id}-${n.id} meets the enemy`);add(`${s.id}-${n.id}-over`,state);
+ }}
 let reports=[];const before=JSON.stringify({boots,config});
 for(const {id:locale} of LOCALES)for(const [name,C,props] of cases){const html=renderToStaticMarkup(h(Provider,{initialLocale:locale},h(C,props)));
  const cleaned=html.replace(/<label class="language-control"[\s\S]*?<\/label>/g,'').replace(/<script[\s\S]*?<\/script>/g,'');
  const ko=[...cleaned.matchAll(/(?:^|>)([^<]*[가-힣][^<]*)(?:<|$)/g)].map(m=>m[1]).concat([...cleaned.matchAll(/(?:aria-label|title|alt|placeholder)="([^"]*[가-힣][^"]*)"/g)].map(m=>m[1]));if(locale!=='ko-KR'&&ko.length)reports.push({locale,name,ko:[...new Set(ko)]});
 }
 assert.ok(JSON.stringify({boots,config})===before,'Rendering must preserve all account data and battle configuration');
+if(process.env.LIST_MISSING)fs.writeFileSync(process.env.LIST_MISSING,JSON.stringify(reports));
 assert.deepEqual(reports,[],'Every visible interface and accessibility label must be translated');
 const {translate,searchTranslated}=require(root+'/lib/i18n/translate.ts'),{MESSAGE_ROWS}=require(root+'/lib/i18n/messages.ts'),{NAME_ROWS}=require(root+'/lib/i18n/names.ts');
 const {localiseTree}=require(root+'/components/i18n/Localised.tsx'),{saveLanguage,readLanguage}=require(root+'/lib/i18n/preference.ts');
