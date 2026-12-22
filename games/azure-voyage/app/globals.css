@@ -309,3 +309,38 @@ html, body, button, input, select, textarea, pre, code { font-family: "Lucid Not
 .investment-holdings .portfolio-scroll table,.diplomacy-panel .investment-holdings .portfolio-scroll table{min-width:0}
 .investment-holdings td:last-child,.investment-holdings th:last-child{text-align:right}
 .investment-holdings tfoot td{border-bottom:0;font-weight:600;color:#f3dca9}
+
+/* Grand strategy — touch and keyboard access to blocked orders. */
+.strategy-office{display:grid;gap:12px;margin-bottom:18px;scroll-margin-top:80px}
+.strategy-office .strategy-card{margin-bottom:0;border-color:#d9b46e88}
+.strategy-office .strategy-actions button{flex:0 1 auto}
+.strategy-office .strategy-form select,.strategy-panel .strategy-card select{max-width:100%;min-width:0}
+.strategy-preview,.strategy-hint,.strategy-help-line{font-size:13px;line-height:1.5;color:#ffda94;overflow-wrap:anywhere}
+.strategy-preview{padding:10px 12px;background:#0b252f;border-left:3px solid #cba55f}
+.strategy-hint{padding:10px 12px;background:#443125;margin:0 0 12px}
+.strategy-leaving{margin-top:8px;padding-top:8px;border-top:1px solid #cba55f66}
+.strategy-leaving ul{margin:4px 0;padding-left:18px;list-style:disc}
+.ruler-control{display:inline-flex;gap:8px;flex-wrap:wrap}
+.ruler-control button{padding:7px 10px;font-size:14px;border:1px solid #8c91c6;border-radius:4px;background:#323d5e;color:#f4e3c0}
+.ruler-dialog .ruler-form{display:grid;gap:12px}
+.ruler-dialog label{display:grid;gap:6px}
+.ruler-dialog label.ruler-check{display:flex;align-items:flex-start;gap:8px}
+.ruler-dialog select{width:100%;min-height:42px}
+.ruler-dialog .ruler-actions{display:flex;flex-wrap:wrap;gap:8px}
+.ruler-dialog .ruler-actions button{flex:1 1 160px;min-height:42px}
+.strategy-help-line{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;margin:-6px 0 16px}
+.strategy-help-line small{font-size:12px;color:#b0cdd0}
+.strategy-panel .strategy-order{display:inline-flex;flex-flow:column nowrap;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.strategy-panel .strategy-order[aria-disabled=true]:not(:disabled){background:#18343c;color:#afc5c7;border-color:#56757c;cursor:help;transform:none}
+.strategy-order>span>svg{display:inline-block;vertical-align:middle}
+.strategy-order .strategy-why{display:none;font-size:12px;color:#ffd69a;font-weight:500;line-height:1.45}
+.strategy-panel .strategy-order:focus .strategy-why{display:block}
+.strategy-panel button:focus-visible,.strategy-panel select:focus-visible{outline:2px solid #ffda94;outline-offset:3px}
+.strategy-panel .strategy-card label{min-width:0}
+@media(max-width:640px){
+ .strategy-office .strategy-actions button{flex:1 1 auto}
+ .strategy-panel button,.strategy-panel .strategy-card select{min-height:42px}
+ .strategy-office .strategy-form{grid-template-columns:minmax(0,1fr)}
+ .strategy-help-line{align-items:flex-start;flex-direction:column}
+}
+.ruler-dialog [data-slot=dialog-header]{padding-right:44px;text-align:left}

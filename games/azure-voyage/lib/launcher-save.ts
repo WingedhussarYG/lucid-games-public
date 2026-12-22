@@ -4,6 +4,7 @@ import { schema, initial } from './game';
 import { database } from './storage';
 import { restorePayload, preserveRestoreLimits } from './verified-backup';
 import { prepareCargoNavigation } from './cargo-navigation';
+import { splitSave, joinSave, assertRule } from './ruler-record';
 import { checkState, checkMode, checkRevision, commit, modeId, requireUser, valid, ImportError, type ImportRequest } from './launcher-save-common';
 
 async function services(id: string) {
@@ -17,18 +18,27 @@ export async function importRevision(id: string) { return (await services(id)).r
 export async function importSave(input: ImportRequest) {
   const {mode,key,db,row,developer,revision} = await services(input.id);
   checkRevision(revision,input.expectedRevision);
-  const raw = checkState(input.state), sandbox = mode === 'sandbox';
+  const sandbox = mode === 'sandbox', { main: raw, ruler: sent } = splitSave(checkState(input.state));
   checkMode(input.mode,!!raw.sandbox,developer);
   if (input.mode !== mode) throw new ImportError(400,'MODE_MISMATCH');
-  const old = row ? schema.parse({...JSON.parse(row.state),sandbox}) : initial();
+  const held = splitSave(row ? JSON.parse(row.state) : {});
+  const old = row ? schema.parse({...held.main,sandbox}) : initial();
   old.sandbox = sandbox;
   const value = row ? restorePayload(old,raw) : {...raw,sandbox};
   const state = valid(() => schema.parse({...value,backupProof:null,saveControl:old.saveControl}));
+  valid(() => assertRule(state,'main'));
   if (row) preserveRestoreLimits(state,old);
   const next = (row?.revision ?? 0) + 1;
   state.saveControl = {...old.saveControl,lastActionRevision:next,resetRevision:next,receipts:[]};
   prepareCargoNavigation(state);
-  const body = JSON.stringify(state), now = new Date().toISOString();
+  // A file made before the ruler record existed does not remove the one stored here.
+  let ruler: Record<string,any> | null = sandbox ? held.ruler : null;
+  if (sandbox && sent) {
+    const fresh = valid(() => { const value = schema.parse(sent); assertRule(value,'ruler'); return value; });
+    fresh.saveControl = {...fresh.saveControl,lastActionRevision:next,resetRevision:next,receipts:[]};
+    ruler = fresh;
+  }
+  const body = JSON.stringify(joinSave(state,ruler)), now = new Date().toISOString();
   await commit(row
     ? db.prepare('UPDATE saves SET state=?,revision=?,updated_at=? WHERE user_id=? AND revision=?').bind(body,next,now,key,row.revision)
     : db.prepare('INSERT INTO saves(user_id,state,revision,updated_at) VALUES(?,?,?,?) ON CONFLICT(user_id) DO NOTHING').bind(key,body,next,now));

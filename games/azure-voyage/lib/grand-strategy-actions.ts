@@ -8,14 +8,15 @@ import {minimumCrew} from './ships.ts';
 import {crewCount,storeDividend} from './economy.ts';
 import {addLot} from './trade.ts';
 import {oceanRoute,portAnchorage} from './sea-route.ts';
-import {strategyOf,strategyRoles,strategyRoleNames,strategyPolicyNames,type GrandStrategy} from './grand-strategy-state.ts';
+import {strategyOf,strategyRoles,strategyRoleNames,strategyPolicyNames,canRule,PLAYER_STATE,type GrandStrategy,type StrategyOffice} from './grand-strategy-state.ts';
 import {strategyWar,strategyRelation,strategyEntryRestriction} from './grand-strategy-effects.ts';
 import {createGrandStrategy,advanceGrandStrategy,strategicEvent,strategicNation,relationFor,beginStrategyWar,endStrategyWar,clamp,strategyMissionProgress} from './grand-strategy.ts';
 
 const id=z.string().min(1).max(60),port=z.number().int().min(0).max(ports.length-1),cash=z.number().int().min(1).max(1e8);
 export const strategyCommandSchema=z.discriminatedUnion('kind',[
  z.object({kind:z.literal('enable')}),z.object({kind:z.literal('pause')}),z.object({kind:z.literal('resume')}),z.object({kind:z.literal('step'),months:z.number().int().min(1).max(3)}),
- z.object({kind:z.literal('appoint'),nation:id,role:z.enum(strategyRoles),port:port.optional()}),
+ z.object({kind:z.literal('appoint'),nation:id,role:z.enum(strategyRoles),port:port.optional(),month:z.number().int().min(0).optional()}),
+ z.object({kind:z.literal('return'),port:port.optional(),month:z.number().int().min(0).optional()}),
  z.object({kind:z.literal('policy'),policy:z.enum(['balanced','commerce','naval','protection'])}),
  z.object({kind:z.literal('diplomacy'),nation:id,treaty:z.enum(['improve','access','trade','alliance','cancel'])}),
  z.object({kind:z.literal('war'),port}),z.object({kind:z.literal('peace'),war:id,terms:z.enum(['white','access','trade','reparations','cession','protectorate','tributary','vassal']),port:port.optional()}),
@@ -30,6 +31,21 @@ export type StrategyCommand=z.infer<typeof strategyCommandSchema>;
 function spendNational(g:GrandStrategy,cost:number){const n=g.nations.find(n=>n.id===g.commission.nation)!;if(n.treasury<cost)throw Error('국고가 부족합니다.');n.treasury-=cost;return n;}
 function requireRole(g:GrandStrategy,role:typeof strategyRoles[number]){if(strategyRoles.indexOf(g.commission.role)<strategyRoles.indexOf(role))throw Error('이 명령을 내릴 국가 임명 권한이 없습니다.');}
 function sovereign(g:GrandStrategy){if(g.commission.role!=='sovereign')throw Error('선전포고와 평화협정은 독립국 통치자의 권한입니다.');}
+// The confirmation shows missions, leases and wars as of one month. A settlement in between must be read again.
+export class StrategyChanged extends Error{status=409;code='SAVE_CHANGED';}
+function takeOffice(g:GrandStrategy,office:StrategyOffice,month?:number){
+ const {nation,role}=office,port=role==='governor'?office.port:null,now=g.commission;
+ if(role==='sovereign'&&!canRule(g,nation))throw Error('선전포고와 평화협정은 독립국 통치자의 권한입니다.');
+ if(!g.nations.some(n=>n.id===nation))throw Error('국가를 선택하세요.');
+ const post=role==='governor'?g.colonies.find(c=>c.nation===nation&&c.port===port&&c.stage>=3):undefined;
+ if(role==='governor'&&!post)throw Error(g.colonies.some(c=>c.nation===nation&&c.stage>=3)?'이 거점은 더 이상 총독을 둘 수 없습니다. 새 관할 거점을 선택하세요.':'먼저 교역 거점을 설립한 뒤 총독을 임명하세요.');
+ if(month!==undefined&&month!==g.month&&nation!==now.nation)throw new StrategyChanged('월간 결산으로 임무·임차·전쟁 상황이 바뀌었습니다. 요약을 다시 확인하세요.');
+ const same=now.nation===nation&&now.role===role&&(role!=='governor'||now.port===port);
+ // Choosing the current office again keeps the one office a player can return to.
+ if(!same){g.previous={nation:now.nation,role:now.role,port:now.role==='governor'?now.port:null};g.commission={nation,role,port};}
+ if(post)post.governor=true;
+ if(!same)strategicEvent(g,`${nation} · ${strategyRoleNames[role]} 임명.`);
+}
 export function strategyCompanyQuote(s:Game,fleetId:string,from:number,to:number){const fleet=s.fleets.find(f=>f.id===fleetId);if(!fleet||!ports[from]||!ports[to])throw Error('함대와 교역 항구를 선택하세요.');const route=oceanRoute(portAnchorage(from),portAnchorage(to),false),days=Math.ceil(route.km/Math.max(1,baseFleetSpeed(s,fleet)));return {km:route.km,days,capacity:fleetCargo(s,fleet),months:Math.max(1,Math.ceil(days/30))};}
 export function grandStrategyAction(s:Game,input:unknown,now:number){
  const parsed=strategyCommandSchema.safeParse(input);if(!parsed.success)throw Error('국가 명령의 대상과 수치를 확인하세요.');const a=parsed.data;
@@ -38,7 +54,13 @@ export function grandStrategyAction(s:Game,input:unknown,now:number){
  const own=g.commission.nation,n=g.nations.find(n=>n.id===own)!;
  if(a.kind==='pause'||a.kind==='resume'){g.paused=a.kind==='pause';g.lastAt=now;return g.paused?'국가 시간 정지. 항해와 교역은 계속할 수 있습니다.':'국가 시간 재개. 5분마다 1개월을 결산합니다.';}
  if(a.kind==='step'){advanceGrandStrategy(s,now,a.months);return '국가 월간 결산을 완료했습니다.';}
- if(a.kind==='appoint'){if(a.role==='sovereign'&&a.nation!=='플레이어 독립국')throw Error('선전포고와 평화협정은 독립국 통치자의 권한입니다.');if(!g.nations.some(n=>n.id===a.nation))throw Error('국가를 선택하세요.');if(a.role==='governor'&&!g.colonies.some(c=>c.nation===a.nation&&c.port===a.port&&c.stage>=3))throw Error('먼저 교역 거점을 설립한 뒤 총독을 임명하세요.');g.commission={nation:a.nation,role:a.role,port:a.role==='governor'?a.port??null:null};if(a.role==='governor')g.colonies.find(c=>c.port===a.port)!.governor=true;strategicEvent(g,`${a.nation} · ${strategyRoleNames[a.role]} 임명.`);return '국가 임명장을 적용했습니다. 작위와 지휘권은 별도입니다.';}
+ if(a.kind==='appoint'){takeOffice(g,{nation:a.nation,role:a.role,port:a.port??null},a.month);return '국가 임명장을 적용했습니다. 작위와 지휘권은 별도입니다.';}
+ if(a.kind==='return'){
+  // Only the office comes back. Nation, authority and post are checked against today's state;
+  // money, missions, leases, wars and territory stay as they are.
+  const last=g.previous;if(!last)throw Error('복귀할 직전 직책이 없습니다.');
+  takeOffice(g,{...last,port:a.port??last.port},a.month);return '직전 직책으로 복귀했습니다. 자산과 정세는 현재 상태를 유지합니다.';
+ }
  if(a.kind==='policy'){requireRole(g,'minister');spendNational(g,10000);n.policy=a.policy;strategicEvent(g,`${own} · ${strategyPolicyNames[a.policy]} 시행.`);return '국가 정책을 변경했습니다.';}
  if(a.kind==='diplomacy'){
   requireRole(g,'minister');const other=g.nations.find(n=>n.id===a.nation);if(!other||own===other.id||strategyWar(g,own,other.id)||n.subject==='vassal'||other.subject==='vassal')throw Error('전쟁·종속 관계와 외교 대상을 확인하세요.');const r=relationFor(g,own,other.id);
@@ -74,7 +96,7 @@ export function grandStrategyAction(s:Game,input:unknown,now:number){
   if(g.commission.role!=='governor'&&g.commission.role!=='minister')throw Error('총독 또는 고위 대신의 임명이 필요합니다.');const c=g.colonies.find(c=>c.port===a.port&&c.nation===own),t=g.territories[a.port];
   if(!c||c.stage!==4||!c.governor||c.supplies<50||c.unrest>=20||c.leaseUntil<=g.month||!t)throw Error('안정된 자치 거점과 보급 50 이상이 필요합니다.');
   if(g.nations.some(n=>n.id==='플레이어 독립국'))throw Error('이미 독립국이 존재합니다.');const r=strategyRelation(g,own,t.owner);if(!r||r.value<60||r.treaty!=='alliance')throw Error('현지국과 관계 60 이상의 동맹 및 독립 협정이 필요합니다.');
-  spendNational(g,200000);g.nations.push({...strategicNation('플레이어 독립국',false),treasury:150000,army:20,navy:20});const formerOwner=t.owner;t.owner='플레이어 독립국';t.controller=null;g.colonies=g.colonies.filter(x=>x.port!==c.port);const independence=relationFor(g,'플레이어 독립국',formerOwner);independence.value=60;independence.treaty='alliance';g.commission={nation:'플레이어 독립국',role:'sovereign',port:a.port};strategicEvent(g,'현지국과 독립 협정을 체결하고 독립국 통치권을 수립했습니다.');return '독립국을 수립했습니다. 외교·전쟁·국고·정책의 통치권을 획득했습니다.';
+  spendNational(g,200000);g.nations.push({...strategicNation('플레이어 독립국',false),treasury:150000,army:20,navy:20});const formerOwner=t.owner;t.owner='플레이어 독립국';t.controller=null;g.colonies=g.colonies.filter(x=>x.port!==c.port);const independence=relationFor(g,'플레이어 독립국',formerOwner);independence.value=60;independence.treaty='alliance';g.previous={nation:own,role:g.commission.role,port:g.commission.role==='governor'?g.commission.port:null};g.commission={nation:PLAYER_STATE,role:'sovereign',port:a.port};strategicEvent(g,'현지국과 독립 협정을 체결하고 독립국 통치권을 수립했습니다.');return '독립국을 수립했습니다. 외교·전쟁·국고·정책의 통치권을 획득했습니다.';
  }
  if(a.kind==='companyCreate'){
   requireRole(g,'charter');const f=s.fleets.find(f=>f.id===a.fleetId);if(!f||f.id===s.activeFleet||!f.ships.length||fleetLockReason(s,f)||g.companies.length>=4)throw Error('사용 가능한 대기 함대를 선택하세요. 무역회사는 최대 4개입니다.');

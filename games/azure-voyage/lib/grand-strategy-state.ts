@@ -9,6 +9,8 @@ export const strategyTreatyNames={none:'협정 없음',access:'항구 사용권'
 export const strategySubjectNames={none:'독립 외교',protectorate:'보호국',tributary:'조공국',vassal:'속국'};
 export const strategyColonyNames=['발견','탐사','교역권','교역 거점','자치 통치권'];
 export const strategyMissionNames={trade:'국가 교역 후원',explore:'해외 조사 원정',escort:'해상 안전 확보',develop:'거점 개발 후원'};
+// The state founded through the independence agreement. Every other polity exists from the start.
+export const PLAYER_STATE='플레이어 독립국';
 const portId=z.number().int().min(0).max(ports.length-1),goodId=z.number().int().min(0).max(products.length-1);
 const nation=z.object({id,legacy:id,active:z.boolean(),treasury:cash,tradeIncome:cash.default(0),army:score,navy:score,stability:score,policy:z.enum(['balanced','commerce','naval','protection']),income:z.number().int(),expense:count,overlord:id.nullable(),subject:z.enum(['none','protectorate','tributary','vassal'])});
 const territory=z.object({port:portId,owner:id,controller:id.nullable(),region:id,population:count,development:z.number().int().min(1).max(5),supply:score,prosperity:score,unrest:score,garrison:score,blockade:id.nullable(),resource:goodId});
@@ -17,9 +19,10 @@ const war=z.object({id,a:id,b:id,started:count,score:z.number().min(-100).max(10
 const colony=z.object({port:portId,nation:id,stage:z.number().int().min(0).max(4),supplies:score,unrest:score,investment:cash,leaseUntil:count,governor:z.boolean()});
 const company=z.object({id,name:z.string().min(1).max(32),fleetId:id,nation:id,from:portId,to:portId,good:goodId,capital:cash,stock:count,basis:cash,location:portId,target:portId,arrives:count,km:z.number().nonnegative(),running:z.boolean(),recall:z.boolean(),profit:z.number().int().min(-9e12).max(9e12),trips:count,status:z.string().max(100),ledger:z.array(z.object({month:count,port:portId,kind:z.enum(['buy','sell','cost','loss','deposit']),qty:count,amount:z.number().int()})).max(24)});
 const mission=z.object({id,nation:id,kind:z.enum(['trade','explore','escort','develop']),start:count,goal:count,reward:cash,expires:count,claimed:z.boolean()});
-export const grandStrategySchema=z.object({version:z.literal(1),month:count,lastAt:count,paused:z.boolean(),skipped:count,seed:count,nations:z.array(nation).max(80),territories:z.record(territory),relations:z.array(relation).max(2000),wars:z.array(war).max(8),colonies:z.array(colony).max(8),companies:z.array(company).max(4),missions:z.array(mission).max(12),commission:z.object({nation:id,role:z.enum(strategyRoles),port:portId.nullable()}),navalWins:count,developmentWork:count,raids:z.record(count),events:z.array(z.object({month:count,text:z.string().max(220)})).max(40)}).superRefine((g,ctx)=>{
+const office=z.object({nation:id,role:z.enum(strategyRoles),port:portId.nullable()});
+export const grandStrategySchema=z.object({version:z.literal(1),month:count,lastAt:count,paused:z.boolean(),skipped:count,seed:count,nations:z.array(nation).max(80),territories:z.record(territory),relations:z.array(relation).max(2000),wars:z.array(war).max(8),colonies:z.array(colony).max(8),companies:z.array(company).max(4),missions:z.array(mission).max(12),commission:office,previous:office.nullable().optional(),ruler:id.optional(),navalWins:count,developmentWork:count,raids:z.record(count),events:z.array(z.object({month:count,text:z.string().max(220)})).max(40)}).superRefine((g,ctx)=>{
  const ids=new Set(g.nations.map(n=>n.id)),bad=()=>ctx.addIssue({code:'custom',message:'국가 명령의 대상과 수치를 확인하세요.'});
- if(ids.size!==g.nations.length||!ids.has(g.commission.nation)||Object.keys(g.territories).length>ports.length)bad();
+ if(ids.size!==g.nations.length||!ids.has(g.commission.nation)||g.ruler!==undefined&&!ids.has(g.ruler)||Object.keys(g.territories).length>ports.length)bad();
  for(const n of g.nations){if(!['독립','베네치아','프랑스','스페인','포르투갈','잉글랜드','네덜란드','오스만','중국','일본','한국','해적','집행 전단'].includes(n.legacy))bad();if(n.overlord&&(!ids.has(n.overlord)||n.overlord===n.id))bad();}
  for(const [key,t] of Object.entries(g.territories))if(String(t.port)!==key||!ids.has(t.owner)||t.controller&&!ids.has(t.controller)||t.blockade&&!ids.has(t.blockade))bad();
  if(g.commission.port!==null&&!g.territories[g.commission.port])bad();
@@ -37,4 +40,9 @@ export type StrategyCompany=GrandStrategy['companies'][number];
 export type StrategyState={sandbox?:boolean;grandStrategy?:GrandStrategy|null;nationality?:string};
 export const grandStrategyFields={grandStrategy:grandStrategySchema.nullable().default(null)};
 export const STRATEGY_MONTH_MS=30*10000,MAX_STRATEGY_CATCHUP=3;
+export type StrategyOffice=GrandStrategy['commission'];
+// `previous` is the one office a player can return to. `ruler` marks a separate ruler record;
+// lib/ruler-record.ts removes it from every other record before any command runs.
+export const canRule=(g:GrandStrategy,nation:string)=>nation===PLAYER_STATE||!!g.ruler&&nation===g.ruler;
+export const playerRules=(g:GrandStrategy,nation:string)=>!!g.ruler&&nation===g.ruler||g.commission.role==='sovereign'&&nation===g.commission.nation;
 export const strategyOf=(s:StrategyState)=>s.grandStrategy??null;

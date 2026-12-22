@@ -1,6 +1,6 @@
 import type {Action,Game} from './game.ts';
 
-export type GameSnapshot={state:Game;revision:number;serverNow:number;playerExploration?:number[];operation?:{id:string;type:string;message:string;replayed:boolean}};
+export type GameSnapshot={rulerRecord?:{nation:string;month:number;day:number}|null;state:Game;revision:number;serverNow:number;playerExploration?:number[];operation?:{id:string;type:string;message:string;replayed:boolean}};
 export class GameRequestError extends Error{
  status:number;retryable:boolean;code?:string;
  constructor(message:string,status=0,retryable=true,code?:string){super(message);this.name='GameRequestError';this.status=status;this.retryable=retryable;this.code=code;}

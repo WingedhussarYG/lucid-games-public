@@ -2422,5 +2422,117 @@
     "无领土目标 · 第{0}月开战",
     "Kein territoriales Kriegsziel · Beginn im Monat {0}",
     "Aucun objectif territorial · Début au mois {0}"
+  ],
+  "이 거점은 더 이상 총독을 둘 수 없습니다. 새 관할 거점을 선택하세요.": [
+    "This post can no longer have a governor. Choose another post.",
+    "Este puesto ya no admite gobernador. Elige otro puesto.",
+    "この拠点には総督を置けなくなりました。新しい管轄拠点を選択してください。",
+    "该据点已不能设总督。请选择新的管辖据点。",
+    "Dieser Posten kann keinen Gouverneur mehr haben. Bitte einen anderen wählen.",
+    "Ce comptoir ne peut plus avoir de gouverneur. Choisissez-en un autre."
+  ],
+  "월간 결산으로 임무·임차·전쟁 상황이 바뀌었습니다. 요약을 다시 확인하세요.": [
+    "The monthly settlement changed missions, leases or wars. Check the summary again.",
+    "El cierre mensual cambió misiones, arrendamientos o guerras. Revisa el resumen.",
+    "月次決算で任務・租借・戦争の状況が変わりました。概要を再確認してください。",
+    "月度结算后任务、租约或战争状况已变化。请重新查看摘要。",
+    "Der Monatsabschluss hat Aufträge, Pachten oder Kriege geändert. Bitte Übersicht erneut prüfen.",
+    "Le bilan mensuel a modifié missions, baux ou guerres. Vérifiez à nouveau le résumé."
+  ],
+  "복귀할 직전 직책이 없습니다.": [
+    "There is no previous role to return to.",
+    "No hay un cargo anterior al que volver.",
+    "戻れる直前の役職がありません。",
+    "没有可恢复的上一职位。",
+    "Es gibt kein voriges Amt.",
+    "Aucune fonction précédente à reprendre."
+  ],
+  "직전 직책으로 복귀했습니다. 자산과 정세는 현재 상태를 유지합니다.": [
+    "Returned to your previous role. Assets and world affairs stay as they are.",
+    "Has vuelto a tu cargo anterior. Los bienes y la situación no cambian.",
+    "直前の役職に戻りました。資産と情勢は現状のままです。",
+    "已恢复上一职位。资产与局势保持现状。",
+    "Zum vorigen Amt zurückgekehrt. Vermögen und Weltlage bleiben unverändert.",
+    "Fonction précédente reprise. Les biens et la situation restent inchangés."
+  ],
+  "국가 통치 기록은 샌드박스에서만 이용할 수 있습니다.": [
+    "Ruler records are available only in the sandbox.",
+    "Las partidas de gobernante solo están disponibles en el sandbox.",
+    "国家統治の記録はサンドボックスでのみ利用できます。",
+    "统治记录仅可在沙盒中使用。",
+    "Herrscher-Spielstände gibt es nur in der Sandbox.",
+    "Les parties de souverain ne sont disponibles qu’en bac à sable."
+  ],
+  "국가 통치 기록은 샌드박스에서만 시작할 수 있습니다.": [
+    "A ruler record can be started only from the sandbox.",
+    "Una partida de gobernante solo puede iniciarse desde el sandbox.",
+    "国家統治の記録はサンドボックスからのみ開始できます。",
+    "统治记录只能从沙盒中开始。",
+    "Ein Herrscher-Spielstand kann nur in der Sandbox begonnen werden.",
+    "Une partie de souverain ne peut être lancée que depuis le bac à sable."
+  ],
+  "국가 통치 기록이 없습니다. 새로 시작하세요.": [
+    "There is no ruler record. Start a new one.",
+    "No hay partida de gobernante. Inicia una nueva.",
+    "国家統治の記録がありません。新しく開始してください。",
+    "没有统治记录。请重新开始。",
+    "Kein Herrscher-Spielstand vorhanden. Bitte neu beginnen.",
+    "Aucune partie de souverain. Commencez-en une."
+  ],
+  "국가 통치 기록이 이미 있습니다. 새로 시작하려면 기존 통치 기록의 삭제를 확인하세요.": [
+    "A ruler record already exists. Confirm its deletion to start over.",
+    "Ya existe una partida de gobernante. Confirma su eliminación para empezar de nuevo.",
+    "国家統治の記録が既にあります。新しく始めるには既存記録の削除を確認してください。",
+    "统治记录已存在。如需重新开始，请确认删除原统治记录。",
+    "Ein Herrscher-Spielstand besteht bereits. Zum Neubeginn das Löschen bestätigen.",
+    "Une partie de souverain existe déjà. Confirmez sa suppression pour recommencer."
+  ],
+  "새 국가 통치 기록을 만들었습니다. 기존 샌드박스 기록은 그대로 유지됩니다.": [
+    "New ruler record created. Your main sandbox game is kept.",
+    "Partida de gobernante creada. Se conserva tu sandbox principal.",
+    "新しい国家統治の記録を作成しました。既存のサンドボックス記録は維持されます。",
+    "已创建新的统治记录。原沙盒记录保持不变。",
+    "Neuer Herrscher-Spielstand angelegt. Die Haupt-Sandbox bleibt erhalten.",
+    "Nouvelle partie de souverain créée. Votre bac à sable principal est conservé."
+  ],
+  "새 국가 통치 기록을 시작했습니다. 제독을 선택하세요.": [
+    "New ruler record started. Choose an admiral.",
+    "Partida de gobernante iniciada. Elige un almirante.",
+    "新しい国家統治の記録を開始しました。提督を選択してください。",
+    "已开始新的统治记录。请选择提督。",
+    "Neuer Herrscher-Spielstand begonnen. Bitte einen Admiral wählen.",
+    "Nouvelle partie de souverain lancée. Choisissez un amiral."
+  ],
+  "통치할 국가를 선택하세요.": [
+    "Choose a nation to rule.",
+    "Elige una nación que gobernar.",
+    "統治する国家を選択してください。",
+    "请选择要统治的国家。",
+    "Bitte eine zu regierende Nation wählen.",
+    "Choisissez une nation à gouverner."
+  ],
+  "국가 통치 기록의 백업은 국가 통치 기록에서만 복원할 수 있습니다.": [
+    "A ruler backup can be restored only in the ruler record.",
+    "Una copia de gobernante solo puede restaurarse en la partida de gobernante.",
+    "国家統治の記録のバックアップは、国家統治の記録でのみ復元できます。",
+    "统治记录的备份只能在统治记录中恢复。",
+    "Eine Herrscher-Sicherung kann nur im Herrscher-Spielstand wiederhergestellt werden.",
+    "Une sauvegarde de souverain ne peut être restaurée que dans la partie de souverain."
+  ],
+  "같은 국가로 시작한 국가 통치 기록의 백업을 선택하세요.": [
+    "Choose a ruler backup started with the same nation.",
+    "Elige una copia de gobernante iniciada con la misma nación.",
+    "同じ国家で開始した国家統治の記録のバックアップを選択してください。",
+    "请选择以同一国家开始的统治记录备份。",
+    "Bitte eine Herrscher-Sicherung derselben Nation wählen.",
+    "Choisissez une sauvegarde de souverain commencée avec la même nation."
+  ],
+  "이 기록에서는 해당 국가를 통치할 수 없습니다.": [
+    "This record cannot rule that nation.",
+    "Esta partida no puede gobernar esa nación.",
+    "この記録ではその国家を統治できません。",
+    "此记录不能统治该国家。",
+    "In diesem Spielstand kann diese Nation nicht regiert werden.",
+    "Cette partie ne peut pas gouverner cette nation."
   ]
 }
