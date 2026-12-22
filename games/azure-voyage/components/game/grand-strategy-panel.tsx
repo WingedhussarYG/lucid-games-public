@@ -14,6 +14,7 @@ import {protectedAssaultPorts,isProtectedAssaultPort,protectedAssaultReason,port
 
 import {strategyChoices,colonyStep,independenceIssue,strategyBusyReason,leavingSummary,previousOffice} from '@/lib/strategy-guidance';
 import {strategyLabels} from './strategy-labels';
+import {PortFinder} from './port-finder';
 import {crewCount} from '@/lib/economy';
 import {hullHP,vessel} from '@/lib/fleets';
 import {minimumCrew} from '@/lib/ships';
@@ -175,6 +176,8 @@ export function GrandStrategyPanel({s,act,disabled,pending=false,ready=true,onMa
  const removing=territory.blockade===own;
  const blockadeReason=admiral||(protectedTarget?t(protectedAssaultReason):!targetWar?l('warOnly'):
   home.navy<20?need(t('해군')+' ≥ 20'):removing?'':territories.filter(x=>x.blockade===own).length>=Math.floor(home.navy/20)?l('limit')+' · '+Math.floor(home.navy/20):money(8000));
+ const outpostChoices=territories.map(x=>({port:x.port,owner:x.owner,...(x.owner===own?{note:l('findOwn'),pick:()=>{setTarget(x.port);setSection('territory');}}:
+  s.visited.includes(x.port)?{pick:()=>setOutpost(x.port)}:{note:l('findVisit')})}));
  const pick=overseas.find(x=>x.port===outpost)??(outpost!==-1&&overseas.length===1?overseas[0]:undefined);
  const emptyReason=overseas.length?'':(visitedPorts.length?l('local')+' ':'')+l('visit');
  const colonyBlock=(port:number)=>{
@@ -193,6 +196,7 @@ export function GrandStrategyPanel({s,act,disabled,pending=false,ready=true,onMa
  };
  const colonyprompt=emptyReason||charter||(!pick?t('항구 선택'):g.colonies.some(c=>c.port===pick.port)?'':advanceReason(pick.port));
  const activeFleet=freeFleets.find(x=>x.id===fleet);
+ const buyAt=(port:number)=>{setFrom(port);setGood(marketGoods(ports[port]).find(i=>!products[i].sandboxOnly)??-1);};
  const companyReason=()=>{
   if(charter)return charter;
   if(g.companies.length>=4)return l('limit')+' · 4';
@@ -284,6 +288,7 @@ export function GrandStrategyPanel({s,act,disabled,pending=false,ready=true,onMa
    <article className="strategy-card">
    <div className="strategy-card-title">
    <h2>{n(ports[territory.port].name)}</h2><span>{t(territory.region)}</span></div>
+   <PortFinder key="territory" choices={territories.map(x=>({port:x.port,owner:x.owner,pick:()=>setTarget(x.port)}))}/>
    <label>{t('행정 대상')}<select value={territory.port} onChange={e=>setTarget(Number(e.target.value))}>{portOptions()}</select></label>
    <div className="strategy-statline"><span>{m('주권: {0}',[territory.owner])}</span><span>{m('군사 통제: {0}',[territory.controller??territory.owner])}</span><span>{m('봉쇄: {0}',[territory.blockade??'없음'])}</span></div>
    <div className="strategy-mini-grid">{[['인구',fmt(territory.population)],['개발 단계',`${territory.development}/5`],['보급',territory.supply],['번영',territory.prosperity],['불만',territory.unrest],['주요 생산',n(goods[territory.resource])]].map(([label,value])=>
@@ -301,6 +306,7 @@ export function GrandStrategyPanel({s,act,disabled,pending=false,ready=true,onMa
   {section==='colony'&&<>
    <article className="strategy-card">
     <h2>{t('해외 거점')} · {g.colonies.length}/8</h2>
+    <PortFinder key="colony" choices={outpostChoices}/>
     <label>{t('해외 항구')} · {overseas.length}
      <select disabled={!overseas.length} value={pick?.port??-1} onChange={e=>setOutpost(Number(e.target.value))}>
       <option value={-1}>{t('항구 선택')}</option>{portOptions(overseas)}
@@ -354,8 +360,10 @@ export function GrandStrategyPanel({s,act,disabled,pending=false,ready=true,onMa
    <p>{t('대기 함대를 배정해 실제 시장 재고를 매입하고 운송합니다. 적재량·보급 항속거리·수요·관세·전쟁 위험과 선체 손상을 반영하며 수익은 회사 장부에 남습니다.')}</p></details>
    <div className="strategy-form">
    <label>{t('배정 함대')}<select value={activeFleet?.id??''} onChange={e=>setFleet(e.target.value)}><option value="">{t('함대 선택')}</option>{freeFleets.map(x=><option key={x.id} value={x.id}>{n(x.name)}</option>)}</select></label>
-   <label>{t('매입 항구')}<select value={g.territories[from]?from:-1} onChange={e=>{const id=Number(e.target.value);setFrom(id);setGood(marketGoods(ports[id]).find(i=>!products[i].sandboxOnly)??-1);}}>{!g.territories[from]&&<option value={-1}>{t('항구 선택')}</option>}{portOptions()}</select></label>
-   <label>{t('판매 항구')}<select value={to} onChange={e=>setTo(Number(e.target.value))}>{portOptions()}</select></label>
+   <div className="port-pick"><PortFinder target="매입 항구" choices={territories.map(x=>({port:x.port,owner:x.owner,pick:()=>buyAt(x.port)}))}/>
+   <label>{t('매입 항구')}<select value={g.territories[from]?from:-1} onChange={e=>buyAt(Number(e.target.value))}>{!g.territories[from]&&<option value={-1}>{t('항구 선택')}</option>}{portOptions()}</select></label></div>
+   <div className="port-pick"><PortFinder target="판매 항구" choices={territories.map(x=>({port:x.port,owner:x.owner,pick:()=>setTo(x.port)}))}/>
+   <label>{t('판매 항구')}<select value={to} onChange={e=>setTo(Number(e.target.value))}>{portOptions()}</select></label></div>
    <label>{t('교역품')}<select value={good} onChange={e=>setGood(Number(e.target.value))}>{good===-1&&<option value={-1}>—</option>}{marketGoods(ports[from]).filter(i=>!products[i].sandboxOnly).map(i=><option key={i} value={i}>{n(goods[i])}</option>)}</select></label></div>{order(t('설립 · 개인 출자 100,000 D + 허가비 5,000 D'),{kind:'companyCreate',fleetId:fleet,from,to,good,capital:100000},companyReason())}{!freeFleets.length&&onFleet&&<button onClick={onFleet}>{t('함대')}</button>}
    <details><summary>{t('국가 대전략 진행 규칙')}</summary>
    <p className="muted">{t('회사에 배정된 함대는 해산 전까지 직접 지휘·다른 파견·편성 변경이 제한됩니다. 항속거리 계산은 설립할 때 한 번만 수행합니다.')}</p></details>

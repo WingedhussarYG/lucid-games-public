@@ -60,6 +60,9 @@ const copy = {
   ruleKept:['일반 플레이와 기존 샌드박스 기록은 유지됩니다.','Standard and main sandbox games are kept.','Se conservan las partidas normal y de sandbox principal.','通常プレイと既存のサンドボックス記録は維持されます。','普通游戏和原沙盒记录会保留。','Normales Spiel und Haupt-Sandbox bleiben erhalten.','Les parties normale et bac à sable principale sont conservées.'],
   ruleActive:['국가 통치 기록 · 별도 저장','Ruler record · Saved separately','Partida de gobernante · Guardado aparte','国家統治の記録・別保存','统治记录 · 独立保存','Herrscher-Spielstand · Separat gespeichert','Partie de souverain · Sauvegarde séparée'],
   resume:['통치자로 복귀','Resume rule','Volver a gobernar','統治者に復帰','恢复统治','Herrschaft wieder aufnehmen','Reprendre le pouvoir'],
+  findOwn:['자국 항구 · 지역 경제에서 관리','Home port · Managed in Regional economy','Puerto propio · Se gestiona en Economía regional','自国の港・地域経済で管理','本国港口 · 在地区经济中管理','Eigener Hafen · Verwaltung unter Regionalwirtschaft','Port national · Géré dans Économie régionale'],
+  findVisit:['아직 방문하지 않은 항구','Not visited yet','Aún sin visitar','未訪問の港','尚未到访','Noch nicht besucht','Pas encore visité'],
+  findNone:['일치하는 항구가 없습니다.','No matching port.','Ningún puerto coincide.','一致する港がありません。','没有匹配的港口。','Kein passender Hafen.','Aucun port correspondant.'],
 } as const satisfies Record<string,readonly [string,string,string,string,string,string,string]>;
 
 export function strategyLabels(locale: UiLocale) {

@@ -344,3 +344,12 @@ html, body, button, input, select, textarea, pre, code { font-family: "Lucid Not
  .strategy-help-line{align-items:flex-start;flex-direction:column}
 }
 .ruler-dialog [data-slot=dialog-header]{padding-right:44px;text-align:left}
+.port-finder{display:grid;gap:8px;min-width:0;margin-bottom:12px}
+.strategy-panel .strategy-card .port-finder input{width:100%;min-width:0;min-height:42px;padding:8px 10px;font-size:16px;color:inherit;background:#0b252f;border:1px solid #56757c;border-radius:4px}
+.strategy-panel .port-finder input:focus-visible{outline:2px solid #ffda94;outline-offset:3px}
+.port-finder-results{display:grid;gap:6px}
+.strategy-panel .port-finder-results button{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;width:100%;min-height:42px;padding:8px 10px;text-align:left;white-space:normal}
+.strategy-panel .port-finder-results button:disabled{opacity:1;color:#afc5c7;background:#18343c;cursor:default}
+.port-finder-results span,.port-finder-results small{font-size:12px;overflow-wrap:anywhere}
+.port-pick{display:grid;align-content:start;min-width:0}
+.port-pick .port-finder{margin-bottom:8px}
