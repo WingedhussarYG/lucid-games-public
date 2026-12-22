@@ -1,0 +1,73 @@
+name: Azure Voyage release validation
+on:
+  push:
+    branches: [verify/azure-voyage-public18]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build and test Azure Voyage
+        run: |
+          set -euo pipefail
+          cd games/azure-voyage
+          npm ci --legacy-peer-deps --no-audit --no-fund
+          npm ci --prefix portable --no-audit --no-fund
+          node --test tests/strategy-guidance.test.mjs tests/strategy-office.test.mjs tests/ruler-record-api.test.mjs tests/port-finder.test.mjs tests/strategy-world.test.mjs
+          cd ../..
+          python3 tools/pack-game.py azure-voyage "$RUNNER_TEMP/modules"
+          python3 - "$RUNNER_TEMP" <<'PY'
+          import json, sys
+          from pathlib import Path
+          req=json.loads(Path('desktop-release/azure-voyage.request').read_text())
+          game=json.loads(Path('web/catalog.json').read_text())['games']['azure-voyage']
+          row=json.loads((Path(sys.argv[1])/'modules/azure-voyage.json').read_text())[0]
+          print(row)
+          assert row['version']==req['version'] and row['sha256']==req['sha256']==game['approvedSha256'],row
+          PY
+      - name: Assemble the release files without publishing them
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download public-latest -p catalog.json -D "$RUNNER_TEMP"
+          jq -r '.modules[]|select(.id!="azure-voyage")|.file' "$RUNNER_TEMP/catalog.json" |
+            while read -r file; do
+              [[ "$file" =~ ^[a-z0-9.-]+\.lgm$ ]]
+              gh release download public-latest -p "$file" -D "$RUNNER_TEMP/modules"
+            done
+          eval_versions=$(python3 tools/site-settings.py)
+          desktop=$(sed -n 's/^desktop=//p' <<<"$eval_versions")
+          mobile=$(sed -n 's/^mobile=//p' <<<"$eval_versions")
+          gh release download public-latest -p "lucid-games-public-$desktop-*.zip" -D "$RUNNER_TEMP/desktop"
+          gh release download public-latest -p "lucid-games-public-$mobile-*" -D "$RUNNER_TEMP/mobile"
+          python3 tools/release.py --modules "$RUNNER_TEMP/modules" --desktop "$RUNNER_TEMP/desktop" --mobile "$RUNNER_TEMP/mobile" --output "$RUNNER_TEMP/release" --require-all --ready-only --link
+          python3 - "$RUNNER_TEMP" <<'PY'
+          from pathlib import Path
+          import sys,json
+          root=Path(sys.argv[1])
+          def rows(p):
+              return {r['id']:(r['file'],r['sha256'],r['bytes']) for r in json.loads(p.read_text())['modules']}
+          old,new=rows(root/'catalog.json'),rows(root/'release/catalog.json')
+          assert new==rows(Path('web/release-manifest.json')) and old.keys()==new.keys()
+          assert all(new[k]==old[k] for k in old if k!='azure-voyage')
+          PY
+          (cd web && npm ci --ignore-scripts --no-audit --no-fund && python3 build.py --modules "$RUNNER_TEMP/modules" --require-all)
+          ls -l "$RUNNER_TEMP/release"; cat "$RUNNER_TEMP/release/SHA256SUMS.txt"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: azure-module
+          path: ${{ runner.temp }}/modules/azure-voyage*
+          retention-days: 1
