@@ -28647,6 +28647,166 @@
     "In diesem Spielstand kann diese Nation nicht regiert werden.",
     "Cette partie ne peut pas gouverner cette nation."
   ],
+  "{0} 참전: {1} 지원, {2} 상대.": [
+    "{0} joins the war to support {1} against {2}.",
+    "{0} entra en la guerra en apoyo de {1} contra {2}.",
+    "{0}が{1}を支援し、{2}に対して参戦。",
+    "{0}参战，支援{1}对抗{2}。",
+    "{0} tritt zur Unterstützung von {1} gegen {2} in den Krieg ein.",
+    "{0} entre en guerre pour soutenir {1} contre {2}."
+  ],
+  "{0} 참전 거절: {1} 지원 요청.": [
+    "{0} refuses to join the war for {1}.",
+    "{0} se niega a entrar en la guerra por {1}.",
+    "{0}が{1}からの参戦要請を拒否。",
+    "{0}拒绝为{1}参战。",
+    "{0} lehnt den Kriegseintritt für {1} ab.",
+    "{0} refuse d’entrer en guerre pour {1}."
+  ],
+  "{0} 제안 도착: {1}.": [
+    "Offer from {0}: {1}.",
+    "Propuesta de {0}: {1}.",
+    "{0}からの提案：{1}。",
+    "{0}的提议：{1}。",
+    "Angebot von {0}: {1}.",
+    "Proposition de {0} : {1}."
+  ],
+  "{0} · {1} 평화협정 체결. 조건: {2}.": [
+    "{0} and {1} sign a peace treaty. Terms: {2}.",
+    "{0} y {1} firman la paz. Condiciones: {2}.",
+    "{0}と{1}が和平条約を締結。条件：{2}。",
+    "{0}与{1}签订和平条约。条件：{2}。",
+    "{0} und {1} schließen Frieden. Bedingungen: {2}.",
+    "{0} et {1} signent la paix. Conditions : {2}."
+  ],
+  "{0} 영토 할양: {1} → {2}.": [
+    "{0} ceded: {1} → {2}.",
+    "Cesión de {0}: {1} → {2}.",
+    "{0}の割譲：{1} → {2}。",
+    "{0}割让：{1} → {2}。",
+    "{0} abgetreten: {1} → {2}.",
+    "Cession de {0} : {1} → {2}."
+  ],
+  "{0} · {1} 방위 동맹 체결.": [
+    "{0} and {1} form a defensive alliance.",
+    "{0} y {1} forman una alianza defensiva.",
+    "{0}と{1}が防衛同盟を締結。",
+    "{0}与{1}缔结防御同盟。",
+    "{0} und {1} schließen ein Verteidigungsbündnis.",
+    "{0} et {1} concluent une alliance défensive."
+  ],
+  "{0} · {1} 무역 협정 체결.": [
+    "{0} and {1} sign a trade agreement.",
+    "{0} y {1} firman un acuerdo comercial.",
+    "{0}と{1}が貿易協定を締結。",
+    "{0}与{1}签订贸易协定。",
+    "{0} und {1} schließen ein Handelsabkommen.",
+    "{0} et {1} signent un accord commercial."
+  ],
+  "{0} · {1} 협정 파기.": [
+    "The treaty between {0} and {1} is broken.",
+    "Se rompe el tratado entre {0} y {1}.",
+    "{0}と{1}の協定が破棄。",
+    "{0}与{1}的协定破裂。",
+    "Das Abkommen zwischen {0} und {1} ist gebrochen.",
+    "Le traité entre {0} et {1} est rompu."
+  ],
+  "{0} · {1} 긴장 고조.": [
+    "Tension rises between {0} and {1}.",
+    "Aumenta la tensión entre {0} y {1}.",
+    "{0}と{1}の緊張が高まる。",
+    "{0}与{1}关系紧张。",
+    "Die Spannungen zwischen {0} und {1} steigen.",
+    "La tension monte entre {0} et {1}."
+  ],
+  "참전 요청": [
+    "Call to arms",
+    "Llamada a la guerra",
+    "参戦要請",
+    "参战请求",
+    "Bitte um Kriegseintritt",
+    "Appel à entrer en guerre"
+  ],
+  "전시 물자 수송": [
+    "Wartime supply run",
+    "Transporte de suministros de guerra",
+    "戦時物資輸送",
+    "战时物资运输",
+    "Kriegsversorgung",
+    "Ravitaillement de guerre"
+  ],
+  "해상 봉쇄 돌파": [
+    "Blockade running",
+    "Romper el bloqueo",
+    "海上封鎖突破",
+    "突破海上封锁",
+    "Blockadebruch",
+    "Forcer le blocus"
+  ],
+  "적국 함대 격퇴": [
+    "Defeat enemy fleet",
+    "Derrotar a la flota enemiga",
+    "敵艦隊撃退",
+    "击退敌国舰队",
+    "Feindliche Flotte besiegen",
+    "Repousser la flotte ennemie"
+  ],
+  "이미 끝난 제안입니다.": [
+    "This offer has already ended.",
+    "Esta propuesta ya ha terminado.",
+    "この提案はすでに終了しています。",
+    "该提议已结束。",
+    "Dieses Angebot ist bereits abgelaufen.",
+    "Cette proposition est déjà terminée."
+  ],
+  "정세가 바뀌어 이 제안을 받아들일 수 없습니다.": [
+    "The situation has changed. This offer can no longer be accepted.",
+    "La situación ha cambiado. Ya no se puede aceptar esta propuesta.",
+    "情勢が変わったため、この提案は受諾できません。",
+    "局势已变，无法接受该提议。",
+    "Die Lage hat sich geändert. Dieses Angebot kann nicht mehr angenommen werden.",
+    "La situation a changé. Cette proposition ne peut plus être acceptée."
+  ],
+  "전시 임무의 조건이 바뀌었습니다. 목록을 다시 확인하세요.": [
+    "The wartime mission has changed. Check the list again.",
+    "La misión de guerra ha cambiado. Revisa la lista.",
+    "戦時任務の条件が変わりました。一覧を確認してください。",
+    "战时任务条件已变。请重新查看列表。",
+    "Der Kriegsauftrag hat sich geändert. Bitte die Liste erneut prüfen.",
+    "La mission de guerre a changé. Vérifiez à nouveau la liste."
+  ],
+  "전시 임무를 수락했습니다. 12개월 안에 목표를 달성하세요.": [
+    "Wartime mission accepted. Complete it within 12 months.",
+    "Misión de guerra aceptada. Complétala en 12 meses.",
+    "戦時任務を受諾しました。12か月以内に達成してください。",
+    "已接受战时任务。请在12个月内完成。",
+    "Kriegsauftrag angenommen. Bitte innerhalb von 12 Monaten erfüllen.",
+    "Mission de guerre acceptée. Accomplissez-la en 12 mois."
+  ],
+  "제안을 받아들였습니다.": [
+    "Offer accepted.",
+    "Propuesta aceptada.",
+    "提案を受諾しました。",
+    "已接受提议。",
+    "Angebot angenommen.",
+    "Proposition acceptée."
+  ],
+  "제안을 거절했습니다.": [
+    "Offer declined.",
+    "Propuesta rechazada.",
+    "提案を拒否しました。",
+    "已拒绝提议。",
+    "Angebot abgelehnt.",
+    "Proposition refusée."
+  ],
+  "국제 정세의 활발함을 바꿨습니다.": [
+    "World politics setting changed.",
+    "Ajuste de política mundial cambiado.",
+    "国際情勢の設定を変更しました。",
+    "已更改国际局势设定。",
+    "Einstellung der Weltpolitik geändert.",
+    "Réglage de la politique mondiale modifié."
+  ],
   "청해의 항로": [
     "Azure Voyage",
     "Rutas del mar azul",

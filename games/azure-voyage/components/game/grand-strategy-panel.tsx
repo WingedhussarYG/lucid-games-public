@@ -5,9 +5,11 @@ import {useUiLocale} from '@/components/i18n/locale-provider';
 import {SeaLand} from './sea-land';
 import type {Game,Action} from '@/lib/game';
 import type {StrategyCommand} from '@/lib/grand-strategy-actions';
-import {strategyRoles,strategyRoleNames,strategyPolicyNames,strategyTreatyNames,strategySubjectNames,strategyColonyNames,strategyMissionNames,canRule,PLAYER_STATE} from '@/lib/grand-strategy-state';
+import {strategyRoles,strategyRoleNames,strategyPolicyNames,strategyTreatyNames,strategySubjectNames,strategyColonyNames,strategyMissionNames,strategyIntensities,strategyProposalNames,warMissionNames,canRule,PLAYER_STATE} from '@/lib/grand-strategy-state';
 import {strategyMissionProgress} from '@/lib/grand-strategy';
-import {strategyRelation,strategyWar,strategyPriceFactor,strategySupplyFactor,strategyEntryRestriction} from '@/lib/grand-strategy-effects';
+import {strategyRelation,strategyWar,strategyPriceFactor,strategySupplyFactor,strategyEntryRestriction,strategyPass} from '@/lib/grand-strategy-effects';
+import {warMissionOffers,routeDanger} from '@/lib/strategy-missions';
+import {alliesOf} from '@/lib/strategy-wars';
 import {fleetLockReason} from '@/lib/fleet-availability';
 import {marketGoods,goods,products,culturalTradeBan} from '@/lib/commodities';
 import {protectedAssaultPorts,isProtectedAssaultPort,protectedAssaultReason,ports} from '@/lib/world';
@@ -195,6 +197,19 @@ export function GrandStrategyPanel({s,act,disabled,pending=false,ready=true,onMa
   }[step.issue])||money(step.cost);
  };
  const colonyprompt=emptyReason||charter||(!pick?t('항구 선택'):g.colonies.some(c=>c.port===pick.port)?'':advanceReason(pick.port));
+ // World news, and what each item touches: the player's nation, a company route, or the ship's own port.
+ const news=g.events.filter(e=>e.kind&&e.kind!=='proposal').slice(0,10);
+ const ownersOf=(ids:number[])=>new Set(ids.map(p=>g.territories[p]?.owner).filter(Boolean));
+ const routeOwners=ownersOf(g.companies.flatMap(c=>[c.from,c.to])),hereOwners=ownersOf([s.port,...(s.voyage?[s.voyage.to]:[])]);
+ const hits=(e:typeof news[number])=>{
+  const sides=[e.a,e.b].filter((x):x is string=>!!x);
+  return [sides.includes(own)&&'hitOwn',sides.some(x=>routeOwners.has(x))&&'hitCompany',sides.some(x=>hereOwners.has(x))&&'hitPort'].filter((x):x is 'hitOwn'|'hitCompany'|'hitPort'=>!!x);
+ };
+ const shortages=territories.filter(x=>strategyPriceFactor(s,x.port)>=1.12&&!strategyEntryRestriction(s,x.port)).sort((a,b)=>strategyPriceFactor(s,b.port)-strategyPriceFactor(s,a.port)).slice(0,4);
+ const offers=(g.proposals??[]).filter(p=>p.to===own&&p.expires>g.month);
+ const warWork=warMissionOffers(s,g),warOpen=(g.warMissions??[]).filter(x=>x.nation===own);
+ const danger=routeDanger(g,from,to),risky=from!==to&&(danger.war.length||danger.tense.length||danger.blockade.length);
+ const missionText={supply:l('doSupply'),runner:l('doRunner'),escort:l('doEscort')};
  const activeFleet=freeFleets.find(x=>x.id===fleet);
  const buyAt=(port:number)=>{setFrom(port);setGood(marketGoods(ports[port]).find(i=>!products[i].sandboxOnly)??-1);};
  const companyReason=()=>{
@@ -225,12 +240,22 @@ export function GrandStrategyPanel({s,act,disabled,pending=false,ready=true,onMa
    <div><small>{t('개인 자금')}</small><strong>{fmt(s.gold)} D</strong><span>{t('국고와 별도 장부')}</span></div>
    <div><small>{t('국가 군사력')}</small><strong>{m('육군 {0} · 해군 {1}',[home.army,home.navy])}</strong><span>{m('안정도 {0}',[home.stability])}</span></div>
    <div><small>{t('주권 영토')}</small><strong>{fmt(territories.filter(x=>x.owner===own).length)}</strong><span>{m('진행 중인 전쟁 {0}',[g.wars.filter(w=>w.a===own||w.b===own).length])}</span></div></div>
-  <nav className="strategy-nav" aria-label={t('국가 업무')}>{sections.map(([key,label,Icon])=><button key={key} aria-pressed={section===key} onClick={()=>setSection(key)}><Icon size={16}/>{t(label)}</button>)}</nav>
+  <nav className="strategy-nav" aria-label={t('국가 업무')}>{sections.map(([key,label,Icon])=><button key={key} aria-pressed={section===key} onClick={()=>setSection(key)}><Icon size={16}/>{t(label)}{key==='diplomacy'&&offers.length>0&&<span className="strategy-count" aria-label={`${l('offers')} ${offers.length}`}>{offers.length}</span>}</button>)}</nav>
   {!busy&&<div className="strategy-help-line">
    {hint&&<span role="status">{hint}</span>}
    <small>{l('blocked')}</small>
   </div>}
    {section==='world'&&<>
+   <article className="strategy-card strategy-news">
+    <div className="strategy-card-title"><h2>{l('news')}</h2>
+     <label>{l('intensity')}<select value={g.intensity??'normal'} disabled={!!busy} onChange={e=>void send({kind:'intensity',level:e.target.value as typeof strategyIntensities[number]})}>{strategyIntensities.map(x=><option key={x} value={x}>{l(x)}</option>)}</select></label></div>
+    <small>{l('intensityNote')}</small>
+    {!news.length?<p className="strategy-empty">{l('newsEmpty')}</p>:<ul>{news.map((e,i)=>{const touched=hits(e);return <li key={`${e.month}-${i}`} data-kind={e.kind} data-hit={touched.length>0}>
+     <small>{m('{0}개월',[e.month])}</small><span>{t(e.text)}</span>
+     {touched.map(x=><b key={x}>{l(x)}</b>)}</li>;})}</ul>}
+    {shortages.length>0&&<div><h3>{l('shortage')}</h3><div className="strategy-actions">{shortages.map(x=><button key={x.port} onClick={()=>{setTarget(x.port);setSection('territory');}}>{n(ports[x.port].name)} · ×{strategyPriceFactor(s,x.port).toFixed(2)}</button>)}</div></div>}
+    {!!g.flows?.length&&<details><summary>{l('flows')} · {g.flows.length}</summary>{g.flows.map((x,i)=><p key={i}>{n(ports[x.from].name)} → {n(ports[x.to].name)} · {t('보급')} +{x.qty}</p>)}</details>}
+   </article>
    <div className="strategy-map">
    <div className="strategy-card-title">
    <h2>{t('해양 세계의 정세')}</h2><small>{m('주요 AI 국가 {0} · 전체 정치체 {1}',[g.nations.filter(x=>x.active).length,g.nations.length])}</small></div>
@@ -251,6 +276,12 @@ export function GrandStrategyPanel({s,act,disabled,pending=false,ready=true,onMa
    <p>{t('국가 시간의 한 번 갱신은 최대 3개월입니다. 더 오래 미접속한 시간은 건너뛰며 전쟁과 수익을 무제한 누적하지 않습니다.')}</p></details>
   </>}
    {section==='diplomacy'&&<>
+   {offers.length>0&&<article className="strategy-card strategy-offers"><h2>{l('offers')}</h2>
+    {offers.map(p=>{const enemy=g.wars.find(w=>w.id===p.war)?.a;return <div key={p.id} className="strategy-offer">
+     <p><b>{t(p.from)}</b> · {t(strategyProposalNames[p.kind])}{enemy&&<> · {l('against')} {t(enemy)}</>}<br/><small>{l('answerBy')} · {m('{0}개월',[p.expires])}</small></p>
+     <div className="strategy-actions">{order(l('accept'),{kind:'proposal',proposal:p.id,accept:true},minister,'gold','accept')}{order(l('decline'),{kind:'proposal',proposal:p.id,accept:false},minister,'','decline')}</div></div>;})}
+    <small>{l('offerNote')}</small></article>}
+   <p className="strategy-note">{l('reputation')}</p>
    <article className="strategy-card">
    <h2>{t('국가 간 외교')}</h2>
    <label>{t('외교 대상')}<select value={selected.id} onChange={e=>setPartner(e.target.value)}>{others.map(x=><option key={x.id} value={x.id}>{t(x.id)}</option>)}</select></label>
@@ -261,7 +292,8 @@ export function GrandStrategyPanel({s,act,disabled,pending=false,ready=true,onMa
    <h2>{t('선전포고')}</h2>
    <label>{t('목표 영토')}<select value={territory.port} onChange={e=>setTarget(Number(e.target.value))}>{portOptions(territories,true)}</select></label>{protectedTarget&&
    <p className="strategy-warning">{t(protectedAssaultReason)}</p>}
-   <details><summary>{t('국가 대전략 진행 규칙')}</summary>
+   {territory.owner!==own&&alliesOf(g,territory.owner).length>0&&<p className="strategy-warning">{l('allies')} {alliesOf(g,territory.owner).map(x=>t(x)).join(', ')}</p>}
+   <details><summary>{t('국가 대전략 진행 규칙')}</summary><p>{l('courtRule')}</p>
    <p>{t('선전포고는 국고 30,000 D를 소비합니다. 동맹·휴전·종속 관계에서는 제한됩니다. 일반 해군 지휘관은 전쟁 중 봉쇄와 군사 지원만 명령할 수 있습니다.')}</p></details>
    {order(t('이 영토의 주권국에 선전포고'),{kind:'war',port:territory.port},warReason,'strategy-danger')}</article>
    <h2>{t('전쟁과 평화협정')}</h2>{!g.wars.length&&
@@ -277,7 +309,8 @@ export function GrandStrategyPanel({s,act,disabled,pending=false,ready=true,onMa
    return <article className="strategy-card" key={w.id}>
    <div className="strategy-card-title"><h3>{m('{0} · {1}',[w.a,w.b])}</h3><b>{m('전쟁 점수 {0}',[w.a===own?w.score:w.b===own?-w.score:w.score])}</b></div>
    <p>{w.target===null?m('영토 목표 없음 · 시작 {0}개월',[w.started]):m('전쟁 목표: {0} · 시작 {1}개월',[ports[w.target].name,w.started])}</p>
-   <meter min={-100} max={100} value={w.score} aria-label={t('전쟁 점수')}/>{(w.a===own||w.b===own)&&<>
+   <meter min={-100} max={100} value={w.score} aria-label={t('전쟁 점수')}/>
+   <div className="strategy-statline"><span>{l('weary')} · {t(w.a)} {w.wearyA??0} · {t(w.b)} {w.wearyB??0}</span>{w.joined&&<span>{l('joined')}</span>}{(w.a===own||w.b===own)&&strategyPass(s,opponent)&&<span>{l('passes')}</span>}</div>{(w.a===own||w.b===own)&&<>
    <label>{t('평화 조건')}<select value={terms} onChange={e=>setTerms(e.target.value as typeof terms)}>{Object.entries(treatyTerms).map(([key,label])=><option key={key} value={key}>{t(label)}</option>)}</select></label>{terms==='cession'&&
    <label>{t('할양받을 영토')}<select value={claim?.port??''} onChange={e=>setTarget(Number(e.target.value))}>{portOptions(claims)}</select></label>}
    <details><summary>{t('국가 대전략 진행 규칙')}</summary>
@@ -364,7 +397,10 @@ export function GrandStrategyPanel({s,act,disabled,pending=false,ready=true,onMa
    <label>{t('매입 항구')}<select value={g.territories[from]?from:-1} onChange={e=>buyAt(Number(e.target.value))}>{!g.territories[from]&&<option value={-1}>{t('항구 선택')}</option>}{portOptions()}</select></label></div>
    <div className="port-pick"><PortFinder target="판매 항구" choices={territories.map(x=>({port:x.port,owner:x.owner,pick:()=>setTo(x.port)}))}/>
    <label>{t('판매 항구')}<select value={to} onChange={e=>setTo(Number(e.target.value))}>{portOptions()}</select></label></div>
-   <label>{t('교역품')}<select value={good} onChange={e=>setGood(Number(e.target.value))}>{good===-1&&<option value={-1}>—</option>}{marketGoods(ports[from]).filter(i=>!products[i].sandboxOnly).map(i=><option key={i} value={i}>{n(goods[i])}</option>)}</select></label></div>{order(t('설립 · 개인 출자 100,000 D + 허가비 5,000 D'),{kind:'companyCreate',fleetId:fleet,from,to,good,capital:100000},companyReason())}{!freeFleets.length&&onFleet&&<button onClick={onFleet}>{t('함대')}</button>}
+   <label>{t('교역품')}<select value={good} onChange={e=>setGood(Number(e.target.value))}>{good===-1&&<option value={-1}>—</option>}{marketGoods(ports[from]).filter(i=>!products[i].sandboxOnly).map(i=><option key={i} value={i}>{n(goods[i])}</option>)}</select></label></div>{risky?<div className="strategy-warning" role="status">{l('risky')}<ul>
+    {danger.war.length>0&&<li>{l('war')} · {danger.war.map(x=>t(x)).join(', ')}</li>}
+    {danger.tense.length>0&&<li>{l('riskTense')} · {danger.tense.map(x=>t(x)).join(', ')}</li>}
+    {danger.blockade.length>0&&<li>{l('riskCut')} · {danger.blockade.map(x=>n(ports[x].name)).join(', ')}</li>}</ul></div>:null}{order(t('설립 · 개인 출자 100,000 D + 허가비 5,000 D'),{kind:'companyCreate',fleetId:fleet,from,to,good,capital:100000},companyReason())}{!freeFleets.length&&onFleet&&<button onClick={onFleet}>{t('함대')}</button>}
    <details><summary>{t('국가 대전략 진행 규칙')}</summary>
    <p className="muted">{t('회사에 배정된 함대는 해산 전까지 직접 지휘·다른 파견·편성 변경이 제한됩니다. 항속거리 계산은 설립할 때 한 번만 수행합니다.')}</p></details>
    </article>
@@ -385,6 +421,14 @@ export function GrandStrategyPanel({s,act,disabled,pending=false,ready=true,onMa
    <details><summary>{t('국가 대전략 진행 규칙')}</summary>
    <p>{t('현재 국가가 교역·조사·해상 경비·거점 개발을 후원합니다. 수락 후 실적만 인정하고, 완료 보상은 해당 국가의 국고에서 지급합니다.')}</p></details>
    <div className="strategy-actions">{Object.entries(strategyMissionNames).map(([key,label])=>order(t(label),{kind:'mission',work:'accept',mission:key},missionReason(key),'',key))}</div></article>
+   <article className="strategy-card"><h2>{l('warMissions')}</h2>
+    {!warWork.length&&!warOpen.length&&<p className="strategy-empty">{l('noWar')}</p>}
+    {warWork.map(o=><div key={o.id} className="strategy-offer"><p><b>{t(warMissionNames[o.kind])}</b> · {o.port===null?t(o.enemy):n(ports[o.port].name)} · {fmt(o.goal)}<br/><small>{missionText[o.kind]} {fmt(o.reward)} D</small></p>
+     <div className="strategy-actions">{order(l('accept'),{kind:'warMission',work:'accept',mission:o.id},warOpen.filter(x=>!x.claimed&&x.expires>g.month).length>=6?l('limit')+' · 6':'')}</div></div>)}
+    {warOpen.map(x=><div key={x.id} className="strategy-offer"><p><b>{t(warMissionNames[x.kind])}</b> · {x.port===null?t(x.enemy):n(ports[x.port].name)} · {fmt(x.progress)} / {fmt(x.goal)}<br/><small>{missionText[x.kind]}</small></p>
+     <progress max={x.goal} value={x.progress} aria-label={t('국가 임무 진행률')}/><p>{m('보상 {0} D · 기한 {1}개월',[fmt(x.reward),x.expires])}</p>
+     {order(t(x.claimed?'수령 완료':x.expires<=g.month?'기한 만료':'국가 임무 보상 수령'),{kind:'warMission',work:'claim',mission:x.id},x.claimed?t('수령 완료'):x.expires<=g.month?t('기한 만료'):x.progress<x.goal?fmt(x.progress)+' / '+fmt(x.goal):money(x.reward))}</div>)}
+   </article>
    {g.missions.filter(x=>x.nation===own).map(x=>{const progress=Math.max(0,strategyMissionProgress(s,x.kind)-x.start);return <article className="strategy-card" key={x.id}>
    <div className="strategy-card-title"><h3>{t(strategyMissionNames[x.kind])}</h3><strong>{fmt(Math.min(progress,x.goal))} / {fmt(x.goal)}</strong></div>
    <progress max={x.goal} value={Math.min(progress,x.goal)} aria-label={t('국가 임무 진행률')}/>

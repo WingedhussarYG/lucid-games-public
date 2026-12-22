@@ -44,7 +44,8 @@ export function independenceIssue(c: Colony, role: Role, relation: Relation | un
 export function leavingSummary(g: GrandStrategy) {
   const own = g.commission.nation;
   return {
-    missions: g.missions.filter(m => m.nation === own && !m.claimed && m.expires > g.month).length,
+    missions: g.missions.filter(m => m.nation === own && !m.claimed && m.expires > g.month).length +
+      (g.warMissions ?? []).filter(m => m.nation === own && !m.claimed && m.expires > g.month).length,
     leases: g.colonies.filter(c => c.nation === own).map(c => ({port:c.port, months:Math.max(0, c.leaseUntil - g.month)})),
     opponents: g.wars.filter(w => w.a === own || w.b === own).map(w => w.a === own ? w.b : w.a)
   };

@@ -353,3 +353,20 @@ html, body, button, input, select, textarea, pre, code { font-family: "Lucid Not
 .port-finder-results span,.port-finder-results small{font-size:12px;overflow-wrap:anywhere}
 .port-pick{display:grid;align-content:start;min-width:0}
 .port-pick .port-finder{margin-bottom:8px}
+
+/* Grand strategy — world news, offers and wartime missions. */
+.strategy-news .strategy-card-title{flex-wrap:wrap;gap:8px 16px}
+.strategy-news .strategy-card-title label{display:flex;align-items:center;gap:8px;margin:0;font-size:13px}
+.strategy-news .strategy-card-title select{width:auto}
+.strategy-news ul{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px}
+.strategy-news li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:7px 10px;border-left:3px solid #56757c;background:#0b252f;overflow-wrap:anywhere}
+.strategy-news li[data-kind=war],.strategy-news li[data-kind=join],.strategy-news li[data-kind=occupation]{border-left-color:#ff6b64}
+.strategy-news li[data-kind=alliance],.strategy-news li[data-kind=trade],.strategy-news li[data-kind=peace]{border-left-color:#7fc8a0}
+.strategy-news li[data-kind=tension],.strategy-news li[data-kind=break],.strategy-news li[data-kind=refuse]{border-left-color:#e0a84f}
+.strategy-news li b{font-size:12px;padding:1px 7px;border:1px solid #cba55f;border-radius:9px;color:#ffda94}
+.strategy-news h3{font-size:14px;margin:12px 0 6px}
+.strategy-count{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:10px;background:#c9493f;color:#fff;font-size:12px;line-height:20px;text-align:center}
+.strategy-offer{display:grid;gap:6px;padding:10px 0;border-top:1px solid #56757c66}
+.strategy-offers{border-color:#d9b46e88}
+.strategy-note{font-size:13px;line-height:1.55;color:#b0cdd0;margin:0 0 14px}
+.strategy-warning ul{margin:4px 0 0;padding-left:18px;list-style:disc}

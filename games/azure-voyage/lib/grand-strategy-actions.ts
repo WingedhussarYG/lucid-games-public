@@ -8,8 +8,10 @@ import {minimumCrew} from './ships.ts';
 import {crewCount,storeDividend} from './economy.ts';
 import {addLot} from './trade.ts';
 import {oceanRoute,portAnchorage} from './sea-route.ts';
-import {strategyOf,strategyRoles,strategyRoleNames,strategyPolicyNames,canRule,PLAYER_STATE,type GrandStrategy,type StrategyOffice} from './grand-strategy-state.ts';
+import {strategyOf,strategyIntensities,strategyRoles,strategyRoleNames,strategyPolicyNames,canRule,PLAYER_STATE,type GrandStrategy,type StrategyOffice} from './grand-strategy-state.ts';
 import {strategyWar,strategyRelation,strategyEntryRestriction} from './grand-strategy-effects.ts';
+import {answerProposal} from './strategy-world.ts';
+import {acceptWarMission,claimWarMission} from './strategy-missions.ts';
 import {createGrandStrategy,advanceGrandStrategy,strategicEvent,strategicNation,relationFor,beginStrategyWar,endStrategyWar,clamp,strategyMissionProgress} from './grand-strategy.ts';
 
 const id=z.string().min(1).max(60),port=z.number().int().min(0).max(ports.length-1),cash=z.number().int().min(1).max(1e8);
@@ -25,7 +27,10 @@ export const strategyCommandSchema=z.discriminatedUnion('kind',[
  z.object({kind:z.literal('colony'),port,work:z.enum(['advance','supply','renew'])}),z.object({kind:z.literal('independence'),port}),
  z.object({kind:z.literal('companyCreate'),fleetId:id,from:port,to:port,good:z.number().int().min(0).max(products.length-1),capital:cash}),
  z.object({kind:z.literal('companyManage'),company:id,work:z.enum(['recall','resume','unload','close','fund','withdraw']),amount:cash.optional()}),
- z.object({kind:z.literal('mission'),work:z.enum(['accept','claim']),mission:id})
+ z.object({kind:z.literal('mission'),work:z.enum(['accept','claim']),mission:id}),
+ z.object({kind:z.literal('warMission'),work:z.enum(['accept','claim']),mission:id}),
+ z.object({kind:z.literal('proposal'),proposal:id,accept:z.boolean()}),
+ z.object({kind:z.literal('intensity'),level:z.enum(strategyIntensities)})
 ]);
 export type StrategyCommand=z.infer<typeof strategyCommandSchema>;
 function spendNational(g:GrandStrategy,cost:number){const n=g.nations.find(n=>n.id===g.commission.nation)!;if(n.treasury<cost)throw Error('국고가 부족합니다.');n.treasury-=cost;return n;}
@@ -120,5 +125,11 @@ export function grandStrategyAction(s:Game,input:unknown,now:number){
   if(a.work==='accept'){const kind=a.mission;if(!['trade','explore','escort','develop'].includes(kind)||g.missions.some(m=>m.nation===own&&m.kind===kind&&!m.claimed&&m.expires>g.month))throw Error('진행 중인 국가 임무를 확인하세요.');g.missions=g.missions.filter(m=>!m.claimed&&m.expires>g.month);if(g.missions.length>=12)throw Error('진행 중인 국가 임무를 먼저 완료하세요.');const goal=kind==='trade'?50000:kind==='explore'?3:kind==='escort'?2:2;g.missions.push({id:`mission-${own}-${kind}-${g.month}`,nation:own,kind:kind as GrandStrategy['missions'][number]['kind'],start:strategyMissionProgress(s,kind),goal,reward:25000,expires:g.month+12,claimed:false});return '국가 임무를 수락했습니다. 12개월 안에 목표를 달성하세요.';}
   const m=g.missions.find(m=>m.id===a.mission);if(!m||m.nation!==own||m.claimed||m.expires<=g.month||strategyMissionProgress(s,m.kind)-m.start<m.goal)throw Error('국가 임무의 목표·기한·보상 수령 여부를 확인하세요.');spendNational(g,m.reward);m.claimed=true;s.gold=Math.min(9e12,s.gold+m.reward);s.fame=Math.min(1e9,s.fame+100);s.royalMerit=Math.min(1e9,s.royalMerit+100);return '국가 임무 완료. 국고에서 보상금을 지급하고 명성과 공적을 높였습니다.';
  }
+ if(a.kind==='warMission'){
+  if(a.work==='accept'){acceptWarMission(s,g,a.mission);return '전시 임무를 수락했습니다. 12개월 안에 목표를 달성하세요.';}
+  claimWarMission(s,g,a.mission);return '국가 임무 완료. 국고에서 보상금을 지급하고 명성과 공적을 높였습니다.';
+ }
+ if(a.kind==='proposal'){requireRole(g,'minister');answerProposal(g,a.proposal,a.accept);return a.accept?'제안을 받아들였습니다.':'제안을 거절했습니다.';}
+ if(a.kind==='intensity'){g.intensity=a.level;return '국제 정세의 활발함을 바꿨습니다.';}
  throw Error('알 수 없는 국가 명령입니다.');
 }
