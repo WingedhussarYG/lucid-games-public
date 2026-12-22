@@ -1,0 +1,32 @@
+name: Azure Voyage release validation
+on:
+  push:
+    branches: [verify/azure-strategy-20261222]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Reproduce current portable build for save compatibility checks
+        run: |
+          set -eu
+          cd games/azure-voyage
+          if [ -f package-lock.json ]; then npm ci --legacy-peer-deps --no-audit --no-fund; else npm install --legacy-peer-deps --no-audit --no-fund; fi
+          npm install --prefix "$RUNNER_TEMP/buildtools" esbuild@0.27.4 --no-fund --no-audit
+          PORTABLE_ESBUILD="$RUNNER_TEMP/buildtools/node_modules/esbuild" node portable/build.mjs
+          mkdir -p "$RUNNER_TEMP/baseline/www"
+          cp -r portable-build/{*.mjs,config.json,migrations} "$RUNNER_TEMP/baseline/"
+          cp -r portable-build/www/{index.html,_portable} "$RUNNER_TEMP/baseline/www/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: azure-public-baseline
+          path: ${{ runner.temp }}/baseline/
+          retention-days: 1
