@@ -16,7 +16,7 @@ export function checkBattleRecord(c:BattleConfig,a:Record<string,any>){
   demand(['throttle','turn','x','y'].every(k=>Number.isFinite(ev[k])),'좌표를 확인하십시오.');
   demand(Math.abs(ev.throttle)<=1&&Math.abs(ev.turn)<=1&&ev.x>=-100&&ev.x<=2500&&ev.y>=-100&&ev.y<=1700,'조작 범위를 확인하십시오.');
   demand((c.engineVersion===2?[0,1,2,3,4]:[0,1]).includes(ev.weapon)&&(c.engineVersion===2?[0,1,2,3,4]:[0,1,2,3]).includes(ev.ability)&&['AP','HE'].includes(ev.ammo)&&typeof ev.fire==='boolean'&&typeof ev.auto==='boolean','무장 기록을 확인하십시오.');
-  if(c.engineVersion===2)demand(typeof ev.autopilot==='boolean'&&Number.isInteger(ev.autoMask)&&ev.autoMask>=0&&ev.autoMask<=31&&Number.isInteger(ev.focus)&&ev.focus>=-1&&ev.focus<20,'자동 조작 기록을 확인하십시오.');
+  if(c.engineVersion===2)demand(typeof ev.autopilot==='boolean'&&Number.isInteger(ev.autoMask)&&ev.autoMask>=0&&ev.autoMask<=31&&Number.isInteger(ev.focus)&&ev.focus>=-1&&ev.focus<20&&(ev.retreat===undefined||typeof ev.retreat==='boolean'),'자동 조작 기록을 확인하십시오.');
  }
  demand(Date.now()-c.startedAt>=a.ticks*100-5000,'전투 기록이 아직 완료되지 않았습니다.');
 }

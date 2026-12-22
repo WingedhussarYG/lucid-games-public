@@ -3,14 +3,15 @@ import {hasHullPhysics,integrateHulls,avoidTraffic,hullInWater} from './ship-col
 import {hasWeapon,primaryWeapon,weaponRange,WEAPON_NAMES,type WeaponId} from './systems';
 import {battleMap,capturePoints,terrainContains,type Ship,type SeaMap} from './naval';
 export const WORLD={w:2400,h:1600}; export const DT=.1; export const MAX_TICKS=3000;
-export type Input={t:number;throttle:number;turn:number;x:number;y:number;fire:boolean;weapon:WeaponId;ammo:'AP'|'HE';ability:0|1|2|3|4;auto:boolean;autopilot:boolean;autoMask:number;focus:number};
-export type BattleConfig={officerIds?:string[];engineVersion?:2;commandVersion?:2;physicsVersion?:1|2;terrainVersion?:2;id:string;seed:number;mapId:string;difficulty:number;era:string;ships:Ship[];aa:number;shipAa?:number[];startedAt:number;sandbox:boolean;mode?:'raid'|'pvp';allyCount?:number;bossId?:string;raidWeek?:number;viewUnit?:number};
+export type Input={t:number;throttle:number;turn:number;x:number;y:number;fire:boolean;weapon:WeaponId;ammo:'AP'|'HE';ability:0|1|2|3|4;auto:boolean;autopilot:boolean;autoMask:number;focus:number;retreat?:boolean};
+export type CampaignBattle={id:string;zone:string;mission:'decisive'|'landing'|'convoy';missionTeam?:0|1;late?:Record<number,number>};
+export type BattleConfig={officerIds?:string[];engineVersion?:2;commandVersion?:2;physicsVersion?:1|2;terrainVersion?:2;id:string;seed:number;mapId:string;difficulty:number;era:string;ships:Ship[];aa:number;shipAa?:number[];startedAt:number;sandbox:boolean;mode?:'raid'|'pvp'|'campaign';startHp?:number[];campaign?:CampaignBattle;allyCount?:number;bossId?:string;raidWeek?:number;viewUnit?:number};
 export type Unit={id:number;ship:Ship;team:0|1;x:number;y:number;angle:number;speed:number;hp:number;cooldowns:number[];boost:number;boostCd:number;burnOwner:number;burn:number;smoke:number;sub:number;repair:number;repairs:number;abilityCd:number;deadAt:number;path:{x:number;y:number}[];target:number;damage:number;kills:number;aa:number;commandFocus?:number;commandRange?:number;nav?:NavigationState};
 export type Projectile={id:number;x:number;y:number;fromX:number;fromY:number;tx:number;ty:number;angle:number;team:number;owner:number;damage:number;weapon:WeaponId;kind:'shell'|'torpedo'|'plane'|'missile';ammo:'AP'|'HE';life:number;total:number;target:number;speed:number};
 export type Fx={x:number;y:number;age:number;kind:'hit'|'splash'|'sink'|'muzzle'|'collision';size:number};
 export type Zone={x:number;y:number;owner:number;progress:number;capture:number};
 export type KillEvent={id:number;tick:number;attacker:{id:number;name:string;team:0|1;classId:Ship['classId']};victim:{id:number;name:string;team:0|1;classId:Ship['classId']};weapon:string};
-export type Sim={config:BattleConfig;tick:number;rng:number;map:SeaMap;units:Unit[];shots:Projectile[];effects:Fx[];zones:Zone[];score:[number,number];result:null|'victory'|'defeat'|'draw';shotId:number;log:KillEvent[];grid:boolean[];sightTick:number;sight:Map<number,boolean>};
+export type Sim={config:BattleConfig;tick:number;rng:number;map:SeaMap;units:Unit[];shots:Projectile[];effects:Fx[];zones:Zone[];score:[number,number];result:null|'victory'|'defeat'|'draw';shotId:number;log:KillEvent[];grid:boolean[];sightTick:number;sight:Map<number,boolean>;retreatAt?:number;landing?:number;foeRetreatAt?:number;admirals?:number[];signals?:{tick:number;kind:'focus'|'withdraw'|'reinforce';team:0|1;name?:string;count?:number}[]};
 const clamp=(x:number,a:number,b:number)=>Math.max(a,Math.min(b,x));
 const dist=(a:{x:number;y:number},b:{x:number;y:number})=>Math.hypot(a.x-b.x,a.y-b.y);
 const angleDiff=(a:number,b:number)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
@@ -24,7 +25,7 @@ function pathTo(s:Sim,u:Unit,target:{x:number;y:number}){const sx=clamp(Math.flo
 export function createSim(config:BattleConfig):Sim{const map=battleMap(config.mapId,config.terrainVersion);const s:Sim={config,tick:0,rng:config.seed,map,units:[],shots:[],effects:[],zones:capturePoints(map).map(z=>({...z,owner:-1,progress:0,capture:-1})),score:[300,300],result:null,shotId:0,log:[],grid:[],sightTick:-1,sight:new Map()};
  for(let y=0;y<GY;y++)for(let x=0;x<GX;x++)s.grid.push(onLand(map,(x+.5)*CELL,(y+.5)*CELL,35));
  const allies=config.allyCount??10;
- config.ships.forEach((ship,i)=>{const team=i<allies?0:1;const count=team?config.ships.length-allies:allies,k=team?i-allies:i;s.units.push({id:i,ship,team,x:team?2220:180,y:!config.allyCount?140+k*142:count===1?800:140+k*1280/(count-1),angle:team?Math.PI:0,speed:0,hp:ship.hp,cooldowns:[1+(k%3)*.5,1,5,5,2],boost:0,boostCd:0,burnOwner:-1,burn:0,smoke:0,sub:0,repair:0,repairs:3,abilityCd:0,deadAt:0,path:[],target:-1,damage:0,kills:0,aa:config.shipAa?.[i]??(i===0?config.aa:0)});});if(hasHullPhysics(config.physicsVersion)){for(const u of s.units){if(hullInWater(s.map,u))continue;const origin={x:u.x,y:u.y};let found=false;for(let r=8;r<=200&&!found;r+=8)for(let a=0;a<16;a++){const pose={x:origin.x+Math.cos(a*Math.PI/8)*r,y:origin.y+Math.sin(a*Math.PI/8)*r,angle:u.angle};if(hullInWater(s.map,u,pose)){Object.assign(u,pose);found=true;break;}}}}return s;}
+ config.ships.forEach((ship,i)=>{const team=i<allies?0:1;const count=team?config.ships.length-allies:allies,k=team?i-allies:i;s.units.push({id:i,ship,team,x:team?2220:180,y:!config.allyCount?140+k*142:count===1?800:140+k*1280/(count-1),angle:team?Math.PI:0,speed:0,hp:config.campaign?.late?.[i]?0:config.startHp?Math.max(1,Math.round(ship.hp*(config.startHp[i]??1))):ship.hp,cooldowns:[1+(k%3)*.5,1,5,5,2],boost:0,boostCd:0,burnOwner:-1,burn:0,smoke:0,sub:0,repair:0,repairs:3,abilityCd:0,deadAt:0,path:[],target:-1,damage:0,kills:0,aa:config.shipAa?.[i]??(i===0?config.aa:0)});});if(hasHullPhysics(config.physicsVersion)){for(const u of s.units){if(hullInWater(s.map,u))continue;const origin={x:u.x,y:u.y};let found=false;for(let r=8;r<=200&&!found;r+=8)for(let a=0;a<16;a++){const pose={x:origin.x+Math.cos(a*Math.PI/8)*r,y:origin.y+Math.sin(a*Math.PI/8)*r,angle:u.angle};if(hullInWater(s.map,u,pose)){Object.assign(u,pose);found=true;break;}}}}return s;}
 function damage(s:Sim,target:Unit,amount:number,owner:number,fire=false,weapon='주포',effect=true){
  if(target.hp<=0)return;const shooter=s.units[owner];if(!shooter)return;
  const immortal=s.config.mode==='raid'&&target.team===1;
@@ -61,9 +62,48 @@ function ability(s:Sim,u:Unit,n:number){if(n===4&&u.boostCd<=0){u.boost=12;u.boo
 function move(s:Sim,u:Unit,throttle:number,turn:number,autopilot=false){const handling=u.ship.classId==='BB'||u.ship.classId==='CV'?.34:.63;u.angle+=turn*handling*DT;const desired=u.ship.speed*throttle*(u.boost>0?1.35+(u.ship.gear?.boost||1)-1:1);u.speed+=(desired-u.speed)*DT*(autopilot&&(desired*u.speed<0||Math.abs(desired)<Math.abs(u.speed))?1.8:.45);const nx=u.x+Math.cos(u.angle)*u.speed*DT,ny=u.y+Math.sin(u.angle)*u.speed*DT;if(s.config.physicsVersion===2){u.x=nx;u.y=ny;return;}if(nx>28&&nx<WORLD.w-28&&ny>28&&ny<WORLD.h-28&&!onLand(s.map,nx,ny,18)){u.x=nx;u.y=ny;}else{u.speed*=.3;if(u.id!==0)u.angle+=DT*1.5;}}
 function acquire(s:Sim,u:Unit,focus=-1){
  const enemies=s.units.filter(t=>t.hp>0&&t.team!==u.team&&visible(s,t,u.team));
+ if(s.config.mode==='campaign'&&s.config.campaign?.missionTeam===1-u.team&&focus<0){const prize=enemies.filter(isTransport).sort((a,b)=>dist(a,u)-dist(b,u))[0];if(prize&&dist(prize,u)<u.ship.range*1.1)return prize;}
+ const called=s.admirals?.[u.team]??-1;if(focus<0&&called>=0){const t=s.units[called];if(t.hp>0&&enemies.includes(t)&&dist(t,u)<=u.ship.range)return t;}
  return enemies.find(t=>t.id===focus)||enemies.sort((a,b)=>(dist(a,u)+(s.config.difficulty>=4?a.hp/a.ship.hp*150:0))-(dist(b,u)+(s.config.difficulty>=4?b.hp/b.ship.hp*150:0)))[0];
 }
+export const RETREAT_TICKS=150,CONVOY_TICKS=2100,LANDING_SECONDS=30,LANDING_WAIT=500;
+export const isTransport=(u:{ship:Ship})=>u.ship.id.startsWith('transport-');
+const fighting=(s:Sim,team:number)=>s.units.filter(u=>u.team===team&&u.hp>0&&!isTransport(u));
+const weight=(u:Unit)=>Math.sqrt(u.hp*Math.max(1,u.ship.damage));
+const signal=(s:Sim,kind:'focus'|'withdraw'|'reinforce',team:0|1,extra:{name?:string;count?:number}={})=>{s.signals=[{tick:s.tick,kind,team,...extra},...(s.signals||[])].slice(0,6);};
+/** Fleet-level command in campaign battles. Both admirals concentrate fire, call in
+ * reserves, and the enemy breaks off a lost action to save its remaining ships. */
+function commandFleets(s:Sim){
+ const battle=s.config.campaign;if(!battle)return;
+ for(const team of [0,1] as const){
+  const due=s.units.filter(u=>u.team===team&&battle.late?.[u.id]===s.tick);
+  if(due.length){due.forEach(u=>{u.hp=Math.max(1,Math.round(u.ship.hp*(s.config.startHp?.[u.id]??1)));});signal(s,'reinforce',team,{count:due.length});}
+ }
+ if(s.tick%60)return;
+ s.admirals=[0,1].map(team=>{
+  const own=fighting(s,team),seen=s.units.filter(t=>t.team!==team&&t.hp>0&&visible(s,t,team as 0|1));
+  const best=seen.map(t=>({t,score:own.filter(u=>dist(u,t)<=u.ship.range).length*(1.6-t.hp/t.ship.hp)*(isTransport(t)?1.4:1)})).sort((a,b)=>b.score-a.score||a.t.id-b.t.id)[0];
+  if(!best||best.score<1)return -1;
+  if(team===1&&s.admirals?.[1]!==best.t.id&&best.t.id===0)signal(s,'focus',1,{name:best.t.ship.name});
+  return best.t.id;
+ });
+ if(s.foeRetreatAt===undefined&&s.tick>=600&&battle.missionTeam!==1&&!Object.entries(battle.late||{}).some(([id,at])=>s.units[+id].team===1&&at>s.tick)){
+  const mine=fighting(s,0).reduce((n,u)=>n+weight(u),0),foe=fighting(s,1);
+  if(foe.length&&foe.length<=4&&foe.reduce((n,u)=>n+weight(u),0)<mine*.3){s.foeRetreatAt=s.tick;signal(s,'withdraw',1,{count:foe.length});}
+ }
+}
+/** Fixed sailing orders in a campaign battle: withdrawal, convoy stations and landing beaches. */
+function sailingOrder(s:Sim,u:Unit){
+ if(s.config.mode!=='campaign')return;
+ if(s.retreatAt!==undefined&&u.team===0)return {x:70,y:u.y};
+ if(s.foeRetreatAt!==undefined&&u.team===1)return {x:WORLD.w-70,y:u.y};
+ if(!isTransport(u))return;
+ const index=s.units.filter(v=>v.team===u.team&&isTransport(v)).indexOf(u);
+ if(s.config.campaign?.mission==='landing'){if(s.tick<LANDING_WAIT)return {x:u.team?2220:180,y:500+index*300};const z=s.zones[1];return {x:z.x+(index-1)*70*(u.team?-1:1),y:z.y+(index-1)*90};}
+ return {x:u.team?2080:320,y:Math.floor(s.tick/900)%2?1150-index*150:450+index*150};
+}
 function navigate(s:Sim,u:Unit,target?:Unit){
+ const order=sailingOrder(s,u);if(order){const control=navigateFleet(s,u,undefined,order);move(s,u,control.throttle,control.turn,true);return;}
  if(s.config.physicsVersion===2){const control=navigateFleet(s,u,target);move(s,u,control.throttle,control.turn,true);return;}
  let goal:{x:number;y:number}=s.zones[(u.id+Math.floor(s.tick/850))%3];
  if(target&&dist(target,u)<u.ship.range*.82)goal={x:clamp(target.x+Math.cos(target.angle+Math.PI/2)*220,60,2340),y:clamp(target.y+Math.sin(target.angle+Math.PI/2)*220,60,1540)};
@@ -77,7 +117,7 @@ function fireAt(s:Sim,u:Unit,t:Unit,w:WeaponId,ammo:'AP'|'HE',skill=1){
  const speed=w===2?115:w===3?255:w===4?165:w===1?520:440,eta=dist(t,u)/speed,lead=w>=3?0:.35+skill*.55;
  shoot(s,u,t.x+Math.cos(t.angle)*t.speed*eta*lead,t.y+Math.sin(t.angle)*t.speed*eta*lead,w,ammo,skill);
 }
-export function step(s:Sim,input:Input,controls?:Record<number,Input>){if(s.result)return;s.tick++;const diff=s.config.difficulty;const physics=hasHullPhysics(s.config.physicsVersion),before=physics?s.units.map(u=>({x:u.x,y:u.y,angle:u.angle})):[],firstShot=s.shotId;
+export function step(s:Sim,input:Input,controls?:Record<number,Input>){if(s.result)return;s.tick++;const diff=s.config.difficulty;if(input.retreat&&s.config.mode==='campaign'&&s.retreatAt===undefined&&s.units[0].hp>0)s.retreatAt=s.tick;if(s.config.mode==='campaign')commandFleets(s);const physics=hasHullPhysics(s.config.physicsVersion),before=physics?s.units.map(u=>({x:u.x,y:u.y,angle:u.angle})):[],firstShot=s.shotId;
  for(const u of s.units){if(u.hp<=0)continue;
  u.cooldowns=u.cooldowns.map(c=>Math.max(0,c-DT));u.boost=Math.max(0,u.boost-DT);u.boostCd=Math.max(0,u.boostCd-DT);u.smoke=Math.max(0,u.smoke-DT);u.sub=Math.max(0,u.sub-DT);u.abilityCd=Math.max(0,u.abilityCd-DT);
  if(u.burn>0){u.burn-=DT;damage(s,u,u.ship.hp*.0015*DT,u.burnOwner,false,'화재',false);if(u.hp<=0)continue;}
@@ -94,7 +134,7 @@ export function step(s:Sim,input:Input,controls?:Record<number,Input>){if(s.resu
  const target=priority?(visible(s,priority,u.team)?priority:undefined):acquire(s,u,command?.focus??-1);u.target=priority?.id??target?.id??-1;
  if(command){const input=command;
  if(input.ability)ability(s,u,input.ability);
- if(input.autopilot)navigate(s,u,target);else move(s,u,input.throttle,input.turn);
+ if(input.autopilot||s.retreatAt!==undefined)navigate(s,u,target);else move(s,u,input.throttle,input.turn);
  const focus=s.units[input.focus],locked=focus&&focus.hp>0&&focus.team!==u.team&&visible(s,focus,u.team)?focus:null;
  if(input.fire){if(locked)fireAt(s,u,locked,input.weapon,input.ammo);else shoot(s,u,input.x,input.y,input.weapon,input.ammo);}
  const mask=(input.auto?31:input.autoMask)|(s.config.commandVersion===2&&input.autopilot&&locked?(1<<input.weapon):0);
@@ -104,7 +144,7 @@ export function step(s:Sim,input:Input,controls?:Record<number,Input>){if(s.resu
  }
  }else{
  const skill=s.config.mode==='pvp'?1:u.team===1?.52+diff*.16:.9;navigate(s,u,target);
- if(target){for(let w=0;w<5;w++)if(hasWeapon(u.ship,w as WeaponId))fireAt(s,u,target,w as WeaponId,rand(s)<.5?'AP':'HE',skill);
+ if(target&&u.ship.damage>0){for(let w=0;w<5;w++)if(hasWeapon(u.ship,w as WeaponId))fireAt(s,u,target,w as WeaponId,rand(s)<.5?'AP':'HE',skill);
  if(u.ship.classId==='SS'&&u.abilityCd<=0&&dist(u,target)<450)ability(s,u,3);}
  if(u.hp<u.ship.hp*.55)ability(s,u,1);if(u.hp<u.ship.hp*.3&&u.abilityCd<=0)ability(s,u,2);
  }
@@ -122,7 +162,24 @@ export function step(s:Sim,input:Input,controls?:Record<number,Input>){if(s.resu
  if(!s.units.some(u=>u.team===0&&u.hp>0)||s.tick>=MAX_TICKS)s.result='defeat';return;
  }
  for(const z of s.zones){const near=s.units.filter(u=>u.hp>0&&u.sub<=0&&dist(u,z)<145);const a=near.some(u=>u.team===0),b=near.some(u=>u.team===1);if(a!==b){const team=a?0:1;if(z.capture!==team){z.capture=team;z.progress=0;}if(z.owner!==team){z.progress+=DT;if(z.progress>=10){z.owner=team;z.progress=0;}}}else if(!a&&!b)z.progress=Math.max(0,z.progress-DT*.4);if(z.owner!==-1)s.score[z.owner as 0|1]+=DT*1.15;}
+ if(s.retreatAt!==undefined&&s.tick-s.retreatAt>=RETREAT_TICKS){s.result='defeat';return;}
+ if(s.foeRetreatAt!==undefined&&s.tick-s.foeRetreatAt>=RETREAT_TICKS&&s.units.some(u=>u.team===0&&u.hp>0)){s.result='victory';return;}
+ const mission=s.config.mode==='campaign'?s.config.campaign:undefined;
+ if(mission?.missionTeam!==undefined&&mission.mission!=='decisive'){missionResult(s,mission.mission,mission.missionTeam);return;}
  const alive=[s.units.filter(u=>u.team===0&&u.hp>0).length,s.units.filter(u=>u.team===1&&u.hp>0).length];if(!alive[1]||s.score[0]>=1000)s.result='victory';else if(!alive[0]||s.score[1]>=1000)s.result='defeat';else if(s.tick>=MAX_TICKS){if(Math.abs(s.score[0]-s.score[1])<1)s.result=alive[0]===alive[1]?'draw':alive[0]>alive[1]?'victory':'defeat';else s.result=s.score[0]>s.score[1]?'victory':'defeat';}
+}
+/** Convoy: keep most transports afloat until the relief arrives. Landing: hold them off the middle beach. */
+function missionResult(s:Sim,mission:'landing'|'convoy',team:0|1){
+ const transports=s.units.filter(u=>u.team===team&&isTransport(u)),afloat=transports.filter(u=>u.hp>0),raiders=s.units.some(u=>u.team!==team&&u.hp>0);
+ const end=(winner:number)=>{s.result=winner===0?'victory':'defeat';};
+ if(mission==='landing'){
+  const beach=s.zones[1];if(afloat.some(u=>dist(u,beach)<190))s.landing=(s.landing||0)+DT;
+  if(!raiders||(s.landing||0)>=LANDING_SECONDS)return end(team);
+  if(!afloat.length||s.tick>=MAX_TICKS)return end(1-team);return;
+ }
+ if(!raiders)return end(team);
+ if(afloat.length*2<transports.length)return end(1-team);
+ if(s.tick>=CONVOY_TICKS)end(team);
 }
 export const neutralInput=():Input=>({t:0,throttle:0,turn:0,x:1200,y:800,fire:false,weapon:0,ammo:'AP',ability:0,auto:false,autopilot:false,autoMask:2,focus:-1});
 export function replay(config:BattleConfig,events:Input[],ticks:number){const s=createSim(config);let idx=0,input=neutralInput();for(let i=0;i<ticks&&!s.result;i++){while(idx<events.length&&events[idx].t<=i)input=events[idx++];step(s,input);input={...input,ability:0};}return s;}

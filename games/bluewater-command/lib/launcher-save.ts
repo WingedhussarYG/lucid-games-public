@@ -4,6 +4,7 @@ import { identity } from './store.server';
 import { CATALOG } from './catalog.server';
 import { freshState, type GameState } from './state';
 import { ledger } from './operations';
+import { campaignSlot } from './campaign';
 import { normalizeProgress } from './progress';
 import { validatePortableState } from './portable-save-validate';
 import { checkMode, checkRevision, commit, modeId, requireUser, valid, ImportError, type ImportRequest } from './launcher-save-common';
@@ -45,6 +46,9 @@ export async function importSave(input: ImportRequest) {
     ledger(candidate); ledger(old);
     if (sandbox) candidate.operations!.normal = old.operations!.normal;
     else candidate.operations!.sandbox = old.operations!.sandbox;
+    campaignSlot(candidate); campaignSlot(old);
+    if (sandbox) candidate.campaigns!.normal = old.campaigns!.normal;
+    else candidate.campaigns!.sandbox = old.campaigns!.sandbox;
     return normalizeProgress(candidate,CATALOG);
   });
   const next = (row?.revision??0)+1, body = JSON.stringify(state), stamp = Date.now();

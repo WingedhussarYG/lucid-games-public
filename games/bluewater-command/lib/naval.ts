@@ -1,4 +1,5 @@
 import {OFFICERS} from './officers';
+import {CAMPAIGN_MAPS} from './campaign-data';
 export {OFFICERS} from './officers';
 export type {Officer} from './officers';
 import {equipmentShip} from './equipment';
@@ -35,7 +36,9 @@ const TERRAIN_UPDATES:Record<string,Partial<SeaMap>>={
  caribbean:{terrain:'외딴 섬',description:'전장 한가운데 솟은 외딴 섬. 북쪽 거점을 선점하거나 남쪽 바다로 돌아 적 전대의 측면을 노리십시오.',islands:islands([[1200,800,245,300,-.32]]),captureZones:[{x:780,y:800},{x:1200,y:270},{x:1620,y:800}]}
 };
 export const MAPS:SeaMap[]=LEGACY_MAPS.map(map=>({...map,terrain:map.id==='tsushima'?'다중 항로':'군도',...TERRAIN_UPDATES[map.id]}));
-export function battleMap(mapId:string,terrainVersion?:number){const maps=terrainVersion===TERRAIN_VERSION?MAPS:LEGACY_MAPS;return maps.find(m=>m.id===mapId)||maps[0];}
+/** Every chart a battle can use. Campaign waters stay out of the ordinary battle picker and raid rotation. */
+export const findMap=(mapId:string)=>MAPS.find(m=>m.id===mapId)||CAMPAIGN_MAPS.find(m=>m.id===mapId)||MAPS[0];
+export function battleMap(mapId:string,terrainVersion?:number){if(terrainVersion===TERRAIN_VERSION)return findMap(mapId);return LEGACY_MAPS.find(m=>m.id===mapId)||LEGACY_MAPS[0];}
 export function terrainContains(map:SeaMap,x:number,y:number,margin=0){return map.islands.some(o=>{const dx=x-o.x,dy=y-o.y,c=Math.cos(o.angle),sn=Math.sin(o.angle);const nx=(dx*c+dy*sn)/(o.rx+margin),ny=(-dx*sn+dy*c)/(o.ry+margin);return Math.hypot(nx,ny)<coastRadius(Math.atan2(ny,nx),o.seed);});}
 export function capturePoints(map:SeaMap){
  const zones=(map.captureZones||[{x:850,y:790},{x:1200,y:700},{x:1560,y:750}]).map(z=>({...z}));

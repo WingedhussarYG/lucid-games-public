@@ -175,8 +175,9 @@ function steer(s:Sim,u:Unit,point:Point,preferred:Control,nav:NavigationState):C
  return best;
 }
 
-export function navigateFleet(s:Sim,u:Unit,target?:Unit):Control{
- const nav=state(s,u),wasHolding=nav.mode==='hold',goal=objective(s,u,target,nav),radius=Math.ceil((hullDimensions(u.ship).length/2+9)/5)*5;
+/** `ordered` replaces the tactical objective: transports and withdrawing ships sail to a fixed point. */
+export function navigateFleet(s:Sim,u:Unit,target?:Unit,ordered?:Point):Control{
+ const nav=state(s,u),wasHolding=nav.mode==='hold',goal=ordered??objective(s,u,target,nav),radius=Math.ceil((hullDimensions(u.ship).length/2+9)/5)*5;
  const firingPosition=target&&distance(u,target)<(u.commandRange||u.ship.range)*.9&&lineWater(s.map,u,target,10);
  if(firingPosition&&distance(u,goal)<100&&nav.recoveryUntil<=s.tick){
   nav.mode='hold';nav.goal=goal;u.path=[goal];nav.planned=s.tick;

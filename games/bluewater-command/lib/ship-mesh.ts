@@ -311,7 +311,7 @@ function build(ship:Ship,detail:Detail):ShipMesh{
    }
    if(ship.classId==='BB'||ship.classId==='CA')for(const side of [-1,1])for(let x=-20;x<9;x+=12){m.oval(x,side*b*.4,1.6,1.35,z,z+1.2,'#8c9d9b',.8,8);m.line([[x,side*b*.4,z+1.3],[x,side*(b*.4+3),z+1.3]],'#c0c8bc',.75);}
   }
-  if(ship.classId==='DD'&&!g.modern&&ship.tier>=13&&ship.english!=='Fletcher')turrets=[{x:32,y:0,size:3.5,barrels:2,facing:0},{x:-25,y:0,size:3.5,barrels:2,facing:Math.PI},{x:-38,y:0,size:3.5,barrels:2,facing:Math.PI}];
+  if(ship.classId==='DD'&&!g.modern&&ship.tier>=13&&!['Fletcher','Z1'].includes(ship.english))turrets=[{x:32,y:0,size:3.5,barrels:2,facing:0},{x:-25,y:0,size:3.5,barrels:2,facing:Math.PI},{x:-38,y:0,size:3.5,barrels:2,facing:Math.PI}];
   if(ship.classId==='CA'&&!g.modern&&ship.tier<9)turrets=[{x:34,y:0,size:3,barrels:1,facing:0},{x:-33,y:0,size:3,barrels:1,facing:Math.PI},...[-1,1].flatMap(side=>[16,-22].map(x=>({x,y:side*b*.37,size:2.4,barrels:1,facing:side*Math.PI/2})))];
   if(detail===2){
    m.line([[bx-2,0,mast[2]-1],[-29,0,z+9]],'#afc3b352',.2);

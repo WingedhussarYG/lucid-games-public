@@ -19,10 +19,15 @@ export function shipModel(s:Ship){
  else if(['Iowa','Yamato','Vittorio Veneto'].includes(n))turrets=[bank(31,0,3),bank(15,0,3),bank(-33,0,3)];
  else if(['Gangut','Dante Alighieri'].includes(n))turrets=[bank(34,0,3),bank(10,0,3),bank(-12,0,3),bank(-35,0,3)];
  else if(['Wyoming','Fusō'].includes(n))turrets=[bank(34),bank(20),bank(2),bank(-12),bank(-28),bank(-41)];
+ else if(n==='Tennessee')turrets=[bank(34,0,3),bank(18,0,3),bank(-23,0,3),bank(-38,0,3)];
+ else if(n==='King George V')turrets=[bank(34,0,4,6.3),bank(17,0,2),bank(-34,0,4,6.3)];
+ else if(n==='Repulse')turrets=[bank(34),bank(19),bank(-36)];
+ else if(n==='Lion')turrets=[bank(34),bank(20),bank(-4),bank(-36)];
+ else if(n==='Seydlitz')turrets=[bank(34),bank(8,-6),bank(-4,6),bank(-24),bank(-38)];
  else if(['Bismarck','Queen Elizabeth','Nagato'].includes(n))turrets=[bank(34),bank(18),bank(-23),bank(-38)];
  else turrets=[bank(34),bank(19),bank(-9),bank(-25),bank(-40)];
- }else if(s.classId==='CA')turrets=s.era==='modern'?[bank(33,0,2,4),bank(-30,0,2,4)]:[bank(34,0,s.tier>12?3:2,4.2),bank(18,0,2,4),bank(-28,0,2,4),...(s.tier>15?[bank(-40,0,2,4)]:[])];
- else if(['DD','FF'].includes(s.classId))turrets=s.era==='modern'?[bank(35,0,1,4)]:[bank(34),bank(17),bank(-22),bank(-37)];
+ }else if(s.classId==='CA')turrets=s.english==='Takao'?[bank(37,0,2,3.9),bank(26,0,2,3.9),bank(15,0,2,3.9),bank(-30,0,2,3.9),bank(-41,0,2,3.9)]:s.english==='Admiral Scheer'?[bank(32,0,3,5),bank(-32,0,3,5)]:s.english==='Cleveland'?[bank(35,0,3,3.8),bank(21,0,3,3.8),bank(-27,0,3,3.8),bank(-40,0,3,3.8)]:s.era==='modern'?[bank(33,0,2,4),bank(-30,0,2,4)]:[bank(34,0,s.tier>12?3:2,4.2),bank(18,0,2,4),bank(-28,0,2,4),...(s.tier>15?[bank(-40,0,2,4)]:[])];
+ else if(['DD','FF'].includes(s.classId))turrets=s.english==='Z1'?[bank(36),bank(22),bank(-10),bank(-27),bank(-40)]:s.era==='modern'?[bank(35,0,1,4)]:[bank(34),bank(17),bank(-22),bank(-37)];
  return {length,beam,turrets,hash};
 }
 function pathHull(c:CanvasRenderingContext2D,b:number,sub=false){
