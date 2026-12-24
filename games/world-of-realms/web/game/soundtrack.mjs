@@ -34,10 +34,11 @@ export function createSoundtrack({base, tag, scenes, music = 1}) {
   document.addEventListener('visibilitychange', visible);
   function level() {
     if (!ac) return;
-    out.music.gain.setTargetAtTime(volume.music * volume.music * 1.5 * music, ac.currentTime, .05);
-    out.voice.gain.setTargetAtTime(volume.voice, ac.currentTime, .03);
+    // At the default faders a line is as loud as the music under it, never louder.
+    out.music.gain.setTargetAtTime(volume.music * volume.music * 1.125 * music, ac.currentTime, .05);
+    out.voice.gain.setTargetAtTime(volume.voice * .57, ac.currentTime, .03);
   }
-  function duck(on) { if (ac) out.duck.gain.setTargetAtTime(on ? .5 : 1, ac.currentTime, on ? .05 : .4); }
+  function duck(on) { if (ac) out.duck.gain.setTargetAtTime(on ? .8 : 1, ac.currentTime, on ? .05 : .4); }
   function fade(seconds) {
     const p = playing;
     if (!p) return;

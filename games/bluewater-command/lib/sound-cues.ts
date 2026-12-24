@@ -2,13 +2,13 @@ import {visible, type BattleConfig, type Sim} from './engine';
 import {pick, soundtrack, type Scene} from './soundtrack';
 
 export const SCENES: Record<string, Scene> = {
- port: {tracks: ['blue-flag', 'blue-chart'], gap: 9, after: 4},
- campaign: {tracks: ['blue-chart', 'blue-flag'], gap: 9, after: 4},
- hunt: {tracks: ['blue-hunt'], gap: 2, fade: 1.5},
- modern: {tracks: ['blue-battle'], gap: .6, fade: 1},
- historical: {tracks: ['blue-battle-ww', 'blue-battle'], gap: .6, fade: 1},
- boss: {tracks: ['blue-giant'], gap: .6, fade: 1},
- deep: {tracks: ['blue-deep'], gap: 1, fade: 1.5},
+ port: {tracks: ['blue-harbor', 'blue-plot'], gap: 6, after: 4, fade: 4},
+ campaign: {tracks: ['blue-plot', 'blue-harbor'], gap: 6, after: 4, fade: 4},
+ hunt: {tracks: ['blue-silence'], gap: 3, fade: 4},
+ modern: {tracks: ['blue-contact', 'blue-bearing'], gap: 2, fade: 4},
+ historical: {tracks: ['blue-convoy', 'blue-bearing'], gap: 2, fade: 4},
+ boss: {tracks: ['blue-leviathan'], gap: 2, fade: 4},
+ deep: {tracks: ['blue-fathom'], gap: 3, fade: 4},
 };
 type Role = 'captain' | 'radar' | 'gunner' | 'weapons' | 'air' | 'officer' | 'damage' | 'lookout' | 'staff';
 const ROLES: Record<string, Record<Role, string>> = {
@@ -33,10 +33,10 @@ function gun(weapon: number) {
   if (!noise || noise.sampleRate !== ac.sampleRate) { noise = ac.createBuffer(1, ac.sampleRate * .6, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3; }
   const src = ac.createBufferSource(), low = ac.createBiquadFilter(), g = ac.createGain();
   src.buffer = noise; low.type = 'lowpass'; low.frequency.setValueAtTime(900 * big + 250, t); low.frequency.exponentialRampToValueAtTime(110, t + .45);
-  g.gain.setValueAtTime(.34 * big, t); g.gain.exponentialRampToValueAtTime(.001, t + .55);
+  g.gain.setValueAtTime(.24 * big, t); g.gain.exponentialRampToValueAtTime(.001, t + .55);
   src.connect(low).connect(g).connect(out); src.start(t);
   const o = ac.createOscillator(), h = ac.createGain();
-  o.frequency.setValueAtTime(96, t); o.frequency.exponentialRampToValueAtTime(30, t + .2); h.gain.setValueAtTime(.3 * big, t); h.gain.exponentialRampToValueAtTime(.001, t + .26);
+  o.frequency.setValueAtTime(96, t); o.frequency.exponentialRampToValueAtTime(30, t + .2); h.gain.setValueAtTime(.21 * big, t); h.gain.exponentialRampToValueAtTime(.001, t + .26);
   o.connect(h).connect(out); o.start(t); o.stop(t + .28);
  });
 }

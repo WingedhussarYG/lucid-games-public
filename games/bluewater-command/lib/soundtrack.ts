@@ -19,6 +19,8 @@ type Line = {key: string; who?: string; level: number; until: number};
 const KEY = 'lucid-sound:v1';
 const BASE = '/audio/';
 export const defaults: Volume = {on: true, music: .6, voice: .9, fx: .7, captions: true};
+// At the default faders a line is as loud as the music under it, never louder. Trims rather than defaults, so that saved faders follow too.
+const TRIM = {music: .75, voice: .24, duck: .8};
 const clamp = (n: unknown, d: number) => typeof n === 'number' && Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : d;
 
 function load(): Volume {
@@ -81,8 +83,8 @@ class Soundtrack {
  private levels(time = .08) {
   if (!this.ac) return;
   // The faders follow loudness, not raw amplitude.
-  const at = this.ac.currentTime, set = (g: GainNode, v: number) => g.gain.setTargetAtTime(this.vol.on ? v * v : 0, at, Math.max(.001, time));
-  set(this.bus.music, this.vol.music); set(this.bus.voice, this.vol.voice); set(this.bus.fx, this.vol.fx);
+  const at = this.ac.currentTime, set = (g: GainNode, v: number, trim = 1) => g.gain.setTargetAtTime(this.vol.on ? v * v * trim : 0, at, Math.max(.001, time));
+  set(this.bus.music, this.vol.music, TRIM.music); set(this.bus.voice, this.vol.voice, TRIM.voice); set(this.bus.fx, this.vol.fx);
  }
 
  get volume() { return this.vol; }
@@ -234,7 +236,7 @@ class Soundtrack {
     if (!pack || !clip || lang !== this.lang) continue;
     const buffer = await ac.decodeAudioData(pack.bytes.slice(clip[0], clip[0] + clip[1])), src = ac.createBufferSource();
     src.buffer = buffer; src.connect(this.bus.voice);
-    this.duck(.42, .12);
+    this.duck(TRIM.duck, .12);
     this.speaking = {src, level: line.level};
     if (clip[2]) this.show({who: line.who, text: clip[2]});
     await new Promise<void>(done => {
