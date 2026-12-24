@@ -1,7 +1,7 @@
 diff --git a/m031_game.go b/m031_game.go
 --- a/m031_game.go
 +++ b/m031_game.go
-@@ -632,6 +632,7 @@
+@@ -632,6 +632,7 @@ type PlayerSetup struct {
  }
  
  type Game struct {
@@ -9,7 +9,7 @@ diff --git a/m031_game.go b/m031_game.go
  	Tac        *TacState // 전술 전투 상태(nil 이면 기존 모드)
  	V17Other   V17OtherWorld
  	cheatView  *V3
-@@ -1160,119 +1161,6 @@
+@@ -1160,119 +1161,6 @@ func (g *Game) refreshStats(p *Player) {
  	}
  }
  
@@ -132,7 +132,19 @@ diff --git a/m031_game.go b/m031_game.go
 diff --git a/m044_mesh.go b/m044_mesh.go
 --- a/m044_mesh.go
 +++ b/m044_mesh.go
-@@ -659,8 +659,19 @@
+@@ -568,8 +568,9 @@ type renderPlan struct {
+ 	ox, oy, dmin, drange float64
+ 	light                V3
+ 	zbuf                 bool
+-	yield                bool // async bake: hand the thread back to the browser between chunks
+-	lod                  bool // low zoom: drop sub-pixel detail faces
++	yield                bool   // async bake: hand the thread back to the browser between chunks
++	pause                func() // web: set while the raster runs in slices of a frame
++	lod                  bool   // low zoom: drop sub-pixel detail faces
+ }
+ 
+ func (p *renderPlan) toScr(q V3) [2]float64 {
+@@ -659,8 +660,19 @@ func finishRender(p *renderPlan, zr *zRaster) *Sprite {
  	if p.shadow {
  
  		sh := ebiten.NewImageWithOptions(image.Rect(0, 0, w, h), &ebiten.NewImageOptions{Unmanaged: true})
@@ -154,84 +166,330 @@ diff --git a/m044_mesh.go b/m044_mesh.go
  		flushS := func() {
  			if len(si) > 0 {
  				sh.DrawTriangles(sv, si, matTex[MatFlat], &ebiten.DrawTrianglesOptions{AntiAlias: true})
+@@ -699,6 +711,7 @@ func finishRender(p *renderPlan, zr *zRaster) *Sprite {
+ 	}
+ 	if zr != nil {
+ 		zbufUpload(big, dep, zr, W2, H2)
++		zr.release()
+ 	} else {
+ 		renderPainter(m, big, dep, toScr, p.light, p.dmin, p.drange)
+ 	}
 diff --git a/m052_mesh_zbuf.go b/m052_mesh_zbuf.go
 --- a/m052_mesh_zbuf.go
 +++ b/m052_mesh_zbuf.go
-@@ -94,6 +94,9 @@
+@@ -61,67 +61,252 @@ type zBufs struct {
+ 	col  []float32
+ 	nrm  []float32
+ 	edge []float32
++	// Keep the corner data contiguous. A fresh model is needed for each
++	// uncached gait phase, so avoid a map slice and allocation per vertex.
++	faces     []zFace
++	verts     []zVert
++	triangles []zTri
++	normals   []V3
++	indices   []int32
++	groups    []normalGroup
++	slots     []int32 // open table from a point to its group + 1
  }
  
- func zSmoothNormals(fs []zFace, crease float64) {
-+	smoothBakeNormals(fs, crease, func() {})
+-var zbPool = sync.Pool{New: func() any { return &zBufs{} }}
+-
+ type zRaster struct {
+ 	pix, dpx []byte
+ }
+ 
++// Sprites of ordinary size are rasterized many times a minute. Keep the
++// working memory of a few of them: a wasm heap never shrinks, so buffers that
++// are thrown away and asked for again only make it grow.
++//
++// A sync.Pool will not do: every collection empties it, and the next picture
++// asks for all of it again.
++const zKeepTotal = 24 << 20 // bytes in all kept sets
++
++var zSpare struct {
++	sync.Mutex
++	bufs []*zBufs
++	pics [][]byte
 +}
-+func smoothBakeNormals(fs []zFace, crease float64, yield func()) {
- 	if crease == 0 {
- 		crease = zCrease
++
++func newRaster(n int) *zRaster {
++	return &zRaster{pix: spareBytes(n * 4), dpx: spareBytes(n * 4)}
++}
++
++func spareBytes(n int) []byte {
++	zSpare.Lock()
++	fit := -1
++	for i, b := range zSpare.pics {
++		if cap(b) >= n && (fit < 0 || cap(b) < cap(zSpare.pics[fit])) {
++			fit = i
++		}
++	}
++	if fit >= 0 {
++		b := zSpare.pics[fit][:n]
++		zSpare.pics = append(zSpare.pics[:fit], zSpare.pics[fit+1:]...)
++		zSpare.Unlock()
++		clear(b)
++		return b
++	}
++	zSpare.Unlock()
++	size := 1 << 16
++	for size < n && size < 1<<20 {
++		size *= 2
++	}
++	return make([]byte, n, max(size, roomFor(n)))
++}
++
++// release takes the finished picture back once it has been uploaded.
++func (z *zRaster) release() {
++	zSpare.Lock()
++	for _, b := range [2][]byte{z.pix, z.dpx} {
++		total := cap(b)
++		for _, o := range zSpare.pics {
++			total += cap(o)
++		}
++		if len(zSpare.pics) < 6 && total <= zKeepTotal/2 {
++			zSpare.pics = append(zSpare.pics, b)
++		}
++	}
++	zSpare.Unlock()
++	z.pix, z.dpx = nil, nil
++}
++
++// takeBufs returns the smallest kept set with room for a picture of n pixels
++// and a model of this many corners, or else the largest one.
++func takeBufs(n, corners int) *zBufs {
++	zSpare.Lock()
++	defer zSpare.Unlock()
++	best, fits := -1, false
++	for i, b := range zSpare.bufs {
++		ok := cap(b.dep) >= n && cap(b.verts) >= corners
++		smaller := best < 0 || cap(b.dep) < cap(zSpare.bufs[best].dep)
++		if best < 0 || ok && (!fits || smaller) || !ok && !fits && !smaller {
++			best, fits = i, ok
++		}
++	}
++	if best < 0 {
++		return &zBufs{}
++	}
++	b := zSpare.bufs[best]
++	zSpare.bufs = append(zSpare.bufs[:best], zSpare.bufs[best+1:]...)
++	return b
++}
++
++// roomFor adds a little, so that the next slightly larger step still fits.
++func roomFor(n int) int { return n + n/8 }
++
+ func (b *zBufs) grow(n int) {
+ 	if cap(b.dep) < n {
+-		b.dep = make([]float32, n)
+-		b.id = make([]int32, n)
+-		b.col = make([]float32, n*4)
+-		b.nrm = make([]float32, n*3)
+-		b.edge = make([]float32, n)
++		c := roomFor(n)
++		b.dep = make([]float32, c)
++		b.id = make([]int32, c)
  	}
-@@ -101,19 +104,47 @@
- 	q := func(p V3) key {
- 		return key{int32(math.Round(p.X * 2e4)), int32(math.Round(p.Y * 2e4)), int32(math.Round(p.Z * 2e4))}
+-	b.dep, b.id, b.col, b.nrm, b.edge = b.dep[:n], b.id[:n], b.col[:n*4], b.nrm[:n*3], b.edge[:n]
++	b.dep, b.id = b.dep[:n], b.id[:n]
+ 	for i := range b.dep {
+ 		b.dep[i] = -1e9
+ 		b.id[i] = 0
+-		b.edge[i] = 0
  	}
--	at := make(map[key][]int32, len(fs)*3)
-+	// Flat links preserve face order, including coincident vertices within a face.
-+	// Quantise once; avoid allocating a growing slice for every distinct point.
++}
++
++// growColor adds what only a picture with see-through parts needs in full.
++func (b *zBufs) growColor(n int) {
++	if cap(b.edge) < n {
++		c := roomFor(n)
++		b.col = make([]float32, c*4)
++		b.nrm = make([]float32, c*3)
++		b.edge = make([]float32, c)
++	}
++	b.col, b.nrm, b.edge = b.col[:n*4], b.nrm[:n*3], b.edge[:n]
++	clear(b.edge)
+ 	clear(b.col)
+ }
+ 
++func (b *zBufs) bytes() int {
++	return cap(b.dep)*8 + cap(b.edge)*32 + cap(b.faces)*184 + cap(b.verts)*160 + cap(b.triangles)*48 + cap(b.normals)*24 + cap(b.indices)*4 + cap(b.slots)*4
++}
++
+ func (b *zBufs) release() {
+-	if cap(b.dep) > 1<<20 {
++	if b.bytes() > zKeepTotal { // buildings
+ 		return
+ 	}
+-	zbPool.Put(b)
++	clear(b.faces[:cap(b.faces)])
++	zSpare.Lock()
++	defer zSpare.Unlock()
++	// The set just used is the most likely to be wanted again: make room for
++	// it by dropping the ones kept longest.
++	zSpare.bufs = append(zSpare.bufs, b)
++	total := 0
++	for i := len(zSpare.bufs) - 1; i >= 0; i-- {
++		if total += zSpare.bufs[i].bytes(); total > zKeepTotal || len(zSpare.bufs)-i > 3 {
++			zSpare.bufs = append([]*zBufs(nil), zSpare.bufs[i+1:]...)
++			break
++		}
++	}
+ }
+ 
+-func zSmoothNormals(fs []zFace, crease float64) {
++type normalPoint struct{ x, y, z int32 }
++type normalGroup struct {
++	at    normalPoint
++	first int32
++}
++
++// The browser runs math.Min, math.Max and math.Round as slow calls, and a sprite
++// needs them millions of times. These give the same results for real numbers.
++func fmin(a, b float64) float64 {
++	if b < a {
++		return b
++	}
++	return a
++}
++func fmax(a, b float64) float64 {
++	if b > a {
++		return b
++	}
++	return a
++}
++func round32(x float64) int32 {
++	t := math.Trunc(x)
++	if d := x - t; d >= .5 {
++		t++
++	} else if d <= -.5 {
++		t--
++	}
++	return int32(t)
++}
++
++func (b *zBufs) smoothNormals(fs []zFace, crease float64, yield func()) {
 +	if len(fs) == 0 {
 +		return
 +	}
-+	total := 0
- 	for i := range fs {
-+		total += len(fs[i].f.P)
-+	}
-+	normals := make([]V3, total)
-+	type link struct{ face, first, next int32 }
-+	links := make([]link, total+1)
-+	tails := make(map[key]int32, len(fs))
-+	cursor := int32(0)
-+	for i := range fs {
-+		yield()
- 		for _, p := range fs[i].f.P {
-+			cursor++
- 			k := q(p)
--			at[k] = append(at[k], int32(i))
--		}
+ 	if crease == 0 {
+ 		crease = zCrease
+ 	}
+-	type key struct{ x, y, z int32 }
+-	q := func(p V3) key {
+-		return key{int32(math.Round(p.X * 2e4)), int32(math.Round(p.Y * 2e4)), int32(math.Round(p.Z * 2e4))}
 -	}
-+			tail := tails[k]
-+			first := cursor
-+			if tail != 0 {
-+				first = links[tail].first
-+				links[tail].next = cursor
-+			}
-+			links[cursor] = link{face: int32(i), first: first}
-+			tails[k] = cursor
-+		}
+-	at := make(map[key][]int32, len(fs)*3)
++	b.groups = b.groups[:0]
++	// Index each shared position once. Walk the corners in reverse when
++	// linking them so floating point accumulation stays in face order.
++	n := 0
+ 	for i := range fs {
+-		for _, p := range fs[i].f.P {
+-			k := q(p)
+-			at[k] = append(at[k], int32(i))
++		n += len(fs[i].f.P)
 +	}
-+	cursor = 0
++	size := 64
++	for size < 2*n {
++		size *= 2
++	}
++	if cap(b.slots) < size {
++		b.slots = make([]int32, size)
++	}
++	slots, mask := b.slots[:size], uint32(size-1)
++	clear(slots)
++	if cap(b.indices) < 3*n {
++		b.indices = make([]int32, 3*roomFor(n))
++	}
++	group, face, next := b.indices[:n], b.indices[n:2*n], b.indices[2*n:3*n]
++	h := n
++	for i := len(fs) - 1; i >= 0; i-- {
++		yield()
++		points := fs[i].f.P
++		for j := len(points) - 1; j >= 0; j-- {
++			h--
++			p := points[j]
++			k := normalPoint{round32(p.X * 2e4), round32(p.Y * 2e4), round32(p.Z * 2e4)}
++			at := uint32(k.x)*0x9e3779b1 ^ uint32(k.y)*0x85ebca6b ^ uint32(k.z)*0xc2b2ae35
++			at ^= at >> 15
++			g := int32(-1)
++			for at &= mask; ; at = (at + 1) & mask {
++				if v := slots[at]; v == 0 {
++					g = int32(len(b.groups))
++					slots[at] = g + 1
++					b.groups = append(b.groups, normalGroup{k, -1})
++					break
++				} else if b.groups[v-1].at == k {
++					g = v - 1
++					break
++				}
++			}
++			group[h], face[h], next[h] = g, int32(i), b.groups[g].first
++			b.groups[g].first = int32(h)
+ 		}
+ 	}
  	for i := range fs {
 +		yield()
  		f := &fs[i]
 -		f.vn = make([]V3, len(f.f.P))
 -		for j, p := range f.f.P {
-+		n := len(f.f.P)
-+		f.vn = normals[:n:n]
-+		normals = normals[n:]
-+		for j := range f.f.P {
-+			cursor++
++		f.vn = b.normals[:len(f.f.P)]
++		b.normals = b.normals[len(f.f.P):]
++		for j := range f.vn {
  			s := V3{}
 -			for _, o := range at[q(p)] {
-+			for at := links[cursor].first; at != 0; at = links[at].next {
-+				o := links[at].face
- 				if fs[o].n.Dot(f.n) >= crease {
- 					s = s.Add(fs[o].n)
+-				if fs[o].n.Dot(f.n) >= crease {
+-					s = s.Add(fs[o].n)
++			for k := b.groups[group[h]].first; k >= 0; k = next[k] {
++				o := fs[face[k]].n
++				if o.Dot(f.n) >= crease {
++					s = s.Add(o)
  				}
-@@ -153,11 +184,16 @@
- 	zb := zbPool.Get().(*zBufs)
- 	defer zb.release()
- 	yield := zYielder(rp.yield)
--	var fs []zFace
-+	count, nv, no, nt := 0, 0, 0, 0
-+	for _, pt := range m.Parts {
-+		count += len(pt.F)
+ 			}
+ 			if s.Len() < 1e-9 {
+ 				s = f.n
+ 			}
+ 			f.vn[j] = s.Norm()
++			h++
+ 		}
+ 	}
+ }
+@@ -150,14 +335,39 @@ func zParallel(n int, fn func(lo, hi int)) {
+ 
+ func zbufRaster(rp *renderPlan) *zRaster {
+ 	m, toScr, W, H, light, dmin, drange := rp.m, rp.toScr, rp.W2, rp.H2, rp.light, rp.dmin, rp.drange
+-	zb := zbPool.Get().(*zBufs)
++	yield := rp.pause
++	if yield == nil {
++		yield = zYielder(rp.yield)
 +	}
-+	fs := make([]zFace, 0, count)
++	nf, nv := 0, 0
++	for _, pt := range m.Parts {
++		nf += len(pt.F)
++		for i := range pt.F {
++			nv += len(pt.F[i].P)
++		}
++	}
++	zb := takeBufs(W*H, nv)
+ 	defer zb.release()
+-	yield := zYielder(rp.yield)
+-	var fs []zFace
++	if cap(zb.faces) < nf {
++		zb.faces = make([]zFace, roomFor(nf))
++	}
++	if cap(zb.normals) < nv {
++		zb.normals = make([]V3, roomFor(nv))
++	}
++	if cap(zb.verts) < nv {
++		zb.verts = make([]zVert, 0, roomFor(nv))
++	}
++	if cap(zb.triangles) < nv-2*nf {
++		zb.triangles = make([]zTri, 0, roomFor(nv-2*nf))
++	}
++	mem := zb.normals[:nv]
++	zb.normals = mem
++	fs := zb.faces[:0]
  	for _, pt := range m.Parts {
  		start := len(fs)
  		detail := rp.lod && pt.Layer >= 2
@@ -240,36 +498,105 @@ diff --git a/m052_mesh_zbuf.go b/m052_mesh_zbuf.go
  			f := &pt.F[i]
  			if len(f.P) < 3 {
  				continue
-@@ -180,17 +216,25 @@
- 			if f.Glow {
- 				mat = MatFlat
- 			}
-+			nv += len(f.P)
-+			if f.Alpha >= 0.99 && f.VA == nil {
-+				no += len(f.P) - 2
-+			} else {
-+				nt += len(f.P) - 2
-+			}
+@@ -183,14 +393,16 @@ func zbufRaster(rp *renderPlan) *zRaster {
  			fs = append(fs, zFace{f: f, n: n, bias: float64(pt.Layer) * zLayerBias, tAx: tAx, bAx: bAx,
  				sc: float64(texN) / matScale[mat], depth: centroid(f.P).Dot(viewDir), opaque: f.Alpha >= 0.99 && f.VA == nil})
  		}
 -		zSmoothNormals(fs[start:], pt.Crease)
-+		smoothBakeNormals(fs[start:], pt.Crease, yield)
++		zb.smoothNormals(fs[start:], pt.Crease, yield)
  	}
  	zb.grow(W * H)
- 	zr := &zRaster{pix: make([]byte, W*H*4), dpx: make([]byte, W*H*4)}
+-	zr := &zRaster{pix: make([]byte, W*H*4), dpx: make([]byte, W*H*4)}
++	zr := newRaster(W * H)
++	zb.normals = mem
  
 -	var vs []zVert
 -	var tris, trans []zTri
-+	vs := make([]zVert, 0, nv)
-+	tris := make([]zTri, 0, no)
-+	trans := make([]zTri, 0, nt)
++	vs, tris := zb.verts[:0], zb.triangles[:0]
++	var trans []zTri
  	for fi := range fs {
 +		yield()
  		zf := &fs[fi]
  		f := zf.f
  		mat := f.M
-@@ -310,6 +354,7 @@
+@@ -221,16 +433,16 @@ func zbufRaster(rp *renderPlan) *zRaster {
+ 				mr: ao * bright * gr, mg: ao * bright * (0.04 + 0.96*gr), mb: ao * bright * (0.12 + 0.88*gr) * gr, a: f.Alpha * va})
+ 		}
+ 		for t := 1; t+1 < len(f.P); t++ {
+-			a, b, c := vs[base], vs[base+int32(t)], vs[base+int32(t)+1]
++			a, b, c := &vs[base], &vs[base+int32(t)], &vs[base+int32(t)+1]
+ 			area := (b.x-a.x)*(c.y-a.y) - (b.y-a.y)*(c.x-a.x)
+ 			if math.Abs(area) < 1e-9 {
+ 				continue
+ 			}
+ 			tr := zTri{a: base, b: base + int32(t), c: base + int32(t) + 1, face: int32(fi), inv: 1 / area,
+-				x0: int32(math.Max(0, math.Floor(math.Min(a.x, math.Min(b.x, c.x))))),
+-				x1: int32(math.Min(float64(W-1), math.Ceil(math.Max(a.x, math.Max(b.x, c.x))))),
+-				y0: int32(math.Max(0, math.Floor(math.Min(a.y, math.Min(b.y, c.y))))),
+-				y1: int32(math.Min(float64(H-1), math.Ceil(math.Max(a.y, math.Max(b.y, c.y)))))}
++				x0: int32(fmax(0, math.Floor(fmin(a.x, fmin(b.x, c.x))))),
++				x1: int32(fmin(float64(W-1), math.Ceil(fmax(a.x, fmax(b.x, c.x))))),
++				y0: int32(fmax(0, math.Floor(fmin(a.y, fmin(b.y, c.y))))),
++				y1: int32(fmin(float64(H-1), math.Ceil(fmax(a.y, fmax(b.y, c.y)))))}
+ 			if tr.x0 > tr.x1 || tr.y0 > tr.y1 {
+ 				continue
+ 			}
+@@ -258,31 +470,23 @@ func zbufRaster(rp *renderPlan) *zRaster {
+ 			}
+ 			a, b, c := &vs[t.a], &vs[t.b], &vs[t.c]
+ 
++			inv := t.inv
++			A := [3]float64{(b.y - c.y) * inv, (c.y - a.y) * inv, (a.y - b.y) * inv}
+ 			for y := y0; y <= y1; y++ {
+ 				py := float64(y) + 0.5
+ 				lo, hi := float64(t.x0), float64(t.x1)+1
++				ay, by, cy := a.y-py, b.y-py, c.y-py
++				B := [3]float64{(b.x*cy - by*c.x) * inv, (c.x*ay - cy*a.x) * inv, (a.x*by - ay*b.x) * inv}
+ 
+ 				ok := true
+-				for k := 0; k < 3 && ok; k++ {
+-					var A, B float64
+-					switch k {
+-					case 0:
+-						A, B = (b.y-c.y)*t.inv, (b.x*(c.y-py)-(b.y-py)*c.x)*t.inv
+-					case 1:
+-						A, B = (c.y-a.y)*t.inv, (c.x*(a.y-py)-(c.y-py)*a.x)*t.inv
+-					default:
+-						A, B = (a.y-b.y)*t.inv, (a.x*(b.y-py)-(a.y-py)*b.x)*t.inv
+-					}
+-
+-					switch {
+-					case A > 1e-12:
+-						lo = math.Max(lo, (-1e-7-B)/A)
+-					case A < -1e-12:
+-						hi = math.Min(hi, (-1e-7-B)/A)
+-					default:
+-						if B < -1e-7 {
+-							ok = false
+-						}
++				for k := range A {
++					if A[k] > 1e-12 {
++						lo = fmax(lo, (-1e-7-B[k])/A[k])
++					} else if A[k] < -1e-12 {
++						hi = fmin(hi, (-1e-7-B[k])/A[k])
++					} else if B[k] < -1e-7 {
++						ok = false
++						break
+ 					}
+ 				}
+ 				if !ok {
+@@ -293,8 +497,8 @@ func zbufRaster(rp *renderPlan) *zRaster {
+ 				row := y * W
+ 				for x := x0; x <= x1; x++ {
+ 					px := float64(x) + 0.5
+-					w0 := ((b.x-px)*(c.y-py) - (b.y-py)*(c.x-px)) * t.inv
+-					w1 := ((c.x-px)*(a.y-py) - (c.y-py)*(a.x-px)) * t.inv
++					w0 := ((b.x-px)*cy - by*(c.x-px)) * inv
++					w1 := ((c.x-px)*ay - cy*(a.x-px)) * inv
+ 					w2 := 1 - w0 - w1
+ 					if w0 < -1e-6 || w1 < -1e-6 || w2 < -1e-6 {
+ 						continue
+@@ -310,6 +514,7 @@ func zbufRaster(rp *renderPlan) *zRaster {
  		}
  	})
  
@@ -277,7 +604,7 @@ diff --git a/m052_mesh_zbuf.go b/m052_mesh_zbuf.go
  	shade := func(t *zTri, w0, w1, w2 float64) (float32, float32, float32, float32, V3) {
  		a, b, c := &vs[t.a], &vs[t.b], &vs[t.c]
  		zf := &fs[t.face]
-@@ -320,7 +365,7 @@
+@@ -320,7 +525,7 @@ func zbufRaster(rp *renderPlan) *zRaster {
  		if f.Glow {
  			mat = MatFlat
  		} else {
@@ -286,7 +613,118 @@ diff --git a/m052_mesh_zbuf.go b/m052_mesh_zbuf.go
  		}
  		tr, tg, tb := texSample(matPixels(mat), a.u*w0+b.u*w1+c.u*w2, a.v*w0+b.v*w1+c.v*w2, mat == MatFlat)
  		r := float32(tr * clamp01(col.R*(a.mr*w0+b.mr*w1+c.mr*w2)))
-@@ -354,9 +399,11 @@
+@@ -331,32 +536,108 @@ func zbufRaster(rp *renderPlan) *zRaster {
+ 	for mt := Mat(0); mt < NumMats; mt++ {
+ 		matPixels(mt)
+ 	}
+-	zParallel(H, func(lo, hi int) {
+-		for y := lo; y < hi; y++ {
+-			yield()
+-			for x := 0; x < W; x++ {
+-				i := y*W + x
+-				id := zb.id[i]
+-				if id == 0 {
++	// row shades one line of the picture: colors and the direction it faces.
++	row := func(y int, col, nrm []float32) {
++		for x := 0; x < W; x++ {
++			id := zb.id[y*W+x]
++			if id == 0 {
++				continue
++			}
++			t := &tris[id-1]
++			w0, w1, w2 := bary(t, float64(x)+0.5, float64(y)+0.5)
++			r, g, b, _, n := shade(t, w0, w1, w2)
++			col[x*4], col[x*4+1], col[x*4+2], col[x*4+3] = r, g, b, 1
++			if fs[t.face].f.Glow {
++				n = V3{}
++			}
++			nrm[x*3], nrm[x*3+1], nrm[x*3+2] = float32(n.X), float32(n.Y), float32(n.Z)
++		}
++	}
++	// creases finds where two surfaces meet at an angle, on one line. The
++	// directions of the next line are needed too.
++	creases := func(y int, here, below, edge []float32) {
++		for x := 0; x < W-1; x++ {
++			i := y*W + x
++			if zb.id[i] == 0 || here[x*3]+here[x*3+1]+here[x*3+2] == 0 {
++				continue
++			}
++			for side := 0; side < 2; side++ {
++				j, o := i+1, here[x*3+3:x*3+6]
++				if side == 1 {
++					j, o = i+W, below[x*3:x*3+3]
++				}
++				if zb.id[j] == 0 || o[0]+o[1]+o[2] == 0 {
+ 					continue
+ 				}
+-				t := &tris[id-1]
+-				w0, w1, w2 := bary(t, float64(x)+0.5, float64(y)+0.5)
+-				r, g, b, _, n := shade(t, w0, w1, w2)
+-				zb.col[i*4], zb.col[i*4+1], zb.col[i*4+2], zb.col[i*4+3] = r, g, b, 1
+-				if fs[t.face].f.Glow {
+-					n = V3{}
++				d := here[x*3]*o[0] + here[x*3+1]*o[1] + here[x*3+2]*o[2]
++				if d < 0.86 && math.Abs(float64(zb.dep[i]-zb.dep[j])) < 0.03 {
++					s := float32(fmin(1, (0.86-float64(d))*4))
++					edge[x] = max(edge[x], s)
++					if side == 0 {
++						edge[x+1] = max(edge[x+1], s)
++					}
+ 				}
+-				zb.nrm[i*3], zb.nrm[i*3+1], zb.nrm[i*3+2] = float32(n.X), float32(n.Y), float32(n.Z)
+ 			}
+ 		}
++	}
++	finish := func(y int, col, edge []float32) {
++		for x := 0; x < W; x++ {
++			i := y*W + x
++			a := col[x*4+3]
++			if a <= 0 {
++				continue
++			}
++			k := 1 - 0.3*edge[x]
++			for c := 0; c < 3; c++ {
++				zr.pix[i*4+c] = byte(fmin(255, float64(col[x*4+c]*k*a*255)))
++			}
++			zr.pix[i*4+3] = byte(fmin(255, float64(a*255)))
++			if zb.id[i] != 0 {
++				dd := byte(fmin(255, fmax(0, (float64(zb.dep[i])-dmin)/drange*255)))
++				zr.dpx[i*4], zr.dpx[i*4+1], zr.dpx[i*4+2], zr.dpx[i*4+3] = dd, dd, dd, 255
++			}
++		}
++	}
++
++	if len(trans) == 0 {
++		// Nothing see-through, as with nearly every figure: two lines at a
++		// time are enough. A large beast at the highest level would take 50 MB
++		// for the whole picture, and leave that behind for the collector.
++		zParallel(H, func(lo, hi int) {
++			lines := make([]float32, W*15)
++			col, next, here, below, edge := lines[:W*4], lines[W*4:W*8], lines[W*8:W*11], lines[W*11:W*14], lines[W*14:]
++			row(lo, col, here)
++			for y := lo; y < hi; y++ {
++				yield()
++				clear(edge)
++				if y+1 < H {
++					clear(next)
++					row(y+1, next, below)
++					creases(y, here, below, edge)
++				}
++				finish(y, col, edge)
++				col, next, here, below = next, col, below, here
++			}
++		})
++		return zr
++	}
++
++	zb.growColor(W * H)
++	line := func(b []float32, y, n int) []float32 { return b[y*W*n : (y+1)*W*n] }
++	zParallel(H, func(lo, hi int) {
++		for y := lo; y < hi; y++ {
++			yield()
++			row(y, line(zb.col, y, 4), line(zb.nrm, y, 3))
++		}
+ 	})
  
  	sort.SliceStable(trans, func(i, j int) bool { return fs[trans[i].face].depth < fs[trans[j].face].depth })
  	for ti := range trans {
@@ -298,63 +736,104 @@ diff --git a/m052_mesh_zbuf.go b/m052_mesh_zbuf.go
  			for x := int(t.x0); x <= int(t.x1); x++ {
  				w0, w1, w2 := bary(t, float64(x)+0.5, float64(y)+0.5)
  				if w0 < -1e-7 || w1 < -1e-7 || w2 < -1e-7 {
-@@ -381,6 +428,7 @@
+@@ -381,42 +662,14 @@ func zbufRaster(rp *renderPlan) *zRaster {
  
  	zParallel(H-1, func(lo, hi int) {
  		for y := lo; y < hi; y++ {
+-			for x := 0; x < W-1; x++ {
+-				i := y*W + x
+-				if zb.id[i] == 0 || zb.nrm[i*3]+zb.nrm[i*3+1]+zb.nrm[i*3+2] == 0 {
+-					continue
+-				}
+-				for _, j := range [2]int{i + 1, i + W} {
+-					if zb.id[j] == 0 || zb.nrm[j*3]+zb.nrm[j*3+1]+zb.nrm[j*3+2] == 0 {
+-						continue
+-					}
+-					d := zb.nrm[i*3]*zb.nrm[j*3] + zb.nrm[i*3+1]*zb.nrm[j*3+1] + zb.nrm[i*3+2]*zb.nrm[j*3+2]
+-					if d < 0.86 && math.Abs(float64(zb.dep[i]-zb.dep[j])) < 0.03 {
+-						s := float32(math.Min(1, (0.86-float64(d))*4))
+-						zb.edge[i] = max(zb.edge[i], s)
+-						if j == i+1 {
+-							zb.edge[j] = max(zb.edge[j], s)
+-						}
+-					}
+-				}
+-			}
 +			yield()
- 			for x := 0; x < W-1; x++ {
- 				i := y*W + x
- 				if zb.id[i] == 0 || zb.nrm[i*3]+zb.nrm[i*3+1]+zb.nrm[i*3+2] == 0 {
-@@ -404,6 +452,9 @@
++			creases(y, line(zb.nrm, y, 3), line(zb.nrm, y+1, 3), line(zb.edge, y, 1))
+ 		}
  	})
  	zParallel(H, func(lo, hi int) {
- 		for i := lo * W; i < hi*W; i++ {
-+			if i&511 == 0 {
-+				yield()
-+			}
- 			a := zb.col[i*4+3]
- 			if a <= 0 {
- 				continue
-@@ -431,6 +482,9 @@
+-		for i := lo * W; i < hi*W; i++ {
+-			a := zb.col[i*4+3]
+-			if a <= 0 {
+-				continue
+-			}
+-			k := 1 - 0.3*zb.edge[i]
+-			for c := 0; c < 3; c++ {
+-				zr.pix[i*4+c] = byte(math.Min(255, float64(zb.col[i*4+c]*k*a*255)))
+-			}
+-			zr.pix[i*4+3] = byte(math.Min(255, float64(a*255)))
+-			if zb.id[i] != 0 {
+-				dd := byte(math.Min(255, math.Max(0, (float64(zb.dep[i])-dmin)/drange*255)))
+-				zr.dpx[i*4], zr.dpx[i*4+1], zr.dpx[i*4+2], zr.dpx[i*4+3] = dd, dd, dd, 255
+-			}
++		for y := lo; y < hi; y++ {
++			yield()
++			finish(y, line(zb.col, y, 4), line(zb.edge, y, 1))
+ 		}
+ 	})
+ 	return zr
+@@ -431,7 +684,10 @@ func zbufUpload(big, dep *ebiten.Image, zr *zRaster, W, H int) {
  }
  
  func zLight(c RGB, n, light V3, mt Mat) RGB {
+-	d := math.Max(0, n.Dot(light))
 +	return zLightHalf(c, n, light, light.Add(viewDir).Norm(), mt)
 +}
 +func zLightHalf(c RGB, n, light, hv V3, mt Mat) RGB {
- 	d := math.Max(0, n.Dot(light))
++	d := fmax(0, n.Dot(light))
  	sky := 0.5 + 0.5*n.Z
  	amb := 0.38 + 0.14*sky
-@@ -450,17 +504,24 @@
+ 	col := RGB{
+@@ -444,24 +700,31 @@ func zLight(c RGB, n, light V3, mt Mat) RGB {
+ 		// that turn away from the camera, so that a model reads against the terrain
+ 		g := 0.5 - 0.5*n.Z
+ 		col = RGB{col.R + c.R*0.08*g, col.G + c.G*0.06*g, col.B + c.B*0.03*g}
+-		rim := 1 - math.Max(0, n.Dot(viewDir))
++		rim := 1 - fmax(0, n.Dot(viewDir))
+ 		rim = rim * rim * rim * 0.28 * (0.35 + 0.65*clamp01(n.Z+0.6))
+ 		col = RGB{col.R + rim*(0.45+0.55*c.R), col.G + rim*(0.47+0.53*c.G), col.B + rim*(0.52+0.48*c.B)}
  	}
  	if hdModels && mt == MatPaint {
  
 -		hv := light.Add(viewDir).Norm()
- 		sp := zPow16(math.Max(0, n.Dot(hv))) * 0.32
+-		sp := zPow16(math.Max(0, n.Dot(hv))) * 0.32
++		sp := zPow16(fmax(0, n.Dot(hv))) * 0.32
  		col = RGB{col.R + sp*(0.45+0.55*c.R), col.G + sp*(0.45+0.55*c.G), col.B + sp*(0.45+0.55*c.B)}
  	}
  	if hdModels && (mt == MatMetal || mt == MatPanel || mt == MatCeramic) {
 -		hv := light.Add(viewDir).Norm()
 -		sp := zPow16(math.Max(0, n.Dot(hv))) * zPow16(math.Max(0, n.Dot(hv))) * 0.55
 +
-+		spec := zPow16(math.Max(0, n.Dot(hv)))
++		spec := zPow16(fmax(0, n.Dot(hv)))
 +		sp := spec * spec * 0.55
  		col = RGB{col.R + sp*(0.3+0.7*c.R), col.G + sp*0.97*(0.3+0.7*c.G), col.B + sp*0.9*(0.3+0.7*c.B)}
  	}
  	return col
  }
-+
+ 
 +var zByteUnit = func() (v [256]float64) {
 +	for i := range v {
 +		v[i] = float64(i) / 255
 +	}
 +	return
 +}()
- 
++
  func texSample(t *image.RGBA, u, v float64, flat bool) (float64, float64, float64) {
  	if flat {
-@@ -474,7 +535,7 @@
+ 		return 1, 1, 1
+@@ -474,7 +737,7 @@ func texSample(t *image.RGBA, u, v float64, flat bool) (float64, float64, float6
  		x &= texN - 1
  		y &= texN - 1
  		o := y*t.Stride + x*4
@@ -363,7 +842,18 @@ diff --git a/m052_mesh_zbuf.go b/m052_mesh_zbuf.go
  	}
  	ix, iy := int(x0), int(y0)
  	r00, g00, b00 := at(ix, iy)
-@@ -519,10 +580,10 @@
+@@ -502,8 +765,8 @@ func zTiny(ps []V3, toScr func(V3) [2]float64) bool {
+ 	x0, x1, y0, y1 := a[0], a[0], a[1], a[1]
+ 	for _, p := range ps[1:] {
+ 		q := toScr(p)
+-		x0, x1 = math.Min(x0, q[0]), math.Max(x1, q[0])
+-		y0, y1 = math.Min(y0, q[1]), math.Max(y1, q[1])
++		x0, x1 = fmin(x0, q[0]), fmax(x1, q[0])
++		y0, y1 = fmin(y0, q[1]), fmax(y1, q[1])
+ 	}
+ 	return x1-x0 < 1 && y1-y0 < 1
+ }
+@@ -519,10 +782,10 @@ func zYielder(on bool) func() {
  	n := 0
  	return func() {
  		n++
@@ -379,7 +869,7 @@ diff --git a/m052_mesh_zbuf.go b/m052_mesh_zbuf.go
 diff --git a/m075_render.go b/m075_render.go
 --- a/m075_render.go
 +++ b/m075_render.go
-@@ -4,6 +4,7 @@
+@@ -4,6 +4,7 @@ import (
  	"image/color"
  	"math"
  	"os"
@@ -387,7 +877,7 @@ diff --git a/m075_render.go b/m075_render.go
  	"sort"
  	"time"
  
-@@ -365,6 +366,16 @@
+@@ -365,6 +366,16 @@ func Fragment(dstPos vec4, srcPos vec2, color vec4, custom vec4) vec4 {
  	b := iso.y / 16.0
  	p := vec2((a+b)*0.5, (b-a)*0.5)
   if Relief>0.5 {p=custom.xy}
@@ -404,7 +894,7 @@ diff --git a/m075_render.go b/m075_render.go
  	n1 := vnoise(p*0.8)*0.6 + vnoise(p*2.1)*0.4
  	n2 := vnoise(p * 5.0)
  	n3 := vnoise(p*21.0)*0.6 + vnoise(p*43.0)*0.4
-@@ -390,11 +401,21 @@
+@@ -390,11 +401,21 @@ func Fragment(dstPos vec4, srcPos vec2, color vec4, custom vec4) vec4 {
  	}
  	t01 := t00
  	if abs(id01-id00) > 0.5 {
@@ -428,7 +918,7 @@ diff --git a/m075_render.go b/m075_render.go
  	}
  	c := t00*w00 + t10*w10 + t01*w01 + t11*w11
  	ww := isWater(id00)*w00 + isWater(id10)*w10 + isWater(id01)*w01 + isWater(id11)*w11
-@@ -537,14 +558,7 @@
+@@ -537,14 +558,7 @@ func Fragment(dstPos vec4, srcPos vec2, color vec4, custom vec4) vec4 {
  		c *= mix(1.0, sh, land)
  	}
  	c = grade(c)
@@ -444,26 +934,22 @@ diff --git a/m075_render.go b/m075_render.go
  	if Relief>0.5 {c*=custom.z}
  	return vec4(c, 1.0)
  }
-@@ -575,6 +589,18 @@
+@@ -575,6 +589,14 @@ func bucketOf(s float64) int {
  }
  
  type Renderer struct {
-+	webBakeTail <-chan struct{}
-+	webTurn     sprKey
-+	webTurnSet  bool
-+	webSerial   uint64
-+	webWaiting  map[sprKey]bakeTicket
-+	webShapes   map[sprKey]bakeShape
-+	webPoints   int
-+	unitFrames  map[*Ent]lastSpr
-+	unitTime    float64
-+	bakedSeen   int32
++	queue      spriteQueue
++	webShapes  map[sprKey]bakeShape
++	webPoints  int
++	unitFrames map[*Ent]lastSpr
++	unitTime   float64
++	bakedSeen  int32
 +
 +	pixels37 terrainPixels37
  	relief   reliefRender
  	shader   *ebiten.Shader
  	mapTex   *ebiten.Image
-@@ -597,11 +623,11 @@
+@@ -597,11 +619,11 @@ type Renderer struct {
  	OX, OY   int
  	clock    float64
  	terrGen  int
@@ -480,19 +966,18 @@ diff --git a/m075_render.go b/m075_render.go
  	miniImg  *ebiten.Image
  	miniPix  []byte
  	miniT    float64
-@@ -622,6 +648,11 @@
+@@ -622,6 +644,10 @@ func NewRenderer() *Renderer {
  }
  
  func (r *Renderer) Reset(g *Game) {
-+	r.webTurnSet = false
-+	r.webWaiting = nil
++	r.queue.reset()
 +	r.webShapes = nil
 +	r.webPoints = 0
 +	r.unitFrames = nil
  	for _, p := range g.P { // start fetching the players' unit model packs now (m750_baked_mesh.go)
  		if p != nil && p.Civ != nil && p.Civ.SF != nil && len(p.Civ.SF.Units) > 0 {
  			bakedLookup(p.Civ.SF.Units[0].ID)
-@@ -648,6 +679,7 @@
+@@ -648,6 +674,7 @@ func (r *Renderer) Reset(g *Game) {
  }
  
  func (r *Renderer) updateTerrain(g *Game) {
@@ -500,7 +985,7 @@ diff --git a/m075_render.go b/m075_render.go
  	for i := range g.Map.T {
  		r.mapPix[i*4] = renderTileID(g.Map, i)
  		r.mapPix[i*4+2] = 0
-@@ -689,25 +721,6 @@
+@@ -689,25 +716,6 @@ func (r *Renderer) waterDepth(g *Game) {
  	}
  }
  
@@ -526,7 +1011,7 @@ diff --git a/m075_render.go b/m075_render.go
  func (r *Renderer) ToScreen(wx, wy, wz float64) (float64, float64) {
  	ix, iy := projIso(V3{wx, wy, wz + r.relief.world.groundZ(wx, wy)})
  	return (ix-r.CamX)*r.S + float64(r.OX) + float64(r.W)/2, (iy-r.CamY)*r.S + float64(r.OY) + float64(r.H)/2
-@@ -731,32 +744,30 @@
+@@ -731,32 +739,30 @@ func (r *Renderer) ClampCam(g *Game) {
  	r.CamY = math.Max(summitCameraTop(g, r), math.Min(2*n*isoHY, r.CamY))
  }
  
@@ -535,6 +1020,17 @@ diff --git a/m075_render.go b/m075_render.go
 -
 -// bakedStale: unit sprites that were mid-bake when a model pack arrived.
 -var bakedStale map[sprKey]bool
+-
+-func (r *Renderer) sprite(k sprKey, build func() *Mesh, shadow bool) *Sprite {
+-	if bakedSeen != bakedGen {
+-		// a faction's model pack arrived: drop the unit sprites drawn with the stand-in models
+-		bakedSeen = bakedGen
+-		for sk, s := range r.sprites {
+-			if sk.k == 0 {
+-				// units keep showing the old image (r.last) until the new one is baked
+-				r.sprBytes -= s.W * s.H * 4
+-				delete(r.sprites, sk)
+-			}
 +// Only invalidate models supplied by the arriving packs. Keep the last
 +// visible sprite alive until its replacement is ready.
 +func (r *Renderer) syncBakePacks() {
@@ -547,27 +1043,7 @@ diff --git a/m075_render.go b/m075_render.go
 +		if k.k == 0 && bakedRevision[int(k.id)] > r.bakedSeen {
 +			r.sprBytes -= s.W * s.H * 4
 +			delete(r.sprites, k)
-+		}
-+	}
-+	for k, j := range r.bakes {
-+		if k.k == 0 && bakedRevision[int(k.id)] > r.bakedSeen {
-+			j.stale = true
-+		}
-+	}
-+	r.bakedSeen = bakedGen.Load()
-+}
- 
- func (r *Renderer) sprite(k sprKey, build func() *Mesh, shadow bool) *Sprite {
--	if bakedSeen != bakedGen {
--		// a faction's model pack arrived: drop the unit sprites drawn with the stand-in models
--		bakedSeen = bakedGen
--		for sk, s := range r.sprites {
--			if sk.k == 0 {
--				// units keep showing the old image (r.last) until the new one is baked
--				r.sprBytes -= s.W * s.H * 4
--				delete(r.sprites, sk)
--			}
--		}
+ 		}
 -		for bk := range r.bakes { // sprites still being baked from a stand-in model are redone when they land
 -			if bk.k == 0 {
 -				if bakedStale == nil {
@@ -575,19 +1051,26 @@ diff --git a/m075_render.go b/m075_render.go
 -				}
 -				bakedStale[bk] = true
 -			}
--		}
--	}
++	}
++	for k, j := range r.bakes {
++		if k.k == 0 && bakedRevision[int(k.id)] > r.bakedSeen {
++			j.stale = true
+ 		}
+ 	}
++	r.bakedSeen = bakedGen.Load()
++}
++
++func (r *Renderer) sprite(k sprKey, build func() *Mesh, shadow bool) *Sprite {
 +	r.syncBakePacks()
  	if s, ok := r.sprites[k]; ok {
  		s.last = r.clock
  		return s
-@@ -764,18 +775,29 @@
+@@ -764,19 +770,19 @@ func (r *Renderer) sprite(k sprKey, build func() *Mesh, shadow bool) *Sprite {
  	if _, busy := r.bakes[k]; busy {
  		return nil
  	}
-+	webLimit := webSpriteBake && asyncBake && shotPath == ""
-+	scenery := k.k == 2 || k.k == 4
-+	if webLimit && !scenery && !r.bakeAdmission(k) {
++	if r.queued() {
++		r.queue.ask(k, build, shadow)
 +		return nil
 +	}
  	if shotPath == "" && r.spent > 14*time.Millisecond {
@@ -596,73 +1079,80 @@ diff --git a/m075_render.go b/m075_render.go
  	t0 := time.Now()
 -	m := build()
 +	m := r.bakeMesh(k, build)
-+	if webLimit && scenery && m != nil && (m.ZBuf || zbufAll) && !r.bakeAdmission(k) {
-+		r.spent += time.Since(t0)
-+		return nil
-+	}
  	if m == nil {
  		return nil
  	}
- 	// 자연물, 작은 지형 장식, 시가지 건물 및 대형 지형. 이동 유닛의 최적화는 유지한다.
- 	switch k.k {
- 	case 2, 4, 9, 13:
+-	// 자연물, 작은 지형 장식, 시가지 건물 및 대형 지형. 이동 유닛의 최적화는 유지한다.
+-	switch k.k {
+-	case 2, 4, 9, 13:
 -		m.MapDetail = true
+-	}
++	mapDetail(k, m)
+ 	if asyncBake && (m.ZBuf || zbufAll) && len(r.bakes) < 4 {
+ 
+ 		ensureRenderInit()
+@@ -808,10 +814,14 @@ func (r *Renderer) sprite(k sprKey, build func() *Mesh, shadow bool) *Sprite {
+ // 새 배율로 그리는 동안 같은 행성, 형태와 변형의 가장 가까운 배율을 쓴다.
+ // 실제 캐시 배율을 함께 넘겨, 건물과 가림 마스크가 같은 위치와 크기를 유지한다.
+ func (r *Renderer) mapSprite(k sprKey, build func() *Mesh, shadow bool) (*Sprite, int) {
+-	z := int(k.zb)
+ 	if s := r.sprite(k, build, shadow); s != nil {
+-		return s, z
++		return s, int(k.zb)
+ 	}
++	return r.nearZoom(k)
++}
++
++func (r *Renderer) nearZoom(k sprKey) (*Sprite, int) {
++	z, want := int(k.zb), k
+ 	for n := 1; n < len(zoomBuckets); n++ {
+ 		for _, i := range [2]int{z + n, z - n} {
+ 			if i < 0 || i >= len(zoomBuckets) {
+@@ -823,6 +833,7 @@ func (r *Renderer) mapSprite(k sprKey, build func() *Mesh, shadow bool) (*Sprite
+ 				if r.used != nil {
+ 					r.used[i] = r.clock
+ 				}
++				r.queue.standIn(want)
+ 				return s, i
+ 			}
+ 		}
+@@ -830,6 +841,16 @@ func (r *Renderer) mapSprite(k sprKey, build func() *Mesh, shadow bool) (*Sprite
+ 	return nil, z
+ }
+ 
++// 자연물, 작은 지형 장식, 시가지 건물 및 대형 지형. 이동 유닛의 최적화는 유지한다.
++func mapDetail(k sprKey, m *Mesh) {
++	switch k.k {
++	case 2, 4, 9, 13:
 +		if !m.MapDetail {
 +			m.MapDetail = true
 +		}
- 	}
- 	if asyncBake && (m.ZBuf || zbufAll) && len(r.bakes) < 4 {
- 
-@@ -786,9 +808,23 @@
- 			r.bakes = map[sprKey]*bakeJob{}
- 		}
- 		r.bakes[k] = j
--		go func() { j.done <- zbufRaster(j.p) }()
-+		if webSpriteBake {
-+			// Only one rasterizer keeps large scratch buffers live on the browser thread.
-+			prev := r.webBakeTail
-+			tail := make(chan struct{})
-+			r.webBakeTail = tail
-+			go func() {
-+				if prev != nil {
-+					<-prev
-+				}
-+				j.done <- zbufRaster(j.p)
-+				close(tail)
-+			}()
-+		} else {
-+			go func() { j.done <- zbufRaster(j.p) }()
-+		}
- 		var prev *Sprite
--		if j.p.SS > 1 && j.p.w*j.p.h > 14000 {
-+		if !webSpriteBake && j.p.SS > 1 && j.p.w*j.p.h > 14000 {
- 			// big sprite: quick low-resolution preview until the full bake lands
- 			pp := *j.p
- 			pp.SS, pp.lod, pp.yield = 1, !m.MapDetail, false
-@@ -843,27 +879,38 @@
++	}
++}
++
+ func (r *Renderer) keep(k sprKey, s *Sprite) {
+ 	if old, ok := r.sprites[k]; ok {
+ 		r.sprBytes -= old.W * old.H * 4 // replacing a preview
+@@ -843,27 +864,33 @@ func (r *Renderer) keep(k sprKey, s *Sprite) {
  var asyncBake = os.Getenv("CW_SYNCBAKE") == ""
  
  type bakeJob struct {
 -	p    *renderPlan
 -	done chan *zRaster
-+	stale bool
-+	p     *renderPlan
-+	done  chan *zRaster
++	stale  bool
++	p      *renderPlan
++	done   chan *zRaster
++	resume chan time.Time // web only: see runLane
++	paused chan struct{}
  }
  
- func (r *Renderer) pumpBakes() {
-+	r.webTurnSet = false
-+	var oldest uint64
-+	for k, t := range r.webWaiting {
-+		if t.frame != r.clock {
-+			delete(r.webWaiting, k)
-+			continue
-+		}
-+		if !r.webTurnSet || t.order < oldest {
-+			r.webTurn, r.webTurnSet, oldest = k, true, t.order
-+		}
-+	}
+-func (r *Renderer) pumpBakes() {
++func (r *Renderer) pumpBakes(g *Game) {
 +	r.syncBakePacks()
++	if r.queued() {
++		r.runQueue(g)
++		return
++	}
 +
  	for k, j := range r.bakes {
  		if r.spent > 10*time.Millisecond {
@@ -687,10 +1177,12 @@ diff --git a/m075_render.go b/m075_render.go
  			r.spent += time.Since(t0)
  		default:
  		}
-@@ -946,6 +993,21 @@
+@@ -945,10 +972,25 @@ func dir16(a float64) (int8, bool) {
+ 	return int8(((4-k)%16 + 16) % 16), true
  }
  
- func (r *Renderer) unitSprite(g *Game, e *Ent, zb int) (*Sprite, bool) {
+-func (r *Renderer) unitSprite(g *Game, e *Ent, zb int) (*Sprite, bool) {
++func (r *Renderer) unitSprite(g *Game, e *Ent, zb int) lastSpr {
 +	if r.unitFrames == nil {
 +		r.unitFrames = make(map[*Ent]lastSpr)
 +	}
@@ -698,41 +1190,129 @@ diff --git a/m075_render.go b/m075_render.go
 +		clear(r.unitFrames)
 +		r.unitTime = r.clock
 +	}
-+	if v, ok := r.unitFrames[e]; ok && v.zb == zb {
-+		return v.s, v.mir
++	if v, ok := r.unitFrames[e]; ok {
++		return v
 +	}
-+	s, mir := r.resolveUnitSprite(g, e, zb)
-+	r.unitFrames[e] = lastSpr{s, zb, mir}
-+	return s, mir
++	v := r.resolveUnitSprite(g, e, zb)
++	r.unitFrames[e] = v
++	return v
 +}
-+func (r *Renderer) resolveUnitSprite(g *Game, e *Ent, zb int) (*Sprite, bool) {
++func (r *Renderer) resolveUnitSprite(g *Game, e *Ent, zb int) lastSpr {
  	if modRT != nil { // a user mod's unit (m734_mods.go): its sprite sheet, or the model of the unit it is based on
  		if s, mir, ok := r.modUnitSpriteFor(e, zb); ok {
- 			return s, mir
-@@ -1010,6 +1072,22 @@
+-			return s, mir
++			return lastSpr{s, zb, mir}
+ 		}
+ 		if b := modAddedUnit(e.U); b != nil {
+ 			cp := *e
+@@ -960,7 +1002,8 @@ func (r *Renderer) unitSprite(g *Game, e *Ent, zb int) (*Sprite, bool) {
+ 
+ 	if u, owner, tree := zraV17DisguiseAppearance(g, g.P[g.Human], e); tree {
+ 		n := &Ent{NK: NTree, X: e.X, Y: e.Y}
+-		return r.natSprite(g.Map, n, zb), false
++		s, z := r.natSprite(g.Map, n, zb)
++		return lastSpr{s, z, false}
+ 	} else if u != nil {
+ 		copy := *e
+ 		copy.U = u
+@@ -970,7 +1013,7 @@ func (r *Renderer) unitSprite(g *Game, e *Ent, zb int) (*Sprite, bool) {
+ 		e = &copy
+ 	}
+ 	if e.U == originalUnit && r24zCocooned(g, e) {
+-		return r.r24zCocoonSprite(g, e, zb), false
++		return lastSpr{r.r24zCocoonSprite(g, e, zb), zb, false}
+ 	}
+ 	p := g.P[e.Owner]
+ 	anim := int8(e.Anim)
+@@ -985,10 +1028,11 @@ func (r *Renderer) unitSprite(g *Game, e *Ent, zb int) (*Sprite, bool) {
+ 		anim = 3
+ 	}
+ 	d, mir := dir16(e.Dir)
++	both := false
+ 	if mir {
+ 		if unit := sfUnitByID[e.U.ID]; unit != nil && (unit.Key == "subu_sitoti" || unit.Key == "ibrebel_redeemer") {
+ 
+-			d, mir = (20-d)%16, false
++			d, mir, both = (20-d)%16, false, true
+ 		}
+ 	}
+ 	mode := int8(0)
+@@ -1009,13 +1053,9 @@ func (r *Renderer) unitSprite(g *Game, e *Ent, zb int) (*Sprite, bool) {
+ 		return v17VUFAMesh(e.U, p.Civ, p.Color, float64(d)*math.Pi/8, int(anim), int(fr), mode)
  	}, false)
  	if s == nil {
+-
+-		k.anim, k.fr = 0, 0
+-		if s2, ok := r.sprites[k]; ok {
+-			return s2, mir
+-		}
++		return r.nearUnit(k, mir, both)
+ 	}
+-	return s, mir
++	return lastSpr{s, zb, mir}
+ }
  
-+		if webSpriteBake && r.last[e.ID].s == nil && (k.anim == 1 || k.anim == 2) {
-+			// The first completed walk/attack pose may no longer be current.
-+			// Reuse it only for the same direction, action, palette and zoom.
-+			pose := k
-+			n := 4
-+			if k.anim == 1 {
-+				n = walkFrames
-+			}
-+			for d := 1; d < n; d++ {
-+				pose.fr = int8((int(k.fr) + n - d) % n)
-+				if s := r.sprites[pose]; s != nil {
-+					s.last = r.clock
-+					return s, mir
-+				}
-+			}
-+		}
- 		k.anim, k.fr = 0, 0
- 		if s2, ok := r.sprites[k]; ok {
- 			return s2, mir
-@@ -1166,9 +1244,6 @@
+ func (r *Renderer) stickU(id int, s *Sprite, mir bool, zb int) (*Sprite, bool, int) {
+@@ -1050,8 +1090,8 @@ func (r *Renderer) drawUnitShadows(dst *ebiten.Image, g *Game, items []drawItem,
+ 		if e.T != EUnit || e.Dead {
+ 			continue
+ 		}
+-		s0, mir := r.unitSprite(g, e, zb)
+-		s, mir, zb2 := r.stickU(e.ID, s0, mir, zb)
++		u := r.unitSprite(g, e, zb)
++		s, mir, zb2 := r.stickU(e.ID, u.s, u.mir, u.zb)
+ 		if s == nil {
+ 			continue
+ 		}
+@@ -1084,7 +1124,7 @@ func (r *Renderer) drawUnitShadows(dst *ebiten.Image, g *Game, items []drawItem,
+ 	}
+ }
+ 
+-func (r *Renderer) bldSprite(g *Game, e *Ent, zb int) *Sprite {
++func (r *Renderer) bldSprite(g *Game, e *Ent, zb int) (*Sprite, int) {
+ 	p := g.P[e.Owner]
+ 
+ 	age := p.Age
+@@ -1096,11 +1136,11 @@ func (r *Renderer) bldSprite(g *Game, e *Ent, zb int) *Sprite {
+ 		stage := constructStage(e.Progress)
+ 		k.anim = int8(stage + 1)
+ 		fw, fh := e.fw(), e.fh()
+-		return r.sprite(k, func() *Mesh {
++		return r.mapSprite(k, func() *Mesh {
+ 			return constructionMesh(buildingMeshV(bk, p.Civ, p.Color, age, v), bk, styleOf(p.Civ), fw, fh, stage)
+ 		}, true)
+ 	}
+-	return r.sprite(k, func() *Mesh { return buildingMeshV(bk, p.Civ, p.Color, age, v) }, true)
++	return r.mapSprite(k, func() *Mesh { return buildingMeshV(bk, p.Civ, p.Color, age, v) }, true)
+ }
+ 
+ func bldVariant(g *Game, e *Ent) int {
+@@ -1135,7 +1175,7 @@ func bldVariant(g *Game, e *Ent) int {
+ 	return defaultVariant(e.BK)
+ }
+ 
+-func (r *Renderer) natSprite(m *Map, e *Ent, zb int) *Sprite {
++func (r *Renderer) natSprite(m *Map, e *Ent, zb int) (*Sprite, int) {
+ 	v := e.Var
+ 	tv := v % 3
+ 	if e.NK == NTree && v/3 == 0 && (int(e.X)*7+int(e.Y)*13)%9 == 0 {
+@@ -1143,7 +1183,7 @@ func (r *Renderer) natSprite(m *Map, e *Ent, zb int) *Sprite {
+ 	}
+ 	zone := natureExposure36(m, e)
+ 	k := sprKey{k: 2, dir: zone, id: int32(e.NK), fr: int8(v), anim: int8(tv), zb: int8(zb), civ: landscapeSlot35()}
+-	return r.sprite(k, func() *Mesh {
++	return r.mapSprite(k, func() *Mesh {
+ 		if e.NK == NTree {
+ 			return coatExposure36(treeMesh(v/3, tv), zone)
+ 		}
+@@ -1160,15 +1200,12 @@ type drawItem struct {
+ func (r *Renderer) Draw(dst *ebiten.Image, g *Game, ui *UI) {
+ 	r.budget = time.Now()
+ 	r.spent = 0
+-	r.pumpBakes()
++	r.pumpBakes(g)
+ 	r.clock += 1.0 / 60
+ 	zb := bucketOf(r.S)
  	r.used[zb] = r.clock
  	r.purge()
  	if g.dirty {
@@ -742,7 +1322,48 @@ diff --git a/m075_render.go b/m075_render.go
  		r.updateWear(g)
  	}
  	r.updateFog(g)
-@@ -1971,61 +2046,6 @@
+@@ -1358,6 +1395,9 @@ func (r *Renderer) Draw(dst *ebiten.Image, g *Game, ui *UI) {
+ 		c := float64(g.Map.W) / 2
+ 		r.drawWorldCircle(view, c, c, g.storm, color.NRGBA{200, 60, 255, 200}, 2)
+ 	}
++	if r.firstLook() {
++		r.Draw(dst, g, ui)
++	}
+ }
+ 
+ type lastSpr struct {
+@@ -1408,8 +1448,8 @@ func (r *Renderer) drawEnt(dst *ebiten.Image, g *Game, it drawItem, zb int) {
+ 	e := it.e
+ 	switch e.T {
+ 	case EUnit:
+-		s0, mir := r.unitSprite(g, e, zb)
+-		s, mir, zb := r.stickU(e.ID, s0, mir, zb)
++		u := r.unitSprite(g, e, zb)
++		s, mir, zb := r.stickU(e.ID, u.s, u.mir, u.zb)
+ 		alpha := 1.0
+ 		if e.Dead {
+ 			alpha = math.Max(0, 1-e.DeadT/2)
+@@ -1501,7 +1541,8 @@ func (r *Renderer) drawEnt(dst *ebiten.Image, g *Game, it drawItem, zb int) {
+ 			r.drawEngineGlow(dst, e, z)
+ 		}
+ 	case EBuilding:
+-		s, zb := r.stick(e.ID, r.bldSprite(g, e, zb), zb)
++		s, zb := r.bldSprite(g, e, zb)
++		s, zb = r.stick(e.ID, s, zb)
+ 		if s == nil {
+ 			return
+ 		}
+@@ -1529,7 +1570,8 @@ func (r *Renderer) drawEnt(dst *ebiten.Image, g *Game, it drawItem, zb int) {
+ 			r.drawV17Fish(dst, e, zb, it.dark)
+ 			return
+ 		}
+-		s, zb := r.stick(e.ID, r.natSprite(g.Map, e, zb), zb)
++		s, zb := r.natSprite(g.Map, e, zb)
++		s, zb = r.stick(e.ID, s, zb)
+ 		z := 0.0
+ 		r.drawSprite(dst, s, e.X, e.Y, z, zb, 1, RGB{}, it.dark)
+ 		if e == g.Hill && g.HillOwner >= 0 {
+@@ -1971,61 +2013,6 @@ func (r *Renderer) drawDoodads(dst *ebiten.Image, g *Game, zb int, hp *Player) {
  
  var paveK = map[BKind]bool{BTownCenter: true, BMarket: true, BCastle: true, BMonastery: true, BUniversity: true, BWonder: true, BKrepost: true}
  
@@ -804,45 +1425,12 @@ diff --git a/m075_render.go b/m075_render.go
  func (r *Renderer) drawOccluded(dst *ebiten.Image, g *Game, items []drawItem, sp []spireDraw, zb int) {
  	type box struct {
  		x0, x1, top, yl, yr, yb, cx float64
-@@ -2192,3 +2212,90 @@
+@@ -2192,3 +2179,57 @@ func Fragment(dstPos vec4, srcPos vec2, color vec4) vec4 {
  `
  
  var maskShader *ebiten.Shader
 +
-+type bakeTicket struct {
-+	frame float64
-+	order uint64
-+}
-+
 +const webSpriteBake = runtime.GOOS == "js" && runtime.GOARCH == "wasm"
-+
-+// A denied request reserves the next free slot for one draw only. Never
-+// enqueue closures that capture changing entities or global planet state.
-+func (r *Renderer) bakeAdmission(k sprKey) bool {
-+	key := k
-+	if key.k == 0 {
-+		key.fr = 0
-+	}
-+	turn := r.webTurnSet && r.webTurn == key
-+	if len(r.bakes) >= 4 || (r.webTurnSet && !turn && len(r.bakes) >= 3) {
-+		if r.webWaiting == nil {
-+			r.webWaiting = make(map[sprKey]bakeTicket)
-+		}
-+		t, ok := r.webWaiting[key]
-+		if !ok {
-+			r.webSerial++
-+			t.order = r.webSerial
-+		}
-+		t.frame = r.clock
-+		r.webWaiting[key] = t
-+		return false
-+	}
-+	delete(r.webWaiting, key)
-+	if turn {
-+		r.webTurnSet = false
-+	}
-+	return true
-+}
 +
 +// Reuse immutable scenery between zoom buckets without sharing raster data.
 +// The full key (planet, exposure, kind, variant) except zoom stays intact.
@@ -898,7 +1486,7 @@ diff --git a/m075_render.go b/m075_render.go
 diff --git a/m750_baked_mesh.go b/m750_baked_mesh.go
 --- a/m750_baked_mesh.go
 +++ b/m750_baked_mesh.go
-@@ -9,6 +9,7 @@
+@@ -9,6 +9,7 @@ import (
  	"math"
  	"os"
  	"sync"
@@ -906,7 +1494,7 @@ diff --git a/m750_baked_mesh.go b/m750_baked_mesh.go
  )
  
  // Baked unit models. The unit shapes come from the v2 concept meshes: an offline tool turns the
-@@ -67,11 +68,12 @@
+@@ -67,11 +68,12 @@ type bakedFit struct {
  }
  
  var (
@@ -924,7 +1512,7 @@ diff --git a/m750_baked_mesh.go b/m750_baked_mesh.go
  )
  
  // bakedCodeDrawn: factions whose units are drawn in code only, so their pack is neither listed nor
-@@ -138,7 +140,10 @@
+@@ -138,7 +140,10 @@ func bakedRequest(pack string) {
  			bakedPacks[pack].state = 3
  		} else {
  			bakedPacks[pack].units, bakedPacks[pack].state = units, 2
@@ -936,7 +1524,7 @@ diff --git a/m750_baked_mesh.go b/m750_baked_mesh.go
  		}
  		bakedMu.Unlock()
  	})
-@@ -156,13 +161,13 @@
+@@ -156,13 +161,13 @@ func bakedLookup(id int) *bakedUnit {
  	}
  	bakedMu.Lock()
  	p := bakedPacks[pack]
@@ -947,8 +1535,7 @@ diff --git a/m750_baked_mesh.go b/m750_baked_mesh.go
  		bakedMu.Lock()
  		p = bakedPacks[pack]
 -		bakedMu.Unlock()
--	}
-+	}
+ 	}
 +	defer bakedMu.Unlock()
  	if p == nil || p.state != 2 {
  		return nil

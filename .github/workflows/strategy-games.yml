@@ -96,7 +96,7 @@ jobs:
           python3 packaging/skirmish.py "$RUNNER_TEMP/public-game"
           pushd "$RUNNER_TEMP/public-game"
           GOOS=js GOARCH=wasm go build -trimpath -p=1 -mod=vendor -buildvcs=false '-ldflags=-s -w -buildid=' -o "$RUNNER_TEMP/game.wasm" .
-          xvfb-run -a go test -mod=vendor -buildvcs=false -count=1 -v -run 'TestPublicBattleWarmth|TestPublicThemeFillsEightBars|TestSkirmish|TestMapCatalog|TestMapGeneration|TestNoPlaceholder' .
+          xvfb-run -a go test -mod=vendor -buildvcs=false -count=1 -v -run 'TestPublicBattleWarmth|TestPublicThemeFillsEightBars|TestSkirmish|TestMapCatalog|TestMapGeneration|TestNoPlaceholder|TestNearUnit|TestSpriteQueue' .
           popd
           xvfb-run -a python3 packaging/web_module.py "$RUNNER_TEMP/modules" --wasm "$RUNNER_TEMP/game.wasm"
       - name: Compare the module with the reviewed one

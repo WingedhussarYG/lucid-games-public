@@ -4,7 +4,7 @@
 // Nothing is fetched before the first click or key, and then only the current tune and one language of voices.
 export function createSoundtrack({base, tag, scenes, music = 1}) {
   let ac = null, out = null, scene = '', playing = null, turn = 0, timer = 0, bag = [], last = '', disposed = false;
-  let volume = {music: .6, voice: .8}, talking = 0, want = '';
+  let volume = {music: .6, voice: .8}, talking = 0, want = '', waiting = null;
   const packs = new Map(), broken = new Set(), clips = new Map(), abort = new AbortController();
   const url = path => `${base}${path}?v=${encodeURIComponent(tag)}`;
   async function bytes(path) {
@@ -88,13 +88,17 @@ export function createSoundtrack({base, tag, scenes, music = 1}) {
   }
   function pack(lang) {
     let job = packs.get(lang);
+    if (job?.failed && performance.now() > job.retry) job = null; // a lost connection is not the end of the voices
     if (!job) {
       job = {ready: false};
       packs.clear(); clips.clear(); packs.set(lang, job);
       job.wait = (async () => {
         const [index, data] = await Promise.all([fetch(url(`voice/${lang}.json`), {signal: abort.signal}).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }), bytes(`voice/${lang}.pack`)]);
         Object.assign(job, {index, data, ready: true});
-      })().catch(() => { job.failed = true; });
+        // The order given while the voices were still on their way is answered now, unless the moment has passed.
+        const w = waiting; waiting = null;
+        if (w && w.lang === lang && performance.now() - w.at < 6000) utter(job, w);
+      })().catch(() => { job.failed = true; job.retry = performance.now() + 15000; });
     }
     return job;
   }
@@ -114,6 +118,13 @@ export function createSoundtrack({base, tag, scenes, music = 1}) {
     src.onended = () => { if (--talking === 0) duck(false); };
     src.start();
   }
+  function utter(job, {keys, gain, pan, rate}) {
+    const key = keys.split('|').find(k => job.index[k]);
+    if (!key) return false;
+    if (ac.state !== 'running' && !document.hidden) void ac.resume().catch(() => {});
+    if (!document.hidden) void speak(job, key, gain, pan, rate).catch(() => {});
+    return true;
+  }
   return {
     /** Which music belongs to this moment. False: not available here, please play your own. */
     scene(name) {
@@ -127,11 +138,9 @@ export function createSoundtrack({base, tag, scenes, music = 1}) {
     say(lang, keys, gain, pan, rate) {
       const job = ac ? pack(lang) : null;
       if (job?.failed) return false;
-      if (!job?.ready) { want = lang; return true; } // still on its way: better silent than a robot
-      const key = keys.split('|').find(k => job.index[k]);
-      if (!key) return false;
-      if (ac.state === 'running') void speak(job, key, gain, pan, rate).catch(() => {});
-      return true;
+      const line = {lang, keys, gain, pan, rate, at: performance.now()};
+      if (!job?.ready) { want = lang; waiting = line; return true; } // still on its way: spoken when it arrives
+      return utter(job, line);
     },
     voices(lang) { want = lang; if (ac && lang) void pack(lang); },
     volume(m, v) { volume = {music: m, voice: v}; level(); },

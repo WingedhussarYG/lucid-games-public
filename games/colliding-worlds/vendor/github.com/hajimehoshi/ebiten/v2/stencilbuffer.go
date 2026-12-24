@@ -211,6 +211,7 @@ func drawTrianglesShaderWithStencilBuffer(dst *Image, vertices []Vertex, indices
 
 var (
 	tmpVerticesForStencilBuffer []Vertex
+	tmpVerticesForAntialias     []float32
 )
 
 // doDrawTrianglesWithAntialias draws triangles with antialiasing.
@@ -268,7 +269,11 @@ func doDrawTrianglesWithAntialias(dst *Image, vertices []Vertex, indices []uint3
 		op.Filter = dtOptions.Filter
 		op.Address = dtOptions.Address
 		op.DisableMipmaps = dtOptions.DisableMipmaps
+		// Local change: os1 is a new image each time, and so were its
+		// buffers. They may be used again once the draw has been queued.
+		os1.tmpVertices = tmpVerticesForAntialias
 		os1.DrawTriangles32(vs, indices, img, op)
+		tmpVerticesForAntialias, os1.tmpVertices = os1.tmpVertices, nil
 	} else if dtsOptions != nil {
 		op := &DrawTrianglesShaderOptions{}
 		op.Uniforms = dtsOptions.Uniforms

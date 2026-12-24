@@ -78,6 +78,8 @@ func NewManagedBytes(size int, f func([]byte)) *ManagedBytes {
 	return bs
 }
 
+const poolLimit = 32 << 20
+
 type bytesPool struct {
 	pool [][]byte
 
@@ -105,18 +107,22 @@ func (b *bytesPool) getFromCache(size int) []byte {
 	b.m.Lock()
 	defer b.m.Unlock()
 
+	// Local change: the smallest buffer that fits. The first one that fits
+	// gave the largest buffers away to small requests.
+	fit := -1
 	for i, bs := range b.pool {
-		if cap(bs) < size {
-			continue
+		if cap(bs) >= size && (fit < 0 || cap(bs) < cap(b.pool[fit])) {
+			fit = i
 		}
-
-		copy(b.pool[i:], b.pool[i+1:])
-		b.pool[len(b.pool)-1] = nil
-		b.pool = b.pool[:len(b.pool)-1]
-		return bs[:size]
 	}
-
-	return nil
+	if fit < 0 {
+		return nil
+	}
+	bs := b.pool[fit]
+	copy(b.pool[fit:], b.pool[fit+1:])
+	b.pool[len(b.pool)-1] = nil
+	b.pool = b.pool[:len(b.pool)-1]
+	return bs[:size]
 }
 
 func (b *bytesPool) put(bs []byte) {
@@ -130,7 +136,9 @@ func (b *bytesPool) put(bs []byte) {
 	b.pool = append(b.pool, bs)
 
 	// GC the pool. The size limitation is arbitrary.
-	for len(b.pool) >= 32 || b.totalSize() >= 1024*1024*1024 {
+	// Local change: 32 MB instead of 1 GB, which a browser tab cannot spare.
+	for len(b.pool) >= 32 || b.totalSize() >= poolLimit {
+		b.pool[0] = nil
 		b.pool = b.pool[1:]
 	}
 }

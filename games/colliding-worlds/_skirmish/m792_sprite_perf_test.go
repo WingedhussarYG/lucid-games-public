@@ -15,7 +15,8 @@ func TestSpriteBakePerf(t *testing.T) {
 	}
 	ref := append([]zFace(nil), fs...)
 	originalBakeNormals(ref, 0)
-	zSmoothNormals(fs, 0)
+	b := &zBufs{normals: make([]V3, 4*len(fs))}
+	b.smoothNormals(fs, 0, func() {})
 	for i := range fs {
 		for j, n := range fs[i].vn {
 			if n != ref[i].vn[j] {
@@ -27,27 +28,6 @@ func TestSpriteBakePerf(t *testing.T) {
 		if v != float64(i)/255 {
 			t.Fatalf("texel %d", i)
 		}
-	}
-
-	// No fifth synchronous job. A denied animated request gets the next slot.
-	r := &Renderer{bakes: map[sprKey]*bakeJob{}}
-	for i := 0; i < 4; i++ {
-		r.bakes[sprKey{id: int32(i)}] = &bakeJob{}
-	}
-	a, b := sprKey{id: 8, anim: 1, fr: 1}, sprKey{id: 9}
-	if r.bakeAdmission(a) || r.bakeAdmission(b) {
-		t.Fatal("queue overflow")
-	}
-	r.pumpBakes()
-	delete(r.bakes, sprKey{})
-	a.fr = 3
-	if r.bakeAdmission(b) || !r.bakeAdmission(a) {
-		t.Fatal("lost reservation")
-	}
-	r.clock++
-	r.pumpBakes()
-	if r.webTurnSet {
-		t.Fatal("kept an invisible request")
 	}
 }
 
