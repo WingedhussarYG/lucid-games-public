@@ -4,9 +4,10 @@
 
 | 폴더 | 내용 |
 | --- | --- |
-| `work/band.py`, `work/songs.py`, `music/` | 관현악 엔진과 악보. `az` 청해의 항로, `bc` 대양 함대와 신성 연대기, `rl` 왕국의 세계, `cw` 충돌하는 세계 |
+| `work/band.py`, `work/songs.py`, `music/` | 관현악 엔진과 악보. `az` 청해의 항로, `bc` 신성 연대기와 대양 함대의 이전 곡, `rl` 왕국의 세계, `cw` 충돌하는 세계 |
 | `full/` | 웹 게임 3종의 배역(`cast.py`), 7개 언어 대본, 녹음과 마무리 |
 | `rts/`, `realm/lines.txt`, `galaxy/lines.py` | 실시간 전략 2종의 대본(61개 언어와 진영 계열 7종 × 게임 언어 7개), 녹음과 마무리 |
+| `bluewater/` | 대양 함대가 지금 쓰는 음악 8곡(`deep.py` 엔진, `songs.py` 악보)과 급박한 전투 보고 대사(`cast.py` 배역, `lines.txt` 7개 언어 대본, `voice.py` 녹음, `finish.py` 마무리) |
 | `speed/` | CPU에서 빠르게 녹음하고 받아쓰기로 검사하는 도구 |
 
 `rl`과 `cw`에는 게임에 넣지 않은 지역·진영별 곡의 악보도 남아 있습니다. 게임이 쓰는 곡은 각 게임의 `soundtrack-scenes.mjs`에 적혀 있습니다.
@@ -21,6 +22,8 @@
 ```sh
 python3 music/rl.py                              # 곡 이름을 덧붙이면 그 곡만
 python3 full/record.py . clone 40 3 && python3 full/finish_full.py .
+python3 bluewater/songs.py silence contact        # 곡 함수 이름을 적습니다
+python3 bluewater/voice.py design ko && python3 bluewater/voice.py clone ko 9 && python3 bluewater/finish.py pack
 python3 rts/record.py . galaxy 40 3 && python3 rts/record.py . realm 40 2 && python3 rts/vox.py . && python3 rts/finish.py .
 ```
 

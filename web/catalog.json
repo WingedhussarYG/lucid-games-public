@@ -86,7 +86,7 @@
       "en": "Azure Voyage",
       "langKey": "azure-voyage:ui-locale:v1",
       "status": "ready",
-      "approvedSha256": "c15e200c5a9be387bb381f648b387506a97eea13af47566d675a442729f9837a"
+      "approvedSha256": "67a13779fd433abc09516ef0c442685571ac32ab890790ec2142da00af469d7f"
     },
     "bluewater-command": {
       "kind": "portable",
@@ -94,7 +94,7 @@
       "en": "Bluewater Command",
       "langKey": "bluewater-language",
       "status": "ready",
-      "approvedSha256": "9d56fa3d16f712391b4bb206060bbf8ab76bdbba17249af11ab52190e25dd734"
+      "approvedSha256": "d78ceaf08d6ca19a93a2c77f22784552d0f655c6b732782efe4de4a2e5e41a2c"
     },
     "chronica-divina": {
       "kind": "portable",
@@ -108,7 +108,7 @@
         "fr"
       ],
       "status": "ready",
-      "approvedSha256": "54be7f43e89b6a5d2306dda3a57545707139fd8d9bba27a540225304d11db261"
+      "approvedSha256": "856204062f4f739d0ccf9854cb32e8cb6de97469e286a817b74418be8f7e9804"
     },
     "world-of-realms": {
       "kind": "static",
@@ -116,7 +116,7 @@
       "ko": "왕국의 세계",
       "en": "World of Realms",
       "status": "ready",
-      "approvedSha256": "8923bfbc118b8cfbfda2c905f530f4d992dee64465df5363d9c8c820375d0f46"
+      "approvedSha256": "1e42b9509bf635442b5709846d4b827cad2e7891077b616ffcfe5b03f581a617"
     },
     "colliding-worlds": {
       "kind": "static",
@@ -124,7 +124,7 @@
       "ko": "충돌하는 세계",
       "en": "The Colliding Worlds",
       "status": "ready",
-      "approvedSha256": "23ed0f1af9fe4c37aead2cc2c065da34447bed88c721e3ba63738784703b95d7"
+      "approvedSha256": "abfb7f5009dc850a1bd3a44670daa75a3ece06f53539504de42e7abd9f4a92ef"
     },
     "court-manager": {
       "kind": "portable",
