@@ -424,6 +424,9 @@ func voiceLine(civ string, line, pick, spk int) *Smp {
 }
 
 func prewarmVoices(civ string) {
+	if orchVoices(orchLang(civ)) {
+		return // 녹음된 대사가 있으면 미리 합성하지 않는다
+	}
 	if c := GD.CivByKey[civ]; c != nil && c.SF != nil {
 		for spk := range speakers {
 			for line := 0; line < 3; line++ {

@@ -102,7 +102,7 @@ func (h *HUD) cmdSound(units []*Ent) {
 		return
 	}
 	e := units[0]
-	line := 1
+	line := workLine(h.g, e)
 	if e.Ord == OAttack || e.Ord == OConvert {
 		line = 2
 	}

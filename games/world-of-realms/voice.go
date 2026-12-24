@@ -522,6 +522,9 @@ func voiceLine(civ string, line, pick, spk int) *Smp {
 
 // prewarmVoices: 내 문명의 대사를 미리 만든다(처음 고를 때 끊기지 않게).
 func prewarmVoices(civ string) {
+	if orchVoices(orchLang(civ)) {
+		return // 녹음된 대사가 있으면 미리 합성하지 않는다
+	}
 	lang := civLang[civ]
 	ls := langLines[lang]
 	for spk := range speakers {

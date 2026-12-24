@@ -16,6 +16,7 @@
 .battle-compact .battle-heading .battle-actions{min-width:0;justify-content:flex-end;gap:4px}
 .battle-compact .battle-actions .icon-button{width:25px;height:25px;background:#0c24314d}
 .battle-compact .battle-actions .icon-button svg{width:14px;height:14px}
+.battle-compact .battle-actions .sound-control>button{width:25px;height:25px;border-radius:4px;background:#0c24314d}.battle-compact .battle-actions .sound-control>button svg{width:14px;height:14px}.battle-actions .sound-control{pointer-events:auto}
 .battle-compact .scoreboard{padding:0 6px;gap:12px;min-height:34px;background:transparent;border:0;backdrop-filter:none}
 .battle-compact .scoreboard .ally,.battle-compact .scoreboard .enemy{gap:8px}
 .battle-compact .scoreboard .ally>span,.battle-compact .scoreboard .enemy>span{display:none}

@@ -270,21 +270,21 @@ func genTheme(r *srng, st *mstyle, prog []int) []mnote {
 			v[len(v)-1].deg = 3
 		}
 	}
-	add(v, 0, 0)
+	add(v, 2, 0)
 	add(motif, 4, 0)
 	end := walk(2, motif[len(motif)-1].deg, 6)
 	// 마지막은 으뜸음에 온음표
 	k := 0
 	for i, m := range end {
-		if m.tick >= 7*16 {
+		if m.tick >= 16 {
 			k = i
 			break
 		}
 		k = i + 1
 	}
 	end = end[:k]
-	end = append(end, mnote{tick: 7 * 16, dur: 16, deg: 0})
-	add(end, 0, 0)
+	end = append(end, mnote{tick: 16, dur: 16, deg: 0})
+	add(end, 6, 0)
 	return th
 }
 

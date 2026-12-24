@@ -43,6 +43,8 @@ type SoundSys struct {
 	fireT   float64
 	r       *srng
 	overWas bool
+	won     bool
+	alarmT  float64
 }
 
 var snd *SoundSys
@@ -104,6 +106,7 @@ func (s *SoundSys) setVol(cfg *Config) {
 		k = 0
 	}
 	s.vol = [3]float64{float64(cfg.MusicVol) / 10 * k, float64(cfg.SfxVol) / 10 * k, float64(cfg.VoiceVol) / 10 * k}
+	orchVolume(s.vol[0], s.vol[2])
 	s.mu.Unlock()
 }
 
@@ -223,18 +226,32 @@ func (s *SoundSys) update(a *App) {
 			want = ""
 			if !s.overWas {
 				s.overWas = true
-				if strings.HasPrefix(g.WinText, "승리") {
-					s.fx(sVictory, 0.9, 0)
-				} else {
-					s.fx(sDefeat, 0.9, 0)
+				s.won = strings.HasPrefix(g.WinText, "승리")
+				name := "lost"
+				if s.won {
+					name = "won"
+				}
+				if !orchScene(name) {
+					s.fx(ternSnd(s.won, sVictory, sDefeat), 0.9, 0)
+				}
+				if s.won {
+					s.herald(p, "win", 1)
 				}
 			}
 		} else {
 			s.overWas = false
 		}
 		s.gameSounds(a, g)
-	} else if a.demo != nil {
-		a.demo.Snd = a.demo.Snd[:0]
+		if !g.Over && orchScene("play") {
+			want = ""
+		}
+	} else {
+		if a.demo != nil {
+			a.demo.Snd = a.demo.Snd[:0]
+		}
+		if orchScene(want) {
+			want = ""
+		}
 	}
 	s.mu.Lock()
 	s.want = want
@@ -258,6 +275,15 @@ func (s *SoundSys) gameSounds(a *App, g *Game) {
 		if ev.Global {
 			if s.allow(ev.K) {
 				s.fx(ev.K, 0.75, 0)
+				switch ev.K {
+				case sFanfare:
+					s.herald(hp, "age", .95)
+				case sHorn, sBell:
+					if s.clock > s.alarmT {
+						s.alarmT = s.clock + 25
+						s.herald(hp, "alarm", .95)
+					}
+				}
 			}
 			continue
 		}
@@ -375,9 +401,20 @@ func (s *SoundSys) unitVoice(e *Ent, civ string, line int, vol, pan float64) {
 	if su := sfUnitByID[e.U.ID]; su != nil && (su.Role == RWalker || su.Role == RAssault || su.Role == RSuper) {
 		s.fx(sMech, vol*0.5, pan)
 	}
-	v := sfV17VoiceLine(e, civ, line, int(s.r.u()%7), speakerFor(e))
-	pitch := 1 + float64(e.ID%5-2)*0.025
+	pick, spk, pitch := int(s.r.u()%7), speakerFor(e), 1+float64(e.ID%5-2)*0.025
+	if recordedUnit(e, civ, line, pick, spk, vol, pan, pitch) {
+		return
+	}
+	if line > lineAttack {
+		line = lineMove
+	}
+	v := sfV17VoiceLine(e, civ, line, pick, spk)
 	s.play(v, vol, pan, pitch, 2, sVoice)
+}
+
+// herald: 시대 발전·피습·승리를 알리는 한마디(녹음이 있을 때만)
+func (s *SoundSys) herald(p *Player, key string, vol float64) {
+	orchSay(orchLang(p.Civ.Key), peopleKey(p.Civ.Key, key), vol, 0, 1)
 }
 
 func bldSelSnd(k BKind) SndK {

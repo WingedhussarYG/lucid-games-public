@@ -1,0 +1,50 @@
+# who: (language, voice direction, [(clip, text), ...]); the first line sets the voice, the rest are spoken by the same voice.
+LANG={"ko":"Korean","en":"English","fr":"French","de":"German","ja":"Japanese","zh":"Chinese","it":"Italian","ru":"Russian"}
+SEA="in a seafaring adventure drama of the age of sail"
+QWEN={
+ "az-duarte":("ko",f"A charismatic male admiral in his forties {SEA}. Powerful, resonant chest voice, shouting orders across a windy deck at full strength, bold and full of hope, rousing his crew.",
+   [("depart","닻을 올려라! 바람은 우리 편이다!"),("battle","전원 전투 위치로! 내가 맨 앞에 서겠다!"),("win","이겼다! 오늘 밤은 술통을 열어라!")]),
+ "az-bianca":("ko",f"A brave female admiral in her early thirties {SEA}. Strong, bright, commanding woman's voice, shouting orders across a windy deck at full strength, fearless and inspiring.",
+   [("depart","돛을 모두 펴라! 오늘 바다는 우리 것이다!"),("battle","포문을 열어라! 한 척도 놓치지 마라!"),("fire","기다려라. 지금이다, 쏴라!")]),
+ "az-garrick":("ko",f"A fierce old pirate captain, a man in his fifties {SEA}. Rough, gravelly, deep voice, roaring at his men with savage joy.",
+   [("board","배를 붙여라! 갑판을 빼앗는다!"),("storm","밧줄을 붙잡아라! 이보다 큰 파도도 넘었다!")]),
+ "az-crew1":("ko",f"A young sailor, a man in his twenties {SEA}. Loud, hearty shout in answer to his captain, full of energy.",[("aye","예, 제독!"),("go","출항!"),("cheer","만세!")]),
+ "az-crew2":("ko",f"A burly sailor, a man in his forties {SEA}. Deep, booming shout in answer to his captain, full of energy.",[("aye","예, 제독!"),("go","출항!"),("cheer","만세!")]),
+ "az-crew3":("ko",f"A spirited woman sailor in her twenties {SEA}. Clear, loud shout in answer to her captain, full of energy.",[("aye","예, 제독!"),("go","출항!"),("cheer","만세!")]),
+ "bw-captain":("ko","A male warship captain in his fifties in a modern naval war film. Low, steady, authoritative voice raised to a sharp order, tense and urgent, real gravity.",
+   [("stations","총원 전투 배치! 훈련이 아니다!"),("home","전 함대, 수고했다. 귀항한다.")]),
+ "bw-radar":("ko","A female radar officer in her late twenties in a modern naval war film. Clear, quick, focused voice, reporting under pressure, professional.",[("contact","적함 포착! 계속 추적합니다!")]),
+ "bw-gunner":("ko","A male gunnery officer in his thirties in a modern naval war film. Hard, clipped, loud voice, shouting a firing order.",[("guns","주포, 사격 개시!"),("missile","미사일 발사!")]),
+ "bw-damage":("ko","A male damage control sailor in his twenties in a modern naval war film. Breathless, urgent shouting over a fire, alarmed but disciplined.",[("fire","갑판에 화재! 소화반 투입!")]),
+ "bw-lookout":("ko","A young male lookout in his twenties in a modern naval war film. Excited, triumphant loud report, voice nearly breaking with relief.",[("sunk","적함 격침! 적함 격침 확인!")]),
+ "hc-advisor-f":("ko","A serene priestess in her thirties, oracle of a star empire in an epic space fantasy. Soft, clear, dreamy, dignified woman's voice, slow and reverent, intimate and calm.",
+   [("start","은하가 깨어납니다. 명을 내려 주십시오."),("fleet","적 함대가 별빛을 가립니다. 교전하십시오.")]),
+ "hc-advisor-m":("ko","A wise male court chronicler in his sixties in an epic space fantasy. Deep, warm, slow, solemn voice, like reading a sacred chronicle.",[("rite","의식이 완성되었습니다."),("end","연대기에 당신의 이름을 새깁니다.")]),
+ "hc-hetebozan":("ko","A noble empress of light in an epic space fantasy, a woman of ageless authority. Clear, majestic, cool voice, slow and formal.",[("greet","빛을 걷는 이여, 이름을 밝히시오.")]),
+ "hc-kabila":("ko","A sinister hive mind in an epic space fantasy, a woman's voice. Close, breathy, slow whisper, cold and hypnotic.",[("greet","우리는 하나다. 너도 하나가 된다.")]),
+ "hc-barbarian":("ko","A giant barbarian warlord in an epic space fantasy, a man in his forties. Rough, booming, proud voice, challenging loudly.",[("greet","강한 자만 내 앞에서 말할 수 있다!")]),
+ "cw-commander":("ko","A male fleet admiral in his fifties in an epic space opera. Commanding, resonant, heroic voice, ordering the whole fleet to attack at full strength.",[("attack","전 함대, 사격 개시!"),("flagship","기함이 전열에 합류한다!")]),
+ "cw-pilot":("ko","A female starfighter pilot in her twenties in an epic space opera. Confident, cool, crisp voice speaking over the comms.",[("move","항로 확인, 이동합니다."),("select","명령을 기다립니다.")]),
+ "cw-saint":("ko","A holy warrior queen in an epic space opera, a woman in her thirties. Radiant, powerful, exalted voice, proclaiming a divine judgement.",[("attack","심판의 빛을 내려라!")]),
+ "cw-kingdom":("ko","An undead dark king in an epic space opera, a very old man. Extremely deep, hollow, slow, menacing voice, almost a growl.",[("hero","죽음이 직접 왔노라.")]),
+ "cw-tribe":("ko","A battle-mad tribal war chief in an epic space opera, a man in his forties. Huge roaring voice, shouting a charge at full strength.",[("attack","뿔나팔을 불어라! 돌격!")]),
+ "wr-en":("en","A medieval English man-at-arms in his thirties, British accent. Sturdy, loyal, natural male voice, answering his lord.",[("select","Aye, my lord?"),("move","At once, my lord."),("attack","To arms! Charge!")]),
+ "wr-fr":("fr","A medieval French knight in his thirties. Noble, confident, natural male voice, answering his lord.",[("select","Oui, messire ?"),("move","Nous y allons, messire."),("attack","Montjoie ! À l'attaque !")]),
+ "wr-de":("de","A medieval German knight in his forties. Firm, deep, natural male voice, answering his lord.",[("select","Ja, mein Herr?"),("move","Jawohl, wir ziehen los."),("attack","Zum Angriff! Vorwärts!")]),
+ "wr-ko":("ko","A Korean soldier of the medieval Goryeo and Joseon era in his thirties in a historical drama. Loyal, firm, natural male voice, answering his general.",[("select","장군, 부르셨습니까?"),("move","예, 분부대로 하겠습니다."),("attack","돌격하라! 물러서지 마라!")]),
+ "wr-ja":("ja","A samurai retainer in his thirties in a Japanese historical drama. Low, disciplined, natural male voice, answering his lord.",[("select","お呼びでございますか？"),("move","承知いたしました。"),("attack","者ども、かかれ！")]),
+ "wr-zh":("zh","A Chinese general of the Three Kingdoms era in his forties in a historical drama. Deep, loyal, dignified male voice, answering his lord.",[("select","主公有何吩咐？"),("move","末将领命！"),("attack","众将士，随我杀敌！")]),
+ "wr-la":("it","A Roman centurion in his forties in an ancient epic. Deep, stern, natural male voice, answering his commander.",[("select","Quid iubes, domine?"),("move","Statim imus, imperator."),("attack","Ad arma! Pro Roma!")]),
+ "wr-mn":("ru","A Mongol horse warrior in his thirties in a historical epic. Rough, throaty, strong male voice, answering his khan.",[("select","За, ноёнтоон?"),("move","Тэгье, одоо явлаа."),("attack","Урагшаа! Хурай!")]),
+}
+# A voice made in Korean speaks other game languages as well.
+MORE={"az-duarte":[("en","depart-en","Weigh anchor! The wind is on our side!")],"az-bianca":[("ja","depart-ja","帆を張れ！今日の海は我らのものだ！")]}
+VOX={
+ "wr-ar":("ar","A medieval Arab warrior in his thirties, deep loyal male voice",[("select","نعم يا سيدي؟"),("move","حاضر، سنذهب الآن."),("attack","إلى الأمام! هجوم!")]),
+ "wr-el":("el","A Byzantine officer in his forties, firm noble male voice",[("select","Ναι, κύριέ μου;"),("move","Μάλιστα, ξεκινάμε."),("attack","Εμπρός! Επίθεση!")]),
+ "wr-tr":("tr","An Ottoman soldier in his thirties, strong proud male voice",[("select","Evet, efendim?"),("move","Emredersiniz, gidiyoruz."),("attack","Hücum! İleri!")]),
+ "wr-fa":("fa","A Persian guardsman in his thirties, warm deep male voice",[("select","بله قربان؟"),("move","چشم، الان می‌رویم."),("attack","به پیش! حمله کنید!")]),
+ "wr-hu":("hu","A Hungarian hussar in his thirties, spirited strong male voice",[("select","Igen, uram?"),("move","Rendben, indulunk."),("attack","Rajta! Rohamra!")]),
+ "wr-non":("is","A Viking warrior in his forties, rough deep male voice",[("select","Já, herra minn?"),("move","Svá skal vera."),("attack","Fram, fram! Óðinn!")]),
+ "wr-grc":("el","A Spartan hoplite in his thirties, stern deep male voice",[("select","Τί κελεύεις, ὦ δέσποτα;"),("move","Ἔσται ταῦτα."),("attack","Ἀλαλά! Ἔμβαλε!")]),
+}

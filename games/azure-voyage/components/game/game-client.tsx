@@ -26,7 +26,7 @@ import {accountLevel} from '@/lib/economy';
 import {DiplomacyPanel} from '@/components/game/diplomacy';
 import {admiralLevel,facilitiesBlocked,facilityRestriction,territoryLabel} from '@/lib/nations';
 import {TradePanel,InvestmentPanel,AccountProgress,CrewRefill} from '@/components/game/economy-panels';
-import {useEffect,useRef,useState} from 'react';
+import {useCallback,useEffect,useRef,useState} from 'react';
 import {Anchor,Compass,Ship,Coins,Package,Wind,Map,Store,Swords,BookOpen,Cloud,ArrowRight,Flag,Navigation,Shield,Plus,Check,ChevronRight,Utensils,GlassWater,Globe} from 'lucide-react';
 import {Tabs,TabsList,TabsTrigger,TabsContent} from '@/components/ui/tabs';
 import {Dialog,DialogContent,DialogHeader,DialogTitle,DialogDescription} from '@/components/ui/dialog';
@@ -54,6 +54,8 @@ import {HullStats,OwnedShips,ConstructionStatus} from '@/components/game/shipyar
 import {admirals,Facility} from '@/lib/world';
 import {AntarcticQuest} from './antarctic-quest';
 import {ANTARCTIC_PORT} from '@/lib/special-ports';
+import {SoundControl,SoundCaption} from '@/components/sound-control';
+import {useAzureSound} from '@/lib/sound-cues';
 const fmt=(n:number)=>n.toLocaleString('ko-KR');
 const RECORD_KEY='azure-voyage:sandbox-record';
 // The sandbox can hold a second, separate ruler game. Remember which one was open on this device.
@@ -104,6 +106,8 @@ function GameSession({developer,mode,record,onRecord}:{developer:boolean;mode:Pl
   window.addEventListener('online',refresh);window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);
   return()=>{if(timer!==null)clearInterval(timer);window.removeEventListener('online',refresh);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);};
  },[ready,syncPending,authRequired,s.voyage?.startedAt,isRealtimeBattle(s.battle)?s.battle.id:null,s.exploration?.id,s.raid?.id,s.siege?.id]);
+ const serverNow=useCallback(()=>Date.now()+serverOffset,[serverOffset]);
+ useAzureSound({s,ready,tab,facility,locale:uiLocale,name:uiName,now:serverNow});
  async function action(a:Action,restore?:Game){
   if(lock.current||!ready||connection.hasPendingAction)return false;
   lock.current=true;setBusy(true);setSaved('저장 중');
@@ -130,7 +134,7 @@ function GameSession({developer,mode,record,onRecord}:{developer:boolean;mode:Pl
  async function downloadBackup(){const backup=await makeBackup();if(!backup)return;const u=URL.createObjectURL(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'})),link=document.createElement('a');link.href=u;link.download=record==='ruler'?'azure-voyage-ruler.json':mode==='sandbox'?'azure-voyage-sandbox.json':'azure-voyage-save.json';link.click();URL.revokeObjectURL(u);}
  async function google(mode:'save'|'load'){if(!clientId||!googleReady)return;setBusy(true);try{const token=await googleAuthorize(clientId);if(mode==='save'){const backup=await makeBackup();if(!backup)return;setBusy(true);await driveSave(token,backup);toast.success(<UiText>{'Google Drive에 저장했습니다.'}</UiText>);}else{const data=await driveLoad(token);readBackup(data);}}catch(e){toast.error(<UiText>{(e as Error).message}</UiText>);}finally{setBusy(false);}}
  const port=ports[s.port],r=route(s,destination),disabled=busy||!ready||experimentBusy(s)||!!s.voyage||!!s.exploration;const nav=[['port','항구',Anchor],['map','항해도',Map],['trade','교역소',Store],['fleet','함대',Ship],['battle','해전',Swords],['journal','항해 일지',BookOpen],['diplomacy','국가·외교',Globe]] as const;
- return <main className="game"><Toaster position="top-center" richColors/><header className="top"><a className="brand" href="/"><Compass/><span>{uiText("청해의 항로")}<small>{uiText("AZURE VOYAGE")}</small></span></a><LanguageSelector/><div className="resources"><span><Coins/><b>{uiText(fmt(s.gold))}</b><small>{uiText("두카트")}</small></span><span><Utensils/><b>{uiText(s.food)}</b><small>{uiText("식량")}</small></span><span><GlassWater/><b>{uiText(s.water)}</b><small>{uiText("식수")}</small></span><span><Flag/><b>{uiText(s.day)}</b><small>{uiText("항해일")}</small></span></div><button className="save-button" onClick={()=>setSettings(true)}><Cloud/><span>{uiText(saved)}</span></button></header>
+ return <main className="game"><Toaster position="top-center" richColors/><SoundCaption locale={uiLocale}/><header className="top"><a className="brand" href="/"><Compass/><span>{uiText("청해의 항로")}<small>{uiText("AZURE VOYAGE")}</small></span></a><LanguageSelector/><SoundControl locale={uiLocale} fx={false}/><div className="resources"><span><Coins/><b>{uiText(fmt(s.gold))}</b><small>{uiText("두카트")}</small></span><span><Utensils/><b>{uiText(s.food)}</b><small>{uiText("식량")}</small></span><span><GlassWater/><b>{uiText(s.water)}</b><small>{uiText("식수")}</small></span><span><Flag/><b>{uiText(s.day)}</b><small>{uiText("항해일")}</small></span></div><button className="save-button" onClick={()=>setSettings(true)}><Cloud/><span>{uiText(saved)}</span></button></header>
  <div className={`account-mode-bar ${mode==='sandbox'?'sandbox-active':''}`}><span>{record==='ruler'?strategyLabels(uiLocale)('ruleActive'):uiText(mode==='sandbox'?'샌드박스 · 별도 저장':'싱글플레이 · 이 기기에 저장')}</span>{uiText(developer&&<a href={mode==='sandbox'?'/?mode=player':'/?mode=sandbox'}>{uiText(mode==='sandbox'?'일반 플레이로 전환':'개발자 모드로 전환')}</a>)}<GameResetButton key={`reset-control-${runKey}`} mode={mode} record={record} disabled={busy||!ready} onReset={resetRun}/>{mode==='sandbox'&&<RulerRecordControl s={s} record={record} summary={ruler??null} disabled={busy||!ready} act={action} onRecord={onRecord}/>}</div><PortableDownload blocked={busy} enabled={ready} mode={mode==='sandbox'?'sandbox':'player'}/>{uiText(mode==='sandbox'&&<DeveloperConsole s={s} act={action} disabled={busy||!ready||experimentBusy(s)}/>)}
  <Tabs key={`game-tabs-${runKey}`} value={tab} onValueChange={setTab} className="game-tabs"><div className="navline"><TabsList className="navigation">{nav.map(([id,label,Icon])=><TabsTrigger value={id} key={id}><Icon/>{uiText(label)}</TabsTrigger>)}<TabsTrigger value="strategy"><Globe/>{uiText('국가 대전략')}</TabsTrigger></TabsList></div>
  {uiText(error&&<div className="error">{uiText(error)} <button disabled={working} onClick={load}>{uiText(syncPending?'저장 결과 확인':'다시 연결')}</button></div>)}

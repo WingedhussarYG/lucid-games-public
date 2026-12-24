@@ -69,8 +69,7 @@ func (a *App) drawSoundScene(dst *ebiten.Image) {
 	u.panel(dst, r)
 	u.textB(dst, "설정", r.X+r.W/2, r.Y+20*u.Sc, 22, colGold, alignCenter)
 	y := r.Y + 70*u.Sc
-	y += a.settingsOpts(dst, r.X+30*u.Sc, y, r.W-60*u.Sc)
-	u.text(dst, "효과음·대사·음악은 모두 실행 중에 합성합니다(소리 파일 없음).", r.X+30*u.Sc, y+4*u.Sc, 12, colTextDim, alignLeft)
+	a.settingsOpts(dst, r.X+30*u.Sc, y, r.W-60*u.Sc)
 	bw, bh := 200*u.Sc, 46*u.Sc
 	if u.button(dst, rect{r.X + (r.W-bw)/2, r.Y + r.H - bh - 20*u.Sc, bw, bh}, "뒤로", true) {
 		a.scene = sMenu
@@ -113,7 +112,7 @@ func (h *HUD) cmdSound(units []*Ent) {
 		return
 	}
 	e := units[0]
-	line := 1
+	line := workLine(h.g, e)
 	if e.Ord == OAttack || e.Ord == OConvert {
 		line = 2
 	}

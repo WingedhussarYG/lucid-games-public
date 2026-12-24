@@ -1,0 +1,71 @@
+bdac|iloin|일로인 공화국군|Iloin Republican Army|sf_bdac|『마지막 기사단』 세계관의 근현대 국가와 군단.|일로인 공화국군|false
+bdac|ibrebel|북부 일로인 왕국군|Northern Iloin Royal Army|sf_bdac|『마지막 기사단』 세계관의 근현대 국가와 군단.|북부 일로인 왕국군|false
+bdac|kabilareap|카빌라 수확자|Kavila Harvesters|sf_bdac|신성 연대기 세계관의 카빌라 군체와 변이체. 생체 병기를 빠르게 부화시킨다.|카빌라 수확자|false
+ryp|capasia|카파시아 왕국|Kingdom of Capasia|sf_ryp|신성 연대기 세계관의 성간 국가와 원정군. 함대와 기갑 전력을 함께 운용한다.|카파시아 왕국|false
+ryp|eva|에바 제국|Eva Empire|sf_ryp|신성 연대기 세계관의 성간 국가와 원정군. 함대와 기갑 전력을 함께 운용한다.|에바 제국|false
+ryp|velokia|신 벨로키아|New Bellokia|sf_ryp|신성 연대기 세계관의 성간 국가와 원정군. 함대와 기갑 전력을 함께 운용한다.|신 벨로키아|false
+skyframe|sn_league|초신성 연맹|Supernova League|sf_skyframe|신성 연대기 세계관의 규율 군단과 기계 문명 세력. 표준화된 병기와 궤도 보급이 강점이다.|초신성 연맹|false
+skyframe|sn_rebels|초신성 반란군|Supernova Rebels|sf_skyframe|신성 연대기 세계관의 규율 군단과 기계 문명 세력. 표준화된 병기와 궤도 보급이 강점이다.|초신성 반란군|false
+skyframe|sn_council|우마르 고왕국|Umar Old Kingdom|sf_skyframe|신성 연대기 세계관의 거인 종족 우마르의 고왕국. 거석 성채와 황동 증기 기관을 다루며, 바위 거인과 철갑 거인, 커다란 전차와 함선을 앞세운다.|우마르 고왕국|false
+ffr|exilefleet|헤테보잔 추방 함대|Hetebozan Exile Fleet|sf_ffr|신성 연대기 세계관의 헤테보잔 계열 세력. 사념 공명과 결정 기술을 다룬다.|헤테보잔 추방 함대|false
+ffr|synod|세르니아 연방|Sernian Federation|sf_ffr|심해 행성 세르니아의 두족류 종족들이 맺은 연방. 겹겹의 장갑판을 두른 보병이 여러 팔로 무기와 기계를 한꺼번에 다루고, 흑요석 광택의 오징어형 기계 전차와 갑오징어형 비행체를 띄운다.|세르니아 연방|false
+ffr|blightform|돌연변이 군단|Mutant Legion|sf_ffr|신성 연대기 세계관의 카빌라 군체와 변이체. 생체 병기를 빠르게 부화시킨다.|돌연변이 군단|false
+ffr|columbia|콜럼비아 연방군|Columbia Federal Forces|sf_ffr|『마지막 기사단』 세계관의 근현대 국가와 군단.|콜럼비아 연방군|false
+fwc|fwc_iron|킹덤 철공 신도|Kingdom Iron Cults|sf_fwc|옛 중세 시대 대륙에 뿌리내린 킹덤 숭배 세력.|킹덤 철공 신도|false
+fwc|fwc_atlantica|아틀란티카 제국|Atlantica Empire|sf_fwc|『마지막 기사단』 세계의 옛 중세 시대 왕국과 기사단.|아틀란티카 제국|false
+fwc|fwc_cavern|변종 동굴 부족|Cavern Mutant Clans|sf_fwc|『마지막 기사단』 세계의 옛 중세 시대 변경 부족과 용병.|변종 동굴 부족|false
+fwc|fwc_north|킹덤 북부 군벌|Kingdom Northern Warlords|sf_fwc|옛 중세 시대 대륙에 뿌리내린 킹덤 숭배 세력.|킹덤 북부 군벌|false
+fwc|fwc_talons|피의 발톱단|The Bloody Talons|sf_fwc|『마지막 기사단』 세계의 옛 중세 시대 왕국과 기사단.|피의 발톱단|false
+fwc|fwc_aurelian|아우렐리안 성약회|Aurelian Concord|sf_fwc|『마지막 기사단』 세계의 옛 중세 시대 왕국과 기사단.|아우렐리안 성약회|false
+fwc|fwc_veinguard|하프맨 광맥 용병대|Halfmen Veinguard|sf_fwc|『마지막 기사단』 세계의 옛 중세 시대 변경 부족과 용병.|하프맨 광맥 용병대|false
+fwc|fwc_transylvania|트란실바니아 연방군|Transylvanian Federal Forces|sf_fwc|『마지막 기사단』 세계의 옛 중세 시대 왕국과 기사단.|트란실바니아 연방군|false
+cw|cw_allies|연합군|Allied Forces|sf_cw|냉전기 실물 장비를 바탕으로 한 독자 설정 진영.|연합군|false
+cw|cw_panasia|팬아시아 연맹|Pan-Asian League|sf_cw|사이버펑크 조선군 풍의 독자 설정 진영. 거대 로봇과 변신 로봇을 운용한다.|팬아시아 연맹|false
+cw|cw_soviets|소련군|Soviet Forces|sf_cw|냉전기 실물 장비를 바탕으로 한 독자 설정 진영.|소련군|false
+cw|cw_vampires|일로인 공화국 뱀파이어 4군단|4th Vampire Corps of the Iloin Republic|sf_cw|『마지막 기사단』 세계관의 근현대 국가와 군단.|일로인 공화국 뱀파이어 4군단|false
+ith|irkein|이르케인|Irkein|sf_ith|신성 연대기 세계관의 성간 국가와 원정군. 함대와 기갑 전력을 함께 운용한다.|이르케인|false
+ith|leonard|레오나드 왕국|Kingdom of Leonard|sf_ith|신성 연대기 세계관의 성간 국가와 원정군. 함대와 기갑 전력을 함께 운용한다.|레오나드 왕국|false
+ith|kabilavanguard|카빌라 선봉군|Kavila Vanguard|sf_ith|신성 연대기 세계관의 카빌라 군체와 변이체. 생체 병기를 빠르게 부화시킨다.|카빌라 선봉군|false
+stp|obsidianguild|외우주 조합|Outer Space Guild|sf_stp|우주 무역 연합과 손잡은 외우주 개척 조합. 변경 항로의 밀무역과 현상금 사냥으로 힘을 키운다.|외우주 조합|false
+stp|marchleague|차원 의회 접경 동맹|Frontier League of the Dimensional Council|sf_stp|신성 연대기 세계관의 규율 군단과 기계 문명 세력. 표준화된 병기와 궤도 보급이 강점이다.|차원 의회 접경 동맹|false
+stp|empire|에트루리아 제국|Etrurian Empire|sf_stp|신성 연대기 세계관의 성간 국가와 원정군. 함대와 기갑 전력을 함께 운용한다.|에트루리아 제국|false
+stp|crownsquad|구 벨로키아|Old Bellokia|sf_stp|신성 연대기 세계관의 성간 국가와 원정군. 함대와 기갑 전력을 함께 운용한다.|구 벨로키아|false
+stp|amberhivers|미르 용제국|Mir Dragon Empire|sf_stp|신성 연대기 세계관의 용족 미르가 세운 제국. 사람 모습을 한 하급 용족 보병과 이무기·날개 뱀 기갑, 거대한 고룡 함대를 거느린다.|미르 용제국|false
+stp|kakaruku|카카루쿠|Kakaruku|sf_stp|신성 연대기 세계관의 기업·변경 세력. 계약과 교역, 부족의 힘으로 전력을 꾸린다.|카카루쿠|false
+stp|gavin|가빈 신정 왕국|Gabin Theocratic Kingdom|sf_stp|신성 연대기 세계관의 성간 국가와 원정군. 함대와 기갑 전력을 함께 운용한다.|가빈 신정 왕국|false
+stp|reconcorps|차원 의회 재건단|Dimensional Reconstruction Corps|sf_stp|신성 연대기 세계관의 규율 군단과 기계 문명 세력. 표준화된 병기와 궤도 보급이 강점이다.|차원 의회 재건단|false
+stp|rebels|하람 제국|Haram Empire|sf_stp|신성 연대기 세계관의 성간 국가와 원정군. 함대와 기갑 전력을 함께 운용한다.|하람 제국|false
+stp|remnant|망크피 연합 왕국|United Kingdom of Mankpi|sf_stp|신성 연대기 세계관의 성간 국가와 원정군. 함대와 기갑 전력을 함께 운용한다.|망크피 연합 왕국|false
+stp|republic|차원 의회|Dimensional Council|sf_stp|신성 연대기 세계관의 규율 군단과 기계 문명 세력. 표준화된 병기와 궤도 보급이 강점이다.|차원 의회|false
+stp|resistance|자유의 아들들|Sons of Freedom|sf_stp|신성 연대기 세계관의 규율 군단과 기계 문명 세력. 표준화된 병기와 궤도 보급이 강점이다.|자유의 아들들|false
+stp|spacecorp|우주 무역 연합|Space Trade Alliance|sf_stp|신성 연대기 세계관의 성간 상인 연합. 항로와 교역 계약을 쥐고 무장 상선과 계약 용병으로 전력을 꾸린다.|우주 무역 연합|false
+stp|yamin|야민 부족 연맹|Yamin Tribal Confederation|sf_stp|신성 연대기 세계관의 기업·변경 세력. 계약과 교역, 부족의 힘으로 전력을 꾸린다.|야민 부족 연맹|false
+stp|bronzex|브랜디아|Brandia|sf_stp|신성 연대기 세계관의 독립 상업 국가 브랜디아. 어느 연합에도 속하지 않고, 청동빛 상선단과 계약 용병으로 자국 교역로를 지킨다.|브랜디아|false
+badamaz|fva_valentine|발렌타인 기사단|Valentine Knights|sf_badamaz|『마지막 기사단』 세계의 옛 중세 시대 왕국과 기사단.|발렌타인 기사단|false
+badamaz|fva_tribes|변종 야만 부족|Mutant Barbarian Tribes|sf_badamaz|『마지막 기사단』 세계의 옛 중세 시대 변경 부족과 용병.|변종 야만 부족|false
+badamaz|fva_warlords|킹덤 언데드 군벌|Kingdom Undead Warlords|sf_badamaz|옛 중세 시대 대륙에 뿌리내린 킹덤 숭배 세력.|킹덤 언데드 군벌|false
+badamaz|fva_nightwood|실리엔 밤숲 수비대|Silien Nightwood Guard|sf_badamaz|『마지막 기사단』 세계의 옛 중세 시대 왕국과 기사단.|실리엔 밤숲 수비대|false
+badamaz|fva_infernal|지옥 군단|Infernal Legion|sf_badamaz|『마지막 기사단』 세계의 옛 중세 시대에 대륙을 침공한 지옥의 군세.|지옥 군단|false
+exu|kdaux|킹덤 협력 세력|Kingdom Auxiliaries|sf_exu|신성 연대기 세계관의 킹덤 선봉대 계열 세력. 악마 계열 전력으로 차원을 넘어 침공한다.|킹덤 협력 세력|false
+exu|hellhost|킹덤 본 함대|Kingdom Main Fleet|sf_exu|신성 연대기 세계관의 킹덤 선봉대 계열 세력. 악마 계열 전력으로 차원을 넘어 침공한다.|킹덤 본 함대|false
+exu|fallenhet|타락한 헤테보잔 반란군|Fallen Hetebozan Rebels|sf_exu|신성 연대기 세계관의 헤테보잔 계열 세력. 사념 공명과 결정 기술을 다룬다.|타락한 헤테보잔 반란군|false
+exu|hetebozan|헤테보잔 제국|Hetebozan Empire|sf_exu|신성 연대기 세계관의 헤테보잔 계열 세력. 사념 공명과 결정 기술을 다룬다.|헤테보잔 제국|false
+exu|guard|집행 전단|Legion of Enforcement|sf_exu|신성 연대기 세계관의 규율 군단과 기계 문명 세력. 표준화된 병기와 궤도 보급이 강점이다.|집행 전단|false
+exu|krasia|크라시아 공화국 의회 사병|Krasian Republic Parliamentary Private Army|sf_exu|신성 연대기 세계관의 성간 국가와 원정군. 함대와 기갑 전력을 함께 운용한다.|크라시아 공화국 의회 사병|false
+exu|ironcohort|크라시아 공화국 헥터|Krasian Republic Hector|sf_exu|신성 연대기 세계관의 규율 군단과 기계 문명 세력. 표준화된 병기와 궤도 보급이 강점이다.|크라시아 공화국 헥터|false
+exu|automata|초신성 무인 기갑단|Supernova Automaton Corps|sf_exu|신성 연대기 세계관의 규율 군단과 기계 문명 세력. 표준화된 병기와 궤도 보급이 강점이다.|초신성 무인 기갑단|false
+exu|kabilafleet|카빌라 본 함대|Kavila Main Fleet|sf_exu|신성 연대기 세계관의 카빌라 군체와 변이체. 생체 병기를 빠르게 부화시킨다.|카빌라 본 함대|false
+exu|barbarians|우주야만족|Space Barbarians|sf_exu|신성 연대기 세계관의 기업·변경 세력. 계약과 교역, 부족의 힘으로 전력을 꾸린다.|우주야만족|false
+exu|eltha|엘다 연합|Eltha Union|sf_exu|신성 연대기 세계관의 성간 국가와 원정군. 함대와 기갑 전력을 함께 운용한다.|엘다 연합|true
+exu|pactguard|헤테보잔 맹약단|Hetebozan Pact Guard|sf_exu|신성 연대기 세계관의 헤테보잔 계열 세력. 사념 공명과 결정 기술을 다룬다.|헤테보잔 맹약단|false
+fhb|fhb_sect|킹덤 언데드 분파|Kingdom Undead Sect|sf_fhb|옛 중세 시대 대륙에 뿌리내린 킹덤 숭배 세력.|킹덤 언데드 분파|false
+fhb|fhb_cults|킹덤 현지 신도|Kingdom Local Cults|sf_fhb|옛 중세 시대 대륙에 뿌리내린 킹덤 숭배 세력.|킹덤 현지 신도|false
+fhb|fhb_horned|변종 뿔짐승 부족|Horned Mutant Clans|sf_fhb|『마지막 기사단』 세계의 옛 중세 시대 변경 부족과 용병.|변종 뿔짐승 부족|false
+fhb|fhb_romulia|로물리아 공화국군|Romulian Republican Army|sf_fhb|『마지막 기사단』 세계의 옛 중세 시대 왕국과 기사단.|로물리아 공화국군|false
+fhb|fhb_seonhwan|선환제국|Seonhwan Empire|sf_fhb|『마지막 기사단』 세계의 옛 중세 시대 왕국과 기사단.|선환제국|false
+fhb|fhb_silien|실리엔 마법사회|Silien Society of Mages|sf_fhb|『마지막 기사단』 세계의 옛 중세 시대 왕국과 기사단.|실리엔 마법사회|false
+fhb|fhb_halfmen|하프맨 용병단|Halfmen Mercenaries|sf_fhb|『마지막 기사단』 세계의 옛 중세 시대 변경 부족과 용병.|하프맨 용병단|false
+fhb|fhb_wasteland|변종 황무지 부족|Wasteland Mutant Clans|sf_fhb|『마지막 기사단』 세계의 옛 중세 시대 변경 부족과 용병.|변종 황무지 부족|false
+fhb|fhb_deep|킹덤 지하 신도|Kingdom Deep Cults|sf_fhb|옛 중세 시대 대륙에 뿌리내린 킹덤 숭배 세력.|킹덤 지하 신도|false
+fhb|fhb_orius|오리어스 제국|Orius Empire|sf_fhb|『마지막 기사단』 세계의 옛 중세 시대 왕국과 기사단.|오리어스 제국|false
+fhb|fhb_giants|하르그림 설원 전사단|Hargrim Snowfield Warbands|sf_fhb|『마지막 기사단』 세계의 옛 중세 시대, 모리아 제국 북부와 사르카스 연방 공화국 남쪽 사이 설원에 사는 거구의 야만전사들. 모피와 뼈 장식, 룬 문신을 두르고 설원 부족의 천막 마을을 이룬다.|하르그림 설원 전사단|false
