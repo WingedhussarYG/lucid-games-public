@@ -86,7 +86,7 @@
       "en": "Azure Voyage",
       "langKey": "azure-voyage:ui-locale:v1",
       "status": "ready",
-      "approvedSha256": "0c5d074dbc052ba89ca8e0b0a24ca5bd3b8fbbd7d8dc25503e8d10b596210bf6"
+      "approvedSha256": "c15e200c5a9be387bb381f648b387506a97eea13af47566d675a442729f9837a"
     },
     "bluewater-command": {
       "kind": "portable",

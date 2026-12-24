@@ -8,12 +8,12 @@
    "edition": "public",
    "id": "azure-voyage",
    "title": "Azure Voyage",
-   "version": "v83-public.19",
+   "version": "v83-public.20",
    "kind": "portable",
    "entry": "www/index.html",
-   "bytes": 164296752,
-   "sha256": "0c5d074dbc052ba89ca8e0b0a24ca5bd3b8fbbd7d8dc25503e8d10b596210bf6",
-   "file": "azure-voyage-v83-public.19.lgm"
+   "bytes": 164299130,
+   "sha256": "c15e200c5a9be387bb381f648b387506a97eea13af47566d675a442729f9837a",
+   "file": "azure-voyage-v83-public.20.lgm"
   },
   {
    "edition": "public",
@@ -141,7 +141,7 @@
   "Lucid-Games-Public-Collection.zip",
   "Lucid-Games-Public-Source.zip",
   "SHA256SUMS.txt",
-  "azure-voyage-v83-public.19.lgm",
+  "azure-voyage-v83-public.20.lgm",
   "bluewater-command-v32-public.13.lgm",
   "catalog.json",
   "chronica-divina-v53-public.20.lgm",

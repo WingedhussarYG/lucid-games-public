@@ -154,3 +154,16 @@ test('saves from before this version load unchanged and continue; own news reach
  const own=world();relationFor(own.g,spain,ottoman).value=50;beginStrategyWar(own.g,france,ottoman,target(own.g,ottoman));own.s.log=[];
  own.g.events=[];let i=0;while(!own.s.log.length&&i++<200)run(own.s,1);assert.match(own.s.log[0],/일 · .*스페인/);
 });
+test('a donation moves personal money into the own treasury once, for any office, and changes nothing else',()=>{
+ for(const role of ['merchant','minister','sovereign']){
+  const {s,g}=world(role);s.gold=250000;s.reputations={'스페인':300,'오스만':-20};const before=structuredClone(s),held=nation(g,spain).treasury;
+  const after=command(s,{kind:'donate',amount:200000});
+  assert.equal(after.gold,50000);assert.equal(nation(after.grandStrategy,spain).treasury,held+200000);
+  assert.deepEqual(after.reputations,before.reputations);assert.equal(after.royalMerit,before.royalMerit);assert.equal(after.fame,before.fame);
+  assert.deepEqual(after.grandStrategy.nations.filter(n=>n.id!==spain),before.grandStrategy.nations.filter(n=>n.id!==spain));
+  assert.deepEqual(after.grandStrategy.commission,before.grandStrategy.commission);assert.deepEqual(schema.parse(JSON.parse(JSON.stringify(after))),after);
+  assert.throws(()=>command(after,{kind:'donate',amount:50001}),/잔액/);
+ }
+ const {s,g}=world();s.gold=9e9;for(const amount of [0,-5,1.5,1e9+1,NaN,'100'])assert.throws(()=>command(s,{kind:'donate',amount}),/수치/);
+ nation(g,spain).treasury=9e12-10;assert.throws(()=>command(s,{kind:'donate',amount:11}),/헌납/);
+});

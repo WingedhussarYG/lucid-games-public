@@ -57,9 +57,11 @@ function restoreProtectedPorts(g:GrandStrategy){
 }
 // Ports alone never covered an army and a court: every nation ran dry within some fifty months. Taxes from
 // the interior keep a peacetime nation solvent. War, a large army and an unstable realm still cost more.
+// Above this the homeland sends less than half of its usual revenue.
+export const FULL_TREASURY=1500000;
 function homelandRevenue(g:GrandStrategy,n:StrategicNation){
  const base=n.active?14000:n.id===PLAYER_STATE||n.id===g.commission.nation?6000:0;
- return Math.floor(base*(.6+n.stability/250)*(n.treasury>1500000?.4:1));
+ return Math.floor(base*(.6+n.stability/250)*(n.treasury>FULL_TREASURY?.4:1));
 }
 function monthlyStrategy(s:Game,g:GrandStrategy,now:number){
  g.month++;const territories=Object.values(g.territories),byNation=new Map(g.nations.map(n=>[n.id,[] as typeof territories]));

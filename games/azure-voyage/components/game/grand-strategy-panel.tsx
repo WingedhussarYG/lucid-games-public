@@ -6,7 +6,7 @@ import {SeaLand} from './sea-land';
 import type {Game,Action} from '@/lib/game';
 import type {StrategyCommand} from '@/lib/grand-strategy-actions';
 import {strategyRoles,strategyRoleNames,strategyPolicyNames,strategyTreatyNames,strategySubjectNames,strategyColonyNames,strategyMissionNames,strategyIntensities,strategyProposalNames,warMissionNames,canRule,PLAYER_STATE} from '@/lib/grand-strategy-state';
-import {strategyMissionProgress} from '@/lib/grand-strategy';
+import {strategyMissionProgress,FULL_TREASURY} from '@/lib/grand-strategy';
 import {strategyRelation,strategyWar,strategyPriceFactor,strategySupplyFactor,strategyEntryRestriction,strategyPass} from '@/lib/grand-strategy-effects';
 import {warMissionOffers,routeDanger} from '@/lib/strategy-missions';
 import {alliesOf} from '@/lib/strategy-wars';
@@ -17,6 +17,7 @@ import {protectedAssaultPorts,isProtectedAssaultPort,protectedAssaultReason,port
 import {strategyChoices,colonyStep,independenceIssue,strategyBusyReason,leavingSummary,previousOffice} from '@/lib/strategy-guidance';
 import {strategyLabels} from './strategy-labels';
 import {PortFinder} from './port-finder';
+import {NumberInput} from '@/components/ui/number-input';
 import {crewCount} from '@/lib/economy';
 import {hullHP,vessel} from '@/lib/fleets';
 import {minimumCrew} from '@/lib/ships';
@@ -44,6 +45,7 @@ export function GrandStrategyPanel({s,act,disabled,pending=false,ready=true,onMa
  const [target,setTarget]=useState(s.port);
  const [outpost,setOutpost]=useState(s.port);
  const [region,setRegion]=useState('전체');
+ const [giving,setGiving]=useState(false),[gift,setGift]=useState(100000);
  const [terms,setTerms]=useState<keyof typeof treatyTerms>('white');
  const [fleet,setFleet]=useState('fleet-2');
  const [from,setFrom]=useState(s.port),[to,setTo]=useState(1);
@@ -81,6 +83,7 @@ export function GrandStrategyPanel({s,act,disabled,pending=false,ready=true,onMa
  const apply=async(command:StrategyCommand)=>{
   if(!(await send(command)))return;
   if(command.kind==='appoint'||command.kind==='return'||command.kind==='independence')setDraft(null);
+  if(command.kind==='donate')setGiving(false);
  };
  // A locked order remains reachable by keyboard and touch. Its event handler
  // can only reveal the condition, never dispatch a command.
@@ -236,10 +239,20 @@ export function GrandStrategyPanel({s,act,disabled,pending=false,ready=true,onMa
   {notice}
   {appointment}
    <div className="strategy-metrics">
-   <div><small>{t('국고')}</small><strong>{fmt(home.treasury)} D</strong><span>{m('수입 {0} / 유지비 {1}',[fmt(home.income),fmt(home.expense)])}</span></div>
+   <div><small>{t('국고')}</small><strong>{fmt(home.treasury)} D</strong><span>{m('수입 {0} / 유지비 {1}',[fmt(home.income),fmt(home.expense)])}</span><button type="button" className="strategy-give" aria-expanded={giving} aria-controls="strategy-donate" onClick={()=>setGiving(x=>!x)}>{l('donate')}</button></div>
    <div><small>{t('개인 자금')}</small><strong>{fmt(s.gold)} D</strong><span>{t('국고와 별도 장부')}</span></div>
    <div><small>{t('국가 군사력')}</small><strong>{m('육군 {0} · 해군 {1}',[home.army,home.navy])}</strong><span>{m('안정도 {0}',[home.stability])}</span></div>
    <div><small>{t('주권 영토')}</small><strong>{fmt(territories.filter(x=>x.owner===own).length)}</strong><span>{m('진행 중인 전쟁 {0}',[g.wars.filter(w=>w.a===own||w.b===own).length])}</span></div></div>
+  {giving&&<article id="strategy-donate" className="strategy-card strategy-donate">
+   <div className="strategy-card-title"><h2>{l('donate')}</h2><small>{t('개인 자금')} {fmt(s.gold)} D</small></div>
+   <label>{l('donateAmount')}<NumberInput min={1} max={1e9} value={gift} onValueChange={setGift}/></label>
+   <div className="strategy-actions">{[10000,100000,1000000].map(x=><button type="button" key={x} aria-pressed={gift===x} onClick={()=>setGift(x)}>{fmt(x)} D</button>)}</div>
+   <p>{t('국고')} {fmt(home.treasury)} → <strong>{fmt(home.treasury+gift)} D</strong></p>
+   <small>{l('donateNote')}</small>
+   {home.treasury+gift>FULL_TREASURY&&<small className="strategy-warning">{l('donateFull')} · {fmt(FULL_TREASURY)} D</small>}
+   <div className="strategy-actions">{order(<>{l('donate')} · {fmt(gift)} D</>,{kind:'donate',amount:gift},gift<1?need('1 D'):gift>1e9?l('limit')+` · ${fmt(1e9)} D`:money(gift,s.gold,'개인 자금'),'gold')}
+    <button type="button" onClick={()=>setGiving(false)}>{l('cancel')}</button></div>
+  </article>}
   <nav className="strategy-nav" aria-label={t('국가 업무')}>{sections.map(([key,label,Icon])=><button key={key} aria-pressed={section===key} onClick={()=>setSection(key)}><Icon size={16}/>{t(label)}{key==='diplomacy'&&offers.length>0&&<span className="strategy-count" aria-label={`${l('offers')} ${offers.length}`}>{offers.length}</span>}</button>)}</nav>
   {!busy&&<div className="strategy-help-line">
    {hint&&<span role="status">{hint}</span>}
@@ -272,7 +285,7 @@ export function GrandStrategyPanel({s,act,disabled,pending=false,ready=true,onMa
    <p>{t('항해 10초 = 1일을 유지합니다. 국가 시간은 30일마다 월간, 3개월마다 분기 결산합니다. 국가 시간을 정지해도 직접 항해와 교역은 가능합니다.')}</p>
    <p>{t('투자는 상업 영향력만 높입니다. 습격은 약탈, 군사 점령은 전시 통제이며 주권 이전은 평화협정의 영토 할양으로 확정합니다.')}</p>
    <p>{t('거점은 발견 → 탐사 → 교역권 → 교역 거점 → 자치 통치권 순으로 발전합니다. 현지국과 항구 사용권을 체결하고, 총독·보급·치안을 갖춘 뒤 동맹과 독립 협정으로 통치자가 됩니다.')}</p>
-   <p>{t('개인 재산, 국가 국고, 회사 운전자금은 별도입니다. 국가 임무 보상과 회사 출자·인출만 명시적으로 장부 사이에서 이동합니다.')}</p>
+   <p>{t('개인 재산, 국가 국고, 회사 운전자금은 별도입니다. 국가 임무 보상, 국고 헌납, 회사 출자·인출만 명시적으로 장부 사이에서 이동합니다.')}</p>
    <p>{t('국가 시간의 한 번 갱신은 최대 3개월입니다. 더 오래 미접속한 시간은 건너뛰며 전쟁과 수익을 무제한 누적하지 않습니다.')}</p></details>
   </>}
    {section==='diplomacy'&&<>

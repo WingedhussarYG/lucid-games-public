@@ -28263,13 +28263,13 @@
     "Zur Herrschaft über euren unabhängigen Staat zurückkehren",
     "Reprendre le gouvernement de votre État indépendant"
   ],
-  "개인 재산, 국가 국고, 회사 운전자금은 별도입니다. 국가 임무 보상과 회사 출자·인출만 명시적으로 장부 사이에서 이동합니다.": [
-    "Personal assets, the national treasury and company working capital are separate. Only national mission rewards and company deposits or withdrawals explicitly transfer money between these accounts.",
-    "El patrimonio personal, el tesoro nacional y el capital operativo de las compañías son independientes. Solo las recompensas de misiones nacionales y las aportaciones o retiradas de las compañías transfieren dinero expresamente entre estas cuentas.",
-    "個人資産・国家の国庫・会社の運転資金は別会計です。国家任務の報酬と会社への出資・引き出しのみ、明示的に会計間で資金を移動します。",
-    "个人财产、国家国库和公司营运资金相互独立。只有国家任务奖励以及公司出资、提款会明确在这些账簿之间转移资金。",
-    "Privatvermögen, Staatskasse und Betriebskapital der Gesellschaften sind getrennt. Nur Belohnungen für Staatsaufträge sowie Einzahlungen und Entnahmen bei Gesellschaften übertragen ausdrücklich Geld zwischen diesen Konten.",
-    "Les biens personnels, le trésor national et le fonds de roulement des compagnies sont distincts. Seules les récompenses de missions nationales et les apports ou retraits des compagnies transfèrent explicitement des fonds entre ces comptes."
+  "개인 재산, 국가 국고, 회사 운전자금은 별도입니다. 국가 임무 보상, 국고 헌납, 회사 출자·인출만 명시적으로 장부 사이에서 이동합니다.": [
+    "Personal assets, the national treasury and company working capital are separate. Only national mission rewards, donations to the treasury and company deposits or withdrawals explicitly transfer money between these accounts.",
+    "El patrimonio personal, el tesoro nacional y el capital operativo de las compañías son independientes. Solo las recompensas de misiones nacionales, las donaciones al tesoro y las aportaciones o retiradas de las compañías transfieren dinero expresamente entre estas cuentas.",
+    "個人資産・国家の国庫・会社の運転資金は別会計です。国家任務の報酬、国庫への献金、会社への出資・引き出しのみ、明示的に会計間で資金を移動します。",
+    "个人财产、国家国库和公司营运资金相互独立。只有国家任务奖励、向国库捐献以及公司出资、提款会明确在这些账簿之间转移资金。",
+    "Privatvermögen, Staatskasse und Betriebskapital der Gesellschaften sind getrennt. Nur Belohnungen für Staatsaufträge, Spenden an die Staatskasse sowie Einzahlungen und Entnahmen bei Gesellschaften übertragen ausdrücklich Geld zwischen diesen Konten.",
+    "Les biens personnels, le trésor national et le fonds de roulement des compagnies sont distincts. Seuls les récompenses de missions nationales, les dons au trésor et les apports ou retraits des compagnies transfèrent explicitement des fonds entre ces comptes."
   ],
   "거점은 발견 → 탐사 → 교역권 → 교역 거점 → 자치 통치권 순으로 발전합니다. 현지국과 항구 사용권을 체결하고, 총독·보급·치안을 갖춘 뒤 동맹과 독립 협정으로 통치자가 됩니다.": [
     "Outposts progress through discovery → survey → trading rights → trading post → self-government. Negotiate port access with the local polity, appoint a governor, secure supplies and order, then become a ruler through an alliance and independence agreement.",
@@ -45142,5 +45142,21 @@
     "未经修改使用",
     "unverändert verwendet",
     "utilisé sans modification"
+  ],
+  "개인 자금을 국고에 헌납했습니다.": [
+    "Your personal funds were donated to the treasury.",
+    "Has donado fondos personales al tesoro.",
+    "個人資金を国庫に献金しました。",
+    "已将个人资金捐献给国库。",
+    "Dein Privatvermögen wurde an die Staatskasse gespendet.",
+    "Vos fonds personnels ont été versés au trésor."
+  ],
+  "헌납 금액과 개인 잔액을 확인하세요.": [
+    "Check the donation amount and your personal balance.",
+    "Comprueba el importe de la donación y tu saldo personal.",
+    "献金額と個人残高を確認してください。",
+    "请检查捐献金额和个人余额。",
+    "Prüfe den Spendenbetrag und dein privates Guthaben.",
+    "Vérifiez le montant du don et votre solde personnel."
   ]
 }

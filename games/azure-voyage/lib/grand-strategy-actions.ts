@@ -30,6 +30,7 @@ export const strategyCommandSchema=z.discriminatedUnion('kind',[
  z.object({kind:z.literal('mission'),work:z.enum(['accept','claim']),mission:id}),
  z.object({kind:z.literal('warMission'),work:z.enum(['accept','claim']),mission:id}),
  z.object({kind:z.literal('proposal'),proposal:id,accept:z.boolean()}),
+ z.object({kind:z.literal('donate'),amount:z.number().int().min(1).max(1e9)}),
  z.object({kind:z.literal('intensity'),level:z.enum(strategyIntensities)})
 ]);
 export type StrategyCommand=z.infer<typeof strategyCommandSchema>;
@@ -76,6 +77,8 @@ export function grandStrategyAction(s:Game,input:unknown,now:number){
  }
  if(a.kind==='war'){sovereign(g);const t=g.territories[a.port];if(!t)throw Error('목표 영토를 선택하세요.');beginStrategyWar(g,own,t.owner,a.port);return '선전포고를 전달했습니다. 적국 항구의 교역이 중단됩니다.';}
  if(a.kind==='peace'){sovereign(g);const war=g.wars.find(w=>w.id===a.war&&(w.a===own||w.b===own));if(!war)throw Error('참전 중인 전쟁을 선택하세요.');endStrategyWar(g,war,own,a.terms,a.port);return '평화협정을 체결했습니다. 군사 점령을 해제하고 합의 조건을 반영했습니다.';}
+ // A gift to the state: any office, no refund, and neither merit nor reputation in return.
+ if(a.kind==='donate'){if(s.gold<a.amount||n.treasury+a.amount>9e12)throw Error('헌납 금액과 개인 잔액을 확인하세요.');s.gold-=a.amount;n.treasury+=a.amount;return '개인 자금을 국고에 헌납했습니다.';}
  if(a.kind==='recruit'){requireRole(g,'admiral');spendNational(g,15000);n[a.unit]=clamp(n[a.unit]+10);return '국가 병력을 증강했습니다. 개인 함대와 별도로 유지비를 지불합니다.';}
  if(a.kind==='blockade'){requireRole(g,'admiral');if(a.enabled&&isProtectedAssaultPort(a.port))throw Error(protectedAssaultReason);const t=g.territories[a.port];if(!t||!strategyWar(g,own,t.owner)||n.navy<20)throw Error('참전 중인 적국 항구와 해군 전력 20 이상이 필요합니다.');if(a.enabled){const committed=Object.values(g.territories).filter(t=>t.blockade===own).length;if(committed>=Math.floor(n.navy/20))throw Error('봉쇄에 배치할 해군 전력이 부족합니다.');spendNational(g,8000);t.blockade=own;}else if(t.blockade===own)t.blockade=null;return '해상 봉쇄 명령을 반영했습니다.';}
  if(a.kind==='develop'){
