@@ -20,7 +20,7 @@ const KEY = 'lucid-sound:v1';
 const BASE = '/audio/';
 export const defaults: Volume = {on: true, music: .6, voice: .9, fx: .7, captions: true};
 // At the default faders a line is as loud as the music under it, never louder. Trims rather than defaults, so that saved faders follow too.
-const TRIM = {music: .75, voice: .24, duck: .8};
+const TRIM = {music: .75, voice: .16, duck: .8};
 const clamp = (n: unknown, d: number) => typeof n === 'number' && Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : d;
 
 function load(): Volume {

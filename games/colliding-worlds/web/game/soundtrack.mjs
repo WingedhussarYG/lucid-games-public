@@ -36,7 +36,7 @@ export function createSoundtrack({base, tag, scenes, music = 1}) {
     if (!ac) return;
     // At the default faders a line is as loud as the music under it, never louder.
     out.music.gain.setTargetAtTime(volume.music * volume.music * 1.125 * music, ac.currentTime, .05);
-    out.voice.gain.setTargetAtTime(volume.voice * .57, ac.currentTime, .03);
+    out.voice.gain.setTargetAtTime(volume.voice * .42, ac.currentTime, .03);
   }
   function duck(on) { if (ac) out.duck.gain.setTargetAtTime(on ? .8 : 1, ac.currentTime, on ? .05 : .4); }
   function fade(seconds) {
