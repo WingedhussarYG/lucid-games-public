@@ -1,25 +1,25 @@
 {
   "games": {
     "azure-voyage": {
-      "version": "v83-public.19",
-      "sha256": "0c5d074dbc052ba89ca8e0b0a24ca5bd3b8fbbd7d8dc25503e8d10b596210bf6"
+      "version": "v83-public.21",
+      "sha256": "67a13779fd433abc09516ef0c442685571ac32ab890790ec2142da00af469d7f"
     },
     "bluewater-command": {
-      "version": "v32-public.13",
-      "sha256": "9d56fa3d16f712391b4bb206060bbf8ab76bdbba17249af11ab52190e25dd734"
+      "version": "v32-public.14",
+      "sha256": "d78ceaf08d6ca19a93a2c77f22784552d0f655c6b732782efe4de4a2e5e41a2c"
     },
     "chronica-divina": {
-      "version": "v53-public.20",
-      "sha256": "54be7f43e89b6a5d2306dda3a57545707139fd8d9bba27a540225304d11db261"
+      "version": "v53-public.21",
+      "sha256": "856204062f4f739d0ccf9854cb32e8cb6de97469e286a817b74418be8f7e9804"
     },
     "world-of-realms": {
-      "version": "6.0.2-public.22",
-      "sha256": "8923bfbc118b8cfbfda2c905f530f4d992dee64465df5363d9c8c820375d0f46",
+      "version": "6.0.2-public.23",
+      "sha256": "1e42b9509bf635442b5709846d4b827cad2e7891077b616ffcfe5b03f581a617",
       "wasmSha256": "90b8217f98843b64ea9f3f36ecfac671b4cee5c512ba90b246264c5bbc956c2d"
     },
     "colliding-worlds": {
-      "version": "2.5.2-public.39",
-      "sha256": "23ed0f1af9fe4c37aead2cc2c065da34447bed88c721e3ba63738784703b95d7",
+      "version": "2.5.2-public.40",
+      "sha256": "abfb7f5009dc850a1bd3a44670daa75a3ece06f53539504de42e7abd9f4a92ef",
       "wasmSha256": "58a0df9a3f04a29878fc856159228ea68be7691b1983588525d0d842605bd8d9"
     }
   }

@@ -5,7 +5,7 @@ import numpy as np, soundfile as sf
 S=Path(__file__).resolve().parent.parent; B=S/"bluewater"; sys.path[:0]=[str(B)]; A=sys.argv[:]; sys.argv=["x",str(S)]
 src=(S/"work/finish.py").read_text(); exec(src[:src.index("rep={}")]); sys.argv=A
 from cast import lines
-VOICE=-17.6  # LUFS of every line
+VOICE=-15.5  # LUFS of every line
 def lufs(x):
     if x.ndim==1: x=np.stack([x,x],1)
     x=np.concatenate([x,np.zeros((R//2,2))]); e=subprocess.run(["ffmpeg","-hide_banner","-nostats","-f","f32le","-ar",str(R),"-ac","2","-i","-","-af","ebur128=framelog=quiet","-f","null","-"],input=x.astype("<f4").tobytes(),capture_output=True).stderr.decode(); return float(re.findall(r"I:\s+(-?[\d.]+) LUFS",e)[-1])

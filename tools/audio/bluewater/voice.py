@@ -1,5 +1,5 @@
 """voice.py design <langs> | clone <langs> [takes] [key,key...]   resumable; keeps the most urgent take among those that say the right words."""
-import sys,json,time
+import sys,json,time,re
 from pathlib import Path
 import numpy as np, soundfile as sf, torch, librosa
 S=Path(__file__).resolve().parent.parent; sys.path[:0]=[str(S/"bluewater"),str(S/"speed")]
@@ -23,10 +23,12 @@ def score(m,l,rng):
     if m["f0"]>rng[1]: s-=.6+3*np.log2(m["f0"]/rng[1])  # a high voice sounds like a child
     if 0<m["f0"]<rng[0]: s-=.8
     return round(float(s),3)
+# a take that begins with leftovers of the reference sentence is worthless, however well the rest is spoken
+TAILS={l:["".join(re.findall(r"[^.!?。！]+[.!?。！]+",REF[l])[-n:]) for n in(1,2)]+[REF[l][-6:]] for l in LANGS}
 def judge(ws,r,items):
     hs=listen(ear,[(r16(w,r),l) for w,(l,t,g) in zip(ws,items)]); out=[]
     for w,h,(l,t,g) in zip(ws,hs,items):
-        m=urgent(w,r,t,l); s=alike(t,h,l); out.append(dict(ok=round(s,2),u=score(m,l,g),h=h,**m))
+        m=urgent(w,r,t,l); s=alike(t,h,l); s-=.4*any(alike(x+" "+t,h,l)>s+.02 for x in TAILS[l]); out.append(dict(ok=round(s,2),u=score(m,l,g),h=h,**m))
     return out
 if sys.argv[1]=="design":
     m=Qwen3TTSModel.from_pretrained(str(S/"model/vd"),device_map="cpu",dtype=torch.bfloat16); pack(m.model.talker); print("ready",round(time.time()-T),flush=True); K=8
