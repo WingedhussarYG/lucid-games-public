@@ -1,0 +1,36 @@
+name: Clean up old versions
+# Runs only when started by hand on the Actions page. Deletes exactly what .github/cleanup/old-versions.json lists, nothing else.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 구버전 정리
+        type: choice
+        options: [미리 보기, 삭제]
+        default: 미리 보기
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: release-public-latest
+  cancel-in-progress: false
+jobs:
+  cleanup:
+    if: github.ref == 'refs/heads/main' && github.repository == 'WingedhussarYG/lucid-games-public'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check the list, then preview or delete
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTION: ${{ inputs.action }}
+        run: |
+          set -euo pipefail
+          if [ "$ACTION" = "삭제" ]; then
+            python3 .github/cleanup/cleanup_old_versions.py .github/cleanup/old-versions.json --delete
+          else
+            python3 .github/cleanup/cleanup_old_versions.py .github/cleanup/old-versions.json
+          fi
