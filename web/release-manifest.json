@@ -19,12 +19,12 @@
    "edition": "public",
    "id": "bluewater-command",
    "title": "Bluewater Command",
-   "version": "v32-public.14",
+   "version": "v32-public.15",
    "kind": "portable",
    "entry": "www/index.html",
-   "bytes": 67283092,
-   "sha256": "d78ceaf08d6ca19a93a2c77f22784552d0f655c6b732782efe4de4a2e5e41a2c",
-   "file": "bluewater-command-v32-public.14.lgm"
+   "bytes": 60532597,
+   "sha256": "351a4e711e82bd03921612b69a3841b1d952a5837ca493ca0a9be2e8007c7044",
+   "file": "bluewater-command-v32-public.15.lgm"
   },
   {
    "edition": "public",
@@ -142,7 +142,7 @@
   "Lucid-Games-Public-Source.zip",
   "SHA256SUMS.txt",
   "azure-voyage-v83-public.21.lgm",
-  "bluewater-command-v32-public.14.lgm",
+  "bluewater-command-v32-public.15.lgm",
   "catalog.json",
   "chronica-divina-v53-public.21.lgm",
   "colliding-worlds-2.5.2-public.41.lgm",
