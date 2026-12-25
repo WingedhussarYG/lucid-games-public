@@ -1,5 +1,14 @@
 # 충돌하는 세계 덧씌움 소스
 
+## 2.5.2-public.42
+
+진영마다 정해진 억양과 목소리로 말하고, 진영 분류를 원작 소설 기준 16개로 바꿨다.
+
+- `orchestra_peoples.go`의 `sfAccent`가 진영을 음성 묶음의 변형(`GB`, `US`, `RU`, `SC`, `GBb` 등)에 연결한다. 카빌라 계열은 왕 유닛만 `swarm-2` 대사를 쓰고 나머지는 `beast-*` 소리를 쓴다.
+- `m795_novel_groups.go`의 `sfGroupName`이 소설 기준 분류를 돌려준다. 화면 표시만 바뀌며 게임 규칙과 세이브에는 쓰지 않는다.
+- `TestEveryFactionHasItsAccent`와 `TestNovelGroupsCoverEveryFaction`은 71개 진영이 모두 연결됐는지 검사한다.
+- 녹음 대본과 스크립트는 `tools/audio/accents`에 있다. 음성 출처는 `assets/VOICE-CREDITS.txt`에 적었다.
+
 ## 2.5.2-public.41
 
 웹판에서 유닛이 방향을 바꾼 뒤에도 이전 방향의 그림으로 미끄러지던 문제와, 지도의 나무·자원·건물이 늦게 나타나던 문제를 고쳤다. 화면에 처음 쓰이는 그림을 한 장씩 차례로 그리던 방식을 버리고 `m794_sprite_queue.go`의 대기열로 바꿨다.

@@ -7,6 +7,7 @@
 | `work/band.py`, `work/songs.py`, `music/` | 관현악 엔진과 악보. `az` 청해의 항로, `bc` 신성 연대기와 대양 함대의 이전 곡, `rl` 왕국의 세계, `cw` 충돌하는 세계 |
 | `full/` | 웹 게임 3종의 배역(`cast.py`), 7개 언어 대본, 녹음과 마무리 |
 | `rts/`, `realm/lines.txt`, `galaxy/lines.py` | 실시간 전략 2종의 대본(61개 언어와 진영 계열 7종 × 게임 언어 7개), 녹음과 마무리 |
+| `accents/` | 충돌하는 세계의 진영별 억양과 목소리. `factions.json` 진영의 계열과 억양, `plan.py` 녹음할 대사, `ref/` 언어와 지역별 기준 목소리, `record.py`·`record_scots.py` 녹음과 받아쓰기 검사, `pick_scots.py`·`accent_check.py` 억양 검사, `build.py` 목소리 가공과 음성 묶음 만들기. 녹음 폴더(`base`, `ear`, `acc16` 모델 포함)를 `ACCENT_WORK`에 지정 |
 | `bluewater/` | 대양 함대가 지금 쓰는 음악 8곡(`deep.py` 엔진, `songs.py` 악보)과 급박한 전투 보고 대사(`cast.py` 배역, `lines.txt` 7개 언어 대본, `voice.py` 녹음, `finish.py` 마무리) |
 | `speed/` | CPU에서 빠르게 녹음하고 받아쓰기로 검사하는 도구 |
 

@@ -1,0 +1,58 @@
+{
+ "en-GB": {
+  "wav": "en-GB",
+  "text": "Target in sight! Open fire! Push the line forward!",
+  "mix": 0.6
+ },
+ "en-US": {
+  "wav": "en-US",
+  "text": "Target in sight! Open fire! Push the line forward!",
+  "mix": 0.6
+ },
+ "fr-GB": {
+  "wav": "fr-GB",
+  "text": "Tenez la position ! L'ennemi est là ! À l'attaque ! Feu, feu ! Écrasez-les tous !",
+  "mix": 0.6
+ },
+ "fr-US": {
+  "wav": "fr-US",
+  "text": "Cible en vue ! Dirigez le tir sur la colline ! Ouvrez le feu !",
+  "mix": 0.6
+ },
+ "es-US": {
+  "wav": "es-US",
+  "text": "¡Aguanten la posición! ¡El enemigo ya está aquí! ¡Ataquen! ¡Fuego, fuego! ¡Destrócenlos!",
+  "mix": 0.6
+ },
+ "es-GB": {
+  "wav": "es-GB",
+  "text": "¡Avanzad hacia la plaza! ¡Cerrad filas! ¡Abrid fuego!",
+  "mix": 0.6
+ },
+ "RU": {
+  "wav": "RU",
+  "text": "Держать позицию! Враг уже здесь! В атаку! Огонь, огонь!",
+  "mix": 0.6
+ },
+ "en-RU": {
+  "wav": "RU",
+  "text": "Держать позицию! Враг уже здесь! В атаку! Огонь, огонь!",
+  "as": "ru",
+  "mix": 0.6
+ },
+ "de-N": {
+  "wav": "de-N",
+  "text": "Ziel erfasst! Feuer frei! Vorwärts, Männer, drückt sie zurück!",
+  "mix": 0.6
+ },
+ "ja-N": {
+  "wav": "ja-N",
+  "text": "目標発見！撃て！全軍、前へ進め！奴らを叩き潰せ！",
+  "mix": 0.6
+ },
+ "zh-N": {
+  "wav": "zh-N",
+  "text": "发现目标！开火！全军前进！把他们打回去！",
+  "mix": 0.6
+ }
+}

@@ -1,0 +1,996 @@
+{
+ "iloin": {
+  "group": "crown",
+  "accent": "KR",
+  "voice": "",
+  "names": {
+   "ko": "일로인 공화국군",
+   "en": "Iloin",
+   "de": "Iloin",
+   "fr": "Iloin",
+   "es": "Iloin",
+   "ja": "イロイン共和国軍",
+   "zh": "伊洛因共和国军"
+  }
+ },
+ "ibrebel": {
+  "group": "crown",
+  "accent": "KR",
+  "voice": "",
+  "names": {
+   "ko": "북부 일로인",
+   "en": "Northern Iloin",
+   "de": "Nord-Iloin",
+   "fr": "Iloin du Nord",
+   "es": "Iloin del Norte",
+   "ja": "北部イロイン",
+   "zh": "北伊洛因"
+  }
+ },
+ "kabilareap": {
+  "group": "swarm",
+  "accent": "BEAST",
+  "voice": "",
+  "names": {
+   "ko": "카빌라 수확자",
+   "en": "Kabila Harvesters",
+   "de": "Kabila-Ernter",
+   "fr": "Moissonneurs kabilas",
+   "es": "Recolectores kabilas",
+   "ja": "カビラ収穫隊",
+   "zh": "卡比拉收割者"
+  }
+ },
+ "capasia": {
+  "group": "powers",
+  "accent": "US",
+  "voice": "",
+  "names": {
+   "ko": "카파시아 왕국",
+   "en": "Kingdom of Capasia",
+   "de": "Königreich Capasia",
+   "fr": "Royaume de Capasia",
+   "es": "Reino de Capasia",
+   "ja": "カパシア王国",
+   "zh": "卡帕西亚王国"
+  }
+ },
+ "eva": {
+  "group": "powers",
+  "accent": "GB",
+  "voice": "",
+  "names": {
+   "ko": "에바 제국",
+   "en": "Eva Empire",
+   "de": "Eva-Imperium",
+   "fr": "Empire d’Eva",
+   "es": "Imperio de Eva",
+   "ja": "エバ帝国",
+   "zh": "伊娃帝国"
+  }
+ },
+ "velokia": {
+  "group": "powers",
+  "accent": "US",
+  "voice": "",
+  "names": {
+   "ko": "신 벨로키아",
+   "en": "New Velokia",
+   "de": "Neu-Velokia",
+   "fr": "Nouvelle Velokia",
+   "es": "Nueva Velokia",
+   "ja": "新ベロキア",
+   "zh": "新贝洛基亚"
+  }
+ },
+ "sn_league": {
+  "group": "machine",
+  "accent": "GB",
+  "voice": "MECH",
+  "names": {
+   "ko": "초신성 연맹",
+   "en": "Supernova League",
+   "de": "Supernova-Liga",
+   "fr": "Ligue Supernova",
+   "es": "Liga Supernova",
+   "ja": "超新星連盟",
+   "zh": "超新星同盟"
+  }
+ },
+ "sn_rebels": {
+  "group": "machine",
+  "accent": "GB",
+  "voice": "MECH",
+  "names": {
+   "ko": "초신성 반란군",
+   "en": "Supernova Rebels",
+   "de": "Supernova-Rebellen",
+   "fr": "Rebelles de Supernova",
+   "es": "Rebeldes de Supernova",
+   "ja": "超新星反乱軍",
+   "zh": "超新星叛军"
+  }
+ },
+ "sn_council": {
+  "group": "tribe",
+  "accent": "GB",
+  "voice": "SCOT",
+  "names": {
+   "ko": "우마르",
+   "en": "Umar",
+   "de": "Umar",
+   "fr": "Umar",
+   "es": "Umar",
+   "ja": "ウマル",
+   "zh": "乌马尔"
+  }
+ },
+ "exilefleet": {
+  "group": "holy",
+  "accent": "GB",
+  "voice": "",
+  "names": {
+   "ko": "헤테보잔 추방 함대",
+   "en": "Exile Fleet",
+   "de": "Exilflotte",
+   "fr": "Flotte d’exil",
+   "es": "Flota Exiliada",
+   "ja": "追放艦隊",
+   "zh": "流亡舰队"
+  }
+ },
+ "synod": {
+  "group": "holy",
+  "accent": "GB",
+  "voice": "",
+  "names": {
+   "ko": "세르니아 연방",
+   "en": "Sernian Federation",
+   "de": "Föderation Sernia",
+   "fr": "Fédération de Sernia",
+   "es": "Federación de Sernia",
+   "ja": "セルニア連邦",
+   "zh": "塞尔尼亚联邦"
+  }
+ },
+ "blightform": {
+  "group": "swarm",
+  "accent": "BEAST",
+  "voice": "",
+  "names": {
+   "ko": "돌연변이 군단",
+   "en": "Mutant Legion",
+   "de": "Mutantenlegion",
+   "fr": "Légion mutante",
+   "es": "Legión Mutante",
+   "ja": "変異体軍団",
+   "zh": "变异军团"
+  }
+ },
+ "columbia": {
+  "group": "crown",
+  "accent": "US",
+  "voice": "",
+  "names": {
+   "ko": "콜럼비아",
+   "en": "Columbia",
+   "de": "Columbia",
+   "fr": "Columbia",
+   "es": "Columbia",
+   "ja": "コロンビア",
+   "zh": "哥伦比亚"
+  }
+ },
+ "fwc_iron": {
+  "group": "dead",
+  "accent": "GB",
+  "voice": "EVIL",
+  "names": {
+   "ko": "킹덤 철공 신도",
+   "en": "Kingdom Iron Cults",
+   "de": "Kingdom-Eisenkulte",
+   "fr": "Cultes du fer de Kingdom",
+   "es": "Cultos del Hierro de Kingdom",
+   "ja": "キングダム鉄工信徒",
+   "zh": "金德姆铁工教徒"
+  }
+ },
+ "fwc_atlantica": {
+  "group": "crown",
+  "accent": "US",
+  "voice": "",
+  "names": {
+   "ko": "아틀란티카 제국",
+   "en": "Atlantica Empire",
+   "de": "Atlantica-Imperium",
+   "fr": "Empire d’Atlantica",
+   "es": "Imperio de Atlantica",
+   "ja": "アトランティカ帝国",
+   "zh": "亚特兰蒂卡帝国"
+  }
+ },
+ "fwc_cavern": {
+  "group": "tribe",
+  "accent": "GB",
+  "voice": "FROG",
+  "names": {
+   "ko": "변종 동굴 부족",
+   "en": "Cavern Mutant Clans",
+   "de": "Höhlen-Mutantenstämme",
+   "fr": "Clans mutants des cavernes",
+   "es": "Clanes Mutantes de las Cuevas",
+   "ja": "変異洞窟部族",
+   "zh": "变种洞窟部落"
+  }
+ },
+ "fwc_north": {
+  "group": "dead",
+  "accent": "GB",
+  "voice": "EVIL",
+  "names": {
+   "ko": "킹덤 북부 군벌",
+   "en": "Kingdom Northern Warlords",
+   "de": "Nördliche Kriegsherren von Kingdom",
+   "fr": "Seigneurs du Nord de Kingdom",
+   "es": "Caudillos del Norte de Kingdom",
+   "ja": "キングダム北部軍閥",
+   "zh": "金德姆北方军阀"
+  }
+ },
+ "fwc_talons": {
+  "group": "tribe",
+  "accent": "US",
+  "voice": "",
+  "names": {
+   "ko": "피의 발톱단",
+   "en": "The Bloody Talons",
+   "de": "Die Blutkrallen",
+   "fr": "Les Serres sanglantes",
+   "es": "Las Garras Sangrientas",
+   "ja": "血の鉤爪団",
+   "zh": "血爪团"
+  }
+ },
+ "fwc_aurelian": {
+  "group": "holy",
+  "accent": "GB",
+  "voice": "",
+  "names": {
+   "ko": "아우렐리안 성약회",
+   "en": "Aurelian Concord",
+   "de": "Aurelianischer Bund",
+   "fr": "Alliance aurélienne",
+   "es": "Pacto Aureliano",
+   "ja": "アウレリアン聖約会",
+   "zh": "奥勒利安圣约会"
+  }
+ },
+ "fwc_veinguard": {
+  "group": "crown",
+  "accent": "GB",
+  "voice": "SCOT",
+  "names": {
+   "ko": "하프맨 광맥 용병대",
+   "en": "Halfmen Veinguard",
+   "de": "Halfmen-Erzaderwache",
+   "fr": "Garde des filons halfmen",
+   "es": "Guardia de las Vetas Halfmen",
+   "ja": "ハーフメン鉱脈守備隊",
+   "zh": "半人矿脉卫队"
+  }
+ },
+ "fwc_transylvania": {
+  "group": "crown",
+  "accent": "GB",
+  "voice": "",
+  "names": {
+   "ko": "트란실바니아",
+   "en": "Transylvania",
+   "de": "Transsilvanien",
+   "fr": "Transylvanie",
+   "es": "Transilvania",
+   "ja": "トランシルヴァニア",
+   "zh": "特兰西瓦尼亚"
+  }
+ },
+ "cw_allies": {
+  "group": "powers",
+  "accent": "US",
+  "voice": "",
+  "names": {
+   "ko": "연합군",
+   "en": "Allied Forces",
+   "de": "Alliierte Streitkräfte",
+   "fr": "Forces alliées",
+   "es": "Fuerzas Aliadas",
+   "ja": "連合軍",
+   "zh": "盟军"
+  }
+ },
+ "cw_panasia": {
+  "group": "powers",
+  "accent": "KR",
+  "voice": "",
+  "names": {
+   "ko": "팬아시아 연맹",
+   "en": "Pan-Asian League",
+   "de": "Panasiatische Liga",
+   "fr": "Ligue panasiatique",
+   "es": "Liga Panasiática",
+   "ja": "汎アジア連盟",
+   "zh": "泛亚联盟"
+  }
+ },
+ "cw_soviets": {
+  "group": "powers",
+  "accent": "RU",
+  "voice": "",
+  "names": {
+   "ko": "소련군",
+   "en": "Soviet Forces",
+   "de": "Sowjetische Streitkräfte",
+   "fr": "Forces soviétiques",
+   "es": "Fuerzas Soviéticas",
+   "ja": "ソ連軍",
+   "zh": "苏军"
+  }
+ },
+ "cw_vampires": {
+  "group": "dead",
+  "accent": "KR",
+  "voice": "",
+  "names": {
+   "ko": "뱀파이어 사군단",
+   "en": "Vampire Corps",
+   "de": "Vampirkorps",
+   "fr": "Corps vampirique",
+   "es": "Cuerpo Vampírico",
+   "ja": "吸血鬼軍団",
+   "zh": "吸血鬼军团"
+  }
+ },
+ "irkein": {
+  "group": "holy",
+  "accent": "GB",
+  "voice": "",
+  "names": {
+   "ko": "이르케인",
+   "en": "Irkein",
+   "de": "Irkein",
+   "fr": "Irkein",
+   "es": "Irkein",
+   "ja": "イールケイン",
+   "zh": "伊尔凯因"
+  }
+ },
+ "leonard": {
+  "group": "powers",
+  "accent": "US",
+  "voice": "",
+  "names": {
+   "ko": "레오나드 왕국",
+   "en": "Kingdom of Leonard",
+   "de": "Königreich Leonard",
+   "fr": "Royaume de Leonard",
+   "es": "Reino de Leonard",
+   "ja": "レオナード王国",
+   "zh": "莱奥纳德王国"
+  }
+ },
+ "kabilavanguard": {
+  "group": "swarm",
+  "accent": "BEAST",
+  "voice": "",
+  "names": {
+   "ko": "카빌라 선봉군",
+   "en": "Kabila Vanguard",
+   "de": "Kabila-Vorhut",
+   "fr": "Avant-garde kabila",
+   "es": "Vanguardia kabila",
+   "ja": "カビラ先鋒軍",
+   "zh": "卡比拉先锋军"
+  }
+ },
+ "obsidianguild": {
+  "group": "machine",
+  "accent": "GB",
+  "voice": "",
+  "names": {
+   "ko": "외우주 조합",
+   "en": "Outer Space Guild",
+   "de": "Außenraumgilde",
+   "fr": "Guilde de l’espace lointain",
+   "es": "Gremio del Espacio Exterior",
+   "ja": "外宇宙組合",
+   "zh": "外太空行会"
+  }
+ },
+ "marchleague": {
+  "group": "powers",
+  "accent": "GB",
+  "voice": "",
+  "names": {
+   "ko": "접경 동맹",
+   "en": "Frontier League",
+   "de": "Grenzliga",
+   "fr": "Ligue frontalière",
+   "es": "Liga Fronteriza",
+   "ja": "辺境同盟",
+   "zh": "边境联盟"
+  }
+ },
+ "empire": {
+  "group": "powers",
+  "accent": "GB",
+  "voice": "",
+  "names": {
+   "ko": "에트루리아 제국",
+   "en": "Etrurian Empire",
+   "de": "Etrurisches Reich",
+   "fr": "Empire étrurien",
+   "es": "Imperio Etruriano",
+   "ja": "エトルリア帝国",
+   "zh": "埃特鲁里亚帝国"
+  }
+ },
+ "crownsquad": {
+  "group": "powers",
+  "accent": "GB",
+  "voice": "",
+  "names": {
+   "ko": "구 벨로키아",
+   "en": "Old Velokia",
+   "de": "Alt-Velokia",
+   "fr": "Ancienne Velokia",
+   "es": "Antigua Velokia",
+   "ja": "旧ベロキア",
+   "zh": "旧贝洛基亚"
+  }
+ },
+ "amberhivers": {
+  "group": "tribe",
+  "accent": "GB",
+  "voice": "",
+  "names": {
+   "ko": "미르 용제국",
+   "en": "Mir Dragon Empire",
+   "de": "Drachenreich Mir",
+   "fr": "Empire draconique de Mir",
+   "es": "Imperio Dracónico de Mir",
+   "ja": "ミル竜帝国",
+   "zh": "米尔巨龙帝国"
+  }
+ },
+ "kakaruku": {
+  "group": "tribe",
+  "accent": "GB",
+  "voice": "BARB",
+  "names": {
+   "ko": "카카루쿠",
+   "en": "Kakaruku",
+   "de": "Kakaruku",
+   "fr": "Kakaruku",
+   "es": "Kakaruku",
+   "ja": "カカルク",
+   "zh": "卡卡鲁库"
+  }
+ },
+ "gavin": {
+  "group": "holy",
+  "accent": "GB",
+  "voice": "",
+  "names": {
+   "ko": "가빈",
+   "en": "Gabin",
+   "de": "Gabin",
+   "fr": "Gabin",
+   "es": "Gabin",
+   "ja": "ガビン",
+   "zh": "加宾"
+  }
+ },
+ "reconcorps": {
+  "group": "powers",
+  "accent": "GB",
+  "voice": "",
+  "names": {
+   "ko": "재건단",
+   "en": "Reconstruction Corps",
+   "de": "Wiederaufbaukorps",
+   "fr": "Corps de reconstruction",
+   "es": "Cuerpo de Reconstrucción",
+   "ja": "再建団",
+   "zh": "重建团"
+  }
+ },
+ "rebels": {
+  "group": "powers",
+  "accent": "GB",
+  "voice": "",
+  "names": {
+   "ko": "하람 제국",
+   "en": "Haram Empire",
+   "de": "Haram-Imperium",
+   "fr": "Empire de Haram",
+   "es": "Imperio de Haram",
+   "ja": "ハラム帝国",
+   "zh": "哈拉姆帝国"
+  }
+ },
+ "remnant": {
+  "group": "powers",
+  "accent": "GB",
+  "voice": "",
+  "names": {
+   "ko": "망크피",
+   "en": "Mankpi",
+   "de": "Mankpi",
+   "fr": "Mankpi",
+   "es": "Mankpi",
+   "ja": "マンクピ",
+   "zh": "曼克皮"
+  }
+ },
+ "republic": {
+  "group": "powers",
+  "accent": "GB",
+  "voice": "",
+  "names": {
+   "ko": "차원 의회",
+   "en": "Dimensional Council",
+   "de": "Dimensionsrat",
+   "fr": "Conseil dimensionnel",
+   "es": "Consejo Dimensional",
+   "ja": "次元評議会",
+   "zh": "维度议会"
+  }
+ },
+ "resistance": {
+  "group": "powers",
+  "accent": "US",
+  "voice": "",
+  "names": {
+   "ko": "자유의 아들들",
+   "en": "Sons of Liberty",
+   "de": "Söhne der Freiheit",
+   "fr": "Fils de la Liberté",
+   "es": "Hijos de la Libertad",
+   "ja": "自由の息子たち",
+   "zh": "自由之子"
+  }
+ },
+ "spacecorp": {
+  "group": "machine",
+  "accent": "US",
+  "voice": "",
+  "names": {
+   "ko": "우주 무역 연합",
+   "en": "Interstellar Commerce Union",
+   "de": "Interstellare Handelsunion",
+   "fr": "Union commerciale interstellaire",
+   "es": "Unión Comercial Interestelar",
+   "ja": "星間通商同盟",
+   "zh": "星际商业联盟"
+  }
+ },
+ "yamin": {
+  "group": "tribe",
+  "accent": "US",
+  "voice": "BARB",
+  "names": {
+   "ko": "야민 부족 연맹",
+   "en": "Yamin Tribal Confederation",
+   "de": "Yamin-Stammesbund",
+   "fr": "Confédération tribale de Yamin",
+   "es": "Confederación Tribal de Yamin",
+   "ja": "ヤミン部族連盟",
+   "zh": "亚敏部落联盟"
+  }
+ },
+ "bronzex": {
+  "group": "machine",
+  "accent": "US",
+  "voice": "",
+  "names": {
+   "ko": "브랜디아",
+   "en": "Brandia",
+   "de": "Brandia",
+   "fr": "Brandia",
+   "es": "Brandia",
+   "ja": "ブランディア",
+   "zh": "布兰迪亚"
+  }
+ },
+ "fva_valentine": {
+  "group": "crown",
+  "accent": "GB",
+  "voice": "",
+  "names": {
+   "ko": "발렌타인 기사단",
+   "en": "Valentine Knights",
+   "de": "Valentine-Ritterorden",
+   "fr": "Chevaliers de Valentine",
+   "es": "Caballeros de Valentine",
+   "ja": "ヴァレンタイン騎士団",
+   "zh": "瓦伦丁骑士团"
+  }
+ },
+ "fva_tribes": {
+  "group": "tribe",
+  "accent": "GB",
+  "voice": "FROG",
+  "names": {
+   "ko": "변종 야만 부족",
+   "en": "Mutant Barbarian Tribes",
+   "de": "Mutierte Barbarenstämme",
+   "fr": "Tribus barbares mutantes",
+   "es": "Tribus Bárbaras Mutantes",
+   "ja": "変異蛮族",
+   "zh": "变种蛮族部落"
+  }
+ },
+ "fva_warlords": {
+  "group": "dead",
+  "accent": "GB",
+  "voice": "EVIL",
+  "names": {
+   "ko": "킹덤 언데드 군벌",
+   "en": "Kingdom Undead Warlords",
+   "de": "Untote Kriegsherren von Kingdom",
+   "fr": "Seigneurs morts-vivants de Kingdom",
+   "es": "Caudillos No Muertos de Kingdom",
+   "ja": "キングダム不死軍閥",
+   "zh": "金德姆亡灵军阀"
+  }
+ },
+ "fva_nightwood": {
+  "group": "holy",
+  "accent": "US",
+  "voice": "",
+  "names": {
+   "ko": "밤숲 수비대",
+   "en": "Nightwood Guard",
+   "de": "Nachtwaldwache",
+   "fr": "Garde du bois nocturne",
+   "es": "Guardia del Bosque",
+   "ja": "夜森守備隊",
+   "zh": "夜林卫队"
+  }
+ },
+ "fva_infernal": {
+  "group": "dead",
+  "accent": "GB",
+  "voice": "EVIL",
+  "names": {
+   "ko": "지옥 군단",
+   "en": "Infernal Legion",
+   "de": "Höllenlegion",
+   "fr": "Légion infernale",
+   "es": "Legión Infernal",
+   "ja": "地獄軍団",
+   "zh": "地狱军团"
+  }
+ },
+ "kdaux": {
+  "group": "dead",
+  "accent": "GB",
+  "voice": "EVIL",
+  "names": {
+   "ko": "킹덤 협력 세력",
+   "en": "Kingdom Auxiliaries",
+   "de": "Kingdom-Hilfstruppen",
+   "fr": "Auxiliaires de Kingdom",
+   "es": "Auxiliares de Kingdom",
+   "ja": "キングダム協力勢力",
+   "zh": "金德姆协从军"
+  }
+ },
+ "hellhost": {
+  "group": "dead",
+  "accent": "GB",
+  "voice": "EVIL",
+  "names": {
+   "ko": "킹덤 본 함대",
+   "en": "Kingdom Main Fleet",
+   "de": "Kingdom-Hauptflotte",
+   "fr": "Flotte principale de Kingdom",
+   "es": "Flota Principal de Kingdom",
+   "ja": "キングダム主力艦隊",
+   "zh": "金德姆主力舰队"
+  }
+ },
+ "fallenhet": {
+  "group": "holy",
+  "accent": "GB",
+  "voice": "",
+  "names": {
+   "ko": "타락한 헤테보잔",
+   "en": "Fallen Hetebozan",
+   "de": "Gefallene Hetebozan",
+   "fr": "Hetebozan déchus",
+   "es": "Hetebozan Caídos",
+   "ja": "堕ちたヘテボザン",
+   "zh": "堕落的赫特博赞"
+  }
+ },
+ "hetebozan": {
+  "group": "holy",
+  "accent": "GB",
+  "voice": "",
+  "names": {
+   "ko": "헤테보잔 제국",
+   "en": "Hetebozan Empire",
+   "de": "Reich Hetebozan",
+   "fr": "Empire d’Hetebozan",
+   "es": "Imperio de Hetebozan",
+   "ja": "ヘテボザン帝国",
+   "zh": "赫特博赞帝国"
+  }
+ },
+ "guard": {
+  "group": "powers",
+  "accent": "US",
+  "voice": "",
+  "names": {
+   "ko": "집행 전단",
+   "en": "Legion of Enforcement",
+   "de": "Vollstreckungslegion",
+   "fr": "Légion de l’Ordre",
+   "es": "Legión del Orden",
+   "ja": "執行戦団",
+   "zh": "执行战团"
+  }
+ },
+ "krasia": {
+  "group": "powers",
+  "accent": "US",
+  "voice": "",
+  "names": {
+   "ko": "크라시아",
+   "en": "Krasia",
+   "de": "Krasia",
+   "fr": "Krasia",
+   "es": "Krasia",
+   "ja": "クラシア",
+   "zh": "克拉西亚"
+  }
+ },
+ "ironcohort": {
+  "group": "powers",
+  "accent": "US",
+  "voice": "",
+  "names": {
+   "ko": "헥터",
+   "en": "Hector",
+   "de": "Hector",
+   "fr": "Hector",
+   "es": "Hector",
+   "ja": "ヘクター",
+   "zh": "赫克托"
+  }
+ },
+ "automata": {
+  "group": "machine",
+  "accent": "GB",
+  "voice": "MECH",
+  "names": {
+   "ko": "초신성 무인 기갑단",
+   "en": "Supernova Automaton Corps",
+   "de": "Supernova-Automatenkorps",
+   "fr": "Corps automate de Supernova",
+   "es": "Cuerpo Autómata de Supernova",
+   "ja": "超新星無人機甲団",
+   "zh": "超新星无人装甲团"
+  }
+ },
+ "kabilafleet": {
+  "group": "swarm",
+  "accent": "BEAST",
+  "voice": "",
+  "names": {
+   "ko": "카빌라 본 함대",
+   "en": "Kabila Main Fleet",
+   "de": "Kabila-Hauptflotte",
+   "fr": "Flotte principale kabila",
+   "es": "Flota principal kabila",
+   "ja": "カビラ主力艦隊",
+   "zh": "卡比拉主力舰队"
+  }
+ },
+ "barbarians": {
+  "group": "tribe",
+  "accent": "GB",
+  "voice": "BARB",
+  "names": {
+   "ko": "우주야만족",
+   "en": "Space Barbarians",
+   "de": "Weltraumbarbaren",
+   "fr": "Barbares de l’espace",
+   "es": "Bárbaros Espaciales",
+   "ja": "宇宙蛮族",
+   "zh": "太空蛮族"
+  }
+ },
+ "eltha": {
+  "group": "holy",
+  "accent": "GB",
+  "voice": "",
+  "names": {
+   "ko": "엘다 연합",
+   "en": "Eltha Alliance",
+   "de": "Eltha-Allianz",
+   "fr": "Alliance Eltha",
+   "es": "Alianza Eltha",
+   "ja": "エルサ連合",
+   "zh": "埃尔萨联盟"
+  }
+ },
+ "pactguard": {
+  "group": "holy",
+  "accent": "GB",
+  "voice": "",
+  "names": {
+   "ko": "헤테보잔 맹약단",
+   "en": "Hetebozan Pact Guard",
+   "de": "Hetebozanische Paktwache",
+   "fr": "Garde du pacte d’Hetebozan",
+   "es": "Guardia del Pacto de Hetebozan",
+   "ja": "ヘテボザン盟約団",
+   "zh": "赫特博赞盟约卫队"
+  }
+ },
+ "fhb_sect": {
+  "group": "dead",
+  "accent": "GB",
+  "voice": "EVIL",
+  "names": {
+   "ko": "킹덤 언데드 분파",
+   "en": "Kingdom Undead Sect",
+   "de": "Untotensekte von Kingdom",
+   "fr": "Secte morte-vivante de Kingdom",
+   "es": "Secta No Muerta de Kingdom",
+   "ja": "キングダム不死者派",
+   "zh": "金德姆亡灵教派"
+  }
+ },
+ "fhb_cults": {
+  "group": "dead",
+  "accent": "GB",
+  "voice": "EVIL",
+  "names": {
+   "ko": "킹덤 현지 신도",
+   "en": "Kingdom Local Cults",
+   "de": "Lokale Kingdom-Kulte",
+   "fr": "Cultes locaux de Kingdom",
+   "es": "Cultos Locales de Kingdom",
+   "ja": "キングダム現地信徒",
+   "zh": "金德姆本地教徒"
+  }
+ },
+ "fhb_horned": {
+  "group": "tribe",
+  "accent": "GB",
+  "voice": "FROG",
+  "names": {
+   "ko": "변종 뿔짐승 부족",
+   "en": "Horned Mutant Clans",
+   "de": "Gehörnte Mutantenstämme",
+   "fr": "Clans mutants cornus",
+   "es": "Clanes Mutantes Cornudos",
+   "ja": "変異角獣部族",
+   "zh": "变种角兽部落"
+  }
+ },
+ "fhb_romulia": {
+  "group": "crown",
+  "accent": "GB",
+  "voice": "",
+  "names": {
+   "ko": "로물리아",
+   "en": "Romulia",
+   "de": "Romulia",
+   "fr": "Romulia",
+   "es": "Romulia",
+   "ja": "ロムリア",
+   "zh": "罗穆利亚"
+  }
+ },
+ "fhb_seonhwan": {
+  "group": "crown",
+  "accent": "KR",
+  "voice": "",
+  "names": {
+   "ko": "선환제국",
+   "en": "Seonhwan Empire",
+   "de": "Seonhwan-Reich",
+   "fr": "Empire de Seonhwan",
+   "es": "Imperio de Seonhwan",
+   "ja": "ソンファン帝国",
+   "zh": "宣桓帝国"
+  }
+ },
+ "fhb_silien": {
+  "group": "holy",
+  "accent": "US",
+  "voice": "",
+  "names": {
+   "ko": "실리엔",
+   "en": "Silien",
+   "de": "Silien",
+   "fr": "Silien",
+   "es": "Silien",
+   "ja": "シリエン",
+   "zh": "希里恩"
+  }
+ },
+ "fhb_halfmen": {
+  "group": "crown",
+  "accent": "GB",
+  "voice": "SCOT",
+  "names": {
+   "ko": "하프맨 용병단",
+   "en": "Halfmen Mercenaries",
+   "de": "Halfmen-Söldner",
+   "fr": "Mercenaires halfmens",
+   "es": "Mercenarios Halfmen",
+   "ja": "ハーフメン傭兵団",
+   "zh": "半人佣兵团"
+  }
+ },
+ "fhb_wasteland": {
+  "group": "tribe",
+  "accent": "GB",
+  "voice": "FROG",
+  "names": {
+   "ko": "변종 황무지 부족",
+   "en": "Wasteland Mutant Clans",
+   "de": "Ödland-Mutantenstämme",
+   "fr": "Clans mutants des friches",
+   "es": "Clanes Mutantes del Yermo",
+   "ja": "変異荒野部族",
+   "zh": "变种荒原部落"
+  }
+ },
+ "fhb_deep": {
+  "group": "dead",
+  "accent": "GB",
+  "voice": "EVIL",
+  "names": {
+   "ko": "킹덤 지하 신도",
+   "en": "Kingdom Deep Cults",
+   "de": "Kingdom-Tiefenkulte",
+   "fr": "Cultes des profondeurs de Kingdom",
+   "es": "Cultos Subterráneos de Kingdom",
+   "ja": "キングダム地下信徒",
+   "zh": "金德姆地下教徒"
+  }
+ },
+ "fhb_orius": {
+  "group": "crown",
+  "accent": "US",
+  "voice": "",
+  "names": {
+   "ko": "오리어스 제국",
+   "en": "Orius Empire",
+   "de": "Orius-Imperium",
+   "fr": "Empire d’Orius",
+   "es": "Imperio de Orius",
+   "ja": "オリウス帝国",
+   "zh": "奥里乌斯帝国"
+  }
+ },
+ "fhb_giants": {
+  "group": "tribe",
+  "accent": "GB",
+  "voice": "BARB",
+  "names": {
+   "ko": "하르그림",
+   "en": "Hargrim",
+   "de": "Hargrim",
+   "fr": "Hargrim",
+   "es": "Hargrim",
+   "ja": "ハルグリム",
+   "zh": "哈尔格林"
+  }
+ }
+}
