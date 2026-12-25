@@ -445,6 +445,7 @@ func fold16(k int) (int8, bool) {
 // the same direction, then the neighbouring directions. A unit is never left
 // facing where it came from while something better exists.
 func (r *Renderer) nearUnit(k sprKey, mir bool, both bool) lastSpr {
+	k = summonPose(k) // the request was made under this name
 	h := int(k.dir)
 	if mir {
 		h = 4 - h

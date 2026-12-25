@@ -67,7 +67,6 @@ func summonVoid(m *Mesh, c *SFCtx) {
 	sheen, vio, ember := hexc(0x4a2a5e), hexc(0xb060ff), hexc(0xff7a48)
 	ph := 2 * math.Pi * summonBeat(c)
 	lurch := .12 * c.Atk
-	m.Begin(1)
 	m.SetMat(MatSkin)
 	// skull: rings swept from the crown at the back over the brow to the muzzle
 	type ring struct{ x, z, w, h float64 }
@@ -244,7 +243,6 @@ func summonVoid(m *Mesh, c *SFCtx) {
 			saVeil(m, p, .55, .26, hexc(0x5a1f96), v3(.8, math.Cos(a), 0))
 		}
 	}
-	m.Begin(1)
 }
 
 // ---- 벨라토르: the Krasian artificial world ----
@@ -256,7 +254,6 @@ func summonPlanet(m *Mesh, c *SFCtx) {
 	red := hexc(0xa01c26)
 	pc := c.PC
 	const R = 3.2
-	m.Begin(1)
 	el := .42
 	d := v3(math.Cos(el), 0, math.Sin(el))
 	iris := .42 // angular radius of the gun mouth
@@ -577,7 +574,6 @@ func summonPlanet(m *Mesh, c *SFCtx) {
 			m.GlowDot(glow, saLerp(p, q, .5).Add(o).Add(ax1.Mul(.03)), .02)
 		}
 	}
-	m.Begin(1)
 }
 
 // summonPlanetSpan: from pole spire to pole spire, in model units. The outer ring reaches further.

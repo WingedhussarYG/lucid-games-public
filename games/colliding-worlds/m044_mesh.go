@@ -79,6 +79,25 @@ type Part struct {
 	Layer  int
 	NoShad bool
 	Crease float64
+	room   meshRoom
+}
+
+// meshRoom hands out the corners of a model of many thousand faces from large pieces of memory.
+type meshRoom struct {
+	on    bool
+	spare []V3
+}
+
+func (r *meshRoom) take(n int) []V3 {
+	if !r.on {
+		return make([]V3, n)
+	}
+	if len(r.spare) < n {
+		r.spare = make([]V3, max(n, 4096))
+	}
+	p := r.spare[:n:n]
+	r.spare = r.spare[n:]
+	return p
 }
 
 type Mesh struct {
@@ -106,7 +125,7 @@ func (m *Mesh) Begin(layer int) *Part {
 
 //go:noinline
 func (m *Mesh) Face(c RGB, pts ...V3) {
-	cp := make([]V3, len(pts))
+	cp := m.cur.room.take(len(pts))
 	copy(cp, pts)
 	m.cur.F = append(m.cur.F, Face{P: cp, C: c, Alpha: 1, M: m.M})
 }

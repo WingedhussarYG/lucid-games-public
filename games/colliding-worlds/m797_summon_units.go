@@ -3,6 +3,8 @@ package main
 import (
 	"math"
 	"sync"
+	"sync/atomic"
+	"time"
 )
 
 // The units called by chat codes: size, model, movement and voice. Their rows are in m070.
@@ -141,7 +143,19 @@ var (
 	}
 	summonFitMu sync.Mutex
 	summonFits  = map[string][2]float64{} // scale and lowest point of the resting pose
+	summonFaces = map[string]int{}        // how many faces the model came to so far
+	summonBuilt atomic.Int64              // when the last model was built, Unix seconds
 )
+
+// summonRoom: how much more working memory the rasterizer may keep for the next picture (bytes).
+// A summoned giant needs 30 to 60 MB for each picture of its movement. Kept, it is asked for once;
+// thrown away, the pictures leave gigabytes behind for the collector.
+func summonRoom() int {
+	if time.Now().Unix()-summonBuilt.Load() > 20 {
+		return 0
+	}
+	return 40 << 20
+}
 
 // publicSummonMesh draws a summoned unit at its size, or nil when the unit has no model of its own here.
 func publicSummonMesh(su *SFUnit, pc RGB, dir float64, anim, frame int) *Mesh {
@@ -151,14 +165,22 @@ func publicSummonMesh(su *SFUnit, pc RGB, dir float64, anim, frame int) *Mesh {
 	if p := summonPose(sprKey{id: int32(su.ID), anim: int8(anim), fr: int8(frame)}); true {
 		anim, frame = int(p.anim), int(p.fr)
 	}
+	summonBuilt.Store(time.Now().Unix())
 	build := func(anim, frame int) *Mesh {
 		m := NewMesh()
-		m.Unit, m.ZBuf = true, true
+		m.Unit, m.ZBuf, m.cur.room.on = true, true, true
+		summonFitMu.Lock()
+		m.cur.F = make([]Face, 0, summonFaces[su.Key])
+		summonFitMu.Unlock()
 		c := &SFCtx{U: su, F: su.f, PC: pc, Anim: anim, Frame: frame, Fight: anim == 2}
 		if anim == 2 {
 			c.Atk = []float64{0, .5, 1, .5}[frame%4]
 		}
 		summonModels[su.Key](m, c)
+		m.cur.room = meshRoom{}
+		summonFitMu.Lock()
+		summonFaces[su.Key] = max(summonFaces[su.Key], len(m.cur.F)+8)
+		summonFitMu.Unlock()
 		return m
 	}
 	summonFitMu.Lock()

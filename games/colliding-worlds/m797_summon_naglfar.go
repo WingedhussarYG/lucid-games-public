@@ -5,7 +5,7 @@ import "math"
 // saBone: a long bone from a to b: two knuckled ends and a waisted shaft.
 func saBone(m *Mesh, a, b V3, r float64, col RGB) {
 	d := b.Sub(a)
-	m.LatheAxis(a, d.Norm(), d.Len(), [][2]float64{{0, r * .8}, {.07, r * 1.55}, {.2, r * .85}, {.8, r * .85}, {.93, r * 1.5}, {1, r * .8}}, 5, col, false)
+	m.LatheAxis(a, d.Norm(), d.Len(), [][2]float64{{0, r * .8}, {.07, r * 1.55}, {.5, r * .75}, {.93, r * 1.5}, {1, r * .8}}, 5, col, false)
 }
 
 // saSkull: a small skull at o looking along n.
@@ -32,7 +32,6 @@ func summonShip(m *Mesh, c *SFCtx) {
 	ember := hexc(0xff9a3c)
 	pc := c.PC
 	ph := 2 * math.Pi * summonBeat(c)
-	m.Begin(1)
 	kf := func(x float64, k [][2]float64) float64 { // smooth key frames
 		for i := 0; i+1 < len(k); i++ {
 			if x <= k[i+1][0] {
@@ -367,7 +366,7 @@ func summonShip(m *Mesh, c *SFCtx) {
 					for q := 0; q < 3; q++ {
 						u := -1 + 2*(float64(i)+.2+.3*float64(q))/U
 						o := g(u, float64(j)/V).Add(v3(.012, 0, 0))
-						m.Rod(o.Add(v3(.004, -.014, .035)), o.Add(v3(.004, .014, -.035)), .006, .006, 3, hexc(0xc8b58e))
+						m.Face(hexc(0xc8b58e), o.Add(v3(.012, -.022, .032)), o.Add(v3(.012, -.006, .038)), o.Add(v3(.012, .022, -.032)), o.Add(v3(.012, .006, -.038)))
 					}
 				}
 			}
@@ -414,7 +413,7 @@ func summonShip(m *Mesh, c *SFCtx) {
 			if i%2 == 0 {
 				side = v3(0, 1, 0)
 			}
-			m.Torus(saLerp(p, q, .5), side.Cross(d).Cross(d).Norm(), .036, .011, 7, 4, hexc(0x5a5048))
+			m.Torus(saLerp(p, q, .5), side.Cross(d).Cross(d).Norm(), .036, .012, 6, 3, hexc(0x5a5048))
 			p = q
 		}
 		return p
@@ -443,7 +442,6 @@ func summonShip(m *Mesh, c *SFCtx) {
 		w := math.Sin(ph + float64(i)*1.3)
 		saVeil(m, saCurve(v3(x, .3*s, keel(x)+.1), v3(-.5, .4*s, -.4), v3(x-1.7, (.5+.2*w)*s, keel(x)-.35-.2*w), v3(-1, .3*w, .1), 10), .26, .42, hexc(0x0f0c0a), v3(0, 1, .2))
 	}
-	m.Begin(1)
 }
 
 // summonHanged: withered remains hanging limp from p, one of seven peoples.

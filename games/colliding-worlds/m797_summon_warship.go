@@ -62,7 +62,6 @@ func summonWarship(m *Mesh, c *SFCtx) {
 	ivory, slate, dark := hexc(0xcfccc2), hexc(0x737c88), hexc(0x262b33)
 	gold, cyan, warm := hexc(0xc99a3e), hexc(0x74e4ff), hexc(0xffdf9a)
 	pc := c.PC
-	m.Begin(1)
 	// hull sections: x, half width, top, bottom
 	st := [][4]float64{{-4.6, .5, .42, -.42}, {-4.3, .78, .62, -.6}, {-3.5, .95, .78, -.78}, {-2.4, 1.02, .84, -.92}, {-1.1, 1.05, .82, -.98},
 		{.3, .98, .74, -.94}, {1.6, .82, .6, -.8}, {2.8, .6, .43, -.6}, {3.8, .38, .26, -.38}, {4.5, .2, .13, -.2}}
@@ -324,5 +323,4 @@ func summonWarship(m *Mesh, c *SFCtx) {
 		}
 		m.Torus(o.Add(v3(-.44, 0, 0)), v3(1, 0, 0), e[2]*1.11, .025, 20, 5, gold)
 	}
-	m.Begin(1)
 }

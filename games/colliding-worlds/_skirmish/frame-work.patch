@@ -204,7 +204,7 @@ diff --git a/m052_mesh_zbuf.go b/m052_mesh_zbuf.go
 +//
 +// A sync.Pool will not do: every collection empties it, and the next picture
 +// asks for all of it again.
-+const zKeepTotal = 24 << 20 // bytes in all kept sets
++func zKeepTotal() int { return 24<<20 + summonRoom() } // bytes in all kept sets
 +
 +var zSpare struct {
 +	sync.Mutex
@@ -247,7 +247,7 @@ diff --git a/m052_mesh_zbuf.go b/m052_mesh_zbuf.go
 +		for _, o := range zSpare.pics {
 +			total += cap(o)
 +		}
-+		if len(zSpare.pics) < 6 && total <= zKeepTotal/2 {
++		if len(zSpare.pics) < 6 && total <= zKeepTotal()/2 {
 +			zSpare.pics = append(zSpare.pics, b)
 +		}
 +	}
@@ -318,7 +318,7 @@ diff --git a/m052_mesh_zbuf.go b/m052_mesh_zbuf.go
 +
  func (b *zBufs) release() {
 -	if cap(b.dep) > 1<<20 {
-+	if b.bytes() > zKeepTotal { // buildings
++	if b.bytes() > zKeepTotal() { // buildings
  		return
  	}
 -	zbPool.Put(b)
@@ -330,7 +330,7 @@ diff --git a/m052_mesh_zbuf.go b/m052_mesh_zbuf.go
 +	zSpare.bufs = append(zSpare.bufs, b)
 +	total := 0
 +	for i := len(zSpare.bufs) - 1; i >= 0; i-- {
-+		if total += zSpare.bufs[i].bytes(); total > zKeepTotal || len(zSpare.bufs)-i > 3 {
++		if total += zSpare.bufs[i].bytes(); total > zKeepTotal() || len(zSpare.bufs)-i > 3 {
 +			zSpare.bufs = append([]*zBufs(nil), zSpare.bufs[i+1:]...)
 +			break
 +		}

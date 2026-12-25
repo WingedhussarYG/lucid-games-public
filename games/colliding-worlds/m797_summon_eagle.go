@@ -17,7 +17,6 @@ func summonEagle(m *Mesh, c *SFCtx) {
 	ph := 2 * math.Pi * summonBeat(c)
 	bob := .03 * math.Sin(ph)
 	atk := c.Atk
-	m.Begin(1)
 	m.SetMat(MatSkin)
 	// limb: a muscle tube swelling at t=at, striped with black sinew
 	limb := func(p []V3, r0, r1, bulge, at float64, col RGB) {
@@ -329,5 +328,4 @@ func summonEagle(m *Mesh, c *SFCtx) {
 			saVeil(m, p, .16, .2, hexc(0x8a1020), v3(math.Cos(a), math.Sin(a), .4))
 		}
 	}
-	m.Begin(1)
 }

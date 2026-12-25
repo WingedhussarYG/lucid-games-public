@@ -15,7 +15,6 @@ func summonAbyss(m *Mesh, c *SFCtx) {
 	pc := c.PC
 	ph := 2 * math.Pi * summonBeat(c)
 	atk := c.Atk
-	m.Begin(1)
 	m.SetMat(MatSkin)
 	// loft: a closed skin through rows of rings, front face outwards while x grows
 	loft := func(rows, n int, f func(t, a float64) V3, col func(i, k int, t, a float64) RGB) {
@@ -221,17 +220,24 @@ func summonAbyss(m *Mesh, c *SFCtx) {
 	// ---- the amber sac on the back, veined and held by flesh roots
 	so := cx(.7).Add(v3(-.05, 0, bw(.7)*.86+.26))
 	pul := 1 + .05*math.Sin(ph)
-	loft(30, 48, func(t, a float64) V3 {
+	loft(18, 28, func(t, a float64) V3 {
 		th := math.Pi * t
 		r := math.Sin(th) * pul * (1 + .05*math.Sin(3*a+2*th))
 		return so.Add(v3(-.52*math.Cos(th)*pul, .42*r*math.Cos(a), .46*r*math.Sin(a)))
 	}, func(i, k int, t, a float64) RGB {
-		cc := amber.Mix(ember, .3+.3*math.Sin(7*a+9*t))
-		if math.Abs(math.Sin(4*a+2.5*math.Sin(8*t))) < .16 {
-			cc = flesh.Scale(.8)
-		}
-		return cc
+		return amber.Mix(ember, .3+.3*math.Sin(7*a+9*t))
 	})
+	for i := 0; i < 7; i++ { // veins lying on it
+		a0 := 2 * math.Pi * (float64(i) + .3) / 7
+		var p []V3
+		for q := 0; q < 13; q++ {
+			t := .1 + .8*float64(q)/12
+			th, a := math.Pi*t, a0+.32*math.Sin(9*t+float64(i)*1.8)
+			r := 1.02 * math.Sin(th) * pul * (1 + .05*math.Sin(3*a+2*th))
+			p = append(p, so.Add(v3(-.53*math.Cos(th)*pul, .42*r*math.Cos(a), .46*r*math.Sin(a))))
+		}
+		rvTubeR(m, p, func(t float64) float64 { return .006 + .02*math.Sin(math.Pi*t) }, 5, flesh, true)
+	}
 	m.GlowDot(amber, so.Add(v3(.1, 0, .3)), .22)
 	m.GlowDot(amber.Mix(hexc(0xffffff), .4), so.Add(v3(.14, .06, .4)), .1)
 	for i := 0; i < 9; i++ {
@@ -348,5 +354,4 @@ func summonAbyss(m *Mesh, c *SFCtx) {
 		writhe(p, .13, ph+float64(i)*1.9)
 		arm(p, r, 8, flesh.Mix(shell, .25), mauve)
 	}
-	m.Begin(1)
 }
