@@ -6,19 +6,9 @@
    "id": 467568478,
    "delete": [
     {
-     "id": 932781450,
-     "name": "bluewater-command-v32-public.14.lgm",
-     "size": 67283092
-    },
-    {
-     "id": 932783153,
-     "name": "colliding-worlds-2.5.2-public.40.lgm",
-     "size": 117036178
-    },
-    {
-     "id": 934800786,
-     "name": "colliding-worlds-2.5.2-public.41.lgm",
-     "size": 117054235
+     "id": 938700645,
+     "name": "colliding-worlds-2.5.2-public.42.lgm",
+     "size": 114154237
     }
    ],
    "keep": [
@@ -30,7 +20,7 @@
     "bluewater-command-v32-public.15.lgm",
     "catalog.json",
     "chronica-divina-v53-public.21.lgm",
-    "colliding-worlds-2.5.2-public.42.lgm",
+    "colliding-worlds-2.5.2-public.43.lgm",
     "court-manager-v2.7-public.2.lgm",
     "dugout-manager-v42-public.28.lgm",
     "e-champion-manager-v27-public.28.lgm",
