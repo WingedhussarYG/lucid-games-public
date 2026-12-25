@@ -8,7 +8,7 @@ func init() {
 }
 
 func (e *Ent) hoverMove() bool {
-	return zraV17Amphibious(e) || e.T == EUnit && tradeHoverUnit(e.U)
+	return zraV17Amphibious(e) || e.T == EUnit && (tradeHoverUnit(e.U) || publicSummonHover(e.U))
 }
 
 func sfNoSeaTrade(p *Player) bool {

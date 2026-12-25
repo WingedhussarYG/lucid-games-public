@@ -352,6 +352,9 @@ func (g *Game) updateUnit(e *Ent, dt float64) {
 		e.Anim = 1
 	} else if e.Ord == OIdle || e.Ord == OMove {
 		e.Anim = 0
+		if publicSummonIdle(e.U) {
+			e.Anim = 1
+		}
 	}
 	e.AnimT += dt
 }
@@ -1025,7 +1028,8 @@ func (g *Game) fire(e *Ent, t *Ent) {
 			g.Proj[len(g.Proj)-1].Delay = float64(i) * 0.06
 			continue
 		}
-		g.launch(e.Owner, e.ID, e.St, e.X, e.Y, z, t, k, e.St.Blast)
+		ox, oy, oz := publicSummonGun(e, su, i, z)
+		g.launch(e.Owner, e.ID, e.St, ox, oy, oz, t, k, e.St.Blast)
 		if k == 5 && (e.U.Int == "HWACHA" || e.U.Int == "HHWACHA") {
 
 			p := g.Proj[len(g.Proj)-1]

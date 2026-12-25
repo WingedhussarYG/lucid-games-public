@@ -322,7 +322,7 @@ func addSFFactions() {
 	sfG7Assign()
 	sfG9Assign()
 	sfUnifyTraders()
-	publicBossSummons()
+	publicSummonSizes()
 	r24aKdauxHellspawnStats()
 	publicAbilityTitles()
 }

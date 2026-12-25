@@ -202,8 +202,10 @@ var sfOrganic = map[string]bool{"kabilavanguard": true, "kabilafleet": true, "he
 
 func (r *Renderer) drawEngineGlow(dst *ebiten.Image, e *Ent, z float64) {
 	su := sfUnitByID[e.U.ID]
-	if publicSummonCreature(su) {
-		r.publicDrawSummonAura(dst, e, su, z)
+	if publicSummonSpan(su) > 0 { // the summoned units carry their own lights
+		if _, ok := publicSummonAuras[su.Key]; ok {
+			r.publicDrawSummonAura(dst, e, su, z)
+		}
 		return
 	}
 	if su == nil || sfOrganic[su.f.Key] || (v21FantasyUnit(e.U) && !v21FantasyMachine(e.U)) || r.S < 0.45 {

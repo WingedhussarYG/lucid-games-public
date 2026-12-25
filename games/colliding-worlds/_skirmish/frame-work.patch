@@ -1011,7 +1011,7 @@ diff --git a/m075_render.go b/m075_render.go
  func (r *Renderer) ToScreen(wx, wy, wz float64) (float64, float64) {
  	ix, iy := projIso(V3{wx, wy, wz + r.relief.world.groundZ(wx, wy)})
  	return (ix-r.CamX)*r.S + float64(r.OX) + float64(r.W)/2, (iy-r.CamY)*r.S + float64(r.OY) + float64(r.H)/2
-@@ -731,32 +739,30 @@ func (r *Renderer) ClampCam(g *Game) {
+@@ -731,32 +739,31 @@ func (r *Renderer) ClampCam(g *Game) {
  	r.CamY = math.Max(summitCameraTop(g, r), math.Min(2*n*isoHY, r.CamY))
  }
  
@@ -1061,11 +1061,12 @@ diff --git a/m075_render.go b/m075_render.go
 +}
 +
 +func (r *Renderer) sprite(k sprKey, build func() *Mesh, shadow bool) *Sprite {
++	k = summonPose(k)
 +	r.syncBakePacks()
  	if s, ok := r.sprites[k]; ok {
  		s.last = r.clock
  		return s
-@@ -764,19 +770,19 @@ func (r *Renderer) sprite(k sprKey, build func() *Mesh, shadow bool) *Sprite {
+@@ -764,19 +771,19 @@ func (r *Renderer) sprite(k sprKey, build func() *Mesh, shadow bool) *Sprite {
  	if _, busy := r.bakes[k]; busy {
  		return nil
  	}
@@ -1091,7 +1092,7 @@ diff --git a/m075_render.go b/m075_render.go
  	if asyncBake && (m.ZBuf || zbufAll) && len(r.bakes) < 4 {
  
  		ensureRenderInit()
-@@ -808,10 +814,14 @@ func (r *Renderer) sprite(k sprKey, build func() *Mesh, shadow bool) *Sprite {
+@@ -808,10 +815,14 @@ func (r *Renderer) sprite(k sprKey, build func() *Mesh, shadow bool) *Sprite {
  // 새 배율로 그리는 동안 같은 행성, 형태와 변형의 가장 가까운 배율을 쓴다.
  // 실제 캐시 배율을 함께 넘겨, 건물과 가림 마스크가 같은 위치와 크기를 유지한다.
  func (r *Renderer) mapSprite(k sprKey, build func() *Mesh, shadow bool) (*Sprite, int) {
@@ -1108,7 +1109,7 @@ diff --git a/m075_render.go b/m075_render.go
  	for n := 1; n < len(zoomBuckets); n++ {
  		for _, i := range [2]int{z + n, z - n} {
  			if i < 0 || i >= len(zoomBuckets) {
-@@ -823,6 +833,7 @@ func (r *Renderer) mapSprite(k sprKey, build func() *Mesh, shadow bool) (*Sprite
+@@ -823,6 +834,7 @@ func (r *Renderer) mapSprite(k sprKey, build func() *Mesh, shadow bool) (*Sprite
  				if r.used != nil {
  					r.used[i] = r.clock
  				}
@@ -1116,7 +1117,7 @@ diff --git a/m075_render.go b/m075_render.go
  				return s, i
  			}
  		}
-@@ -830,6 +841,16 @@ func (r *Renderer) mapSprite(k sprKey, build func() *Mesh, shadow bool) (*Sprite
+@@ -830,6 +842,16 @@ func (r *Renderer) mapSprite(k sprKey, build func() *Mesh, shadow bool) (*Sprite
  	return nil, z
  }
  
@@ -1133,7 +1134,7 @@ diff --git a/m075_render.go b/m075_render.go
  func (r *Renderer) keep(k sprKey, s *Sprite) {
  	if old, ok := r.sprites[k]; ok {
  		r.sprBytes -= old.W * old.H * 4 // replacing a preview
-@@ -843,27 +864,33 @@ func (r *Renderer) keep(k sprKey, s *Sprite) {
+@@ -843,27 +865,33 @@ func (r *Renderer) keep(k sprKey, s *Sprite) {
  var asyncBake = os.Getenv("CW_SYNCBAKE") == ""
  
  type bakeJob struct {
@@ -1177,7 +1178,7 @@ diff --git a/m075_render.go b/m075_render.go
  			r.spent += time.Since(t0)
  		default:
  		}
-@@ -945,10 +972,25 @@ func dir16(a float64) (int8, bool) {
+@@ -945,10 +973,25 @@ func dir16(a float64) (int8, bool) {
  	return int8(((4-k)%16 + 16) % 16), true
  }
  
@@ -1205,7 +1206,7 @@ diff --git a/m075_render.go b/m075_render.go
  		}
  		if b := modAddedUnit(e.U); b != nil {
  			cp := *e
-@@ -960,7 +1002,8 @@ func (r *Renderer) unitSprite(g *Game, e *Ent, zb int) (*Sprite, bool) {
+@@ -960,7 +1003,8 @@ func (r *Renderer) unitSprite(g *Game, e *Ent, zb int) (*Sprite, bool) {
  
  	if u, owner, tree := zraV17DisguiseAppearance(g, g.P[g.Human], e); tree {
  		n := &Ent{NK: NTree, X: e.X, Y: e.Y}
@@ -1215,7 +1216,7 @@ diff --git a/m075_render.go b/m075_render.go
  	} else if u != nil {
  		copy := *e
  		copy.U = u
-@@ -970,7 +1013,7 @@ func (r *Renderer) unitSprite(g *Game, e *Ent, zb int) (*Sprite, bool) {
+@@ -970,7 +1014,7 @@ func (r *Renderer) unitSprite(g *Game, e *Ent, zb int) (*Sprite, bool) {
  		e = &copy
  	}
  	if e.U == originalUnit && r24zCocooned(g, e) {
@@ -1224,7 +1225,7 @@ diff --git a/m075_render.go b/m075_render.go
  	}
  	p := g.P[e.Owner]
  	anim := int8(e.Anim)
-@@ -985,10 +1028,11 @@ func (r *Renderer) unitSprite(g *Game, e *Ent, zb int) (*Sprite, bool) {
+@@ -985,10 +1029,11 @@ func (r *Renderer) unitSprite(g *Game, e *Ent, zb int) (*Sprite, bool) {
  		anim = 3
  	}
  	d, mir := dir16(e.Dir)
@@ -1237,7 +1238,7 @@ diff --git a/m075_render.go b/m075_render.go
  		}
  	}
  	mode := int8(0)
-@@ -1009,13 +1053,9 @@ func (r *Renderer) unitSprite(g *Game, e *Ent, zb int) (*Sprite, bool) {
+@@ -1009,13 +1054,9 @@ func (r *Renderer) unitSprite(g *Game, e *Ent, zb int) (*Sprite, bool) {
  		return v17VUFAMesh(e.U, p.Civ, p.Color, float64(d)*math.Pi/8, int(anim), int(fr), mode)
  	}, false)
  	if s == nil {
@@ -1253,7 +1254,7 @@ diff --git a/m075_render.go b/m075_render.go
  }
  
  func (r *Renderer) stickU(id int, s *Sprite, mir bool, zb int) (*Sprite, bool, int) {
-@@ -1050,8 +1090,8 @@ func (r *Renderer) drawUnitShadows(dst *ebiten.Image, g *Game, items []drawItem,
+@@ -1050,8 +1091,8 @@ func (r *Renderer) drawUnitShadows(dst *ebiten.Image, g *Game, items []drawItem,
  		if e.T != EUnit || e.Dead {
  			continue
  		}
@@ -1264,7 +1265,7 @@ diff --git a/m075_render.go b/m075_render.go
  		if s == nil {
  			continue
  		}
-@@ -1084,7 +1124,7 @@ func (r *Renderer) drawUnitShadows(dst *ebiten.Image, g *Game, items []drawItem,
+@@ -1084,7 +1125,7 @@ func (r *Renderer) drawUnitShadows(dst *ebiten.Image, g *Game, items []drawItem,
  	}
  }
  
@@ -1273,7 +1274,7 @@ diff --git a/m075_render.go b/m075_render.go
  	p := g.P[e.Owner]
  
  	age := p.Age
-@@ -1096,11 +1136,11 @@ func (r *Renderer) bldSprite(g *Game, e *Ent, zb int) *Sprite {
+@@ -1096,11 +1137,11 @@ func (r *Renderer) bldSprite(g *Game, e *Ent, zb int) *Sprite {
  		stage := constructStage(e.Progress)
  		k.anim = int8(stage + 1)
  		fw, fh := e.fw(), e.fh()
@@ -1287,7 +1288,7 @@ diff --git a/m075_render.go b/m075_render.go
  }
  
  func bldVariant(g *Game, e *Ent) int {
-@@ -1135,7 +1175,7 @@ func bldVariant(g *Game, e *Ent) int {
+@@ -1135,7 +1176,7 @@ func bldVariant(g *Game, e *Ent) int {
  	return defaultVariant(e.BK)
  }
  
@@ -1296,7 +1297,7 @@ diff --git a/m075_render.go b/m075_render.go
  	v := e.Var
  	tv := v % 3
  	if e.NK == NTree && v/3 == 0 && (int(e.X)*7+int(e.Y)*13)%9 == 0 {
-@@ -1143,7 +1183,7 @@ func (r *Renderer) natSprite(m *Map, e *Ent, zb int) *Sprite {
+@@ -1143,7 +1184,7 @@ func (r *Renderer) natSprite(m *Map, e *Ent, zb int) *Sprite {
  	}
  	zone := natureExposure36(m, e)
  	k := sprKey{k: 2, dir: zone, id: int32(e.NK), fr: int8(v), anim: int8(tv), zb: int8(zb), civ: landscapeSlot35()}
@@ -1305,7 +1306,7 @@ diff --git a/m075_render.go b/m075_render.go
  		if e.NK == NTree {
  			return coatExposure36(treeMesh(v/3, tv), zone)
  		}
-@@ -1160,15 +1200,12 @@ type drawItem struct {
+@@ -1160,15 +1201,12 @@ type drawItem struct {
  func (r *Renderer) Draw(dst *ebiten.Image, g *Game, ui *UI) {
  	r.budget = time.Now()
  	r.spent = 0
@@ -1322,7 +1323,7 @@ diff --git a/m075_render.go b/m075_render.go
  		r.updateWear(g)
  	}
  	r.updateFog(g)
-@@ -1358,6 +1395,9 @@ func (r *Renderer) Draw(dst *ebiten.Image, g *Game, ui *UI) {
+@@ -1358,6 +1396,9 @@ func (r *Renderer) Draw(dst *ebiten.Image, g *Game, ui *UI) {
  		c := float64(g.Map.W) / 2
  		r.drawWorldCircle(view, c, c, g.storm, color.NRGBA{200, 60, 255, 200}, 2)
  	}
@@ -1332,7 +1333,7 @@ diff --git a/m075_render.go b/m075_render.go
  }
  
  type lastSpr struct {
-@@ -1408,8 +1448,8 @@ func (r *Renderer) drawEnt(dst *ebiten.Image, g *Game, it drawItem, zb int) {
+@@ -1408,8 +1449,8 @@ func (r *Renderer) drawEnt(dst *ebiten.Image, g *Game, it drawItem, zb int) {
  	e := it.e
  	switch e.T {
  	case EUnit:
@@ -1343,7 +1344,7 @@ diff --git a/m075_render.go b/m075_render.go
  		alpha := 1.0
  		if e.Dead {
  			alpha = math.Max(0, 1-e.DeadT/2)
-@@ -1501,7 +1541,8 @@ func (r *Renderer) drawEnt(dst *ebiten.Image, g *Game, it drawItem, zb int) {
+@@ -1501,7 +1542,8 @@ func (r *Renderer) drawEnt(dst *ebiten.Image, g *Game, it drawItem, zb int) {
  			r.drawEngineGlow(dst, e, z)
  		}
  	case EBuilding:
@@ -1353,7 +1354,7 @@ diff --git a/m075_render.go b/m075_render.go
  		if s == nil {
  			return
  		}
-@@ -1529,7 +1570,8 @@ func (r *Renderer) drawEnt(dst *ebiten.Image, g *Game, it drawItem, zb int) {
+@@ -1529,7 +1571,8 @@ func (r *Renderer) drawEnt(dst *ebiten.Image, g *Game, it drawItem, zb int) {
  			r.drawV17Fish(dst, e, zb, it.dark)
  			return
  		}
@@ -1363,7 +1364,7 @@ diff --git a/m075_render.go b/m075_render.go
  		z := 0.0
  		r.drawSprite(dst, s, e.X, e.Y, z, zb, 1, RGB{}, it.dark)
  		if e == g.Hill && g.HillOwner >= 0 {
-@@ -1971,61 +2013,6 @@ func (r *Renderer) drawDoodads(dst *ebiten.Image, g *Game, zb int, hp *Player) {
+@@ -1971,61 +2014,6 @@ func (r *Renderer) drawDoodads(dst *ebiten.Image, g *Game, zb int, hp *Player) {
  
  var paveK = map[BKind]bool{BTownCenter: true, BMarket: true, BCastle: true, BMonastery: true, BUniversity: true, BWonder: true, BKrepost: true}
  
@@ -1425,7 +1426,7 @@ diff --git a/m075_render.go b/m075_render.go
  func (r *Renderer) drawOccluded(dst *ebiten.Image, g *Game, items []drawItem, sp []spireDraw, zb int) {
  	type box struct {
  		x0, x1, top, yl, yr, yb, cx float64
-@@ -2192,3 +2179,57 @@ func Fragment(dstPos vec4, srcPos vec2, color vec4) vec4 {
+@@ -2192,3 +2180,57 @@ func Fragment(dstPos vec4, srcPos vec2, color vec4) vec4 {
  `
  
  var maskShader *ebiten.Shader

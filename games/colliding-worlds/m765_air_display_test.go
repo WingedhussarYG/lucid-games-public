@@ -25,7 +25,7 @@ func TestAirDisplay41(t *testing.T) {
 			continue
 		}
 		if u.f == sfCheatFac {
-			if u.Key == "azuredragon" {
+			if publicSummonSpan(u) > 0 {
 				dragons++
 				if r != 1 {
 					t.Fatal("dragon")

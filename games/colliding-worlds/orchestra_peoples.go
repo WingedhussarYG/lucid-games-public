@@ -115,6 +115,9 @@ func orchLang(string) string {
 
 // recordedUnit: 병과에 따라 계열의 세 목소리로 말하고, 가끔 진영의 구호를 외친다. 군체는 왕만 말하고 나머지는 운다.
 func recordedUnit(e *Ent, civ string, line, pick, spk int, vol, pan, pitch float64) bool {
+	if u := sfUnitByID[e.U.ID]; u != nil && u.f == sfCheatFac {
+		return summonVoice(u, line, vol, pan)
+	}
 	who, cry, size, king := 0, "", 0, e.King
 	if u := sfUnitByID[e.U.ID]; u != nil && u.f != nil {
 		civ, cry = u.f.Key, "cry-"+u.f.Key+"|"

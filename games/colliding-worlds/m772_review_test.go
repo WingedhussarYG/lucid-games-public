@@ -75,7 +75,11 @@ func TestPublicArt42(t *testing.T) {
 			fort++
 			a, b := meshBounds(sfUnitMesh(s.U, s.f.civ, pc, 0, 0, 0))
 			l, h := meshBounds(m)
-			if math.Abs(math.Max(h.X-l.X, h.Y-l.Y)-math.Max(b.X-a.X, b.Y-a.Y)*fleetScale41(s)) > .0001 {
+			if span := publicSummonSpan(s); span > 0 {
+				if math.Abs(math.Max(h.X-l.X, h.Y-l.Y)-span) > .0001 {
+					t.Error("span", s.Key)
+				}
+			} else if math.Abs(math.Max(h.X-l.X, h.Y-l.Y)-math.Max(b.X-a.X, b.Y-a.Y)*fleetScale41(s)) > .0001 {
 				t.Error("footprint", s.Key)
 			}
 		} else if s.f.Key == "cw_allies" || s.f.Key == "cw_soviets" {

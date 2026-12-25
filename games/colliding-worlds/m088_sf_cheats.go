@@ -24,8 +24,15 @@ func init() {
 		def := &publicSummons[i]
 
 		sfCheatUnits[def.unit.Key] = &def.unit
-		sfCheatSpawns[def.code] = def.unit.Key
-		sfCheatHelp = append(sfCheatHelp, struct{ Code, Desc string }{def.code, fmt.Sprintf(cheatSummonDesc, def.unit.Name)})
+		if def.code == "" {
+			continue // kept for older saves only
+		}
+		sfCheatSpawns[strings.ToLower(def.code)] = def.unit.Key
+		desc := def.desc
+		if desc == "" {
+			desc = fmt.Sprintf(cheatSummonDesc, def.unit.Name)
+		}
+		sfCheatHelp = append(sfCheatHelp, struct{ Code, Desc string }{def.code, desc})
 	}
 }
 

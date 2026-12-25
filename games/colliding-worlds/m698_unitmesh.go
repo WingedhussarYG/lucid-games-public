@@ -473,6 +473,9 @@ func factionUnitMesh(u *UnitData, civ *CivData, pc RGB, dir float64, anim, frame
 	if s := sfUnitByID[u.ID]; publicFleetTier(s) > 0 {
 		return publicCombatHull(s, publicFleetTier(s), pc, dir, anim, frame)
 	}
+	if m := publicSummonMesh(sfUnitByID[u.ID], pc, dir, anim, frame); m != nil {
+		return m
+	}
 	m := orbitFort42(sfUnitByID[u.ID], civ, pc, dir, anim, frame)
 	if m == nil {
 		m = periodUnit41(u, civ, pc, dir, anim, frame)

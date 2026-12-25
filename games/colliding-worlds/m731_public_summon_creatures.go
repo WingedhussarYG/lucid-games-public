@@ -7,36 +7,11 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
-// The cheat-summoned creatures 청룡 (a winged Western dragon in azure) and 심연포식자 (a massive
-// abyssal beast) are living creatures, not vessels: they get their own models, no thruster glow
-// (a creature aura and a breath attack instead) and boss scale, larger than the biggest regular
-// unit, with the display size, selection ring, collision radius and shadow all following one value.
-
-// publicBossSFH: the displayed height (SFH) of the summoned creatures. The largest regular unit
-// (a flagship) is 16 and the summoned citadels are 12-13.5.
-const publicBossSFH = 17.0
-
-// publicBossRadius: the selection ring, scaled from the 2.4 ring of SFH-12 super units.
-const publicBossRadius = 3.4
+// The summoned queen of the Mir (이졸데, a winged golden dragon) and 심연포식자 (a massive abyssal
+// beast) are living creatures, not vessels: they get their own models and no thruster glow.
 
 func publicSummonCreature(su *SFUnit) bool {
 	return su != nil && su.f == sfCheatFac && (su.Key == "azuredragon" || su.Key == "abyssdev")
-}
-
-// publicBossSummons gives the summoned creatures boss scale. It runs after the display size and
-// collision radius tables (sfInitDisplaySizes, g9InitRadii) have been filled.
-func publicBossSummons() {
-	for _, su := range sfCheatUnits {
-		if !publicSummonCreature(su) || su.U == nil || su.H <= 0 {
-			continue
-		}
-		su.displaySize = publicBossSFH / su.H
-		su.U.SFH = publicBossSFH
-		su.U.Radius = publicBossRadius
-		if g9RadByUID != nil {
-			g9RadByUID[su.ID] = g9RadMaxG
-		}
-	}
 }
 
 // publicSummonRestBounds: the bounds of a creature in its resting pose (no move, no attack).
@@ -69,16 +44,17 @@ func publicSummonModel(m *Mesh, c *SFCtx) {
 	}
 }
 
-// publicAzureDragon: a Western dragon in the azure colours: a deep-chested body on four clawed
+// publicAzureDragon: a Western dragon in gold: a deep-chested body on four clawed
 // legs (tucked under it in flight), a long neck rising to the V2 dragon head (m754), a long
 // tapering tail ending in a spade, a row of spines along the back, and two huge bat wings, each
 // an arm with four long finger bones and a scalloped membrane stretched to the flank. The wings
 // flap with the move cycle; attacking opens the jaw and lights the breath. Facing +X, z up.
 func publicAzureDragon(m *Mesh, c *SFCtx) {
-	body, dark := hexc(0x2b74ba), hexc(0x1d4f86)
-	belly, spine := hexc(0xd9d2a4), hexc(0xcfe6f6)
-	membrane, bone := hexc(0x3f86c8), hexc(0x24609e)
-	claw, breath := hexc(0xe6dcc4), hexc(0xb4f2ff)
+	body, dark := hexc(0xcfa244), hexc(0x8d6a26)
+	belly, spine := hexc(0xf6e6b8), hexc(0xfff2c4)
+	membrane, bone := hexc(0xb98f45), hexc(0xa67c2e)
+	claw, breath := hexc(0xfff6dc), hexc(0xffe27a)
+	gilt := hexc(0xffe9a8)
 	flap := .55 * c.Walk
 	sway := .06 * c.Walk
 
@@ -113,7 +89,25 @@ func publicAzureDragon(m *Mesh, c *SFCtx) {
 	}
 	m.Begin(1)
 	m.SetMat(MatSkin)
-	rvTubeR(m, pts, rad, 14, body, false)
+	// the hide: a finer tube whose faces alternate like rows of overlapping gold scales
+	var fine []V3
+	for i := 0; i+1 < len(pts); i++ {
+		for k := 0; k < 4; k++ {
+			fine = append(fine, saLerp(pts[i], pts[i+1], float64(k)/4))
+		}
+	}
+	fine = append(fine, pts[len(pts)-1])
+	i0 := len(m.cur.F)
+	const hide = 28
+	rvTubeR(m, fine, rad, hide, body, false)
+	for q := i0; q < len(m.cur.F); q++ {
+		row, col := (q-i0)/hide, (q-i0)%hide
+		k := .86 + .1*saHash(q)
+		if (col+row%2*1)%2 == 0 {
+			k += .2
+		}
+		m.cur.F[q].C = body.Scale(k)
+	}
 	n := len(pts) - 1
 	// pale belly plates under body and neck, dark scale bands on the back
 	for i := 6; i < n-1; i += 2 {
@@ -188,6 +182,22 @@ func publicAzureDragon(m *Mesh, c *SFCtx) {
 		// membrane panels: wrist -> finger i -> scallop -> finger i+1, then the last finger back to
 		// the flank and along the arm to the shoulder. Both windings, the membrane is thin.
 		panel := func(col RGB, ps ...V3) {
+			if len(ps) == 4 { // wrist, finger, scallop, finger: fine strips shading from the bone outwards
+				const S = 7
+				for q := 0; q < S; q++ {
+					t0, t1 := float64(q)/S, float64(q+1)/S
+					for z := 1; z < 3; z++ {
+						a, b, cc, d := saLerp(ps[0], ps[z], t0), saLerp(ps[0], ps[z], t1), saLerp(ps[0], ps[z+1], t1), saLerp(ps[0], ps[z+1], t0)
+						k := col.Scale(1.18 - .42*t0 + .05*float64((q+z)%2))
+						if q == S-1 {
+							k = gilt
+						}
+						m.Face(k, a, b, cc, d)
+						m.Face(k.Scale(.82), d, cc, b, a)
+					}
+				}
+				return
+			}
 			m.Face(col, ps...)
 			rev := make([]V3, len(ps))
 			for i := range ps {
@@ -217,7 +227,7 @@ func publicAzureDragon(m *Mesh, c *SFCtx) {
 	const hs = 2.0
 	open := .25 + .6*c.Atk
 	neckEnd := ctrl[len(ctrl)-1]
-	rvDragonHead(m, neckEnd, hs, .5, body, hexc(0xe6d6a4), open, .22)
+	rvDragonHead(m, neckEnd, hs, .5, body, hexc(0xfff0c0), open, .22)
 	if c.Atk > 0 {
 		mouth := neckEnd.Add(v3(.1*hs*.5+.02*hs+.15*hs*.95, 0, .1*hs*.5-.07))
 		m.GlowDot(breath, mouth, .05+.08*c.Atk)
@@ -302,27 +312,22 @@ func publicAbyssBeast(m *Mesh, c *SFCtx) {
 }
 
 // publicDrawSummonAura replaces the engine glow of the summoned creatures: a slow, breathing
-// aura round the body (azure mist for the dragon, abyssal embers for the beast) and, while
-// attacking, a glow at the mouth where the breath leaves.
+// aura round the body and, while attacking, a glow at the mouth where the breath leaves.
 func (r *Renderer) publicDrawSummonAura(dst *ebiten.Image, e *Ent, su *SFUnit, z float64) {
-	col, mouth := hexc(0x8fd8ff), hexc(0xc8f6ff)
-	if su.Key == "abyssdev" {
-		col, mouth = hexc(0xff6a30), hexc(0xffb050)
-	}
-	h := e.U.SFH
+	c, span := publicSummonAuras[su.Key], publicSummonSpan(su)
 	pulse := .5 + .5*math.Sin(r.clock*1.7+float64(e.ID))
-	sx, sy := r.ToScreen(e.X, e.Y, z+.25*h*sfH)
-	drawGlow(dst, sx, sy, (10+2.2*h)*r.S, col, .14+.08*pulse)
+	sx, sy := r.ToScreen(e.X, e.Y, z+.25*span)
+	drawGlow(dst, sx, sy, (8+2.8*span)*r.S, c[0], .14+.08*pulse)
 	for i := 0; i < 3; i++ {
 		a := r.clock*.6 + float64(i)*2.1 + float64(e.ID)
-		ox, oy := math.Cos(a)*.3*h*sfH, math.Sin(a)*.3*h*sfH
-		px, py := r.ToScreen(e.X+ox, e.Y+oy, z+(.15+.1*math.Sin(a*1.3))*h*sfH)
-		drawGlow(dst, px, py, (3+.4*h)*r.S, col, .25+.15*pulse)
+		ox, oy := math.Cos(a)*.3*span, math.Sin(a)*.3*span
+		px, py := r.ToScreen(e.X+ox, e.Y+oy, z+(.15+.1*math.Sin(a*1.3))*span)
+		drawGlow(dst, px, py, (2+.6*span)*r.S, c[0], .25+.15*pulse)
 	}
-	if e.Anim == 2 {
-		reach := .5 * h * sfH
-		mx, my := r.ToScreen(e.X+math.Cos(e.Dir)*reach, e.Y+math.Sin(e.Dir)*reach, z+.3*h*sfH)
-		drawGlow(dst, mx, my, (6+.8*h)*r.S, mouth, .5+.3*pulse)
+	if pts := su.VolleyPts; e.Anim == 2 && len(pts) > 0 {
+		k := sfH * sfDisplaySize(su)
+		mx, my := r.ToScreen(e.X+math.Cos(e.Dir)*pts[0][0]*k, e.Y+math.Sin(e.Dir)*pts[0][0]*k, z+pts[0][2]*k)
+		drawGlow(dst, mx, my, (4+span)*r.S, c[1], .5+.3*pulse)
 	}
 }
 

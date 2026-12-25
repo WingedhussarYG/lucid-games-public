@@ -9,8 +9,8 @@ func airDisplay41(u *SFUnit) float64 {
 		return 1
 	}
 	if u.f == sfCheatFac {
-		if u.Key == "azuredragon" {
-			return 1
+		if publicSummonSpan(u) > 0 {
+			return 1 // sized by its row in publicSummons
 		}
 		if u.Role == RCapital && u.U.SFH >= 10 {
 			return .60

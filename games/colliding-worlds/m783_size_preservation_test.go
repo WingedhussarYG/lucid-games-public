@@ -7,6 +7,7 @@ import (
 	"math"
 	"os"
 	"slices"
+	"strings"
 	"sync"
 	"testing"
 )
@@ -63,6 +64,21 @@ func size33Body(t *testing.T, e *Ent) [5]float64 {
 	return [5]float64{e.U.SFH, e.U.Radius, unitRadius(e), x1, float64(layerOf(e))}
 }
 
+// size33Summon: a unit called by a chat code. Its size was set in public.43 and
+// is checked by TestSummonSizes; range and splash of the older ones stay pinned.
+func size33Summon(s *SFUnit) bool { return s != nil && publicSummonSpan(s) > 0 }
+
+// size33Resized reports whether a baseline row describes one of those units.
+func size33Resized(key string) bool {
+	f := strings.Split(key, "/")
+	for i, part := range f {
+		if part == "cheat" && i+2 < len(f) && summonSpans()[f[i+2]] > 0 {
+			return true
+		}
+	}
+	return len(f) > 1 && f[0] == "foot" && summonSpans()[f[len(f)-1]] > 0
+}
+
 func (rows size33Table) units(t *testing.T, civ0 *CivData, base size33Table, animate bool) {
 	ids := slices.Sorted(maps.Keys(sfUnitByID))
 	pc := hexc(0x3c84c0)
@@ -98,7 +114,8 @@ func (rows size33Table) units(t *testing.T, civ0 *CivData, base size33Table, ani
 			unit := fmt.Sprintf("%s/%s/%s/%d", fac, class, s.Key, id)
 			key := "unit/" + unit + "/" + path
 			_, legacy := base["body/"+unit]
-			if !legacy && (!naval || class != "naval" || s.Bld != BDock || s.Role < RNavalLight || s.Role > RNavalAA) {
+			summon := size33Summon(s)
+			if !legacy && !summon && (!naval || class != "naval" || s.Bld != BDock || s.Role < RNavalLight || s.Role > RNavalAA) {
 				t.Fatalf("unexpected unit outside public.33: %s", unit)
 			}
 			e := &Ent{T: EUnit, U: s.U}
@@ -109,13 +126,17 @@ func (rows size33Table) units(t *testing.T, civ0 *CivData, base size33Table, ani
 				pack := bakedPackOf[id]
 				// In .33 only the 25 hand-drawn Sernian units lacked model packs.
 				// The .34 combat ships are procedurally drawn as well.
-				if (pack == "") != (fac == "synod" || !legacy) {
+				if (pack == "") != (fac == "synod" || !legacy) && !summon {
 					t.Fatalf("%s: unexpected model pack binding %q", unit, pack)
 				}
 				if pack != "" && bakedLookup(id) == nil {
 					t.Fatalf("%s: indexed pack %q missing or unreadable (check web/game/meshes or CW_MESH_DIR)", unit, pack)
 				}
-				if legacy {
+				if legacy && summon {
+					fmt.Fprintf(attack, "%d\t%s\t%g\t%g\t%g\n", id, s.Key, s.U.Rng, s.U.MinR, s.U.Blast)
+				} else if summon {
+					// new in public.43
+				} else if legacy {
 					fmt.Fprintf(attack, "%d\t%s\t%g\t%g\t%g\n", id, s.Key, s.U.Rng, s.U.MinR, s.U.Blast)
 					rows.add(t, "body/"+unit, before[:]...)
 					rows.add(t, "scale/"+unit, sfDisplaySize(s), sfV21CollisionSize(s), g9FootOf(s))
@@ -140,7 +161,9 @@ func (rows size33Table) units(t *testing.T, civ0 *CivData, base size33Table, ani
 				poses = append(poses, size33Extent(t, key+"/attack", unitMesh(s.U, civ, pc, 0, 2, 2)))
 			}
 			idle := size33Extent(t, key, unitMesh(s.U, civ, pc, 0, 0, 0))
-			if legacy {
+			if summon {
+				// TestSummonSizes
+			} else if legacy {
 				rows.add(t, "mesh/"+key, idle.X, idle.Y, idle.Z)
 			} else {
 				// Compare both paths for all 225 additions even in a standalone run.

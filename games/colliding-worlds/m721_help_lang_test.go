@@ -56,7 +56,7 @@ func TestHelpTextNoHangul(t *testing.T) {
 		}
 	}
 	for code := range sfCheatSpawns {
-		if !strings.Contains(listed, code) {
+		if !strings.Contains(strings.ToLower(listed), code) {
 			t.Errorf("summon cheat %q missing from help", code)
 		}
 	}

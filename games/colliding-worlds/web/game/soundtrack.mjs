@@ -5,6 +5,7 @@
 export function createSoundtrack({base, tag, scenes, music = 1}) {
   let ac = null, out = null, scene = '', playing = null, turn = 0, timer = 0, bag = [], last = '', disposed = false;
   let volume = {music: .6, voice: .8}, talking = 0, want = '', waiting = null;
+  const shared = 'sf-summon'; // spoken in English whatever the language of the game; kept beside the pack of that language
   const packs = new Map(), broken = new Set(), clips = new Map(), abort = new AbortController();
   const url = path => `${base}${path}?v=${encodeURIComponent(tag)}`;
   async function bytes(path) {
@@ -91,7 +92,8 @@ export function createSoundtrack({base, tag, scenes, music = 1}) {
     if (job?.failed && performance.now() > job.retry) job = null; // a lost connection is not the end of the voices
     if (!job) {
       job = {ready: false};
-      packs.clear(); clips.clear(); packs.set(lang, job);
+      if (lang !== shared) { for (const k of [...packs.keys()]) if (k !== shared) packs.delete(k); clips.clear(); }
+      packs.set(lang, job);
       job.wait = (async () => {
         const [index, data] = await Promise.all([fetch(url(`voice/${lang}.json`), {signal: abort.signal}).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }), bytes(`voice/${lang}.pack`)]);
         Object.assign(job, {index, data, ready: true});
@@ -139,12 +141,12 @@ export function createSoundtrack({base, tag, scenes, music = 1}) {
       const job = ac ? pack(lang) : null;
       if (job?.failed) return false;
       const line = {lang, keys, gain, pan, rate, at: performance.now()};
-      if (!job?.ready) { want = lang; waiting = line; return true; } // still on its way: spoken when it arrives
+      if (!job?.ready) { if (lang !== shared) want = lang; waiting = line; return true; } // still on its way: spoken when it arrives
       return utter(job, line);
     },
     voices(lang) { want = lang; if (ac && lang) void pack(lang); },
     volume(m, v) { volume = {music: m, voice: v}; level(); },
-    get state() { return {context: ac?.state ?? 'none', scene, track: playing?.id ?? '', talking, voices: [...packs.keys()][0] ?? '', broken: [...broken]}; },
+    get state() { return {context: ac?.state ?? 'none', scene, track: playing?.id ?? '', talking, voices: [...packs.keys()].find(k => k !== shared) ?? '', broken: [...broken]}; },
     dispose() {
       disposed = true; abort.abort(); clearTimeout(timer); turn++;
       for (const type of gestures) removeEventListener(type, open, {capture: true});

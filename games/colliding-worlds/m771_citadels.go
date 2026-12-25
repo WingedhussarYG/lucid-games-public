@@ -137,7 +137,10 @@ func orbitFort42(s *SFUnit, civ *CivData, pc RGB, dir float64, anim, frame int) 
 	}
 	// Reuse the former horizontal extent before fleetScale41. No effect on the underlying unit or save.
 	scale, found := orbitalSpans.Load(s.ID)
-	if !found {
+	if span := publicSummonSpan(s); span > 0 {
+		lo, hi := meshBounds(m)
+		scale = span / math.Max(hi.X-lo.X, hi.Y-lo.Y)
+	} else if !found {
 		a, b := meshBounds(sfUnitMesh(s.U, civ, pc, 0, 0, 0))
 		lo, hi := meshBounds(m)
 		scale, _ = orbitalSpans.LoadOrStore(s.ID, math.Max(b.X-a.X, b.Y-a.Y)/math.Max(.01, math.Max(hi.X-lo.X, hi.Y-lo.Y)))

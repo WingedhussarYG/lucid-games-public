@@ -61,6 +61,9 @@ func unitFootLookup(key string) (sfV17Footprint, bool) {
 
 // sfUnitLoZ is the lowest point of a flying unit's model, used to fit its flight height.
 func sfUnitLoZ(su *SFUnit, civ *CivData) float64 {
+	if publicSummonSpan(su) > 0 && su.Alt > 0 {
+		return 0 // its own flight height (publicSummonSizes)
+	}
 	if !unitBoundsRecord {
 		unitBoundsLoad()
 		if z, ok := unitLoZTab[su.Key]; ok {

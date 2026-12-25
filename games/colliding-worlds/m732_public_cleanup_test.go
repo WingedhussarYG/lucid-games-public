@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"compress/gzip"
 	"io"
-	"math"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -14,8 +13,7 @@ import (
 	"testing"
 )
 
-// Tests for the 2.5.2-public.10 cleanup: renamed keys in old saves, hover trade units and the
-// boss-scale summoned creatures.
+// Tests for the 2.5.2-public.10 cleanup: renamed keys in old saves and hover trade units.
 
 // cleanupSaveDir points the save folder at a temporary directory for the test.
 func cleanupSaveDir(t *testing.T) {
@@ -325,38 +323,6 @@ func TestTradeUnitsUniform(t *testing.T) {
 	}
 	if !found {
 		t.Error("trader lost its hover mobility or size after a save round trip")
-	}
-}
-
-// TestSummonCreaturesBossScale: the summoned creatures are larger than every regular unit, with
-// display size, selection ring and collision radius set together, and no engine glow.
-func TestSummonCreaturesBossScale(t *testing.T) {
-	tacLoad()
-	biggest := 0.0
-	for _, su := range sfUnitByID {
-		if su.f != sfCheatFac {
-			biggest = math.Max(biggest, su.U.SFH)
-		}
-	}
-	for _, k := range []string{"azuredragon", "abyssdev"} {
-		su := sfCheatUnits[k]
-		if su == nil || su.U == nil || !publicSummonCreature(su) {
-			t.Fatal("summon missing", k)
-		}
-		if su.U.SFH <= biggest || math.Abs(su.H*sfDisplaySize(su)-su.U.SFH) > 1e-9 {
-			t.Errorf("%s: SFH %.2f (display %.3f) not above the biggest regular unit %.2f", k, su.U.SFH, sfDisplaySize(su), biggest)
-		}
-		if su.U.Radius != publicBossRadius || g9RadByUID[su.ID] != g9RadMaxG {
-			t.Errorf("%s: ring %.2f collision %.3f", k, su.U.Radius, g9RadByUID[su.ID])
-		}
-		if su.U.Proj == 0 || su.U.Atk <= 0 {
-			t.Errorf("%s: no breath attack", k)
-		}
-		m := sfUnitMesh(su.U, nil, RGB{1, 0, 0}, 0, 2, 2)
-		lo, hi := meshBounds(m)
-		if span := math.Max(hi.X-lo.X, math.Max(hi.Y-lo.Y, hi.Z-lo.Z)); math.Abs(span-su.U.SFH*sfH) > 0.05*su.U.SFH {
-			t.Errorf("%s: model span %.2f, want %.2f", k, span, su.U.SFH*sfH)
-		}
 	}
 }
 

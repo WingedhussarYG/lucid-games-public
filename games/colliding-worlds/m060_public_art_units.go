@@ -27,6 +27,9 @@ func publicUnitModelStd(m *Mesh, c *SFCtx) {
 		if c.U.H > 0 {
 			h = c.U.H
 		}
+		if span := publicSummonSpan(c.U); span > 0 && publicSummonCreature(c.U) {
+			h *= span / publicSummonFrames[c.U.Key].tall // sfUnitMesh scales the height, not the longest side
+		}
 	}
 	p := publicStyle(c.F)
 
