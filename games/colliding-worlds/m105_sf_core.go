@@ -93,7 +93,6 @@ type SFUnit struct {
 	Volley          int
 	VolleyAt        float64
 	VolleySpread    float64
-	VolleyPts       sfXYZs
 	VolleyLook      []int
 	Blast           float64
 	Heal            float64
@@ -318,11 +317,10 @@ func addSFFactions() {
 	addSFCheatUnits()
 	sfInitDisplaySizes()
 	sfFitAltitudes()
-	stvSyncAlt()
 	sfG7Assign()
 	sfG9Assign()
 	sfUnifyTraders()
-	publicBossSummons()
+	publicSummonSizes()
 	r24aKdauxHellspawnStats()
 	publicAbilityTitles()
 }

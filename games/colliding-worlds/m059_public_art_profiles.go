@@ -135,7 +135,7 @@ func publicCircle(i, n int, r, z float64) V3 {
 	return v3(math.Cos(a)*r, math.Sin(a)*r, z)
 }
 
-var publicFortressLevels = map[string]int{"천랑성채": 1, "성왕성채": 2, "성맥성채": 3, "백겁성채": 4, "공명성채": 5, "무극성채": 6}
+var publicFortressLevels = map[string]int{"무극성채": 6}
 
 func publicOrbitalFortress(m *Mesh, c *SFCtx, level int) {
 	metal, deck, glass := hexc(0x655d57), hexc(0xad9b80), hexc(0x6cdde6)
@@ -171,29 +171,6 @@ func publicChronicaFleet(m *Mesh, c *SFCtx) bool {
 	}
 	grey, plate, glass := hexc(0x65676a), hexc(0xaf9e87), hexc(0x77dbee)
 	switch name {
-	case "심연포식자", "영원의 전당":
-		organic := name == "심연포식자"
-		if organic {
-			grey, plate, glass = hexc(0x563627), hexc(0x964d35), hexc(0xff9850)
-		} else {
-			grey, plate = hexc(0x605652), hexc(0xcab28f)
-		}
-		publicHull(m, []float64{-1, -.52, .17, .69, .99}, []float64{.04, .4, .52, .19, .015}, []float64{.04, .27, .39, .12, .02}, 0, .34, grey)
-		for i := 0; i < 4; i++ {
-			x := -.71 + float64(i)*.33
-			m.Frustum(x, 0, .39, .14, .18, .11, 7, plate)
-			m.Cone(x, 0, .53, .16+.05*float64(3-i), .08, 6, plate)
-			for _, s := range []float64{-1, 1} {
-				p, q, r := v3(x, .13*s, .39), v3(x-.2, (.40+.06*float64(i%2))*s, .48), v3(x+.22, .64*s, .20)
-				publicBeam(m, p, q, .1, .058, plate)
-				publicBeam(m, q, r, .058, .009, plate)
-				if organic {
-					publicFin(m, p, q, r, .013, grey)
-				} else {
-					publicBeam(m, v3(x+.18, .17*s, .36), r, .039, .012, glass)
-				}
-			}
-		}
 	case "새벽익", "서광폭풍":
 		bomber := name == "서광폭풍"
 		w := .70
@@ -209,19 +186,14 @@ func publicChronicaFleet(m *Mesh, c *SFCtx) bool {
 				publicHull(m, []float64{-.60, -.32, .27}, []float64{.10, .18, .08}, []float64{.09, .18, .07}, s*.39, .28, plate)
 			}
 		}
-	case "은익상단", "청룡", "천해", "성왕", "연성":
+	case "은익상단", "성왕":
 		cargo := name == "은익상단"
-		wide := name == "성왕" || name == "연성"
-		long := name == "천해" || name == "연성"
+		wide := name == "성왕"
 		w := .4
 		if wide {
 			w = .59
 		}
-		length := 1.
-		if long {
-			length = 1.19
-		}
-		publicHull(m, []float64{-1, -.66, .48, length}, []float64{w * .7, w, w * .68, .085}, []float64{.19, .31, .24, .08}, 0, .35, grey)
+		publicHull(m, []float64{-1, -.66, .48, 1}, []float64{w * .7, w, w * .68, .085}, []float64{.19, .31, .24, .08}, 0, .35, grey)
 		m.Box(-.61, -w*.26, .44, -.14, w*.26, .57, plate, plate)
 		m.Box(-.48, -.08, .55, -.3, .08, .71, grey, plate)
 		for _, s := range []float64{-1, 1} {

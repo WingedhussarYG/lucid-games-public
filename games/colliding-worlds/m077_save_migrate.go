@@ -318,9 +318,15 @@ func migUnit(id int) (int, bool) {
 		return id, true
 	}
 	if v, ok := migLookup("unit", strconv.Itoa(id)); ok {
-		if n, err := strconv.Atoi(v); err == nil && GD.Units[n] != nil {
-			return n, true
+		if n, err := strconv.Atoi(v); err == nil {
+			if GD.Units[n] != nil {
+				return n, true
+			}
+			id = n
 		}
+	}
+	if n, ok := publicRetiredSummon(id); ok && GD.Units[n] != nil {
+		return n, true
 	}
 	return 0, false
 }

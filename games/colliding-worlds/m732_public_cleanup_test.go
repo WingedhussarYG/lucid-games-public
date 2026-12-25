@@ -328,35 +328,94 @@ func TestTradeUnitsUniform(t *testing.T) {
 	}
 }
 
-// TestSummonCreaturesBossScale: the summoned creatures are larger than every regular unit, with
-// display size, selection ring and collision radius set together, and no engine glow.
-func TestSummonCreaturesBossScale(t *testing.T) {
+// TestSummonSizes: every summon is drawn at its listed size in every edition of its model, the
+// ring and collision radius follow it, and the citadel and creatures top the regular units.
+func TestSummonSizes(t *testing.T) {
 	tacLoad()
-	biggest := 0.0
-	for _, su := range sfUnitByID {
-		if su.f != sfCheatFac {
-			biggest = math.Max(biggest, su.U.SFH)
+	if len(sfCheatUnits) != len(publicSummons) || len(sfCheatSpawns) != len(publicSummons) {
+		t.Fatal("duplicate summon key or code")
+	}
+	prev := 0.0
+	for i := range publicSummons {
+		d := &publicSummons[i]
+		su := &d.unit
+		if su.U == nil || d.span <= prev {
+			t.Fatal(su.Key, "missing or out of size order")
+		}
+		prev = d.span
+		bakedLookup(su.ID)
+		for _, off := range []bool{false, true} {
+			was := bakedOff
+			bakedOff = off
+			lo, hi := meshBounds(sfUnitMesh(su.U, nil, RGB{1, 0, 0}, 0, 0, 0))
+			a, b := meshBounds(unitMesh(su.U, nil, RGB{1, 0, 0}, 0, 0, 0))
+			bakedOff = was
+			if got := math.Max(hi.X-lo.X, math.Max(hi.Y-lo.Y, hi.Z-lo.Z)); math.Abs(got-d.span) > .05*d.span {
+				t.Errorf("%s baked=%v: model %.2f tiles, want %.2f", su.Key, !off, got, d.span)
+			}
+			if got := math.Max(b.X-a.X, b.Y-a.Y); got > 1.05*d.span || got < .95*d.span || b.Z-a.Z > .9*got { // lies level, not on end
+				t.Errorf("%s baked=%v: drawn %.2f tiles wide, want about %.2f", su.Key, !off, got, d.span)
+			}
+		}
+		if math.Abs(su.H*sfDisplaySize(su)*sfH-d.span) > 1e-9 || su.U.Radius != d.span*publicSummonRing || g9RadByUID[su.ID] <= 0 || g9RadByUID[su.ID] > g9RadMaxG {
+			t.Errorf("%s: SFH %.2f ring %.2f collision %.2f", su.Key, su.U.SFH, su.U.Radius, g9RadByUID[su.ID])
+		}
+		if publicSummonCreature(su) && (su.U.Proj == 0 || su.U.Atk <= 0) {
+			t.Errorf("%s: no breath attack", su.Key)
 		}
 	}
-	for _, k := range []string{"azuredragon", "abyssdev"} {
-		su := sfCheatUnits[k]
-		if su == nil || su.U == nil || !publicSummonCreature(su) {
-			t.Fatal("summon missing", k)
+}
+
+// TestSummonsFly: every summon is an air unit: created by its code it hovers at its height, is
+// drawn off the ground and crosses water in a straight line.
+func TestSummonsFly(t *testing.T) {
+	tacLoad()
+	for i := range publicSummons {
+		d := &publicSummons[i]
+		g := tacGame(tmap(0), 120, 1, 2, tcv(0, 0), tcv(0, 1))
+		if _, ok := g.Cheat(0, d.code); !ok {
+			t.Fatal(d.code)
 		}
-		if su.U.SFH <= biggest || math.Abs(su.H*sfDisplaySize(su)-su.U.SFH) > 1e-9 {
-			t.Errorf("%s: SFH %.2f (display %.3f) not above the biggest regular unit %.2f", k, su.U.SFH, sfDisplaySize(su), biggest)
+		e := g.Kuli[len(g.Kuli)-1]
+		if e.U != d.unit.U || !e.Flies() || e.U.Alt < 1 || sfLandsIdle(e.U) || layerOf(e) != 2 {
+			t.Errorf("%s: not an air unit (alt %.2f)", d.code, e.U.Alt)
+			continue
 		}
-		if su.U.Radius != publicBossRadius || g9RadByUID[su.ID] != g9RadMaxG {
-			t.Errorf("%s: ring %.2f collision %.3f", k, su.U.Radius, g9RadByUID[su.ID])
+		y := g.Map.H / 2
+		for x := 30; x <= 60; x++ { // a sea right across the way
+			for k := 0; k < g.Map.H; k++ {
+				g.Map.T[k*g.Map.W+x] = TWater
+			}
 		}
-		if su.U.Proj == 0 || su.U.Atk <= 0 {
-			t.Errorf("%s: no breath attack", k)
+		e.X, e.Y = 20.5, float64(y)+.5
+		g.CmdMove(e, 70.5, e.Y)
+		wet, off := false, 0.0
+		for k := 0; k < 4000 && math.Abs(e.X-70.5) > 2 && !e.Dead; k++ {
+			g.Update(.05)
+			wet = wet || e.X > 40 && e.X < 50
+			off = math.Max(off, math.Abs(e.Y-float64(y)-.5))
 		}
-		m := sfUnitMesh(su.U, nil, RGB{1, 0, 0}, 0, 2, 2)
-		lo, hi := meshBounds(m)
-		if span := math.Max(hi.X-lo.X, math.Max(hi.Y-lo.Y, hi.Z-lo.Z)); math.Abs(span-su.U.SFH*sfH) > 0.05*su.U.SFH {
-			t.Errorf("%s: model span %.2f, want %.2f", k, span, su.U.SFH*sfH)
+		if !wet || math.Abs(e.X-70.5) > 2 || off > 3 {
+			t.Errorf("%s: stopped at %.1f,%.1f (off the line %.1f)", d.code, e.X, e.Y, off)
 		}
+	}
+}
+
+// TestRetiredSummons: the removed codes are refused and a saved unit loads as the one it joined.
+func TestRetiredSummons(t *testing.T) {
+	tacLoad()
+	for old, now := range publicRetiredSummons {
+		id := sfStableUnitID(old)
+		if sfCheatUnits[old] != nil || GD.Units[id] != nil {
+			t.Error(old, "still in the game")
+		}
+		if n, ok := migUnit(id); !ok || sfUnitByID[n] == nil || sfUnitByID[n].Key != now {
+			t.Error(old, "does not load as", now)
+		}
+	}
+	g := tacGame(tmap(0), 120, 1, 2, tcv(0, 0), tcv(0, 1))
+	if _, ok := g.Cheat(0, "star king citadel"); ok {
+		t.Error("retired code still works")
 	}
 }
 

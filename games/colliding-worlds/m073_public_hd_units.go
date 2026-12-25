@@ -50,7 +50,6 @@ var publicHDSample = map[string]bool{
 	"sn_bt_kazo":                 true,
 	"sn_bt_pobugo":               true,
 	"sn_bt_zatudov":              true,
-	"resonancecit":               true,
 }
 
 type phStyle int
@@ -486,13 +485,6 @@ func publicHDModel(m *Mesh, c *SFCtx, p publicArtProfile, u publicUniform, r Rol
 	}
 	key := c.U.Key
 	k := phMachPal(c, u)
-	if c.F == sfCheatFac && key == "resonancecit" {
-		k.body, k.armor, k.trim = hexc(0x8a8478), hexc(0xb8a888), hexc(0xd8b050)
-		k.glow = hexc(0x8ad8ff)
-		phFortress(m, c, k)
-		m.Own = true
-		return true
-	}
 	st, ok := phStyleOf(c.F)
 	if !ok {
 		return false

@@ -7,8 +7,6 @@ import (
 )
 
 var sfV17SizeExplicit = map[string]float64{
-	"eternityhall": 1.5, "astroforgeship": 1.5, "celestialsea": 1.5,
-
 	"iloin_mizuzi": .37,
 
 	"subu_sitoti":   .584,

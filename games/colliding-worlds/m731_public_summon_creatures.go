@@ -8,33 +8,29 @@ import (
 )
 
 // The cheat-summoned creatures 청룡 (a winged Western dragon in azure) and 심연포식자 (a massive
-// abyssal beast) are living creatures, not vessels: they get their own models, no thruster glow
-// (a creature aura and a breath attack instead) and boss scale, larger than the biggest regular
-// unit, with the display size, selection ring, collision radius and shadow all following one value.
-
-// publicBossSFH: the displayed height (SFH) of the summoned creatures. The largest regular unit
-// (a flagship) is 16 and the summoned citadels are 12-13.5.
-const publicBossSFH = 17.0
-
-// publicBossRadius: the selection ring, scaled from the 2.4 ring of SFH-12 super units.
-const publicBossRadius = 3.4
+// abyssal beast) are living creatures, not vessels: they get their own models and no thruster glow
+// (a creature aura and a breath attack instead).
 
 func publicSummonCreature(su *SFUnit) bool {
 	return su != nil && su.f == sfCheatFac && (su.Key == "azuredragon" || su.Key == "abyssdev")
 }
 
-// publicBossSummons gives the summoned creatures boss scale. It runs after the display size and
+const (
+	publicSummonRing = .35 // selection ring radius per tile of length, about that of the regular flagships
+	publicSummonHit  = .2  // collision radius per tile of length, up to the largest ground unit's
+)
+
+// publicSummonSizes sizes every summoned unit from its one Span value (m070): the longest side of
+// the drawn model, the selection ring and the collision radius. It runs after the display size and
 // collision radius tables (sfInitDisplaySizes, g9InitRadii) have been filled.
-func publicBossSummons() {
-	for _, su := range sfCheatUnits {
-		if !publicSummonCreature(su) || su.U == nil || su.H <= 0 {
-			continue
-		}
-		su.displaySize = publicBossSFH / su.H
-		su.U.SFH = publicBossSFH
-		su.U.Radius = publicBossRadius
+func publicSummonSizes() {
+	for i := range publicSummons {
+		su, span := &publicSummons[i].unit, publicSummons[i].span
+		su.U.SFH = span / sfH
+		su.displaySize = su.U.SFH / su.H
+		su.U.Radius = span * publicSummonRing
 		if g9RadByUID != nil {
-			g9RadByUID[su.ID] = g9RadMaxG
+			g9RadByUID[su.ID] = math.Min(g9RadMaxG, span*publicSummonHit)
 		}
 	}
 }
@@ -333,7 +329,7 @@ var (
 
 // publicSummonFitBaked: a baked concept model is fitted to the code-built bounds with the geometric
 // mean of the three size ratios, so its largest side can come out longer than the code-built one.
-// A summoned creature's largest side is its boss size (the ring, aura and shadow follow it), so
+// A summoned unit's largest side is its size on the map (the ring and shadow follow it), so
 // the baked model is rescaled, by its resting pose, to the code-built model's largest side.
 func publicSummonFitBaked(m *Mesh, bu *bakedUnit, c *SFCtx, ft bakedFit) {
 	publicSummonBakedKMu.Lock()
@@ -359,4 +355,13 @@ func publicSummonFitBaked(m *Mesh, bu *bakedUnit, c *SFCtx, ft bakedFit) {
 	}
 	cx, cy := (ft.lo.X+ft.hi.X)/2, (ft.lo.Y+ft.hi.Y)/2
 	m.Transform(func(a V3) V3 { return v3(cx+(a.X-cx)*k, cy+(a.Y-cy)*k, ft.lo.Z+(a.Z-ft.lo.Z)*k) })
+}
+
+// publicSummonLevel lays the warship 성왕 level: its baked model stands on its bow, which made the
+// flying ship look like a tower on the ground. The bow turns to the front (+X), the keel stays at
+// the model's lowest point.
+func publicSummonLevel(m *Mesh) {
+	lo, hi := meshBounds(m)
+	cx, cz := (lo.X+hi.X)/2, (lo.Z+hi.Z)/2
+	m.Transform(func(a V3) V3 { return v3(cx-(a.Z-cz), a.Y, lo.Z+a.X-lo.X) })
 }

@@ -30,9 +30,6 @@ func g9InitRadii() {
 }
 
 func g9FootOf(su *SFUnit) float64 {
-	if ref := hwacSpecRef(su); ref != nil {
-		su = ref
-	}
 	if v := g9FootTab[su.Key]; v > 0 {
 		return float64(v)
 	}

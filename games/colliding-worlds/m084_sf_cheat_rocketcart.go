@@ -3,115 +3,18 @@ package main
 import (
 	"image/color"
 	"math"
-	"sync"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/vector"
 )
 
 const (
-	hwacDesignH   = 10.0
-	hwacGroundGap = 0.35
-
 	hwacLookBeam    = 1
 	hwacLookMissile = 2
 	hwacLookBurst   = 3
 
 	hwacFighterFX = 41
 )
-
-var hwacKeys = []string{"whiteaeon", "resonancecit"}
-
-var (
-	hwacMuzzleD = map[string]sfXYZs{}
-	hwacHangarD = map[string][3]float64{}
-)
-
-func hwacSpecRef(su *SFUnit) *SFUnit {
-	if su == nil || su.f != sfCheatFac {
-		return nil
-	}
-	for _, k := range hwacKeys {
-		if su.Key == k {
-			return sfCheatUnits["starking"]
-		}
-	}
-	return nil
-}
-
-var (
-	hwacLunarOnce sync.Once
-	hwacLunarL    float64
-)
-
-func hwacLunarLen() float64 {
-	hwacLunarOnce.Do(func() {
-		m := NewMesh()
-		m.Unit = true
-		p := sfCheatFac.Pal
-		c := &SFCtx{U: sfCheatUnits["starking"], F: sfCheatFac, PC: playerColors[0], Main: p.Main, Sec: p.Sec, Acc: p.Acc, Metal: p.Metal, Glow: p.Glow, Dark: p.Dark}
-		publicUnitModel(m, c)
-		lo, hi := meshBounds(m)
-		hwacLunarL = math.Max(hi.X-lo.X, math.Max(hi.Y-lo.Y, hi.Z-lo.Z))
-	})
-	return hwacLunarL
-}
-
-func hwacScale() float64 { return hwacLunarLen() / hwacDesignH }
-
-func hwacLift(su *SFUnit) float64 {
-	sc := sfH * sfDisplaySize(su)
-	alt := su.Alt
-	if su.U != nil && su.U.Alt > 0 {
-		alt = su.U.Alt
-	}
-	bottom := alt - hwacDesignH/2*hwacScale()*sc
-	if bottom >= hwacGroundGap {
-		return 0
-	}
-	return (hwacGroundGap - bottom) / sc
-}
-
-func hwacToModel(su *SFUnit, p [3]float64) [3]float64 {
-	k := hwacScale()
-	return [3]float64{p[0] * k, p[1] * k, p[2]*k + hwacLift(su)}
-}
-
-func hwacFitAltitudes() {
-	lu := sfCheatUnits["starking"]
-	for _, k := range hwacKeys {
-		su := sfCheatUnits[k]
-		if su == nil {
-			continue
-		}
-		if su.U != nil && lu != nil && lu.U != nil {
-			su.U.Alt = lu.U.Alt
-		}
-		su.VolleyPts = nil
-		for _, p := range hwacMuzzleD[k] {
-			su.VolleyPts = append(su.VolleyPts, hwacToModel(su, p))
-		}
-	}
-}
-
-func (g *Game) hwacVolleyFX(e *Ent, su *SFUnit, i int, t *Ent) {
-	h, ok := hwacHangarD[su.Key]
-	if !ok || i != 0 || t == nil {
-		return
-	}
-	p := hwacToModel(su, h)
-	sc := sfH * sfDisplaySize(su)
-	s, c := math.Sincos(e.Dir)
-	x, y := p[0]*sc, p[1]*sc
-	ox, oy, oz := e.X+x*c-y*s, e.Y+x*s+y*c, e.U.Alt+p[2]*sc
-	dx, dy := t.CX()-ox, t.CY()-oy
-	d := math.Hypot(dx, dy)
-	if d < 0.01 {
-		dx, dy, d = c, s, 1
-	}
-	L := math.Min(4, d*0.8)
-	g.FX = append(g.FX, &FX{X: ox, Y: oy, Z: oz, Dur: 1.4, Kind: hwacFighterFX, DX: dx / d * L, DY: dy / d * L, Col: su.ProjCol})
-}
 
 func (r *Renderer) hwacDrawFighters(dst *ebiten.Image, f *FX) {
 	if f.T < 0 {

@@ -87,8 +87,11 @@ func sfUnitMesh(u *UnitData, civ *CivData, pc RGB, dir float64, anim, frame int)
 		})
 		if ok {
 			bakedEmit(m, bu, c, ft)
-			if publicSummonCreature(su) {
+			if su.f == sfCheatFac {
 				publicSummonFitBaked(m, bu, c, ft)
+				if su.Key == "starking" {
+					publicSummonLevel(m)
+				}
 			}
 			m.Own = ft.own
 			baked = true
@@ -109,7 +112,7 @@ func sfUnitMesh(u *UnitData, civ *CivData, pc RGB, dir float64, anim, frame int)
 		}
 	}
 	scale := v3(1, 1, 1)
-	if dim, ok := publicForms[publicFormKey{'u', u.ID, 0}]; ok && !m.Own && !trader && !publicSernia(su) {
+	if dim, ok := publicForms[publicFormKey{'u', u.ID, 0}]; ok && !m.Own && !trader && !publicSernia(su) && !(su != nil && su.f == sfCheatFac) {
 		scale = dim.factor
 	}
 	if publicUmarBig(su) {

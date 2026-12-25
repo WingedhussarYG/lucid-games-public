@@ -8,16 +8,7 @@ func airDisplay41(u *SFUnit) float64 {
 	if u == nil || u.U == nil || u.f == nil || u.f.Key == "amberhivers" {
 		return 1
 	}
-	if u.f == sfCheatFac {
-		if u.Key == "azuredragon" {
-			return 1
-		}
-		if u.Role == RCapital && u.U.SFH >= 10 {
-			return .60
-		}
-		return .70
-	}
-	if !u.U.Fly {
+	if !u.U.Fly || u.f == sfCheatFac { // summons are drawn at their listed size (m070)
 		return 1
 	}
 	if productionLimited(nil, u.ID) {

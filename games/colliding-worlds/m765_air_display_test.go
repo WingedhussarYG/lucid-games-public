@@ -8,7 +8,7 @@ import (
 
 func TestAirDisplay41(t *testing.T) {
 	tacLoad()
-	flags, top, cheats, mir, dragons := 0, 0, 0, 0, 0
+	flags, top, cheats, mir := 0, 0, 0, 0
 	factions := map[string]bool{}
 	for _, u := range sfUnitByID {
 		if u.U == nil || u.f == nil {
@@ -25,15 +25,8 @@ func TestAirDisplay41(t *testing.T) {
 			continue
 		}
 		if u.f == sfCheatFac {
-			if u.Key == "azuredragon" {
-				dragons++
-				if r != 1 {
-					t.Fatal("dragon")
-				}
-				continue
-			}
 			cheats++
-			if r >= 1 {
+			if r != 1 { // drawn at the listed size (m070)
 				t.Fatal("cheat")
 			}
 		} else if !u.U.Fly {
@@ -69,8 +62,8 @@ func TestAirDisplay41(t *testing.T) {
 		}
 		fmt.Printf("AIR41 %s %s %d %.2f %.2f %.2f\n", u.f.Key, u.Key, u.Age, r, span/r, span)
 	}
-	t.Log("SIZE41", flags, top, cheats, mir, dragons, len(factions))
-	if top == 0 || mir == 0 || cheats == 0 || dragons == 0 || flags == 0 {
+	t.Log("SIZE41", flags, top, cheats, mir, len(factions))
+	if top == 0 || mir == 0 || cheats == 0 || flags == 0 {
 		t.Fatal("empty group")
 	}
 }

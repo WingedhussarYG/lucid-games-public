@@ -7,7 +7,6 @@ import (
 
 // Chronica Divina's two human mobile-fortress paintings use concentric
 // inhabited terraces, separated docks, a deep keel and a slender central city.
-// The Hall of Eternity follows the Hetebozan vessel sheet's blue lens and gold ribs.
 type orbitalDesign struct {
 	spokes, tiers, towers  int
 	reach, rise, thickness float64
@@ -15,13 +14,7 @@ type orbitalDesign struct {
 }
 
 var orbital42 = map[string]orbitalDesign{
-	"siriuscit":    {6, 2, 6, .553, .328, .066, 0x92a4ae, 0x516a7a, 0x79d9ff},
-	"starkingcit":  {8, 3, 9, .518, .434, .095, 0xb2aba2, 0xd9ac62, 0xfce3a7},
-	"starvein":     {5, 3, 10, .628, .389, .078, 0x8196ae, 0x9dc8d0, 0x53e6f9},
-	"whiteaeon":    {10, 3, 15, .506, .475, .064, 0xd4d9d8, 0x91abcf, 0x6fc5ff},
-	"resonancecit": {7, 4, 14, .598, .361, .074, 0x908f9e, 0xc3ac8e, 0xa892ff},
-	"boundless":    {12, 4, 22, .611, .519, .1, 0x78818a, 0xc49e72, 0x5cc4ff},
-	"eternityhall": {4, 3, 8, .622, .49, .073, 0xd0d6d2, 0xeac16a, 0x3ac6ff},
+	"boundless": {12, 4, 22, .611, .519, .1, 0x78818a, 0xc49e72, 0x5cc4ff},
 }
 var orbitalSpans sync.Map
 
@@ -90,7 +83,7 @@ func orbitFort42(s *SFUnit, civ *CivData, pc RGB, dir float64, anim, frame int) 
 		arm.SetMat(MatMetal)
 		p := fieldPainter{m: arm}
 		reach := d.reach
-		if i%2 == 1 && d.spokes%2 == 0 && s.Key != "eternityhall" {
+		if i%2 == 1 && d.spokes%2 == 0 {
 			reach -= .061
 		}
 		h := base + d.thickness*.59
@@ -102,13 +95,8 @@ func orbitFort42(s *SFUnit, civ *CivData, pc RGB, dir float64, anim, frame int) 
 			p.panel(reach, k*.018, h-.033, .01, .017, .032, glow)
 			p.panel(.43, k*.052, h-.032, .057, .014, .026, rgb)
 		}
-		if s.Key == "eternityhall" || s.Key == "starvein" {
-			arm.Rod(v3(.347, 0, h+.014), v3(.361, 0, h+.202), .043, .003, 7, gold)
-			arm.Ellipsoid(v3(.362, 0, h+.043), v3(.369, 0, h+.162), .019, 7, glow)
-		} else {
-			p.panel(.393, 0, h+.067, .061, .024, .02, plate)
-			p.panel(reach-.068, 0, h+.039, .059, .018, .014, dark)
-		}
+		p.panel(.393, 0, h+.067, .061, .024, .02, plate)
+		p.panel(reach-.068, 0, h+.039, .059, .018, .014, dark)
 		arm.Transform(func(x V3) V3 { return rotZ(x, a) })
 		m.Append(arm)
 	}
@@ -132,10 +120,7 @@ func orbitFort42(s *SFUnit, civ *CivData, pc RGB, dir float64, anim, frame int) 
 		a := float64(i) * math.Pi * .4
 		spire(.042*math.Cos(a), .042*math.Sin(a), d.rise*.645, .019, gold)
 	}
-	if s.Key == "eternityhall" {
-		m.Ellipsoid(v3(.05, 0, z), v3(.012, 0, z+.343), .031, 9, glow)
-	}
-	// Reuse the former horizontal extent before fleetScale41. No effect on the underlying unit or save.
+	// Match the horizontal extent of the unit model, so the citadel keeps its listed size (m070).
 	scale, found := orbitalSpans.Load(s.ID)
 	if !found {
 		a, b := meshBounds(sfUnitMesh(s.U, civ, pc, 0, 0, 0))

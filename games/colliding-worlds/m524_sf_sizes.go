@@ -4,8 +4,6 @@ var sfSizeCapital = map[string]bool{
 	"khv_gosakav": true,
 }
 
-var sfSizeCheatKeep = map[string]bool{"boundless": true}
-
 var sfSizeRole = map[Role]float64{
 	RMounted: 1.15, RScout: 1.55, RLightVeh: 1.5, RTank: 1.5, RWalker: 1.5, RAssault: 1.4, RArtillery: 1.6, RMobileAA: 1.9,
 	RFighter: 1.85, RBomber: 1.7, RGunship: 1.75, RAirTrans: 1.85, RDetector: 1.25, RHarvester: 1.75, RSuper: 1.3,
@@ -465,7 +463,7 @@ func sfFitAltitudes() {
 	}
 	for _, su := range sfUnitByID {
 		ud := su.U
-		if ud == nil || !ud.Fly || ud.Alt <= 0 || hwacSpecRef(su) != nil {
+		if ud == nil || !ud.Fly || ud.Alt <= 0 {
 			continue
 		}
 		sz := sfDisplaySize(su)
@@ -480,7 +478,6 @@ func sfFitAltitudes() {
 			ud.Alt -= loZ * (1 - 1/sz)
 		}
 	}
-	hwacFitAltitudes()
 }
 
 var sfTopCache = map[int]float64{}
@@ -505,10 +502,7 @@ func sfSizeBase(su *SFUnit) float64 {
 		return su.Size
 	}
 	if su.f == sfCheatFac {
-		if (su.Fly || roleTmpls[su.Role].fly) && !sfSizeCheatKeep[su.Key] {
-			return 1.5
-		}
-		return 1
+		return 1 // sized by publicSummonSizes
 	}
 	switch {
 	case su.Bld == BDock:

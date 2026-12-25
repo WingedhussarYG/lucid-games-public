@@ -3,7 +3,6 @@ package main
 import (
 	"fmt"
 	"math"
-	"sort"
 	"strconv"
 	"strings"
 
@@ -30,18 +29,8 @@ func init() {
 }
 
 func addSFCheatUnits() {
-
-	keys := []string{"daybreak", "silverwing", "boundless", "starkingcit", "siriuscit", "firstlight", "azuredragon"}
-	var more []string
-	for k := range sfCheatUnits {
-		if !strings.Contains(" daybreak silverwing boundless starkingcit siriuscit firstlight azuredragon ", " "+k+" ") {
-			more = append(more, k)
-		}
-	}
-	sort.Strings(more)
-	keys = append(keys, more...)
-	for _, k := range keys {
-		su := sfCheatUnits[k]
+	for i := range publicSummons {
+		su := &publicSummons[i].unit
 		su.f = sfCheatFac
 		ud := sfMakeUnit(sfCheatFac, su)
 		su.ID, su.U = ud.ID, ud
