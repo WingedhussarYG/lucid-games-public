@@ -6,59 +6,19 @@
    "id": 467568478,
    "delete": [
     {
-     "id": 921446530,
-     "name": "azure-voyage-v83-public.18.lgm",
-     "size": 102018048
+     "id": 932781450,
+     "name": "bluewater-command-v32-public.14.lgm",
+     "size": 67283092
     },
     {
-     "id": 931494907,
-     "name": "azure-voyage-v83-public.19.lgm",
-     "size": 164296752
+     "id": 932783153,
+     "name": "colliding-worlds-2.5.2-public.40.lgm",
+     "size": 117036178
     },
     {
-     "id": 931666950,
-     "name": "azure-voyage-v83-public.20.lgm",
-     "size": 164299130
-    },
-    {
-     "id": 924106522,
-     "name": "bluewater-command-v32-public.12.lgm",
-     "size": 40850191
-    },
-    {
-     "id": 931496839,
-     "name": "bluewater-command-v32-public.13.lgm",
-     "size": 61958223
-    },
-    {
-     "id": 874971533,
-     "name": "chronica-divina-v53-public.19.lgm",
-     "size": 260995618
-    },
-    {
-     "id": 931497188,
-     "name": "chronica-divina-v53-public.20.lgm",
-     "size": 314149455
-    },
-    {
-     "id": 915678934,
-     "name": "colliding-worlds-2.5.2-public.38.lgm",
-     "size": 70508260
-    },
-    {
-     "id": 931498995,
-     "name": "colliding-worlds-2.5.2-public.39.lgm",
-     "size": 117036132
-    },
-    {
-     "id": 915310830,
-     "name": "world-of-realms-6.0.2-public.21.lgm",
-     "size": 18690312
-    },
-    {
-     "id": 931499673,
-     "name": "world-of-realms-6.0.2-public.22.lgm",
-     "size": 77273332
+     "id": 934800786,
+     "name": "colliding-worlds-2.5.2-public.41.lgm",
+     "size": 117054235
     }
    ],
    "keep": [
@@ -67,10 +27,10 @@
     "Lucid-Games-Public-Web.zip",
     "SHA256SUMS.txt",
     "azure-voyage-v83-public.21.lgm",
-    "bluewater-command-v32-public.14.lgm",
+    "bluewater-command-v32-public.15.lgm",
     "catalog.json",
     "chronica-divina-v53-public.21.lgm",
-    "colliding-worlds-2.5.2-public.40.lgm",
+    "colliding-worlds-2.5.2-public.42.lgm",
     "court-manager-v2.7-public.2.lgm",
     "dugout-manager-v42-public.28.lgm",
     "e-champion-manager-v27-public.28.lgm",
