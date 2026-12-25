@@ -1067,7 +1067,7 @@ func (a *App) drawCivPicker(dst *ebiten.Image) {
 			cv := civs[i]
 			tip := []string{cv.Name + " — " + cv.Type}
 			if f := cv.SF; f != nil {
-				tip = append(tip, sfFranchiseName(f.Franchise)+" · "+f.Origin, f.Desc)
+				tip = append(tip, sfGroupName(f)+" · "+f.Origin, f.Desc)
 				if desc, _ := modCivDesc(cv); desc != "" {
 					tip = append(tip, desc)
 				}

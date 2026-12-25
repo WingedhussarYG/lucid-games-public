@@ -47,15 +47,62 @@ func sfGroup(civ string) string {
 	return ""
 }
 
-// voiceGroup: 역사 문명은 왕국과 제국군의 목소리를 쓴다.
-func voiceGroup(civ string) string {
-	if g := sfGroup(civ); g != "" {
-		return g
+// ---- accents
+// 진영마다 억양과 목소리 결이 다르다. 표에 없는 진영은 동방계 목소리(기본 녹음)로 말한다.
+// 앞 두 글자는 억양, 셋째 글자는 결: b 거침, e 사악함, f 긁음, m 기계음.
+var sfAccent = map[string]string{}
+
+func init() {
+	for v, keys := range map[string]string{
+		"GB":  "amberhivers crownsquad eltha empire eva exilefleet fallenhet fhb_romulia fva_valentine fwc_aurelian fwc_transylvania gavin hetebozan irkein marchleague obsidianguild pactguard rebels reconcorps remnant republic synod", // 영국식·카스티야식·프랑스식
+		"GBb": "barbarians fhb_giants kakaruku",                                                                                                                                                                                           // 굵고 허스키한 야만족 (GB)
+		"GBe": "fhb_cults fhb_deep fhb_sect fva_infernal fva_warlords fwc_iron fwc_north hellhost kdaux",                                                                                                                                  // 사악한 킹덤과 지옥 군단 (GB)
+		"GBf": "fhb_horned fhb_wasteland fva_tribes fwc_cavern",                                                                                                                                                                           // 목을 긁는 변종 (GB)
+		"GBm": "automata sn_league sn_rebels",                                                                                                                                                                                             // 기계음 (GB)
+		"RU":  "cw_soviets",                                                                                                                                                                                                               // 모든 언어판에서 러시아 억양
+		"SC":  "fhb_halfmen fwc_veinguard sn_council",                                                                                                                                                                                     // 영어판만 스코틀랜드 억양
+		"US":  "bronzex capasia columbia cw_allies fhb_orius fhb_silien fva_nightwood fwc_atlantica fwc_talons guard ironcohort krasia leonard resistance spacecorp velokia",                                                              // 미국식·중남미식·캐나다식
+		"USb": "yamin",                                                                                                                                                                                                                    // 굵고 허스키한 야만족 (US)
+	} {
+		for _, k := range strings.Fields(keys) {
+			sfAccent[k] = v
+		}
 	}
-	return pplCrown
 }
 
-func peopleKey(civ, key string) string { return voiceGroup(civ) + "-" + key }
+// sfRepublic: 왕관이 아니라 자유를 외치는 공화국들
+var sfRepublic = map[string]bool{"columbia": true, "iloin": true, "fhb_romulia": true}
+
+// voiceGroup: 역사 문명은 왕국과 제국군의 목소리를 쓴다.
+func voiceGroup(civ string) string {
+	g := sfGroup(civ)
+	if g == "" {
+		return pplCrown
+	}
+	if a := sfAccent[sfKeyOf(civ)]; a != "" {
+		return g + "." + a
+	}
+	return g
+}
+
+// sfKeyOf: 문명 키를 진영 키로 바꾼다.
+func sfKeyOf(civ string) string {
+	for _, f := range sfDefs {
+		if f.civ != nil && f.civ.Key == civ {
+			return f.Key
+		}
+	}
+	return civ
+}
+
+// peopleKey: 시대 발전·피습·승리를 알리는 말. 군체는 둥지가 함께 울부짖는다.
+func peopleKey(civ, key string) string {
+	g := voiceGroup(civ)
+	if g == pplSwarm && key == "alarm" {
+		return "beast-alarm"
+	}
+	return g + "-" + key
+}
 
 // orchLang: 녹음 묶음. 이 게임의 대사는 게임 언어로 한다.
 func orchLang(string) string {
@@ -66,30 +113,48 @@ func orchLang(string) string {
 	return "sf-en"
 }
 
-// recordedUnit: 병과에 따라 계열의 세 목소리로 말하고, 가끔 진영의 구호를 외친다.
+// recordedUnit: 병과에 따라 계열의 세 목소리로 말하고, 가끔 진영의 구호를 외친다. 군체는 왕만 말하고 나머지는 운다.
 func recordedUnit(e *Ent, civ string, line, pick, spk int, vol, pan, pitch float64) bool {
-	who, cry := 0, ""
+	who, cry, size, king := 0, "", 0, e.King
 	if u := sfUnitByID[e.U.ID]; u != nil && u.f != nil {
 		civ, cry = u.f.Key, "cry-"+u.f.Key+"|"
 		switch u.Role {
 		case RHero, RLeader:
-			who = 2
-		case RLightVeh, RTank, RWalker, RAssault, RSuper, RArtillery, RMobileAA, RFighter, RBomber, RGunship, RAirTrans,
-			RCapital, RNavalLight, RNaval, RNavalHeavy, RNavalAA, RTransport, RFisher, RTrader, RHarvester:
-			who = 1
+			who, size, king = 2, 2, king || u.Role == RLeader
+		case RSuper, RAssault, RCapital, RNavalHeavy, RBomber:
+			who, size = 1, 2
+		case RLightVeh, RTank, RWalker, RArtillery, RMobileAA, RFighter, RGunship, RAirTrans,
+			RNavalLight, RNaval, RNavalAA, RTransport, RFisher, RTrader, RHarvester:
+			who, size = 1, 1
 		}
 	} else if spk == 4 {
 		who = 2 // 왕과 장수
 	} else if spk < 3 {
 		who = spk & 1
 	}
-	g := voiceGroup(civ) + "-"
-	if line > lineAttack {
-		return orchSay(orchLang(civ), g+"work|"+g+"0-m1", vol, pan, pitch)
+	g := voiceGroup(civ)
+	order := lineMove // 주민의 일은 이동과 같은 소리로 운다
+	if line <= lineAttack {
+		order = line
 	}
-	key := g + strconv.Itoa(who) + "-" + lineKeys[line] + strconv.Itoa(1+pick%2)
-	if line == lineAttack && pick%3 == 0 {
-		key = cry + key
+	if g == pplSwarm && !king {
+		return orchSay(orchLang(civ), "beast-"+strconv.Itoa(size)+"-"+lineKeys[order]+"1", vol, pan, pitch*(.88+.08*float64(pick%4)))
+	}
+	if king && g == pplSwarm {
+		who = 2
+	}
+	pre := g + "-"
+	if line > lineAttack {
+		return orchSay(orchLang(civ), pre+"work|"+pre+"0-m1", vol, pan, pitch)
+	}
+	key := pre + strconv.Itoa(who) + "-" + lineKeys[line] + strconv.Itoa(1+pick%2)
+	if line == lineAttack {
+		if sfRepublic[sfKeyOf(civ)] && pick%2 == 0 {
+			key = pre + strconv.Itoa(who) + "-f1|" + key
+		}
+		if pick%3 == 0 {
+			key = cry + key
+		}
 	}
 	return orchSay(orchLang(civ), key, vol, pan, pitch)
 }

@@ -1,0 +1,13 @@
+Recorded voices (web/game/audio/voice): synthesised for this game with
+  Qwen3-TTS 12Hz 1.7B Base and VoiceDesign (Alibaba Cloud, Apache License 2.0), checked with faster-whisper (MIT).
+
+The Scottish accent of the English edition follows a reference made with the Piper voice "en_GB-vctk-medium", trained on
+  CSTR VCTK Corpus: English Multi-speaker Corpus for CSTR Voice Cloning Toolkit
+  Junichi Yamagishi, Christophe Veaux, Kirsten MacDonald. University of Edinburgh, The Centre for Speech Technology Research.
+  https://datashare.ed.ac.uk/handle/10283/3443 — Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/)
+  Changes: synthesised, blended with another voice and re-voiced.
+
+The Castilian Spanish accent follows a reference made with the Piper voice "es_ES-sharvard-medium", trained on
+  Sharvard Corpus, Vincent Aubanel, Maria Luisa Garcia Lecumberri, Martin Cooke
+  https://doi.org/10.7488/ds/139 — Creative Commons Attribution 3.0 (https://creativecommons.org/licenses/by/3.0/)
+  Changes: synthesised and re-voiced.

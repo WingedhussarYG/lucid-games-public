@@ -21,4 +21,5 @@ for name in ["LICENSE", "PATENTS"]:
     if (goroot / name).exists():
         shutil.copy2(goroot / name, out / "go" / name)
 shutil.copy2(root / "assets/FONT-LICENSE-OFL.txt", out / "FONT-LICENSE-OFL.txt")
+shutil.copy2(root / "assets/VOICE-CREDITS.txt", out / "VOICE-CREDITS.txt")
 shutil.copy2(root / "vendor/modules.txt", out / "modules.txt")

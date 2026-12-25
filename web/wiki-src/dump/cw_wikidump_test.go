@@ -151,11 +151,16 @@ func TestWikiDump(t *testing.T) {
 			}
 			ageReq = append(ageReq, wd{"age": lv, "techs": rs, "need": need, "castle": castle})
 		}
-		facs = append(facs, wd{"key": f.Key, "name": f.Name, "nameEn": f.NameEn, "group": sfFranchiseName(f.Franchise), "family": family,
+		facs = append(facs, wd{"key": f.Key, "name": f.Name, "nameEn": f.NameEn, "group": sfGroupName(f), "family": family,
 			"desc": f.Desc, "origin": f.Origin, "bonuses": c.Bonuses, "team": c.Team, "wonder": c.Wonder.Name, "units": units, "lines": lines,
 			"blds": blds, "techs": techs, "supers": supers, "ageReq": ageReq})
 	}
 	out["factions"] = facs
+	var groups []string
+	for _, g := range sfNovelGroups {
+		groups = append(groups, g.Name)
+	}
+	out["groups"] = groups
 
 	// shared technologies
 	var shared []wd

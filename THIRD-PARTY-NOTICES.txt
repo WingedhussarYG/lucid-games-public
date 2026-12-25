@@ -202,3 +202,8 @@ games/world-of-realms/vendor/golang.org/x/text/LICENSE  BSD-3-Clause
 launcher-desktop/app/fonts/OFL.txt  OFL-1.1
 launcher-mobile/assets/fonts/MaterialIcons-NOTICE.txt  Apache-2.0
 launcher-mobile/assets/fonts/OFL.txt  OFL-1.1
+
+-------------------------------------------------------------------------------
+Voices in Colliding Worlds
+See games/colliding-worlds/assets/VOICE-CREDITS.txt: CSTR VCTK Corpus (University of Edinburgh, CC BY 4.0) and
+Sharvard Corpus (V. Aubanel, M. L. Garcia Lecumberri, M. Cooke, CC BY 3.0), both used through Piper voices.

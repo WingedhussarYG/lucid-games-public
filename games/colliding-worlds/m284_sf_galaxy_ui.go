@@ -91,7 +91,7 @@ func (a *App) drawGalaxySetup(dst *ebiten.Image) {
 	y += 30 * u.Sc
 	var names []string
 	for _, c := range cs {
-		names = append(names, c.Name+" ("+sfFranchiseName(c.SF.Franchise)+")")
+		names = append(names, c.Name+" ("+sfGroupName(c.SF)+")")
 	}
 	gu.civ = u.spinner(dst, rect{x, y, w, h}, "내 진영", names, clampi(gu.civ, 0, len(names)-1))
 	y += 50 * u.Sc

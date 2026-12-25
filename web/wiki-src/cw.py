@@ -106,12 +106,14 @@ class Model:
         for f in self.F:
             for b in f['blds']:
                 self.base.setdefault(b['k'], b)
-        # faction pages: one or more per faction group, in the order of first appearance
-        groups = collections.OrderedDict()
+        # faction pages: one or more per faction group, in the order of the game's own list (by novel, then by people or age)
+        groups = collections.OrderedDict((g, []) for g in d.get('groups') or [])
         for f in self.F:
             groups.setdefault(f['group'], []).append(f)
         self.pages = []
         for g, fs in groups.items():
+            if not fs:
+                continue
             n = (len(fs) + PAGE_MAX - 1) // PAGE_MAX
             per = (len(fs) + n - 1) // n
             for i in range(n):
