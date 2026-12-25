@@ -72,6 +72,9 @@ def build():
              'The files listed below are licence texts and notices of third-party software, fonts and images that the tree uses or bundles.',
              'Each line gives the path of the retained licence text and its SPDX identifier. Regenerate with: python3 tools/notices.py', '']
     lines += [f'{n}  {spdx}' for n, spdx, _ in notices]
+    lines += ['', '-' * 79, 'Voices in Colliding Worlds',
+              'See games/colliding-worlds/assets/VOICE-CREDITS.txt: CSTR VCTK Corpus (University of Edinburgh, CC BY 4.0) and',
+              'Sharvard Corpus (V. Aubanel, M. L. Garcia Lecumberri, M. Cooke, CC BY 3.0), both used through Piper voices.']
     text = '\n'.join(lines) + '\n'
     comps = sorted({component(n) for n in files()} - {'.'})
     packages = [{'name': 'lucid-games-public', 'SPDXID': 'SPDXRef-Package-root', 'downloadLocation': 'NOASSERTION', 'filesAnalyzed': False,
