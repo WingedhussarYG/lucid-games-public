@@ -27343,13 +27343,13 @@
     "Stützpunkt entdecken / weiterentwickeln",
     "Découvrir un comptoir / développer l’étape suivante"
   ],
-  "거점 보급 · 5,000 D": [
-    "Supply outpost · 5,000 D",
-    "Abastecer enclave · 5.000 D",
-    "拠点補給 · 5,000 D",
-    "据点补给 · 5,000 D",
-    "Stützpunkt versorgen · 5.000 D",
-    "Ravitailler le comptoir · 5 000 D"
+  "거점 보급 · 500,000 D": [
+    "Supply outpost · 500,000 D",
+    "Abastecer enclave · 500.000 D",
+    "拠点補給 · 500,000 D",
+    "据点补给 · 500,000 D",
+    "Stützpunkt versorgen · 500.000 D",
+    "Ravitailler le comptoir · 500 000 D"
   ],
   "경제권": [
     "Economic region",
@@ -27383,13 +27383,13 @@
     "Gemeinsame Bestände und Bücher",
     "Stocks et comptes partagés"
   ],
-  "관계 개선 · 10,000 D": [
-    "Improve relations · 10,000 D",
-    "Mejorar relaciones · 10.000 D",
-    "関係改善 · 10,000 D",
-    "改善关系 · 10,000 D",
-    "Beziehungen verbessern · 10.000 D",
-    "Améliorer les relations · 10 000 D"
+  "관계 개선 · 1,000,000 D": [
+    "Improve relations · 1,000,000 D",
+    "Mejorar relaciones · 1.000.000 D",
+    "関係改善 · 1,000,000 D",
+    "改善关系 · 1,000,000 D",
+    "Beziehungen verbessern · 1.000.000 D",
+    "Améliorer les relations · 1 000 000 D"
   ],
   "교역 가격 ×{0} · 공급량 ×{1}": [
     "Trade prices ×{0} · Supply ×{1}",
@@ -27583,13 +27583,13 @@
     "Voraussichtliche Ankunft: Monat {0}",
     "Arrivée prévue : mois {0}"
   ],
-  "독립 협정 · 200,000 D": [
-    "Independence agreement · 200,000 D",
-    "Acuerdo de independencia · 200.000 D",
-    "独立協定 · 200,000 D",
-    "独立协议 · 200,000 D",
-    "Unabhängigkeitsabkommen · 200.000 D",
-    "Accord d’indépendance · 200 000 D"
+  "독립 협정 · 100,000,000 D": [
+    "Independence agreement · 100,000,000 D",
+    "Acuerdo de independencia · 100.000.000 D",
+    "独立協定 · 100,000,000 D",
+    "独立协议 · 100,000,000 D",
+    "Unabhängigkeitsabkommen · 100.000.000 D",
+    "Accord d’indépendance · 100 000 000 D"
   ],
   "매입 항구": [
     "Purchase port",
@@ -27655,13 +27655,13 @@
     "Versorgung {0} · Unruhe {1}",
     "Ravitaillement {0} · Agitation {1}"
   ],
-  "보급 +30 · 10,000 D": [
-    "Supplies +30 · 10,000 D",
-    "Suministros +30 · 10.000 D",
-    "補給 +30 · 10,000 D",
-    "补给 +30 · 10,000 D",
-    "Versorgung +30 · 10.000 D",
-    "Ravitaillement +30 · 10 000 D"
+  "보급 +30 · 1,000,000 D": [
+    "Supplies +30 · 1,000,000 D",
+    "Suministros +30 · 1.000.000 D",
+    "補給 +30 · 1,000,000 D",
+    "补给 +30 · 1,000,000 D",
+    "Versorgung +30 · 1.000.000 D",
+    "Ravitaillement +30 · 1 000 000 D"
   ],
   "보급·유지비": [
     "Supply and upkeep",
@@ -27703,13 +27703,13 @@
     "Unruhe",
     "Agitation"
   ],
-  "불만 −30 · 15,000 D": [
-    "Unrest −30 · 15,000 D",
-    "Descontento −30 · 15.000 D",
-    "不満 −30 · 15,000 D",
-    "不满 −30 · 15,000 D",
-    "Unruhe −30 · 15.000 D",
-    "Agitation −30 · 15 000 D"
+  "불만 −30 · 1,500,000 D": [
+    "Unrest −30 · 1,500,000 D",
+    "Descontento −30 · 1.500.000 D",
+    "不満 −30 · 1,500,000 D",
+    "不满 −30 · 1,500,000 D",
+    "Unruhe −30 · 1.500.000 D",
+    "Agitation −30 · 1 500 000 D"
   ],
   "선전포고": [
     "Declare war",
@@ -27719,13 +27719,13 @@
     "Krieg erklären",
     "Déclarer la guerre"
   ],
-  "설립 · 개인 출자 100,000 D + 허가비 5,000 D": [
-    "Establish · Personal capital 100,000 D + Licence 5,000 D",
-    "Fundar · Aportación personal de 100.000 D + Licencia de 5.000 D",
-    "設立 · 個人出資100,000 D＋許可料5,000 D",
-    "设立 · 个人出资100,000 D＋许可费5,000 D",
-    "Gründen · Privates Kapital 100.000 D + Lizenz 5.000 D",
-    "Fonder · Apport personnel de 100 000 D + Licence de 5 000 D"
+  "설립 · 개인 출자 {0} D + 허가비 {1} D": [
+    "Establish · Personal capital {0} D + Licence {1} D",
+    "Fundar · Aportación personal de {0} D + Licencia de {1} D",
+    "設立 · 個人出資{0} D＋許可料{1} D",
+    "设立 · 个人出资{0} D＋许可费{1} D",
+    "Gründen · Privates Kapital {0} D + Lizenz {1} D",
+    "Fonder · Apport personnel de {0} D + Licence de {1} D"
   ],
   "수령 완료": [
     "Claimed",
@@ -27823,13 +27823,13 @@
     "Heer {0} · Marine {1}",
     "Armée {0} · Marine {1}"
   ],
-  "육군 +10 · 15,000 D": [
-    "Army +10 · 15,000 D",
-    "Ejército +10 · 15.000 D",
-    "陸軍 +10 · 15,000 D",
-    "陆军 +10 · 15,000 D",
-    "Heer +10 · 15.000 D",
-    "Armée +10 · 15 000 D"
+  "육군 +10 · 1,500,000 D": [
+    "Army +10 · 1,500,000 D",
+    "Ejército +10 · 1.500.000 D",
+    "陸軍 +10 · 1,500,000 D",
+    "陆军 +10 · 1,500,000 D",
+    "Heer +10 · 1.500.000 D",
+    "Armée +10 · 1 500 000 D"
   ],
   "이 거점의 총독 취임": [
     "Become governor of this outpost",
@@ -27879,13 +27879,13 @@
     "Ernennung anwenden",
     "Appliquer la nomination"
   ],
-  "임차 갱신 · 15,000 D": [
-    "Renew lease · 15,000 D",
-    "Renovar arrendamiento · 15.000 D",
-    "租借更新 · 15,000 D",
-    "续签租约 · 15,000 D",
-    "Pacht erneuern · 15.000 D",
-    "Renouveler le bail · 15 000 D"
+  "임차 갱신 · 1,500,000 D": [
+    "Renew lease · 1,500,000 D",
+    "Renovar arrendamiento · 1.500.000 D",
+    "租借更新 · 1,500,000 D",
+    "续签租约 · 1,500,000 D",
+    "Pacht erneuern · 1.500.000 D",
+    "Renouveler le bail · 1 500 000 D"
   ],
   "재개": [
     "Resume",
@@ -27967,13 +27967,13 @@
     "Anhalten",
     "Pause"
   ],
-  "정책 변경 10,000 D · 국고 지출": [
-    "Policy change: 10,000 D · Treasury expenditure",
-    "Cambio de política: 10.000 D · Gasto del tesoro",
-    "政策変更10,000 D · 国庫支出",
-    "更改政策10,000 D · 国库支出",
-    "Politikwechsel: 10.000 D · Staatsausgabe",
-    "Changement de politique : 10 000 D · Dépense du trésor"
+  "정책 변경 5,000,000 D · 국고 지출": [
+    "Policy change: 5,000,000 D · Treasury expenditure",
+    "Cambio de política: 5.000.000 D · Gasto del tesoro",
+    "政策変更5,000,000 D · 国庫支出",
+    "更改政策5,000,000 D · 国库支出",
+    "Politikwechsel: 5.000.000 D · Staatsausgabe",
+    "Changement de politique : 5 000 000 D · Dépense du trésor"
   ],
   "주권 영토": [
     "Sovereign territories",
@@ -28055,13 +28055,13 @@
     "Gouverneur ernannt",
     "Gouverneur nommé"
   ],
-  "추가 출자 · 50,000 D": [
-    "Add capital · 50,000 D",
-    "Aportar capital · 50.000 D",
-    "追加出資 · 50,000 D",
-    "追加出资 · 50,000 D",
-    "Kapital einzahlen · 50.000 D",
-    "Apport supplémentaire · 50 000 D"
+  "추가 출자 · {0} D": [
+    "Add capital · {0} D",
+    "Aportar capital · {0} D",
+    "追加出資 · {0} D",
+    "追加出资 · {0} D",
+    "Kapital einzahlen · {0} D",
+    "Apport supplémentaire · {0} D"
   ],
   "판매 항구": [
     "Sale port",
@@ -28127,21 +28127,21 @@
     "Von der Seefahrt zum Staat",
     "De la mer à l’État"
   ],
-  "해군 +10 · 15,000 D": [
-    "Navy +10 · 15,000 D",
-    "Armada +10 · 15.000 D",
-    "海軍 +10 · 15,000 D",
-    "海军 +10 · 15,000 D",
-    "Marine +10 · 15.000 D",
-    "Marine +10 · 15 000 D"
+  "해군 +10 · 1,500,000 D": [
+    "Navy +10 · 1,500,000 D",
+    "Armada +10 · 1.500.000 D",
+    "海軍 +10 · 1,500,000 D",
+    "海军 +10 · 1,500,000 D",
+    "Marine +10 · 1.500.000 D",
+    "Marine +10 · 1 500 000 D"
   ],
-  "해상 봉쇄 · 8,000 D": [
-    "Naval blockade · 8,000 D",
-    "Bloqueo naval · 8.000 D",
-    "海上封鎖 · 8,000 D",
-    "海上封锁 · 8,000 D",
-    "Seeblockade · 8.000 D",
-    "Blocus naval · 8 000 D"
+  "해상 봉쇄 · 800,000 D": [
+    "Naval blockade · 800,000 D",
+    "Bloqueo naval · 800.000 D",
+    "海上封鎖 · 800,000 D",
+    "海上封锁 · 800,000 D",
+    "Seeblockade · 800.000 D",
+    "Blocus naval · 800 000 D"
   ],
   "해상 봉쇄 해제": [
     "Lift naval blockade",
@@ -28183,13 +28183,13 @@
     "Verwaltungsgebiet",
     "Territoire administré"
   ],
-  "현금 인출 · 50,000 D": [
-    "Withdraw cash · 50,000 D",
-    "Retirar efectivo · 50.000 D",
-    "現金引き出し · 50,000 D",
-    "提取现金 · 50,000 D",
-    "Bargeld abheben · 50.000 D",
-    "Retirer des fonds · 50 000 D"
+  "현금 인출 · {0} D": [
+    "Withdraw cash · {0} D",
+    "Retirar efectivo · {0} D",
+    "現金引き出し · {0} D",
+    "提取现金 · {0} D",
+    "Bargeld abheben · {0} D",
+    "Retirer des fonds · {0} D"
   ],
   "현재 전쟁이 없습니다.": [
     "There are no active wars.",
@@ -28279,13 +28279,13 @@
     "Stützpunkte entwickeln sich von Entdeckung → Erkundung → Handelsrechten → Handelsstützpunkt → Selbstverwaltung. Vereinbart Hafenzugang mit dem örtlichen Staat, ernennt einen Gouverneur und sichert Versorgung und Ordnung. Durch Bündnis und Unabhängigkeitsabkommen werdet ihr anschließend zum Herrscher.",
     "Les comptoirs progressent ainsi : découverte → exploration → droits commerciaux → comptoir commercial → autonomie. Négociez l’accès portuaire avec l’État local, nommez un gouverneur et assurez ravitaillement et ordre, puis devenez souverain grâce à une alliance et un accord d’indépendance."
   ],
-  "관계 개선 +20. 항구 사용권은 관계 20, 무역 특권은 40, 동맹은 60 이상이 필요합니다. 협정 체결 비용은 국고 20,000 D입니다.": [
-    "Improve relations by +20. Port access requires relations of at least 20, trade privileges 40 and an alliance 60. Each treaty costs the treasury 20,000 D.",
-    "La mejora de relaciones concede +20. El acceso portuario requiere al menos 20 de relaciones; los privilegios comerciales, 40; y una alianza, 60. Cada tratado cuesta 20.000 D del tesoro.",
-    "関係改善で+20。港湾利用権には関係20、貿易特権には40、同盟には60以上が必要です。協定締結には国庫から20,000 Dを支出します。",
-    "改善关系可增加20点。港口使用权需要关系20以上，贸易特权需要40以上，同盟需要60以上。签订协议花费国库20,000 D。",
-    "Beziehungen verbessern gewährt +20. Hafenzugang erfordert mindestens 20 Beziehungspunkte, Handelsprivilegien 40 und ein Bündnis 60. Jedes Abkommen kostet die Staatskasse 20.000 D.",
-    "L’amélioration des relations accorde +20. L’accès portuaire nécessite au moins 20 en relations, les privilèges commerciaux 40 et une alliance 60. Chaque traité coûte 20 000 D au trésor."
+  "관계 개선 +20. 항구 사용권은 관계 20, 무역 특권은 40, 동맹은 60 이상이 필요합니다. 협정 체결 비용은 국고 2,000,000 D입니다.": [
+    "Improve relations by +20. Port access requires relations of at least 20, trade privileges 40 and an alliance 60. Each treaty costs the treasury 2,000,000 D.",
+    "La mejora de relaciones concede +20. El acceso portuario requiere al menos 20 de relaciones; los privilegios comerciales, 40; y una alianza, 60. Cada tratado cuesta 2.000.000 D del tesoro.",
+    "関係改善で+20。港湾利用権には関係20、貿易特権には40、同盟には60以上が必要です。協定締結には国庫から2,000,000 Dを支出します。",
+    "改善关系可增加20点。港口使用权需要关系20以上，贸易特权需要40以上，同盟需要60以上。签订协议花费国库2,000,000 D。",
+    "Beziehungen verbessern gewährt +20. Hafenzugang erfordert mindestens 20 Beziehungspunkte, Handelsprivilegien 40 und ein Bündnis 60. Jedes Abkommen kostet die Staatskasse 2.000.000 D.",
+    "L’amélioration des relations accorde +20. L’accès portuaire nécessite au moins 20 en relations, les privilèges commerciaux 40 et une alliance 60. Chaque traité coûte 2 000 000 D au trésor."
   ],
   "국가 시간의 한 번 갱신은 최대 3개월입니다. 더 오래 미접속한 시간은 건너뛰며 전쟁과 수익을 무제한 누적하지 않습니다.": [
     "Each national time update advances at most 3 months. Any longer offline period is skipped, preventing unlimited accumulation of war outcomes and income.",
@@ -28295,13 +28295,13 @@
     "Jede Aktualisierung der Staatszeit umfasst höchstens 3 Monate. Längere Abwesenheit wird übersprungen, damit sich Kriegsergebnisse und Einnahmen nicht unbegrenzt ansammeln.",
     "Chaque mise à jour du temps national avance de 3 mois au maximum. Toute absence supplémentaire est ignorée afin d’éviter une accumulation illimitée des résultats de guerre et des revenus."
   ],
-  "단계별 국고 비용: 탐사 20,000 / 교역권 40,000 / 거점 60,000 / 자치 80,000 D. 협정은 12개월 동안 유효합니다.": [
-    "Treasury costs by stage: survey 20,000 / trading rights 40,000 / trading post 60,000 / self-government 80,000 D. Agreements are valid for 12 months.",
-    "Coste del tesoro por etapa: exploración 20.000 / derechos comerciales 40.000 / enclave 60.000 / autogobierno 80.000 D. Los acuerdos duran 12 meses.",
-    "段階別の国庫費用：調査20,000／交易権40,000／拠点60,000／自治80,000 D。協定の有効期間は12か月です。",
-    "各阶段国库费用：勘探20,000／贸易权40,000／据点60,000／自治80,000 D。协议有效期为12个月。",
-    "Kosten der Staatskasse je Stufe: Erkundung 20.000 / Handelsrechte 40.000 / Stützpunkt 60.000 / Selbstverwaltung 80.000 D. Abkommen gelten 12 Monate.",
-    "Coût par étape pour le trésor : exploration 20 000 / droits commerciaux 40 000 / comptoir 60 000 / autonomie 80 000 D. Les accords sont valables 12 mois."
+  "단계별 국고 비용: 탐사 10,000,000 / 교역권 20,000,000 / 거점 30,000,000 / 자치 40,000,000 D. 협정은 12개월 동안 유효합니다.": [
+    "Treasury costs by stage: survey 10,000,000 / trading rights 20,000,000 / trading post 30,000,000 / self-government 40,000,000 D. Agreements are valid for 12 months.",
+    "Coste del tesoro por etapa: exploración 10.000.000 / derechos comerciales 20.000.000 / enclave 30.000.000 / autogobierno 40.000.000 D. Los acuerdos duran 12 meses.",
+    "段階別の国庫費用：調査10,000,000／交易権20,000,000／拠点30,000,000／自治40,000,000 D。協定の有効期間は12か月です。",
+    "各阶段国库费用：勘探10,000,000／贸易权20,000,000／据点30,000,000／自治40,000,000 D。协议有效期为12个月。",
+    "Kosten der Staatskasse je Stufe: Erkundung 10.000.000 / Handelsrechte 20.000.000 / Stützpunkt 30.000.000 / Selbstverwaltung 40.000.000 D. Abkommen gelten 12 Monate.",
+    "Coût par étape pour le trésor : exploration 10 000 000 / droits commerciaux 20 000 000 / comptoir 30 000 000 / autonomie 40 000 000 D. Les accords sont valables 12 mois."
   ],
   "대기 함대를 배정해 실제 시장 재고를 매입하고 운송합니다. 적재량·보급 항속거리·수요·관세·전쟁 위험과 선체 손상을 반영하며 수익은 회사 장부에 남습니다.": [
     "Assign an idle fleet to buy and transport actual market stock. Cargo capacity, supply range, demand, tariffs, war risks and hull damage all apply. Earnings remain in the company accounts.",
@@ -28311,13 +28311,13 @@
     "Teilt eine Bereitschaftsflotte zu, um tatsächliche Marktbestände zu kaufen und zu transportieren. Ladekapazität, Versorgungsreichweite, Nachfrage, Zölle, Kriegsrisiken und Rumpfschäden werden berücksichtigt. Gewinne verbleiben in den Büchern der Gesellschaft.",
     "Affectez une flotte de réserve à l’achat et au transport des stocks réels du marché. Capacité de chargement, autonomie, demande, droits de douane, risques de guerre et dommages aux coques sont pris en compte. Les bénéfices restent dans les comptes de la compagnie."
   ],
-  "독립 조건: 총독이 있는 자치 거점, 보급 50 이상, 불만 20 미만, 현지국과 관계 60 이상의 동맹. 독립 협정 후 별도 국고 150,000 D로 시작합니다.": [
-    "Independence requires a self-governing outpost with a governor, supplies of at least 50, unrest below 20, and an alliance with the local polity at relations of 60 or more. After the independence agreement, you begin with a separate treasury of 150,000 D.",
-    "La independencia requiere un enclave autónomo con gobernador, al menos 50 de suministros, descontento inferior a 20 y una alianza con el Estado local con relaciones de 60 o más. Tras el acuerdo de independencia, comienzas con un tesoro independiente de 150.000 D.",
-    "独立条件：総督のいる自治拠点、補給50以上、不満20未満、現地国家との関係60以上の同盟。独立協定後は150,000 Dの独立した国庫で開始します。",
-    "独立条件：有总督的自治据点、补给50以上、不满低于20，以及与当地政权关系60以上的同盟。签订独立协议后，以独立国库150,000 D起步。",
-    "Voraussetzungen für die Unabhängigkeit: selbstverwalteter Stützpunkt mit Gouverneur, mindestens 50 Versorgung, Unruhe unter 20 und ein Bündnis mit dem örtlichen Staat bei Beziehungen ab 60. Nach dem Unabhängigkeitsabkommen beginnt ihr mit einer eigenen Staatskasse von 150.000 D.",
-    "Conditions d’indépendance : comptoir autonome avec gouverneur, ravitaillement d’au moins 50, agitation inférieure à 20 et alliance avec l’État local à un niveau de relations de 60 ou plus. Après l’accord d’indépendance, vous commencez avec un trésor distinct de 150 000 D."
+  "독립 조건: 총독이 있는 자치 거점, 보급 50 이상, 불만 20 미만, 현지국과 관계 60 이상의 동맹. 독립 협정 후 별도 국고 15,000,000 D로 시작합니다.": [
+    "Independence requires a self-governing outpost with a governor, supplies of at least 50, unrest below 20, and an alliance with the local polity at relations of 60 or more. After the independence agreement, you begin with a separate treasury of 15,000,000 D.",
+    "La independencia requiere un enclave autónomo con gobernador, al menos 50 de suministros, descontento inferior a 20 y una alianza con el Estado local con relaciones de 60 o más. Tras el acuerdo de independencia, comienzas con un tesoro independiente de 15.000.000 D.",
+    "独立条件：総督のいる自治拠点、補給50以上、不満20未満、現地国家との関係60以上の同盟。独立協定後は15,000,000 Dの独立した国庫で開始します。",
+    "独立条件：有总督的自治据点、补给50以上、不满低于20，以及与当地政权关系60以上的同盟。签订独立协议后，以独立国库15,000,000 D起步。",
+    "Voraussetzungen für die Unabhängigkeit: selbstverwalteter Stützpunkt mit Gouverneur, mindestens 50 Versorgung, Unruhe unter 20 und ein Bündnis mit dem örtlichen Staat bei Beziehungen ab 60. Nach dem Unabhängigkeitsabkommen beginnt ihr mit einer eigenen Staatskasse von 15.000.000 D.",
+    "Conditions d’indépendance : comptoir autonome avec gouverneur, ravitaillement d’au moins 50, agitation inférieure à 20 et alliance avec l’État local à un niveau de relations de 60 ou plus. Après l’accord d’indépendance, vous commencez avec un trésor distinct de 15 000 000 D."
   ],
   "배상·통상·보호·조공 조건은 점수 30, 영토 할양·속국은 60 이상이 필요합니다. 영토는 직접 점령한 곳만 요구할 수 있습니다. 무조건 평화는 주권을 유지합니다.": [
     "Reparations, commercial terms, protectorates and tribute require a war score of at least 30; territorial cession and vassalage require 60. You may demand only territories you occupy. White peace leaves sovereignty unchanged.",
@@ -28327,13 +28327,13 @@
     "Reparationen, Handelsbedingungen, Protektorate und Tribut erfordern mindestens 30 Kriegswert; Gebietsabtretung und Vasallentum mindestens 60. Ihr könnt nur selbst besetzte Gebiete fordern. Ein weißer Frieden lässt die Souveränität unverändert.",
     "Les réparations, les conditions commerciales, le protectorat et le tribut nécessitent un score de guerre d’au moins 30 ; la cession territoriale et la vassalité, 60. Vous ne pouvez réclamer que les territoires que vous occupez. La paix blanche préserve la souveraineté."
   ],
-  "선전포고는 국고 30,000 D를 소비합니다. 동맹·휴전·종속 관계에서는 제한됩니다. 일반 해군 지휘관은 전쟁 중 봉쇄와 군사 지원만 명령할 수 있습니다.": [
-    "Declaring war costs the treasury 30,000 D and is restricted by alliances, truces and subject relationships. An ordinary naval commander may only order blockades and military support during a war.",
-    "Declarar la guerra cuesta 30.000 D del tesoro y está limitado por alianzas, treguas y relaciones de subordinación. Un comandante naval ordinario solo puede ordenar bloqueos y apoyo militar durante una guerra.",
-    "宣戦布告には国庫から30,000 Dを支出します。同盟・休戦・従属関係では制限されます。通常の海軍司令官は戦争中の封鎖と軍事支援のみ命令できます。",
-    "宣战消耗国库30,000 D，并受同盟、停战和从属关系限制。普通海军指挥官在战争期间只能下达封锁和军事支援命令。",
-    "Eine Kriegserklärung kostet die Staatskasse 30.000 D und wird durch Bündnisse, Waffenstillstände und Untertanenverhältnisse eingeschränkt. Ein gewöhnlicher Marinebefehlshaber darf im Krieg nur Blockaden und militärische Unterstützung anordnen.",
-    "Déclarer la guerre coûte 30 000 D au trésor et est limité par les alliances, les trêves et les liens de suzeraineté. Un commandant naval ordinaire peut seulement ordonner des blocus et un soutien militaire pendant une guerre."
+  "선전포고는 국고 3,000,000 D를 소비합니다. 동맹·휴전·종속 관계에서는 제한됩니다. 일반 해군 지휘관은 전쟁 중 봉쇄와 군사 지원만 명령할 수 있습니다.": [
+    "Declaring war costs the treasury 3,000,000 D and is restricted by alliances, truces and subject relationships. An ordinary naval commander may only order blockades and military support during a war.",
+    "Declarar la guerra cuesta 3.000.000 D del tesoro y está limitado por alianzas, treguas y relaciones de subordinación. Un comandante naval ordinario solo puede ordenar bloqueos y apoyo militar durante una guerra.",
+    "宣戦布告には国庫から3,000,000 Dを支出します。同盟・休戦・従属関係では制限されます。通常の海軍司令官は戦争中の封鎖と軍事支援のみ命令できます。",
+    "宣战消耗国库3,000,000 D，并受同盟、停战和从属关系限制。普通海军指挥官在战争期间只能下达封锁和军事支援命令。",
+    "Eine Kriegserklärung kostet die Staatskasse 3.000.000 D und wird durch Bündnisse, Waffenstillstände und Untertanenverhältnisse eingeschränkt. Ein gewöhnlicher Marinebefehlshaber darf im Krieg nur Blockaden und militärische Unterstützung anordnen.",
+    "Déclarer la guerre coûte 3 000 000 D au trésor et est limité par les alliances, les trêves et les liens de suzeraineté. Un commandant naval ordinaire peut seulement ordonner des blocus et un soutien militaire pendant une guerre."
   ],
   "시험 기록에만 적용됩니다. 일반 플레이의 저장과 진행은 바뀌지 않습니다. 5분마다 1개월을 결산하며, 미접속 진행은 최대 3개월입니다.": [
     "This applies only to the test save. Ordinary game saves and progress are unchanged. One month is settled every 5 minutes, with offline progress capped at 3 months.",
@@ -45158,5 +45158,93 @@
     "请检查捐献金额和个人余额。",
     "Prüfe den Spendenbetrag und dein privates Guthaben.",
     "Vérifiez le montant du don et votre solde personnel."
+  ],
+  "이번 주 헌납 한도를 넘었습니다.": [
+    "This exceeds this week’s donation limit.",
+    "Supera el límite de donación de esta semana.",
+    "今週の献金上限を超えています。",
+    "已超过本周的捐献上限。",
+    "Das übersteigt das Spendenlimit dieser Woche.",
+    "Cela dépasse la limite de dons de cette semaine."
+  ],
+  "상관이 이미 최고 단계입니다.": [
+    "The trading office is already at the highest level.",
+    "La casa comercial ya está en el nivel máximo.",
+    "商館はすでに最高段階です。",
+    "商馆已达最高等级。",
+    "Das Handelskontor hat bereits die höchste Stufe.",
+    "Le comptoir commercial est déjà au niveau maximal."
+  ],
+  "상관을 확장했습니다. 회사가 한 번에 사고파는 물량이 늘어납니다.": [
+    "The trading office was expanded. The company now buys and sells more at a time.",
+    "Has ampliado la casa comercial. La compañía compra y vende más de una vez.",
+    "商館を拡張しました。会社が一度に売買する量が増えます。",
+    "商馆已扩建。公司每次买卖的数量会增加。",
+    "Das Handelskontor wurde erweitert. Die Gesellschaft kauft und verkauft nun mehr auf einmal.",
+    "Le comptoir commercial a été agrandi. La compagnie achète et vend davantage à la fois."
+  ],
+  "상관 {0}/3 · 거래 물량 ×{1}": [
+    "Trading office {0}/3 · Trade volume ×{1}",
+    "Casa comercial {0}/3 · Volumen comercial ×{1}",
+    "商館 {0}/3 · 取引量 ×{1}",
+    "商馆 {0}/3 · 交易量 ×{1}",
+    "Handelskontor {0}/3 · Handelsmenge ×{1}",
+    "Comptoir commercial {0}/3 · Volume échangé ×{1}"
+  ],
+  "상관 확장 · {0} D": [
+    "Expand trading office · {0} D",
+    "Ampliar casa comercial · {0} D",
+    "商館を拡張 · {0} D",
+    "扩建商馆 · {0} D",
+    "Handelskontor erweitern · {0} D",
+    "Agrandir le comptoir commercial · {0} D"
+  ],
+  "상관을 확장하면 시장 재고와 별도로 직거래 물량을 확보해 한 번에 최대 2배까지 거래합니다. 함대 적재량은 넘지 못하며, 회사를 해산하면 확장비는 돌려받지 못합니다.": [
+    "An expanded trading office secures direct deals beyond the market stock, up to twice the volume at a time. Fleet capacity still applies, and the cost is not refunded when the company is dissolved.",
+    "Una casa comercial ampliada consigue tratos directos además de las existencias del mercado, hasta el doble de volumen por vez. La capacidad de la flota sigue limitando y el coste no se devuelve al disolver la compañía.",
+    "商館を拡張すると市場在庫とは別に直接取引分を確保し、一度に最大2倍まで取引できます。艦隊の積載量は超えられず、会社を解散しても拡張費は戻りません。",
+    "扩建商馆可在市场库存之外获得直接交易量，每次最多可交易两倍。仍受舰队载重限制，公司解散时不退还扩建费用。",
+    "Ein erweitertes Handelskontor sichert Direktgeschäfte über den Marktbestand hinaus, bis zur doppelten Menge auf einmal. Die Ladekapazität der Flotte gilt weiterhin, und bei Auflösung der Gesellschaft werden die Kosten nicht erstattet.",
+    "Un comptoir agrandi obtient des ventes directes en plus du stock du marché, jusqu’à deux fois le volume à la fois. La capacité de la flotte s’applique toujours et le coût n’est pas remboursé à la dissolution de la compagnie."
+  ],
+  "개발에 쓴 국고의 0.5%가 매달 세수로 돌아옵니다.": [
+    "Each month, 0.5% of the treasury funds spent on development returns as revenue.",
+    "Cada mes, el 0,5 % del tesoro invertido en desarrollo vuelve como ingresos.",
+    "開発に使った国庫の0.5%が毎月歳入として戻ります。",
+    "用于开发的国库资金每月有0.5%作为税收返还。",
+    "Jeden Monat fließen 0,5 % der für den Ausbau ausgegebenen Staatsmittel als Einnahmen zurück.",
+    "Chaque mois, 0,5 % des fonds du trésor consacrés au développement reviennent en recettes."
+  ],
+  "개발 세수 {0} D/월": [
+    "Development revenue {0} D/month",
+    "Ingresos por desarrollo {0} D/mes",
+    "開発による歳入 {0} D/月",
+    "开发税收 {0} D/月",
+    "Ausbaueinnahmen {0} D/Monat",
+    "Recettes du développement {0} D/mois"
+  ],
+  "거점 수입 {0} / 유지비 {1} D": [
+    "Outpost income {0} / upkeep {1} D",
+    "Ingresos del enclave {0} / mantenimiento {1} D",
+    "拠点収入 {0} / 維持費 {1} D",
+    "据点收入 {0} / 维护费 {1} D",
+    "Stützpunkteinnahmen {0} / Unterhalt {1} D",
+    "Revenus du comptoir {0} / entretien {1} D"
+  ],
+  "설립 자본금 (D)": [
+    "Founding capital (D)",
+    "Capital inicial (D)",
+    "設立資本金 (D)",
+    "设立资本 (D)",
+    "Gründungskapital (D)",
+    "Capital de fondation (D)"
+  ],
+  "출자·인출 금액 (D)": [
+    "Amount to add or withdraw (D)",
+    "Importe a aportar o retirar (D)",
+    "出資・引き出し額 (D)",
+    "出资或提取金额 (D)",
+    "Betrag für Einzahlung oder Abhebung (D)",
+    "Montant à apporter ou retirer (D)"
   ]
 }

@@ -66,8 +66,8 @@ test('a settlement between the summary and the order asks for a new confirmation
  assert.equal(go(s,{kind:'appoint',nation:'포르투갈',role:'minister',month:0},later).grandStrategy.commission.role,'minister','same-nation changes never wait');
 });
 test('independence keeps its conditions, records the old office and allows a return',()=>{
- const ready=()=>{const s=start(),g=s.grandStrategy;const t=Object.values(g.territories).find(t=>t.owner==='스페인');g.colonies=[post(t.port,'포르투갈',{stage:4,governor:true,supplies:50,unrest:19,leaseUntil:12})];g.commission={nation:'포르투갈',role:'governor',port:t.port};const r=g.relations.find(r=>[r.a,r.b].includes('포르투갈')&&[r.a,r.b].includes('스페인'));r.value=60;r.treaty='alliance';g.nations.find(n=>n.id==='포르투갈').treasury=200000;return {s,port:t.port,r};};
- for(const spoil of [({s})=>s.grandStrategy.colonies[0].supplies=49,({s})=>s.grandStrategy.colonies[0].unrest=20,({s})=>s.grandStrategy.colonies[0].leaseUntil=0,({s})=>s.grandStrategy.colonies[0].governor=false,({s})=>s.grandStrategy.colonies[0].stage=3,({r})=>r.value=59,({r})=>r.treaty='trade',({s})=>s.grandStrategy.nations.find(n=>n.id==='포르투갈').treasury=199999,({s})=>{s.grandStrategy.commission={nation:'포르투갈',role:'admiral',port:null};}]){
+ const ready=()=>{const s=start(),g=s.grandStrategy;const t=Object.values(g.territories).find(t=>t.owner==='스페인');g.colonies=[post(t.port,'포르투갈',{stage:4,governor:true,supplies:50,unrest:19,leaseUntil:12})];g.commission={nation:'포르투갈',role:'governor',port:t.port};const r=g.relations.find(r=>[r.a,r.b].includes('포르투갈')&&[r.a,r.b].includes('스페인'));r.value=60;r.treaty='alliance';g.nations.find(n=>n.id==='포르투갈').treasury=100000000;return {s,port:t.port,r};};
+ for(const spoil of [({s})=>s.grandStrategy.colonies[0].supplies=49,({s})=>s.grandStrategy.colonies[0].unrest=20,({s})=>s.grandStrategy.colonies[0].leaseUntil=0,({s})=>s.grandStrategy.colonies[0].governor=false,({s})=>s.grandStrategy.colonies[0].stage=3,({r})=>r.value=59,({r})=>r.treaty='trade',({s})=>s.grandStrategy.nations.find(n=>n.id==='포르투갈').treasury=99999999,({s})=>{s.grandStrategy.commission={nation:'포르투갈',role:'admiral',port:null};}]){
   const f=ready();spoil(f);assert.throws(()=>go(f.s,{kind:'independence',port:f.port}));
  }
  const f=ready();let s=go(f.s,{kind:'independence',port:f.port});
@@ -117,7 +117,7 @@ test('the AI decides nothing for the player-ruled nation while other nations car
 });
 test('a war of the player-ruled nation ends only by the player, even while serving elsewhere',()=>{
  for(const [a,b] of [['프랑스','오스만'],['오스만','프랑스']]){
-  let s=startRuler('프랑스',T);const target=Object.values(s.grandStrategy.territories).find(t=>t.owner===b).port;
+  let s=startRuler('프랑스',T);s.seed=s.grandStrategy.seed=1000;const target=Object.values(s.grandStrategy.territories).find(t=>t.owner===b).port;
   s.grandStrategy.wars=[{id:'w',a,b,started:0,score:90,target},{id:'x',a:'스웨덴',b:'러시아',started:0,score:90,target:null}];
   s=go(s,{kind:'appoint',nation:'스페인',role:'merchant'});for(let i=0;i<5;i++)s=go(s,{kind:'step',months:3});
   assert.ok(s.grandStrategy.wars.some(w=>w.id==='w'));assert.ok(!s.grandStrategy.wars.some(w=>w.id==='x'));

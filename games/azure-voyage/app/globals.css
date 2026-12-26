@@ -376,3 +376,7 @@ html, body, button, input, select, textarea, pre, code { font-family: "Lucid Not
 .strategy-panel .strategy-donate input{width:100%;min-width:0;min-height:42px;padding:8px 10px;font-size:16px;color:inherit;background:#0b252f;border:1px solid #56757c;border-radius:4px}
 .strategy-panel .strategy-donate input:focus-visible{outline:2px solid #ffda94;outline-offset:3px}
 .strategy-donate button[aria-pressed=true]{border-color:#ffda94;color:#ffda94}
+.strategy-gift-left{margin:0}
+.strategy-funds{display:grid;gap:6px;max-width:360px;margin-top:12px}
+.strategy-panel .strategy-funds input,.strategy-panel .strategy-form input{width:100%;min-width:0;min-height:42px;padding:8px 10px;font-size:16px;color:inherit;background:#0b252f;border:1px solid #56757c;border-radius:4px}
+.strategy-panel .strategy-funds input:focus-visible,.strategy-panel .strategy-form input:focus-visible{outline:2px solid #ffda94;outline-offset:3px}

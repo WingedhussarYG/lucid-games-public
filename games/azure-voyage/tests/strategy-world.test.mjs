@@ -82,7 +82,7 @@ test('decades of world politics stay valid, bounded, deterministic and spare the
   assert.ok(wars>=6&&pacts>=10,`${intensity}: ${wars} wars, ${pacts} treaties`);assert.ok(most<=8);
   assert.equal(grandStrategySchema.safeParse(g).success,true);
   for(const [port,owner] of safe)assert.equal(g.territories[port].owner,owner);
-  assert.ok(g.nations.filter(n=>n.active&&n.treasury<20000).length<=4,'courts stay solvent');
+  assert.ok(g.nations.filter(n=>n.active&&n.treasury<2e6).length<=4,'courts stay solvent');
  }
 });
 test('courts sign nothing with pirates and allies share a region or an enemy',()=>{

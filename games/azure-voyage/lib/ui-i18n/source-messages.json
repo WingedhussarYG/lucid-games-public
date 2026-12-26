@@ -1786,7 +1786,7 @@
   "거점 발견·다음 단계 개발": [
     "components/game/grand-strategy-panel.tsx"
   ],
-  "거점 보급 · 5,000 D": [
+  "거점 보급 · 500,000 D": [
     "components/game/grand-strategy-panel.tsx"
   ],
   "거점에 보급품을 전달했습니다.": [
@@ -2119,10 +2119,10 @@
     "lib/languages.ts",
     "lib/world.ts"
   ],
-  "관계 개선 · 10,000 D": [
+  "관계 개선 · 1,000,000 D": [
     "components/game/grand-strategy-panel.tsx"
   ],
-  "관계 개선 +20. 항구 사용권은 관계 20, 무역 특권은 40, 동맹은 60 이상이 필요합니다. 협정 체결 비용은 국고 20,000 D입니다.": [
+  "관계 개선 +20. 항구 사용권은 관계 20, 무역 특권은 40, 동맹은 60 이상이 필요합니다. 협정 체결 비용은 국고 2,000,000 D입니다.": [
     "components/game/grand-strategy-panel.tsx"
   ],
   "관계 회복 중재: 입항이 금지된 적국이 생기면 자국 중심도시 공관에서 배상금을 납부할 수 있습니다. 적대적·약간 적대적 단계에서는 상대 국가 중심도시 공관을 방문하세요.": [
@@ -3432,7 +3432,7 @@
     "components/game/diplomacy.tsx",
     "components/game/royal-rewards.tsx"
   ],
-  "단계별 국고 비용: 탐사 20,000 / 교역권 40,000 / 거점 60,000 / 자치 80,000 D. 협정은 12개월 동안 유효합니다.": [
+  "단계별 국고 비용: 탐사 10,000,000 / 교역권 20,000,000 / 거점 30,000,000 / 자치 40,000,000 D. 협정은 12개월 동안 유효합니다.": [
     "components/game/grand-strategy-panel.tsx"
   ],
   "단수이": [
@@ -4041,7 +4041,7 @@
   "독립 외교": [
     "lib/grand-strategy-state.ts"
   ],
-  "독립 조건: 총독이 있는 자치 거점, 보급 50 이상, 불만 20 미만, 현지국과 관계 60 이상의 동맹. 독립 협정 후 별도 국고 150,000 D로 시작합니다.": [
+  "독립 조건: 총독이 있는 자치 거점, 보급 50 이상, 불만 20 미만, 현지국과 관계 60 이상의 동맹. 독립 협정 후 별도 국고 15,000,000 D로 시작합니다.": [
     "components/game/grand-strategy-panel.tsx"
   ],
   "독립 탐사 선단": [
@@ -4050,7 +4050,7 @@
   "독립 항해자": [
     "components/game/nation-flag.tsx"
   ],
-  "독립 협정 · 200,000 D": [
+  "독립 협정 · 100,000,000 D": [
     "components/game/grand-strategy-panel.tsx"
   ],
   "독립국 통치로 복귀": [
@@ -6041,7 +6041,7 @@
   "보급 {0} · 불만 {1}": [
     "components/game/grand-strategy-panel.tsx"
   ],
-  "보급 +30 · 10,000 D": [
+  "보급 +30 · 1,000,000 D": [
     "components/game/grand-strategy-panel.tsx"
   ],
   "보급 고갈": [
@@ -6421,7 +6421,7 @@
   "불만": [
     "components/game/grand-strategy-panel.tsx"
   ],
-  "불만 −30 · 15,000 D": [
+  "불만 −30 · 1,500,000 D": [
     "components/game/grand-strategy-panel.tsx"
   ],
   "불시착한 성간 초계대": [
@@ -7227,7 +7227,7 @@
   "선전포고": [
     "components/game/grand-strategy-panel.tsx"
   ],
-  "선전포고는 국고 30,000 D를 소비합니다. 동맹·휴전·종속 관계에서는 제한됩니다. 일반 해군 지휘관은 전쟁 중 봉쇄와 군사 지원만 명령할 수 있습니다.": [
+  "선전포고는 국고 3,000,000 D를 소비합니다. 동맹·휴전·종속 관계에서는 제한됩니다. 일반 해군 지휘관은 전쟁 중 봉쇄와 군사 지원만 명령할 수 있습니다.": [
     "components/game/grand-strategy-panel.tsx"
   ],
   "선전포고를 전달했습니다. 적국 항구의 교역이 중단됩니다.": [
@@ -7292,7 +7292,7 @@
   "선택한 함대의 적재량보다 화물이 많습니다.": [
     "lib/game.ts"
   ],
-  "설립 · 개인 출자 100,000 D + 허가비 5,000 D": [
+  "설립 · 개인 출자 {0} D + 허가비 {1} D": [
     "components/game/grand-strategy-panel.tsx"
   ],
   "설원": [
@@ -9784,7 +9784,7 @@
   "육군 {0} · 해군 {1}": [
     "components/game/grand-strategy-panel.tsx"
   ],
-  "육군 +10 · 15,000 D": [
+  "육군 +10 · 1,500,000 D": [
     "components/game/grand-strategy-panel.tsx"
   ],
   "육두구": [
@@ -10613,7 +10613,7 @@
   "임진왜란기 조선의 돌격 군선. 돛과 노를 함께 사용했다.": [
     "lib/ships.ts"
   ],
-  "임차 갱신 · 15,000 D": [
+  "임차 갱신 · 1,500,000 D": [
     "components/game/grand-strategy-panel.tsx"
   ],
   "입고": [
@@ -11312,7 +11312,7 @@
   "정지": [
     "components/game/grand-strategy-panel.tsx"
   ],
-  "정책 변경 10,000 D · 국고 지출": [
+  "정책 변경 5,000,000 D · 국고 지출": [
     "components/game/grand-strategy-panel.tsx"
   ],
   "정칠위": [
@@ -12628,7 +12628,7 @@
   "추가 조건 제안": [
     "components/game/negotiation.tsx"
   ],
-  "추가 출자 · 50,000 D": [
+  "추가 출자 · {0} D": [
     "components/game/grand-strategy-panel.tsx"
   ],
   "추가 탐사력·지식 +{0}": [
@@ -15120,7 +15120,7 @@
   "항해장": [
     "lib/court-data.ts"
   ],
-  "해군 +10 · 15,000 D": [
+  "해군 +10 · 1,500,000 D": [
     "components/game/grand-strategy-panel.tsx"
   ],
   "해군 감독관": [
@@ -15196,7 +15196,7 @@
   "해상 보험 {0}단계 · {1} {2}척 · 7일 · 보험료 {3} D.": [
     "lib/game.ts"
   ],
-  "해상 봉쇄 · 8,000 D": [
+  "해상 봉쇄 · 800,000 D": [
     "components/game/grand-strategy-panel.tsx"
   ],
   "해상 봉쇄 명령을 반영했습니다.": [
@@ -15559,7 +15559,7 @@
   "헬싱키": [
     "lib/world.ts"
   ],
-  "현금 인출 · 50,000 D": [
+  "현금 인출 · {0} D": [
     "components/game/grand-strategy-panel.tsx"
   ],
   "현실 시간 7일 총 {0} D 한도 · 보험료 {1} D": [

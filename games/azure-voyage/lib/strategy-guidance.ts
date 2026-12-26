@@ -1,3 +1,4 @@
+import {colonyCost} from './strategy-costs.ts';
 import {canRule,type GrandStrategy} from './grand-strategy-state.ts';
 
 type Colony = GrandStrategy['colonies'][number];
@@ -20,7 +21,7 @@ export function strategyChoices(g: GrandStrategy, visited: number[], draftNation
 
 export function colonyStep(c: Colony | undefined, relation: Relation | undefined) {
   if (!c) return {cost:0, issue:''} as const;
-  const cost = (c.stage + 1) * 20000;
+  const cost = colonyCost(c.stage);
   const issue = c.stage >= 4 ? 'maximum' :
     c.stage >= 1 && (!relation || relation.value < 20 || relation.treaty === 'none') ? 'access' :
     c.stage === 3 && !c.governor ? 'governor' :

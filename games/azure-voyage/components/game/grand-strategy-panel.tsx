@@ -6,7 +6,10 @@ import {SeaLand} from './sea-land';
 import type {Game,Action} from '@/lib/game';
 import type {StrategyCommand} from '@/lib/grand-strategy-actions';
 import {strategyRoles,strategyRoleNames,strategyPolicyNames,strategyTreatyNames,strategySubjectNames,strategyColonyNames,strategyMissionNames,strategyIntensities,strategyProposalNames,warMissionNames,canRule,PLAYER_STATE} from '@/lib/grand-strategy-state';
-import {strategyMissionProgress,FULL_TREASURY} from '@/lib/grand-strategy';
+import {strategyMissionProgress} from '@/lib/grand-strategy';
+import {strategyCosts,developmentCost,FULL_TREASURY,WEEKLY_GIFT,giftLeft,worksRevenue,outpostRevenue,outpostUpkeep,COMPANY_LICENCE,officeCosts,officeLevel,officeVolumes} from '@/lib/strategy-costs';
+import {nextWeeklyReset} from '@/lib/weekly-reset';
+import {useSeaClock} from './diplomacy';
 import {strategyRelation,strategyWar,strategyPriceFactor,strategySupplyFactor,strategyEntryRestriction,strategyPass} from '@/lib/grand-strategy-effects';
 import {warMissionOffers,routeDanger} from '@/lib/strategy-missions';
 import {alliesOf} from '@/lib/strategy-wars';
@@ -18,7 +21,7 @@ import {strategyChoices,colonyStep,independenceIssue,strategyBusyReason,leavingS
 import {strategyLabels} from './strategy-labels';
 import {PortFinder} from './port-finder';
 import {NumberInput} from '@/components/ui/number-input';
-import {crewCount} from '@/lib/economy';
+import {crewCount,goodsRestriction} from '@/lib/economy';
 import {hullHP,vessel} from '@/lib/fleets';
 import {minimumCrew} from '@/lib/ships';
 
@@ -32,10 +35,11 @@ type Props = {
  disabled: boolean;
  pending?: boolean;
  ready?: boolean;
+ serverOffset?: number;
  onMap?: ()=>void;
  onFleet?: ()=>void;
 };
-export function GrandStrategyPanel({s,act,disabled,pending=false,ready=true,onMap,onFleet}:Props){
+export function GrandStrategyPanel({s,act,disabled,pending=false,ready=true,serverOffset=0,onMap,onFleet}:Props){
  const {t,m,f,n,number:fmt,locale}=useUiLocale();
  const l=strategyLabels(locale);
  const officeRef=useRef<HTMLDivElement>(null);
@@ -45,11 +49,14 @@ export function GrandStrategyPanel({s,act,disabled,pending=false,ready=true,onMa
  const [target,setTarget]=useState(s.port);
  const [outpost,setOutpost]=useState(s.port);
  const [region,setRegion]=useState('전체');
- const [giving,setGiving]=useState(false),[gift,setGift]=useState(100000);
+ const [giving,setGiving]=useState(false),[gift,setGift]=useState(1000000),now=useSeaClock(serverOffset,30000);
+ const [capital,setCapital]=useState(100000),[funds,setFunds]=useState(1000000);
  const [terms,setTerms]=useState<keyof typeof treatyTerms>('white');
  const [fleet,setFleet]=useState('fleet-2');
  const [from,setFrom]=useState(s.port),[to,setTo]=useState(1);
- const [good,setGood]=useState(marketGoods(ports[s.port]).find(i=>!products[i].sandboxOnly)??-1);
+ const locked=(port:number,i:number)=>goodsRestriction({...s,port},i);
+ const firstGood=(port:number)=>{const list=marketGoods(ports[port]).filter(i=>!products[i].sandboxOnly);return list.find(i=>!locked(port,i))??list[0]??-1;};
+ const [good,setGood]=useState(()=>firstGood(s.port));
  const send=(command:StrategyCommand)=>act({type:'strategy',strategy:command});
  const g=s.grandStrategy;
  const busy=strategyBusyReason(!!s.raid,!!s.siege,pending,ready,disabled);
@@ -164,23 +171,23 @@ export function GrandStrategyPanel({s,act,disabled,pending=false,ready=true,onMa
  const diplomacyReason=(action:'improve'|'access'|'trade'|'alliance'|'cancel')=>{
   if(diplomacyBlock)return diplomacyBlock;
   if(action==='cancel')return !relation||relation.treaty==='none'?t(strategyTreatyNames.none):'';
-  if(action==='improve')return relation?.value===100?l('limit'):money(10000);
+  if(action==='improve')return relation?.value===100?l('limit'):money(strategyCosts.improve);
   if(relation?.treaty===action)return l('active');
   const threshold={access:20,trade:40,alliance:60}[action];
-  return (relation?.value??0)<threshold?need(l('relation')+' ≥ '+threshold):money(20000);
+  return (relation?.value??0)<threshold?need(l('relation')+' ≥ '+threshold):money(strategyCosts.treaty);
  };
  const targetRelation=strategyRelation(g,own,territory.owner);
  const targetWar=strategyWar(g,own,territory.owner);
  const warReason=sovereign||(protectedTarget?t(protectedAssaultReason):territory.owner===own?l('foreign'):targetWar?l('war'):
   home.overlord?l('subject'):targetRelation?.treaty==='alliance'?t('협정 해지'):
   (targetRelation?.truceUntil??0)>g.month?f('휴전 종료: {0}개월',[targetRelation?.truceUntil]):
-  g.wars.length>=8?l('limit')+' · 8':money(30000));
+  g.wars.length>=8?l('limit')+' · 8':money(strategyCosts.war));
  const administered=g.colonies.some(c=>c.port===territory.port&&c.nation===own&&c.stage>=3&&c.governor);
  const adminReason=required('governor')||(current.role==='governor'&&current.port!==territory.port?
   need(t('총독 관할 거점')):territory.owner!==own&&!administered?l('admin'):'');
  const removing=territory.blockade===own;
  const blockadeReason=admiral||(protectedTarget?t(protectedAssaultReason):!targetWar?l('warOnly'):
-  home.navy<20?need(t('해군')+' ≥ 20'):removing?'':territories.filter(x=>x.blockade===own).length>=Math.floor(home.navy/20)?l('limit')+' · '+Math.floor(home.navy/20):money(8000));
+  home.navy<20?need(t('해군')+' ≥ 20'):removing?'':territories.filter(x=>x.blockade===own).length>=Math.floor(home.navy/20)?l('limit')+' · '+Math.floor(home.navy/20):money(strategyCosts.blockade));
  const outpostChoices=territories.map(x=>({port:x.port,owner:x.owner,...(x.owner===own?{note:l('findOwn'),pick:()=>{setTarget(x.port);setSection('territory');}}:
   s.visited.includes(x.port)?{pick:()=>setOutpost(x.port)}:{note:l('findVisit')})}));
  const pick=overseas.find(x=>x.port===outpost)??(outpost!==-1&&overseas.length===1?overseas[0]:undefined);
@@ -214,7 +221,7 @@ export function GrandStrategyPanel({s,act,disabled,pending=false,ready=true,onMa
  const danger=routeDanger(g,from,to),risky=from!==to&&(danger.war.length||danger.tense.length||danger.blockade.length);
  const missionText={supply:l('doSupply'),runner:l('doRunner'),escort:l('doEscort')};
  const activeFleet=freeFleets.find(x=>x.id===fleet);
- const buyAt=(port:number)=>{setFrom(port);setGood(marketGoods(ports[port]).find(i=>!products[i].sandboxOnly)??-1);};
+ const buyAt=(port:number)=>{setFrom(port);setGood(firstGood(port));};
  const companyReason=()=>{
   if(charter)return charter;
   if(g.companies.length>=4)return l('limit')+' · 4';
@@ -222,11 +229,15 @@ export function GrandStrategyPanel({s,act,disabled,pending=false,ready=true,onMa
   if(from===to)return l('different');
   if(!g.territories[from]||!g.territories[to])return t('항구 선택');
   if(!marketGoods(ports[from]).includes(good)||products[good]?.sandboxOnly)return need(t('교역품'));
-  const blocked=culturalTradeBan(ports[to],good)||strategyEntryRestriction(s,from)||strategyEntryRestriction(s,to);
+  const blocked=locked(from,good)||culturalTradeBan(ports[to],good)||strategyEntryRestriction(s,from)||strategyEntryRestriction(s,to);
   if(blocked)return t(blocked);
   if(activeFleet.ships.some(id=>hullHP(s,id)<vessel(s,id).hp*.3||crewCount(s,id)<minimumCrew(vessel(s,id))))return l('repair');
-  return money(105000,s.gold,'개인 자금');
+  if(capital<1)return need('1 D');
+  if(capital>1e8)return l('limit')+` · ${fmt(1e8)} D`;
+  return money(capital+COMPANY_LICENCE,s.gold,'개인 자금');
  };
+ const left=giftLeft(g,now);
+ const fundsReason=funds<1?need('1 D'):funds>1e8?l('limit')+` · ${fmt(1e8)} D`:'';
  const missionReason=(key:string)=>g.missions.some(x=>x.nation===own&&x.kind===key&&!x.claimed&&x.expires>g.month)?l('active'):
    g.missions.filter(x=>!x.claimed&&x.expires>g.month).length>=12?l('limit')+' · 12':'';
  const hint=section==='world'&&rank<5&&!draft?l('intro'):section==='diplomacy'?diplomacyBlock:
@@ -245,12 +256,13 @@ export function GrandStrategyPanel({s,act,disabled,pending=false,ready=true,onMa
    <div><small>{t('주권 영토')}</small><strong>{fmt(territories.filter(x=>x.owner===own).length)}</strong><span>{m('진행 중인 전쟁 {0}',[g.wars.filter(w=>w.a===own||w.b===own).length])}</span></div></div>
   {giving&&<article id="strategy-donate" className="strategy-card strategy-donate">
    <div className="strategy-card-title"><h2>{l('donate')}</h2><small>{t('개인 자금')} {fmt(s.gold)} D</small></div>
-   <label>{l('donateAmount')}<NumberInput min={1} max={1e9} value={gift} onValueChange={setGift}/></label>
-   <div className="strategy-actions">{[10000,100000,1000000].map(x=><button type="button" key={x} aria-pressed={gift===x} onClick={()=>setGift(x)}>{fmt(x)} D</button>)}</div>
+   <label>{l('donateAmount')}<NumberInput min={1} max={WEEKLY_GIFT} value={gift} onValueChange={setGift}/></label>
+   <div className="strategy-actions">{[1000000,10000000].map(x=><button type="button" key={x} aria-pressed={gift===x} onClick={()=>setGift(x)}>{fmt(x)} D</button>)}<button type="button" disabled={!left} aria-pressed={left>0&&gift===left} onClick={()=>setGift(left)}>{l('donateAll')} · {fmt(left)} D</button></div>
+   <p className="strategy-gift-left">{l('donateLeft')} <strong>{fmt(left)}</strong> / {fmt(WEEKLY_GIFT)} D · {l('donateReset')} {new Intl.DateTimeFormat(locale,{month:'short',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'}).format(nextWeeklyReset(now))}</p>
    <p>{t('국고')} {fmt(home.treasury)} → <strong>{fmt(home.treasury+gift)} D</strong></p>
    <small>{l('donateNote')}</small>
    {home.treasury+gift>FULL_TREASURY&&<small className="strategy-warning">{l('donateFull')} · {fmt(FULL_TREASURY)} D</small>}
-   <div className="strategy-actions">{order(<>{l('donate')} · {fmt(gift)} D</>,{kind:'donate',amount:gift},gift<1?need('1 D'):gift>1e9?l('limit')+` · ${fmt(1e9)} D`:money(gift,s.gold,'개인 자금'),'gold')}
+   <div className="strategy-actions">{order(<>{l('donate')} · {fmt(gift)} D</>,{kind:'donate',amount:gift},gift<1?need('1 D'):gift>left?`${l('donateLeft')} · ${fmt(left)} D`:money(gift,s.gold,'개인 자금'),'gold')}
     <button type="button" onClick={()=>setGiving(false)}>{l('cancel')}</button></div>
   </article>}
   <nav className="strategy-nav" aria-label={t('국가 업무')}>{sections.map(([key,label,Icon])=><button key={key} aria-pressed={section===key} onClick={()=>setSection(key)}><Icon size={16}/>{t(label)}{key==='diplomacy'&&offers.length>0&&<span className="strategy-count" aria-label={`${l('offers')} ${offers.length}`}>{offers.length}</span>}</button>)}</nav>
@@ -277,9 +289,9 @@ export function GrandStrategyPanel({s,act,disabled,pending=false,ready=true,onMa
    <article className="strategy-card">
    <h2>{t('국가 정책과 군비')}</h2>
    <p>{t(strategyPolicyNames[home.policy])}</p>
-   <div className="strategy-actions">{Object.entries(strategyPolicyNames).map(([key,label])=>order(t(label),{kind:'policy',policy:key as typeof home.policy},minister||(home.policy===key?l('active'):money(10000)),'',key))}</div>
-   <p>{t('통상: 가격 안정·관세 인하 / 해군: 항해 위험 완화 / 보호무역: 관세 인상·외교 마찰')}</p><small>{t('정책 변경 10,000 D · 국고 지출')}</small>
-   <div className="strategy-actions">{order(t('육군 +10 · 15,000 D'),{kind:'recruit',unit:'army'},admiral||(home.army>=100?l('limit'):money(15000)),'','army')}{order(t('해군 +10 · 15,000 D'),{kind:'recruit',unit:'navy'},admiral||(home.navy>=100?l('limit'):money(15000)),'','navy')}</div></article>
+   <div className="strategy-actions">{Object.entries(strategyPolicyNames).map(([key,label])=>order(t(label),{kind:'policy',policy:key as typeof home.policy},minister||(home.policy===key?l('active'):money(strategyCosts.policy)),'',key))}</div>
+   <p>{t('통상: 가격 안정·관세 인하 / 해군: 항해 위험 완화 / 보호무역: 관세 인상·외교 마찰')}</p><small>{t('정책 변경 5,000,000 D · 국고 지출')}</small>
+   <div className="strategy-actions">{order(t('육군 +10 · 1,500,000 D'),{kind:'recruit',unit:'army'},admiral||(home.army>=100?l('limit'):money(strategyCosts.recruit)),'','army')}{order(t('해군 +10 · 1,500,000 D'),{kind:'recruit',unit:'navy'},admiral||(home.navy>=100?l('limit'):money(strategyCosts.recruit)),'','navy')}</div></article>
    <details className="strategy-help"><summary>{t('국가 대전략 진행 규칙')}</summary>
    <p>{m('공격과 봉쇄가 금지된 중심도시: {0}',[new Intl.ListFormat(locale).format(protectedAssaultPorts.map(id=>n(ports[id].name)))])}</p>
    <p>{t('항해 10초 = 1일을 유지합니다. 국가 시간은 30일마다 월간, 3개월마다 분기 결산합니다. 국가 시간을 정지해도 직접 항해와 교역은 가능합니다.')}</p>
@@ -299,15 +311,15 @@ export function GrandStrategyPanel({s,act,disabled,pending=false,ready=true,onMa
    <h2>{t('국가 간 외교')}</h2>
    <label>{t('외교 대상')}<select value={selected.id} onChange={e=>setPartner(e.target.value)}>{others.map(x=><option key={x.id} value={x.id}>{t(x.id)}</option>)}</select></label>
    <div className="strategy-statline"><span>{m('국가 관계 {0}',[relation?.value??0])}</span><span>{t(strategyTreatyNames[relation?.treaty??'none'])}</span><span>{t(strategySubjectNames[selected.subject])}{selected.overlord?` · ${t(selected.overlord)}`:''}</span><span>{m('휴전 종료: {0}개월',[relation?.truceUntil??0])}</span></div>
-   <div className="strategy-actions">{(['improve','access','trade','alliance','cancel'] as const).map(key=>order(t(key==='improve'?'관계 개선 · 10,000 D':key==='cancel'?'협정 해지':strategyTreatyNames[key]),{kind:'diplomacy',nation:selected.id,treaty:key},diplomacyReason(key),'',key))}</div>
-   <p>{t('관계 개선 +20. 항구 사용권은 관계 20, 무역 특권은 40, 동맹은 60 이상이 필요합니다. 협정 체결 비용은 국고 20,000 D입니다.')}</p></article>
+   <div className="strategy-actions">{(['improve','access','trade','alliance','cancel'] as const).map(key=>order(t(key==='improve'?'관계 개선 · 1,000,000 D':key==='cancel'?'협정 해지':strategyTreatyNames[key]),{kind:'diplomacy',nation:selected.id,treaty:key},diplomacyReason(key),'',key))}</div>
+   <p>{t('관계 개선 +20. 항구 사용권은 관계 20, 무역 특권은 40, 동맹은 60 이상이 필요합니다. 협정 체결 비용은 국고 2,000,000 D입니다.')}</p></article>
    <article className="strategy-card">
    <h2>{t('선전포고')}</h2>
    <label>{t('목표 영토')}<select value={territory.port} onChange={e=>setTarget(Number(e.target.value))}>{portOptions(territories,true)}</select></label>{protectedTarget&&
    <p className="strategy-warning">{t(protectedAssaultReason)}</p>}
    {territory.owner!==own&&alliesOf(g,territory.owner).length>0&&<p className="strategy-warning">{l('allies')} {alliesOf(g,territory.owner).map(x=>t(x)).join(', ')}</p>}
    <details><summary>{t('국가 대전략 진행 규칙')}</summary><p>{l('courtRule')}</p>
-   <p>{t('선전포고는 국고 30,000 D를 소비합니다. 동맹·휴전·종속 관계에서는 제한됩니다. 일반 해군 지휘관은 전쟁 중 봉쇄와 군사 지원만 명령할 수 있습니다.')}</p></details>
+   <p>{t('선전포고는 국고 3,000,000 D를 소비합니다. 동맹·휴전·종속 관계에서는 제한됩니다. 일반 해군 지휘관은 전쟁 중 봉쇄와 군사 지원만 명령할 수 있습니다.')}</p></details>
    {order(t('이 영토의 주권국에 선전포고'),{kind:'war',port:territory.port},warReason,'strategy-danger')}</article>
    <h2>{t('전쟁과 평화협정')}</h2>{!g.wars.length&&
    <p className="strategy-empty">{t('현재 전쟁이 없습니다.')}</p>}{g.wars.map(w=>{
@@ -339,12 +351,13 @@ export function GrandStrategyPanel({s,act,disabled,pending=false,ready=true,onMa
    <div className="strategy-statline"><span>{m('주권: {0}',[territory.owner])}</span><span>{m('군사 통제: {0}',[territory.controller??territory.owner])}</span><span>{m('봉쇄: {0}',[territory.blockade??'없음'])}</span></div>
    <div className="strategy-mini-grid">{[['인구',fmt(territory.population)],['개발 단계',`${territory.development}/5`],['보급',territory.supply],['번영',territory.prosperity],['불만',territory.unrest],['주요 생산',n(goods[territory.resource])]].map(([label,value])=>
    <div key={label}><small>{t(label)}</small><b>{value}</b></div>)}</div>
-   <p>{m('교역 가격 ×{0} · 공급량 ×{1}',[strategyPriceFactor(s,territory.port).toFixed(2),strategySupplyFactor(s,territory.port).toFixed(2)])}</p>{protectedTarget&&
+   <p>{m('교역 가격 ×{0} · 공급량 ×{1}',[strategyPriceFactor(s,territory.port).toFixed(2),strategySupplyFactor(s,territory.port).toFixed(2)])}</p>{worksRevenue(g,territory)>0&&
+   <p>{m('개발 세수 {0} D/월',[fmt(worksRevenue(g,territory))])}</p>}{protectedTarget&&
    <p className="strategy-warning">{t(protectedAssaultReason)}</p>}{strategyEntryRestriction(s,territory.port)&&
    <p className="strategy-warning">{t(strategyEntryRestriction(s,territory.port))}</p>}
-   <div className="strategy-actions">{order(m('개발 투자 · {0} D',[fmt(territory.development*20000)]),{kind:'develop',port:territory.port,work:'infrastructure'},adminReason||(territory.development>=5?l('limit'):money(territory.development*20000)),'','development')}{order(t('보급 +30 · 10,000 D'),{kind:'develop',port:territory.port,work:'supply'},adminReason||(territory.supply===100?l('limit'):money(10000)),'','supply')}{order(t('불만 −30 · 15,000 D'),{kind:'develop',port:territory.port,work:'order'},adminReason||(territory.unrest===0&&!g.colonies.some(c=>c.port===territory.port&&administered&&c.unrest>0)?l('limit'):money(15000)),'','order')}{order(t(territory.blockade===own?'해상 봉쇄 해제':'해상 봉쇄 · 8,000 D'),{kind:'blockade',port:territory.port,enabled:territory.blockade!==own},blockadeReason)}</div>
+   <div className="strategy-actions">{order(m('개발 투자 · {0} D',[fmt(developmentCost(territory.development))]),{kind:'develop',port:territory.port,work:'infrastructure'},adminReason||(territory.development>=5?l('limit'):money(developmentCost(territory.development))),'','development')}{order(t('보급 +30 · 1,000,000 D'),{kind:'develop',port:territory.port,work:'supply'},adminReason||(territory.supply===100?l('limit'):money(strategyCosts.supply)),'','supply')}{order(t('불만 −30 · 1,500,000 D'),{kind:'develop',port:territory.port,work:'order'},adminReason||(territory.unrest===0&&!g.colonies.some(c=>c.port===territory.port&&administered&&c.unrest>0)?l('limit'):money(strategyCosts.order)),'','order')}{order(t(territory.blockade===own?'해상 봉쇄 해제':'해상 봉쇄 · 800,000 D'),{kind:'blockade',port:territory.port,enabled:territory.blockade!==own},blockadeReason)}</div>
    <details><summary>{t('국가 대전략 진행 규칙')}</summary>
-   <p className="muted">{t('행정 지출은 국고에서 차감됩니다. 반란 불만 90 이상은 입항과 교역을 중단시킵니다. 봉쇄 1곳마다 해군 전력 20이 필요합니다.')}</p></details>
+   <p className="muted">{t('행정 지출은 국고에서 차감됩니다. 반란 불만 90 이상은 입항과 교역을 중단시킵니다. 봉쇄 1곳마다 해군 전력 20이 필요합니다.')} {t('개발에 쓴 국고의 0.5%가 매달 세수로 돌아옵니다.')}</p></details>
    </article>
    <label className="strategy-filter">{t('경제권')}<select value={region} onChange={e=>setRegion(e.target.value)}>{['전체',...new Set(territories.map(x=>x.region))].map(x=><option key={x} value={x}>{t(x)}</option>)}</select></label>
    <div className="strategy-table-wrap">
@@ -371,8 +384,8 @@ export function GrandStrategyPanel({s,act,disabled,pending=false,ready=true,onMa
     const exit=c.nation!==own?l('occupied'):({
      '':'',established:l('completed'),autonomy:need(t(strategyColonyNames[4])),
      governor:t('이 거점의 총독 취임'),supplies:need(l('supply')+' ≥ 50'),unrest:need(l('unrest')+' < 20'),
-     renew:t('임차 갱신 · 15,000 D'),alliance:need(l('relation')+' ≥ 60 · '+t(strategyTreatyNames.alliance))
-    }[issue]||money(200000));
+     renew:t('임차 갱신 · 1,500,000 D'),alliance:need(l('relation')+' ≥ 60 · '+t(strategyTreatyNames.alliance))
+    }[issue]||money(strategyCosts.independence));
     const office=current.role==='governor'&&current.port===c.port&&c.governor;
     const showDiplomacy=c.nation===own&&((!common&&step.issue==='access')||(c.stage===4&&issue==='alliance'));
     return <article className="strategy-card" key={c.port}>
@@ -383,6 +396,7 @@ export function GrandStrategyPanel({s,act,disabled,pending=false,ready=true,onMa
       <span>{m('협정 종료: {0}개월',[c.leaseUntil===Number.MAX_SAFE_INTEGER?'∞':c.leaseUntil])}</span>
       <span>{t(c.governor?'총독 임명 완료':'총독 미임명')}</span>
      </div>
+     {c.stage>=3&&<p>{m('거점 수입 {0} / 유지비 {1} D',[fmt(outpostRevenue(c,place.development)),fmt(outpostUpkeep(c.stage))])}</p>}
      {c.nation===own&&<p>{t(place.owner)} · {l('relation')} {r?.value??0} · {t(strategyTreatyNames[r?.treaty??'none'])}</p>}
      {(c.stage===4?exit:next)&&<p className="strategy-warning" role="status">{c.stage===4?exit:next}</p>}
      <div className="strategy-actions">
@@ -390,10 +404,10 @@ export function GrandStrategyPanel({s,act,disabled,pending=false,ready=true,onMa
        {c.stage<4&&order(t(strategyColonyNames[c.stage+1])+' · '+fmt(step.cost)+' D',{kind:'colony',port:c.port,work:'advance'},next,'gold','advance')}
        {showDiplomacy&&<button onClick={()=>{setPartner(place.owner);setSection('diplomacy');}}>{t('외교·전쟁')} · {t(place.owner)}</button>}
        {c.unrest>=20&&<button onClick={()=>{setTarget(c.port);setSection('territory');}}>{t('지역 경제')}</button>}
-       {order(t('거점 보급 · 5,000 D'),{kind:'colony',port:c.port,work:'supply'},common||(c.supplies>=100?l('limit'):money(5000)),'','supply')}
-       {order(t('임차 갱신 · 15,000 D'),{kind:'colony',port:c.port,work:'renew'},common||(c.leaseUntil>=g.month+12?l('active'):money(15000)),'','renew')}
+       {order(t('거점 보급 · 500,000 D'),{kind:'colony',port:c.port,work:'supply'},common||(c.supplies>=100?l('limit'):money(strategyCosts.outpost)),'','supply')}
+       {order(t('임차 갱신 · 1,500,000 D'),{kind:'colony',port:c.port,work:'renew'},common||(c.leaseUntil>=g.month+12?l('active'):money(strategyCosts.lease)),'','renew')}
        {c.stage>=3&&!office&&<button onClick={()=>switchTo('governor',c.nation,c.port)}>{t('이 거점의 총독 취임')}</button>}
-       {c.stage===4&&order(t('독립 협정 · 200,000 D'),{kind:'independence',port:c.port},exit)}
+       {c.stage===4&&order(t('독립 협정 · 100,000,000 D'),{kind:'independence',port:c.port},exit)}
       </>}
      </div>
     </article>;
@@ -410,24 +424,27 @@ export function GrandStrategyPanel({s,act,disabled,pending=false,ready=true,onMa
    <label>{t('매입 항구')}<select value={g.territories[from]?from:-1} onChange={e=>buyAt(Number(e.target.value))}>{!g.territories[from]&&<option value={-1}>{t('항구 선택')}</option>}{portOptions()}</select></label></div>
    <div className="port-pick"><PortFinder target="판매 항구" choices={territories.map(x=>({port:x.port,owner:x.owner,pick:()=>setTo(x.port)}))}/>
    <label>{t('판매 항구')}<select value={to} onChange={e=>setTo(Number(e.target.value))}>{portOptions()}</select></label></div>
-   <label>{t('교역품')}<select value={good} onChange={e=>setGood(Number(e.target.value))}>{good===-1&&<option value={-1}>—</option>}{marketGoods(ports[from]).filter(i=>!products[i].sandboxOnly).map(i=><option key={i} value={i}>{n(goods[i])}</option>)}</select></label></div>{risky?<div className="strategy-warning" role="status">{l('risky')}<ul>
+   <label>{t('교역품')}<select value={good} onChange={e=>setGood(Number(e.target.value))}>{good===-1&&<option value={-1}>—</option>}{marketGoods(ports[from]).filter(i=>!products[i].sandboxOnly).map(i=><option key={i} value={i}>{n(goods[i])}{locked(from,i)?' · '+l('need'):''}</option>)}</select></label>
+   <label>{t('설립 자본금 (D)')}<NumberInput min={1} max={1e8} value={capital} onValueChange={setCapital}/></label></div>{risky?<div className="strategy-warning" role="status">{l('risky')}<ul>
     {danger.war.length>0&&<li>{l('war')} · {danger.war.map(x=>t(x)).join(', ')}</li>}
     {danger.tense.length>0&&<li>{l('riskTense')} · {danger.tense.map(x=>t(x)).join(', ')}</li>}
-    {danger.blockade.length>0&&<li>{l('riskCut')} · {danger.blockade.map(x=>n(ports[x].name)).join(', ')}</li>}</ul></div>:null}{order(t('설립 · 개인 출자 100,000 D + 허가비 5,000 D'),{kind:'companyCreate',fleetId:fleet,from,to,good,capital:100000},companyReason())}{!freeFleets.length&&onFleet&&<button onClick={onFleet}>{t('함대')}</button>}
+    {danger.blockade.length>0&&<li>{l('riskCut')} · {danger.blockade.map(x=>n(ports[x].name)).join(', ')}</li>}</ul></div>:null}{order(m('설립 · 개인 출자 {0} D + 허가비 {1} D',[fmt(capital),fmt(COMPANY_LICENCE)]),{kind:'companyCreate',fleetId:fleet,from,to,good,capital},companyReason())}{!freeFleets.length&&onFleet&&<button onClick={onFleet}>{t('함대')}</button>}
    <details><summary>{t('국가 대전략 진행 규칙')}</summary>
-   <p className="muted">{t('회사에 배정된 함대는 해산 전까지 직접 지휘·다른 파견·편성 변경이 제한됩니다. 항속거리 계산은 설립할 때 한 번만 수행합니다.')}</p></details>
+   <p className="muted">{t('회사에 배정된 함대는 해산 전까지 직접 지휘·다른 파견·편성 변경이 제한됩니다. 항속거리 계산은 설립할 때 한 번만 수행합니다.')}</p>
+   <p className="muted">{t('상관을 확장하면 시장 재고와 별도로 직거래 물량을 확보해 한 번에 최대 2배까지 거래합니다. 함대 적재량은 넘지 못하며, 회사를 해산하면 확장비는 돌려받지 못합니다.')}</p></details>
    </article>
-   {g.companies.map(c=>
+   {g.companies.map(c=>{const office=officeLevel(g,c.id),price=officeCosts[office];return (
    <article className="strategy-card" key={c.id}>
    <div className="strategy-card-title"><h3>{n(s.fleets.find(x=>x.id===c.fleetId)?.name)} · {t(c.name)}</h3><strong>{t(c.status)}</strong></div>
    <p>{m('{0} → {1} · {2}',[ports[c.from].name,ports[c.to].name,goods[c.good]])}</p>
-   <div className="strategy-statline"><span>{m('회사 현금 {0} D',[fmt(c.capital)])}</span><span>{m('누적 손익 {0} D',[fmt(c.profit)])}</span><span>{m('운송 재고 {0}',[c.stock])}</span><span>{m('도착 예정: {0}개월',[c.arrives||g.month])}</span></div>
-   <div className="strategy-actions">{order(t(c.running?'다음 입항 후 중단':'운항 재개'),{kind:'companyManage',company:c.id,work:c.running?'recall':'resume'},'','','run')}{order(t('추가 출자 · 50,000 D'),{kind:'companyManage',company:c.id,work:'fund',amount:50000},money(50000,s.gold,'개인 자금'),'','fund')}{order(t('현금 인출 · 50,000 D'),{kind:'companyManage',company:c.id,work:'withdraw',amount:50000},money(50000,c.capital,'회사 현금'),'','withdraw')}{order(t('공동 창고 하역'),{kind:'companyManage',company:c.id,work:'unload'},c.running||c.arrives?l('wait'):!c.stock?l('stock')+' · 0':'','','unload')}{order(t('회사 해산·함대 반환'),{kind:'companyManage',company:c.id,work:'close'},c.running||c.arrives?l('wait'):c.stock?t('공동 창고 하역'):'','','close')}</div>
+   <div className="strategy-statline"><span>{m('회사 현금 {0} D',[fmt(c.capital)])}</span><span>{m('누적 손익 {0} D',[fmt(c.profit)])}</span><span>{m('운송 재고 {0}',[c.stock])}</span><span>{m('도착 예정: {0}개월',[c.arrives||g.month])}</span><span>{m('상관 {0}/3 · 거래 물량 ×{1}',[office,officeVolumes[office]])}</span></div>
+   <label className="strategy-funds">{t('출자·인출 금액 (D)')}<NumberInput min={1} max={1e8} value={funds} onValueChange={setFunds}/></label>
+   <div className="strategy-actions">{order(t(c.running?'다음 입항 후 중단':'운항 재개'),{kind:'companyManage',company:c.id,work:c.running?'recall':'resume'},'','','run')}{order(m('추가 출자 · {0} D',[fmt(funds)]),{kind:'companyManage',company:c.id,work:'fund',amount:funds},fundsReason||money(funds,s.gold,'개인 자금'),'','fund')}{order(m('현금 인출 · {0} D',[fmt(funds)]),{kind:'companyManage',company:c.id,work:'withdraw',amount:funds},fundsReason||money(funds,c.capital,'회사 현금'),'','withdraw')}{price!==undefined&&order(m('상관 확장 · {0} D',[fmt(price)]),{kind:'companyManage',company:c.id,work:'expand'},money(price,s.gold,'개인 자금'),'gold','expand')}{order(t('공동 창고 하역'),{kind:'companyManage',company:c.id,work:'unload'},c.running||c.arrives?l('wait'):!c.stock?l('stock')+' · 0':'','','unload')}{order(t('회사 해산·함대 반환'),{kind:'companyManage',company:c.id,work:'close'},c.running||c.arrives?l('wait'):c.stock?t('공동 창고 하역'):'','','close')}</div>
    <details><summary>{t('공유 재고·회계 장부')}</summary>
    <div className="strategy-table-wrap">
    <table><thead><tr>{['전략 월','항구','항목','수량','금액'].map(x=><th key={x}>{t(x)}</th>)}</tr></thead><tbody>{c.ledger.map((r,i)=><tr key={i}><td>{r.month}</td><td>{n(ports[r.port].name)}</td><td>{t(ledgerKinds[r.kind])}</td><td>{r.qty}</td><td>{fmt(r.amount)} D</td></tr>)}</tbody></table></div></details>
    </article>
-   )}</>}
+   );})}</>}
    {section==='mission'&&<>
    <article className="strategy-card">
    <h2>{m('{0} 국가 임무',[own])}</h2>

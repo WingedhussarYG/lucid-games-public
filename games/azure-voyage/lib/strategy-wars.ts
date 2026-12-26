@@ -1,3 +1,4 @@
+import {strategyCosts,MAX_REPARATIONS} from './strategy-costs.ts';
 import {isProtectedAssaultPort,protectedAssaultReason,ports} from './world.ts';
 import {ministers,playerRules,strategyNewsKinds,strategyProposalNames,type GrandStrategy,type StrategicNation} from './grand-strategy-state.ts';
 import {strategyRelation,strategyWar} from './grand-strategy-effects.ts';
@@ -27,7 +28,7 @@ export function beginStrategyWar(g:GrandStrategy,a:string,b:string,port:number){
  if(g.wars.length>=MAX_WARS||a===b||strategyWar(g,a,b))throw Error('현재 선전포고할 수 없습니다.');
  const attacker=nationById(g,a),defender=nationById(g,b),target=g.territories[port],r=relationFor(g,a,b);
  if(!attacker||!defender||!target||target.owner!==b||attacker.overlord||attacker.subject==='vassal'||r.truceUntil>g.month||r.treaty==='alliance')throw Error('휴전·동맹·종속 관계와 목표 영토를 확인하세요.');
- if(attacker.treasury<30000)throw Error('국고가 부족합니다.');attacker.treasury-=30000;r.value=-100;r.treaty='none';
+ if(attacker.treasury<strategyCosts.war)throw Error('국고가 부족합니다.');attacker.treasury-=strategyCosts.war;r.value=-100;r.treaty='none';
  const war:War={id:`war-${g.month}-${a}-${b}`,a,b,started:g.month,score:0,target:port};
  g.wars.push(war);strategicEvent(g,`${a} · ${b} 전쟁 발발.`,{kind:'war',a,b,port});
  callAllies(g,war);
@@ -36,7 +37,7 @@ export function beginStrategyWar(g:GrandStrategy,a:string,b:string,port:number){
 function neutral(g:GrandStrategy,ally:string,war:War){const r=strategyRelation(g,ally,war.a);return r?.treaty==='alliance'||(r?.truceUntil??0)>g.month;}
 export function wouldJoin(g:GrandStrategy,ally:string,war:War){
  const n=nationById(g,ally);
- return !!n&&n.treasury>=20000&&n.stability>=25&&warsOf(g,ally).length<2&&roll(g,ally,war.started*7+3)<((strategyRelation(g,ally,war.a)?.value??0)>=30?25:70);
+ return !!n&&n.treasury>=2e6&&n.stability>=25&&warsOf(g,ally).length<2&&roll(g,ally,war.started*7+3)<((strategyRelation(g,ally,war.a)?.value??0)>=30?25:70);
 }
 // Allies of the attacked nation join as nations of their own, one step deep: their allies are not called.
 function callAllies(g:GrandStrategy,war:War){
@@ -73,7 +74,7 @@ export function endStrategyWar(g:GrandStrategy,war:War,winner:string,terms:strin
  const score=war.a===winner?war.score:-war.score,r=relationFor(g,winner,loser);
  if(terms!=='white'&&score<(terms==='cession'||terms==='vassal'?60:30))throw Error('이 평화 조건을 요구할 전쟁 점수가 부족합니다.');
  if(terms==='cession'){const t=g.territories[port??-1];if(!t||t.owner!==loser||t.controller!==winner)throw Error('직접 점령한 적국 영토만 할양받을 수 있습니다.');t.owner=winner;t.unrest=clamp(t.unrest+20);}
- else if(terms==='reparations'){const amount=Math.min(lost.treasury,100000);lost.treasury-=amount;won.treasury=Math.min(9e12,won.treasury+amount);}
+ else if(terms==='reparations'){const amount=Math.min(lost.treasury,MAX_REPARATIONS);lost.treasury-=amount;won.treasury=Math.min(9e12,won.treasury+amount);}
  else if(terms==='access'||terms==='trade')r.treaty=terms;
  else if(['protectorate','tributary','vassal'].includes(terms)){if(loser===g.commission.nation||lost.overlord||won.overlord)throw Error('이 국가에는 종속 관계를 설정할 수 없습니다.');lost.overlord=winner;lost.subject=terms as StrategicNation['subject'];}
  else if(terms!=='white')throw Error('평화 조건을 선택하세요.');

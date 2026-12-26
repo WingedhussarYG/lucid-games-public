@@ -29,13 +29,13 @@ test('governor scope follows draft nation, stage and port zero',()=>{
 });
 test('trade rights require relations and an agreement, exploration does not',()=>{
  assert.deepEqual(colonyStep(undefined),{cost:0,issue:''});
- assert.deepEqual(colonyStep({stage:0}),{cost:20000,issue:''});
+ assert.deepEqual(colonyStep({stage:0}),{cost:10000000,issue:''});
  for(const r of [undefined,{value:19,treaty:'access'},{value:20,treaty:'none'}])assert.equal(colonyStep({stage:1},r).issue,'access');
- for(const treaty of ['access','trade','alliance'])assert.deepEqual(colonyStep({stage:1},{value:20,treaty}),{cost:40000,issue:''});
+ for(const treaty of ['access','trade','alliance'])assert.deepEqual(colonyStep({stage:1},{value:20,treaty}),{cost:20000000,issue:''});
 });
 test('autonomy needs governor, at least 30 supplies and unrest below 30',()=>{
  const c={stage:3,governor:true,supplies:30,unrest:29},r={value:20,treaty:'trade'};
- assert.deepEqual(colonyStep(c,r),{cost:80000,issue:''});
+ assert.deepEqual(colonyStep(c,r),{cost:40000000,issue:''});
  for(const [change,why] of [[{governor:false},'governor'],[{supplies:29},'supplies'],[{unrest:30},'unrest'],[{stage:4},'maximum']])assert.equal(colonyStep({...c,...change},r).issue,why);
 });
 test('independence requires governor or minister and a live lease',()=>{

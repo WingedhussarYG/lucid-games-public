@@ -94,7 +94,8 @@ export function tariffs(s:Game,id=s.port){
  return {nation:n,home,base,rep,investment,bonus,rate};
 }
 export const serviceCost=(s:Game,amount:number,id=s.port)=>Math.ceil(amount*(1+tariffs(s,id).rate));
-export const REPARATION_RATES=[1_000_000,500_000,300_000,200_000] as const;
+// Per 1,000 points. The deeper the enmity, the dearer the way back; the last step stays affordable early on.
+export const REPARATION_RATES=[10_000_000,3_000_000,1_500_000,200_000] as const;
 export function reparationQuote(s:Game,n:Nation){
  const tier=tierFor(s,n),points=s.sandbox?1:1000,rate=tier>=4?0:s.sandbox?1:REPARATION_RATES[tier],balance=s.reparationFunds[n]?.balance||0;
  // Saved installments retain their full value; old inflation-adjusted rates

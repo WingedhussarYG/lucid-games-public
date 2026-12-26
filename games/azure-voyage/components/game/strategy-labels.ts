@@ -97,6 +97,9 @@ const copy = {
   riskCut:['봉쇄·점령 중','Blockaded or occupied','Bloqueado u ocupado','封鎖・占領中','被封锁或占领','Blockiert oder besetzt','Bloqué ou occupé'],
   donate:['국고 헌납','Donate to treasury','Donar al tesoro','国庫に献金','捐献国库','An Staatskasse spenden','Don au trésor'],
   donateAmount:['헌납 금액 (D)','Amount (D)','Importe (D)','献金額 (D)','捐献金额 (D)','Betrag (D)','Montant (D)'],
+  donateLeft:['이번 주 남은 한도','Left this week','Disponible esta semana','今週の残り枠','本周剩余额度','Diese Woche übrig','Reste cette semaine'],
+  donateReset:['초기화','Resets','Se renueva','リセット','重置','Erneuert','Renouvelé'],
+  donateAll:['남은 한도 전액','All that is left','Todo lo disponible','残り枠すべて','全部剩余额度','Gesamter Rest','Tout le reste'],
   donateNote:['헌납한 돈은 돌려받을 수 없습니다. 공적과 평판은 변하지 않습니다.','Donations cannot be refunded. Merit and reputation do not change.','Las donaciones no se devuelven. El mérito y la reputación no cambian.','献金は返金されません。功績と評判は変わりません。','捐献后无法退回。功绩和声望不变。','Spenden werden nicht erstattet. Verdienst und Ansehen bleiben gleich.','Les dons ne sont pas remboursés. Mérite et réputation restent inchangés.'],
   donateFull:['국고가 이보다 많으면 본국 세입이 60% 줄어듭니다.','Above this, homeland revenue falls by 60%.','Por encima de esto, los ingresos nacionales bajan un 60 %.','これを超えると本国の歳入が60%減ります。','国库超过此数时，本土税收减少60%。','Darüber sinken die Einnahmen des Mutterlands um 60 %.','Au-delà, les revenus de la métropole baissent de 60 %.'],
 } as const satisfies Record<string,readonly [string,string,string,string,string,string,string]>;

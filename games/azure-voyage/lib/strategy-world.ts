@@ -1,3 +1,4 @@
+import {strategyCosts} from './strategy-costs.ts';
 import {isProtectedAssaultPort,ports} from './world.ts';
 import {ministers,leads,playerRules,type GrandStrategy,type StrategicNation} from './grand-strategy-state.ts';
 import {strategyRelation,strategyWar} from './grand-strategy-effects.ts';
@@ -38,7 +39,7 @@ export function worldTrade(g:GrandStrategy){
   const out=most(a).supply-least(b).supply,back=most(b).supply-least(a).supply,[from,to]=out>=back?[most(a),least(b)]:[most(b),least(a)];
   const qty=Math.min(8,Math.floor((from.supply-to.supply)/2));if(qty<1)continue;
   from.supply-=qty;to.supply+=qty;g.flows.push({from:from.port,to:to.port,qty});
-  for(const id of [r.a,r.b]){const n=nationById(g,id)!;n.treasury=Math.min(9e12,n.treasury+qty*300);n.tradeIncome=Math.min(9e12,n.tradeIncome+qty*300);}
+  for(const id of [r.a,r.b]){const n=nationById(g,id)!;n.treasury=Math.min(9e12,n.treasury+qty*30000);n.tradeIncome=Math.min(9e12,n.tradeIncome+qty*30000);}
  }
 }
 
@@ -49,7 +50,7 @@ function courtPeace(g:GrandStrategy,war:War){
   const theirs=Object.values(g.territories).filter(t=>t.owner===loser),claim=theirs.find(t=>t.controller===winner&&!isProtectedAssaultPort(t.port));
   if(claim&&theirs.length>2&&!(winner===PIRATES&&outlaws(g,winner,loser)))return endStrategyWar(g,war,winner,'cession',claim.port);
  }
- endStrategyWar(g,war,winner,score<30?'white':nationById(g,loser)!.treasury>=60000&&(g.month+g.nations.length+war.started)%3?'reparations':outlaws(g,winner,loser)?'white':'trade');
+ endStrategyWar(g,war,winner,score<30?'white':nationById(g,loser)!.treasury>=6e6&&(g.month+g.nations.length+war.started)%3?'reparations':outlaws(g,winner,loser)?'white':'trade');
 }
 export function settleWars(g:GrandStrategy){
  for(const war of [...g.wars]){
@@ -63,7 +64,7 @@ export function settleWars(g:GrandStrategy){
   // Losses and weariness fall on both sides, more on the one that is losing.
   const losing=war.score>=0?b:a;
   for(const n of [a,b])if(n===losing||g.month%2===0){n.army=clamp(n.army-1,5);n.navy=clamp(n.navy-1,5);}
-  const tired=(n:StrategicNation)=>2+(n===losing?1:0)+(n.treasury<30000?2:0)+(n.stability<40?1:0);
+  const tired=(n:StrategicNation)=>2+(n===losing?1:0)+(n.treasury<3e6?2:0)+(n.stability<40?1:0);
   war.wearyA=clamp((war.wearyA??0)+tired(a));war.wearyB=clamp((war.wearyB??0)+tired(b));
   // A ruling player signs peace in person, also while serving elsewhere. Every other court decides for itself.
   if(playerRules(g,war.a)||playerRules(g,war.b)||g.month-war.started<6)continue;
@@ -98,7 +99,7 @@ function act(g:GrandStrategy,a:StrategicNation,b:StrategicNation,near:boolean,bo
  const rules=strategyPace(g),r=relationFor(g,a.id,b.id),truce=r.truceUntil>g.month,court=!ministers(g,a.id);
  if(court&&!truce&&r.treaty!=='none'&&!leads(g,b.id)&&r.value<(r.treaty==='alliance'?25:r.treaty==='trade'?5:-10)){r.treaty='none';strategicEvent(g,`${a.id} · ${b.id} 협정 파기.`,{kind:'break',a:a.id,b:b.id});return true;}
  const offer=(treaty:'trade'|'alliance')=>{
-  if(!ministers(g,b.id)){a.treasury-=20000;sign(g,a.id,b.id,treaty);return true;}
+  if(!ministers(g,b.id)){a.treasury-=strategyCosts.treaty;sign(g,a.id,b.id,treaty);return true;}
   if((r.asked??0)>g.month||!propose(g,a.id,b.id,treaty))return false;
   r.asked=g.month+12;return true;
  };
@@ -106,9 +107,9 @@ function act(g:GrandStrategy,a:StrategicNation,b:StrategicNation,near:boolean,bo
  const hears=ministers(g,b.id),willing=(hears||salt%100<rules.pact)&&!outlaws(g,a.id,b.id);
  const treaties=(id:string)=>g.relations.filter(x=>(x.a===id||x.b===id)&&x.treaty==='trade').length;
  // An alliance needs a shared region or a shared enemy. Trade reaches any distance.
- if(court&&willing&&bond&&a.treasury>=60000&&r.value>=(hears?45:60)&&r.treaty!=='alliance'&&Math.max(alliesOf(g,a.id).length,alliesOf(g,b.id).length)<2)return offer('alliance');
- if(court&&willing&&a.treasury>=60000&&r.value>=(hears?28:40)&&(r.treaty==='none'||r.treaty==='access')&&Math.max(treaties(a.id),treaties(b.id))<4)return offer('trade');
- if(!near||truce||g.wars.length>=MAX_WARS||!!strategyWar(g,a.id,b.id)||a.overlord||r.value>rules.hostile||r.treaty==='alliance'||g.wars.filter(w=>!w.joined).length>=rules.wars||warsOf(g,a.id).length||warsOf(g,b.id).length>1||a.treasury<80000||a.stability<40||held.get(b.id)!.ports<=2)return false;
+ if(court&&willing&&bond&&a.treasury>=6e6&&r.value>=(hears?45:60)&&r.treaty!=='alliance'&&Math.max(alliesOf(g,a.id).length,alliesOf(g,b.id).length)<2)return offer('alliance');
+ if(court&&willing&&a.treasury>=6e6&&r.value>=(hears?28:40)&&(r.treaty==='none'||r.treaty==='access')&&Math.max(treaties(a.id),treaties(b.id))<4)return offer('trade');
+ if(!near||truce||g.wars.length>=MAX_WARS||!!strategyWar(g,a.id,b.id)||a.overlord||r.value>rules.hostile||r.treaty==='alliance'||g.wars.filter(w=>!w.joined).length>=rules.wars||warsOf(g,a.id).length||warsOf(g,b.id).length>1||a.treasury<8e6||a.stability<40||held.get(b.id)!.ports<=2)return false;
  // A new war on the player's nation waits until the last one is over.
  if(b.id===g.commission.nation&&warsOf(g,b.id).length)return false;
  const help=(id:string)=>alliesOf(g,id).reduce((sum,x)=>sum+(warsOf(g,x).length?0:.4*warForce(g,nationById(g,x)!)),0);
@@ -137,7 +138,7 @@ function acceptProposal(g:GrandStrategy,p:NonNullable<GrandStrategy['proposals']
  if(p.kind==='join'){const war=g.wars.find(w=>w.id===p.war);return !!war&&joinWar(g,p.to,war);}
  const from=nationById(g,p.from)!,to=nationById(g,p.to)!;
  if(strategyWar(g,p.from,p.to)||from.overlord||to.overlord||relationFor(g,p.from,p.to).value<20)return false;
- from.treasury=Math.max(0,from.treasury-20000);sign(g,p.from,p.to,p.kind);return true;
+ from.treasury=Math.max(0,from.treasury-strategyCosts.treaty);sign(g,p.from,p.to,p.kind);return true;
 }
 function declineProposal(g:GrandStrategy,p:NonNullable<GrandStrategy['proposals']>[number]){
  if(p.kind==='join'){if(g.wars.some(w=>w.id===p.war))refuseWar(g,p.to,p.from);return;}
