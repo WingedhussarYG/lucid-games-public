@@ -1,5 +1,15 @@
 # 충돌하는 세계 덧씌움 소스
 
+## 2.5.2-public.44
+
+진영마다 교역 유닛의 모양이 다르고, 카빌라 계열의 배와 함선이 생물이 됐다. 기함은 전투기보다 크다.
+
+- 디자인 표(`publicArtProfiles`, `publicCityOf`, `tradeLooks`)는 진영의 이름이 아니라 `Key`로 찾는다. 이름으로 찾던 때에는 이름을 바꾼 진영 7곳의 교역 유닛과 본부 모양이 기본형으로 돌아갔다. `TestArtTablesUseFactionKeys`가 빠진 진영과 없는 진영을 잡는다.
+- 교역 유닛은 `m799_hover_traders.go`가 그린다. 표의 한 줄이 선체, 화물, 앞머리, 꼬리의 조합이고 같은 조합은 둘 수 없다. 카빌라 세 진영, 돌연변이 군단, 지옥 군단과 카카루쿠는 `living()`의 생물이다. 크기와 이동은 예전과 같다.
+- 카빌라 수확자의 함선 4종은 `m798_kabila_ships.go`, 세 진영의 군함 27척은 `m798_kabila_navy.go`에 있고 공통 부품은 `m798_kabila_body.go`에 있다. 군함의 길이, 폭, 높이는 `restoredHullExtents` 그대로다. 함선의 길이는 `kabShipSpan`에 적는다.
+- `m765_air_display.go`의 `capitalScale44`는 자기 진영 전투기보다 작게 그려지던 기함의 배율이다. 보이는 크기만 바뀌고 능력치, 충돌과 선택 범위는 그대로다.
+- 시험은 `m799_hover_traders_test.go`(서로 다른 모양, 크기, 자세)와 `TestCapitalsOutsizeFighters`에 있다.
+
 ## 2.5.2-public.43
 
 치트코드로 부르는 유닛을 8종으로 정리하고, 전함, 심연포식자와 새 유닛 4종의 모델을 세밀하게 만들었다.

@@ -12,7 +12,7 @@ import tempfile
 from skirmish import map_source
 
 GAME = 'colliding-worlds'
-VERSION = (Path(__file__).resolve().parents[1] / 'VERSION').read_text().strip() + '-public.43'
+VERSION = (Path(__file__).resolve().parents[1] / 'VERSION').read_text().strip() + '-public.44'
 ROOT = Path(__file__).resolve().parents[1]
 
 

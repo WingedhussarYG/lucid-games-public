@@ -1,12 +1,11 @@
-**충돌하는 세계 2.5.2-public.43 · 치트 유닛 8종으로 정리, 새 유닛 4종 · Eight summoned units, four of them new**
+**충돌하는 세계 2.5.2-public.44 · 진영마다 다른 교역 유닛, 생물이 된 카빌라 함대, 커진 기함 · A trader for every faction, living Kabila fleets, larger flagships**
 
-- 치트코드로 부르는 유닛을 15종에서 8종으로 정리했습니다. 나머지 유닛은 코드로 부를 수 없지만, 예전 세이브에 있던 유닛은 그대로 남습니다.
-- 새 유닛: 보이드(`I am Void`), 크라시아의 인공 행성 벨라토르(`hollow world`), 검독수리(`the black eagle`), 나글파르(`he-who-laughs`).
-- 청룡은 황금색 용의 모습을 한 미르의 여왕 이졸데(`isolde`)로 바뀌었습니다.
-- 전함 성왕(`star king`)을 새로 세밀하게 그렸고, 성왕, 무극성채(`boundless citadel`), 심연포식자(`abyss maw`)를 크게 키웠습니다.
-- 심연포식자는 카빌라의 색을 띤, 촉수가 꿈틀거리는 생물로 새로 그렸습니다.
-- 치트 유닛은 모든 언어에서 영국식 영어로 말합니다. 심연포식자는 말하지 않고 울부짖습니다.
+- 교역 유닛이 진영마다 다른 모양과 화물을 갖습니다. 카빌라 세 진영, 돌연변이 군단, 지옥 군단, 카카루쿠의 교역 유닛은 생물입니다.
+- 카빌라 수확자의 함선 4종을 서로 다른 생물로 새로 그리고 크게 키웠습니다. 지휘 기함은 3.1칸에서 7.5칸이 됐습니다.
+- 카빌라 수확자, 선봉군, 본 함대의 군함 27척이 금속 배에서 바다 생물로 바뀌었습니다.
+- 자기 진영의 전투기보다 작게 보이던 기함을 모두 키웠습니다. 능력치는 그대로입니다.
+- 진영 이름이 바뀌면서 기본 모양으로 돌아갔던 본부 건물 6곳이 고유한 모양을 되찾았습니다.
 
 진행 중인 세이브는 그대로 이어집니다.
 
-Chat codes now summon eight units instead of fifteen. New are the Void, the artificial planet Bellator, the Black Eagle and the bone ship Naglfar; the azure dragon has become Isolde, the golden dragon queen of the Mir. The Star King has a new, far more detailed model, and the Star King, the Boundless Citadel and the Abyss Devourer are much larger. The Abyss Devourer is now a living beast of the Kabila swarm, with writhing tentacles. Summoned units speak British English in every language, except the Abyss Devourer, which only roars. Units that can no longer be summoned stay in existing saves, which continue unchanged.
+Every faction now has a trader of its own, with a different hull and cargo; the traders of the Kabila swarms, the mutants, the Hell Legion and the Kakaruku are living beasts. The four flying ships of the Kabila Harvesters have been redrawn as four different creatures and are much larger, and the 27 warships of the three Kabila swarms are sea beasts instead of metal ships. Flagships that looked smaller than their own faction's fighters have been enlarged; their strength is unchanged. Six headquarters that had fallen back to a plain shape after a renaming have their own design again. Existing saves continue unchanged.

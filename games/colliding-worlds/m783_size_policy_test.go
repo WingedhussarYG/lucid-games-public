@@ -166,6 +166,7 @@ func TestSkirmishSizePreservation(t *testing.T) {
 	base := size33Read(t)
 	live := size33Measure(t, base, !testing.Short())
 	maps.DeleteFunc(base, func(key string, _ []float64) bool { return size33Resized(key) })
+	maps.DeleteFunc(live, func(key string, _ []float64) bool { return size33Redrawn(key) })
 	issues := size33Diff(base, live, size33Approved)
 	if len(issues) > 0 {
 		for _, s := range issues[:min(30, len(issues))] {

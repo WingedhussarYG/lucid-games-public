@@ -109,19 +109,19 @@ func (b *kabBody) vessel(kind int, role Role, tier int, L, W, H float64) {
 	rank := float64(tier)
 	switch kind*10 + map[Role]int{RNavalLight: 1, RNaval: 2, RNavalHeavy: 3, RNavalAA: 4}[role] {
 	case 11: // 수확자 연안: a crayfish skimmer
-		body(-.36*L, .26*L, .26*W, .52*H, .6, 11, 7)
-		claws(.14*L, .36*W, .3*H, .34*L, .085*W)
-		legs(3, -.12*L, .12*L, .22*W, .47*W, .3*H, .035*W)
-		fluke(-.34*L, .3*H, .16*L, .3*W)
+		body(-.4*L, .3*L, .38*W, .62*H, .6, 11, 7)
+		claws(.16*L, .34*W, .34*H, .33*L, .125*W)
+		legs(3, -.14*L, .12*L, .32*W, .49*W, .34*H, .045*W)
+		fluke(-.38*L, .3*H, .12*L, .4*W)
 		b.stalk(deck(.62).Add(v3(0, 0, .02)), .13*W, .2*L, 1+tier/2, .05)
-		b.eyes(v3(.27*L, 0, .52*H), .08*W, .08, .05, 2)
+		b.eyes(v3(.29*L, 0, .56*H), .12*W, .08, .05, 2)
 		for i := 0; i < 2+tier; i++ {
 			p := deck(.12 + .11*float64(i))
 			b.horn(saCurve(p, v3(0, 0, .3*H), p.Add(v3(-.12, 0, .4*H)), v3(-.2, 0, .1), 5), .05*W, 6, b.bone)
 		}
 	case 12: // 수확자 수상: a manta with gun mounds between its wings
-		body(-.4*L, .4*L, .19*W, .42*H, .62, 10, 8)
-		fins(.18*L, .1*W, .5*W, .5*L, .34*H, .035*W)
+		body(-.42*L, .4*L, .24*W, .5*H, .62, 10, 8)
+		fins(.26*L, .1*W, .5*W, .66*L, .36*H, .035*W)
 		b.jaws(v3(.4*L, 0, .26*H), .05*W, .1*L, 5)
 		b.stalk(deck(.74), .1*W, .22*L, 2, .06)
 		b.stalk(deck(.4), .11*W, .22*L, 1+tier, .1)
@@ -132,13 +132,13 @@ func (b *kabBody) vessel(kind int, role Role, tier int, L, W, H float64) {
 			b.horn(saCurve(p, v3(0, .06*W*s, .4*H), p.Add(v3(-.1*L, .04*W*s, (.3+.14*rank)*H)), v3(-.1*L, 0, .1), 6), .035*W, 6, b.bone)
 		}
 	case 13: // 수확자 공성: a nautilus whose shell carries a mortar chimney
-		body(-.1*L, .34*L, .3*W, .3*H, .5, 9, 6)
-		b.nautilus(v3(-.17*L, 0, .39*H), .19*L, .38*H, .42*W)
-		b.tube(saCurve(v3(-.08*L, 0, .5*H), v3(.02*L, 0, .3*H), v3(.1*L-.02*L*b.atk, 0, .93*H), v3(.1*L, 0, .25*H), 9), func(t float64) float64 {
+		body(-.2*L, .35*L, .44*W, .42*H, .5, 9, 6)
+		b.nautilus(v3(-.2*L, 0, .47*H), .27*L, .47*H, .48*W)
+		b.tube(saCurve(v3(-.1*L, 0, .6*H), v3(.02*L, 0, .3*H), v3(.1*L-.02*L*b.atk, 0, .93*H), v3(.1*L, 0, .25*H), 9), func(t float64) float64 {
 			return W * kabKey(t, [2]float64{0, .17}, [2]float64{.6, .11}, [2]float64{1, .16})
 		}, 12, b.raw, b.raw.Mix(b.bone, .55), b.atk)
 		b.stalk(deck(.72), .12*W, .17*L, 1+tier, .1)
-		b.eyes(v3(.27*L, 0, .34*H), .19*W, .12, .07, 2)
+		b.eyes(v3(.29*L, 0, .44*H), .2*W, .12, .07, 2)
 		for i := 0; i < 9; i++ {
 			a := math.Pi * (float64(i) + .5) / 9
 			o := v3(.33*L, .1*W*math.Cos(a), .1*H+.08*H*math.Sin(a))
@@ -147,23 +147,23 @@ func (b *kabBody) vessel(kind int, role Role, tier int, L, W, H float64) {
 		}
 		b.trail(v3(-.12*L, 0, .16*H), .24*W, .05*H, .36*L, .045*W, 7, 9)
 	case 14: // 수확자 대공: a sea porcupine
-		body(-.42*L, .38*L, .32*W, .46*H, .52, 9, 7)
-		b.quills(-.28*L, .14*L, .13*W, .42*H, .5*H, 3+tier)
-		legs(3, -.2*L, .16*L, .27*W, .48*W, .28*H, .035*W)
+		body(-.43*L, .39*L, .42*W, .52*H, .52, 9, 7)
+		b.quills(-.28*L, .14*L, .16*W, .48*H, .47*H, 3+tier)
+		legs(3, -.2*L, .16*L, .36*W, .49*W, .28*H, .04*W)
 		b.jaws(v3(.37*L, 0, .26*H), .07*W, .12*L, 4)
 		b.eyes(v3(.3*L, 0, .5*H), .13*W, .1, .06, 3)
 		b.sac(deck(.82), .07*L, .1*W, .12*H, 8, 12, b.amber, b.flesh, true)
 		fluke(-.4*L, .22*H, .1*L, .22*W)
 	case 21: // 선봉군 연안: a flat water strider
-		body(-.4*L, .36*L, .13*W, .6*H, .6, 10, 7)
-		legs(3, -.2*L, .24*L, .1*W, .49*W, .55*H, .028*W)
-		fins(.1*L, .09*W, .3*W, .34*L, .5*H, .018*W)
+		body(-.42*L, .37*L, .24*W, .7*H, .6, 10, 7)
+		legs(3, -.2*L, .24*L, .2*W, .49*W, .55*H, .032*W)
+		fins(.16*L, .15*W, .46*W, .5*L, .5*H, .02*W)
 		b.stalk(deck(.68), .07*W, .2*L, tier, .02)
 		b.jaws(v3(.36*L, 0, .4*H), .035*W, .13*L, 4)
-		b.eyes(v3(.31*L, 0, .7*H), .06*W, .08, .045, 2)
+		b.eyes(v3(.31*L, 0, .74*H), .1*W, .08, .045, 2)
 		b.horn(saCurve(v3(-.36*L, 0, .3*H), v3(-.1*L, 0, 0), v3(-hx, 0, .2*H), v3(-.1*L, 0, 0), 5), .03*W, 6, b.bone)
 	case 22: // 선봉군 수상: a hunchbacked whale with a sail of bone
-		body(-.42*L, .4*L, .4*W, .5*H, .6, 10, 8)
+		body(-.43*L, .41*L, .45*W, .58*H, .6, 10, 8)
 		for i := 0; i < 5; i++ {
 			p := deck(.16 + .1*float64(i))
 			k := .44 * H * (.6 + .4*math.Sin(math.Pi*(float64(i)+1)/6))
@@ -175,7 +175,7 @@ func (b *kabBody) vessel(kind int, role Role, tier int, L, W, H float64) {
 		b.eyes(v3(.3*L, 0, .52*H), .26*W, .1, .06, 2)
 		fluke(-.4*L, .26*H, .1*L, .4*W)
 	case 23: // 선봉군 공성: a horseshoe crab, two great horns and a bombard on its back
-		body(-.3*L, .3*L, .4*W, .5*H, .66, 8, 6)
+		body(-.36*L, .34*L, .46*W, .62*H, .66, 8, 6)
 		legs(4, -.18*L, .2*L, .34*W, .49*W, .3*H, .04*W)
 		for _, s := range []float64{-1, 1} {
 			b.horn(saCurve(v3(.18*L, .28*W*s, .34*H), v3(.16*L, .3*W*s, .1*H), v3(hx, .14*W*s, .3*H), v3(.1*L, -.3*W*s, 0), 9), .075*W, 8, b.bone)
@@ -185,7 +185,7 @@ func (b *kabBody) vessel(kind int, role Role, tier int, L, W, H float64) {
 		b.eyes(v3(.25*L, 0, .5*H), .2*W, .1, .065, 3)
 		b.horn(saCurve(v3(-.26*L, 0, .3*H), v3(-.15*L, 0, .1*H), v3(-hx, 0, .1*H), v3(-.1*L, 0, -.05), 7), .07*W, 7, b.shell.Mix(b.bone, .4))
 	case 24: // 선봉군 대공: a round urchin crab
-		b.dome(v3(0, 0, .16*H), .37*L, .37*W, .34*H)
+		b.dome(v3(0, 0, .18*H), .41*L, .41*W, .38*H)
 		for r := 0; r < 2; r++ {
 			n := 6 + 2*r + tier
 			for i := 0; i < n; i++ {
@@ -207,7 +207,7 @@ func (b *kabBody) vessel(kind int, role Role, tier int, L, W, H float64) {
 			return v3(-.48*L+.86*L*t, .2*W*math.Sin(9*t+ph)*(1-.75*t), H*(.26+.2*math.Pow(math.Sin(2.4*math.Pi*t), 2)*(1-.4*t)+.12*t))
 		}
 		w = func(t float64) float64 {
-			return .2 * W * kabKey(t, [2]float64{0, .15}, [2]float64{.5, .9}, [2]float64{.8, .8}, [2]float64{.92, 1.15}, [2]float64{1, .5})
+			return .29 * W * kabKey(t, [2]float64{0, .15}, [2]float64{.5, .9}, [2]float64{.8, .8}, [2]float64{.92, 1.15}, [2]float64{1, .5})
 		}
 		h = func(t float64) float64 { return w(t) * .95 }
 		b.torso(34, 12, 17, spine, w, h)
@@ -223,8 +223,8 @@ func (b *kabBody) vessel(kind int, role Role, tier int, L, W, H float64) {
 			b.stalk(deck(.7-.2*float64(i)), .11*W, .15*L, 1, .04)
 		}
 	case 32: // 본 함대 수상: an armoured lobster with paired batteries
-		body(-.38*L, .3*L, .3*W, .5*H, .66, 13, 10)
-		claws(.2*L, .34*W, .28*H, .3*L, .09*W)
+		body(-.4*L, .31*L, .37*W, .56*H, .66, 13, 10)
+		claws(.2*L, .34*W, .28*H, .3*L, .115*W)
 		legs(4, -.16*L, .14*L, .25*W, .48*W, .3*H, .035*W)
 		fluke(-.36*L, .28*H, .14*L, .4*W)
 		for _, s := range []float64{-1, 1} {
@@ -234,7 +234,7 @@ func (b *kabBody) vessel(kind int, role Role, tier int, L, W, H float64) {
 		b.stalk(deck(.34), .13*W, .18*L, tier+1, .05)
 		b.eyes(v3(.27*L, 0, .56*H), .12*W, .09, .055, 2)
 	case 33: // 본 함대 공성: a leviathan with a cannon throat and a ribbed back
-		body(-.4*L, .28*L, .4*W, .5*H, .6, 12, 9)
+		body(-.42*L, .3*L, .45*W, .58*H, .6, 12, 9)
 		b.tube(saCurve(v3(.22*L, 0, .36*H), v3(.1*L, 0, .04*H), v3(.47*L-.03*L*b.atk, 0, .42*H), v3(.1*L, 0, .02*H), 10), func(t float64) float64 {
 			return W * kabKey(t, [2]float64{0, .2}, [2]float64{.6, .11}, [2]float64{1, .17})
 		}, 14, b.raw, b.raw.Mix(b.bone, .55), b.atk)
@@ -254,7 +254,7 @@ func (b *kabBody) vessel(kind int, role Role, tier int, L, W, H float64) {
 		b.eyes(v3(.22*L, 0, .6*H), .24*W, .12, .07, 3)
 		fluke(-.38*L, .3*H, .12*L, .42*W)
 	case 34: // 본 함대 대공: a sailback whose spines stand like a tower battery
-		body(-.4*L, .36*L, .34*W, .32*H, .56, 11, 8)
+		body(-.42*L, .37*L, .43*W, .4*H, .56, 11, 8)
 		n := 6 + tier
 		var pts []V3
 		for i := 0; i < n; i++ {

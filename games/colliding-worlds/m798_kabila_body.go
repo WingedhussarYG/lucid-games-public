@@ -102,7 +102,7 @@ func (b *kabBody) plates(n, K int, t0, t1, L, lift float64, spine func(t float64
 			for k := 0; k < K; k++ {
 				c := b.shell.Mix(b.shell2, .7*q1).Scale(.92 + .16*saHash(i*31+k*3+q))
 				if q == 0 {
-					c = b.shell.Mix(b.bone, .42)
+					c = b.shell.Mix(b.bone, .3)
 				} else if k == K/2 || k == K/2-1 {
 					c = c.Mix(b.pc, .55)
 				}

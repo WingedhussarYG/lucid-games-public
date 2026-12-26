@@ -68,8 +68,31 @@ func size33Body(t *testing.T, e *Ent) [5]float64 {
 // is checked by TestSummonSizes; range and splash of the older ones stay pinned.
 func size33Summon(s *SFUnit) bool { return s != nil && publicSummonSpan(s) > 0 }
 
+// size33Redrawn: units given a new shape or display size in public.44. Traders keep the common
+// body box (TestTradeHoverLooks), flagships outsize their fighters (TestCapitalsOutsizeFighters)
+// and the harvester ships have listed spans (TestKabilaFleetSizes). Only the drawn mesh may differ.
+func size33Redrawn(key string) bool {
+	f := strings.Split(key, "/")
+	if len(f) < 6 || f[0] != "mesh" || f[1] != "unit" {
+		return false
+	}
+	k := f[4]
+	if capitalScale44[k] > 0 || kabShipSpan[k] > 0 && f[2] == "kabilareap" {
+		return true
+	}
+	for _, s := range sfUnitByID {
+		if s.Key == k && s.f != nil && s.f.Key == f[2] && sfLandTrader(s) {
+			return true
+		}
+	}
+	return false
+}
+
 // size33Resized reports whether a baseline row describes one of those units.
 func size33Resized(key string) bool {
+	if size33Redrawn(key) {
+		return true
+	}
 	f := strings.Split(key, "/")
 	for i, part := range f {
 		if part == "cheat" && i+2 < len(f) && summonSpans()[f[i+2]] > 0 {
