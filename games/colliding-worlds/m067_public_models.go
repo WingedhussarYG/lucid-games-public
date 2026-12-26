@@ -4,8 +4,8 @@ func publicCouncilBuilding(m *Mesh, k BKind, c *SFBCtx) bool {
 	if c.F == nil || (k != BTownCenter && k != BWonder) {
 		return false
 	}
-	name := c.F.NameEn
-	if name != "Kakaruku" && !(name == "Etrurian Empire" && k == BWonder) {
+	name := c.F.Key // never the display name
+	if name != "kakaruku" && !(name == "empire" && k == BWonder) {
 		return false
 	}
 	m.ZBuf = true
@@ -15,7 +15,7 @@ func publicCouncilBuilding(m *Mesh, k BKind, c *SFBCtx) bool {
 	accent := c.PC
 	m.Box(-.42, -.36, 0, .42, .36, .06, stone, ivory)
 	switch name {
-	case "Kakaruku":
+	case "kakaruku":
 		publicKakarukuPalace(m, c)
 	default:
 		m.Box(-.35, -.26, .06, .35, .26, .20, dark, ivory)

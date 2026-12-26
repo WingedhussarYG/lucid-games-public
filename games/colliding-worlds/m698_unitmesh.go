@@ -470,10 +470,15 @@ func cartMesh(m *Mesh, kind string, st *ArtStyle, pc RGB, l Look, walk float64) 
 }
 
 func factionUnitMesh(u *UnitData, civ *CivData, pc RGB, dir float64, anim, frame int) *Mesh {
-	if s := sfUnitByID[u.ID]; publicFleetTier(s) > 0 {
+	if s := sfUnitByID[u.ID]; publicFleetTier(s) > 0 && kabilaKind(s.f) > 0 {
+		return kabilaWarship(s, publicFleetTier(s), pc, dir, anim, frame)
+	} else if publicFleetTier(s) > 0 {
 		return publicCombatHull(s, publicFleetTier(s), pc, dir, anim, frame)
 	}
 	if m := publicSummonMesh(sfUnitByID[u.ID], pc, dir, anim, frame); m != nil {
+		return m
+	}
+	if m := kabilaShipMesh(sfUnitByID[u.ID], pc, dir, anim, frame); m != nil {
 		return m
 	}
 	m := orbitFort42(sfUnitByID[u.ID], civ, pc, dir, anim, frame)

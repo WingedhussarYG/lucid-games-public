@@ -269,7 +269,7 @@ func publicArmorStrap(m *Mesh, seat publicSeat, pt publicDinoPaint) {
 // publicKakarukuGround: armed dinosaurs (small theropods = infantry, theropods = cavalry,
 // ceratopsians/stegosaurs = medium armour, sauropods = heavy armour).
 func publicKakarukuGround(m *Mesh, c *SFCtx) bool {
-	if c.F == nil || c.U == nil || c.F.NameEn != "Kakaruku" {
+	if c.F == nil || c.U == nil || c.F.Key != "kakaruku" {
 		return false
 	}
 	u := c.U

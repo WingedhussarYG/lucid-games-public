@@ -41,6 +41,9 @@ func TestAirDisplay41(t *testing.T) {
 				t.Fatal("ground")
 			}
 			continue
+		} else if kabShipSpan[u.Key] > 0 {
+			continue // sized by TestKabilaFleetSizes
+		} else if capitalScale44[u.Key] > 0 { // sized in TestCapitalsOutsizeFighters
 		} else if productionLimited(nil, u.ID) {
 			flags++
 			if r > .601 || r < .539 {
@@ -72,5 +75,53 @@ func TestAirDisplay41(t *testing.T) {
 	t.Log("SIZE41", flags, top, cheats, mir, dragons, len(factions))
 	if top == 0 || mir == 0 || cheats == 0 || dragons == 0 || flags == 0 {
 		t.Fatal("empty group")
+	}
+}
+
+// TestCapitalsOutsizeFighters: in every faction each flagship is drawn longer than any of its
+// ordinary aircraft, and the strongest flagship of a rescaled faction is its longest.
+func TestCapitalsOutsizeFighters(t *testing.T) {
+	tacLoad()
+	seen := 0
+	for _, f := range sfDefs {
+		if f == sfCheatFac || f.Key == "amberhivers" {
+			continue
+		}
+		small, name := 0., ""
+		caps := map[string]float64{}
+		best, bestHP, scaled := "", -1., false
+		for _, u := range f.Units {
+			if u.U == nil || !u.U.Fly {
+				continue
+			}
+			lo, hi := meshBounds(unitMesh(u.U, f.civ, RGB{}, 0, 0, 0))
+			span := math.Max(hi.X-lo.X, hi.Y-lo.Y)
+			switch u.Role {
+			case RCapital, RSuper:
+				caps[u.Key] = span
+				if hp := float64(u.U.HP); hp > bestHP {
+					best, bestHP = u.Key, hp
+				}
+				if capitalScale44[u.Key] > 0 || kabShipSpan[u.Key] > 0 {
+					scaled = true
+					seen++
+				}
+			case RFighter, RGunship, RBomber, RAirTrans, RDetector:
+				if span > small {
+					small, name = span, u.Key
+				}
+			}
+		}
+		for k, s := range caps {
+			if s <= small {
+				t.Errorf("%s: %s %.2f is not longer than %s %.2f", f.Key, k, s, name, small)
+			}
+			if scaled && s > caps[best]+1e-6 {
+				t.Errorf("%s: %s %.2f is longer than the strongest, %s %.2f", f.Key, k, s, best, caps[best])
+			}
+		}
+	}
+	if seen != len(capitalScale44)+2 {
+		t.Errorf("rescaled flagships found: %d of %d", seen, len(capitalScale44)+2)
 	}
 }

@@ -22,23 +22,23 @@ const (
 )
 
 var publicCityOf = map[string]publicCity{
-	"Eva Empire": publicCityHuman, "Kingdom of Capasia": publicCityHuman, "New Velokia": publicCityHuman,
-	"Legion of Enforcement": publicCityHuman, "Krasian Republic Hector": publicCityHuman, "Krasian Republic Parliamentary Private Army": publicCityHuman,
-	"Kingdom of Leonard": publicCityHuman,
-	"ELTHA Alliance":     publicCityEltha, "Dimensional Council": publicCityEltha, "Frontier League of the Dimensional Council": publicCityEltha,
-	"Dimensional Reconstruction Corps": publicCityEltha, "Sons of Freedom": publicCityEltha, "Etrurian Empire": publicCityEltha,
-	"Old Velokia": publicCityEltha, "Haram Empire": publicCityEltha, "United Kingdom of Mankpi": publicCityEltha,
-	"Gabin Theocratic Kingdom": publicCityEltha,
-	"Irkein":                   publicCityIrkein,
-	"Supernova League":         publicCitySupernova, "Supernova Rebels": publicCitySupernova, "Umar Old Kingdom": publicCitySupernova,
-	"Supernova Automaton Corps": publicCitySupernova,
-	"Kabila Vanguard":           publicCityKabila, "Kabila Main Fleet": publicCityKabila, "Kabila Harvesters": publicCityKabila,
-	"Mir Dragon Empire": publicCityKabila,
-	"Hetebozan Empire":  publicCityHetebozan, "Fallen Hetebozan Rebels": publicCityHetebozan, "Hetebozan Pact Guard": publicCityHetebozan,
-	"Sernian Federation": publicCityHetebozan, "Hetebozan Exile Fleet": publicCityHetebozan,
-	"Kingdom Main Fleet": publicCityKingdom, "Kingdom Auxiliaries": publicCityKingdom,
-	"Space Barbarians":           publicCityBarbarian,
-	"Yamin Tribal Confederation": publicCityBrena,
+	"eva": publicCityHuman, "capasia": publicCityHuman, "velokia": publicCityHuman,
+	"guard": publicCityHuman, "ironcohort": publicCityHuman, "krasia": publicCityHuman,
+	"leonard": publicCityHuman,
+	"eltha":   publicCityEltha, "republic": publicCityEltha, "marchleague": publicCityEltha,
+	"reconcorps": publicCityEltha, "resistance": publicCityEltha, "empire": publicCityEltha,
+	"crownsquad": publicCityEltha, "rebels": publicCityEltha, "remnant": publicCityEltha,
+	"gavin":     publicCityEltha,
+	"irkein":    publicCityIrkein,
+	"sn_league": publicCitySupernova, "sn_rebels": publicCitySupernova, "sn_council": publicCitySupernova,
+	"automata":       publicCitySupernova,
+	"kabilavanguard": publicCityKabila, "kabilafleet": publicCityKabila, "kabilareap": publicCityKabila,
+	"amberhivers": publicCityKabila,
+	"hetebozan":   publicCityHetebozan, "fallenhet": publicCityHetebozan, "pactguard": publicCityHetebozan,
+	"synod": publicCityHetebozan, "exilefleet": publicCityHetebozan,
+	"hellhost": publicCityKingdom, "kdaux": publicCityKingdom,
+	"barbarians": publicCityBarbarian,
+	"yamin":      publicCityBrena,
 }
 
 func publicCityCenter(m *Mesh, k BKind, c *SFBCtx) bool {
@@ -51,7 +51,7 @@ func publicCityCenter(m *Mesh, k BKind, c *SFBCtx) bool {
 		m.Transform(func(v V3) V3 { return v.Mul(c.S * 1.05).Add(v3(c.S/2, c.S/2, 0)) })
 		return true
 	}
-	style := publicCityOf[c.F.NameEn]
+	style := publicCityOf[c.F.Key]
 	if style == publicCityNone {
 		return false
 	}
