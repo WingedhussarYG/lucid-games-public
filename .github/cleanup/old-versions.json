@@ -6,9 +6,14 @@
    "id": 467568478,
    "delete": [
     {
-     "id": 938700645,
-     "name": "colliding-worlds-2.5.2-public.42.lgm",
-     "size": 114154237
+     "id": 932780012,
+     "name": "azure-voyage-v83-public.21.lgm",
+     "size": 164299062
+    },
+    {
+     "id": 940899612,
+     "name": "colliding-worlds-2.5.2-public.43.lgm",
+     "size": 114520198
     }
    ],
    "keep": [
@@ -16,11 +21,11 @@
     "Lucid-Games-Public-Source.zip",
     "Lucid-Games-Public-Web.zip",
     "SHA256SUMS.txt",
-    "azure-voyage-v83-public.21.lgm",
+    "azure-voyage-v83-public.22.lgm",
     "bluewater-command-v32-public.15.lgm",
     "catalog.json",
     "chronica-divina-v53-public.21.lgm",
-    "colliding-worlds-2.5.2-public.43.lgm",
+    "colliding-worlds-2.5.2-public.44.lgm",
     "court-manager-v2.7-public.2.lgm",
     "dugout-manager-v42-public.28.lgm",
     "e-champion-manager-v27-public.28.lgm",
